@@ -597,3 +597,38 @@ body.on-home #screen-home{flex:1;min-height:0;width:100%}
   .menu-sub{display:none}
   .menu-btn.play{height:72px}
 }
+
+/* Glowing dark-blue glass icon tiles (original styling, inspired by
+   modern game icon sets — no copied assets, no fake currency/level) */
+.home-icon-btn,.dock-btn,.profile-chip{
+  background:linear-gradient(145deg,rgba(56,89,199,.92),rgba(23,32,84,.96) 55%,rgba(49,24,110,.96));
+  border:2px solid rgba(147,197,253,.75);color:#ffffff;
+  box-shadow:0 0 16px rgba(59,130,246,.55),0 5px 0 rgba(10,16,48,.8),
+    inset 0 2px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(124,58,237,.35);
+  text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.home-icon-btn{border-radius:16px}
+#homeHelpBtn{background:linear-gradient(145deg,rgba(168,85,247,.92),rgba(76,29,149,.96) 60%,rgba(131,24,67,.96));
+  border-color:rgba(216,180,254,.8);box-shadow:0 0 16px rgba(168,85,247,.55),0 5px 0 rgba(30,10,60,.8),
+    inset 0 2px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(236,72,153,.35)}
+.profile-chip{border-radius:999px}
+.chip-name{color:#ffffff}
+.chip-avatar{border:2px solid rgba(191,219,254,.9);box-shadow:0 0 10px rgba(96,165,250,.7)}
+.dock-btn{border-radius:20px;font-size:23px}
+.dock-btn span{color:#ffffff}
+.dock-btn .dock-count{color:#bfdbfe}
+#homeFriendsBtn{background:linear-gradient(150deg,rgba(14,165,233,.92),rgba(29,64,175,.96) 55%,rgba(88,28,135,.96));
+  border-color:rgba(125,211,252,.85);box-shadow:0 0 18px rgba(56,189,248,.55),0 5px 0 rgba(8,20,60,.85),
+    inset 0 2px 0 rgba(255,255,255,.5),inset 0 -12px 18px rgba(168,85,247,.4)}
+#howtoBtn{background:linear-gradient(150deg,rgba(236,72,153,.9),rgba(147,51,234,.94) 55%,rgba(49,24,110,.96));
+  border-color:rgba(249,168,212,.85);box-shadow:0 0 18px rgba(236,72,153,.5),0 5px 0 rgba(50,8,50,.85),
+    inset 0 2px 0 rgba(255,255,255,.5),inset 0 -12px 18px rgba(59,130,246,.35)}
+#optionsBtn{background:linear-gradient(150deg,rgba(99,102,241,.92),rgba(30,58,138,.96) 55%,rgba(21,24,80,.96));
+  border-color:rgba(165,180,252,.85);box-shadow:0 0 18px rgba(99,102,241,.55),0 5px 0 rgba(10,14,55,.85),
+    inset 0 2px 0 rgba(255,255,255,.5),inset 0 -12px 18px rgba(14,165,233,.35)}
+.home-icon-btn:active,.dock-btn:active,.profile-chip:active{
+  transform:translateY(3px);
+  box-shadow:0 0 10px rgba(59,130,246,.45),0 2px 0 rgba(10,16,48,.8),
+    inset 0 2px 0 rgba(255,255,255,.4)}
+/* Play submenu buttons get the same glass glow */
+.play-panel .menu-btn.small{box-shadow:0 0 14px rgba(59,130,246,.4),0 6px 0 #4a2c14,
+  inset 0 3px 0 rgba(255,255,255,.55),inset 0 -8px 0 rgba(0,0,0,.15)}
