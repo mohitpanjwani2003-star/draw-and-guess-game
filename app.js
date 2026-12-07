@@ -1,15 +1,16 @@
 'use strict';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id);
-const WORDS=['apple','banana','cat','dog','elephant','fish','guitar','house','ice cream','jacket','kite','lion','moon','nose','orange','pizza','queen','rainbow','sun','train','umbrella','violin','whale','xylophone','yoyo','zebra','airplane','balloon','camera','dolphin','egg','flower','glasses','hat','island','jellyfish','kangaroo','lemon','monkey','notebook','octopus','penguin','rocket','snowman','tiger','unicorn','volcano','waterfall','bicycle','castle','dragon','elephant','firetruck','garden','helicopter','igloo','jungle','koala','lighthouse','mountain','ninja','ocean','pirate','robot','sandwich','telescope','turtle','vampire','wizard','yacht','zombie','anchor','butterfly','cupcake','diamond','earth','frog','ghost','hamburger','internet','jigsaw','keyboard','ladder','mermaid','necklace','owl','parrot','quilt','river','spider','toothbrush','umbrella','vase','window','yarn','zipper','astronaut','basketball','cactus','dinosaur','eagle','football','giraffe','honey','iceberg','jacket','kiwi','lamp','magnet','napkin','onion','pencil','quiver','rabbit','snake','tractor','uniform','van','watch','fox','bear','cake','duck','eye','frog','goat','hand','ink','jam','key','leaf','milk','nest','oven','pig','rain','star','tree','van','wolf','box','bus','car','cup','door','ear','fan','gem','hill','iron','jar','king','log','map','net','oil','pen','ring','ship','tent','wave','yard','zoo','hot dog','ice cream','fire truck','teddy bear','snow ball','birthday cake','swimming pool','traffic light','washing machine','christmas tree'];
+/* Medium difficulty only: specific enough to be interesting, still drawable. */
+const WORDS=["telescope", "waterfall", "skateboard", "lighthouse", "penguin", "helicopter", "volcano", "treasure", "castle", "rainbow", "astronaut", "basketball", "butterfly", "campfire", "chocolate", "dinosaur", "elephant", "firetruck", "giraffe", "hamburger", "iceberg", "jellyfish", "kangaroo", "keyboard", "mermaid", "mountain", "necklace", "notebook", "octopus", "pirate", "rocket", "sandwich", "snowman", "spider", "submarine", "toothbrush", "umbrella", "unicorn", "vampire", "wizard", "yacht", "avocado", "backpack", "baseball", "birthday cake", "blender", "bridge", "cactus", "camera", "candle", "carousel", "caterpillar", "chessboard", "chimney", "circus", "coconut", "compass", "computer", "cookie jar", "cowboy", "crocodile", "crown", "cupcake", "curtain", "desert island", "diamond", "dolphin", "donut", "dragon", "drum set", "eagle", "earring", "elevator", "escalator", "factory", "fairy", "feather", "ferris wheel", "firefly", "fireworks", "fish tank", "fishing rod", "flamingo", "flashlight", "flower pot", "football", "forest", "fountain", "fruit basket", "galaxy", "garden gnome", "ghost ship", "gingerbread", "glacier", "goldfish", "golf cart", "gorilla", "guitar", "hammock", "handbag", "hang glider", "harmonica", "headphones", "helmet", "hippopotamus", "honeycomb", "hospital", "hot air balloon", "ice cream cone", "igloo", "island", "jet ski", "jigsaw puzzle", "juice box", "jungle", "koala", "ladybug", "laptop", "laundry", "lightning", "lollipop", "mailbox", "microscope", "monkey bars", "moon landing", "motorcycle", "mountain cabin", "mushroom", "onion rings", "ostrich", "palace", "pancake", "parachute", "parrot", "party hat", "passport", "peacock", "peanut", "picnic basket", "piggy bank", "pilot", "pirate ship", "pizza slice", "playground", "popcorn", "postman", "pumpkin", "puppet", "pyramid", "queen bee", "rabbit hole", "raincoat", "refrigerator", "reindeer", "restaurant", "rhinoceros", "robot", "rocket ship", "roller coaster", "rowboat", "safari", "satellite", "scarecrow", "school bus", "scorpion", "seashell", "shark", "shipwreck", "shopping cart", "skeleton", "sled dog", "snow globe", "snowboard", "soccer ball", "space station", "spider web", "squirrel", "stadium", "starfish", "suitcase", "sunflower", "sunglasses", "superhero", "surfboard", "sushi roll", "swimming pool", "swordfish", "television", "thermometer", "thunderstorm", "tiger", "toaster", "toilet paper", "tornado", "tortoise", "traffic light", "train station", "treasure chest", "treehouse", "tricycle", "trombone", "trophy", "trumpet", "turtle", "underwater", "vacuum cleaner", "vegetable garden", "violin", "volcano eruption", "waffle", "washing machine", "watermelon", "wedding cake", "whale shark", "wheelbarrow", "windmill", "winter coat", "witch hat", "wooden bridge", "xylophone", "yard sale", "zebra crossing", "zombie", "anchor", "balloon", "bicycle", "binoculars", "birthday", "blanket", "bracelet", "broomstick", "bucket", "campfire tent", "canoe", "carrot cake", "cartoon", "catapult", "chainsaw", "champagne", "chandelier", "cheeseburger", "chicken coop", "chocolate cake", "christmas tree", "climbing wall", "clock tower", "cloud", "coffee cup", "comet", "cookie", "cornfield", "costume", "crane", "crayons", "cricket", "cupboard", "curtain rod", "dandelion", "dartboard", "detective", "dinner table", "disco ball", "dog house", "dollhouse", "doorbell", "drumstick", "duck pond", "dumbbell", "earphones", "earthquake", "easel", "egg carton", "electric guitar", "elephant trunk", "elevator door", "emerald", "envelope", "exercise bike", "eyeglasses", "fairground", "feather duster", "fence", "ferry boat", "fire alarm", "fireplace", "fire station", "fish bowl", "fishing boat", "flag pole", "flower garden", "football goal", "forest path", "fortune cookie", "fountain pen", "freezer", "fridge magnet", "frog pond", "fruit salad", "garbage truck", "garden hose", "gas station", "gemstone", "ghost", "gift box", "giraffe neck", "globe", "gloves", "goalkeeper", "gold medal", "golf club", "gorilla mask", "grand piano", "grape vine", "grasshopper", "greenhouse", "guitar pick", "hair dryer", "halloween mask", "hamster wheel", "handcuffs", "hanging plant", "harbor", "hat rack", "headband", "helicopter pad", "helmet visor", "hiking trail", "hippo", "homework", "honey jar", "hospital bed", "hot chocolate", "houseboat", "ice cube tray", "ice rink", "ice skater", "igloo door", "ink bottle", "insect net", "island beach", "jacket pocket", "jam jar", "jet plane", "jewelry box", "jigsaw", "jogging shoes", "jukebox", "jungle gym", "kangaroo pouch", "ketchup bottle", "kettle", "keychain", "kite string", "kitchen sink", "koala bear", "ladder rung", "lamp shade", "lantern", "laundry basket", "lawn mower", "lemonade stand", "library card", "life jacket", "light bulb", "lighthouse beam", "limousine", "lion mane", "lipstick", "lobster", "locker", "luggage", "magic wand", "magnet", "magnifying glass", "mailbox flag", "makeup brush", "mango tree", "maple leaf", "marble run", "march band", "mattress", "measuring tape", "medicine bottle", "megaphone", "melon slice", "mermaid tail", "microwave", "milkshake", "mirror", "mobile phone", "monkey", "mop bucket", "motorbike", "mountain bike", "movie camera", "muffin tray", "museum", "mushroom soup", "music box", "mustache", "necklace chain", "needle", "netball", "night sky", "ninja star", "noodle bowl", "notebook page", "nutcracker", "ocean wave", "office chair", "oil painting", "olive branch", "onion", "open book", "orange juice", "orchard", "ostrich egg", "oven mitt", "owl eyes", "oyster shell", "paddle boat", "paint brush", "pajamas", "palm tree", "pancake stack", "paper plane", "parachute jump", "parking meter", "parrot feather", "party balloon", "passport stamp", "pasta bowl", "peach tree", "peacock feather", "peanut butter", "pearl necklace", "pedal boat", "pelican", "pencil case", "penguin chick", "pepper mill", "perfume bottle", "pet shop", "phone booth", "photo album", "piano keys", "picnic blanket", "piggy bank coin", "pilot hat", "pineapple", "pine cone", "ping pong", "pink flamingo", "pirate flag", "pizza oven", "planet", "plant pot", "playground slide", "pliers", "plum tree", "pocket watch", "polar bear", "police car", "popcorn bucket", "post office", "potato chips", "power drill", "present box", "pretzel", "princess crown", "printer", "propeller", "pudding cup", "pumpkin pie", "puppet show", "purple grape", "puzzle piece", "pyramid top", "queen crown", "quilt blanket", "rabbit ears", "race car", "radio tower", "railway track", "rain boots", "rainbow fish", "raincoat hood", "raisin box", "ramen bowl", "raspberry", "ratatouille", "reading lamp", "record player", "red panda", "referee whistle", "refrigerator door", "remote control", "restaurant menu", "rhino horn", "ribbon", "rice bowl", "river boat", "road sign", "robot arm", "rock climbing", "rocket launch", "roller skates", "roof tiles", "rope ladder", "rose garden", "rowing boat", "rubber duck", "rugby ball", "saddle", "safari hat", "sailboat", "salad bowl", "sand castle", "sandwich shop", "satellite dish", "sausage roll", "saxophone", "scarecrow hat", "school bag", "school bus stop", "science lab", "scissors", "scorpion tail", "scuba diver", "seagull", "seashell necklace", "sea turtle", "secret door", "seed packet", "seesaw", "shampoo bottle", "shark fin", "sheep farm", "shell", "ship anchor", "shopping bag", "shovel", "silver coin", "singing bird", "sink faucet", "skate park", "skateboard ramp", "skeleton key", "ski lift", "skipping rope", "skydiver", "sleeping bag", "slice of cake", "sliding door", "slippers", "small boat", "snail shell", "snake charmer", "snow angel", "snowball fight", "snowboard boots", "snowflake", "snow globe base", "snowman hat", "soap bubbles", "soccer goal", "sock puppet", "soda can", "sofa cushion", "solar panel", "soldier", "sombrero", "songbook", "soup bowl", "space helmet", "space rocket", "spaghetti", "spatula", "speed boat", "spider web corner", "spinach leaf", "spinning top", "sponge cake", "sports car", "spotlight", "spring flower", "sprinkler", "square dance", "squirrel tail", "stadium lights", "stage curtain", "staircase", "stamp collection", "starfish arm", "statue", "steam train", "steering wheel", "stethoscope", "sticker book", "stone bridge", "stop sign", "storm cloud", "straw hat", "strawberry cake", "street lamp", "string lights", "striped shirt", "student desk", "submarine window", "suitcase handle", "summer hat", "sun hat", "sunflower field", "sunglasses case", "sunrise", "sunset beach", "superhero cape", "surfboard fin", "sushi plate", "swan lake", "sweater", "sweet corn", "swimming cap", "swimming goggles", "swing set", "sword shield", "syringe", "table lamp", "table tennis", "taco truck", "tailor shop", "tambourine", "tank top", "tap dancer", "tea cup", "teacher desk", "teapot", "teddy bear", "telephone booth", "telescope lens", "television remote", "tennis racket", "tent peg", "test tube", "thanksgiving dinner", "theater mask", "thermometer tube", "thinking cap", "thunder cloud", "ticket booth", "tidal wave", "tie dye shirt", "tiger stripes", "time machine", "tin can telephone", "tiny house", "tissue box", "toaster oven", "today newspaper", "toilet brush", "tomato soup", "tool box", "tooth fairy", "toothpaste tube", "top hat", "tornado cloud", "tortoise shell", "totem pole", "tour bus", "towel rack", "toy train", "tractor wheel", "traffic cone", "traffic light pole", "train carriage", "train track", "tram car", "trash can", "travel bag", "treasure map", "tree branch", "tree house ladder", "triangle ruler", "tricycle wheel", "trolley cart", "trombone slide", "trophy cup", "tropical island", "truck driver", "trumpet horn", "tug boat", "tulip flower", "tunnel", "turkey dinner", "turtle shell", "tv antenna", "twin beds", "typewriter", "umbrella stand", "underwater cave", "unicorn horn", "uniform cap", "upside down cake", "vacuum hose", "valentine card", "valley", "vanilla ice cream", "vase flowers", "vegetable basket", "velvet curtain", "vending machine", "vent fan", "violin bow", "volcano ash", "volleyball net", "voting booth", "waffle iron", "wagon wheel", "walking stick", "wall clock", "walnut tree", "wardrobe", "warship", "washing line", "watch strap", "water bottle", "waterfall pool", "water gun", "watering can", "watermelon slice", "wave pool", "wax candle", "weather vane", "wedding dress", "wedding ring", "weight lifting", "wheelbarrow wheel", "whistle", "whiteboard", "wildflower", "wind chime", "window box", "window curtain", "windmill blades", "wind sock", "wine glass", "winter boots", "winter gloves", "wire fence", "wishbone", "witch broom", "wizard hat", "wolf howl", "wooden chair", "wooden spoon", "wool scarf", "work bench", "world globe", "worm farm", "wrapping paper", "wreath", "wrench", "yacht sail", "yarn ball", "yellow taxi", "yoga mat", "yogurt cup", "yoyo string", "zebra stripes", "zipper jacket", "zoo gate"];
 const WORDS_BY_LANGUAGE={
 English:WORDS,
-Hindi:['seb','kela','billi','kutta','haathi','machli','guitar','ghar','aam','naav','chand','naak','santra','pizza','rani','baarish','suraj','train','chhata','bansuri','mor','bandar','narangi','tota','khargosh','saamp','bagh','ped','paani','kitaab','kursi','darwaza','phool','aankh','haath','garam chai','teddy bear'],
-Spanish:['manzana','platano','gato','perro','elefante','pez','guitarra','casa','helado','chaqueta','cometa','leon','luna','nariz','naranja','pizza','reina','arcoiris','sol','tren','paraguas','violin','ballena','cebra','avion','globo','camara','delfin','huevo','flor','sombrero','isla','koala','mono','pulpo','pinguino','cohete','tigre','volcan','bicicleta'],
-French:['pomme','banane','chat','chien','elephant','poisson','guitare','maison','glace','veste','lion','lune','nez','orange','pizza','reine','soleil','train','parapluie','violon','baleine','zebre','avion','ballon','camera','dauphin','oeuf','fleur','chapeau','ile','koala','singe','pieuvre','pingouin','fusee','tigre','velo','arc-en-ciel','cerf-volant'],
-German:['apfel','banane','katze','hund','elefant','fisch','gitarre','haus','eis','jacke','drachen','loewe','mond','nase','orange','pizza','koenigin','regenbogen','sonne','zug','regenschirm','geige','wal','zebra','flugzeug','ballon','kamera','delfin','ei','blume','hut','insel','koala','affe','oktopus','pinguin','rakete','schneemann','tiger','fahrrad'],
-Portuguese:['maca','banana','gato','cachorro','elefante','peixe','violao','casa','sorvete','jaqueta','pipa','leao','lua','nariz','laranja','pizza','rainha','sol','trem','violino','baleia','zebra','aviao','balao','camera','golfinho','ovo','flor','chapeu','ilha','coala','macaco','polvo','pinguim','foguete','tigre','bicicleta','arco-iris'],
-Italian:['mela','banana','gatto','cane','elefante','pesce','chitarra','casa','gelato','giacca','aquilone','leone','luna','naso','arancia','pizza','regina','arcobaleno','sole','treno','ombrello','violino','balena','zebra','aereo','palloncino','camera','delfino','uovo','fiore','cappello','isola','koala','scimmia','polpo','pinguino','razzo','tigre','bicicletta']
+Hindi:["doorbeen", "jharna", "skateboard", "prakash stambh", "penguin", "helicopter", "jwala mukhi", "khazana", "kila", "indradhanush", "antariksh yatri", "basketball", "titli", "shivir aag", "chocolate", "dinosaur", "haathi", "aag bujhane wali gaadi", "jiraf", "hamburger", "him shila", "jelly machli", "kangaroo", "keyboard", "jalpari", "pahad", "haar", "notebook", "octopus", "samudri daku", "rocket", "sandwich", "barf ka putla", "makdi", "pandonbi", "toothbrush", "chhata", "unicorn", "pishach", "jadugar", "naav", "avocado", "basta", "baseball", "janamdin cake", "mixer", "pul", "nagfani", "camera", "mombatti", "mela jhula", "illi", "shatranj", "chimni", "sarkas", "nariyal", "compass", "computer", "biskut ka dibba", "charwaha", "magarmachh", "mukut", "cupcake", "parda", "registan dweep", "heera", "dolphin", "donut", "ajgar", "dhol", "baaz", "kaan ki baali", "lift", "seedhi chalne wali", "karkhana", "pari", "pankh", "bada jhula", "jugnu", "aatishbazi", "machli ghar", "machli pakadne ki chhad", "rajhans", "torch", "phool ka gamla", "football", "jangal", "fawwara"],
+Spanish:["telescopio", "cascada", "monopatin", "faro", "pinguino", "helicoptero", "volcan", "tesoro", "castillo", "arcoiris", "astronauta", "baloncesto", "mariposa", "fogata", "chocolate", "dinosaurio", "elefante", "camion de bomberos", "jirafa", "hamburguesa", "iceberg", "medusa", "canguro", "teclado", "sirena", "montana", "collar", "cuaderno", "pulpo", "pirata", "cohete", "sandwich", "muneco de nieve", "arana", "submarino", "cepillo de dientes", "paraguas", "unicornio", "vampiro", "mago", "yate", "aguacate", "mochila", "beisbol", "pastel de cumpleanos", "licuadora", "puente", "cactus", "camara", "vela", "carrusel", "oruga", "tablero de ajedrez", "chimenea", "circo", "coco", "brujula", "computadora", "vaquero", "cocodrilo", "corona", "magdalena", "cortina", "isla desierta", "diamante", "delfin", "donut", "dragon"],
+French:["telescope", "cascade", "skateboard", "phare", "pingouin", "helicoptere", "volcan", "tresor", "chateau", "arc-en-ciel", "astronaute", "basketball", "papillon", "feu de camp", "chocolat", "dinosaure", "elephant", "camion de pompiers", "girafe", "hamburger", "iceberg", "meduse", "kangourou", "clavier", "sirene", "montagne", "collier", "cahier", "pieuvre", "pirate", "fusee", "sandwich", "bonhomme de neige", "araignee", "sous-marin", "brosse a dents", "parapluie", "licorne", "vampire", "magicien", "yacht", "avocat", "sac a dos", "baseball", "gateau anniversaire", "mixeur", "pont", "cactus", "camera", "bougie", "manege", "chenille", "echiquier", "cheminee", "cirque", "noix de coco", "boussole", "ordinateur", "cowboy", "crocodile", "couronne", "cupcake", "rideau", "ile deserte", "diamant", "dauphin", "beignet", "dragon"],
+German:["teleskop", "wasserfall", "skateboard", "leuchtturm", "pinguin", "hubschrauber", "vulkan", "schatz", "schloss", "regenbogen", "astronaut", "basketball", "schmetterling", "lagerfeuer", "schokolade", "dinosaurier", "elefant", "feuerwehrauto", "giraffe", "hamburger", "eisberg", "qualle", "kaenguru", "tastatur", "meerjungfrau", "berg", "halskette", "notizbuch", "oktopus", "pirat", "rakete", "sandwich", "schneemann", "spinne", "u-boot", "zahnbuerste", "regenschirm", "einhorn", "vampir", "zauberer", "yacht", "avocado", "rucksack", "baseball", "geburtstagskuchen", "mixer", "bruecke", "kaktus", "kamera", "kerze", "karussell", "raupe", "schachbrett", "schornstein", "zirkus", "kokosnuss", "kompass", "computer", "cowboy", "krokodil", "krone", "cupcake", "vorhang", "einsame insel", "diamant", "delfin", "donut", "drache"],
+Portuguese:["telescopio", "cachoeira", "skate", "farol", "pinguim", "helicoptero", "vulcao", "tesouro", "castelo", "arco-iris", "astronauta", "basquete", "borboleta", "fogueira", "chocolate", "dinossauro", "elefante", "caminhao de bombeiros", "girafa", "hamburguer", "iceberg", "agua-viva", "canguru", "teclado", "sereia", "montanha", "colar", "caderno", "polvo", "pirata", "foguete", "sanduiche", "boneco de neve", "aranha", "submarino", "escova de dentes", "guarda-chuva", "unicornio", "vampiro", "mago", "iate", "abacate", "mochila", "beisebol", "bolo de aniversario", "liquidificador", "ponte", "cacto", "camera", "vela", "carrossel", "lagarta", "tabuleiro de xadrez", "chamine", "circo", "coco", "bussola", "computador", "cowboy", "crocodilo", "coroa", "cupcake", "cortina", "ilha deserta", "diamante", "golfinho", "donut", "dragao"],
+Italian:["telescopio", "cascata", "skateboard", "faro", "pinguino", "elicottero", "vulcano", "tesoro", "castello", "arcobaleno", "astronauta", "basket", "farfalla", "falo", "cioccolato", "dinosauro", "elefante", "camion dei pompieri", "giraffa", "hamburger", "iceberg", "medusa", "canguro", "tastiera", "sirena", "montagna", "collana", "quaderno", "polpo", "pirata", "razzo", "panino", "pupazzo di neve", "ragno", "sottomarino", "spazzolino", "ombrello", "unicorno", "vampiro", "mago", "yacht", "avocado", "zaino", "baseball", "torta di compleanno", "frullatore", "ponte", "cactus", "macchina fotografica", "candela", "giostra", "bruco", "scacchiera", "camino", "circo", "cocco", "bussola", "computer", "cowboy", "coccodrillo", "corona", "cupcake", "tenda", "isola deserta", "diamante", "delfino", "ciambella", "drago"],
 };
 const COLOURS=['#ffffff','#c0c0c0','#808080','#000000','#ff0000','#ff7f00','#ffff00','#00c000','#00b0f0','#0040ff','#8000ff','#ff00bf','#a0522d','#ffe0bd','#f4c2c2','#ffb347','#fffacd','#90ee90','#add8e6','#b19cd9','#ffc0cb','#8b4513','#006400','#000080','#4b0082','#ffd700'];
 const FACE=['#ffd9a0','#f1c27d','#e0ac69','#c68642','#8d5524','#ffe0bd'];
@@ -156,26 +157,63 @@ async function copyText(text,msg){
   catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg||'Copied!')}catch(_){toast(text)}ta.remove()}
 }
 /* sounds — original WebAudio beeps */
-let audioCtx=null;
-function beep(freq,dur,type,delay){
-  if(muted||volume<=0)return;
+let audioCtx=null,audioUnlocked=false;
+function unlockAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    audioUnlocked=true;
+  }catch(e){}
+}
+document.addEventListener('pointerdown',unlockAudio);
+document.addEventListener('keydown',unlockAudio);
+function beep(freq,dur,type,delay,gainScale){
+  if(muted||volume<=0)return;
+  try{
+    unlockAudio();
+    if(!audioCtx)return;
     const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(volume/100*0.16,t);
+    o.type=type||'sine';o.frequency.value=freq;
+    g.gain.setValueAtTime(volume/100*0.11*(gainScale||1),t);
     g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(audioCtx.destination);
     o.start(t);o.stop(t+dur+0.02);
   }catch(e){}
 }
+/* Original WebAudio sounds (skribbl-like feel, no copied assets).
+   De-duplicated so host+chat triggers never double-play. */
+const lastSfxAt={};
+function playSfx(name,fn){
+  const now=Date.now();
+  if(lastSfxAt[name]&&now-lastSfxAt[name]<350)return;
+  lastSfxAt[name]=now;fn();
+}
 const sfx={
-  click:()=>beep(620,.07,'triangle'),
-  join:()=>{beep(660,.1,'sine');beep(880,.12,'sine',.09)},
-  correct:()=>{beep(784,.12,'sine');beep(1047,.18,'sine',.1)},
-  start:()=>{beep(523,.12,'triangle');beep(659,.12,'triangle',.11);beep(784,.16,'triangle',.22)},
-  end:()=>{beep(659,.14,'triangle');beep(523,.2,'triangle',.13)},
-  tick:()=>beep(1050,.05,'square'),
-  win:()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',i*.14))}
+  click:()=>playSfx('click',()=>beep(620,.06,'triangle',0,.55)),
+  join:()=>playSfx('join',()=>{beep(660,.09,'sine',0,.7);beep(880,.11,'sine',.08,.7)}),
+  leave:()=>playSfx('leave',()=>{beep(520,.09,'sine',0,.6);beep(392,.12,'sine',.08,.6)}),
+  correct:()=>playSfx('correct',()=>{beep(784,.11,'sine',0,.8);beep(1047,.16,'sine',.09,.8)}),
+  close:()=>playSfx('close',()=>{beep(880,.07,'triangle',0,.6);beep(880,.07,'triangle',.1,.6)}),
+  start:()=>playSfx('start',()=>{beep(523,.11,'triangle',0,.8);beep(659,.11,'triangle',.1,.8);beep(784,.15,'triangle',.2,.8)}),
+  turn:()=>playSfx('turn',()=>{beep(587,.09,'triangle',0,.65);beep(740,.11,'triangle',.08,.65)}),
+  choose:()=>playSfx('choose',()=>{beep(700,.07,'triangle',0,.65);beep(933,.09,'triangle',.06,.65)}),
+  round:()=>playSfx('round',()=>{beep(659,.1,'triangle',0,.7);beep(784,.13,'triangle',.09,.7)}),
+  end:()=>playSfx('end',()=>{beep(659,.12,'triangle',0,.7);beep(523,.16,'triangle',.11,.7)}),
+  tick:()=>beep(980,.045,'sine',0,.38),
+  timeUp:()=>playSfx('timeUp',()=>{beep(880,.14,'triangle',0,.85);beep(659,.16,'triangle',.13,.85);beep(440,.24,'triangle',.28,.85)}),
+  win:()=>playSfx('win',()=>{[523,659,784,1047,1319].forEach((f,i)=>beep(f,.2,'triangle',i*.13,.85))})
 };
+let lastTickSecond=null,lastTickPhase='';
+function timerTickSound(left,phase){
+  left=Math.ceil(left);
+  if(phase!=='drawing'||left>10||left<=0)return;
+  const key=phase+':'+left+':'+(state&&state.drawerId||'');
+  if(lastTickSecond===key)return;
+  lastTickSecond=key;sfx.tick();
+}
+document.addEventListener('click',e=>{
+  const b=e.target&&e.target.closest?e.target.closest('button'):null;
+  if(b&&!b.disabled)sfx.click();
+});
 /* Voice announcements: '<Username> has guessed the word' spoken aloud
    on every client via speechSynthesis. Never reveals the word. */
 function announceGuess(name){
@@ -303,18 +341,59 @@ function setConnStatus(text){
 }
 
 /* ---------- presence + friends + invites ---------- */
+/* Primary presence namespace is game-specific (fewer numeric-UID clashes).
+   Old namespaces are still tried/listened on for compatibility. */
 const presenceId=code=>{
+  const c=normalizeShortCode(code);
+  return isNumericUid(c)?'dg2-drawguess-uid-'+c:'dg2-drawguess-friend-'+c.toLowerCase();
+};
+const oldPresenceId=code=>{
   const c=normalizeShortCode(code);
   return isNumericUid(c)?'dg2-uid-'+c:'dg2-friend-'+c.toLowerCase();
 };
 const legacyPresenceId=suffix=>'dg2-friend-'+String(suffix).toLowerCase();
 function presenceIdsFor(friend){
-  const ids=[presenceId(friend&&friend.code?friend.code:friend)];
+  const code=friend&&friend.code?friend.code:friend;
+  const ids=[presenceId(code),oldPresenceId(code)];
   const legacy=friend&&friend.legacyCode;
   if(legacy){const id=legacyPresenceId(legacy);if(!ids.includes(id))ids.push(id)}
-  return ids;
+  return [...new Set(ids)];
+}
+function myIdentityPayload(){
+  return{fromCode:friendCode,legacyCode:legacyFriendCode||undefined,
+    fromName:myName||'Player',avatar:avatar};
+}
+/* Map an incoming identity to a saved friend/recent entry. If a friend
+   migrated from a letter UID to a numeric UID, update their saved code
+   (keeping the letter code as legacy alias) instead of treating the
+   numeric UID as a stranger — this was breaking online/invite status. */
+function mapIncomingIdentity(data){
+  const code=normalizeShortCode(data&&data.fromCode);
+  const legacy=normalizeShortCode(data&&data.legacyCode);
+  if(!isShortCode(code)||code===friendCode)return code;
+  const match=list=>list.find(x=>x.code===code||(legacy&&x.code===legacy)||
+    (x.legacyCode&&(x.legacyCode===code||(legacy&&x.legacyCode===legacy))));
+  const f=match(friends),r=match(recentPlayers);
+  [f,r].forEach(entry=>{
+    if(!entry)return;
+    const oldCode=entry.code;
+    if(oldCode!==code){
+      entry.legacyCode=entry.legacyCode||oldCode;
+      entry.code=code;
+      if(friendStatus[oldCode]!==undefined){friendStatus[code]=friendStatus[oldCode];delete friendStatus[oldCode]}
+      if(friendRoomStatus[oldCode]!==undefined){friendRoomStatus[code]=friendRoomStatus[oldCode];delete friendRoomStatus[oldCode]}
+      pendingFriendAdds.forEach(x=>{if(x.code===oldCode)x.code=code});
+    }
+    if(legacy&&legacy!==code&&!entry.legacyCode)entry.legacyCode=legacy;
+  });
+  if(f){if(data.fromName)f.name=String(data.fromName).slice(0,16);if(data.avatar)f.avatar=data.avatar;saveFriends()}
+  if(r)saveRecent();
+  if(f||r)savePendingAdds();
+  return code;
 }
 let presencePeer=null,presenceReady=false,pendingInvite=null,legacyPresencePeer=null;
+let aliasPresencePeers=[];
+const pendingPresenceAttempts=new Map(); // peerId -> Set<failFn>
 const friendStatus={}; // code -> true/false/undefined
 const friendRoomStatus={}; // code -> {roomCode,phase} | null
 function myRoomPresence(){
@@ -332,8 +411,8 @@ function broadcastPresenceUpdate(){
   lastPresenceSent=sig;lastPresenceSentAt=now;
   friends.forEach(f=>{
     connectPresence(f,conn=>{
-      try{conn.send({type:'presence',fromCode:friendCode,fromName:myName||'Player',avatar:avatar,room:room})}catch(e){}
-      setTimeout(()=>{try{conn.close()}catch(e){}},500);
+      try{conn.send(Object.assign({type:'presence',room:room},myIdentityPayload()))}catch(e){}
+      setTimeout(()=>{try{conn.close()}catch(e){}},1200);
     },()=>{},2000);
   });
 }
@@ -346,35 +425,86 @@ function handlePresenceConnection(conn){
   conn.on('data',data=>{
     if(!data)return;
     if(data.type==='ping'){
-      try{conn.send({type:'pong',fromCode:friendCode,fromName:myName||'Player',avatar:avatar,room:myRoomPresence()})}catch(e){}
+      try{conn.send(Object.assign({type:'pong',room:myRoomPresence()},myIdentityPayload()))}catch(e){}
     }
     if(data.type==='presence'){
-      const code=normalizeShortCode(data.fromCode);
+      const code=mapIncomingIdentity(data);
       if(isShortCode(code)&&code!==friendCode){
         friendStatus[code]=true;
         friendRoomStatus[code]=data.room&&data.room.roomCode?data.room:null;
-        const f=friends.find(x=>x.code===code);
-        if(f){if(data.fromName)f.name=String(data.fromName).slice(0,16);if(data.avatar)f.avatar=data.avatar;saveFriends()}
-        renderFriends();
+        renderFriends();maybeRenderInviteList();
       }
     }
-    if(data.type==='invite')showInvite(data);
-    if(data.type==='friend-add')receiveFriendAdd(data);
+    if(data.type==='invite'){
+      mapIncomingIdentity(data);showInvite(data);
+      try{conn.send(Object.assign({type:'invite-ack',roomCode:data.roomCode},myIdentityPayload()))}catch(e){}
+    }
+    if(data.type==='friend-add'){
+      receiveFriendAdd(data);
+      try{conn.send(Object.assign({type:'friend-add-ack'},myIdentityPayload()))}catch(e){}
+    }
   });
 }
 /* Try the short-code presence ID first, then the old long-code ID, so
    friends who have not updated yet can still be reached. */
 function connectPresence(friend,onOpen,onFail,timeoutMs){
+  if(!presencePeer){onFail();return}
   const ids=presenceIdsFor(friend);let idx=0,done=false;
   const attempt=()=>{
     if(done)return;
     if(idx>=ids.length){done=true;onFail();return}
-    const conn=presencePeer.connect(ids[idx++],{reliable:true});
-    const timer=setTimeout(()=>{try{conn.close()}catch(e){}attempt()},timeoutMs||2500);
-    conn.on('open',()=>{if(done)return;done=true;clearTimeout(timer);onOpen(conn)});
-    conn.on('error',()=>{clearTimeout(timer);attempt()});
+    const targetId=ids[idx++];
+    let conn;
+    try{conn=presencePeer.connect(targetId,{reliable:true})}catch(e){attempt();return}
+    let settled=false;
+    const fail=()=>{
+      if(settled||done)return;settled=true;
+      clearTimeout(timer);
+      const set=pendingPresenceAttempts.get(targetId);
+      if(set){set.delete(fail);if(!set.size)pendingPresenceAttempts.delete(targetId)}
+      try{conn.close()}catch(e){}
+      attempt();
+    };
+    const timer=setTimeout(fail,timeoutMs||2000);
+    if(!pendingPresenceAttempts.has(targetId))pendingPresenceAttempts.set(targetId,new Set());
+    pendingPresenceAttempts.get(targetId).add(fail);
+    conn.on('open',()=>{
+      if(settled||done)return;settled=true;done=true;clearTimeout(timer);
+      const set=pendingPresenceAttempts.get(targetId);
+      if(set){set.delete(fail);if(!set.size)pendingPresenceAttempts.delete(targetId)}
+      onOpen(conn);
+    });
+    conn.on('error',fail);
   };
   attempt();
+}
+function onPresencePeerError(e){
+  /* peer-unavailable just means that friend/alias is offline. It must NOT
+     mark our own presence dead (that was breaking every later invite). */
+  if(e&&e.type==='peer-unavailable'){
+    const m=/peer\s+(\S+)/i.exec(String(e.message||e||''));
+    const id=m&&m[1];
+    const set=id&&pendingPresenceAttempts.get(id);
+    if(set)[...set].forEach(fn=>fn());
+    return;
+  }
+  if(e&&e.type==='unavailable-id'){
+    /* Our UID is already registered (stale session or clash). Retry the
+       SAME UID a few times instead of silently changing UID and breaking
+       every friend's saved code. */
+    if(presenceUidAttempts<5){presenceUidAttempts++;schedulePresenceRestart()}
+    else{
+      const old=friendCode;
+      legacyFriendCode=legacyFriendCode||old;
+      friendCode=randNumericUid();presenceUidAttempts=0;
+      store.set('friendCode',friendCode);store.set('legacyFriendCode',legacyFriendCode);
+      renderMyUid();renderHomeFriends();schedulePresenceRestart();
+    }
+    return;
+  }
+  if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
+    presenceReady=false;schedulePresenceRestart();
+  }
 }
 let presenceRestartTimer=null,presenceUidAttempts=0;
 function schedulePresenceRestart(){
@@ -383,7 +513,8 @@ function schedulePresenceRestart(){
     presenceRestartTimer=null;
     try{if(presencePeer)presencePeer.destroy()}catch(e){}
     try{if(legacyPresencePeer)legacyPresencePeer.destroy()}catch(e){}
-    presencePeer=null;legacyPresencePeer=null;presenceReady=false;
+    aliasPresencePeers.forEach(pp=>{try{pp.destroy()}catch(e){}});
+    presencePeer=null;legacyPresencePeer=null;aliasPresencePeers=[];presenceReady=false;
     startPresence();
   },3000);
 }
@@ -394,23 +525,21 @@ function startPresence(){
     presencePeer.on('open',()=>{presenceReady=true;presenceUidAttempts=0;refreshFriendStatus();retryPendingFriendAdds()});
     presencePeer.on('connection',handlePresenceConnection);
     presencePeer.on('disconnected',()=>{presenceReady=false;try{presencePeer.reconnect()}catch(e){schedulePresenceRestart()}});
-    presencePeer.on('error',e=>{
-      presenceReady=false;
-      if(e&&e.type==='unavailable-id'&&isNumericUid(friendCode)&&presenceUidAttempts<8){
-        // Numeric UID taken — generate another numeric UID and retry presence.
-        presenceUidAttempts++;
-        friendCode=randNumericUid();
-        store.set('friendCode',friendCode);
-        renderMyUid();renderHomeFriends();
-        schedulePresenceRestart();
-      }
-      else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type))schedulePresenceRestart();
+    presencePeer.on('error',onPresencePeerError);
+    /* Alias peers: old namespace for current UID + legacy letter UID,
+       so friends on older builds / with old saved codes still reach us. */
+    const aliasIds=[oldPresenceId(friendCode)];
+    if(legacyFriendCode)aliasIds.push(legacyPresenceId(legacyFriendCode));
+    [...new Set(aliasIds)].forEach(id=>{
+      try{
+        const ap=new Peer(id,PEER_CONFIG);
+        ap.on('connection',handlePresenceConnection);
+        ap.on('error',()=>{}); // alias clash/offline is non-fatal
+        ap.on('disconnected',()=>{try{ap.reconnect()}catch(e){}});
+        aliasPresencePeers.push(ap);
+        if(id===legacyPresenceId(legacyFriendCode||''))legacyPresencePeer=ap;
+      }catch(e){}
     });
-    if(legacyFriendCode){ // alias so old shared codes still reach us
-      legacyPresencePeer=new Peer(legacyPresenceId(legacyFriendCode),PEER_CONFIG);
-      legacyPresencePeer.on('connection',handlePresenceConnection);
-      legacyPresencePeer.on('error',()=>{});
-    }
   }catch(e){}
 }
 function showInvite(data){
@@ -437,10 +566,21 @@ function sendInviteToFriend(friend){
     const link=roomLink();
     if(!presencePeer||!presenceReady){copyText(link,'Invite link copied — send it to '+friend.name);return}
     connectPresence(friend,conn=>{
-      try{conn.send({type:'invite',fromName:myName||'Player',fromCode:friendCode,roomCode:roomCode,link:link})}catch(e){}
-      toast('Invite sent to '+friend.name+' 🎮');sfx.join();
-      setTimeout(()=>{try{conn.close()}catch(e){}},600);
-    },()=>copyText(link,'Friend offline — invite link copied to send them'),3000);
+      let acked=false;
+      const finish=()=>{
+        if(acked)return;acked=true;
+        toast('Invite sent to '+friend.name+' 🎮');sfx.join();
+        setTimeout(()=>{try{conn.close()}catch(e){}},400);
+      };
+      conn.on('data',data=>{
+        if(data&&data.type==='invite-ack'){mapIncomingIdentity(data);finish()}
+      });
+      try{conn.send(Object.assign({type:'invite',roomCode:roomCode,link:link},myIdentityPayload()))}catch(e){}
+      /* Keep the connection open until ack. Older builds show the popup
+         but send no ack, so an opened connection still counts as sent
+         after a short wait instead of wrongly copying the link. */
+      setTimeout(finish,2500);
+    },()=>copyText(link,'Friend offline — invite link copied to send them'),2500);
   };
   if(inRoom&&roomCode)doSend();
   else{pendingInvite=friend;toast('Creating your room, then inviting '+friend.name+'…');createRoom()}
@@ -494,9 +634,17 @@ function queueFriendAdd(entry){
 function deliverFriendAdd(entry){
   if(!presencePeer||!presenceReady)return; // retried on presence open / interval
   connectPresence(entry,conn=>{
-    try{conn.send({type:'friend-add',fromCode:friendCode,fromName:myName||'Player',avatar:avatar})}catch(e){}
-    pendingFriendAdds=pendingFriendAdds.filter(x=>x.code!==entry.code);savePendingAdds();
-    setTimeout(()=>{try{conn.close()}catch(e){}},600);
+    let done=false;
+    const finish=()=>{
+      if(done)return;done=true;
+      pendingFriendAdds=pendingFriendAdds.filter(x=>x.code!==entry.code);savePendingAdds();
+      setTimeout(()=>{try{conn.close()}catch(e){}},400);
+    };
+    conn.on('data',data=>{
+      if(data&&data.type==='friend-add-ack'){mapIncomingIdentity(data);finish()}
+    });
+    try{conn.send(Object.assign({type:'friend-add'},myIdentityPayload()))}catch(e){}
+    setTimeout(()=>{try{conn.close()}catch(e){}},3000); // no ack: stays pending, retried
   },()=>{/* still offline — stays pending, retried later */},2500);
 }
 function retryPendingFriendAdds(){
@@ -504,16 +652,17 @@ function retryPendingFriendAdds(){
   pendingFriendAdds.slice().forEach(entry=>deliverFriendAdd(entry));
 }
 function receiveFriendAdd(data){
-  const code=normalizeShortCode(data&&data.fromCode);
+  const code=mapIncomingIdentity(data);
   if(!isShortCode(code)||code===friendCode)return;
   if(removedFriendUids.has(code))return; // deliberately removed — do not re-add
   const name=String(data.fromName||'Friend').slice(0,16);
-  const existing=friends.find(f=>f.code===code);
+  const existing=friends.find(f=>f.code===code||(data.legacyCode&&f.code===normalizeShortCode(data.legacyCode)));
   if(existing){
     existing.name=name;if(data.avatar)existing.avatar=data.avatar;
     saveFriends();renderFriends();return;
   }
   const entry={code:code,name:name};
+  if(data.legacyCode&&normalizeShortCode(data.legacyCode)!==code)entry.legacyCode=normalizeShortCode(data.legacyCode);
   if(data.avatar)entry.avatar=data.avatar;
   friends.push(entry);saveFriends();renderFriends();checkFriendOnline(entry);
   toast(name+' added you as a friend 👥');sfx.join();
@@ -521,15 +670,16 @@ function receiveFriendAdd(data){
 function addFriend(input,name,options){
   const raw=String(input||'').trim();
   const allowLegacy=!!(options&&options.allowLegacy);
-  if(!allowLegacy&&!/^[0-9]{5}$/.test(raw.replace(/\s+/g,''))){
-    toast('UID is numbers only — enter 5 digits like 48291');return false;
+  if(!allowLegacy&&!/^[0-9]{5}$/.test(raw.replace(/\s+/g,''))&&
+     !/^[A-Za-z0-9]{5}$/.test(raw.replace(/\s+/g,''))){
+    toast('Enter their 5-digit UID like 48291');return false;
   }
   const code=normalizeShortCode(input);
   if(!isShortCode(code)){toast('UID is numbers only — enter 5 digits like 48291');return false}
   if(code===friendCode){toast('That is your own UID 🙂');return false}
   if(isFriend(code)){toast('Already in your friend list');return false}
   removedFriendUids.delete(code);saveRemoved(); // manual re-add clears removal
-  const legacy=legacySuffix(input);
+  const legacy=legacySuffix(input)||(!isNumericUid(code)?code:'');
   const entry={code:code,name:(name||'Friend').slice(0,16)};
   if(legacy&&legacy!==code)entry.legacyCode=legacy;
   friends.push(entry);saveFriends();renderFriends();checkFriendOnline(entry);
@@ -543,14 +693,17 @@ function recordRecentPlayers(players){
   players.forEach(p=>{
     const code=normalizeShortCode(p&&p.friendCode);
     if(!isShortCode(code)||code===friendCode)return;
-    const existing=recentPlayers.find(x=>x.code===code);
+    const legacy=normalizeShortCode(p&&p.legacyCode);
+    const existing=recentPlayers.find(x=>x.code===code||(legacy&&x.code===legacy)||(x.legacyCode&&x.legacyCode===code));
     if(existing){
+      if(existing.code!==code){existing.legacyCode=existing.legacyCode||existing.code;existing.code=code;changed=true}
+      if(legacy&&legacy!==code&&!existing.legacyCode){existing.legacyCode=legacy;changed=true}
       if(existing.name!==p.name||JSON.stringify(existing.avatar)!==JSON.stringify(p.avatar)){
         existing.name=String(p.name||'Player').slice(0,16);existing.avatar=p.avatar;changed=true;
       }
       if(now-(existing.lastPlayed||0)>60000){existing.lastPlayed=now;changed=true}
     }else{
-      recentPlayers.unshift({code:code,name:String(p.name||'Player').slice(0,16),avatar:p.avatar,lastPlayed:now});
+      recentPlayers.unshift({code:code,legacyCode:(legacy&&legacy!==code)?legacy:undefined,name:String(p.name||'Player').slice(0,16),avatar:p.avatar,lastPlayed:now});
       changed=true;
     }
   });
@@ -669,12 +822,11 @@ function checkFriendOnline(friend){
     };
     conn.on('data',data=>{
       if(data&&data.type==='pong'){
-        const f=friends.find(x=>x.code===code);
-        if(f){if(data.fromName)f.name=String(data.fromName).slice(0,16);if(data.avatar)f.avatar=data.avatar;saveFriends()}
+        mapIncomingIdentity(data);
         finish(data.room&&data.room.roomCode?data.room:null);
       }
     });
-    try{conn.send({type:'ping'})}catch(e){}
+    try{conn.send(Object.assign({type:'ping'},myIdentityPayload()))}catch(e){}
     // Old builds reply with a bare pong / no room info — still online.
     setTimeout(()=>finish(friendRoomStatus[code]||null),1500);
   },()=>{
@@ -703,10 +855,10 @@ let ratedThisTurn=false;
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
 function defaultSettings(){return{maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Normal',wordCount:3,hints:2,customWords:'',customOnly:false}}
-function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,score:0,host:isHost,mic:micOn,connected:true}}
+function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,host:isHost,mic:micOn,connected:true}}
 function newState(){
   return{phase:'lobby',players:[mePlayer()],settings:defaultSettings(),round:0,order:[],turnIdx:0,
-    drawerId:null,word:null,choices:[],endsAt:0,timeLeft:0,revealed:[],guessed:[],turnPoints:{},lastWord:null,rated:{}};
+    drawerId:null,word:null,choices:[],usedWords:[],endsAt:0,timeLeft:0,revealed:[],guessed:[],turnPoints:{},lastWord:null,rated:{}};
 }
 function ensureName(){
   if(!identitySet||!myName){openIdentityPopup();return false}
@@ -718,14 +870,25 @@ function ensureName(){
 let recentJoinCode='';
 function renderRecentJoinCode(){
   const chip=$('recentJoinChip');if(!chip)return;
-  if(recentJoinCode){chip.textContent='🕐 Recent: '+recentJoinCode;chip.classList.remove('hidden')}
-  else chip.classList.add('hidden');
+  const input=$('joinCodeInput');
+  const inputCode=input?normalizeShortCode(input.value):'';
+  /* Never duplicate: if the input already shows the recent code, hide chip. */
+  if(recentJoinCode&&inputCode!==recentJoinCode){
+    chip.textContent='🕐 Recent: '+recentJoinCode;
+    chip.title='Tap to fill, long-press/right-click to clear';
+    chip.classList.remove('hidden');
+  }else chip.classList.add('hidden');
 }
 function saveRecentJoinCode(code){
+  /* Only called after a room is successfully created/joined.
+     Does NOT pre-fill the Join input. */
   code=normalizeShortCode(code);
   if(!isShortCode(code))return;
   recentJoinCode=code;store.set('recentJoinCode',code);
-  const input=$('joinCodeInput');if(input)input.value=code;
+  renderRecentJoinCode();
+}
+function clearRecentJoinCode(){
+  recentJoinCode='';store.set('recentJoinCode','');
   renderRecentJoinCode();
 }
 (function loadRecentJoinCode(){
@@ -735,11 +898,20 @@ function saveRecentJoinCode(code){
     });
   }catch(e){}
   const saved=normalizeShortCode(store.get('recentJoinCode',''));
-  if(isShortCode(saved)){recentJoinCode=saved;$('joinCodeInput').value=saved}
-  else{recentJoinCode='';store.set('recentJoinCode','');$('joinCodeInput').value=''}
+  recentJoinCode=isShortCode(saved)?saved:'';
+  if(!recentJoinCode)store.set('recentJoinCode','');
+  $('joinCodeInput').value=''; // Join input always opens empty
   renderRecentJoinCode();
 })();
-$('recentJoinChip').onclick=()=>{sfx.click();$('joinCodeInput').value=recentJoinCode;$('joinCodeInput').focus()};
+$('joinCodeInput').addEventListener('input',renderRecentJoinCode);
+$('recentJoinChip').onclick=()=>{sfx.click();$('joinCodeInput').value=recentJoinCode;renderRecentJoinCode();$('joinCodeInput').focus()};
+$('recentJoinChip').addEventListener('contextmenu',e=>{e.preventDefault();clearRecentJoinCode();toast('Recent room cleared')});
+let recentChipPressTimer=null;
+$('recentJoinChip').addEventListener('pointerdown',()=>{
+  recentChipPressTimer=setTimeout(()=>{clearRecentJoinCode();toast('Recent room cleared')},700);
+});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>
+  $('recentJoinChip').addEventListener(ev,()=>clearTimeout(recentChipPressTimer)));
 function createRoom(codeOverride){
   if(!ensureName())return;
   if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
@@ -748,6 +920,7 @@ function createRoom(codeOverride){
   peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
   peer.on('open',id=>{
     myId=id;state=newState();actions=[];redoStack=[];clearCanvasLocal();saveActiveRoomSession(true);
+    saveRecentJoinCode(roomCode);
     enterGameUI();broadcastState();sysMsg('Room created! Share the link with friends.','join');sfx.join();
     if(pendingInvite){const f=pendingInvite;pendingInvite=null;setTimeout(()=>sendInviteToFriend(f),400)}
   });
@@ -766,7 +939,7 @@ function createRoom(codeOverride){
 }
 function createRoomRetry(){const keep=roomCode;leaveRoom(true);intentionalLeave=false;roomCode=keep;isHost=true;inRoom=true;
   peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
-  peer.on('open',id=>{myId=id;state=newState();actions=[];redoStack=[];enterGameUI();broadcastState()});
+  peer.on('open',id=>{myId=id;state=newState();actions=[];redoStack=[];saveRecentJoinCode(roomCode);enterGameUI();broadcastState()});
   peer.on('connection',conn=>hostOnConnection(conn));peer.on('call',call=>answerVoice(call));
   peer.on('disconnected',()=>{if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');try{peer.reconnect()}catch(e){}}});
   peer.on('error',e=>{
@@ -780,7 +953,6 @@ function joinRoom(code){
   if(!ensureName())return;
   code=normalizeShortCode(code);
   if(!isShortCode(code)){toast('Enter the 5-character room code');return}
-  saveRecentJoinCode(code); // latest entered code wins, always
   if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
@@ -812,8 +984,8 @@ function connectToHost(first){
   },8000);
   hostConn.on('open',()=>{
     opened=true;clearTimeout(timer);reconnectAttempts=0;lastHostPong=Date.now();setConnStatus('');
-    hostConn.send({type:'join',name:myName,avatar:avatar,friendCode:friendCode,sessionId:mySessionId,mic:micOn,reconnect:!first});
-    saveActiveRoomSession(false);
+    hostConn.send({type:'join',name:myName,avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,sessionId:mySessionId,mic:micOn,reconnect:!first});
+    saveRecentJoinCode(roomCode);saveActiveRoomSession(false);
     enterGameUI();
     if(first)$('lobbyStatus').textContent='Joining room…';
   });
@@ -840,6 +1012,7 @@ function scheduleGuestReconnect(){
   reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectToHost(false)},delay);
 }
 function leaveRoom(silent){
+  if(!silent){clearRecentJoinCode();const ji=$('joinCodeInput');if(ji)ji.value=''}
   intentionalLeave=true;
   if(!silent)clearActiveRoomSession();
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
@@ -866,7 +1039,7 @@ function togglePlayPanel(){
   const panel=$('playPanel'),open=panel.classList.toggle('hidden')===false;
   if(open)closeHomePopups('playPanel');
   $('playBtn').setAttribute('aria-expanded',String(open));
-  if(open)renderRecentJoinCode();
+  if(open){$('joinCodeInput').value='';renderRecentJoinCode()} // input opens empty, recent is only a chip
 }
 $('playBtn').onclick=()=>{
   sfx.click();
@@ -959,6 +1132,7 @@ function hostOnData(conn,data){
       existing.name=String(data.name||existing.name).slice(0,16);
       if(data.avatar)existing.avatar=data.avatar;
       if(validCode)existing.friendCode=validCode;
+      if(data.legacyCode)existing.legacyCode=normalizeShortCode(data.legacyCode);
       if(data.sessionId)existing.sessionId=data.sessionId;
       existing.mic=!!data.mic;existing.connected=true;
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
@@ -970,7 +1144,8 @@ function hostOnData(conn,data){
     if(state.players.length>=state.settings.maxPlayers){conn.send({type:'rejected',reason:'Room is full'});setTimeout(()=>conn.close(),300);return}
     guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:data.avatar||avatar,
-      friendCode:validCode,sessionId:data.sessionId||'',score:0,host:false,mic:!!data.mic,connected:true});
+      friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
+      sessionId:data.sessionId||'',score:0,host:false,mic:!!data.mic,connected:true});
     broadcastChat({kind:'join',text:data.name+' joined the room!'});
     sfx.join();broadcastState();
     conn.send({type:'actions',actions:actions});
@@ -1112,7 +1287,10 @@ function startChoosing(){
   state.drawerId=state.order[state.turnIdx];
   state.phase='choosing';state.word=null;state.guessed=[];state.turnPoints={};state.revealed=[];state.rated={};
   actions=[];redoStack=[];broadcastActions();
-  const pool=wordPool().slice(),choices=[];
+  state.usedWords=state.usedWords||[];
+  let pool=[...new Set(wordPool())].filter(w=>!state.usedWords.includes(w));
+  if(pool.length<state.settings.wordCount){state.usedWords=[];pool=[...new Set(wordPool())]}
+  const choices=[];
   while(choices.length<state.settings.wordCount&&pool.length)choices.push(pool.splice(ri(pool.length),1)[0]);
   state.choices=choices;
   state.endsAt=Date.now()+15000;state.timeLeft=15;
@@ -1123,7 +1301,7 @@ function startChoosing(){
 function chooseWord(p,word){
   if(!isHost||state.phase!=='choosing'||state.drawerId!==p.id)return;
   if(!state.choices.includes(word))return;
-  state.word=word;state.phase='drawing';
+  state.word=word;state.phase='drawing';state.usedWords=state.usedWords||[];if(!state.usedWords.includes(word))state.usedWords.push(word);
   state.endsAt=Date.now()+state.settings.drawTime*1000;state.timeLeft=state.settings.drawTime;
   broadcastChat({kind:'system',text:p.name+' is drawing now!'});
   broadcastState();
@@ -1180,8 +1358,9 @@ function allGuessed(){
   const guessers=state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false);
   return guessers.length>0&&guessers.every(p=>state.guessed.includes(p.id));
 }
-function endTurn(){
+function endTurn(reason){
   if(state.phase==='turnEnd'||state.phase==='podium')return;
+  const timedOut=reason==='timeout'&&state.phase==='drawing';
   // drawer bonus
   const drawer=playerById(state.drawerId);
   if(drawer&&state.guessed.length)
@@ -1189,8 +1368,10 @@ function endTurn(){
   Object.entries(state.turnPoints).forEach(([id,pts])=>{const p=playerById(id);if(p)p.score+=pts});
   state.lastWord=state.word;state.phase='turnEnd';
   state.endsAt=Date.now()+3500;state.timeLeft=3;
-  if(state.word)broadcastChat({kind:'join',text:"The word was '"+state.word+"'"});
-  sfx.end();broadcastState();
+  if(timedOut)broadcastChat({kind:'system',text:"⏰ Time up! The word was '"+state.word+"'"});
+  else if(state.word)broadcastChat({kind:'system',text:"The word was '"+state.word+"'"});
+  if(!timedOut)sfx.end();
+  broadcastState();
 }
 function nextTurn(){
   state.turnIdx++;
@@ -1255,7 +1436,7 @@ setInterval(()=>{
     if(left!==state.timeLeft){
       state.timeLeft=left;
       const revealedBefore=state.revealed.length;
-      if(state.phase==='drawing'){hintSchedule();if(left<=5&&left>0)sfx.tick()}
+      if(state.phase==='drawing'){hintSchedule();timerTickSound(left,state.phase)}
       if(state.revealed.length!==revealedBefore)broadcastState();
       else{
         // Lightweight tick instead of full state every second.
@@ -1268,7 +1449,7 @@ setInterval(()=>{
         const drawer=playerById(state.drawerId);
         if(drawer&&state.choices.length)chooseWord(drawer,state.choices[0]);else endTurn();
       }
-      else if(state.phase==='drawing')endTurn();
+      else if(state.phase==='drawing')endTurn('timeout');
       else if(state.phase==='turnEnd')nextTurn();
       else if(state.phase==='podium')backToLobby();
     }
@@ -1301,7 +1482,8 @@ function guestOnData(data){
   if(data.type==='ping'){if(hostConn&&hostConn.open)try{hostConn.send({type:'pong'})}catch(e){}return}
   if(data.type==='pong'){lastHostPong=Date.now();return}
   if(data.type==='tick'){
-    if(state){state.timeLeft=data.timeLeft;$('timerText').textContent=data.timeLeft}
+    if(state){state.timeLeft=data.timeLeft;$('timerText').textContent=data.timeLeft;
+      timerTickSound(data.timeLeft,state.phase)}
     return;
   }
   if(data.type==='state'){state=data.state;renderState(state)}
@@ -1531,6 +1713,17 @@ function addChat(msg){
   if(wasNearBottom||chatPinnedToBottom||msg.fromId===myId)scrollChatToBottom();
   else{unreadChatCount++;updateChatNewBtn()}
   if(msg.kind==='guess'&&msg.fromId)showBubble(msg.fromId,msg.text);
+  if(msg.kind==='join')sfx.join();
+  else if(msg.kind==='leave')sfx.leave();
+  else if(msg.kind==='close')sfx.close();
+  else if(msg.kind==='winner')sfx.win();
+  else if(msg.kind==='system'){
+    const t=msg.text||'';
+    if(/^Game started/.test(t))sfx.start();
+    else if(/^Round \d+ of/.test(t))sfx.round();
+    else if(/is choosing a word|is drawing now/.test(t))sfx.turn();
+    else if(/^⏰ Time up/.test(t))sfx.timeUp();
+  }
   if(msg.kind==='correct'){sfx.correct();
     const m=/^(.+?) guessed the word/.exec(msg.text||'');
     announceGuess(msg.announceName||(m&&m[1]));}
@@ -1627,7 +1820,7 @@ function renderOverlay(s){
       const box=ov.querySelector('.word-choices');
       (s.choices||[]).forEach(w=>{
         const b=document.createElement('button');b.textContent=w;
-        b.onclick=()=>{sfx.click();sendToHost({type:'choose',word:w})};
+        b.onclick=()=>{sfx.choose();sendToHost({type:'choose',word:w})};
         box.appendChild(b);
       });
     }else{
@@ -1792,16 +1985,16 @@ let aiMode=false,aiTimer=null,aiDrawTimer=null,aiTimeouts=[],aiTurn=0,aiUsedWord
 function aiCircle(cx,cy,r,ry){const pts=[];for(let i=0;i<=28;i++){const a=i/28*Math.PI*2;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*(ry||r)])}return pts}
 function aiStroke(c,pts,w){return{c:c,w:w||7,pts:pts}}
 const AI_DRAWINGS={
-  house:[aiStroke('#333',[[.3,.85],[.3,.45],[.7,.45],[.7,.85],[.3,.85]]),aiStroke('#e11d48',[[.24,.46],[.5,.22],[.76,.46]]),aiStroke('#92400e',[[.45,.85],[.45,.62],[.56,.62],[.56,.85]]),aiStroke('#0284c7',aiCircle(.38,.56,.045)),aiStroke('#0284c7',aiCircle(.63,.56,.045))],
-  sun:[aiStroke('#f59e0b',aiCircle(.5,.5,.17)),aiStroke('#f59e0b',[[.5,.18],[.5,.27]]),aiStroke('#f59e0b',[[.5,.73],[.5,.82]]),aiStroke('#f59e0b',[[.18,.5],[.27,.5]]),aiStroke('#f59e0b',[[.73,.5],[.82,.5]]),aiStroke('#f59e0b',[[.27,.27],[.34,.34]]),aiStroke('#f59e0b',[[.73,.27],[.66,.34]]),aiStroke('#f59e0b',[[.27,.73],[.34,.66]]),aiStroke('#f59e0b',[[.73,.73],[.66,.66]]),aiStroke('#333',aiCircle(.44,.47,.018)),aiStroke('#333',aiCircle(.56,.47,.018)),aiStroke('#333',[[.42,.57],[.5,.62],[.58,.57]])],
-  tree:[aiStroke('#92400e',[[.46,.88],[.46,.58],[.54,.58],[.54,.88]]),aiStroke('#16a34a',aiCircle(.5,.38,.2)),aiStroke('#16a34a',aiCircle(.36,.48,.13)),aiStroke('#16a34a',aiCircle(.64,.48,.13)),aiStroke('#e11d48',aiCircle(.44,.36,.025)),aiStroke('#e11d48',aiCircle(.58,.46,.025)),aiStroke('#e11d48',aiCircle(.5,.28,.025))],
-  car:[aiStroke('#2563eb',[[.18,.68],[.2,.55],[.34,.53],[.42,.38],[.62,.38],[.72,.53],[.84,.56],[.85,.68],[.18,.68]]),aiStroke('#333',aiCircle(.32,.7,.07)),aiStroke('#333',aiCircle(.7,.7,.07)),aiStroke('#7dd3fc',[[.45,.42],[.45,.52],[.58,.52],[.58,.42]]),aiStroke('#facc15',aiCircle(.82,.6,.025))],
-  fish:[aiStroke('#f97316',[[.2,.5],[.42,.3],[.68,.34],[.8,.5],[.68,.66],[.42,.7],[.2,.5]]),aiStroke('#f97316',[[.2,.5],[.1,.34],[.12,.66],[.2,.5]]),aiStroke('#333',aiCircle(.68,.45,.025)),aiStroke('#0284c7',[[.55,.36],[.5,.5],[.55,.64]])],
-  flower:[aiStroke('#16a34a',[[.5,.88],[.5,.55]]),aiStroke('#16a34a',[[.5,.72],[.38,.64],[.36,.76],[.5,.72]]),aiStroke('#ec4899',aiCircle(.5,.3,.09)),aiStroke('#ec4899',aiCircle(.38,.4,.09)),aiStroke('#ec4899',aiCircle(.62,.4,.09)),aiStroke('#ec4899',aiCircle(.42,.5,.09)),aiStroke('#ec4899',aiCircle(.58,.5,.09)),aiStroke('#facc15',aiCircle(.5,.42,.07))],
-  boat:[aiStroke('#92400e',[[.22,.68],[.78,.68],[.68,.84],[.34,.84],[.22,.68]]),aiStroke('#333',[[.5,.68],[.5,.24]]),aiStroke('#e11d48',[[.52,.26],[.52,.6],[.74,.6],[.52,.26]]),aiStroke('#fff',[[.48,.3],[.48,.6],[.3,.6],[.48,.3]]),aiStroke('#0284c7',[[.12,.9],[.26,.86],[.4,.9],[.54,.86],[.68,.9],[.82,.86]])],
-  star:[aiStroke('#f59e0b',[[.5,.14],[.6,.4],[.88,.4],[.66,.57],[.74,.85],[.5,.68],[.26,.85],[.34,.57],[.12,.4],[.4,.4],[.5,.14]],9)],
-  apple:[aiStroke('#dc2626',aiCircle(.5,.58,.24,.26)),aiStroke('#92400e',[[.5,.36],[.53,.24]]),aiStroke('#16a34a',[[.53,.26],[.66,.18],[.68,.3],[.53,.26]])],
-  cat:[aiStroke('#333',aiCircle(.5,.54,.26,.24)),aiStroke('#333',[[.32,.38],[.28,.18],[.44,.3]]),aiStroke('#333',[[.68,.38],[.72,.18],[.56,.3]]),aiStroke('#333',aiCircle(.41,.5,.025)),aiStroke('#333',aiCircle(.59,.5,.025)),aiStroke('#ec4899',[[.47,.6],[.53,.6],[.5,.65],[.47,.6]]),aiStroke('#333',[[.2,.58],[.36,.6]]),aiStroke('#333',[[.8,.58],[.64,.6]])],
+  cottage:[aiStroke('#333',[[.3,.85],[.3,.45],[.7,.45],[.7,.85],[.3,.85]]),aiStroke('#e11d48',[[.24,.46],[.5,.22],[.76,.46]]),aiStroke('#92400e',[[.45,.85],[.45,.62],[.56,.62],[.56,.85]]),aiStroke('#0284c7',aiCircle(.38,.56,.045)),aiStroke('#0284c7',aiCircle(.63,.56,.045))],
+  sunrise:[aiStroke('#f59e0b',aiCircle(.5,.5,.17)),aiStroke('#f59e0b',[[.5,.18],[.5,.27]]),aiStroke('#f59e0b',[[.5,.73],[.5,.82]]),aiStroke('#f59e0b',[[.18,.5],[.27,.5]]),aiStroke('#f59e0b',[[.73,.5],[.82,.5]]),aiStroke('#f59e0b',[[.27,.27],[.34,.34]]),aiStroke('#f59e0b',[[.73,.27],[.66,.34]]),aiStroke('#f59e0b',[[.27,.73],[.34,.66]]),aiStroke('#f59e0b',[[.73,.73],[.66,.66]]),aiStroke('#333',aiCircle(.44,.47,.018)),aiStroke('#333',aiCircle(.56,.47,.018)),aiStroke('#333',[[.42,.57],[.5,.62],[.58,.57]])],
+  'pine tree':[aiStroke('#92400e',[[.46,.88],[.46,.58],[.54,.58],[.54,.88]]),aiStroke('#16a34a',aiCircle(.5,.38,.2)),aiStroke('#16a34a',aiCircle(.36,.48,.13)),aiStroke('#16a34a',aiCircle(.64,.48,.13)),aiStroke('#e11d48',aiCircle(.44,.36,.025)),aiStroke('#e11d48',aiCircle(.58,.46,.025)),aiStroke('#e11d48',aiCircle(.5,.28,.025))],
+  'race car':[aiStroke('#2563eb',[[.18,.68],[.2,.55],[.34,.53],[.42,.38],[.62,.38],[.72,.53],[.84,.56],[.85,.68],[.18,.68]]),aiStroke('#333',aiCircle(.32,.7,.07)),aiStroke('#333',aiCircle(.7,.7,.07)),aiStroke('#7dd3fc',[[.45,.42],[.45,.52],[.58,.52],[.58,.42]]),aiStroke('#facc15',aiCircle(.82,.6,.025))],
+  goldfish:[aiStroke('#f97316',[[.2,.5],[.42,.3],[.68,.34],[.8,.5],[.68,.66],[.42,.7],[.2,.5]]),aiStroke('#f97316',[[.2,.5],[.1,.34],[.12,.66],[.2,.5]]),aiStroke('#333',aiCircle(.68,.45,.025)),aiStroke('#0284c7',[[.55,.36],[.5,.5],[.55,.64]])],
+  sunflower:[aiStroke('#16a34a',[[.5,.88],[.5,.55]]),aiStroke('#16a34a',[[.5,.72],[.38,.64],[.36,.76],[.5,.72]]),aiStroke('#ec4899',aiCircle(.5,.3,.09)),aiStroke('#ec4899',aiCircle(.38,.4,.09)),aiStroke('#ec4899',aiCircle(.62,.4,.09)),aiStroke('#ec4899',aiCircle(.42,.5,.09)),aiStroke('#ec4899',aiCircle(.58,.5,.09)),aiStroke('#facc15',aiCircle(.5,.42,.07))],
+  sailboat:[aiStroke('#92400e',[[.22,.68],[.78,.68],[.68,.84],[.34,.84],[.22,.68]]),aiStroke('#333',[[.5,.68],[.5,.24]]),aiStroke('#e11d48',[[.52,.26],[.52,.6],[.74,.6],[.52,.26]]),aiStroke('#fff',[[.48,.3],[.48,.6],[.3,.6],[.48,.3]]),aiStroke('#0284c7',[[.12,.9],[.26,.86],[.4,.9],[.54,.86],[.68,.9],[.82,.86]])],
+  'shooting star':[aiStroke('#f59e0b',[[.5,.14],[.6,.4],[.88,.4],[.66,.57],[.74,.85],[.5,.68],[.26,.85],[.34,.57],[.12,.4],[.4,.4],[.5,.14]],9)],
+  'apple tree':[aiStroke('#dc2626',aiCircle(.5,.58,.24,.26)),aiStroke('#92400e',[[.5,.36],[.53,.24]]),aiStroke('#16a34a',[[.53,.26],[.66,.18],[.68,.3],[.53,.26]])],
+  kitten:[aiStroke('#333',aiCircle(.5,.54,.26,.24)),aiStroke('#333',[[.32,.38],[.28,.18],[.44,.3]]),aiStroke('#333',[[.68,.38],[.72,.18],[.56,.3]]),aiStroke('#333',aiCircle(.41,.5,.025)),aiStroke('#333',aiCircle(.59,.5,.025)),aiStroke('#ec4899',[[.47,.6],[.53,.6],[.5,.65],[.47,.6]]),aiStroke('#333',[[.2,.58],[.36,.6]]),aiStroke('#333',[[.8,.58],[.64,.6]])],
   umbrella:[aiStroke('#7c3aed',[[.16,.52],[.24,.3],[.4,.2],[.5,.18],[.62,.2],[.76,.3],[.84,.52],[.72,.44],[.6,.52],[.5,.44],[.4,.52],[.28,.44],[.16,.52]]),aiStroke('#333',[[.5,.18],[.5,.78],[.44,.86],[.36,.82]])],
   snowman:[aiStroke('#0284c7',aiCircle(.5,.32,.14)),aiStroke('#0284c7',aiCircle(.5,.62,.21)),aiStroke('#333',aiCircle(.45,.3,.018)),aiStroke('#333',aiCircle(.55,.3,.018)),aiStroke('#f97316',[[.5,.34],[.62,.37],[.5,.39]]),aiStroke('#333',[[.38,.22],[.62,.22]]),aiStroke('#333',[[.42,.22],[.42,.1],[.58,.1],[.58,.22]]),aiStroke('#92400e',[[.32,.58],[.16,.46]]),aiStroke('#92400e',[[.68,.58],[.84,.46]])]
 };
@@ -1830,6 +2023,11 @@ function quitAiMode(){
   $('inviteInGameBtn').style.display='';$('copyRoomLinkBtn').style.display='';
   if(!inRoom)myId='';
 }
+function aiPickMediumWords(n){
+  const pool=WORDS.filter(w=>!aiUsedWords.includes(w)),out=[];
+  while(out.length<n&&pool.length){const w=pool.splice(ri(pool.length),1)[0];out.push(w);aiUsedWords.push(w)}
+  return out;
+}
 function aiPickWord(){
   const pool=AI_WORDS.filter(w=>!aiUsedWords.includes(w));
   const w=pool[Math.floor(Math.random()*pool.length)]||AI_WORDS[0];aiUsedWords.push(w);return w;
@@ -1848,7 +2046,7 @@ function aiNextTurn(){
     sysMsg('🤖 AI is drawing — guess the word in chat!','system');aiRender();aiStartDrawing();aiStartTick();
   }else{
     state.word=null;state.phase='choosing';state.timeLeft=15;
-    state.choices=[aiPickWord(),aiPickWord(),aiPickWord()];
+    state.choices=aiPickMediumWords(3);
     sysMsg('✏️ Your turn to draw — choose a word!','system');aiRender();aiStartTick();
   }
   aiTurn++;
@@ -1872,7 +2070,7 @@ function aiStartTick(){
     if(!aiMode||!state)return;
     elapsed+=0.25;state.timeLeft=Math.max(0,state.timeLeft-0.25);
     const shown=Math.ceil(state.timeLeft);$('timerText').textContent=shown;
-    if(shown<=5&&shown>0&&Math.abs(state.timeLeft-shown)<0.01)sfx.tick();
+    timerTickSound(shown,state.phase);
     if(state.phase==='drawing'&&state.word){
       const want=Math.min(cfg.hints,Math.floor(elapsed/(cfg.time/(cfg.hints+1))));
       while(state.revealed.length<want){
@@ -1946,7 +2144,7 @@ function aiEndTurn(points){
   state.turnPoints=points||{};
   state.players.forEach(p=>{p.score+=(state.turnPoints[p.id]||0)});
   state.lastWord=state.word;state.phase='turnEnd';state.timeLeft=0;
-  if(!Object.keys(state.turnPoints).length)sysMsg('⏰ Time up! The word was "'+state.lastWord+'"','leave');
+  if(!Object.keys(state.turnPoints).length)sysMsg('⏰ Time up! The word was "'+state.lastWord+'"','system');
   else sfx.correct();
   aiRender();
   aiLater(()=>aiNextTurn(),3600);
