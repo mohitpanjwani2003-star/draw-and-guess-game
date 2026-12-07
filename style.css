@@ -362,3 +362,14 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:1;backg
   .home-friends{margin-top:10px;padding-top:10px}
   .home-friends #homeFriendsBtn{font-size:18px;padding:13px}
 }
+
+/* Chat scroll: fixed-height box, internal scroll only, never grows the page */
+.chat-panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.chat-wrap{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+.chat-box{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.chat-new-btn{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;background:#17233b;color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:900;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap}
+@media(max-width:640px){
+  #screen-game .chat-wrap{flex:1;min-height:0}
+  #screen-game .chat-box{flex:1;min-height:0;height:auto}
+  .chat-new-btn{font-size:12px;padding:6px 11px;bottom:6px}
+}

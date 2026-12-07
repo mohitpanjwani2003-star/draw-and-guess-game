@@ -1263,17 +1263,42 @@ function enterGameUI(){
   $('roomCodeText').textContent='Room '+roomCode;
   $('inviteLinkInput').value=roomLink();
   $('chatBox').innerHTML='';
+  chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
 }
 function sysMsg(text,kind){addChat({kind:kind||'system',text:text})}
+/* Chat scroll: auto-scroll to newest only when already near the bottom.
+   If the user scrolled up to read old messages, show a jump button instead. */
+let chatPinnedToBottom=true,unreadChatCount=0;
+function chatNearBottom(box){return box.scrollHeight-box.scrollTop-box.clientHeight<60}
+function updateChatNewBtn(){
+  const b=$('chatNewBtn');if(!b)return;
+  if(unreadChatCount>0&&!chatPinnedToBottom){
+    b.textContent='↓ '+unreadChatCount+' new message'+(unreadChatCount===1?'':'s');
+    b.classList.remove('hidden');
+  }else b.classList.add('hidden');
+}
+function scrollChatToBottom(){
+  const box=$('chatBox');box.scrollTop=box.scrollHeight;
+  chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
+}
+$('chatBox').addEventListener('scroll',()=>{
+  const box=$('chatBox');
+  chatPinnedToBottom=chatNearBottom(box);
+  if(chatPinnedToBottom)unreadChatCount=0;
+  updateChatNewBtn();
+});
+$('chatNewBtn').onclick=scrollChatToBottom;
 function addChat(msg){
   if(msg.fromId&&mutedPlayers.has(msg.fromId)&&msg.kind==='guess')return;
   const box=$('chatBox'),div=document.createElement('div');
   div.className='msg '+(msg.kind==='guess'?'':msg.kind);
   if(msg.kind==='guess')div.innerHTML='<b>'+esc(msg.name)+':</b> '+esc(msg.text);
   else div.textContent=msg.text;
+  const wasNearBottom=chatNearBottom(box);
   box.appendChild(div);
   while(box.children.length>200)box.removeChild(box.firstChild);
-  box.scrollTop=box.scrollHeight;
+  if(wasNearBottom||chatPinnedToBottom||msg.fromId===myId)scrollChatToBottom();
+  else{unreadChatCount++;updateChatNewBtn()}
   if(msg.kind==='guess'&&msg.fromId)showBubble(msg.fromId,msg.text);
   if(msg.kind==='correct')sfx.correct();
 }
