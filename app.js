@@ -43,7 +43,19 @@ function avatarSVG(a,size){
     `<circle cx="34" cy="20" r="9" fill="#ec4899"/><circle cx="66" cy="20" r="9" fill="#ec4899"/><path d="M34 20q16-12 32 0" stroke="#ec4899" stroke-width="6" fill="none"/>`][a.hat%5];
   return `<svg viewBox="0 0 100 100" ${size?`width="${size}" height="${size}"`:''} aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><circle cx="50" cy="54" r="34" fill="${face}"/>${eyes}${mouth}<circle cx="28" cy="60" r="6" fill="#ffb3ba" opacity=".7"/><circle cx="72" cy="60" r="6" fill="#ffb3ba" opacity=".7"/>${hat}</svg>`;
 }
-function renderAvatar(){ $('avatarPreview').innerHTML=avatarSVG(); $('avatarPreview2').innerHTML=avatarSVG(); }
+function renderAvatar(){ $('avatarPreview').innerHTML=avatarSVG(); $('avatarPreview2').innerHTML=avatarSVG();
+  const ia=$('identityAvatar');if(ia)ia.innerHTML=avatarSVG(); }
+function renderIdentity(){
+  const el=$('identityName');if(el)el.textContent=myName||'Set your username';
+  const st=$('usernameStatus');
+  if(st)st.textContent=myName?'Username saved on this device ✓':'Choose a username so friends know it is you.';
+  renderAvatar();
+}
+function setUsername(name,announce){
+  myName=String(name||'').trim().slice(0,16);saveProfile();
+  $('nameInput').value=myName;$('settingsNameInput').value=myName;renderIdentity();
+  if(announce){if(myName){toast('Username saved: '+myName);sfx.click()}else{toast('Set your username first 🙂');$('nameInput').focus()}}
+}
 function saveProfile(){ store.set('name',myName); store.set('avatar',avatar); }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let toastTimer=null;
@@ -97,10 +109,16 @@ function ri(n){return Math.floor(Math.random()*n)}
 $('avatarRandom').onclick=randomAvatar;$('avatarRandom2').onclick=randomAvatar;
 function bindName(input){
   input.value=myName;
-  input.addEventListener('input',()=>{myName=input.value.trim().slice(0,16);saveProfile();
-    $('nameInput').value=myName;$('settingsNameInput').value=myName;});
+  input.addEventListener('input',()=>{
+    myName=input.value.trim().slice(0,16);saveProfile();renderIdentity();
+    const other=input===$('nameInput')?$('settingsNameInput'):$('nameInput');
+    other.value=myName;
+  });
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')setUsername(input.value,true)});
 }
 bindName($('nameInput'));bindName($('settingsNameInput'));
+$('saveUsernameBtn').onclick=()=>setUsername($('nameInput').value,true);
+renderIdentity();
 $('myFriendCode').textContent=friendCode;$('myFriendCode2').textContent=friendCode;
 $('copyFriendCode').onclick=()=>copyText(friendCode,'Friend code copied!');
 $('copyFriendCode2').onclick=()=>copyText(friendCode,'Friend code copied!');
@@ -146,7 +164,7 @@ function showInvite(data){
   box.classList.remove('hidden');
   $('inviteJoin').onclick=()=>{
     box.classList.add('hidden');
-    if(!myName){myName='Player';saveProfile();$('nameInput').value=myName}
+    if(!myName)setUsername('Player',false)
     joinRoom(data.roomCode);
   };
 }
@@ -230,7 +248,7 @@ function newState(){
     drawerId:null,word:null,choices:[],endsAt:0,timeLeft:0,revealed:[],guessed:[],turnPoints:{},lastWord:null,rated:{}};
 }
 function ensureName(){
-  if(!myName){toast('Enter your name first 🙂');$('nameInput').focus();return false}
+  if(!myName){toast('Set your username first 🙂');showScreen('home');$('nameInput').focus();return false}
   return true;
 }
 function createRoom(){
@@ -969,6 +987,6 @@ updateMicBtn();
   if(room){
     $('joinCodeInput').value=room;
     if(myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),600)}
-    else{$('homeStatus').textContent='You were invited to room '+room+' — enter your name, then tap Join.';$('nameInput').focus()}
+    else{$('homeStatus').textContent='You were invited to room '+room+' — set your username, then tap Join.';$('nameInput').focus()}
   }
 })();

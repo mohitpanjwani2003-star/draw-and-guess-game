@@ -46,11 +46,20 @@
           </div>
         </div>
         <div class="profile-fields">
-          <label>Your name
-            <input id="nameInput" maxlength="16" placeholder="Enter your name" autocomplete="nickname">
+          <div class="identity-chip">
+            <span id="identityAvatar" class="identity-avatar"></span>
+            <span class="identity-text"><span class="tiny sub">Welcome</span>
+              <strong id="identityName">Set your username</strong></span>
+          </div>
+          <label class="username-label">Set your username
+            <span class="join-row username-row">
+              <input id="nameInput" maxlength="16" placeholder="Your username" autocomplete="nickname">
+              <button id="saveUsernameBtn" class="big-btn blue" type="button">Save</button>
+            </span>
           </label>
-          <div class="friend-code-box">
-            <span>Your friend code</span>
+          <p id="usernameStatus" class="status tiny"></p>
+          <div class="friend-code-small">
+            <span>Friend code</span>
             <strong id="myFriendCode">DG-······</strong>
             <button id="copyFriendCode" class="small-btn">Copy</button>
           </div>
@@ -100,8 +109,8 @@
   <section id="screen-settings" class="screen hidden">
     <div class="card glass">
       <h2>⚙️ Settings</h2>
-      <label>Your name
-        <input id="settingsNameInput" maxlength="16" placeholder="Enter your name">
+      <label>Your username
+        <input id="settingsNameInput" maxlength="16" placeholder="Your username">
       </label>
       <div class="avatar-box">
         <div id="avatarPreview2" class="avatar-preview"></div>

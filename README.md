@@ -8,7 +8,9 @@ Play: https://mohitpanjwani2003-star.github.io/draw-and-guess-game/
 
 ## Features
 
-- Home page with saved name and customisable avatar (saved on device)
+- Home page shows your username as your identity (avatar + username chip,
+  big "Set your username" field with Save, saved on device and restored);
+  friend code is a small secondary row. Customisable avatar (saved)
 - Create/join rooms by 5-letter code or shareable `?room=XXXXX` link
 - Menu with Home, Friends, Settings and Back navigation
 - Friends list with persistent friend codes, online/offline presence,
@@ -31,7 +33,8 @@ Play: https://mohitpanjwani2003-star.github.io/draw-and-guess-game/
 - ~26 colours, 5 brush sizes, flood fill, eraser, undo, clear
 - Real WebRTC voice chat between players (mic is for talking, not guessing)
 - Original WebAudio sounds with volume/mute settings
-- Glass, phone-first responsive UI
+- Glass, phone-first responsive UI (single-column home and canvas-first
+  game screen at phone widths, no horizontal overflow)
 
 ## Tech
 
