@@ -39,7 +39,11 @@ function isShortCode(c){return /^[A-Z0-9]{5}$/.test(String(c||''))}
    (Room code is separate and unchanged.) */
 function isNumericUid(c){return /^[0-9]{5}$/.test(String(c||''))}
 function randNumericUid(){return String(10000+Math.floor(Math.random()*90000))}
-let myName=store.get('name','');
+let myName=String(store.get('name','')||'').trim();
+/* Identity popup shows ONLY until username/avatar are set once.
+   Existing users with a saved username count as already set. */
+let identitySet=!!store.get('identitySet',false)||!!myName;
+if(identitySet)store.set('identitySet',true);
 let avatar=store.get('avatar',{face:0,eyes:0,mouth:0,hat:0,bg:0});
 let friendCode=store.get('friendCode','');
 let legacyFriendCode=store.get('legacyFriendCode','');
@@ -96,20 +100,47 @@ function avatarSVG(a,size){
     `<circle cx="34" cy="20" r="9" fill="#ec4899"/><circle cx="66" cy="20" r="9" fill="#ec4899"/><path d="M34 20q16-12 32 0" stroke="#ec4899" stroke-width="6" fill="none"/>`][a.hat%5];
   return `<svg viewBox="0 0 100 100" ${size?`width="${size}" height="${size}"`:''} aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><circle cx="50" cy="54" r="34" fill="${face}"/>${eyes}${mouth}<circle cx="28" cy="60" r="6" fill="#ffb3ba" opacity=".7"/><circle cx="72" cy="60" r="6" fill="#ffb3ba" opacity=".7"/>${hat}</svg>`;
 }
-function renderAvatar(){ $('avatarPreview').innerHTML=avatarSVG(); $('avatarPreview2').innerHTML=avatarSVG();
-  const ia=$('identityAvatar');if(ia)ia.innerHTML=avatarSVG(); }
+function renderAvatar(){ const p1=$('avatarPreview'),p2=$('avatarPreview2');
+  if(p1)p1.innerHTML=avatarSVG(); if(p2)p2.innerHTML=avatarSVG(); }
 function renderIdentity(){
-  const el=$('identityName');if(el)el.textContent=myName||'Set your username';
   const st=$('usernameStatus');
-  if(st)st.textContent=myName?'Username saved on this device ✓':'Choose a username so friends know it is you.';
+  if(st)st.textContent='This is saved on this device — you will not be asked again.';
   renderAvatar();
 }
 function setUsername(name,announce){
-  myName=String(name||'').trim().slice(0,16);saveProfile();
+  myName=String(name||'').trim().slice(0,16);
+  identitySet=!!myName;store.set('identitySet',identitySet);saveProfile();
   $('nameInput').value=myName;$('settingsNameInput').value=myName;renderIdentity();
-  if(announce){if(myName){toast('Username saved: '+myName);sfx.click()}else{toast('Set your username first 🙂');$('nameInput').focus()}}
+  if(announce){if(myName){toast('Username saved: '+myName);sfx.click()}else{toast('Set your username first 🙂');openIdentityPopup()}}
 }
-function saveProfile(){ store.set('name',myName); store.set('avatar',avatar); }
+function saveProfile(){ store.set('name',myName); store.set('avatar',avatar); store.set('friendCode',friendCode); }
+/* One-time identity popup: opened only when an action needs an identity
+   and none is set yet. After Save it never shows again. */
+let pendingIdentityAction=null;
+function openIdentityPopup(action){
+  pendingIdentityAction=typeof action==='function'?action:null;
+  $('nameInput').value=myName;renderIdentity();
+  $('identityModal').classList.remove('hidden');
+  setTimeout(()=>{try{$('nameInput').focus()}catch(e){}},60);
+}
+function closeIdentityPopup(){
+  pendingIdentityAction=null;
+  $('identityModal').classList.add('hidden');
+}
+function requireIdentity(action){
+  if(identitySet&&myName){if(action)action();return true}
+  openIdentityPopup(action);return false;
+}
+function saveIdentityFromPopup(){
+  const name=String($('nameInput').value||'').trim().slice(0,16);
+  if(!name){toast('Set your username first 🙂');$('nameInput').focus();return}
+  myName=name;identitySet=true;store.set('identitySet',true);saveProfile();
+  $('settingsNameInput').value=myName;renderIdentity();
+  const action=pendingIdentityAction;pendingIdentityAction=null;
+  $('identityModal').classList.add('hidden');
+  toast('Username saved: '+myName);sfx.click();
+  if(action)action();
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let toastTimer=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3200)}
@@ -144,6 +175,7 @@ function showScreen(name,push){
   if(push!==false&&name!==currentScreen)screenStack.push(currentScreen);
   currentScreen=name;
   document.body.classList.toggle('in-game-screen',name==='game');
+  document.body.classList.toggle('on-home',name==='home');
   ['home','friends','settings','game'].forEach(s=>$('screen-'+s).classList.toggle('hidden',s!==name));
   $('menuDrawer').classList.add('hidden');
   $('menuLeaveBtn').classList.toggle('hidden',!inRoom);
@@ -173,19 +205,29 @@ $('avatarRandom').onclick=randomAvatar;$('avatarRandom2').onclick=randomAvatar;
 function bindName(input){
   input.value=myName;
   input.addEventListener('input',()=>{
-    myName=input.value.trim().slice(0,16);saveProfile();renderIdentity();
-    const other=input===$('nameInput')?$('settingsNameInput'):$('nameInput');
-    other.value=myName;
+    if(input===$('nameInput'))return; // popup name is only saved on Save
+    myName=input.value.trim().slice(0,16);
+    identitySet=!!myName;store.set('identitySet',identitySet);
+    saveProfile();renderIdentity();
+    $('nameInput').value=myName;
   });
-  input.addEventListener('keydown',e=>{if(e.key==='Enter')setUsername(input.value,true)});
+  input.addEventListener('keydown',e=>{
+    if(e.key!=='Enter')return;
+    if(input===$('nameInput'))saveIdentityFromPopup();
+    else setUsername(input.value,true);
+  });
 }
 bindName($('nameInput'));bindName($('settingsNameInput'));
-$('saveUsernameBtn').onclick=()=>setUsername($('nameInput').value,true);
+$('saveUsernameBtn').onclick=saveIdentityFromPopup;
+$('identityClose').onclick=closeIdentityPopup;
+$('identityCancel').onclick=closeIdentityPopup;
+$('identityModal').addEventListener('click',e=>{if(e.target.id==='identityModal')closeIdentityPopup()});
 renderIdentity();
-function renderMyUid(){$('myFriendCode').textContent=friendCode;$('myFriendCode2').textContent=friendCode}
+function renderMyUid(){['myFriendCode2','myFriendCode3','myFriendCodeHome'].forEach(id=>{
+  const el=$(id);if(el)el.textContent=friendCode})}
 renderMyUid();
-$('copyFriendCode').onclick=()=>copyText(friendCode,'Your UID copied!');
-$('copyFriendCode2').onclick=()=>copyText(friendCode,'Your UID copied!');
+['copyFriendCode2','copyFriendCode3','copyFriendCodeHome'].forEach(id=>{
+  const el=$(id);if(el)el.onclick=()=>copyText(friendCode,'Your UID copied!')});
 /* settings */
 $('volumeInput').value=volume;$('muteInput').checked=muted;
 function volLabel(){$('volumeLabel').textContent='('+volume+'%)'}
@@ -360,11 +402,11 @@ function showInvite(data){
   box.classList.remove('hidden');
   $('inviteJoin').onclick=()=>{
     box.classList.add('hidden');
-    if(!myName)setUsername('Player',false)
-    joinRoom(data.roomCode);
+    requireIdentity(()=>joinRoom(data.roomCode));
   };
 }
 function sendInviteToFriend(friend){
+  if(!requireIdentity(()=>sendInviteToFriend(friend)))return;
   const doSend=()=>{
     const link=roomLink();
     if(!presencePeer||!presenceReady){copyText(link,'Invite link copied — send it to '+friend.name);return}
@@ -548,7 +590,7 @@ function renderHomeFriends(){
     if(online&&room&&room.roomCode&&room.roomCode!==roomCode){
       const join=document.createElement('button');join.className='small-btn invite-btn';
       join.textContent='🎮 Join Game';
-      join.onclick=()=>{sfx.click();joinRoom(room.roomCode)};
+      join.onclick=()=>{sfx.click();requireIdentity(()=>joinRoom(room.roomCode))};
       li.appendChild(join);
     }
     const inv=document.createElement('button');inv.className='small-btn';inv.textContent='🎮 Invite';
@@ -577,7 +619,7 @@ function renderFriends(){
       <span class="friend-name">${esc(f.name)}<br><small class="sub">UID ${esc(f.code)} · ${esc(friendStatusText(f))}</small></span>`;
     if(online&&room&&room.roomCode&&room.roomCode!==roomCode){
       const join=document.createElement('button');join.className='small-btn invite-btn';
-      join.textContent='🎮 Join Game';join.onclick=()=>{sfx.click();joinRoom(room.roomCode)};
+      join.textContent='🎮 Join Game';join.onclick=()=>{sfx.click();requireIdentity(()=>joinRoom(room.roomCode))};
       li.appendChild(join);
     }
     const inv=document.createElement('button');inv.className='small-btn';inv.textContent='🎮 Invite';
@@ -641,7 +683,7 @@ function newState(){
     drawerId:null,word:null,choices:[],endsAt:0,timeLeft:0,revealed:[],guessed:[],turnPoints:{},lastWord:null,rated:{}};
 }
 function ensureName(){
-  if(!myName){toast('Set your username first 🙂');showScreen('home');$('nameInput').focus();return false}
+  if(!identitySet||!myName){openIdentityPopup();return false}
   return true;
 }
 /* Recent join code: ONLY the most recently entered/joined code is kept.
@@ -785,15 +827,21 @@ function leaveRoom(silent){
   if(was)setTimeout(broadcastPresenceUpdate,300);
   if(was&&!silent)toast('Left the room');
 }
-$('createRoomBtn').onclick=()=>{sfx.click();if(aiMode)quitAiMode();createRoom()};
-$('joinRoomBtn').onclick=()=>{sfx.click();if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)};
-$('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter'){if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)}});
+$('createRoomBtn').onclick=()=>{sfx.click();requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()})};
+$('joinRoomBtn').onclick=()=>{sfx.click();requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})};
+$('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})});
 $('leaveRoomBtn').onclick=()=>{if(aiMode)quitAiMode();else leaveRoom();showScreen('home')};
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
-$('playBtn').onclick=()=>{
-  sfx.click();const panel=$('playPanel'),open=panel.classList.toggle('hidden')===false;
+function togglePlayPanel(){
+  const panel=$('playPanel'),open=panel.classList.toggle('hidden')===false;
   $('playBtn').setAttribute('aria-expanded',String(open));
   if(open)renderRecentJoinCode();
+}
+$('playBtn').onclick=()=>{
+  sfx.click();
+  // First-time users set username/avatar once, then the Play menu opens.
+  if(!$('playPanel').classList.contains('hidden')){togglePlayPanel();return}
+  requireIdentity(togglePlayPanel);
 };
 $('playBackBtn').onclick=()=>{sfx.click();$('playPanel').classList.add('hidden');$('playBtn').setAttribute('aria-expanded','false')};
 $('optionsBtn').onclick=()=>{sfx.click();showScreen('settings')};
@@ -803,14 +851,15 @@ $('howtoBtn').onclick=()=>{
   if(open)card.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
 $('playFriendsBtn').onclick=()=>{
-  sfx.click();if(aiMode)quitAiMode();createRoom();
+  sfx.click();if(!requireIdentity(()=>$('playFriendsBtn').click()))return;
+  if(aiMode)quitAiMode();createRoom();
   let tries=0;const iv=setInterval(()=>{
     tries++;
     if(inRoom&&state){clearInterval(iv);openInviteModal()}
     else if(tries>40)clearInterval(iv);
   },300);
 };
-$('playAiBtn').onclick=()=>{sfx.click();startAiMode()};
+$('playAiBtn').onclick=()=>{sfx.click();requireIdentity(()=>startAiMode())};
 $('menuLeaveBtn').onclick=()=>{leaveRoom();showScreen('home')};
 $('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
 $('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
@@ -1114,10 +1163,10 @@ function nextRoundOrPodium(){
   startChoosing();
 }
 function showPodium(){
-  state.phase='podium';state.endsAt=Date.now()+6000;state.timeLeft=6;
+  state.phase='podium';state.endsAt=Date.now()+15000;state.timeLeft=15;
   const sorted=state.players.slice().sort((a,b)=>b.score-a.score);
   if(sorted[0])broadcastChat({kind:'winner',text:sorted[0].name+' won with a score of '+sorted[0].score+'!'});
-  sfx.win();broadcastState();
+  broadcastState();
 }
 function backToLobby(){
   state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
@@ -1523,7 +1572,7 @@ function renderOverlay(s){
   const osig=s.phase+'|'+s.drawerId+'|'+(s.choices||[]).join(',')+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.score).join(',');
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
-    ov.classList.remove('hidden');
+    ov.classList.remove('hidden');ov.classList.remove('victory');
     if(s.drawerId===myId){
       ov.innerHTML='<h2>Choose a word</h2><div class="word-choices"></div>';
       const box=ov.querySelector('.word-choices');
@@ -1538,7 +1587,7 @@ function renderOverlay(s){
         (d?'<div class="avatar-preview">'+avatarSVG(d.avatar)+'</div>':'');
     }
   }else if(s.phase==='turnEnd'){
-    ov.classList.remove('hidden');
+    ov.classList.remove('hidden');ov.classList.remove('victory');
     const rows=s.players.map(p=>{
       const pts=(s.turnPoints&&s.turnPoints[p.id])||0;
       return `<div><span>${esc(p.name)}</span><span class="${pts>0?'plus':'zero'}">${pts>0?'+':''}${pts}</span></div>`;
@@ -1547,14 +1596,53 @@ function renderOverlay(s){
       '<div>'+(s.guessed.length?'🎉 '+s.guessed.length+' player(s) guessed it!':'Nobody guessed it')+'</div>'+
       '<div class="turn-points">'+rows+'</div>';
   }else if(s.phase==='podium'){
-    ov.classList.remove('hidden');
+    ov.classList.remove('hidden');ov.classList.add('victory');
+    sfx.win();
     const sorted=s.players.slice().sort((a,b)=>b.score-a.score);
     const top=sorted[0];
-    ov.innerHTML='<div class="podium">🏆</div><h2>'+esc(top?top.name:'')+' wins!</h2>'+
-      (top?'<div class="avatar-preview">'+avatarSVG(top.avatar)+'</div><div><b>'+top.score+' points</b></div>':'')+
-      '<div class="turn-points">'+sorted.map((p,i)=>`<div><span>#${i+1} ${esc(p.name)}</span><span>${p.score}</span></div>`).join('')+'</div>'+
-      '<div>Back to lobby…</div>';
-  }else ov.classList.add('hidden');
+    const confettiColors=['#ffd93d','#ff6b6b','#4ecdc4','#5ec8f2','#b388ff','#7ee08a','#ff9f43'];
+    let confetti='';
+    for(let i=0;i<36;i++){
+      const left=(i*97)%100,delay=((i*37)%20)/10,dur=2.6+((i*13)%14)/10;
+      confetti+='<span style="left:'+left+'%;background:'+confettiColors[i%confettiColors.length]+
+        ';animation-delay:'+delay+'s;animation-duration:'+dur+'s"></span>';
+    }
+    const step=(p,rank)=>{
+      if(!p)return '<div class="podium-step empty"></div>';
+      return '<div class="podium-step rank-'+rank+'">'+
+        '<div class="podium-avatar">'+avatarSVG(p.avatar)+'</div>'+
+        '<div class="podium-name">'+esc(p.name)+'</div>'+
+        '<div class="podium-score">'+p.score+' pts</div>'+
+        '<div class="podium-block">'+rank+'</div></div>';
+    };
+    const rest=sorted.slice(3);
+    ov.innerHTML='<div class="confetti" aria-hidden="true">'+confetti+'</div>'+
+      '<div class="victory-trophy">🏆</div>'+
+      '<h2 class="victory-title">Victory!</h2>'+
+      (top?'<div class="victory-winner"><span class="victory-crown">👑</span>'+
+        '<div class="avatar-preview victory-avatar">'+avatarSVG(top.avatar)+'</div></div>'+
+        '<div class="victory-name">'+esc(top.name)+' wins!</div>'+
+        '<div class="victory-points">'+top.score+' points</div>':'')+
+      '<div class="podium-stand">'+step(sorted[1],2)+step(sorted[0],1)+step(sorted[2],3)+'</div>'+
+      (rest.length?'<div class="turn-points victory-rest">'+
+        rest.map((p,i)=>`<div><span>#${i+4} ${esc(p.name)}</span><span>${p.score}</span></div>`).join('')+'</div>':'')+
+      '<div class="victory-actions">'+
+        '<button id="victoryAgainBtn" class="menu-btn small green" type="button">▶ Play Again</button>'+
+        '<button id="victoryHomeBtn" class="menu-btn small grey" type="button">🏠 Home</button>'+
+      '</div>';
+    $('victoryAgainBtn').onclick=()=>{
+      sfx.click();
+      if(aiMode)startAiMode();
+      else if(isHost)backToLobby();
+      else toast('Waiting for the host to start again…');
+    };
+    $('victoryHomeBtn').onclick=()=>{
+      sfx.click();
+      if(aiMode)quitAiMode();else leaveRoom();
+      ov.classList.add('hidden');ov.classList.remove('victory');
+      showScreen('home',false);
+    };
+  }else{ov.classList.add('hidden');ov.classList.remove('victory')}
 }
 /* guess form */
 $('guessInput').addEventListener('input',e=>$('guessCounter').textContent=e.target.value.length+'/60');
@@ -1818,8 +1906,8 @@ function aiPodium(){
   aiClearTimers();state.phase='podium';state.timeLeft=0;
   const sorted=state.players.slice().sort((a,b)=>b.score-a.score);
   sysMsg('🏆 '+(sorted[0].id==='ai-me'?'You win':'AI wins')+' '+sorted[0].score+' – '+sorted[1].score+'!','winner');
-  sfx.win();aiRender();
-  aiLater(()=>{quitAiMode();showScreen('home',false);toast('AI game finished 🏆')},7000);
+  aiRender();
+  aiLater(()=>{quitAiMode();showScreen('home',false);toast('AI game finished 🏆')},20000);
 }
 
 /* ---------- init: invite link ?room=K7P2X ---------- */
@@ -1829,9 +1917,10 @@ function aiPodium(){
   const room=normalizeShortCode(params.get('room')||'');
   if(room){
     saveRecentJoinCode(room);
-    if(myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),600)}
-    else{$('homeStatus').textContent='You were invited to room '+room+' — set your username, then tap Join.';$('nameInput').focus()}
-  }else if(myName){
+    if(identitySet&&myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),600)}
+    else{$('homeStatus').textContent='You were invited to room '+room+'.';
+      openIdentityPopup(()=>joinRoom(room))}
+  }else if(identitySet&&myName){
     const active=loadActiveRoomSession();
     if(active){ // page was refreshed mid-game: rejoin same room as same player
       toast('Rejoining room '+active.code+'…');
