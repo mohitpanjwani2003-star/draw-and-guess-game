@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261207-15">
+<link rel="stylesheet" href="style.css?v=20261207-16">
 <script>
-window.BUILD_VERSION='20261207-15';
+window.BUILD_VERSION='20261207-16';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -58,11 +58,27 @@ window.BUILD_VERSION='20261207-15';
         <path d="M0 450 Q260 395 520 445 T800 440 V520 H0 Z" fill="#69b83a"/>
       </svg>
       <div class="menu-content">
-      <h1 class="game-title"><span class="t-draw">Draw</span> <span class="t-amp">&amp;</span> <span class="t-guess">Guess</span></h1>
-      <p class="sub menu-sub">Draw the word. Friends guess it. Talk on voice chat from anywhere.</p>
+      <div class="home-topbar">
+        <button id="profileChip" class="profile-chip" type="button" aria-label="Edit profile">
+          <span id="chipAvatar" class="chip-avatar"></span>
+          <span id="chipName" class="chip-name">Guest</span>
+        </button>
+        <div class="home-top-actions">
+          <button id="homeHelpBtn" class="home-icon-btn" type="button" aria-label="How to play" title="How to play">?</button>
+          <button id="homeGearBtn" class="home-icon-btn" type="button" aria-label="Options" title="Options">⚙️</button>
+        </div>
+      </div>
+      <div class="home-logo">
+        <h1 class="game-title"><span class="t-draw">Draw</span> <span class="t-amp">&amp;</span> <span class="t-guess">Guess</span></h1>
+        <p class="sub menu-sub">Draw the word. Friends guess it.</p>
+      </div>
+      <div class="home-spacer"></div>
       <nav class="menu-buttons" aria-label="Main menu">
         <button id="playBtn" class="menu-btn play" type="button" aria-expanded="false">▶ PLAY</button>
-        <div id="playPanel" class="play-panel hidden">
+        <button id="createRoomHomeBtn" class="menu-btn create-home" type="button">＋ Create Room</button>
+        <div id="playPanel" class="play-panel home-popup hidden">
+          <button id="playPanelClose" class="popup-close" type="button" aria-label="Close">✕</button>
+          <h2 class="popup-title">Play</h2>
           <button id="createRoomBtn" class="menu-btn small green">＋ Create Room</button>
           <div class="join-box">
             <label class="join-label" for="joinCodeInput">Join Room</label>
@@ -77,22 +93,27 @@ window.BUILD_VERSION='20261207-15';
           <button id="playBackBtn" class="menu-btn small grey">← Back</button>
           <p id="homeStatus" class="status"></p>
         </div>
-        <div class="home-friends">
-          <button id="homeFriendsBtn" class="menu-btn friends" type="button" aria-expanded="false">👥 MY FRIENDS <span id="homeFriendsCount"></span></button>
-          <div id="homeFriendsPanel" class="hidden">
-            <p class="sub my-uid-line">Your UID: <strong id="myFriendCodeHome"></strong>
-              <button id="copyFriendCodeHome" class="small-btn" type="button">Copy</button></p>
-            <ul id="homeFriendsList" class="friends-list"></ul>
-            <button class="small-btn" data-nav="friends">👥 Manage Friends / Add by UID</button>
+        <div class="home-dock">
+          <div class="home-friends">
+            <button id="homeFriendsBtn" class="dock-btn" type="button" aria-expanded="false">👥<span>Friends</span><span id="homeFriendsCount" class="dock-count"></span></button>
+            <div id="homeFriendsPanel" class="home-popup hidden">
+              <button id="homeFriendsClose" class="popup-close" type="button" aria-label="Close">✕</button>
+              <h2 class="popup-title">👥 My Friends</h2>
+              <p class="sub my-uid-line">Your UID: <strong id="myFriendCodeHome"></strong>
+                <button id="copyFriendCodeHome" class="small-btn" type="button">Copy</button></p>
+              <ul id="homeFriendsList" class="friends-list"></ul>
+              <button class="small-btn" data-nav="friends">👥 Manage Friends / Add by UID</button>
+            </div>
           </div>
+          <button id="howtoBtn" class="dock-btn" type="button" aria-expanded="false">❓<span>How to Play</span></button>
+          <button id="optionsBtn" class="dock-btn" type="button">⚙️<span>Options</span></button>
         </div>
-        <button id="optionsBtn" class="menu-btn options" type="button">⚙️ OPTIONS</button>
-        <button id="howtoBtn" class="menu-btn howto-btn" type="button" aria-expanded="false">❓ HOW TO PLAY</button>
       </nav>
       </div>
     </div>
-    <div class="card glass howto hidden" id="howtoCard">
-      <h2>How to play</h2>
+    <div class="card glass howto home-popup hidden" id="howtoCard">
+      <button id="howtoClose" class="popup-close" type="button" aria-label="Close">✕</button>
+      <h2 class="popup-title">How to play</h2>
       <ol>
         <li>Create a room and share the link or code with friends.</li>
         <li>When it is your turn, pick a word and draw it — no writing the word!</li>
@@ -156,6 +177,7 @@ window.BUILD_VERSION='20261207-15';
         <input id="volumeInput" type="range" min="0" max="100" step="5">
       </label>
       <label class="check-row"><input id="muteInput" type="checkbox"> Mute sounds</label>
+      <label class="check-row"><input id="voiceAnnounceInput" type="checkbox"> 🗣️ Voice announcements</label>
       <div class="difficulty-box">
         <span class="difficulty-title">🤖 AI Difficulty</span>
         <div class="difficulty-row" id="difficultyRow">
@@ -327,6 +349,6 @@ window.BUILD_VERSION='20261207-15';
 
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261207-15"></script>
+<script src="app.js?v=20261207-16"></script>
 </body>
 </html>

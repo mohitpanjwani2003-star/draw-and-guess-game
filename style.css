@@ -537,3 +537,63 @@ body:not(.in-game-screen) #micBtn{display:none}
 @media(prefers-reduced-motion:reduce){
   .confetti span,.victory-trophy{animation:none}
 }
+
+/* ===== Home spec: one job, one-tap Play (research 20261207) ===== */
+body.on-home{height:100svh;overflow:hidden}
+body.on-home main{margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+  height:100svh;display:flex}
+body.on-home #screen-home{flex:1;min-height:0;width:100%}
+.menu-scene{width:min(480px,100%);height:100%;max-height:880px;margin:0 auto}
+.scene-art{opacity:.55}
+.menu-content{height:100%;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center}
+.home-topbar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px}
+.profile-chip{display:flex;align-items:center;gap:9px;min-height:48px;max-width:62%;
+  padding:4px 14px 4px 5px;border-radius:999px;background:rgba(255,248,231,.96);
+  border:3px solid #4a2c14;box-shadow:0 4px 0 rgba(74,44,20,.55);cursor:pointer}
+.profile-chip:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(74,44,20,.55)}
+.chip-avatar{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none}
+.chip-avatar svg{width:100%;height:100%;display:block}
+.chip-name{font-size:16px;font-weight:900;color:#17233b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-top-actions{display:flex;gap:8px}
+.home-icon-btn{width:48px;height:48px;border-radius:50%;font-size:21px;font-weight:900;
+  background:rgba(255,248,231,.96);color:#17233b;border:3px solid #4a2c14;
+  box-shadow:0 4px 0 rgba(74,44,20,.55);cursor:pointer}
+.home-icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(74,44,20,.55)}
+.home-logo{margin-top:6vh;text-align:center;flex:none}
+.game-title{font-size:clamp(40px,13vw,64px)}
+.menu-sub{font-size:15px}
+.home-spacer{flex:1;min-height:12px}
+.menu-buttons{width:100%;align-items:center;gap:14px;margin-top:0}
+.menu-btn.play{width:min(85%,340px);height:78px;padding:0 20px;font-size:32px}
+.menu-btn.create-home{width:min(75%,300px);height:56px;padding:0 18px;font-size:20px;
+  background:linear-gradient(180deg,#5ec8f2,#1d7fd1 60%,#1663a8)}
+.home-dock{display:flex;gap:10px;width:100%;margin-top:6px}
+.home-dock .home-friends{flex:1;width:auto}
+.dock-btn{width:100%;height:58px;border-radius:18px;border:3px solid #4a2c14;cursor:pointer;
+  background:rgba(255,248,231,.96);color:#17233b;font-size:20px;font-weight:900;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;
+  box-shadow:0 5px 0 rgba(74,44,20,.55)}
+.dock-btn span{font-size:14px}
+.dock-btn .dock-count{font-size:12px;color:#475569}
+.dock-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(74,44,20,.55)}
+.home-dock>#howtoBtn,.home-dock>#optionsBtn{flex:1}
+/* Home popups: centred cream card, dim backdrop, one at a time */
+.home-popup{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;
+  width:min(92vw,420px);max-height:88svh;overflow-y:auto;background:#fff8e7;
+  border:4px solid #4a2c14;border-radius:24px;padding:20px 18px;
+  box-shadow:0 0 0 100vmax rgba(8,20,45,.5),0 18px 40px rgba(0,0,0,.35)}
+.home-popup .popup-title{margin:0 48px 14px 0;font-size:24px;font-weight:900;text-align:left}
+.popup-close{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;
+  background:#17233b;color:#fff;font-size:19px;font-weight:900;cursor:pointer;z-index:2}
+.play-panel.home-popup{display:flex;flex-direction:column;gap:11px}
+#homeFriendsPanel.home-popup .friends-list li{border:1px solid var(--border);flex-wrap:wrap}
+.howto.home-popup{width:min(92vw,420px)}
+.identity-card{width:min(92vw,420px)}
+.modal-x{min-width:48px;min-height:48px}
+@media(max-height:700px){
+  .home-logo{margin-top:2vh}
+  .game-title{font-size:clamp(34px,11vw,48px)}
+  .menu-sub{display:none}
+  .menu-btn.play{height:72px}
+}
