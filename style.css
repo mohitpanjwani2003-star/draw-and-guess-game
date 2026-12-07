@@ -468,3 +468,14 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:1;backg
   #screen-game .undo-redo-btn{font-size:11px}
   #screen-game .current-colour{display:none}
 }
+
+/* Phone chat: FIXED height inside 100dvh layout, internal scroll only.
+   New messages at bottom, old move up — chat never grows/pushes the page. */
+@media(max-width:640px){
+  #screen-game .game-grid{min-height:0;overflow:hidden}
+  #screen-game .chat-panel{height:100%;max-height:100%;min-height:0;overflow:hidden}
+  #screen-game .chat-wrap{flex:1 1 auto;min-height:0;overflow:hidden}
+  #screen-game .chat-box{flex:1 1 auto;min-height:0;height:0;max-height:100%;overflow-y:auto}
+  #screen-game .msg{flex:none}
+  #screen-game .players-panel{height:100%;max-height:100%;min-height:0;overflow:hidden}
+}

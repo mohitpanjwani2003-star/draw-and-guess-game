@@ -72,6 +72,13 @@ let friends=store.get('friends',[]); // {code,name,legacyCode?}
 let volume=store.get('volume',80), muted=store.get('muted',false);
 let musicVolume=store.get('musicVolume',0), aiDifficulty=store.get('aiDifficulty','medium');
 let mutedPlayers=new Set(store.get('mutedPlayers',[]));
+let mySessionId=store.get('sessionId','');
+if(!mySessionId){mySessionId='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);store.set('sessionId',mySessionId)}
+/* Refresh auto-rejoin: remember the active room for this tab session. */
+function saveActiveRoomSession(host){try{sessionStorage.setItem('dg2_activeRoom',JSON.stringify({code:roomCode,host:!!host,ts:Date.now()}))}catch(e){}}
+function clearActiveRoomSession(){try{sessionStorage.removeItem('dg2_activeRoom')}catch(e){}}
+function loadActiveRoomSession(){try{const v=JSON.parse(sessionStorage.getItem('dg2_activeRoom')||'null');
+  if(v&&isShortCode(normalizeShortCode(v.code))&&Date.now()-v.ts<2*60*60*1000)return v}catch(e){}return null}
 
 function avatarSVG(a,size){
   a=a||avatar;const face=FACE[a.face%FACE.length],bg=AVBG[a.bg%AVBG.length];
@@ -665,14 +672,14 @@ function saveRecentJoinCode(code){
   renderRecentJoinCode();
 })();
 $('recentJoinChip').onclick=()=>{sfx.click();$('joinCodeInput').value=recentJoinCode;$('joinCodeInput').focus()};
-function createRoom(){
+function createRoom(codeOverride){
   if(!ensureName())return;
   if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
   leaveRoom(true);intentionalLeave=false;
-  roomCode=randCode(5);isHost=true;inRoom=true;
+  roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):randCode(5);isHost=true;inRoom=true;
   peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
   peer.on('open',id=>{
-    myId=id;state=newState();actions=[];redoStack=[];clearCanvasLocal();
+    myId=id;state=newState();actions=[];redoStack=[];clearCanvasLocal();saveActiveRoomSession(true);
     enterGameUI();broadcastState();sysMsg('Room created! Share the link with friends.','join');sfx.join();
     if(pendingInvite){const f=pendingInvite;pendingInvite=null;setTimeout(()=>sendInviteToFriend(f),400)}
   });
@@ -737,7 +744,8 @@ function connectToHost(first){
   },8000);
   hostConn.on('open',()=>{
     opened=true;clearTimeout(timer);reconnectAttempts=0;lastHostPong=Date.now();setConnStatus('');
-    hostConn.send({type:'join',name:myName,avatar:avatar,friendCode:friendCode,mic:micOn,reconnect:!first});
+    hostConn.send({type:'join',name:myName,avatar:avatar,friendCode:friendCode,sessionId:mySessionId,mic:micOn,reconnect:!first});
+    saveActiveRoomSession(false);
     enterGameUI();
     if(first)$('lobbyStatus').textContent='Joining room…';
   });
@@ -765,6 +773,7 @@ function scheduleGuestReconnect(){
 }
 function leaveRoom(silent){
   intentionalLeave=true;
+  if(!silent)clearActiveRoomSession();
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
   Object.values(graceTimers).forEach(t=>clearTimeout(t));graceTimers={};lastSeenAt={};
   setConnStatus('');
@@ -819,14 +828,34 @@ function hostOnData(conn,data){
   if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
   if(data.type==='join'){
     const code=normalizeShortCode(data.friendCode);
-    // Reconnect: same peer id, or same UID with a new peer id — keep score/state.
-    let existing=playerById(conn.peer)||
-      (code?state.players.find(p=>!p.host&&normalizeShortCode(p.friendCode)===code):null);
-    if(existing){
+    const validCode=isShortCode(code)?code:'';
+    /* DEDUPE by UID + session identity: a refresh/rejoin must reclaim the
+       ONE existing row — never leave a ghost duplicate behind. */
+    const matches=state.players.filter(p=>!p.host&&(
+      p.id===conn.peer||
+      (validCode&&normalizeShortCode(p.friendCode)===validCode)||
+      (data.sessionId&&p.sessionId&&p.sessionId===data.sessionId)));
+    if(matches.length){
+      // Keep the best row: same session first, then highest score.
+      matches.sort((a,b)=>((b.sessionId===data.sessionId)-(a.sessionId===data.sessionId))||(b.score-a.score));
+      const existing=matches[0];
+      // Remove every other duplicate ghost row + close its old connection.
+      matches.slice(1).forEach(ghost=>{
+        if(graceTimers[ghost.id]){clearTimeout(graceTimers[ghost.id]);delete graceTimers[ghost.id]}
+        if(graceTimers[ghost.id+'-drawer']){clearTimeout(graceTimers[ghost.id+'-drawer']);delete graceTimers[ghost.id+'-drawer']}
+        const gc=guestConns[ghost.id];if(gc&&gc!==conn){try{gc.close()}catch(e){}}
+        delete guestConns[ghost.id];delete lastSeenAt[ghost.id];
+        state.players=state.players.filter(x=>x.id!==ghost.id);
+        state.order=state.order.filter(id=>id!==ghost.id);
+        state.guessed=state.guessed.filter(id=>id!==ghost.id);
+        if(state.drawerId===ghost.id)state.drawerId=conn.peer;
+      });
       const oldId=existing.id;
       if(graceTimers[oldId]){clearTimeout(graceTimers[oldId]);delete graceTimers[oldId]}
+      if(graceTimers[oldId+'-drawer']){clearTimeout(graceTimers[oldId+'-drawer']);delete graceTimers[oldId+'-drawer']}
       if(oldId!==conn.peer){
-        delete guestConns[oldId];
+        const oc=guestConns[oldId];if(oc&&oc!==conn){try{oc.close()}catch(e){}} // close stale connection
+        delete guestConns[oldId];delete lastSeenAt[oldId];
         state.order=state.order.map(id=>id===oldId?conn.peer:id);
         if(state.drawerId===oldId)state.drawerId=conn.peer;
         state.guessed=state.guessed.map(id=>id===oldId?conn.peer:id);
@@ -836,6 +865,8 @@ function hostOnData(conn,data){
       }
       existing.name=String(data.name||existing.name).slice(0,16);
       if(data.avatar)existing.avatar=data.avatar;
+      if(validCode)existing.friendCode=validCode;
+      if(data.sessionId)existing.sessionId=data.sessionId;
       existing.mic=!!data.mic;existing.connected=true;
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
       broadcastChat({kind:'join',text:existing.name+' reconnected!'});
@@ -846,7 +877,7 @@ function hostOnData(conn,data){
     if(state.players.length>=state.settings.maxPlayers){conn.send({type:'rejected',reason:'Room is full'});setTimeout(()=>conn.close(),300);return}
     guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:data.avatar||avatar,
-      friendCode:code,score:0,host:false,mic:!!data.mic,connected:true});
+      friendCode:validCode,sessionId:data.sessionId||'',score:0,host:false,mic:!!data.mic,connected:true});
     broadcastChat({kind:'join',text:data.name+' joined the room!'});
     sfx.join();broadcastState();
     conn.send({type:'actions',actions:actions});
@@ -877,9 +908,9 @@ function hostOnLeave(id,immediate){
            (state.phase==='drawing'||state.phase==='choosing')){
           broadcastChat({kind:'system',text:'The drawer disconnected!'});endTurn();
         }
-      },20000);
+      },10000);
     }
-    graceTimers[id]=setTimeout(()=>hostOnLeave(id,true),45000);
+    graceTimers[id]=setTimeout(()=>hostOnLeave(id,true),15000); // short grace, then ghost removed
     return;
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
@@ -905,6 +936,7 @@ function sanitizedState(forId){
     });
     s.hintDisplay=s.hintParts.map(x=>x.chars.join(' ')).join('   ')+'  '+s.hintParts.map(x=>x.count).join(' ');
   }
+  s.players.forEach(p=>{delete p.sessionId});
   if(!canSeeWord)s.word=null;
   if(forId!==state.drawerId)s.choices=[];
   s.youId=forId;
@@ -1098,7 +1130,7 @@ setInterval(()=>{
     Object.entries(guestConns).forEach(([id,conn])=>{
       try{conn.send({type:'ping'})}catch(e){}
       const p=playerById(id);
-      if(p&&p.connected!==false&&lastSeenAt[id]&&Date.now()-lastSeenAt[id]>20000)hostOnLeave(id);
+      if(p&&p.connected!==false&&lastSeenAt[id]&&Date.now()-lastSeenAt[id]>12000)hostOnLeave(id);
     });
   }else if(hostConn&&hostConn.open){
     try{hostConn.send({type:'ping'})}catch(e){}
@@ -1799,5 +1831,11 @@ function aiPodium(){
     saveRecentJoinCode(room);
     if(myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),600)}
     else{$('homeStatus').textContent='You were invited to room '+room+' — set your username, then tap Join.';$('nameInput').focus()}
+  }else if(myName){
+    const active=loadActiveRoomSession();
+    if(active){ // page was refreshed mid-game: rejoin same room as same player
+      toast('Rejoining room '+active.code+'…');
+      setTimeout(()=>{if(active.host)createRoom(active.code);else joinRoom(active.code)},600);
+    }
   }
 })();
