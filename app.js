@@ -116,7 +116,7 @@ function setUsername(name,announce){
   myName=String(name||'').trim().slice(0,16);
   identitySet=!!myName;store.set('identitySet',identitySet);saveProfile();
   $('nameInput').value=myName;$('settingsNameInput').value=myName;renderIdentity();
-  if(announce){if(myName){toast('Username saved: '+myName);sfx.click()}else{toast('Set your username first 🙂');openIdentityPopup()}}
+  if(announce){if(myName){toast('Username saved: '+myName);}else{toast('Set your username first 🙂');openIdentityPopup()}}
 }
 function saveProfile(){ store.set('name',myName); store.set('avatar',avatar); store.set('friendCode',friendCode); }
 /* One-time identity popup: opened only when an action needs an identity
@@ -146,7 +146,7 @@ function saveIdentityFromPopup(){
   $('settingsNameInput').value=myName;renderIdentity();
   const action=pendingIdentityAction;pendingIdentityAction=null;
   $('identityModal').classList.add('hidden');
-  toast('Username saved: '+myName);sfx.click();
+  toast('Username saved: '+myName);
   if(action)action();
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -188,16 +188,9 @@ function playSfx(name,fn){
   lastSfxAt[name]=now;fn();
 }
 const sfx={
-  click:()=>playSfx('click',()=>beep(620,.06,'triangle',0,.55)),
   join:()=>playSfx('join',()=>{beep(660,.09,'sine',0,.7);beep(880,.11,'sine',.08,.7)}),
-  leave:()=>playSfx('leave',()=>{beep(520,.09,'sine',0,.6);beep(392,.12,'sine',.08,.6)}),
   correct:()=>playSfx('correct',()=>{beep(784,.11,'sine',0,.8);beep(1047,.16,'sine',.09,.8)}),
   close:()=>playSfx('close',()=>{beep(880,.07,'triangle',0,.6);beep(880,.07,'triangle',.1,.6)}),
-  chat:()=>playSfx('chat',()=>beep(740,.05,'sine',0,.35)),
-  wrong:()=>playSfx('wrong',()=>{beep(330,.08,'triangle',0,.45);beep(262,.1,'triangle',.07,.45)}),
-  like:()=>playSfx('like',()=>{beep(880,.08,'sine',0,.65);beep(1175,.12,'sine',.07,.65)}),
-  dislike:()=>playSfx('dislike',()=>{beep(392,.1,'sine',0,.55);beep(311,.14,'sine',.08,.55)}),
-  start:()=>playSfx('start',()=>{beep(523,.11,'triangle',0,.8);beep(659,.11,'triangle',.1,.8);beep(784,.15,'triangle',.2,.8)}),
   turn:()=>playSfx('turn',()=>{beep(587,.09,'triangle',0,.65);beep(740,.11,'triangle',.08,.65)}),
   choose:()=>playSfx('choose',()=>{beep(700,.07,'triangle',0,.65);beep(933,.09,'triangle',.06,.65)}),
   round:()=>playSfx('round',()=>{beep(659,.1,'triangle',0,.7);beep(784,.13,'triangle',.09,.7)}),
@@ -214,10 +207,6 @@ function timerTickSound(left,phase){
   if(lastTickSecond===key)return;
   lastTickSecond=key;sfx.tick();
 }
-document.addEventListener('click',e=>{
-  const b=e.target&&e.target.closest?e.target.closest('button'):null;
-  if(b&&!b.disabled)sfx.click();
-});
 /* Voice announcements spoken aloud on every client via speechSynthesis.
    Guesser ko 'You guessed the word', baaki sab ko
    '<Username> has guessed the word'. Never reveals the word. */
@@ -246,23 +235,23 @@ function showScreen(name,push){
   if(name==='home'&&typeof renderHomeFriends==='function'){renderHomeFriends();if(friends.length)refreshFriendStatus()}
   window.scrollTo({top:0});
 }
-$('backBtn').onclick=()=>{sfx.click();const prev=screenStack.pop();showScreen(prev||'home',false)};
-$('menuBtn').onclick=e=>{e.stopPropagation();sfx.click();
+$('backBtn').onclick=()=>{const prev=screenStack.pop();showScreen(prev||'home',false)};
+$('menuBtn').onclick=e=>{e.stopPropagation();
   if(inRoom||aiMode){$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')}
   else{$('menuDrawer').classList.toggle('hidden');$('menuLeaveBtn').classList.toggle('hidden',!inRoom)}};
 $('pauseClose').onclick=()=>$('pauseModal').classList.add('hidden');
-$('pauseResumeBtn').onclick=()=>{sfx.click();$('pauseModal').classList.add('hidden')};
-$('pauseOptionsBtn').onclick=()=>{sfx.click();$('pauseModal').classList.add('hidden');showScreen('settings')};
-$('pauseQuitBtn').onclick=()=>{sfx.click();$('pauseModal').classList.add('hidden');
+$('pauseResumeBtn').onclick=()=>{$('pauseModal').classList.add('hidden')};
+$('pauseOptionsBtn').onclick=()=>{$('pauseModal').classList.add('hidden');showScreen('settings')};
+$('pauseQuitBtn').onclick=()=>{$('pauseModal').classList.add('hidden');
   if(aiMode)quitAiMode();else leaveRoom();showScreen('home',false)};
 $('pauseModal').addEventListener('click',e=>{if(e.target.id==='pauseModal')e.target.classList.add('hidden')});
 document.addEventListener('click',e=>{if(!$('menuDrawer').contains(e.target))$('menuDrawer').classList.add('hidden')});
-document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{sfx.click();showScreen(b.dataset.nav)});
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{showScreen(b.dataset.nav)});
 document.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{
   const k=b.dataset.av,max={face:FACE.length,eyes:4,mouth:4,hat:5,bg:AVBG.length}[k];
-  avatar[k]=(avatar[k]+1)%max;saveProfile();renderAvatar();sfx.click();
+  avatar[k]=(avatar[k]+1)%max;saveProfile();renderAvatar();
 });
-function randomAvatar(){avatar={face:ri(FACE.length),eyes:ri(4),mouth:ri(4),hat:ri(5),bg:ri(AVBG.length)};saveProfile();renderAvatar();sfx.click()}
+function randomAvatar(){avatar={face:ri(FACE.length),eyes:ri(4),mouth:ri(4),hat:ri(5),bg:ri(AVBG.length)};saveProfile();renderAvatar();}
 function ri(n){return Math.floor(Math.random()*n)}
 $('avatarRandom').onclick=randomAvatar;$('avatarRandom2').onclick=randomAvatar;
 function bindName(input){
@@ -295,14 +284,14 @@ renderMyUid();
 $('volumeInput').value=volume;$('muteInput').checked=muted;
 function volLabel(){$('volumeLabel').textContent='('+volume+'%)'}
 volLabel();
-$('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();sfx.click()};
+$('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();};
 $('muteInput').onchange=e=>{muted=e.target.checked;store.set('muted',muted);
-  if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}else sfx.click()};
+  if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}};
 $('voiceAnnounceInput').checked=voiceAnnouncements;
 $('voiceAnnounceInput').onchange=e=>{voiceAnnouncements=e.target.checked;
   store.set('voiceAnnouncements',voiceAnnouncements);
   if(!voiceAnnouncements){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(err){}}
-  else sfx.click()};
+};
 /* background music: original WebAudio loop, off by default */
 let musicTimer=null,musicStep=0;
 function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)'}
@@ -327,9 +316,9 @@ $('musicInput').value=musicVolume;musicLabel();
 $('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic()};
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()},{once:true});
 function renderDifficulty(){document.querySelectorAll('#difficultyRow button').forEach(b=>b.classList.toggle('sel',b.dataset.diff===aiDifficulty))}
-document.querySelectorAll('#difficultyRow button').forEach(b=>b.onclick=()=>{aiDifficulty=b.dataset.diff;store.set('aiDifficulty',aiDifficulty);renderDifficulty();sfx.click()});
+document.querySelectorAll('#difficultyRow button').forEach(b=>b.onclick=()=>{aiDifficulty=b.dataset.diff;store.set('aiDifficulty',aiDifficulty);renderDifficulty();});
 renderDifficulty();
-$('optionsClose').onclick=()=>{sfx.click();showScreen(inRoom||aiMode?'game':'home',false)};
+$('optionsClose').onclick=()=>{showScreen(inRoom||aiMode?'game':'home',false)};
 renderAvatar();
 
 /* ---------- connection config (stability + speed) ---------- */
@@ -581,7 +570,6 @@ function showInvite(data){
   const key=(data.fromCode||'')+':'+(data.roomCode||'');
   if(key===lastInviteKey&&Date.now()-lastInviteAt<10000)return;
   lastInviteKey=key;lastInviteAt=Date.now();
-  sfx.join();
   try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}
   let box=$('invitePopup');
   if(!box){
@@ -611,7 +599,7 @@ function sendInviteToFriend(friend,btn){
         const delivered=()=>{
           if(settled)return;settled=true;setBtn('');
           friendStatus[friend.code]=true;renderFriends();maybeRenderInviteList();
-          toast('✅ Invite delivered to '+friend.name);sfx.join();
+          toast('✅ Invite delivered to '+friend.name);
           setTimeout(()=>{try{conn.close()}catch(e){}},400);
         };
         const unconfirmed=()=>{
@@ -666,7 +654,7 @@ function maybeRenderInviteList(){
 }
 function openInviteModal(){
   if(!inRoom||!roomCode){toast('Join or create a room first');return}
-  sfx.click();renderInviteList();refreshFriendStatus();
+  renderInviteList();refreshFriendStatus();
   $('inviteModal').classList.remove('hidden');
 }
 $('inviteInGameBtn').onclick=openInviteModal;
@@ -716,7 +704,7 @@ function receiveFriendAdd(data){
   if(data.legacyCode&&normalizeShortCode(data.legacyCode)!==code)entry.legacyCode=normalizeShortCode(data.legacyCode);
   if(data.avatar)entry.avatar=data.avatar;
   friends.push(entry);saveFriends();renderFriends();checkFriendOnline(entry);
-  toast(name+' added you as a friend 👥');sfx.join();
+  toast(name+' added you as a friend 👥');
 }
 function addFriend(input,name,options){
   const raw=String(input||'').trim();
@@ -735,7 +723,7 @@ function addFriend(input,name,options){
   if(legacy&&legacy!==code)entry.legacyCode=legacy;
   friends.push(entry);saveFriends();renderFriends();checkFriendOnline(entry);
   if(!options||!options.remote)queueFriendAdd(entry); // mutual: tell them too
-  toast('Friend added 👥');sfx.join();return true;
+  toast('Friend added 👥');return true;
 }
 function saveRecent(){store.set('recentPlayers',recentPlayers)}
 function recordRecentPlayers(players){
@@ -820,7 +808,7 @@ function renderHomeFriends(){
     if(online&&room&&room.roomCode&&room.roomCode!==roomCode){
       const join=document.createElement('button');join.className='small-btn invite-btn';
       join.textContent='🎮 Join Game';
-      join.onclick=()=>{sfx.click();requireIdentity(()=>joinRoom(room.roomCode))};
+      join.onclick=()=>{requireIdentity(()=>joinRoom(room.roomCode))};
       li.appendChild(join);
     }
     const inv=document.createElement('button');inv.className='small-btn';inv.textContent='🎮 Invite';
@@ -829,7 +817,7 @@ function renderHomeFriends(){
   });
 }
 $('homeFriendsBtn').onclick=()=>{
-  sfx.click();
+
   const panel=$('homeFriendsPanel'),open=panel.classList.toggle('hidden')===false;
   $('homeFriendsBtn').setAttribute('aria-expanded',String(open));
   if(open){closeHomePopups('homeFriendsPanel');renderHomeFriends();refreshFriendStatus()}
@@ -849,7 +837,7 @@ function renderFriends(){
       <span class="friend-name">${esc(f.name)}<br><small class="sub">UID ${esc(f.code)} · ${esc(friendStatusText(f))}</small></span>`;
     if(online&&room&&room.roomCode&&room.roomCode!==roomCode){
       const join=document.createElement('button');join.className='small-btn invite-btn';
-      join.textContent='🎮 Join Game';join.onclick=()=>{sfx.click();requireIdentity(()=>joinRoom(room.roomCode))};
+      join.textContent='🎮 Join Game';join.onclick=()=>{requireIdentity(()=>joinRoom(room.roomCode))};
       li.appendChild(join);
     }
     const inv=document.createElement('button');inv.className='small-btn';inv.textContent='🎮 Invite';
@@ -894,7 +882,7 @@ $('addFriendBtn').onclick=()=>{
     $('addFriendCode').value='';$('addFriendName').value='';
   }
 };
-$('refreshFriendsBtn').onclick=()=>{sfx.click();refreshFriendStatus();toast('Checking who is online…')};
+$('refreshFriendsBtn').onclick=()=>{refreshFriendStatus();toast('Checking who is online…')};
 setInterval(()=>{
   presenceWatchdog();
   if(friends.length||recentPlayers.length||pendingFriendAdds.length){
@@ -965,7 +953,7 @@ function clearRecentJoinCode(){
   renderRecentJoinCode();
 })();
 $('joinCodeInput').addEventListener('input',renderRecentJoinCode);
-$('recentJoinChip').onclick=()=>{sfx.click();$('joinCodeInput').value=recentJoinCode;renderRecentJoinCode();$('joinCodeInput').focus()};
+$('recentJoinChip').onclick=()=>{$('joinCodeInput').value=recentJoinCode;renderRecentJoinCode();$('joinCodeInput').focus()};
 $('recentJoinChip').addEventListener('contextmenu',e=>{e.preventDefault();clearRecentJoinCode();toast('Recent room cleared')});
 let recentChipPressTimer=null;
 $('recentJoinChip').addEventListener('pointerdown',()=>{
@@ -982,7 +970,7 @@ function createRoom(codeOverride){
   peer.on('open',id=>{
     myId=id;state=newState();actions=[];redoStack=[];clearCanvasLocal();saveActiveRoomSession(true);
     saveRecentJoinCode(roomCode);
-    enterGameUI();broadcastState();sysMsg('Room created! Share the link with friends.','join');sfx.join();
+    enterGameUI();broadcastState();sysMsg('Room created! Share the link with friends.','join');
     if(pendingInvite){const f=pendingInvite;pendingInvite=null;setTimeout(()=>sendInviteToFriend(f),400)}
   });
   peer.on('connection',conn=>hostOnConnection(conn));
@@ -1087,8 +1075,8 @@ function leaveRoom(silent){
   if(was)setTimeout(broadcastPresenceUpdate,300);
   if(was&&!silent)toast('Left the room');
 }
-$('createRoomBtn').onclick=()=>{sfx.click();requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()})};
-$('joinRoomBtn').onclick=()=>{sfx.click();requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})};
+$('createRoomBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()})};
+$('joinRoomBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})};
 $('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})});
 $('leaveRoomBtn').onclick=()=>{if(aiMode)quitAiMode();else leaveRoom();showScreen('home')};
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
@@ -1103,33 +1091,33 @@ function togglePlayPanel(){
   if(open){$('joinCodeInput').value='';renderRecentJoinCode()} // input opens empty, recent is only a chip
 }
 $('playBtn').onclick=()=>{
-  sfx.click();
+
   // First-time users set username/avatar once, then the Play menu opens.
   if(!$('playPanel').classList.contains('hidden')){togglePlayPanel();return}
   requireIdentity(togglePlayPanel);
 };
-$('playBackBtn').onclick=()=>{sfx.click();$('playPanel').classList.add('hidden');$('playBtn').setAttribute('aria-expanded','false')};
-$('optionsBtn').onclick=()=>{sfx.click();showScreen('settings')};
-$('homeGearBtn').onclick=()=>{sfx.click();showScreen('settings')};
-$('profileChip').onclick=()=>{sfx.click();openIdentityPopup()};
-$('createRoomHomeBtn').onclick=()=>{sfx.click();
+$('playBackBtn').onclick=()=>{$('playPanel').classList.add('hidden');$('playBtn').setAttribute('aria-expanded','false')};
+$('optionsBtn').onclick=()=>{showScreen('settings')};
+$('homeGearBtn').onclick=()=>{showScreen('settings')};
+$('profileChip').onclick=()=>{openIdentityPopup()};
+$('createRoomHomeBtn').onclick=()=>{
   requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()})};
 function toggleHowto(){
   const card=$('howtoCard'),open=card.classList.toggle('hidden')===false;
   if(open)closeHomePopups('howtoCard');
   $('howtoBtn').setAttribute('aria-expanded',String(open));
 }
-$('howtoBtn').onclick=()=>{sfx.click();toggleHowto()};
-$('homeHelpBtn').onclick=()=>{sfx.click();
+$('howtoBtn').onclick=()=>{toggleHowto()};
+$('homeHelpBtn').onclick=()=>{
   if($('howtoCard').classList.contains('hidden'))toggleHowto()};
-$('howtoClose').onclick=()=>{sfx.click();$('howtoCard').classList.add('hidden');
+$('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
   $('howtoBtn').setAttribute('aria-expanded','false')};
-$('playPanelClose').onclick=()=>{sfx.click();$('playPanel').classList.add('hidden');
+$('playPanelClose').onclick=()=>{$('playPanel').classList.add('hidden');
   $('playBtn').setAttribute('aria-expanded','false')};
-$('homeFriendsClose').onclick=()=>{sfx.click();$('homeFriendsPanel').classList.add('hidden');
+$('homeFriendsClose').onclick=()=>{$('homeFriendsPanel').classList.add('hidden');
   $('homeFriendsBtn').setAttribute('aria-expanded','false')};
 $('playFriendsBtn').onclick=()=>{
-  sfx.click();if(!requireIdentity(()=>$('playFriendsBtn').click()))return;
+  if(!requireIdentity(()=>$('playFriendsBtn').click()))return;
   if(aiMode)quitAiMode();createRoom();
   let tries=0;const iv=setInterval(()=>{
     tries++;
@@ -1137,7 +1125,7 @@ $('playFriendsBtn').onclick=()=>{
     else if(tries>40)clearInterval(iv);
   },300);
 };
-$('playAiBtn').onclick=()=>{sfx.click();requireIdentity(()=>startAiMode())};
+$('playAiBtn').onclick=()=>{requireIdentity(()=>startAiMode())};
 $('menuLeaveBtn').onclick=()=>{leaveRoom();showScreen('home')};
 $('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
 $('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
@@ -1197,7 +1185,7 @@ function hostOnData(conn,data){
       if(data.sessionId)existing.sessionId=data.sessionId;
       existing.mic=!!data.mic;existing.connected=true;
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
-      broadcastChat({kind:'join',text:existing.name+' reconnected!'});
+      broadcastChat({kind:'join',fromId:conn.peer,text:existing.name+' reconnected!'});
       broadcastState();
       try{conn.send({type:'actions',actions:actions})}catch(e){}
       return;
@@ -1207,8 +1195,8 @@ function hostOnData(conn,data){
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:data.avatar||avatar,
       friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
       sessionId:data.sessionId||'',score:0,host:false,mic:!!data.mic,connected:true});
-    broadcastChat({kind:'join',text:data.name+' joined the room!'});
-    sfx.join();broadcastState();
+    broadcastChat({kind:'join',fromId:conn.peer,text:data.name+' joined the room!'});
+    broadcastState();
     conn.send({type:'actions',actions:actions});
     return;
   }
@@ -1331,7 +1319,7 @@ $('startGameBtn').onclick=()=>{
   state.order=state.players.map(p=>p.id);
   // shuffle first drawer order, then it repeats each round
   for(let i=state.order.length-1;i>0;i--){const j=ri(i+1);[state.order[i],state.order[j]]=[state.order[j],state.order[i]]}
-  state.round=1;state.turnIdx=0;sfx.start();
+  state.round=1;state.turnIdx=0;
   broadcastChat({kind:'system',text:'Game started! Round 1 of '+state.settings.rounds});
   startChoosing();
 };
@@ -1576,7 +1564,7 @@ function buildPalette(){
     const b=document.createElement('button');b.className='swatch'+(c===colour?' sel':'');
     b.style.background=c;b.title=c;
     b.onclick=()=>{colour=c;$('currentColour').style.background=c;
-      pal.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('sel',x.title===c));sfx.click()};
+      pal.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('sel',x.title===c));};
     pal.appendChild(b);
   });
   $('currentColour').style.background=colour;
@@ -1584,14 +1572,14 @@ function buildPalette(){
   sizes.forEach(s=>{
     const b=document.createElement('button');b.className='brush-dot'+(s===brushSize?' sel':'');
     b.innerHTML=`<i style="width:${Math.min(24,s+3)}px;height:${Math.min(24,s+3)}px"></i>`;b.title='Brush '+s;
-    b.onclick=()=>{brushSize=s;box.querySelectorAll('.brush-dot').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sfx.click()};
+    b.onclick=()=>{brushSize=s;box.querySelectorAll('.brush-dot').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};
     box.appendChild(b);
   });
 }
 buildPalette();
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
   tool=b.dataset.tool;
-  document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));sfx.click();
+  document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));
 });
 function canDraw(){return state&&state.phase==='drawing'&&state.drawerId===myId}
 function ptFromEvent(e){
@@ -1726,8 +1714,8 @@ document.addEventListener('keydown',e=>{
   else if(k==='r')$('redoBtn').click();
   else if(k==='c')$('clearBtn').click();
 });
-$('rateUpBtn').onclick=()=>{sfx.like();sendToHost({type:'rate',up:true});toast('👍 sent')};
-$('rateDownBtn').onclick=()=>{sfx.dislike();sendToHost({type:'rate',up:false});toast('👎 sent')};
+$('rateUpBtn').onclick=()=>{sendToHost({type:'rate',up:true});toast('👍 sent')};
+$('rateDownBtn').onclick=()=>{sendToHost({type:'rate',up:false});toast('👎 sent')};
 
 /* ---------- rendering ---------- */
 function enterGameUI(){
@@ -1780,23 +1768,16 @@ function addChat(msg){
   if(wasNearBottom||chatPinnedToBottom||msg.fromId===myId)scrollChatToBottom();
   else{unreadChatCount++;updateChatNewBtn()}
   if(msg.kind==='guess'&&msg.fromId)showBubble(msg.fromId,msg.text);
-  if(msg.kind==='join')sfx.join();
-  else if(msg.kind==='leave')sfx.leave();
+  // Sounds aligned to skribbl study: silent for click/chat/wrong/like/settings/game-start.
+  if(msg.kind==='join'&&msg.fromId&&msg.fromId!==myId)sfx.join();
   else if(msg.kind==='close')sfx.close();
   else if(msg.kind==='winner')sfx.win();
-  else if(msg.kind==='guess'){
-    // A guess that reaches chat is a wrong guess (correct/close are separate).
-    if(msg.fromId&&msg.fromId!==myId)sfx.wrong();else sfx.chat();
-  }
   else if(msg.kind==='system'){
     const t=msg.text||'';
-    if(/^Game started/.test(t))sfx.start();
-    else if(/^Round \d+ of/.test(t))sfx.round();
+    if(/^Round \d+ of/.test(t))sfx.round();
     else if(/is choosing a word|is drawing now/.test(t))sfx.turn();
     else if(/^⏰ Time up/.test(t))sfx.timeUp();
     else if(/^The word was/.test(t))sfx.end();
-    else if(/ liked 👍/.test(t))sfx.like();
-    else if(/ disliked 👎/.test(t))sfx.dislike();
   }
   if(msg.kind==='correct'){sfx.correct();
     const m=/^(.+?) (?:has )?guessed the word/.exec(msg.text||'');
@@ -1810,7 +1791,7 @@ function showBubble(playerId,text){
   row.appendChild(b);setTimeout(()=>b.remove(),3000);
 }
 function hintHTML(s){
-  if(s.phase==='choosing')return'WAITING';
+  if(s.phase==='choosing'){const d=s.players.find(p=>p.id===s.drawerId);return esc(s.drawerId===myId?'Choose a word':((d?d.name:'Someone')+' is choosing a word'))}
   const group=(chars,count)=>'<span class="hint-word">'+chars.map(esc).join(' ')+
     '<sup class="hint-count">'+count+'</sup></span>';
   if(s.word){
@@ -1839,12 +1820,12 @@ function renderState(s){
   $('inviteLinkInput').value=roomLink();
   const label=$('hintLabel');
   if(s.phase==='drawing')label.textContent=s.drawerId===myId?'DRAW THIS':'GUESS THIS';
-  else if(s.phase==='choosing')label.textContent='CHOOSING';
+  else if(s.phase==='choosing')label.textContent='TURN';
   else if(s.phase==='turnEnd')label.textContent='THE WORD WAS';
   else if(s.phase==='podium')label.textContent='WINNER';
   else label.textContent='WAITING';
   const hintEl=$('hintText');
-  const hintLen=s.phase==='lobby'?0:(s.word?s.word.length:(s.hintParts?s.hintParts.reduce((a,x)=>a+x.count+1,0):0));
+  const hintLen=s.phase==='lobby'?0:(s.phase==='choosing'?18:(s.word?s.word.length:(s.hintParts?s.hintParts.reduce((a,x)=>a+x.count+1,0):0)));
   hintEl.classList.toggle('hint-long',hintLen>10);
   hintEl.classList.toggle('hint-xlong',hintLen>16);
   if(hintEl.parentElement){
@@ -1877,6 +1858,7 @@ function renderState(s){
   $('lobbyPanel').classList.toggle('hidden',!inLobby);
   $('canvasWrap').classList.toggle('hidden',inLobby);
   $('toolbar').classList.toggle('hidden',!(s.phase==='drawing'&&s.drawerId===myId));
+  document.querySelector('.rate-box').style.display=s.phase==='drawing'?'':'none';
   if(inLobby){
     if(!isHost||!$('hostSettings').contains(document.activeElement)&&document.activeElement!==$('setCustomWords'))
       applySettingsToUI(s.settings);
@@ -1955,13 +1937,13 @@ function renderOverlay(s){
         '<button id="victoryHomeBtn" class="menu-btn small grey" type="button">🏠 Home</button>'+
       '</div>';
     $('victoryAgainBtn').onclick=()=>{
-      sfx.click();
+
       if(aiMode)startAiMode();
       else if(isHost)backToLobby();
       else toast('Waiting for the host to start again…');
     };
     $('victoryHomeBtn').onclick=()=>{
-      sfx.click();
+
       if(aiMode)quitAiMode();else leaveRoom();
       ov.classList.add('hidden');ov.classList.remove('victory');
       showScreen('home',false);
@@ -1992,7 +1974,7 @@ function openProfile(p){
   $('profileMute').style.display=p.id===myId?'none':'';
   $('profileKick').style.display=(p.id===myId||p.host)?'none':'';
   $('profileModal').classList.remove('hidden');
-  sfx.click();
+
 }
 $('profileClose').onclick=()=>$('profileModal').classList.add('hidden');
 $('profileModal').addEventListener('click',e=>{if(e.target.id==='profileModal')e.target.classList.add('hidden')});
@@ -2096,7 +2078,7 @@ function startAiMode(){
              {id:'ai-bot',name:'AI 🤖',avatar:{face:1,eyes:3,mouth:3,hat:3,bg:4},friendCode:'',score:0,host:false,mic:false,connected:true}]};
   showScreen('game');$('chatBox').innerHTML='';chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
   $('inviteInGameBtn').style.display='none';$('copyRoomLinkBtn').style.display='none';
-  sysMsg('🤖 Play with AI — 3 rounds. AI draws, you guess. Then you draw, AI guesses!','join');sfx.start();
+  sysMsg('🤖 Play with AI — 3 rounds. AI draws, you guess. Then you draw, AI guesses!','join');
   aiNextTurn();
 }
 function quitAiMode(){
