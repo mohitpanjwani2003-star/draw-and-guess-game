@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261207-11">
+<link rel="stylesheet" href="style.css?v=20261207-12">
 <script>
-window.BUILD_VERSION='20261207-11';
+window.BUILD_VERSION='20261207-12';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -49,10 +49,22 @@ window.BUILD_VERSION='20261207-11';
 <main>
   <!-- HOME -->
   <section id="screen-home" class="screen">
-    <div class="card glass hero">
-      <h1>Draw &amp; Guess</h1>
-      <p class="sub">Draw the word. Friends guess it. Talk on voice chat from anywhere.</p>
-      <div class="profile-row">
+    <div class="card glass hero menu-scene">
+      <svg class="scene-art" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="800" height="520" fill="#7fd4f2"/>
+        <circle cx="690" cy="78" r="42" fill="#ffe066"/><circle cx="690" cy="78" r="58" fill="#ffe066" opacity=".35"/>
+        <g fill="#ffffff"><ellipse cx="130" cy="92" rx="86" ry="34"/><ellipse cx="185" cy="76" rx="58" ry="30"/><ellipse cx="560" cy="130" rx="76" ry="28"/><ellipse cx="612" cy="116" rx="48" ry="24"/></g>
+        <path d="M0 390 Q200 320 420 385 T800 375 V520 H0 Z" fill="#8fd14f"/>
+        <path d="M0 450 Q260 395 520 445 T800 440 V520 H0 Z" fill="#69b83a"/>
+        <g><rect x="66" y="330" width="18" height="80" rx="8" fill="#8a5a33"/><circle cx="75" cy="300" r="58" fill="#4da637"/><circle cx="38" cy="330" r="38" fill="#5cb84a"/><circle cx="112" cy="330" r="38" fill="#5cb84a"/></g>
+        <g><rect x="706" y="320" width="18" height="86" rx="8" fill="#8a5a33"/><circle cx="715" cy="288" r="60" fill="#4da637"/><circle cx="676" cy="320" r="38" fill="#5cb84a"/><circle cx="752" cy="320" r="38" fill="#5cb84a"/></g>
+        <g fill="#fff"><circle cx="180" cy="462" r="6"/><circle cx="620" cy="478" r="6"/><circle cx="300" cy="492" r="5"/></g>
+        <g fill="#ffd93d"><circle cx="240" cy="478" r="6"/><circle cx="560" cy="462" r="5"/></g>
+      </svg>
+      <div class="menu-content">
+      <h1 class="game-title"><span class="t-draw">Draw</span> <span class="t-amp">&amp;</span> <span class="t-guess">Guess</span></h1>
+      <p class="sub menu-sub">Draw the word. Friends guess it. Talk on voice chat from anywhere.</p>
+      <div class="profile-compact">
         <div class="avatar-box">
           <div id="avatarPreview" class="avatar-preview"></div>
           <div class="avatar-controls">
@@ -82,23 +94,38 @@ window.BUILD_VERSION='20261207-11';
             <strong id="myFriendCode">·····</strong>
             <button id="copyFriendCode" class="small-btn">Copy</button>
           </div>
-          <button id="createRoomBtn" class="big-btn green">＋ Create Private Room</button>
-          <div class="join-row">
-            <input id="joinCodeInput" maxlength="12" placeholder="Room code (K7P2X)" autocapitalize="characters">
-            <button id="joinRoomBtn" class="big-btn blue">Join</button>
+        </div>
+      </div>
+      <nav class="menu-buttons" aria-label="Main menu">
+        <button id="playBtn" class="menu-btn play" type="button" aria-expanded="false">▶ PLAY</button>
+        <div id="playPanel" class="play-panel hidden">
+          <button id="createRoomBtn" class="menu-btn small green">＋ Create Room</button>
+          <div class="join-box">
+            <label class="join-label" for="joinCodeInput">Join Room</label>
+            <div class="join-row">
+              <input id="joinCodeInput" maxlength="5" placeholder="Room code (K7P2X)" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" name="dg-room-code">
+              <button id="joinRoomBtn" class="big-btn blue">Join</button>
+            </div>
+            <button id="recentJoinChip" class="recent-chip hidden" type="button"></button>
           </div>
+          <button id="playFriendsBtn" class="menu-btn small purple">👥 Play with Friends</button>
+          <button id="playAiBtn" class="menu-btn small teal">🤖 Play with AI</button>
+          <button id="playBackBtn" class="menu-btn small grey">← Back</button>
           <p id="homeStatus" class="status"></p>
         </div>
-      </div>
-      <div class="home-friends">
-        <button id="homeFriendsBtn" class="big-btn blue" type="button" aria-expanded="false">👥 My Friends <span id="homeFriendsCount"></span></button>
-        <div id="homeFriendsPanel" class="hidden">
-          <ul id="homeFriendsList" class="friends-list"></ul>
-          <button class="small-btn" data-nav="friends">👥 Manage Friends / Add by UID</button>
+        <div class="home-friends">
+          <button id="homeFriendsBtn" class="menu-btn friends" type="button" aria-expanded="false">👥 MY FRIENDS <span id="homeFriendsCount"></span></button>
+          <div id="homeFriendsPanel" class="hidden">
+            <ul id="homeFriendsList" class="friends-list"></ul>
+            <button class="small-btn" data-nav="friends">👥 Manage Friends / Add by UID</button>
+          </div>
         </div>
+        <button id="optionsBtn" class="menu-btn options" type="button">⚙️ OPTIONS</button>
+        <button id="howtoBtn" class="menu-btn howto-btn" type="button" aria-expanded="false">❓ HOW TO PLAY</button>
+      </nav>
       </div>
     </div>
-    <div class="card glass howto">
+    <div class="card glass howto hidden" id="howtoCard">
       <h2>How to play</h2>
       <ol>
         <li>Create a room and share the link or code with friends.</li>
@@ -136,8 +163,9 @@ window.BUILD_VERSION='20261207-11';
 
   <!-- SETTINGS -->
   <section id="screen-settings" class="screen hidden">
-    <div class="card glass">
-      <h2>⚙️ Settings</h2>
+    <div class="card glass wood-panel">
+      <button id="optionsClose" class="wood-x" aria-label="Close options">✕</button>
+      <h2>⚙️ Options</h2>
       <label>Your username
         <input id="settingsNameInput" maxlength="16" placeholder="Your username">
       </label>
@@ -152,10 +180,21 @@ window.BUILD_VERSION='20261207-11';
           <button id="avatarRandom2">🎲 Random</button>
         </div>
       </div>
-      <label>Sound volume <span id="volumeLabel"></span>
+      <label>🎵 Music <span id="musicLabel"></span>
+        <input id="musicInput" type="range" min="0" max="100" step="5">
+      </label>
+      <label>🔊 Sound <span id="volumeLabel"></span>
         <input id="volumeInput" type="range" min="0" max="100" step="5">
       </label>
       <label class="check-row"><input id="muteInput" type="checkbox"> Mute sounds</label>
+      <div class="difficulty-box">
+        <span class="difficulty-title">🤖 AI Difficulty</span>
+        <div class="difficulty-row" id="difficultyRow">
+          <button type="button" data-diff="easy">Easy</button>
+          <button type="button" data-diff="medium">Medium</button>
+          <button type="button" data-diff="hard">Hard</button>
+        </div>
+      </div>
       <button class="big-btn blue" data-nav="home">Done</button>
     </div>
   </section>
@@ -233,7 +272,8 @@ window.BUILD_VERSION='20261207-11';
             <button class="tool-btn active" data-tool="brush" title="Brush (B)">🖌️ Brush</button>
             <button class="tool-btn" data-tool="fill" title="Fill (F)">🪣 Fill</button>
             <button class="tool-btn" data-tool="eraser" title="Eraser (E)">🧽 Eraser</button>
-            <button id="undoBtn" class="tool-btn" title="Undo (U)">↩️ Undo</button>
+            <button id="undoBtn" class="tool-btn undo-redo-btn" title="Undo (U)">↩️ Undo</button>
+            <button id="redoBtn" class="tool-btn undo-redo-btn" title="Redo (R)">↪️ Redo</button>
             <button id="clearBtn" class="tool-btn" title="Clear (C)">🗑️ Clear</button>
             <span class="tool-label">Colour</span><span id="currentColour" class="current-colour" title="Current colour"></span>
           </div>
@@ -255,6 +295,16 @@ window.BUILD_VERSION='20261207-11';
     </div>
   </section>
 </main>
+
+<div id="pauseModal" class="modal hidden">
+  <div class="modal-card glass wood-panel pause-card">
+    <button id="pauseClose" class="wood-x" aria-label="Close menu">✕</button>
+    <h3>⏸️ Paused</h3>
+    <button id="pauseResumeBtn" class="menu-btn small green">▶ Resume</button>
+    <button id="pauseOptionsBtn" class="menu-btn small options">⚙️ Options</button>
+    <button id="pauseQuitBtn" class="menu-btn small danger">🚪 Leave / Quit</button>
+  </div>
+</div>
 
 <div id="inviteModal" class="modal hidden">
   <div class="modal-card glass invite-card">
@@ -283,6 +333,6 @@ window.BUILD_VERSION='20261207-11';
 
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261207-11"></script>
+<script src="app.js?v=20261207-12"></script>
 </body>
 </html>

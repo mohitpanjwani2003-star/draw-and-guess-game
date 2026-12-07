@@ -373,3 +373,82 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:1;backg
   #screen-game .chat-box{flex:1;min-height:0;height:auto}
   .chat-new-btn{font-size:12px;padding:6px 11px;bottom:6px}
 }
+
+/* ===== Cartoon home menu (original art, inspired by classic game menus) ===== */
+.menu-scene{position:relative;overflow:hidden;padding:0;width:min(680px,100%)}
+.scene-art{position:absolute;inset:0;width:100%;height:100%}
+.menu-content{position:relative;z-index:1;padding:20px 22px 26px;display:flex;flex-direction:column;align-items:center}
+.game-title{margin:2px 0 0;font-size:58px;font-weight:900;letter-spacing:.5px;text-align:center;line-height:1.05;
+  -webkit-text-stroke:2px #4a2c14;text-shadow:0 3px 0 #4a2c14,0 6px 0 rgba(74,44,20,.35),0 10px 18px rgba(0,0,0,.25)}
+.t-draw{color:#ffffff}.t-amp{color:#ffd93d;font-size:.72em}.t-guess{color:#ffb703}
+.menu-sub{color:#123a5c;font-weight:800;text-align:center;margin:6px 0 10px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.profile-compact{display:grid;grid-template-columns:170px 1fr;gap:16px;width:100%;background:rgba(255,255,255,.94);
+  border:3px solid #4a2c14;border-radius:20px;padding:12px 14px;box-shadow:0 6px 0 rgba(74,44,20,.35)}
+.profile-compact .avatar-preview{width:104px;height:104px;border-radius:22px}
+.profile-compact .avatar-controls button{font-size:12px;padding:6px 8px}
+.menu-buttons{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(380px,100%);margin-top:18px}
+.menu-btn{width:100%;border:4px solid #4a2c14;border-radius:999px;color:#fff;font-weight:900;letter-spacing:1px;
+  padding:15px 20px;font-size:24px;cursor:pointer;position:relative;
+  box-shadow:0 7px 0 #4a2c14,0 12px 20px rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.55),inset 0 -8px 0 rgba(0,0,0,.15);
+  text-shadow:0 2px 0 rgba(74,44,20,.65);transition:transform .08s,box-shadow .08s}
+.menu-btn:active{transform:translateY(5px);box-shadow:0 2px 0 #4a2c14,inset 0 3px 0 rgba(255,255,255,.55)}
+.menu-btn.play{background:linear-gradient(180deg,#ffc93d,#ff8a00 55%,#f97316);font-size:34px;padding:18px 20px}
+.menu-btn.friends{background:linear-gradient(180deg,#5ec8f2,#1d7fd1 60%,#1663a8)}
+.menu-btn.options{background:linear-gradient(180deg,#b388ff,#7c3aed 60%,#5b21b6)}
+.menu-btn.howto-btn{background:linear-gradient(180deg,#7ee08a,#2ea84f 60%,#1e7d3a)}
+.menu-btn.small{font-size:19px;padding:12px 16px;border-width:3px}
+.menu-btn.green{background:linear-gradient(180deg,#7ee08a,#2ea84f 60%,#1e7d3a)}
+.menu-btn.purple{background:linear-gradient(180deg,#f0a6ff,#c026d3 60%,#86198f)}
+.menu-btn.teal{background:linear-gradient(180deg,#5eead4,#0d9488 60%,#0f766e)}
+.menu-btn.grey{background:linear-gradient(180deg,#cbd5e1,#64748b 60%,#475569)}
+.menu-btn.danger{background:linear-gradient(180deg,#fca5a5,#dc2626 60%,#991b1b)}
+.menu-btn.options.small{background:linear-gradient(180deg,#ffd93d,#f59e0b 60%,#b45309)}
+.home-friends{width:100%;margin:0;border:0;padding:0}
+.home-friends #homeFriendsBtn{font-size:24px;padding:15px}
+.home-friends #homeFriendsPanel{background:rgba(255,255,255,.96);border:3px solid #4a2c14;border-radius:18px;padding:10px;margin-top:10px}
+.play-panel{width:100%;display:flex;flex-direction:column;gap:11px;background:rgba(255,255,255,.96);
+  border:3px solid #4a2c14;border-radius:22px;padding:16px;box-shadow:0 6px 0 rgba(74,44,20,.35)}
+.join-box .join-label{margin:0 0 6px;font-size:15px}
+.recent-chip{margin-top:8px;background:#fef3c7;color:#92400e;border:2px solid #b45309;border-radius:999px;
+  padding:7px 14px;font-weight:900;font-size:14px;cursor:pointer}
+.play-panel .status{text-align:center;margin:0}
+/* Wooden / gold options + pause panels (original styling) */
+.wood-panel{position:relative;background:linear-gradient(180deg,#8a5a33,#6f4423);color:#fff7e6;
+  border:5px solid #d9a441;border-radius:22px;box-shadow:0 0 0 3px #4a2c14,0 14px 34px rgba(0,0,0,.35)}
+.wood-panel h2,.wood-panel h3{text-align:center;margin:4px 0 14px;color:#ffd93d;font-size:30px;font-weight:900;
+  text-shadow:0 2px 0 #4a2c14;letter-spacing:1px}
+.wood-panel label{color:#fff7e6}
+.wood-panel .sub,.wood-panel .tiny{color:#ffe9c4}
+.wood-x{position:absolute;top:-16px;right:-10px;width:44px;height:44px;border-radius:50%;z-index:2;
+  background:linear-gradient(180deg,#ffd93d,#f59e0b);color:#4a2c14;border:3px solid #4a2c14;
+  font-weight:900;font-size:19px;box-shadow:0 4px 0 #4a2c14;cursor:pointer}
+.wood-panel input[type=range]{accent-color:#f59e0b;height:34px}
+.difficulty-box{margin:14px 0}
+.difficulty-title{font-weight:900}
+.difficulty-row{display:flex;gap:8px;margin-top:8px}
+.difficulty-row button{flex:1;padding:11px;border-radius:999px;border:3px solid #4a2c14;font-weight:900;
+  background:linear-gradient(180deg,#ffe9a8,#f5c04e);color:#4a2c14;cursor:pointer;box-shadow:0 4px 0 #4a2c14}
+.difficulty-row button.sel{background:linear-gradient(180deg,#ff9d5c,#f97316);color:#fff}
+.pause-card{width:min(340px,100%);display:flex;flex-direction:column;gap:12px;padding:24px 22px}
+.menu-drawer{background:linear-gradient(180deg,#8a5a33,#6f4423);border:4px solid #d9a441}
+.menu-drawer button{background:linear-gradient(180deg,#ffe9a8,#f5c04e);color:#4a2c14;border:2px solid #4a2c14}
+@media(max-width:640px){
+  .menu-content{padding:12px 12px 18px}
+  .game-title{font-size:40px}
+  .menu-sub{font-size:13px;margin:4px 0 8px}
+  .profile-compact{grid-template-columns:96px 1fr;gap:10px;padding:9px 10px}
+  .profile-compact .avatar-preview{width:72px;height:72px;border-radius:16px}
+  .profile-compact .avatar-controls{display:flex;flex-wrap:wrap;overflow:visible;gap:4px}
+  .profile-compact .avatar-controls button{font-size:11px;padding:5px 6px;min-height:32px}
+  .menu-buttons{gap:10px;margin-top:14px}
+  .menu-btn{font-size:20px;padding:12px 16px}
+  .menu-btn.play{font-size:29px;padding:15px 16px}
+  .home-friends #homeFriendsBtn{font-size:20px;padding:12px}
+  .identity-chip{padding:6px 9px}
+  .username-label{font-size:14px;margin:5px 0}
+  #usernameStatus{display:none}
+}
+
+/* Undo/Redo: always labelled and visible in the toolbar */
+.undo-redo-btn{flex:none;font-weight:900}
+.tool-btn:disabled{opacity:.45;cursor:not-allowed}
