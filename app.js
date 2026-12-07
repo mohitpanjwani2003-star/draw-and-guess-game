@@ -126,6 +126,7 @@ let currentScreen='home',screenStack=[];
 function showScreen(name,push){
   if(push!==false&&name!==currentScreen)screenStack.push(currentScreen);
   currentScreen=name;
+  document.body.classList.toggle('in-game-screen',name==='game');
   ['home','friends','settings','game'].forEach(s=>$('screen-'+s).classList.toggle('hidden',s!==name));
   $('menuDrawer').classList.add('hidden');
   $('menuLeaveBtn').classList.toggle('hidden',!inRoom);
@@ -250,6 +251,43 @@ function sendInviteToFriend(friend){
   if(inRoom&&roomCode)doSend();
   else{pendingInvite=friend;toast('Creating your room, then inviting '+friend.name+'…');createRoom()}
 }
+
+/* In-game invite: same friend/recently-played invite flow, reachable
+   from inside the game screen after the game has started. */
+function inviteRow(entry){
+  const li=document.createElement('li');
+  const online=friendStatus[entry.code];
+  li.innerHTML=`<span class="dot ${online?'online':''}"></span>
+    ${entry.avatar?'<span class="friend-avatar">'+avatarSVG(entry.avatar,34)+'</span>':''}
+    <span class="friend-name">${esc(entry.name)}<br><small class="sub">UID ${esc(entry.code)} · ${online===undefined?'checking…':online?'online':'offline'}</small></span>`;
+  const inv=document.createElement('button');inv.className='small-btn invite-btn';inv.textContent='🎮 Invite';
+  inv.onclick=()=>sendInviteToFriend(entry);
+  li.appendChild(inv);return li;
+}
+function renderInviteList(){
+  const fl=$('inviteFriendsList'),rl=$('inviteRecentList');
+  if(!fl||!rl)return;
+  $('inviteRoomCode').textContent=roomCode||'';
+  fl.innerHTML='';rl.innerHTML='';
+  if(!friends.length)fl.innerHTML='<li class="sub">No friends yet — add one by UID from the Friends page, or copy the room link above.</li>';
+  friends.forEach(f=>fl.appendChild(inviteRow(f)));
+  const recent=recentPlayers.filter(r=>!isFriend(r.code));
+  if(!recent.length)rl.innerHTML='<li class="sub">No recent players yet.</li>';
+  recent.forEach(r=>rl.appendChild(inviteRow(r)));
+}
+function maybeRenderInviteList(){
+  const m=$('inviteModal');
+  if(m&&!m.classList.contains('hidden'))renderInviteList();
+}
+function openInviteModal(){
+  if(!inRoom||!roomCode){toast('Join or create a room first');return}
+  sfx.click();renderInviteList();refreshFriendStatus();
+  $('inviteModal').classList.remove('hidden');
+}
+$('inviteInGameBtn').onclick=openInviteModal;
+$('inviteClose').onclick=()=>$('inviteModal').classList.add('hidden');
+$('inviteModal').addEventListener('click',e=>{if(e.target===$('inviteModal'))$('inviteModal').classList.add('hidden')});
+$('inviteCopyLinkBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 function saveFriends(){store.set('friends',friends)}
 function isFriend(code){const c=normalizeShortCode(code);return friends.some(f=>f.code===c)}
 /* Mutual add: when A adds B, B is told over the presence connection and
@@ -369,14 +407,14 @@ function renderFriends(){
 }
 function checkFriendOnline(friend){
   const code=normalizeShortCode(friend&&friend.code?friend.code:friend);
-  if(!presencePeer||!presenceReady){friendStatus[code]=false;if(currentScreen==='friends')renderFriends();return}
+  if(!presencePeer||!presenceReady){friendStatus[code]=false;if(currentScreen==='friends')renderFriends();maybeRenderInviteList();return}
   connectPresence(friend,conn=>{
     try{conn.send({type:'ping'})}catch(e){}
     friendStatus[code]=true;try{conn.close()}catch(e){}
-    if(currentScreen==='friends')renderFriends();
+    if(currentScreen==='friends')renderFriends();maybeRenderInviteList();
   },()=>{
     friendStatus[code]=false;
-    if(currentScreen==='friends')renderFriends();
+    if(currentScreen==='friends')renderFriends();maybeRenderInviteList();
   },2500);
 }
 function refreshFriendStatus(){friends.forEach(f=>checkFriendOnline(f));recentPlayers.forEach(r=>{if(!isFriend(r.code))checkFriendOnline(r)});retryPendingFriendAdds()}

@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261207-7">
+<link rel="stylesheet" href="style.css?v=20261207-8">
 <script>
-window.BUILD_VERSION='20261207-7';
+window.BUILD_VERSION='20261207-8';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -164,6 +164,7 @@ window.BUILD_VERSION='20261207-7';
       </div>
       <div class="room-box">
         <span id="roomCodeText"></span>
+        <button id="inviteInGameBtn" class="small-btn invite-btn">🎮 Invite</button>
         <button id="copyRoomLinkBtn" class="small-btn">🔗 Copy link</button>
         <button id="leaveRoomBtn" class="small-btn danger">Leave</button>
       </div>
@@ -244,6 +245,19 @@ window.BUILD_VERSION='20261207-7';
   </section>
 </main>
 
+<div id="inviteModal" class="modal hidden">
+  <div class="modal-card glass invite-card">
+    <button id="inviteClose" class="icon-btn modal-x" aria-label="Close">✕ Close</button>
+    <h3>🎮 Invite to this room</h3>
+    <p class="sub">Room <strong id="inviteRoomCode"></strong> — online friends get a join popup, offline friends get the room link copied.</p>
+    <button id="inviteCopyLinkBtn" class="big-btn blue">🔗 Copy room link</button>
+    <h4>Friends</h4>
+    <ul id="inviteFriendsList" class="friends-list invite-list"></ul>
+    <h4>🕐 Recently Played</h4>
+    <ul id="inviteRecentList" class="friends-list invite-list"></ul>
+  </div>
+</div>
+
 <div id="profileModal" class="modal hidden">
   <div class="modal-card glass">
     <button id="profileClose" class="icon-btn modal-x" aria-label="Close">✕ Close</button>
@@ -258,6 +272,6 @@ window.BUILD_VERSION='20261207-7';
 
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261207-7"></script>
+<script src="app.js?v=20261207-8"></script>
 </body>
 </html>
