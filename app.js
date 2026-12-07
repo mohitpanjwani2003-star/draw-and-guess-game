@@ -214,14 +214,15 @@ document.addEventListener('click',e=>{
   const b=e.target&&e.target.closest?e.target.closest('button'):null;
   if(b&&!b.disabled)sfx.click();
 });
-/* Voice announcements: '<Username> has guessed the word' spoken aloud
-   on every client via speechSynthesis. Never reveals the word. */
-function announceGuess(name){
-  if(!voiceAnnouncements||muted||volume<=0||!name)return;
+/* Voice announcements spoken aloud on every client via speechSynthesis.
+   Guesser ko 'You guessed the word', baaki sab ko
+   '<Username> has guessed the word'. Never reveals the word. */
+function announceGuess(name,isSelf){
+  if(!voiceAnnouncements||muted||volume<=0||(!name&&!isSelf))return;
   try{
     if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;
     window.speechSynthesis.cancel(); // latest announcement wins, no overlap spam
-    const u=new SpeechSynthesisUtterance(name+' has guessed the word');
+    const u=new SpeechSynthesisUtterance(isSelf||name==='You'?'You guessed the word':name+' has guessed the word');
     u.rate=1;u.volume=Math.max(0,Math.min(1,volume/100));
     window.speechSynthesis.speak(u);
   }catch(e){}
@@ -1399,7 +1400,7 @@ function handleGuess(p,text){
     state.guessed.push(p.id);
     const pts=100+Math.round(200*Math.max(0,state.timeLeft)/state.settings.drawTime);
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
-    broadcastChat({kind:'correct',text:p.name+' guessed the word!',announceName:p.name});
+    broadcastChat({kind:'correct',text:p.name+' has guessed the word!',announceName:p.name,guesserId:p.id});
     broadcastState();
     if(allGuessed())endTurn();
     return;
@@ -1761,8 +1762,14 @@ function addChat(msg){
   if(msg.fromId&&mutedPlayers.has(msg.fromId)&&msg.kind==='guess')return;
   const box=$('chatBox'),div=document.createElement('div');
   div.className='msg '+(msg.kind==='guess'?'':msg.kind);
+  let displayText=msg.text;
+  if(msg.kind==='correct'&&msg.guesserId){
+    const isSelf=msg.guesserId===myId;
+    const prefix=/^(\p{Extended_Pictographic}\s*)/u.exec(msg.text||'');
+    displayText=(prefix?prefix[1]:'')+(isSelf?'You guessed the word':(msg.announceName||'Player')+' has guessed the word')+(msg.pointsSuffix||'!');
+  }
   if(msg.kind==='guess')div.innerHTML='<b>'+esc(msg.name)+':</b> '+esc(msg.text);
-  else div.textContent=msg.text;
+  else div.textContent=displayText;
   const wasNearBottom=chatNearBottom(box);
   box.appendChild(div);
   while(box.children.length>200)box.removeChild(box.firstChild);
@@ -1781,8 +1788,8 @@ function addChat(msg){
     else if(/^⏰ Time up/.test(t))sfx.timeUp();
   }
   if(msg.kind==='correct'){sfx.correct();
-    const m=/^(.+?) guessed the word/.exec(msg.text||'');
-    announceGuess(msg.announceName||(m&&m[1]));}
+    const m=/^(.+?) (?:has )?guessed the word/.exec(msg.text||'');
+    announceGuess(msg.announceName||(m&&m[1]),!!msg.guesserId&&msg.guesserId===myId);}
 }
 function showBubble(playerId,text){
   const row=document.querySelector(`[data-player="${CSS.escape(playerId)}"]`);
@@ -2155,7 +2162,7 @@ function aiMakeGuess(elapsed,cfg){
     addChat({kind:'guess',name:'AI 🤖',text:state.word,fromId:'ai-bot'});
     const pts={};pts['ai-bot']=100+Math.ceil(state.timeLeft)*2;pts['ai-me']=60;
     state.guessed=['ai-bot'];
-    addChat({kind:'correct',text:'🤖 AI guessed it! +'+pts['ai-bot']+' points (you get +60 for drawing)',announceName:'AI'});
+    addChat({kind:'correct',text:'🤖 AI has guessed the word! +'+pts['ai-bot']+' points (you get +60 for drawing)',announceName:'AI',guesserId:'ai-bot',pointsSuffix:'! +'+pts['ai-bot']+' points (you get +60 for drawing)'});
     aiEndTurn(pts);return;
   }
   const pool=AI_WORDS.concat(WORDS).filter(w=>w.length===state.word.length&&w!==state.word&&!aiGuessedWords.includes(w)
@@ -2186,7 +2193,7 @@ function aiHandleAction(msg){
       addChat({kind:'guess',name:myName||'You',text:text,fromId:myId});
       const pts={};pts['ai-me']=100+Math.ceil(state.timeLeft)*2;pts['ai-bot']=60;
       state.guessed=['ai-me'];
-      addChat({kind:'correct',text:'🎉 You guessed it! +'+pts['ai-me']+' points',announceName:myName||'You'});
+      addChat({kind:'correct',text:'🎉 You guessed the word! +'+pts['ai-me']+' points',announceName:myName||'You',guesserId:'ai-me',pointsSuffix:'! +'+pts['ai-me']+' points'});
       aiEndTurn(pts);
     }else if(aiEditDistance1(text.toLowerCase(),state.word.toLowerCase())){
       addChat({kind:'guess',name:myName||'You',text:text,fromId:myId});
