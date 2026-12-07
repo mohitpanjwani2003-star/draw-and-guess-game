@@ -713,4 +713,9 @@ body.on-home #screen-home{flex:1;min-height:0;width:100%}
   #screen-game .word-choices{flex-direction:column;width:100%;gap:6px;flex-wrap:nowrap}
   #screen-game .word-choices button{width:100%;height:36px;min-height:36px;padding:4px 10px;font-size:16px;border-radius:12px}
   #screen-game .overlay .avatar-preview{width:56px;height:56px}
+  #screen-game .refresh-words-btn{height:32px;min-height:32px;padding:3px 12px;font-size:14px}
 }
+.refresh-words-btn{flex:none;padding:8px 18px;border-radius:999px;border:2px solid #fde68a;
+  background:rgba(253,230,138,.16);color:#fde68a;font-weight:900;font-size:15px;cursor:pointer}
+.refresh-words-btn:hover:not(:disabled){background:#fde68a;color:#17233b}
+.refresh-words-btn:disabled{opacity:.45;cursor:not-allowed;border-color:#94a3b8;color:#cbd5e1;background:transparent}

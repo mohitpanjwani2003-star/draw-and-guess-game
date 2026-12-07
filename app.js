@@ -1224,6 +1224,7 @@ function hostOnData(conn,data){
   const p=playerById(conn.peer);if(!p)return;
   if(data.type==='guess')handleGuess(p,data.text);
   else if(data.type==='choose')chooseWord(p,data.word);
+  else if(data.type==='refreshWords')refreshWords(p);
   else if(data.type==='action'&&state.drawerId===p.id)applyAction(data.action,true);
   else if(data.type==='mic'){p.mic=!!data.on;broadcastState()}
   else if(data.type==='rate')handleRate(p,data.up);
@@ -1350,6 +1351,32 @@ function wordPool(){
   if(state.settings.customOnly&&custom.length>=10)return custom;
   return custom.length>=10?base.concat(custom):base;
 }
+function pickWordChoices(exclude){
+  const count=state.settings.wordCount;
+  const banned=new Set([...(state.usedWords||[]),...(exclude||[])]);
+  let pool=[...new Set(wordPool())].filter(w=>!banned.has(w));
+  if(pool.length<count){
+    // Pool exhausted: allow words from earlier turns again, but never
+    // repeat the options currently being replaced.
+    pool=[...new Set(wordPool())].filter(w=>!(exclude||[]).includes(w));
+    state.usedWords=(state.usedWords||[]).filter(w=>(exclude||[]).includes(w));
+  }
+  const choices=[];
+  while(choices.length<count&&pool.length)choices.push(pool.splice(ri(pool.length),1)[0]);
+  return choices;
+}
+function refreshWords(p){
+  if(!isHost||!state||state.phase!=='choosing'||state.drawerId!==p.id||state.wordRefreshUsed)return;
+  const oldChoices=state.choices||[];
+  const fresh=pickWordChoices(oldChoices);
+  if(!fresh.length)return;
+  // Retire the replaced options so they do not repeat later this game.
+  state.usedWords=state.usedWords||[];
+  oldChoices.forEach(w=>{if(!state.usedWords.includes(w))state.usedWords.push(w)});
+  state.choices=fresh;
+  state.wordRefreshUsed=true;
+  broadcastState();
+}
 function startChoosing(){
   // skip players who left
   while(state.turnIdx<state.order.length&&(!playerById(state.order[state.turnIdx])||playerById(state.order[state.turnIdx]).connected===false))state.turnIdx++;
@@ -1358,11 +1385,8 @@ function startChoosing(){
   state.phase='choosing';state.word=null;state.guessed=[];state.turnPoints={};state.revealed=[];state.rated={};
   actions=[];redoStack=[];broadcastActions();
   state.usedWords=state.usedWords||[];
-  let pool=[...new Set(wordPool())].filter(w=>!state.usedWords.includes(w));
-  if(pool.length<state.settings.wordCount){state.usedWords=[];pool=[...new Set(wordPool())]}
-  const choices=[];
-  while(choices.length<state.settings.wordCount&&pool.length)choices.push(pool.splice(ri(pool.length),1)[0]);
-  state.choices=choices;
+  state.wordRefreshUsed=false;
+  state.choices=pickWordChoices([]);
   state.endsAt=Date.now()+15000;state.timeLeft=15;
   const drawer=playerById(state.drawerId);
   broadcastChat({kind:'system',text:(drawer?drawer.name:'Someone')+' is choosing a word!'});
@@ -1570,6 +1594,7 @@ function sendToHost(msg){
     const me=playerById(myId);if(!me)return;
     if(msg.type==='guess')handleGuess(me,msg.text);
     else if(msg.type==='choose')chooseWord(me,msg.word);
+    else if(msg.type==='refreshWords')refreshWords(me);
     else if(msg.type==='rate')handleRate(me,msg.up);
     else if(msg.type==='votekick')handleVoteKick(me,msg.targetId);
   }else if(hostConn&&hostConn.open)hostConn.send(msg);
@@ -1902,18 +1927,26 @@ function renderState(s){
 }
 function renderOverlay(s){
   const ov=$('overlay');
-  const osig=s.phase+'|'+s.drawerId+'|'+(s.choices||[]).join(',')+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.score).join(',');
+  const osig=s.phase+'|'+s.drawerId+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.score).join(',');
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
     if(s.drawerId===myId){
-      ov.innerHTML='<h2>Choose a word</h2><div class="word-choices"></div>';
+      ov.innerHTML='<h2>Choose a word</h2><div class="word-choices"></div>'+
+        '<button type="button" class="refresh-words-btn"'+(s.wordRefreshUsed?' disabled':'')+'>'+
+        (s.wordRefreshUsed?'Refresh used':'🔄 Refresh words (1 time)')+'</button>';
       const box=ov.querySelector('.word-choices');
       (s.choices||[]).forEach(w=>{
         const b=document.createElement('button');b.textContent=w;
         b.onclick=()=>{sfx.choose();sendToHost({type:'choose',word:w})};
         box.appendChild(b);
       });
+      const refreshBtn=ov.querySelector('.refresh-words-btn');
+      if(refreshBtn)refreshBtn.onclick=()=>{
+        if(s.wordRefreshUsed)return;
+        refreshBtn.disabled=true;refreshBtn.textContent='Refresh used';
+        sfx.click();sendToHost({type:'refreshWords'});
+      };
     }else{
       const d=s.players.find(p=>p.id===s.drawerId);
       ov.innerHTML='<h2>'+esc(d?d.name:'Someone')+' is choosing a word!</h2>'+
@@ -2137,6 +2170,7 @@ function aiNextTurn(){
     sysMsg('🤖 AI is drawing — guess the word in chat!','system');aiRender();aiStartDrawing();aiStartTick();
   }else{
     state.word=null;state.phase='choosing';state.timeLeft=15;
+    state.wordRefreshUsed=false;
     state.choices=aiPickMediumWords(3);
     sysMsg('✏️ Your turn to draw — choose a word!','system');aiRender();aiStartTick();
   }
@@ -2213,6 +2247,12 @@ function aiEditDistance1(a,b){
 function aiHandleAction(msg){
   if(!aiMode||!state)return;
   if(msg.type==='choose'){aiChooseWord(msg.word);return}
+  if(msg.type==='refreshWords'){
+    if(state.phase!=='choosing'||state.drawerId!=='ai-me'||state.wordRefreshUsed)return;
+    const fresh=aiPickMediumWords(3);
+    if(!fresh.length)return;
+    state.choices=fresh;state.wordRefreshUsed=true;aiRender();return;
+  }
   if(msg.type==='rate'){if(msg.up)sfx.like();else sfx.dislike();toast(msg.up?'👍 AI says thanks!':'👎 AI will draw better!');return}
   if(msg.type!=='guess')return;
   const text=String(msg.text||'').trim();if(!text)return;
