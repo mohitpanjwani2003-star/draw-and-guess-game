@@ -193,6 +193,10 @@ const sfx={
   leave:()=>playSfx('leave',()=>{beep(520,.09,'sine',0,.6);beep(392,.12,'sine',.08,.6)}),
   correct:()=>playSfx('correct',()=>{beep(784,.11,'sine',0,.8);beep(1047,.16,'sine',.09,.8)}),
   close:()=>playSfx('close',()=>{beep(880,.07,'triangle',0,.6);beep(880,.07,'triangle',.1,.6)}),
+  chat:()=>playSfx('chat',()=>beep(740,.05,'sine',0,.35)),
+  wrong:()=>playSfx('wrong',()=>{beep(330,.08,'triangle',0,.45);beep(262,.1,'triangle',.07,.45)}),
+  like:()=>playSfx('like',()=>{beep(880,.08,'sine',0,.65);beep(1175,.12,'sine',.07,.65)}),
+  dislike:()=>playSfx('dislike',()=>{beep(392,.1,'sine',0,.55);beep(311,.14,'sine',.08,.55)}),
   start:()=>playSfx('start',()=>{beep(523,.11,'triangle',0,.8);beep(659,.11,'triangle',.1,.8);beep(784,.15,'triangle',.2,.8)}),
   turn:()=>playSfx('turn',()=>{beep(587,.09,'triangle',0,.65);beep(740,.11,'triangle',.08,.65)}),
   choose:()=>playSfx('choose',()=>{beep(700,.07,'triangle',0,.65);beep(933,.09,'triangle',.06,.65)}),
@@ -1722,8 +1726,8 @@ document.addEventListener('keydown',e=>{
   else if(k==='r')$('redoBtn').click();
   else if(k==='c')$('clearBtn').click();
 });
-$('rateUpBtn').onclick=()=>{sendToHost({type:'rate',up:true});toast('👍 sent')};
-$('rateDownBtn').onclick=()=>{sendToHost({type:'rate',up:false});toast('👎 sent')};
+$('rateUpBtn').onclick=()=>{sfx.like();sendToHost({type:'rate',up:true});toast('👍 sent')};
+$('rateDownBtn').onclick=()=>{sfx.dislike();sendToHost({type:'rate',up:false});toast('👎 sent')};
 
 /* ---------- rendering ---------- */
 function enterGameUI(){
@@ -1780,12 +1784,19 @@ function addChat(msg){
   else if(msg.kind==='leave')sfx.leave();
   else if(msg.kind==='close')sfx.close();
   else if(msg.kind==='winner')sfx.win();
+  else if(msg.kind==='guess'){
+    // A guess that reaches chat is a wrong guess (correct/close are separate).
+    if(msg.fromId&&msg.fromId!==myId)sfx.wrong();else sfx.chat();
+  }
   else if(msg.kind==='system'){
     const t=msg.text||'';
     if(/^Game started/.test(t))sfx.start();
     else if(/^Round \d+ of/.test(t))sfx.round();
     else if(/is choosing a word|is drawing now/.test(t))sfx.turn();
     else if(/^⏰ Time up/.test(t))sfx.timeUp();
+    else if(/^The word was/.test(t))sfx.end();
+    else if(/ liked 👍/.test(t))sfx.like();
+    else if(/ disliked 👎/.test(t))sfx.dislike();
   }
   if(msg.kind==='correct'){sfx.correct();
     const m=/^(.+?) (?:has )?guessed the word/.exec(msg.text||'');
@@ -1832,7 +1843,15 @@ function renderState(s){
   else if(s.phase==='turnEnd')label.textContent='THE WORD WAS';
   else if(s.phase==='podium')label.textContent='WINNER';
   else label.textContent='WAITING';
-  $('hintText').innerHTML=s.phase==='lobby'?'Waiting for players':hintHTML(s);
+  const hintEl=$('hintText');
+  const hintLen=s.phase==='lobby'?0:(s.word?s.word.length:(s.hintParts?s.hintParts.reduce((a,x)=>a+x.count+1,0):0));
+  hintEl.classList.toggle('hint-long',hintLen>10);
+  hintEl.classList.toggle('hint-xlong',hintLen>16);
+  if(hintEl.parentElement){
+    hintEl.parentElement.classList.toggle('hint-long',hintLen>10);
+    hintEl.parentElement.classList.toggle('hint-xlong',hintLen>16);
+  }
+  hintEl.innerHTML=s.phase==='lobby'?'Waiting for players':hintHTML(s);
   $('playerCount').textContent='('+s.players.length+'/'+s.settings.maxPlayers+')';
   // players
   const sorted=s.players.slice().sort((a,b)=>b.score-a.score);

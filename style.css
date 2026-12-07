@@ -679,3 +679,25 @@ body.on-home #screen-home{flex:1;min-height:0;width:100%}
   #screen-game .lobby-actions .big-btn{min-height:44px;padding:9px;font-size:16px}
   #screen-game .lobby-actions .status{font-size:12px;margin-top:3px;min-height:15px}
 }
+
+/* ===== Long word hint: never truncate with ellipsis ===== */
+.hint-box{min-width:0}
+.hint-text{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;
+  column-gap:18px;row-gap:0;white-space:normal;overflow:visible;text-overflow:clip;
+  max-width:100%;overflow-wrap:anywhere}
+.hint-word{white-space:nowrap}
+.hint-gap{display:none}
+.hint-text.hint-long{font-size:20px;letter-spacing:2px}
+.hint-text.hint-xlong{font-size:16px;letter-spacing:1px}
+@media(max-width:640px){
+  #screen-game .game-top{flex-wrap:wrap}
+  #screen-game .hint-box{flex:1 1 110px;min-width:0}
+  #screen-game .hint-box.hint-long{order:3;flex:1 1 100%}
+  #screen-game .hint-text{font-size:18px;letter-spacing:1px;line-height:1.2;
+    white-space:normal;overflow:visible;text-overflow:clip;column-gap:14px}
+  #screen-game .hint-text.hint-long{font-size:16px;letter-spacing:1px}
+  #screen-game .hint-text.hint-xlong{font-size:13px;letter-spacing:0;column-gap:10px}
+  #screen-game .hint-count{font-size:11px}
+  body.in-lobby #screen-game .hint-box{order:0;flex:1 1 auto}
+  body.in-lobby #screen-game .hint-text{justify-content:flex-start}
+}
