@@ -10,10 +10,10 @@ Play: https://mohitpanjwani2003-star.github.io/draw-and-guess-game/
 
 - Home page shows your username as your identity (avatar + username chip,
   big "Set your username" field with Save, saved on device and restored);
-  friend code is a small secondary row. Customisable avatar (saved)
-- Create/join rooms by 5-letter code or shareable `?room=XXXXX` link
+  your short 5-character code (no prefix/dash, e.g. K7P2X) is a small secondary row. Customisable avatar (saved)
+- Create/join rooms by short 5-character code (e.g. K7P2X) or shareable `?room=K7P2X` link
 - Menu with Home, Friends, Settings and Back navigation
-- Friends list with persistent friend codes, online/offline presence,
+- Friends list with persistent short 5-character codes (old long codes still accepted and normalised), online/offline presence,
   in-game invites (online friends get an invite popup with a Join button;
   offline falls back to copying the room link)
 - Click any player in game for their profile: Add Friend, mute, vote kick
@@ -56,7 +56,7 @@ fast with no lag feel. Hosted as static files on GitHub Pages.
 ## Auto-update / deploying (cache-busting)
 
 Every deploy MUST bump the build version in all three places to the same
-new value (e.g. `20261207-4`):
+new value (e.g. `20261207-5`):
 
 1. `window.BUILD_VERSION` in `index.html`
 2. The `?v=` query on `style.css` and `app.js` in `index.html`
@@ -64,7 +64,7 @@ new value (e.g. `20261207-4`):
 
 On load the page fetches `version.json` with `cache: 'no-store'`. If the
 server version differs from the page's `BUILD_VERSION`, it reloads once
-with `?v=<server version>` added (existing params such as `?room=XXXXX`
+with `?v=<server version>` added (existing params such as `?room=K7P2X`
 are preserved, so invite links keep working). A `sessionStorage` guard
 (`dg-reloaded-for`) prevents reload loops. This makes cache-bypass
 automatic for everyone on every update — no manual link needed.

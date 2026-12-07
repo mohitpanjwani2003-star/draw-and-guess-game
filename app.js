@@ -19,11 +19,47 @@ const store={
   set(k,v){try{localStorage.setItem('dg2_'+k,JSON.stringify(v))}catch(e){}}
 };
 function randCode(n){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+/* All user-visible codes are short: 5 characters, no prefix, no dash.
+   Old long codes normalise to the same short code (first 5 of the old suffix),
+   so a code shared before this update still maps to that player. */
+function normalizeShortCode(input){
+  let c=String(input||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(c.length>5&&c.startsWith('DG'))c=c.slice(2);
+  if(c.length>5)c=c.slice(0,5);
+  return c;
+}
+function legacySuffix(input){
+  const c=String(input||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(c.length===8&&c.startsWith('DG'))return c.slice(2);
+  if(c.length===6)return c;
+  return '';
+}
+function isShortCode(c){return /^[A-Z0-9]{5}$/.test(String(c||''))}
 let myName=store.get('name','');
 let avatar=store.get('avatar',{face:0,eyes:0,mouth:0,hat:0,bg:0});
 let friendCode=store.get('friendCode','');
-if(!friendCode){friendCode='DG-'+randCode(6);store.set('friendCode',friendCode)}
-let friends=store.get('friends',[]); // {code,name}
+let legacyFriendCode=store.get('legacyFriendCode','');
+if(friendCode&&!isShortCode(friendCode)){
+  legacyFriendCode=legacySuffix(friendCode)||legacyFriendCode;
+  const migrated=normalizeShortCode(friendCode);
+  friendCode=isShortCode(migrated)?migrated:randCode(5);
+  store.set('friendCode',friendCode);
+  if(legacyFriendCode)store.set('legacyFriendCode',legacyFriendCode);
+}
+if(!friendCode){friendCode=randCode(5);store.set('friendCode',friendCode)}
+let friends=store.get('friends',[]); // {code,name,legacyCode?}
+{ // migrate saved friends to short codes, de-dupe
+  const seen=new Set(),migrated=[];
+  (Array.isArray(friends)?friends:[]).forEach(f=>{
+    if(!f)return;
+    const code=normalizeShortCode(f.code);
+    if(!isShortCode(code)||seen.has(code))return;
+    seen.add(code);
+    const legacy=f.legacyCode||legacySuffix(f.code);
+    migrated.push(legacy&&legacy!==code?{code:code,name:f.name||'Friend',legacyCode:legacy}:{code:code,name:f.name||'Friend'});
+  });
+  friends=migrated;store.set('friends',friends);
+}
 let volume=store.get('volume',80), muted=store.get('muted',false);
 let mutedPlayers=new Set(store.get('mutedPlayers',[]));
 
@@ -120,8 +156,8 @@ bindName($('nameInput'));bindName($('settingsNameInput'));
 $('saveUsernameBtn').onclick=()=>setUsername($('nameInput').value,true);
 renderIdentity();
 $('myFriendCode').textContent=friendCode;$('myFriendCode2').textContent=friendCode;
-$('copyFriendCode').onclick=()=>copyText(friendCode,'Friend code copied!');
-$('copyFriendCode2').onclick=()=>copyText(friendCode,'Friend code copied!');
+$('copyFriendCode').onclick=()=>copyText(friendCode,'Your code copied!');
+$('copyFriendCode2').onclick=()=>copyText(friendCode,'Your code copied!');
 /* settings */
 $('volumeInput').value=volume;$('muteInput').checked=muted;
 function volLabel(){$('volumeLabel').textContent='('+volume+'%)'}
@@ -131,22 +167,49 @@ $('muteInput').onchange=e=>{muted=e.target.checked;store.set('muted',muted);if(!
 renderAvatar();
 
 /* ---------- presence + friends + invites ---------- */
-const presenceId=code=>'dg2-friend-'+String(code).replace(/^DG-/i,'').toLowerCase();
-let presencePeer=null,presenceReady=false,pendingInvite=null;
+const presenceId=code=>'dg2-friend-'+normalizeShortCode(code).toLowerCase();
+const legacyPresenceId=suffix=>'dg2-friend-'+String(suffix).toLowerCase();
+function presenceIdsFor(friend){
+  const ids=[presenceId(friend&&friend.code?friend.code:friend)];
+  const legacy=friend&&friend.legacyCode;
+  if(legacy){const id=legacyPresenceId(legacy);if(!ids.includes(id))ids.push(id)}
+  return ids;
+}
+let presencePeer=null,presenceReady=false,pendingInvite=null,legacyPresencePeer=null;
 const friendStatus={}; // code -> true/false/undefined
+function handlePresenceConnection(conn){
+  conn.on('data',data=>{
+    if(!data)return;
+    if(data.type==='ping'){try{conn.send({type:'pong'})}catch(e){}}
+    if(data.type==='invite')showInvite(data);
+  });
+}
+/* Try the short-code presence ID first, then the old long-code ID, so
+   friends who have not updated yet can still be reached. */
+function connectPresence(friend,onOpen,onFail,timeoutMs){
+  const ids=presenceIdsFor(friend);let idx=0,done=false;
+  const attempt=()=>{
+    if(done)return;
+    if(idx>=ids.length){done=true;onFail();return}
+    const conn=presencePeer.connect(ids[idx++],{reliable:true});
+    const timer=setTimeout(()=>{try{conn.close()}catch(e){}attempt()},timeoutMs||2500);
+    conn.on('open',()=>{if(done)return;done=true;clearTimeout(timer);onOpen(conn)});
+    conn.on('error',()=>{clearTimeout(timer);attempt()});
+  };
+  attempt();
+}
 function startPresence(){
   if(typeof Peer==='undefined')return;
   try{
     presencePeer=new Peer(presenceId(friendCode),{debug:0});
     presencePeer.on('open',()=>{presenceReady=true;refreshFriendStatus()});
-    presencePeer.on('connection',conn=>{
-      conn.on('data',data=>{
-        if(!data)return;
-        if(data.type==='ping'){try{conn.send({type:'pong'})}catch(e){}}
-        if(data.type==='invite')showInvite(data);
-      });
-    });
+    presencePeer.on('connection',handlePresenceConnection);
     presencePeer.on('error',e=>{presenceReady=false;/* another tab may hold the id */});
+    if(legacyFriendCode){ // alias so old shared codes still reach us
+      legacyPresencePeer=new Peer(legacyPresenceId(legacyFriendCode),{debug:0});
+      legacyPresencePeer.on('connection',handlePresenceConnection);
+      legacyPresencePeer.on('error',()=>{});
+    }
   }catch(e){}
 }
 function showInvite(data){
@@ -172,29 +235,26 @@ function sendInviteToFriend(friend){
   const doSend=()=>{
     const link=roomLink();
     if(!presencePeer||!presenceReady){copyText(link,'Invite link copied — send it to '+friend.name);return}
-    let done=false;
-    const conn=presencePeer.connect(presenceId(friend.code),{reliable:true});
-    const timer=setTimeout(()=>{if(!done){done=true;try{conn.close()}catch(e){}copyText(link,'Friend offline — invite link copied to send them')}},3000);
-    conn.on('open',()=>{
-      if(done)return;done=true;clearTimeout(timer);
+    connectPresence(friend,conn=>{
       try{conn.send({type:'invite',fromName:myName||'Player',fromCode:friendCode,roomCode:roomCode,link:link})}catch(e){}
       toast('Invite sent to '+friend.name+' 🎮');sfx.join();
       setTimeout(()=>{try{conn.close()}catch(e){}},600);
-    });
-    conn.on('error',()=>{if(!done){done=true;clearTimeout(timer);copyText(link,'Invite link copied — send it to '+friend.name)}});
+    },()=>copyText(link,'Friend offline — invite link copied to send them'),3000);
   };
   if(inRoom&&roomCode)doSend();
   else{pendingInvite=friend;toast('Creating your room, then inviting '+friend.name+'…');createRoom()}
 }
 function saveFriends(){store.set('friends',friends)}
-function isFriend(code){return friends.some(f=>f.code===code)}
-function addFriend(code,name){
-  code=String(code||'').trim().toUpperCase();
-  if(code&&!code.startsWith('DG-'))code='DG-'+code;
-  if(!/^DG-[A-Z0-9]{6}$/.test(code)){toast('Enter a valid friend code like DG-ABC123');return false}
+function isFriend(code){const c=normalizeShortCode(code);return friends.some(f=>f.code===c)}
+function addFriend(input,name){
+  const code=normalizeShortCode(input);
+  if(!isShortCode(code)){toast('Enter a valid code like K7P2X');return false}
   if(code===friendCode){toast('That is your own code 🙂');return false}
   if(isFriend(code)){toast('Already in your friend list');return false}
-  friends.push({code:code,name:(name||'Friend').slice(0,16)});saveFriends();renderFriends();checkFriendOnline(code);
+  const legacy=legacySuffix(input);
+  const entry={code:code,name:(name||'Friend').slice(0,16)};
+  if(legacy&&legacy!==code)entry.legacyCode=legacy;
+  friends.push(entry);saveFriends();renderFriends();checkFriendOnline(entry);
   toast('Friend added 👥');sfx.join();return true;
 }
 function renderFriends(){
@@ -213,16 +273,19 @@ function renderFriends(){
     li.appendChild(inv);li.appendChild(rem);ul.appendChild(li);
   });
 }
-function checkFriendOnline(code){
+function checkFriendOnline(friend){
+  const code=normalizeShortCode(friend&&friend.code?friend.code:friend);
   if(!presencePeer||!presenceReady){friendStatus[code]=false;if(currentScreen==='friends')renderFriends();return}
-  let done=false;
-  const conn=presencePeer.connect(presenceId(code),{reliable:true});
-  const finish=v=>{if(done)return;done=true;friendStatus[code]=v;try{conn.close()}catch(e){}if(currentScreen==='friends')renderFriends()};
-  const timer=setTimeout(()=>finish(false),2500);
-  conn.on('open',()=>{clearTimeout(timer);try{conn.send({type:'ping'})}catch(e){}finish(true)});
-  conn.on('error',()=>{clearTimeout(timer);finish(false)});
+  connectPresence(friend,conn=>{
+    try{conn.send({type:'ping'})}catch(e){}
+    friendStatus[code]=true;try{conn.close()}catch(e){}
+    if(currentScreen==='friends')renderFriends();
+  },()=>{
+    friendStatus[code]=false;
+    if(currentScreen==='friends')renderFriends();
+  },2500);
 }
-function refreshFriendStatus(){friends.forEach(f=>checkFriendOnline(f.code))}
+function refreshFriendStatus(){friends.forEach(f=>checkFriendOnline(f))}
 $('addFriendBtn').onclick=()=>{
   if(addFriend($('addFriendCode').value,$('addFriendName').value.trim())){
     $('addFriendCode').value='';$('addFriendName').value='';
@@ -277,8 +340,8 @@ function createRoomRetry(){const keep=roomCode;leaveRoom(true);roomCode=keep;isH
 }
 function joinRoom(code){
   if(!ensureName())return;
-  code=String(code||'').trim().toUpperCase();
-  if(code.length!==5){toast('Enter the 5-letter room code');return}
+  code=normalizeShortCode(code);
+  if(!isShortCode(code)){toast('Enter the 5-character room code');return}
   if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
   leaveRoom(true);
   roomCode=code;isHost=false;inRoom=true;
@@ -330,7 +393,7 @@ function hostOnData(conn,data){
     if(playerById(conn.peer))return;
     guestConns[conn.peer]=conn;
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:data.avatar||avatar,
-      friendCode:data.friendCode||'',score:0,host:false,mic:!!data.mic});
+      friendCode:normalizeShortCode(data.friendCode),score:0,host:false,mic:!!data.mic});
     broadcastChat({kind:'join',text:data.name+' joined the room!'});
     sfx.join();broadcastState();
     conn.send({type:'actions',actions:actions});
@@ -901,7 +964,7 @@ function openProfile(p){
   profilePlayer=p;
   $('profileAvatar').innerHTML=avatarSVG(p.avatar);
   $('profileName').textContent=p.name+(p.id===myId?' (You)':'');
-  $('profileMeta').textContent=p.score+' points'+(p.host?' · Host 👑':'')+(p.friendCode?' · '+p.friendCode:'');
+  $('profileMeta').textContent=p.score+' points'+(p.host?' · Host 👑':'')+(p.friendCode?' · '+normalizeShortCode(p.friendCode):'');
   const add=$('profileAddFriend');
   if(p.id===myId){add.textContent='This is you 🙂';add.disabled=true}
   else if(p.friendCode&&isFriend(p.friendCode)){add.textContent='✓ Already your friend';add.disabled=true}
@@ -979,11 +1042,11 @@ function maybeStartVoiceMesh(s){
   s.players.forEach(p=>{if(p.id!==myId&&p.mic)callVoice(p.id)});
 }
 updateMicBtn();
-/* ---------- init: invite link ?room=XXXXX ---------- */
+/* ---------- init: invite link ?room=K7P2X ---------- */
 (function init(){
   renderFriends();
   const params=new URLSearchParams(location.search);
-  const room=(params.get('room')||'').toUpperCase();
+  const room=normalizeShortCode(params.get('room')||'');
   if(room){
     $('joinCodeInput').value=room;
     if(myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),600)}

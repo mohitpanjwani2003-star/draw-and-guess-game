@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261207-3">
+<link rel="stylesheet" href="style.css?v=20261207-4">
 <script>
-window.BUILD_VERSION='20261207-3';
+window.BUILD_VERSION='20261207-4';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -79,12 +79,12 @@ window.BUILD_VERSION='20261207-3';
           <p id="usernameStatus" class="status tiny"></p>
           <div class="friend-code-small">
             <span>Your code</span>
-            <strong id="myFriendCode">DG-······</strong>
+            <strong id="myFriendCode">·····</strong>
             <button id="copyFriendCode" class="small-btn">Copy</button>
           </div>
           <button id="createRoomBtn" class="big-btn green">＋ Create Private Room</button>
           <div class="join-row">
-            <input id="joinCodeInput" maxlength="5" placeholder="Room code" autocapitalize="characters">
+            <input id="joinCodeInput" maxlength="12" placeholder="Room code (K7P2X)" autocapitalize="characters">
             <button id="joinRoomBtn" class="big-btn blue">Join</button>
           </div>
           <p id="homeStatus" class="status"></p>
@@ -111,7 +111,7 @@ window.BUILD_VERSION='20261207-3';
       <p class="sub">Your code: <strong id="myFriendCode2"></strong>
         <button id="copyFriendCode2" class="small-btn">Copy</button></p>
       <div class="join-row">
-        <input id="addFriendCode" placeholder="Add friend by code (DG-XXXXXX)" autocapitalize="characters">
+        <input id="addFriendCode" maxlength="12" placeholder="Add friend by code (K7P2X)" autocapitalize="characters">
         <input id="addFriendName" maxlength="16" placeholder="Name (optional)">
         <button id="addFriendBtn" class="big-btn blue">Add Friend</button>
       </div>
@@ -255,6 +255,6 @@ window.BUILD_VERSION='20261207-3';
 
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261207-3"></script>
+<script src="app.js?v=20261207-4"></script>
 </body>
 </html>
