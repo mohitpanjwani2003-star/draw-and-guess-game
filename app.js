@@ -194,6 +194,7 @@ function showScreen(name,push){
   if(push!==false&&name!==currentScreen)screenStack.push(currentScreen);
   currentScreen=name;
   document.body.classList.toggle('in-game-screen',name==='game');
+  if(name!=='game')document.body.classList.remove('in-lobby');
   document.body.classList.toggle('on-home',name==='home');
   ['home','friends','settings','game'].forEach(s=>$('screen-'+s).classList.toggle('hidden',s!==name));
   $('menuDrawer').classList.add('hidden');
@@ -1490,6 +1491,7 @@ function enterGameUI(){
   showScreen('game');
   setTimeout(broadcastPresenceUpdate,600);
   $('roomCodeText').textContent='Room '+roomCode;
+  $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';
   $('inviteLinkInput').value=roomLink();
   $('chatBox').innerHTML='';
   chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
@@ -1564,7 +1566,9 @@ function renderState(s){
   // host must include hint display for guessers who cannot see word
   $('timerText').textContent=s.phase==='lobby'?0:s.timeLeft;
   $('roundText').textContent=s.phase==='lobby'?'Waiting':('Round '+s.round+' of '+s.settings.rounds);
+  document.body.classList.toggle('in-lobby',s.phase==='lobby');
   $('roomCodeText').textContent='Room '+roomCode;
+  $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';
   $('inviteLinkInput').value=roomLink();
   const label=$('hintLabel');
   if(s.phase==='drawing')label.textContent=s.drawerId===myId?'DRAW THIS':'GUESS THIS';
@@ -1605,8 +1609,8 @@ function renderState(s){
     ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
       .forEach(id=>$(id).disabled=dis);
     $('startGameBtn').disabled=!isHost||s.players.length<2;
-    $('startGameBtn').textContent=isHost?(s.players.length<2?'Waiting for 2+ players…':'▶ Start Game'):'Waiting for host to start…';
-    $('lobbyStatus').textContent=s.players.length+' player(s) in room'+(isHost?' — share the link, then Start.':'');
+    $('startGameBtn').textContent=isHost?(s.players.length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
+    $('lobbyStatus').textContent=s.players.length+' player(s) in room'+(isHost?(s.players.length<2?' — invite a friend to start.':' — ready, press Start.'):' — host will start the game.');
   }
   renderOverlay(s);
   updateUndoRedoBtns();

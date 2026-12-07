@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261207-17">
+<link rel="stylesheet" href="style.css?v=20261207-18">
 <script>
-window.BUILD_VERSION='20261207-17';
+window.BUILD_VERSION='20261207-18';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -216,11 +216,10 @@ window.BUILD_VERSION='20261207-17';
 
       <div class="canvas-panel glass">
         <div id="lobbyPanel" class="lobby-panel hidden">
-          <h2>Room Lobby</h2>
-          <p class="sub">Share this link with friends:</p>
-          <div class="join-row">
-            <input id="inviteLinkInput" readonly>
-            <button id="copyInviteBtn" class="big-btn blue">Copy</button>
+          <div class="lobby-head"><h2>Room Lobby</h2><span id="lobbyRoomCode" class="lobby-room-code"></span></div>
+          <div class="join-row lobby-share-row">
+            <input id="inviteLinkInput" readonly aria-label="Room invite link">
+            <button id="copyInviteBtn" class="big-btn blue">Copy link</button>
           </div>
           <div class="settings-grid" id="hostSettings">
             <label>Players
@@ -238,13 +237,17 @@ window.BUILD_VERSION='20261207-17';
             <label>Hints
               <select id="setHints"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
           </div>
-          <p class="tiny sub">Game Mode: Normal = hint letters appear over time. Hidden = no hint letters. Combination = fewer hints, only in the second half.</p>
-          <label>Custom words
-            <textarea id="setCustomWords" rows="2" maxlength="20000" placeholder="Minimum of 10 words. 1-32 characters per word! 20000 characters maximum. Separated by a , (comma)"></textarea></label>
-          <p id="customWordsError" class="error-text hidden" role="alert"></p>
-          <label class="check-row"><input id="setCustomOnly" type="checkbox"> Use custom words only</label>
-          <button id="startGameBtn" class="big-btn green">▶ Start Game</button>
-          <p id="lobbyStatus" class="status">Waiting for players…</p>
+          <p class="tiny sub lobby-mode-note">Game Mode: Normal = hint letters appear over time. Hidden = no hint letters. Combination = fewer hints, only in the second half.</p>
+          <details class="custom-words">
+            <summary>Custom words</summary>
+            <textarea id="setCustomWords" rows="2" maxlength="20000" placeholder="Minimum 10 words, separated by a , (comma)"></textarea>
+            <p id="customWordsError" class="error-text hidden" role="alert"></p>
+            <label class="check-row"><input id="setCustomOnly" type="checkbox"> Use custom words only</label>
+          </details>
+          <div class="lobby-actions">
+            <button id="startGameBtn" class="big-btn green">▶ Start Game</button>
+            <p id="lobbyStatus" class="status">Waiting for players…</p>
+          </div>
         </div>
 
         <div id="canvasWrap" class="canvas-wrap hidden">
@@ -349,6 +352,6 @@ window.BUILD_VERSION='20261207-17';
 
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261207-17"></script>
+<script src="app.js?v=20261207-18"></script>
 </body>
 </html>
