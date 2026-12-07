@@ -15,8 +15,16 @@ Play: https://mohitpanjwani2003-star.github.io/draw-and-guess-game/
   in-game invites (online friends get an invite popup with a Join button;
   offline falls back to copying the room link)
 - Click any player in game for their profile: Add Friend, mute, vote kick
-- Lobby settings: max players, draw time, rounds, word choices, hints,
-  custom words
+- Lobby settings like the reference: Players (default 8), Language
+  (English/Hindi/Spanish/French/German/Portuguese/Italian word lists),
+  Drawtime (default 80), Rounds (default 3), Game Mode
+  (Normal = hints reveal over time, Hidden = no hint letters,
+  Combination = fewer hints in the second half), Word Count (default 3),
+  Hints (default 2, controls how many letters reveal), custom words
+  (minimum 10, 1-32 characters each, 20000 maximum, comma separated)
+  with "Use custom words only". Settings sync from host to all joiners.
+- Top hint bar: GUESS THIS / DRAW THIS, underscores per letter with the
+  letter count beside each word (e.g. 6 7), hint letters revealing in place
 - Auto-rotating turns — host starts once, next drawer is automatic
 - Hint letters reveal over time, close-guess feedback, speech bubbles,
   turn-end points, podium, then back to lobby

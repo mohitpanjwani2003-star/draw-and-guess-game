@@ -138,3 +138,8 @@ canvas#board{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:
   .swatch{height:22px}
   .join-row{flex-wrap:wrap}
 }
+.hint-text{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+.hint-word{white-space:nowrap}
+.hint-count{font-size:13px;font-weight:900;color:var(--muted);margin-left:3px;letter-spacing:0}
+.hint-gap{display:inline-block;width:26px}
+.error-text{color:#b91c1c;background:#fee2e2;border-radius:10px;padding:8px 11px;font-weight:800;font-size:13px}

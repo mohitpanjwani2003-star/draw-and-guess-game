@@ -2,6 +2,15 @@
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id);
 const WORDS=['apple','banana','cat','dog','elephant','fish','guitar','house','ice cream','jacket','kite','lion','moon','nose','orange','pizza','queen','rainbow','sun','train','umbrella','violin','whale','xylophone','yoyo','zebra','airplane','balloon','camera','dolphin','egg','flower','glasses','hat','island','jellyfish','kangaroo','lemon','monkey','notebook','octopus','penguin','rocket','snowman','tiger','unicorn','volcano','waterfall','bicycle','castle','dragon','elephant','firetruck','garden','helicopter','igloo','jungle','koala','lighthouse','mountain','ninja','ocean','pirate','robot','sandwich','telescope','turtle','vampire','wizard','yacht','zombie','anchor','butterfly','cupcake','diamond','earth','frog','ghost','hamburger','internet','jigsaw','keyboard','ladder','mermaid','necklace','owl','parrot','quilt','river','spider','toothbrush','umbrella','vase','window','yarn','zipper','astronaut','basketball','cactus','dinosaur','eagle','football','giraffe','honey','iceberg','jacket','kiwi','lamp','magnet','napkin','onion','pencil','quiver','rabbit','snake','tractor','uniform','van','watch','fox','bear','cake','duck','eye','frog','goat','hand','ink','jam','key','leaf','milk','nest','oven','pig','rain','star','tree','van','wolf','box','bus','car','cup','door','ear','fan','gem','hill','iron','jar','king','log','map','net','oil','pen','ring','ship','tent','wave','yard','zoo','hot dog','ice cream','fire truck','teddy bear','snow ball','birthday cake','swimming pool','traffic light','washing machine','christmas tree'];
+const WORDS_BY_LANGUAGE={
+English:WORDS,
+Hindi:['seb','kela','billi','kutta','haathi','machli','guitar','ghar','aam','naav','chand','naak','santra','pizza','rani','baarish','suraj','train','chhata','bansuri','mor','bandar','narangi','tota','khargosh','saamp','bagh','ped','paani','kitaab','kursi','darwaza','phool','aankh','haath','garam chai','teddy bear'],
+Spanish:['manzana','platano','gato','perro','elefante','pez','guitarra','casa','helado','chaqueta','cometa','leon','luna','nariz','naranja','pizza','reina','arcoiris','sol','tren','paraguas','violin','ballena','cebra','avion','globo','camara','delfin','huevo','flor','sombrero','isla','koala','mono','pulpo','pinguino','cohete','tigre','volcan','bicicleta'],
+French:['pomme','banane','chat','chien','elephant','poisson','guitare','maison','glace','veste','lion','lune','nez','orange','pizza','reine','soleil','train','parapluie','violon','baleine','zebre','avion','ballon','camera','dauphin','oeuf','fleur','chapeau','ile','koala','singe','pieuvre','pingouin','fusee','tigre','velo','arc-en-ciel','cerf-volant'],
+German:['apfel','banane','katze','hund','elefant','fisch','gitarre','haus','eis','jacke','drachen','loewe','mond','nase','orange','pizza','koenigin','regenbogen','sonne','zug','regenschirm','geige','wal','zebra','flugzeug','ballon','kamera','delfin','ei','blume','hut','insel','koala','affe','oktopus','pinguin','rakete','schneemann','tiger','fahrrad'],
+Portuguese:['maca','banana','gato','cachorro','elefante','peixe','violao','casa','sorvete','jaqueta','pipa','leao','lua','nariz','laranja','pizza','rainha','sol','trem','violino','baleia','zebra','aviao','balao','camera','golfinho','ovo','flor','chapeu','ilha','coala','macaco','polvo','pinguim','foguete','tigre','bicicleta','arco-iris'],
+Italian:['mela','banana','gatto','cane','elefante','pesce','chitarra','casa','gelato','giacca','aquilone','leone','luna','naso','arancia','pizza','regina','arcobaleno','sole','treno','ombrello','violino','balena','zebra','aereo','palloncino','camera','delfino','uovo','fiore','cappello','isola','koala','scimmia','polpo','pinguino','razzo','tigre','bicicletta']
+};
 const COLOURS=['#ffffff','#c0c0c0','#808080','#000000','#ff0000','#ff7f00','#ffff00','#00c000','#00b0f0','#0040ff','#8000ff','#ff00bf','#a0522d','#ffe0bd','#f4c2c2','#ffb347','#fffacd','#90ee90','#add8e6','#b19cd9','#ffc0cb','#8b4513','#006400','#000080','#4b0082','#ffd700'];
 const FACE=['#ffd9a0','#f1c27d','#e0ac69','#c68642','#8d5524','#ffe0bd'];
 const AVBG=['#dff1ff','#ffe3ec','#e6ffe3','#fff3c4','#eadcff','#d9f7f2'];
@@ -214,7 +223,7 @@ let localStream=null,micOn=false,voiceCalls={};
 let ratedThisTurn=false;
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
-function defaultSettings(){return{maxPlayers:8,drawTime:80,rounds:3,wordCount:3,hints:2,customWords:'',customOnly:false}}
+function defaultSettings(){return{maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Normal',wordCount:3,hints:2,customWords:'',customOnly:false}}
 function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,score:0,host:isHost,mic:micOn}}
 function newState(){
   return{phase:'lobby',players:[mePlayer()],settings:defaultSettings(),round:0,order:[],turnIdx:0,
@@ -334,8 +343,13 @@ function sanitizedState(forId){
   const canSeeWord=forId===state.drawerId||state.guessed.includes(forId)||
     state.phase==='turnEnd'||state.phase==='podium';
   if(state.word){
-    const counts=state.word.split(' ').map(w=>w.length).join(' ');
-    s.hintDisplay=[...state.word].map((ch,i)=>ch===' '?'  ':(state.revealed.includes(i)?ch:'_')).join(' ')+'  ('+counts+')';
+    let idx=0;
+    s.hintParts=state.word.split(' ').map(w=>{
+      const chars=[...w].map(ch=>state.revealed.includes(idx++)?ch:'_');
+      idx++; // skip the space between words
+      return{count:w.length,chars:chars};
+    });
+    s.hintDisplay=s.hintParts.map(x=>x.chars.join(' ')).join('   ')+'  '+s.hintParts.map(x=>x.count).join(' ');
   }
   if(!canSeeWord)s.word=null;
   if(forId!==state.drawerId)s.choices=[];
@@ -352,25 +366,52 @@ function broadcastChat(msg){
   addChat(msg);
 }
 function sendTo(id,msg){const c=guestConns[id];if(c){try{c.send(msg)}catch(e){}}else if(id===myId)guestOnData(msg)}
+function validateCustomWords(raw,customOnly){
+  raw=String(raw||'');
+  if(raw.length>20000)return{words:[],error:'Custom words are too long: 20000 characters maximum.'};
+  if(!raw.trim())return customOnly?{words:[],error:'Add at least 10 custom words, or untick "Use custom words only".'}:{words:[],error:''};
+  const words=raw.split(',').map(w=>w.trim()).filter(Boolean);
+  const bad=words.find(w=>w.length<1||w.length>32);
+  if(bad)return{words:[],error:'Each custom word must be 1-32 characters: "'+bad.slice(0,40)+'" is '+bad.length+' characters.'};
+  if(words.length<10)return{words:[],error:'Minimum of 10 custom words needed (you have '+words.length+'). Separate words by a , (comma).'};
+  return{words:words.map(w=>w.toLowerCase()),error:''};
+}
+function showCustomWordsError(err){
+  const el=$('customWordsError');if(!el)return;
+  el.textContent=err||'';el.classList.toggle('hidden',!err);
+}
 function readSettingsFromUI(){
-  return{maxPlayers:+$('setMaxPlayers').value,drawTime:+$('setDrawTime').value,rounds:+$('setRounds').value,
-    wordCount:+$('setWordCount').value,hints:+$('setHints').value,
-    customWords:$('setCustomWords').value.trim(),customOnly:$('setCustomOnly').checked};
+  return{maxPlayers:+$('setMaxPlayers').value,language:$('setLanguage').value,drawTime:+$('setDrawTime').value,rounds:+$('setRounds').value,
+    gameMode:$('setGameMode').value,wordCount:+$('setWordCount').value,hints:+$('setHints').value,
+    customWords:$('setCustomWords').value,customOnly:$('setCustomOnly').checked};
 }
 function applySettingsToUI(s){
-  $('setMaxPlayers').value=String(s.maxPlayers);$('setDrawTime').value=String(s.drawTime);
-  $('setRounds').value=String(s.rounds);$('setWordCount').value=String(s.wordCount);
+  s=Object.assign(defaultSettings(),s||{});
+  $('setMaxPlayers').value=String(s.maxPlayers);$('setLanguage').value=s.language;
+  $('setDrawTime').value=String(s.drawTime);$('setRounds').value=String(s.rounds);
+  $('setGameMode').value=s.gameMode;$('setWordCount').value=String(s.wordCount);
   $('setHints').value=String(s.hints);$('setCustomWords').value=s.customWords||'';
   $('setCustomOnly').checked=!!s.customOnly;
 }
-['setMaxPlayers','setDrawTime','setRounds','setWordCount','setHints','setCustomWords','setCustomOnly']
+['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
 .forEach(id=>$(id).addEventListener('change',()=>{
-  if(isHost&&state&&state.phase==='lobby'){state.settings=readSettingsFromUI();broadcastState()}
+  if(isHost&&state&&state.phase==='lobby'){
+    state.settings=readSettingsFromUI();
+    showCustomWordsError(validateCustomWords(state.settings.customWords,state.settings.customOnly).error);
+    broadcastState();
+  }
 }));
+$('setCustomWords').addEventListener('input',()=>{
+  showCustomWordsError(validateCustomWords($('setCustomWords').value,$('setCustomOnly').checked).error);
+});
 $('startGameBtn').onclick=()=>{
   if(!isHost||!state)return;
   if(state.players.length<2){toast('At least 2 players needed — share the link!');return}
   state.settings=readSettingsFromUI();
+  const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly);
+  showCustomWordsError(customCheck.error);
+  if(customCheck.error){toast(customCheck.error);$('lobbyStatus').textContent=customCheck.error;broadcastState();return}
+  if(state.players.length>state.settings.maxPlayers){toast('Players setting is '+state.settings.maxPlayers+' but '+state.players.length+' players are in the room');return}
   state.players.forEach(p=>p.score=0);
   state.order=state.players.map(p=>p.id);
   // shuffle first drawer order, then it repeats each round
@@ -380,9 +421,10 @@ $('startGameBtn').onclick=()=>{
   startChoosing();
 };
 function wordPool(){
-  const custom=(state.settings.customWords||'').split(',').map(w=>w.trim().toLowerCase()).filter(w=>w.length>1);
+  const custom=validateCustomWords(state.settings.customWords,state.settings.customOnly).words;
+  const base=WORDS_BY_LANGUAGE[state.settings.language]||WORDS;
   if(state.settings.customOnly&&custom.length>=10)return custom;
-  return custom.length>=10?WORDS.concat(custom):WORDS;
+  return custom.length>=10?base.concat(custom):base;
 }
 function startChoosing(){
   // skip players who left
@@ -408,10 +450,19 @@ function chooseWord(p,word){
   broadcastState();
 }
 function hintSchedule(){
-  // reveal hint letters at even fractions of draw time
-  const total=state.settings.drawTime,elapsed=total-state.timeLeft,hints=state.settings.hints;
-  if(!state.word||hints<=0)return;
-  const should=Math.min(hints,Math.floor(elapsed/(total/(hints+1))));
+  // Normal: reveal up to Hints letters at even fractions of draw time.
+  // Hidden: reveal none. Combination: fewer hints, only in the second half.
+  const total=state.settings.drawTime,elapsed=total-state.timeLeft;
+  let hints=state.settings.hints;
+  if(!state.word||hints<=0||state.settings.gameMode==='Hidden')return;
+  let should;
+  if(state.settings.gameMode==='Combination'){
+    hints=Math.max(1,Math.ceil(hints/2));
+    const late=Math.max(0,elapsed-total/2);
+    should=Math.min(hints,Math.floor(late/((total/2)/(hints+1))));
+  }else{
+    should=Math.min(hints,Math.floor(elapsed/(total/(hints+1))));
+  }
   const letterIdx=[];[...state.word].forEach((ch,i)=>{if(ch!==' ')letterIdx.push(i)});
   while(state.revealed.length<Math.min(should,letterIdx.length-1)){
     const cand=letterIdx.filter(i=>!state.revealed.includes(i));
@@ -710,13 +761,22 @@ function showBubble(playerId,text){
   const b=document.createElement('div');b.className='speech';b.textContent=text;
   row.appendChild(b);setTimeout(()=>b.remove(),3000);
 }
-function hintString(s){
+function hintHTML(s){
   if(s.phase==='choosing')return'WAITING';
-  if(!s.word){
-    // guesser without word: use length from hintLen if provided
-    return s.hintDisplay||'_ _ _';
+  const group=(chars,count)=>'<span class="hint-word">'+chars.map(esc).join(' ')+
+    '<sup class="hint-count">'+count+'</sup></span>';
+  if(s.word){
+    let idx=0;
+    const showAll=s.guessed.includes(myId)||s.drawerId===myId||s.phase==='turnEnd'||s.phase==='podium';
+    return s.word.split(' ').map(w=>{
+      const chars=[...w].map(ch=>(showAll||s.revealed.includes(idx++))?ch:'_');
+      idx++; // skip the space between words
+      return group(chars,w.length);
+    }).join('<span class="hint-gap"></span>');
   }
-  return[...s.word].map((ch,i)=>ch===' '?'\u00a0\u00a0':(s.revealed.includes(i)||s.guessed.includes(myId)||s.drawerId===myId||s.phase==='turnEnd'||s.phase==='podium'?ch:'_')).join(' ');
+  if(s.hintParts&&s.hintParts.length)
+    return s.hintParts.map(x=>group(x.chars,x.count)).join('<span class="hint-gap"></span>');
+  return esc(s.hintDisplay||'_ _ _');
 }
 function renderState(s){
   if(!s)return;
@@ -731,7 +791,7 @@ function renderState(s){
   else if(s.phase==='turnEnd')label.textContent='THE WORD WAS';
   else if(s.phase==='podium')label.textContent='WINNER';
   else label.textContent='WAITING';
-  $('hintText').textContent=s.phase==='lobby'?'Waiting for players':hintString(s);
+  $('hintText').innerHTML=s.phase==='lobby'?'Waiting for players':hintHTML(s);
   $('playerCount').textContent='('+s.players.length+'/'+s.settings.maxPlayers+')';
   // players
   const sorted=s.players.slice().sort((a,b)=>b.score-a.score);
@@ -761,7 +821,7 @@ function renderState(s){
     if(!isHost||!$('hostSettings').contains(document.activeElement)&&document.activeElement!==$('setCustomWords'))
       applySettingsToUI(s.settings);
     const dis=!isHost;
-    ['setMaxPlayers','setDrawTime','setRounds','setWordCount','setHints','setCustomWords','setCustomOnly']
+    ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
       .forEach(id=>$(id).disabled=dis);
     $('startGameBtn').disabled=!isHost||s.players.length<2;
     $('startGameBtn').textContent=isHost?(s.players.length<2?'Waiting for 2+ players…':'▶ Start Game'):'Waiting for host to start…';

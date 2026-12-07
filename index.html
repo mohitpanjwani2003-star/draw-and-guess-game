@@ -153,19 +153,25 @@
             <button id="copyInviteBtn" class="big-btn blue">Copy</button>
           </div>
           <div class="settings-grid" id="hostSettings">
-            <label>Max players
-              <select id="setMaxPlayers"><option>4</option><option>6</option><option selected>8</option><option>12</option><option>20</option></select></label>
-            <label>Draw time (sec)
-              <select id="setDrawTime"><option>30</option><option>60</option><option selected>80</option><option>120</option><option>180</option></select></label>
+            <label>Players
+              <select id="setMaxPlayers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select></label>
+            <label>Language
+              <select id="setLanguage"><option selected>English</option><option>Hindi</option><option>Spanish</option><option>French</option><option>German</option><option>Portuguese</option><option>Italian</option></select></label>
+            <label>Drawtime
+              <select id="setDrawTime"><option>15</option><option>30</option><option>45</option><option>60</option><option selected>80</option><option>90</option><option>120</option><option>150</option><option>180</option><option>240</option></select></label>
             <label>Rounds
-              <select id="setRounds"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>10</option></select></label>
-            <label>Word choices
-              <select id="setWordCount"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+              <select id="setRounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+            <label>Game Mode
+              <select id="setGameMode"><option selected>Normal</option><option>Hidden</option><option>Combination</option></select></label>
+            <label>Word Count
+              <select id="setWordCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
             <label>Hints
-              <select id="setHints"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
+              <select id="setHints"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
           </div>
-          <label>Custom words (comma separated, at least 10)
-            <textarea id="setCustomWords" rows="2" placeholder="apple, train, rocket, ..."></textarea></label>
+          <p class="tiny sub">Game Mode: Normal = hint letters appear over time. Hidden = no hint letters. Combination = fewer hints, only in the second half.</p>
+          <label>Custom words
+            <textarea id="setCustomWords" rows="2" maxlength="20000" placeholder="Minimum of 10 words. 1-32 characters per word! 20000 characters maximum. Separated by a , (comma)"></textarea></label>
+          <p id="customWordsError" class="error-text hidden" role="alert"></p>
           <label class="check-row"><input id="setCustomOnly" type="checkbox"> Use custom words only</label>
           <button id="startGameBtn" class="big-btn green">▶ Start Game</button>
           <p id="lobbyStatus" class="status">Waiting for players…</p>
