@@ -245,3 +245,26 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:1;backg
 .rate-box button{border:1px solid var(--border);color:var(--ink)}
 .swatch{border-color:rgba(0,0,0,.35)}
 .canvas-wrap{border:1px solid var(--border)}
+
+/* Labelled contrasting buttons: no white-on-light icon-only buttons */
+.icon-btn{width:auto;min-width:44px;height:44px;padding:0 14px;background:#17233b;color:#ffffff;border:2px solid #0b1220;font-size:15px;font-weight:900;white-space:nowrap}
+.pill-btn{min-height:44px;background:#17233b;color:#ffffff;border:2px solid #0b1220;font-weight:900;white-space:nowrap}
+.pill-btn.on{background:#15803d;color:#ffffff;border-color:#14532d}
+.small-btn,.avatar-controls button,.menu-drawer button{background:#dbeafe;color:#111827;border:2px solid #64748b;font-weight:900}
+.small-btn.danger{background:#fee2e2;color:#991b1b;border-color:#b91c1c}
+.menu-drawer button{text-align:left}
+.guess-form button[type=submit]{background:#1d4ed8;color:#ffffff;border:2px solid #1e3a8a;min-height:44px;padding:8px 16px}
+.tool-btn{width:auto;min-width:44px;height:44px;padding:0 12px;background:#dbeafe;color:#111827;border:2px solid #64748b;font-size:14px;font-weight:900;white-space:nowrap}
+.tool-btn.active{background:#17233b;color:#ffffff;border-color:#0b1220;outline:none}
+.brush-dot{background:#dbeafe;border:2px solid #64748b}
+.brush-dot.sel{outline:3px solid #17233b;background:#ffffff}
+.rate-box button{width:auto;height:40px;padding:0 12px;background:#17233b;color:#ffffff;border:2px solid #0b1220;font-weight:900;font-size:14px;white-space:nowrap}
+.tool-label{font-weight:900;font-size:13px;color:var(--ink);white-space:nowrap}
+@media(max-width:640px){
+  .topnav{flex-wrap:wrap}
+  .logo{order:-1;flex:1 1 100%}
+  .nav-actions{margin-left:auto}
+  .icon-btn{width:auto;height:44px;padding:0 12px}
+  .pill-btn{min-height:44px}
+  .tool-btn{width:auto;height:44px}
+}
