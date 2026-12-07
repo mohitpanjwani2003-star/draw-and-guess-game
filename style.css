@@ -199,7 +199,7 @@ canvas#board{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:
   .speech{left:8px;top:auto;bottom:calc(100% + 4px)}
   .palette{grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
   .swatch{height:30px;min-width:0}
-  .tools-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+  .tools-row{flex-wrap:wrap;overflow:visible}
   .tool-btn,.brush-dot{width:44px;height:44px;flex:none}
   .settings-grid{grid-template-columns:1fr}
   .chat-box{height:220px}
@@ -452,3 +452,19 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:1;backg
 /* Undo/Redo: always labelled and visible in the toolbar */
 .undo-redo-btn{flex:none;font-weight:900}
 .tool-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Phone toolbar: ALL tools fit width, no horizontal swipe/scroll */
+@media(max-width:640px){
+  #screen-game canvas#board{height:min(27dvh,235px)}
+  #screen-game .toolbar{width:100%;min-width:0;overflow:visible}
+  #screen-game .palette{grid-template-columns:repeat(13,minmax(0,1fr));gap:2px}
+  #screen-game .swatch{height:16px;min-width:0}
+  #screen-game .tools-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:4px;margin-top:4px;padding:0;overflow:visible;flex-wrap:wrap}
+  #screen-game #brushSizes{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  #screen-game .brush-dot{width:100%;min-width:0;height:30px;padding:0}
+  #screen-game .tool-btn{width:100%;min-width:0;height:38px;padding:2px 1px;font-size:11px;
+    line-height:1.1;white-space:normal;overflow:hidden}
+  #screen-game .undo-redo-btn{font-size:11px}
+  #screen-game .current-colour{display:none}
+}
