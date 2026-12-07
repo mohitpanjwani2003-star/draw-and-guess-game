@@ -518,9 +518,38 @@ function schedulePresenceRestart(){
     startPresence();
   },3000);
 }
+let presenceStartedAt=0,peerScriptReloadTried=false;
+function ensurePresenceReady(onReady,onFail){
+  if(presencePeer&&presenceReady){onReady();return}
+  if(typeof Peer==='undefined'){
+    if(!peerScriptReloadTried){
+      peerScriptReloadTried=true;
+      const sc=document.createElement('script');
+      sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+      sc.onload=()=>{startPresence();ensurePresenceReady(onReady,onFail)};
+      sc.onerror=()=>onFail();
+      document.head.appendChild(sc);return;
+    }
+    onFail();return;
+  }
+  if(!presencePeer||presencePeer.destroyed)startPresence();
+  else if(presencePeer.disconnected){try{presencePeer.reconnect()}catch(e){schedulePresenceRestart()}}
+  const started=Date.now();
+  const iv=setInterval(()=>{
+    if(presencePeer&&presenceReady){clearInterval(iv);onReady()}
+    else if(Date.now()-started>6000){clearInterval(iv);onFail()}
+  },250);
+}
+function presenceWatchdog(){
+  if(typeof Peer==='undefined'){ensurePresenceReady(()=>{},()=>{});return}
+  if(!presencePeer||presencePeer.destroyed){startPresence();return}
+  if(presencePeer.disconnected){presenceReady=false;try{presencePeer.reconnect()}catch(e){schedulePresenceRestart()}return}
+  if(!presenceReady&&presenceStartedAt&&Date.now()-presenceStartedAt>12000)schedulePresenceRestart();
+}
 function startPresence(){
   if(typeof Peer==='undefined')return;
   try{
+    presenceStartedAt=Date.now();
     presencePeer=new Peer(presenceId(friendCode),PEER_CONFIG);
     presencePeer.on('open',()=>{presenceReady=true;presenceUidAttempts=0;refreshFriendStatus();retryPendingFriendAdds()});
     presencePeer.on('connection',handlePresenceConnection);
@@ -542,8 +571,13 @@ function startPresence(){
     });
   }catch(e){}
 }
+let lastInviteKey='',lastInviteAt=0;
 function showInvite(data){
+  const key=(data.fromCode||'')+':'+(data.roomCode||'');
+  if(key===lastInviteKey&&Date.now()-lastInviteAt<10000)return;
+  lastInviteKey=key;lastInviteAt=Date.now();
   sfx.join();
+  try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}
   let box=$('invitePopup');
   if(!box){
     box=document.createElement('div');box.id='invitePopup';box.className='modal';
@@ -560,27 +594,39 @@ function showInvite(data){
     requireIdentity(()=>joinRoom(data.roomCode));
   };
 }
-function sendInviteToFriend(friend){
-  if(!requireIdentity(()=>sendInviteToFriend(friend)))return;
+function sendInviteToFriend(friend,btn){
+  if(!requireIdentity(()=>sendInviteToFriend(friend,btn)))return;
+  const setBtn=text=>{if(btn){btn.disabled=!!text;btn.textContent=text||'🎮 Invite'}};
   const doSend=()=>{
     const link=roomLink();
-    if(!presencePeer||!presenceReady){copyText(link,'Invite link copied — send it to '+friend.name);return}
-    connectPresence(friend,conn=>{
-      let acked=false;
-      const finish=()=>{
-        if(acked)return;acked=true;
-        toast('Invite sent to '+friend.name+' 🎮');sfx.join();
-        setTimeout(()=>{try{conn.close()}catch(e){}},400);
-      };
-      conn.on('data',data=>{
-        if(data&&data.type==='invite-ack'){mapIncomingIdentity(data);finish()}
-      });
-      try{conn.send(Object.assign({type:'invite',roomCode:roomCode,link:link},myIdentityPayload()))}catch(e){}
-      /* Keep the connection open until ack. Older builds show the popup
-         but send no ack, so an opened connection still counts as sent
-         after a short wait instead of wrongly copying the link. */
-      setTimeout(finish,2500);
-    },()=>copyText(link,'Friend offline — invite link copied to send them'),2500);
+    setBtn('Sending…');toast('Sending invite to '+friend.name+'…');
+    ensurePresenceReady(()=>{
+      connectPresence(friend,conn=>{
+        let settled=false;
+        const delivered=()=>{
+          if(settled)return;settled=true;setBtn('');
+          friendStatus[friend.code]=true;renderFriends();maybeRenderInviteList();
+          toast('✅ Invite delivered to '+friend.name);sfx.join();
+          setTimeout(()=>{try{conn.close()}catch(e){}},400);
+        };
+        const unconfirmed=()=>{
+          if(settled)return;settled=true;setBtn('');
+          try{conn.close()}catch(e){}
+          copyText(link,'⚠️ Invite confirm nahi hua — link copy kar diya, '+friend.name+' ko bhej do');
+        };
+        conn.on('data',data=>{
+          if(data&&data.type==='invite-ack'){mapIncomingIdentity(data);delivered()}
+        });
+        try{conn.send(Object.assign({type:'invite',roomCode:roomCode,link:link},myIdentityPayload()))}catch(e){unconfirmed();return}
+        setTimeout(unconfirmed,3500);
+      },()=>{
+        setBtn('');friendStatus[friend.code]=false;renderFriends();maybeRenderInviteList();
+        copyText(link,'❌ '+friend.name+' offline hai — invite link copy kar diya');
+      },2500);
+    },()=>{
+      setBtn('');
+      copyText(link,'❌ Connection fail — invite link copy kar diya, '+friend.name+' ko bhej do');
+    });
   };
   if(inRoom&&roomCode)doSend();
   else{pendingInvite=friend;toast('Creating your room, then inviting '+friend.name+'…');createRoom()}
@@ -595,7 +641,7 @@ function inviteRow(entry){
     ${entry.avatar?'<span class="friend-avatar">'+avatarSVG(entry.avatar,34)+'</span>':''}
     <span class="friend-name">${esc(entry.name)}<br><small class="sub">UID ${esc(entry.code)} · ${online===undefined?'checking…':online?'online':'offline'}</small></span>`;
   const inv=document.createElement('button');inv.className='small-btn invite-btn';inv.textContent='🎮 Invite';
-  inv.onclick=()=>sendInviteToFriend(entry);
+  inv.onclick=()=>sendInviteToFriend(entry,inv);
   li.appendChild(inv);return li;
 }
 function renderInviteList(){
@@ -735,7 +781,7 @@ function renderRecent(){
     add.textContent=already?'✓ Friend':'＋ Add Friend';add.disabled=already;
     add.onclick=()=>{if(addFriend(r.code,r.name,{allowLegacy:true}))renderRecent()};
     const inv=document.createElement('button');inv.className='small-btn';inv.textContent='🎮 Invite';
-    inv.onclick=()=>sendInviteToFriend(r);
+    inv.onclick=()=>sendInviteToFriend(r,inv);
     li.appendChild(add);li.appendChild(inv);ul.appendChild(li);
   });
 }
@@ -773,7 +819,7 @@ function renderHomeFriends(){
       li.appendChild(join);
     }
     const inv=document.createElement('button');inv.className='small-btn';inv.textContent='🎮 Invite';
-    inv.onclick=()=>sendInviteToFriend(f);
+    inv.onclick=()=>sendInviteToFriend(f,inv);
     li.appendChild(inv);ul.appendChild(li);
   });
 }
@@ -802,7 +848,7 @@ function renderFriends(){
       li.appendChild(join);
     }
     const inv=document.createElement('button');inv.className='small-btn';inv.textContent='🎮 Invite';
-    inv.onclick=()=>sendInviteToFriend(f);
+    inv.onclick=()=>sendInviteToFriend(f,inv);
     const rem=document.createElement('button');rem.className='small-btn danger';rem.textContent='Remove';
     rem.onclick=()=>{friends=friends.filter(x=>x.code!==f.code);removedFriendUids.add(f.code);saveRemoved();pendingFriendAdds=pendingFriendAdds.filter(x=>x.code!==f.code);savePendingAdds();saveFriends();renderFriends()};
     li.appendChild(inv);li.appendChild(rem);ul.appendChild(li);
@@ -811,7 +857,11 @@ function renderFriends(){
 function checkFriendOnline(friend){
   const code=normalizeShortCode(friend&&friend.code?friend.code:friend);
   const done=()=>{renderFriends();maybeRenderInviteList()};
-  if(!presencePeer||!presenceReady){friendStatus[code]=false;friendRoomStatus[code]=null;done();return}
+  if(!presencePeer||!presenceReady){
+    friendStatus[code]=undefined;done();
+    ensurePresenceReady(()=>checkFriendOnline(friend),()=>{friendStatus[code]=false;done()});
+    return;
+  }
   connectPresence(friend,conn=>{
     let settled=false;
     const finish=room=>{
@@ -840,7 +890,13 @@ $('addFriendBtn').onclick=()=>{
   }
 };
 $('refreshFriendsBtn').onclick=()=>{sfx.click();refreshFriendStatus();toast('Checking who is online…')};
-setInterval(()=>{if(friends.length||recentPlayers.length||pendingFriendAdds.length)refreshFriendStatus()},30000);
+setInterval(()=>{
+  presenceWatchdog();
+  if(friends.length||recentPlayers.length||pendingFriendAdds.length){
+    refreshFriendStatus();
+    lastPresenceSent='';broadcastPresenceUpdate(); // heartbeat to friends
+  }
+},20000);
 startPresence();
 
 /* ---------- game state / networking ---------- */
@@ -1417,13 +1473,13 @@ setInterval(()=>{
 },5000);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible')return;
-  if(presencePeer&&presencePeer.disconnected)try{presencePeer.reconnect()}catch(e){}
+  presenceWatchdog();
   if(!inRoom||intentionalLeave)return;
   if(peer&&peer.disconnected)try{peer.reconnect()}catch(e){}
   if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
 });
 window.addEventListener('online',()=>{
-  if(presencePeer&&presencePeer.disconnected)try{presencePeer.reconnect()}catch(e){}
+  presenceWatchdog();
   if(!inRoom||intentionalLeave)return;
   if(peer&&peer.disconnected)try{peer.reconnect()}catch(e){}
   if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
