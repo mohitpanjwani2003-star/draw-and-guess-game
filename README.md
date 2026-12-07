@@ -1,29 +1,43 @@
 # Draw & Guess
 
-An original multiplayer draw-and-guess game built with vanilla HTML/CSS/JS.
-No framework, no build step — open `index.html` or host the folder anywhere static.
+An original multiplayer draw-and-guess game for the browser. Create a private
+room, share the link or code, and friends on any phone can join, draw, guess
+in chat, and talk on voice chat.
+
+Play: https://mohitpanjwani2003-star.github.io/draw-and-guess-game/
 
 ## Features
-- Create a private room, share the link (`?room=XXXXX`) or 5-letter code; friends join from their own phones, anywhere.
-- Player name and avatar are saved on the device (localStorage) and pre-filled next time.
-- Customisable original SVG avatar (face, eyes, mouth, hat, background), shown in the player list.
-- Real voice chat between players (WebRTC via PeerJS) with mute/unmute and per-player mic indicator. Game works without mic permission too.
-- Skribbl-style layout: player list with rank/avatar/score, top timer + round + word hint with letters revealing over time, centre canvas, drawing tools (colours, brush sizes incl. thinnest, fill background, eraser, undo, clear), side chat/guess box.
-- Drawer picks 1 of 3 easy words; guesses are case-insensitive; points by speed plus drawer bonus; close-guess hint.
-- Turns auto-rotate through all players, rounds continue automatically to the final podium. Host only presses Start once.
-- Original WebAudio sounds (join, correct, round start/end, ticking) with mute toggle.
-- Lightweight: batched canvas stroke sync over PeerJS data connections for a no-lag feel. Responsive phone layout.
 
-## Files
-- `index.html` — page structure
-- `style.css` — all styling
-- `app.js` — game logic, networking (host-authoritative), voice, sounds
+- Home page with saved name and customisable avatar (saved on device)
+- Create/join rooms by 5-letter code or shareable `?room=XXXXX` link
+- Menu with Home, Friends, Settings and Back navigation
+- Friends list with persistent friend codes, online/offline presence,
+  in-game invites (online friends get an invite popup with a Join button;
+  offline falls back to copying the room link)
+- Click any player in game for their profile: Add Friend, mute, vote kick
+- Lobby settings: max players, draw time, rounds, word choices, hints,
+  custom words
+- Auto-rotating turns — host starts once, next drawer is automatic
+- Hint letters reveal over time, close-guess feedback, speech bubbles,
+  turn-end points, podium, then back to lobby
+- ~26 colours, 5 brush sizes, flood fill, eraser, undo, clear
+- Real WebRTC voice chat between players (mic is for talking, not guessing)
+- Original WebAudio sounds with volume/mute settings
+- Glass, phone-first responsive UI
 
-## Friends & storage
-- Username, avatar, a persistent friend code (`DG-XXXXXX`) and the friends list are saved in **localStorage on that device/browser** and restored on every visit.
-- Add friends by their friend code; green dot = online, grey = offline. Presence uses PeerJS: a player is "online" while their game page is open. Status refreshes every 30s or with the Status button. Invite creates a room and copies the room link to send to the friend.
-- Honest limit: this is device-local storage with **no account server**, so username/friends do not sync across devices or browsers, and clearing browser data resets them. True accounts would need a backend (e.g. Firebase/Supabase) later.
+## Tech
 
-## Notes
-- Multiplayer uses the public PeerJS cloud for signalling; the room host's browser runs the game logic, so the host should stay in the room.
-- Voice is a WebRTC mesh; best with small groups.
+Vanilla JavaScript + Canvas + PeerJS (WebRTC data + voice). No framework:
+browser games run JavaScript/WebAssembly, and for this game network sync is
+the bottleneck, so lightweight vanilla JS with batched stroke sync keeps it
+fast with no lag feel. Hosted as static files on GitHub Pages.
+
+## Limits
+
+- Name, avatar and friends are stored in `localStorage` on each device only;
+  they do not sync across devices/browsers, and clearing browser data resets
+  them. True accounts would need a backend (e.g. Firebase/Supabase) later.
+- "Online" means the friend has the game page open.
+- The host's browser runs the game logic, so the host must stay in the room.
+- Voice chat is a WebRTC mesh, best with small groups.
+- Two-device live gameplay/voice should be tested with a real friend.
