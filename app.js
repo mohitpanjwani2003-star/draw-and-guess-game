@@ -1932,9 +1932,10 @@ function renderOverlay(s){
   if(s.phase==='choosing'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
     if(s.drawerId===myId){
-      ov.innerHTML='<h2>Choose a word</h2><div class="word-choices"></div>'+
+      ov.innerHTML='<h2>Choose a word</h2>'+
         '<button type="button" class="refresh-words-btn"'+(s.wordRefreshUsed?' disabled':'')+'>'+
-        (s.wordRefreshUsed?'Refresh used':'🔄 Refresh words (1 time)')+'</button>';
+        (s.wordRefreshUsed?'Refresh used':'🔄 Refresh words (1 time)')+'</button>'+
+        '<div class="word-choices"></div>';
       const box=ov.querySelector('.word-choices');
       (s.choices||[]).forEach(w=>{
         const b=document.createElement('button');b.textContent=w;
