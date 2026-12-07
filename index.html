@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Draw &amp; Guess — Play with Friends</title>
+<meta name="description" content="Draw, guess and talk with friends from anywhere. Create a room, share the link, and play.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ffd23f'/%3E%3Ccircle cx='35' cy='42' r='6' fill='%23222'/%3E%3Ccircle cx='65' cy='42' r='6' fill='%23222'/%3E%3Cpath d='M30 65 Q50 82 70 65' stroke='%23222' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top-logo">
+  <h1><span class="logo-draw">Draw</span> <span class="logo-amp">&amp;</span> <span class="logo-guess">Guess</span></h1>
+  <button id="soundBtn" class="icon-btn" title="Sound on/off" aria-label="Toggle sound">🔊</button>
+</header>
+
+<main>
+  <!-- ============ HOME / LOBBY ============ -->
+  <section id="homeScreen" class="screen">
+    <div class="card home-card">
+      <div class="avatar-wrap">
+        <div id="avatarPreview" class="avatar-preview" aria-label="Your avatar"></div>
+        <div class="avatar-controls">
+          <div class="avatar-row">
+            <button class="mini-btn" data-av="skin" title="Face colour">🎨 Face</button>
+            <button class="mini-btn" data-av="eyes" title="Eyes">👀 Eyes</button>
+            <button class="mini-btn" data-av="mouth" title="Mouth">😀 Mouth</button>
+          </div>
+          <div class="avatar-row">
+            <button class="mini-btn" data-av="hat" title="Hat / accessory">🎩 Hat</button>
+            <button class="mini-btn" data-av="bg" title="Background">🖼️ BG</button>
+            <button class="mini-btn" id="randomAvatarBtn" title="Random avatar">🎲 Random</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="field-label" for="nameInput">Your name</label>
+      <input id="nameInput" type="text" maxlength="16" placeholder="Enter your name" autocomplete="nickname">
+
+      <button id="createBtn" class="big-btn green">Create Private Room</button>
+
+      <div class="join-row">
+        <input id="joinCodeInput" type="text" maxlength="5" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters">
+        <button id="joinBtn" class="big-btn blue">Join</button>
+      </div>
+      <p id="homeStatus" class="status" role="status"></p>
+      <p class="hint-text">Create a room and share the link — friends can join from their own phones, anywhere. Turn on the mic in-game to talk to each other.</p>
+
+      <div class="friends-box">
+        <div class="friend-code-row">
+          <span>Your friend code <strong id="myFriendCode">…</strong></span>
+          <button id="copyFriendCodeBtn" class="mini-btn" type="button">📋 Copy</button>
+        </div>
+        <div class="add-friend-row">
+          <input id="friendCodeInput" type="text" maxlength="12" placeholder="Friend code (DG-XXXXXX)" autocomplete="off" autocapitalize="characters">
+          <input id="friendNameInput" type="text" maxlength="16" placeholder="Name (optional)" autocomplete="off">
+          <button id="addFriendBtn" class="mini-btn" type="button">➕ Add</button>
+        </div>
+        <div class="friends-head">
+          <strong>Friends</strong>
+          <button id="refreshFriendsBtn" class="mini-btn" type="button">↻ Status</button>
+        </div>
+        <ul id="friendsList"></ul>
+        <p class="hint-text">Name, avatar &amp; friends save on this device. Green dot = friend's game page is open.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="gameScreen" class="screen hidden">
+    <div class="room-bar card">
+      <div class="room-info">
+        <span>Room <strong id="roomCodeLabel">-----</strong></span>
+        <input id="shareLink" type="text" readonly aria-label="Share link">
+        <button id="copyLinkBtn" class="mini-btn">📋 Copy link</button>
+      </div>
+      <div class="room-actions">
+        <button id="micBtn" class="mini-btn mic-off">🎤 Mic OFF</button>
+        <button id="leaveBtn" class="mini-btn danger">Leave</button>
+      </div>
+    </div>
+
+    <div class="game-grid">
+      <!-- Players -->
+      <aside class="card players-card">
+        <h2>Players</h2>
+        <ul id="playerList"></ul>
+        <div id="lobbySettings">
+          <label>Rounds
+            <select id="roundsSelect"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+          </label>
+          <label>Draw time
+            <select id="drawTimeSelect"><option>60</option><option selected>80</option><option>100</option><option>120</option></select>
+          </label>
+          <button id="startBtn" class="big-btn green" disabled>Start Game</button>
+          <p id="lobbyHint" class="hint-text">Waiting for players… (2+ needed)</p>
+        </div>
+      </aside>
+
+      <!-- Board -->
+      <div class="board-col">
+        <div class="card board-top">
+          <div id="timerBox" class="timer">⏱ <span id="timerLabel">--</span></div>
+          <div id="roundLabel" class="round-label">Lobby</div>
+          <div id="hintLabel" class="hint-label">Share the link to invite friends</div>
+        </div>
+
+        <div class="canvas-wrap card">
+          <canvas id="board" width="960" height="600"></canvas>
+          <div id="overlay" class="overlay hidden"></div>
+        </div>
+
+        <div id="tools" class="card tools hidden">
+          <div id="colorPalette" class="palette"></div>
+          <div class="tool-row">
+            <div class="brush-sizes" id="brushSizes"></div>
+            <button class="tool-btn" id="fillBtn" title="Fill background with selected colour">🪣 Fill BG</button>
+            <button class="tool-btn" id="eraserBtn" title="Eraser">🧽 Eraser</button>
+            <button class="tool-btn" id="undoBtn" title="Undo">↩ Undo</button>
+            <button class="tool-btn" id="clearBtn" title="Clear canvas">🗑 Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <aside class="card chat-card">
+        <h2>Chat / Guess</h2>
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" type="text" maxlength="80" placeholder="Type your guess here…" autocomplete="off">
+          <button type="submit" class="mini-btn send">Send</button>
+        </form>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">Draw &amp; Guess — an original game. Draw it, guess it, talk while you play.</footer>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
