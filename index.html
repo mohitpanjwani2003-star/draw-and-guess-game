@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261207-9">
+<link rel="stylesheet" href="style.css?v=20261207-10">
 <script>
-window.BUILD_VERSION='20261207-9';
+window.BUILD_VERSION='20261207-10';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -90,6 +90,13 @@ window.BUILD_VERSION='20261207-9';
           <p id="homeStatus" class="status"></p>
         </div>
       </div>
+      <div class="home-friends">
+        <button id="homeFriendsBtn" class="big-btn blue" type="button" aria-expanded="false">👥 My Friends <span id="homeFriendsCount"></span></button>
+        <div id="homeFriendsPanel" class="hidden">
+          <ul id="homeFriendsList" class="friends-list"></ul>
+          <button class="small-btn" data-nav="friends">👥 Manage Friends / Add by UID</button>
+        </div>
+      </div>
     </div>
     <div class="card glass howto">
       <h2>How to play</h2>
@@ -111,7 +118,7 @@ window.BUILD_VERSION='20261207-9';
       <p class="sub">Your UID: <strong id="myFriendCode2"></strong>
         <button id="copyFriendCode2" class="small-btn">Copy</button></p>
       <div class="join-row">
-        <input id="addFriendCode" maxlength="12" placeholder="Add friend by UID (K7P2X)" autocapitalize="characters">
+        <input id="addFriendCode" placeholder="Add friend by UID (48291)" inputmode="numeric" pattern="[0-9]*" maxlength="5">
         <input id="addFriendName" maxlength="16" placeholder="Name (optional)">
         <button id="addFriendBtn" class="big-btn blue">Add Friend</button>
       </div>
@@ -273,6 +280,6 @@ window.BUILD_VERSION='20261207-9';
 
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261207-9"></script>
+<script src="app.js?v=20261207-10"></script>
 </body>
 </html>

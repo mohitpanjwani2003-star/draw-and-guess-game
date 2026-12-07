@@ -337,3 +337,28 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:1;backg
 /* connection status + disconnected player */
 .conn-status{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:70;background:#b45309;color:#ffffff;font-weight:900;font-size:13px;padding:7px 14px;border-radius:999px;border:2px solid #7c2d12;box-shadow:0 8px 24px rgba(8,25,55,.35);white-space:nowrap}
 .player-row.disconnected{opacity:.55}
+
+/* Home: My Friends prominent in the centre, under create/join */
+.home-friends{margin-top:14px;border-top:2px solid var(--border);padding-top:12px}
+.home-friends #homeFriendsBtn{font-size:19px;padding:15px;margin:0}
+.home-friends .friends-list{margin:10px 0}
+.home-friends .friends-list li{border:1px solid var(--border);flex-wrap:wrap}
+.home-friends .friends-list button{min-height:44px}
+@media(max-width:640px){
+  /* Compact hero so My Friends is visible without scrolling on phone */
+  .hero{padding:12px 14px}
+  .hero h1{font-size:27px}
+  .hero .sub{font-size:13px;margin:4px 0}
+  .profile-row{gap:8px;margin-top:8px}
+  .avatar-preview{width:84px;height:84px;border-radius:20px}
+  .avatar-controls{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .avatar-controls button{flex:none;width:auto;min-height:38px;padding:6px 10px;font-size:13px}
+  .identity-chip{padding:7px 10px}
+  .identity-avatar{width:40px;height:40px}
+  .identity-text strong{font-size:19px}
+  .username-label{margin:6px 0;font-size:15px}
+  input,select,textarea{min-height:44px}
+  .big-btn{min-height:48px;padding:11px;margin:7px 0}
+  .home-friends{margin-top:10px;padding-top:10px}
+  .home-friends #homeFriendsBtn{font-size:18px;padding:13px}
+}

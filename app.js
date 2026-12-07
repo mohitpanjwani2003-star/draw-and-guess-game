@@ -35,18 +35,24 @@ function legacySuffix(input){
   return '';
 }
 function isShortCode(c){return /^[A-Z0-9]{5}$/.test(String(c||''))}
+/* UID is NUMBERS ONLY: 5 digits, displayed as digits only.
+   (Room code is separate and unchanged.) */
+function isNumericUid(c){return /^[0-9]{5}$/.test(String(c||''))}
+function randNumericUid(){return String(10000+Math.floor(Math.random()*90000))}
 let myName=store.get('name','');
 let avatar=store.get('avatar',{face:0,eyes:0,mouth:0,hat:0,bg:0});
 let friendCode=store.get('friendCode','');
 let legacyFriendCode=store.get('legacyFriendCode','');
-if(friendCode&&!isShortCode(friendCode)){
-  legacyFriendCode=legacySuffix(friendCode)||legacyFriendCode;
-  const migrated=normalizeShortCode(friendCode);
-  friendCode=isShortCode(migrated)?migrated:randCode(5);
+if(!isNumericUid(friendCode)){
+  // Migrate any old letter UID to a new numeric UID. Keep the old code as a
+  // hidden presence alias so invites sent to the old UID still reach us.
+  const old=normalizeShortCode(friendCode);
+  if(isShortCode(old))legacyFriendCode=old;
+  else legacyFriendCode=legacySuffix(friendCode)||legacyFriendCode;
+  friendCode=randNumericUid();
   store.set('friendCode',friendCode);
   if(legacyFriendCode)store.set('legacyFriendCode',legacyFriendCode);
 }
-if(!friendCode){friendCode=randCode(5);store.set('friendCode',friendCode)}
 let friends=store.get('friends',[]); // {code,name,legacyCode?}
 { // migrate saved friends to short codes, de-dupe
   const seen=new Set(),migrated=[];
@@ -56,7 +62,10 @@ let friends=store.get('friends',[]); // {code,name,legacyCode?}
     if(!isShortCode(code)||seen.has(code))return;
     seen.add(code);
     const legacy=f.legacyCode||legacySuffix(f.code);
-    migrated.push(legacy&&legacy!==code?{code:code,name:f.name||'Friend',legacyCode:legacy}:{code:code,name:f.name||'Friend'});
+    const entry={code:code,name:f.name||'Friend'};
+    if(f.avatar)entry.avatar=f.avatar;
+    if(legacy&&legacy!==code)entry.legacyCode=legacy;
+    migrated.push(entry);
   });
   friends=migrated;store.set('friends',friends);
 }
@@ -131,6 +140,7 @@ function showScreen(name,push){
   $('menuDrawer').classList.add('hidden');
   $('menuLeaveBtn').classList.toggle('hidden',!inRoom);
   if(name==='friends')renderFriends();
+  if(name==='home'&&typeof renderHomeFriends==='function'){renderHomeFriends();if(friends.length)refreshFriendStatus()}
   window.scrollTo({top:0});
 }
 $('backBtn').onclick=()=>{sfx.click();const prev=screenStack.pop();showScreen(prev||'home',false)};
@@ -156,7 +166,8 @@ function bindName(input){
 bindName($('nameInput'));bindName($('settingsNameInput'));
 $('saveUsernameBtn').onclick=()=>setUsername($('nameInput').value,true);
 renderIdentity();
-$('myFriendCode').textContent=friendCode;$('myFriendCode2').textContent=friendCode;
+function renderMyUid(){$('myFriendCode').textContent=friendCode;$('myFriendCode2').textContent=friendCode}
+renderMyUid();
 $('copyFriendCode').onclick=()=>copyText(friendCode,'Your UID copied!');
 $('copyFriendCode2').onclick=()=>copyText(friendCode,'Your UID copied!');
 /* settings */
@@ -181,7 +192,10 @@ function setConnStatus(text){
 }
 
 /* ---------- presence + friends + invites ---------- */
-const presenceId=code=>'dg2-friend-'+normalizeShortCode(code).toLowerCase();
+const presenceId=code=>{
+  const c=normalizeShortCode(code);
+  return isNumericUid(c)?'dg2-uid-'+c:'dg2-friend-'+c.toLowerCase();
+};
 const legacyPresenceId=suffix=>'dg2-friend-'+String(suffix).toLowerCase();
 function presenceIdsFor(friend){
   const ids=[presenceId(friend&&friend.code?friend.code:friend)];
@@ -191,6 +205,27 @@ function presenceIdsFor(friend){
 }
 let presencePeer=null,presenceReady=false,pendingInvite=null,legacyPresencePeer=null;
 const friendStatus={}; // code -> true/false/undefined
+const friendRoomStatus={}; // code -> {roomCode,phase} | null
+function myRoomPresence(){
+  return (typeof inRoom!=='undefined'&&inRoom&&roomCode)
+    ? {roomCode:roomCode,phase:(state&&state.phase)||'lobby'}
+    : null;
+}
+let lastPresenceSent='',lastPresenceSentAt=0;
+function broadcastPresenceUpdate(){
+  if(!presencePeer||!presenceReady||!friends.length)return;
+  const room=myRoomPresence();
+  const sig=JSON.stringify(room);
+  const now=Date.now();
+  if(sig===lastPresenceSent&&now-lastPresenceSentAt<10000)return;
+  lastPresenceSent=sig;lastPresenceSentAt=now;
+  friends.forEach(f=>{
+    connectPresence(f,conn=>{
+      try{conn.send({type:'presence',fromCode:friendCode,fromName:myName||'Player',avatar:avatar,room:room})}catch(e){}
+      setTimeout(()=>{try{conn.close()}catch(e){}},500);
+    },()=>{},2000);
+  });
+}
 let removedFriendUids=new Set(store.get('removedFriendUids',[]));
 let pendingFriendAdds=store.get('pendingFriendAdds',[]); // entries not yet delivered
 let recentPlayers=store.get('recentPlayers',[]); // {code,name,avatar,lastPlayed}
@@ -199,7 +234,19 @@ function savePendingAdds(){store.set('pendingFriendAdds',pendingFriendAdds)}
 function handlePresenceConnection(conn){
   conn.on('data',data=>{
     if(!data)return;
-    if(data.type==='ping'){try{conn.send({type:'pong'})}catch(e){}}
+    if(data.type==='ping'){
+      try{conn.send({type:'pong',fromCode:friendCode,fromName:myName||'Player',avatar:avatar,room:myRoomPresence()})}catch(e){}
+    }
+    if(data.type==='presence'){
+      const code=normalizeShortCode(data.fromCode);
+      if(isShortCode(code)&&code!==friendCode){
+        friendStatus[code]=true;
+        friendRoomStatus[code]=data.room&&data.room.roomCode?data.room:null;
+        const f=friends.find(x=>x.code===code);
+        if(f){if(data.fromName)f.name=String(data.fromName).slice(0,16);if(data.avatar)f.avatar=data.avatar;saveFriends()}
+        renderFriends();
+      }
+    }
     if(data.type==='invite')showInvite(data);
     if(data.type==='friend-add')receiveFriendAdd(data);
   });
@@ -218,7 +265,7 @@ function connectPresence(friend,onOpen,onFail,timeoutMs){
   };
   attempt();
 }
-let presenceRestartTimer=null;
+let presenceRestartTimer=null,presenceUidAttempts=0;
 function schedulePresenceRestart(){
   if(presenceRestartTimer)return;
   presenceRestartTimer=setTimeout(()=>{
@@ -233,13 +280,20 @@ function startPresence(){
   if(typeof Peer==='undefined')return;
   try{
     presencePeer=new Peer(presenceId(friendCode),PEER_CONFIG);
-    presencePeer.on('open',()=>{presenceReady=true;refreshFriendStatus();retryPendingFriendAdds()});
+    presencePeer.on('open',()=>{presenceReady=true;presenceUidAttempts=0;refreshFriendStatus();retryPendingFriendAdds()});
     presencePeer.on('connection',handlePresenceConnection);
     presencePeer.on('disconnected',()=>{presenceReady=false;try{presencePeer.reconnect()}catch(e){schedulePresenceRestart()}});
     presencePeer.on('error',e=>{
       presenceReady=false;
-      if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type))schedulePresenceRestart();
-      /* unavailable-id: another tab may hold the id — do not loop */
+      if(e&&e.type==='unavailable-id'&&isNumericUid(friendCode)&&presenceUidAttempts<8){
+        // Numeric UID taken — generate another numeric UID and retry presence.
+        presenceUidAttempts++;
+        friendCode=randNumericUid();
+        store.set('friendCode',friendCode);
+        renderMyUid();renderHomeFriends();
+        schedulePresenceRestart();
+      }
+      else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type))schedulePresenceRestart();
     });
     if(legacyFriendCode){ // alias so old shared codes still reach us
       legacyPresencePeer=new Peer(legacyPresenceId(legacyFriendCode),PEER_CONFIG);
@@ -354,8 +408,13 @@ function receiveFriendAdd(data){
   toast(name+' added you as a friend 👥');sfx.join();
 }
 function addFriend(input,name,options){
+  const raw=String(input||'').trim();
+  const allowLegacy=!!(options&&options.allowLegacy);
+  if(!allowLegacy&&!/^[0-9]{5}$/.test(raw.replace(/\s+/g,''))){
+    toast('UID is numbers only — enter 5 digits like 48291');return false;
+  }
   const code=normalizeShortCode(input);
-  if(!isShortCode(code)){toast('Enter a valid UID like K7P2X');return false}
+  if(!isShortCode(code)){toast('UID is numbers only — enter 5 digits like 48291');return false}
   if(code===friendCode){toast('That is your own UID 🙂');return false}
   if(isFriend(code)){toast('Already in your friend list');return false}
   removedFriendUids.delete(code);saveRemoved(); // manual re-add clears removal
@@ -410,23 +469,74 @@ function renderRecent(){
       <span class="friend-name">${esc(r.name)}${already?' ✓':''}<br><small class="sub">UID ${esc(r.code)} · ${timeAgo(r.lastPlayed)} · ${online===undefined?'checking…':online?'online':'offline'}</small></span>`;
     const add=document.createElement('button');add.className='small-btn';
     add.textContent=already?'✓ Friend':'＋ Add Friend';add.disabled=already;
-    add.onclick=()=>{if(addFriend(r.code,r.name))renderRecent()};
+    add.onclick=()=>{if(addFriend(r.code,r.name,{allowLegacy:true}))renderRecent()};
     const inv=document.createElement('button');inv.className='small-btn';inv.textContent='🎮 Invite';
     inv.onclick=()=>sendInviteToFriend(r);
     li.appendChild(add);li.appendChild(inv);ul.appendChild(li);
   });
 }
+function friendStatusText(f){
+  const online=friendStatus[f.code],room=friendRoomStatus[f.code];
+  if(online===undefined)return 'checking…';
+  if(!online)return 'offline';
+  if(room&&room.roomCode)return (room.phase&&room.phase!=='lobby'?'🎮 In game':'In lobby')+' · Room '+room.roomCode;
+  return 'online';
+}
+function renderHomeFriends(){
+  const ul=$('homeFriendsList');if(!ul)return;
+  const onlineCount=friends.filter(f=>friendStatus[f.code]).length;
+  $('homeFriendsCount').textContent=friends.length
+    ? '('+friends.length+(onlineCount?' · '+onlineCount+' online':'')+')' : '';
+  ul.innerHTML='';
+  if(!friends.length){
+    ul.innerHTML='<li class="sub">No friends yet — add one by UID from Manage Friends below.</li>';
+    return;
+  }
+  // Online / in-room friends first
+  const sorted=friends.slice().sort((x,y)=>
+    ((friendRoomStatus[y.code]?2:friendStatus[y.code]?1:0)-
+     (friendRoomStatus[x.code]?2:friendStatus[x.code]?1:0)));
+  sorted.forEach(f=>{
+    const online=friendStatus[f.code],room=friendRoomStatus[f.code];
+    const li=document.createElement('li');
+    li.innerHTML=`<span class="dot ${online?'online':''}"></span>
+      ${f.avatar?'<span class="friend-avatar">'+avatarSVG(f.avatar,34)+'</span>':''}
+      <span class="friend-name">${esc(f.name)}<br><small class="sub">UID ${esc(f.code)} · ${esc(friendStatusText(f))}</small></span>`;
+    if(online&&room&&room.roomCode&&room.roomCode!==roomCode){
+      const join=document.createElement('button');join.className='small-btn invite-btn';
+      join.textContent='🎮 Join Game';
+      join.onclick=()=>{sfx.click();joinRoom(room.roomCode)};
+      li.appendChild(join);
+    }
+    const inv=document.createElement('button');inv.className='small-btn';inv.textContent='🎮 Invite';
+    inv.onclick=()=>sendInviteToFriend(f);
+    li.appendChild(inv);ul.appendChild(li);
+  });
+}
+$('homeFriendsBtn').onclick=()=>{
+  sfx.click();
+  const panel=$('homeFriendsPanel'),open=panel.classList.toggle('hidden')===false;
+  $('homeFriendsBtn').setAttribute('aria-expanded',String(open));
+  if(open){renderHomeFriends();refreshFriendStatus()}
+};
 function renderFriends(){
-  $('myFriendCode2').textContent=friendCode;
+  renderHomeFriends();
+  renderMyUid();
   $('friendsCount').textContent=friends.length?friends.length+' friend(s)':'No friends yet — add one with their UID.';
   renderRecent();
   const ul=$('friendsList');ul.innerHTML='';
   friends.forEach(f=>{
     const li=document.createElement('li');
     const online=friendStatus[f.code];
+    const room=friendRoomStatus[f.code];
     li.innerHTML=`<span class="dot ${online?'online':''}"></span>
       ${f.avatar?'<span class="friend-avatar">'+avatarSVG(f.avatar,34)+'</span>':''}
-      <span class="friend-name">${esc(f.name)}<br><small class="sub">${esc(f.code)} · ${online===undefined?'checking…':online?'online':'offline'}</small></span>`;
+      <span class="friend-name">${esc(f.name)}<br><small class="sub">UID ${esc(f.code)} · ${esc(friendStatusText(f))}</small></span>`;
+    if(online&&room&&room.roomCode&&room.roomCode!==roomCode){
+      const join=document.createElement('button');join.className='small-btn invite-btn';
+      join.textContent='🎮 Join Game';join.onclick=()=>{sfx.click();joinRoom(room.roomCode)};
+      li.appendChild(join);
+    }
     const inv=document.createElement('button');inv.className='small-btn';inv.textContent='🎮 Invite';
     inv.onclick=()=>sendInviteToFriend(f);
     const rem=document.createElement('button');rem.className='small-btn danger';rem.textContent='Remove';
@@ -436,14 +546,28 @@ function renderFriends(){
 }
 function checkFriendOnline(friend){
   const code=normalizeShortCode(friend&&friend.code?friend.code:friend);
-  if(!presencePeer||!presenceReady){friendStatus[code]=false;if(currentScreen==='friends')renderFriends();maybeRenderInviteList();return}
+  const done=()=>{renderFriends();maybeRenderInviteList()};
+  if(!presencePeer||!presenceReady){friendStatus[code]=false;friendRoomStatus[code]=null;done();return}
   connectPresence(friend,conn=>{
+    let settled=false;
+    const finish=room=>{
+      if(settled)return;settled=true;
+      friendStatus[code]=true;friendRoomStatus[code]=room||null;
+      try{conn.close()}catch(e){}
+      done();
+    };
+    conn.on('data',data=>{
+      if(data&&data.type==='pong'){
+        const f=friends.find(x=>x.code===code);
+        if(f){if(data.fromName)f.name=String(data.fromName).slice(0,16);if(data.avatar)f.avatar=data.avatar;saveFriends()}
+        finish(data.room&&data.room.roomCode?data.room:null);
+      }
+    });
     try{conn.send({type:'ping'})}catch(e){}
-    friendStatus[code]=true;try{conn.close()}catch(e){}
-    if(currentScreen==='friends')renderFriends();maybeRenderInviteList();
+    // Old builds reply with a bare pong / no room info — still online.
+    setTimeout(()=>finish(friendRoomStatus[code]||null),1500);
   },()=>{
-    friendStatus[code]=false;
-    if(currentScreen==='friends')renderFriends();maybeRenderInviteList();
+    friendStatus[code]=false;friendRoomStatus[code]=null;done();
   },2500);
 }
 function refreshFriendStatus(){friends.forEach(f=>checkFriendOnline(f));recentPlayers.forEach(r=>{if(!isFriend(r.code))checkFriendOnline(r)});retryPendingFriendAdds()}
@@ -584,6 +708,7 @@ function leaveRoom(silent){
   if(hostConn){try{hostConn.close()}catch(e){}hostConn=null}
   if(peer){try{peer.destroy()}catch(e){}peer=null}
   const was=inRoom;inRoom=false;isHost=false;state=null;actions=[];
+  if(was)setTimeout(broadcastPresenceUpdate,300);
   if(was&&!silent)toast('Left the room');
 }
 $('createRoomBtn').onclick=()=>{sfx.click();createRoom()};
@@ -1134,6 +1259,7 @@ $('rateDownBtn').onclick=()=>{sendToHost({type:'rate',up:false});toast('👎 sen
 /* ---------- rendering ---------- */
 function enterGameUI(){
   showScreen('game');
+  setTimeout(broadcastPresenceUpdate,600);
   $('roomCodeText').textContent='Room '+roomCode;
   $('inviteLinkInput').value=roomLink();
   $('chatBox').innerHTML='';
@@ -1177,6 +1303,7 @@ function hintHTML(s){
 }
 function renderState(s){
   if(!s)return;
+  if(renderState._phase!==s.phase){renderState._phase=s.phase;setTimeout(broadcastPresenceUpdate,300)}
   recordRecentPlayers(s.players);
   // host must include hint display for guessers who cannot see word
   $('timerText').textContent=s.phase==='lobby'?0:s.timeLeft;
@@ -1295,7 +1422,7 @@ function openProfile(p){
 $('profileClose').onclick=()=>$('profileModal').classList.add('hidden');
 $('profileModal').addEventListener('click',e=>{if(e.target.id==='profileModal')e.target.classList.add('hidden')});
 $('profileAddFriend').onclick=()=>{
-  if(profilePlayer&&profilePlayer.friendCode&&addFriend(profilePlayer.friendCode,profilePlayer.name))
+  if(profilePlayer&&profilePlayer.friendCode&&addFriend(profilePlayer.friendCode,profilePlayer.name,{allowLegacy:true}))
     openProfile(profilePlayer);
 };
 $('profileMute').onclick=()=>{
@@ -1361,7 +1488,7 @@ function maybeStartVoiceMesh(s){
 updateMicBtn();
 /* ---------- init: invite link ?room=K7P2X ---------- */
 (function init(){
-  renderFriends();
+  renderFriends();renderHomeFriends();
   const params=new URLSearchParams(location.search);
   const room=normalizeShortCode(params.get('room')||'');
   if(room){
