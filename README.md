@@ -52,3 +52,19 @@ fast with no lag feel. Hosted as static files on GitHub Pages.
 - The host's browser runs the game logic, so the host must stay in the room.
 - Voice chat is a WebRTC mesh, best with small groups.
 - Two-device live gameplay/voice should be tested with a real friend.
+
+## Auto-update / deploying (cache-busting)
+
+Every deploy MUST bump the build version in all three places to the same
+new value (e.g. `20261207-4`):
+
+1. `window.BUILD_VERSION` in `index.html`
+2. The `?v=` query on `style.css` and `app.js` in `index.html`
+3. `"version"` in `version.json`
+
+On load the page fetches `version.json` with `cache: 'no-store'`. If the
+server version differs from the page's `BUILD_VERSION`, it reloads once
+with `?v=<server version>` added (existing params such as `?room=XXXXX`
+are preserved, so invite links keep working). A `sessionStorage` guard
+(`dg-reloaded-for`) prevents reload loops. This makes cache-bypass
+automatic for everyone on every update — no manual link needed.
