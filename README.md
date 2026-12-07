@@ -13,10 +13,13 @@ Play: https://mohitpanjwani2003-star.github.io/draw-and-guess-game/
   your short 5-character UID (no prefix/dash, e.g. K7P2X) is a small secondary row. Customisable avatar (saved)
 - Create/join rooms by short 5-character code (e.g. K7P2X) or shareable `?room=K7P2X` link
 - Menu with Home, Friends, Settings and Back navigation
-- Friends list with persistent short 5-character UIDs (old long codes still accepted and normalised), online/offline presence,
+- Friends list with persistent short 5-character UIDs (old long codes still accepted and normalised), mutual add (adding someone adds you to their list too, delivered when both pages are open; removed friends are not re-added), online/offline presence,
   in-game invites (online friends get an invite popup with a Join button;
   offline falls back to copying the room link)
 - Click any player in game for their profile: Add Friend, mute, vote kick
+- Recently Played section on the Friends page: recent co-players (UID,
+  username, avatar, last played) saved on device, most recent first,
+  with Add Friend and Invite buttons and online/offline dot
 - Lobby settings like the reference: Players (default 8), Language
   (English/Hindi/Spanish/French/German/Portuguese/Italian word lists),
   Drawtime (default 80), Rounds (default 3), Game Mode
@@ -48,7 +51,8 @@ fast with no lag feel. Hosted as static files on GitHub Pages.
 - Name, avatar and friends are stored in `localStorage` on each device only;
   they do not sync across devices/browsers, and clearing browser data resets
   them. True accounts would need a backend (e.g. Firebase/Supabase) later.
-- "Online" means the friend has the game page open.
+- "Online" means the friend has the game page open. Mutual friend-add
+  delivery needs both pages open at some overlapping time (no server).
 - The host's browser runs the game logic, so the host must stay in the room.
 - Voice chat is a WebRTC mesh, best with small groups.
 - Two-device live gameplay/voice should be tested with a real friend.
@@ -56,7 +60,7 @@ fast with no lag feel. Hosted as static files on GitHub Pages.
 ## Auto-update / deploying (cache-busting)
 
 Every deploy MUST bump the build version in all three places to the same
-new value (e.g. `20261207-6`):
+new value (e.g. `20261207-8`):
 
 1. `window.BUILD_VERSION` in `index.html`
 2. The `?v=` query on `style.css` and `app.js` in `index.html`

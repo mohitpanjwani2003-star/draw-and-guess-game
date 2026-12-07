@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261207-5">
+<link rel="stylesheet" href="style.css?v=20261207-7">
 <script>
-window.BUILD_VERSION='20261207-5';
+window.BUILD_VERSION='20261207-7';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -121,6 +121,9 @@ window.BUILD_VERSION='20261207-5';
       </div>
       <ul id="friendsList" class="friends-list"></ul>
       <p class="sub tiny">Online means your friend has the game page open. Friends are saved on this device.</p>
+      <h3>🕐 Recently Played</h3>
+      <p id="recentCount" class="sub"></p>
+      <ul id="recentList" class="friends-list"></ul>
     </div>
   </section>
 
@@ -255,6 +258,6 @@ window.BUILD_VERSION='20261207-5';
 
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261207-5"></script>
+<script src="app.js?v=20261207-7"></script>
 </body>
 </html>
