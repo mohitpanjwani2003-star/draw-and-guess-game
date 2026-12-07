@@ -925,7 +925,8 @@ let localStream=null,micOn=false,voiceCalls={};
 let ratedThisTurn=false;
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
-function defaultSettings(){return{maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Normal',wordCount:3,hints:2,customWords:'',customOnly:false}}
+function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Normal',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);return saved?Object.assign(base,saved):base}
+function saveRoomSettings(){if(state&&state.settings)store.set('roomSettings_'+friendCode,state.settings)}
 function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,host:isHost,mic:micOn,connected:true}}
 function newState(){
   return{phase:'lobby',players:[mePlayer()],settings:defaultSettings(),round:0,order:[],turnIdx:0,
@@ -987,7 +988,7 @@ function createRoom(codeOverride){
   if(!ensureName())return;
   if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
   leaveRoom(true);intentionalLeave=false;
-  roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):randCode(5);isHost=true;inRoom=true;
+  roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):friendCode;isHost=true;inRoom=true;
   peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
   peer.on('open',id=>{
     myId=id;state=newState();actions=[];redoStack=[];clearCanvasLocal();saveActiveRoomSession(true);
@@ -1000,7 +1001,7 @@ function createRoom(codeOverride){
   peer.on('disconnected',()=>{if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');try{peer.reconnect()}catch(e){}}});
   peer.on('open',()=>setConnStatus(''));
   peer.on('error',e=>{
-    if(e&&e.type==='unavailable-id'){toast('Room code clash — try again');roomCode=randCode(5);createRoomRetry()}
+    if(e&&e.type==='unavailable-id'){toast('Your room is reconnecting…');setTimeout(createRoomRetry,1500)}
     else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       setConnStatus('🔄 Reconnecting…');
       setTimeout(()=>{try{if(peer&&peer.disconnected)peer.reconnect()}catch(_){}},2000);
@@ -1322,7 +1323,7 @@ function applySettingsToUI(s){
 ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
 .forEach(id=>$(id).addEventListener('change',()=>{
   if(isHost&&state&&state.phase==='lobby'){
-    state.settings=readSettingsFromUI();
+    state.settings=readSettingsFromUI();saveRoomSettings();
     showCustomWordsError(validateCustomWords(state.settings.customWords,state.settings.customOnly).error);
     broadcastState();
   }
@@ -1333,7 +1334,7 @@ $('setCustomWords').addEventListener('input',()=>{
 $('startGameBtn').onclick=()=>{
   if(!isHost||!state)return;
   if(state.players.length<2){toast('At least 2 players needed — share the link!');return}
-  state.settings=readSettingsFromUI();
+  state.settings=readSettingsFromUI();saveRoomSettings();
   const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly);
   showCustomWordsError(customCheck.error);
   if(customCheck.error){toast(customCheck.error);$('lobbyStatus').textContent=customCheck.error;broadcastState();return}
