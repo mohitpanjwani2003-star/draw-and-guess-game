@@ -156,8 +156,8 @@ bindName($('nameInput'));bindName($('settingsNameInput'));
 $('saveUsernameBtn').onclick=()=>setUsername($('nameInput').value,true);
 renderIdentity();
 $('myFriendCode').textContent=friendCode;$('myFriendCode2').textContent=friendCode;
-$('copyFriendCode').onclick=()=>copyText(friendCode,'Your code copied!');
-$('copyFriendCode2').onclick=()=>copyText(friendCode,'Your code copied!');
+$('copyFriendCode').onclick=()=>copyText(friendCode,'Your UID copied!');
+$('copyFriendCode2').onclick=()=>copyText(friendCode,'Your UID copied!');
 /* settings */
 $('volumeInput').value=volume;$('muteInput').checked=muted;
 function volLabel(){$('volumeLabel').textContent='('+volume+'%)'}
@@ -248,8 +248,8 @@ function saveFriends(){store.set('friends',friends)}
 function isFriend(code){const c=normalizeShortCode(code);return friends.some(f=>f.code===c)}
 function addFriend(input,name){
   const code=normalizeShortCode(input);
-  if(!isShortCode(code)){toast('Enter a valid code like K7P2X');return false}
-  if(code===friendCode){toast('That is your own code 🙂');return false}
+  if(!isShortCode(code)){toast('Enter a valid UID like K7P2X');return false}
+  if(code===friendCode){toast('That is your own UID 🙂');return false}
   if(isFriend(code)){toast('Already in your friend list');return false}
   const legacy=legacySuffix(input);
   const entry={code:code,name:(name||'Friend').slice(0,16)};
@@ -259,7 +259,7 @@ function addFriend(input,name){
 }
 function renderFriends(){
   $('myFriendCode2').textContent=friendCode;
-  $('friendsCount').textContent=friends.length?friends.length+' friend(s)':'No friends yet — add one with their code.';
+  $('friendsCount').textContent=friends.length?friends.length+' friend(s)':'No friends yet — add one with their UID.';
   const ul=$('friendsList');ul.innerHTML='';
   friends.forEach(f=>{
     const li=document.createElement('li');
@@ -964,7 +964,7 @@ function openProfile(p){
   profilePlayer=p;
   $('profileAvatar').innerHTML=avatarSVG(p.avatar);
   $('profileName').textContent=p.name+(p.id===myId?' (You)':'');
-  $('profileMeta').textContent=p.score+' points'+(p.host?' · Host 👑':'')+(p.friendCode?' · '+normalizeShortCode(p.friendCode):'');
+  $('profileMeta').textContent=p.score+' points'+(p.host?' · Host 👑':'')+(p.friendCode?' · UID '+normalizeShortCode(p.friendCode):'');
   const add=$('profileAddFriend');
   if(p.id===myId){add.textContent='This is you 🙂';add.disabled=true}
   else if(p.friendCode&&isFriend(p.friendCode)){add.textContent='✓ Already your friend';add.disabled=true}
