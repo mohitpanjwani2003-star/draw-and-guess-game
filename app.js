@@ -167,6 +167,19 @@ $('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);v
 $('muteInput').onchange=e=>{muted=e.target.checked;store.set('muted',muted);if(!muted)sfx.click()};
 renderAvatar();
 
+/* ---------- connection config (stability + speed) ---------- */
+const PEER_CONFIG={debug:0,config:{iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'stun:stun2.l.google.com:19302'},
+  {urls:'stun:stun3.l.google.com:19302'},
+  {urls:'stun:global.stun.twilio.com:3478'}
+],iceCandidatePoolSize:10}};
+function setConnStatus(text){
+  const el=$('connStatus');if(!el)return;
+  el.textContent=text||'';el.classList.toggle('hidden',!text);
+}
+
 /* ---------- presence + friends + invites ---------- */
 const presenceId=code=>'dg2-friend-'+normalizeShortCode(code).toLowerCase();
 const legacyPresenceId=suffix=>'dg2-friend-'+String(suffix).toLowerCase();
@@ -205,15 +218,31 @@ function connectPresence(friend,onOpen,onFail,timeoutMs){
   };
   attempt();
 }
+let presenceRestartTimer=null;
+function schedulePresenceRestart(){
+  if(presenceRestartTimer)return;
+  presenceRestartTimer=setTimeout(()=>{
+    presenceRestartTimer=null;
+    try{if(presencePeer)presencePeer.destroy()}catch(e){}
+    try{if(legacyPresencePeer)legacyPresencePeer.destroy()}catch(e){}
+    presencePeer=null;legacyPresencePeer=null;presenceReady=false;
+    startPresence();
+  },3000);
+}
 function startPresence(){
   if(typeof Peer==='undefined')return;
   try{
-    presencePeer=new Peer(presenceId(friendCode),{debug:0});
+    presencePeer=new Peer(presenceId(friendCode),PEER_CONFIG);
     presencePeer.on('open',()=>{presenceReady=true;refreshFriendStatus();retryPendingFriendAdds()});
     presencePeer.on('connection',handlePresenceConnection);
-    presencePeer.on('error',e=>{presenceReady=false;/* another tab may hold the id */});
+    presencePeer.on('disconnected',()=>{presenceReady=false;try{presencePeer.reconnect()}catch(e){schedulePresenceRestart()}});
+    presencePeer.on('error',e=>{
+      presenceReady=false;
+      if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type))schedulePresenceRestart();
+      /* unavailable-id: another tab may hold the id — do not loop */
+    });
     if(legacyFriendCode){ // alias so old shared codes still reach us
-      legacyPresencePeer=new Peer(legacyPresenceId(legacyFriendCode),{debug:0});
+      legacyPresencePeer=new Peer(legacyPresenceId(legacyFriendCode),PEER_CONFIG);
       legacyPresencePeer.on('connection',handlePresenceConnection);
       legacyPresencePeer.on('error',()=>{});
     }
@@ -429,6 +458,8 @@ startPresence();
 
 /* ---------- game state / networking ---------- */
 let peer=null,hostConn=null,guestConns={}; // host: peerId->conn
+let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0;
+let graceTimers={},lastSeenAt={}; // host: playerId -> timers / last heartbeat
 let isHost=false,inRoom=false,roomCode='',myId='';
 let state=null; // authoritative on host, mirrored on guests
 let actions=[]; // drawing actions for redraw/undo
@@ -437,7 +468,7 @@ let ratedThisTurn=false;
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
 function defaultSettings(){return{maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Normal',wordCount:3,hints:2,customWords:'',customOnly:false}}
-function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,score:0,host:isHost,mic:micOn}}
+function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,score:0,host:isHost,mic:micOn,connected:true}}
 function newState(){
   return{phase:'lobby',players:[mePlayer()],settings:defaultSettings(),round:0,order:[],turnIdx:0,
     drawerId:null,word:null,choices:[],endsAt:0,timeLeft:0,revealed:[],guessed:[],turnPoints:{},lastWord:null,rated:{}};
@@ -449,9 +480,9 @@ function ensureName(){
 function createRoom(){
   if(!ensureName())return;
   if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
-  leaveRoom(true);
+  leaveRoom(true);intentionalLeave=false;
   roomCode=randCode(5);isHost=true;inRoom=true;
-  peer=new Peer(roomPeerId(roomCode),{debug:0});
+  peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
   peer.on('open',id=>{
     myId=id;state=newState();actions=[];clearCanvasLocal();
     enterGameUI();broadcastState();sysMsg('Room created! Share the link with friends.','join');sfx.join();
@@ -459,43 +490,95 @@ function createRoom(){
   });
   peer.on('connection',conn=>hostOnConnection(conn));
   peer.on('call',call=>answerVoice(call));
+  peer.on('disconnected',()=>{if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');try{peer.reconnect()}catch(e){}}});
+  peer.on('open',()=>setConnStatus(''));
   peer.on('error',e=>{
     if(e&&e.type==='unavailable-id'){toast('Room code clash — try again');roomCode=randCode(5);createRoomRetry()}
+    else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
+      setConnStatus('🔄 Reconnecting…');
+      setTimeout(()=>{try{if(peer&&peer.disconnected)peer.reconnect()}catch(_){}},2000);
+    }
     else toast('Connection problem: '+((e&&e.type)||'unknown'));
   });
 }
-function createRoomRetry(){const keep=roomCode;leaveRoom(true);roomCode=keep;isHost=true;inRoom=true;
-  peer=new Peer(roomPeerId(roomCode),{debug:0});
+function createRoomRetry(){const keep=roomCode;leaveRoom(true);intentionalLeave=false;roomCode=keep;isHost=true;inRoom=true;
+  peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
   peer.on('open',id=>{myId=id;state=newState();actions=[];enterGameUI();broadcastState()});
   peer.on('connection',conn=>hostOnConnection(conn));peer.on('call',call=>answerVoice(call));
-  peer.on('error',()=>toast('Could not create room — try again'));
+  peer.on('disconnected',()=>{if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');try{peer.reconnect()}catch(e){}}});
+  peer.on('error',e=>{
+    if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
+      setConnStatus('🔄 Reconnecting…');
+      setTimeout(()=>{try{if(peer&&peer.disconnected)peer.reconnect()}catch(_){}},2000);
+    }else toast('Could not create room — try again');
+  });
 }
 function joinRoom(code){
   if(!ensureName())return;
   code=normalizeShortCode(code);
   if(!isShortCode(code)){toast('Enter the 5-character room code');return}
   if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
-  leaveRoom(true);
-  roomCode=code;isHost=false;inRoom=true;
-  peer=new Peer({debug:0});
-  peer.on('open',id=>{
-    myId=id;
-    hostConn=peer.connect(roomPeerId(roomCode),{reliable:true});
-    let opened=false;
-    const timer=setTimeout(()=>{if(!opened){toast('Room not found — check the code');leaveRoom();showScreen('home')}},8000);
-    hostConn.on('open',()=>{
-      opened=true;clearTimeout(timer);
-      hostConn.send({type:'join',name:myName,avatar:avatar,friendCode:friendCode,mic:micOn});
-      enterGameUI();$('lobbyStatus').textContent='Joining room…';
-    });
-    hostConn.on('data',data=>guestOnData(data));
-    hostConn.on('close',()=>{if(inRoom){toast('Host left the room');leaveRoom();showScreen('home')}});
-    hostConn.on('error',()=>toast('Connection problem'));
+  leaveRoom(true);intentionalLeave=false;
+  roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
+  peer=new Peer(PEER_CONFIG);
+  peer.on('open',id=>{myId=id;connectToHost(true)});
+  peer.on('disconnected',()=>{
+    if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');try{peer.reconnect()}catch(e){scheduleGuestReconnect()}}
   });
   peer.on('call',call=>answerVoice(call));
-  peer.on('error',e=>toast('Connection problem: '+((e&&e.type)||'unknown')));
+  peer.on('error',e=>{
+    if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
+      if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
+    }else if(e&&e.type==='peer-unavailable'){
+      if(reconnectAttempts>0)scheduleGuestReconnect();
+      else toast('Room not found — check the code');
+    }else toast('Connection problem: '+((e&&e.type)||'unknown'));
+  });
+}
+function connectToHost(first){
+  if(!peer||!inRoom||intentionalLeave)return;
+  if(peer.disconnected){try{peer.reconnect()}catch(e){}}
+  try{hostConn=peer.connect(roomPeerId(roomCode),{reliable:true})}catch(e){scheduleGuestReconnect();return}
+  let opened=false;
+  const timer=setTimeout(()=>{
+    if(!opened){
+      if(first&&reconnectAttempts===0){toast('Room not found — check the code');leaveRoom();showScreen('home')}
+      else scheduleGuestReconnect();
+    }
+  },8000);
+  hostConn.on('open',()=>{
+    opened=true;clearTimeout(timer);reconnectAttempts=0;lastHostPong=Date.now();setConnStatus('');
+    hostConn.send({type:'join',name:myName,avatar:avatar,friendCode:friendCode,mic:micOn,reconnect:!first});
+    enterGameUI();
+    if(first)$('lobbyStatus').textContent='Joining room…';
+  });
+  hostConn.on('data',data=>{lastHostPong=Date.now();guestOnData(data)});
+  hostConn.on('close',()=>{
+    clearTimeout(timer);
+    if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
+  });
+  hostConn.on('error',()=>{
+    clearTimeout(timer);
+    if(inRoom&&!intentionalLeave&&!opened)scheduleGuestReconnect();
+  });
+}
+function scheduleGuestReconnect(){
+  if(!inRoom||intentionalLeave||isHost||reconnectTimer)return;
+  if(reconnectAttempts>=12){
+    setConnStatus('');
+    toast('Could not reconnect — host may have left. Tap Join to try again.');
+    return;
+  }
+  reconnectAttempts++;
+  const delay=Math.min(15000,1000*Math.pow(2,reconnectAttempts-1));
+  setConnStatus('🔄 Reconnecting…');
+  reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectToHost(false)},delay);
 }
 function leaveRoom(silent){
+  intentionalLeave=true;
+  if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
+  Object.values(graceTimers).forEach(t=>clearTimeout(t));graceTimers={};lastSeenAt={};
+  setConnStatus('');
   Object.values(voiceCalls).forEach(c=>{try{c.close()}catch(e){}});voiceCalls={};
   Object.values(guestConns).forEach(c=>{try{c.close()}catch(e){}});guestConns={};
   if(hostConn){try{hostConn.close()}catch(e){}hostConn=null}
@@ -520,12 +603,38 @@ function hostOnConnection(conn){
 function playerById(id){return state?state.players.find(p=>p.id===id):null}
 function hostOnData(conn,data){
   if(!state||!data)return;
+  if(data.type==='ping'){try{conn.send({type:'pong'})}catch(e){}return}
+  if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
   if(data.type==='join'){
+    const code=normalizeShortCode(data.friendCode);
+    // Reconnect: same peer id, or same UID with a new peer id — keep score/state.
+    let existing=playerById(conn.peer)||
+      (code?state.players.find(p=>!p.host&&normalizeShortCode(p.friendCode)===code):null);
+    if(existing){
+      const oldId=existing.id;
+      if(graceTimers[oldId]){clearTimeout(graceTimers[oldId]);delete graceTimers[oldId]}
+      if(oldId!==conn.peer){
+        delete guestConns[oldId];
+        state.order=state.order.map(id=>id===oldId?conn.peer:id);
+        if(state.drawerId===oldId)state.drawerId=conn.peer;
+        state.guessed=state.guessed.map(id=>id===oldId?conn.peer:id);
+        if(state.turnPoints[oldId]!=null){state.turnPoints[conn.peer]=state.turnPoints[oldId];delete state.turnPoints[oldId]}
+        if(state.rated[oldId]){state.rated[conn.peer]=state.rated[oldId];delete state.rated[oldId]}
+        existing.id=conn.peer;
+      }
+      existing.name=String(data.name||existing.name).slice(0,16);
+      if(data.avatar)existing.avatar=data.avatar;
+      existing.mic=!!data.mic;existing.connected=true;
+      guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
+      broadcastChat({kind:'join',text:existing.name+' reconnected!'});
+      broadcastState();
+      try{conn.send({type:'actions',actions:actions})}catch(e){}
+      return;
+    }
     if(state.players.length>=state.settings.maxPlayers){conn.send({type:'rejected',reason:'Room is full'});setTimeout(()=>conn.close(),300);return}
-    if(playerById(conn.peer))return;
-    guestConns[conn.peer]=conn;
+    guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:data.avatar||avatar,
-      friendCode:normalizeShortCode(data.friendCode),score:0,host:false,mic:!!data.mic});
+      friendCode:code,score:0,host:false,mic:!!data.mic,connected:true});
     broadcastChat({kind:'join',text:data.name+' joined the room!'});
     sfx.join();broadcastState();
     conn.send({type:'actions',actions:actions});
@@ -539,10 +648,30 @@ function hostOnData(conn,data){
   else if(data.type==='rate')handleRate(p,data.up);
   else if(data.type==='votekick')handleVoteKick(p,data.targetId);
 }
-function hostOnLeave(id){
+function hostOnLeave(id,immediate){
   if(!state||!playerById(id))return;
   const p=playerById(id);
   delete guestConns[id];
+  if(!immediate&&!p.host){
+    // Grace period: keep their score/place while they auto-reconnect.
+    if(p.connected===false)return;
+    p.connected=false;
+    broadcastChat({kind:'leave',text:p.name+' disconnected — reconnecting…'});
+    broadcastState();
+    if(state.drawerId===id&&(state.phase==='drawing'||state.phase==='choosing')){
+      graceTimers[id+'-drawer']=setTimeout(()=>{
+        const cur=playerById(id);
+        if(cur&&cur.connected===false&&state.drawerId===id&&
+           (state.phase==='drawing'||state.phase==='choosing')){
+          broadcastChat({kind:'system',text:'The drawer disconnected!'});endTurn();
+        }
+      },20000);
+    }
+    graceTimers[id]=setTimeout(()=>hostOnLeave(id,true),45000);
+    return;
+  }
+  if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
+  if(graceTimers[id+'-drawer']){clearTimeout(graceTimers[id+'-drawer']);delete graceTimers[id+'-drawer']}
   state.players=state.players.filter(x=>x.id!==id);
   broadcastChat({kind:'leave',text:p.name+' left the room!'});
   if(state.phase==='drawing'||state.phase==='choosing'){
@@ -641,7 +770,7 @@ function wordPool(){
 }
 function startChoosing(){
   // skip players who left
-  while(state.turnIdx<state.order.length&&!playerById(state.order[state.turnIdx]))state.turnIdx++;
+  while(state.turnIdx<state.order.length&&(!playerById(state.order[state.turnIdx])||playerById(state.order[state.turnIdx]).connected===false))state.turnIdx++;
   if(state.turnIdx>=state.order.length){nextRoundOrPodium();return}
   state.drawerId=state.order[state.turnIdx];
   state.phase='choosing';state.word=null;state.guessed=[];state.turnPoints={};state.revealed=[];state.rated={};
@@ -711,7 +840,7 @@ function handleGuess(p,text){
   }
 }
 function allGuessed(){
-  const guessers=state.players.filter(p=>p.id!==state.drawerId);
+  const guessers=state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false);
   return guessers.length>0&&guessers.every(p=>state.guessed.includes(p.id));
 }
 function endTurn(){
@@ -750,6 +879,37 @@ function backToLobby(){
   state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
   state.players.forEach(p=>p.score=0);actions=[];broadcastActions();broadcastState();
 }
+/* heartbeat: detect drops fast, auto-reconnect instead of kicking */
+setInterval(()=>{
+  if(!inRoom||intentionalLeave)return;
+  if(isHost){
+    Object.entries(guestConns).forEach(([id,conn])=>{
+      try{conn.send({type:'ping'})}catch(e){}
+      const p=playerById(id);
+      if(p&&p.connected!==false&&lastSeenAt[id]&&Date.now()-lastSeenAt[id]>20000)hostOnLeave(id);
+    });
+  }else if(hostConn&&hostConn.open){
+    try{hostConn.send({type:'ping'})}catch(e){}
+    if(lastHostPong&&Date.now()-lastHostPong>20000){
+      setConnStatus('🔄 Reconnecting…');
+      try{hostConn.close()}catch(e){}
+      scheduleGuestReconnect();
+    }
+  }
+},5000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible')return;
+  if(presencePeer&&presencePeer.disconnected)try{presencePeer.reconnect()}catch(e){}
+  if(!inRoom||intentionalLeave)return;
+  if(peer&&peer.disconnected)try{peer.reconnect()}catch(e){}
+  if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
+});
+window.addEventListener('online',()=>{
+  if(presencePeer&&presencePeer.disconnected)try{presencePeer.reconnect()}catch(e){}
+  if(!inRoom||intentionalLeave)return;
+  if(peer&&peer.disconnected)try{peer.reconnect()}catch(e){}
+  if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
+});
 /* host clock */
 setInterval(()=>{
   if(!isHost||!state||!inRoom)return;
@@ -757,8 +917,14 @@ setInterval(()=>{
     const left=Math.max(0,Math.ceil((state.endsAt-Date.now())/1000));
     if(left!==state.timeLeft){
       state.timeLeft=left;
+      const revealedBefore=state.revealed.length;
       if(state.phase==='drawing'){hintSchedule();if(left<=5&&left>0)sfx.tick()}
-      broadcastState();
+      if(state.revealed.length!==revealedBefore)broadcastState();
+      else{
+        // Lightweight tick instead of full state every second.
+        Object.values(guestConns).forEach(c=>{try{c.send({type:'tick',timeLeft:left})}catch(e){}});
+        $('timerText').textContent=left;
+      }
     }
     if(Date.now()>=state.endsAt){
       if(state.phase==='choosing'){
@@ -787,7 +953,7 @@ function handleVoteKick(voter,targetId){
   if(kickVotes[targetId].size>=need){
     sendTo(targetId,{type:'kicked'});
     const conn=guestConns[targetId];
-    setTimeout(()=>{if(conn)try{conn.close()}catch(e){}hostOnLeave(targetId)},300);
+    setTimeout(()=>{if(conn)try{conn.close()}catch(e){}hostOnLeave(targetId,true)},300);
     delete kickVotes[targetId];
   }
 }
@@ -795,6 +961,12 @@ function handleVoteKick(voter,targetId){
 /* ---------- guest ---------- */
 function guestOnData(data){
   if(!data)return;
+  if(data.type==='ping'){if(hostConn&&hostConn.open)try{hostConn.send({type:'pong'})}catch(e){}return}
+  if(data.type==='pong'){lastHostPong=Date.now();return}
+  if(data.type==='tick'){
+    if(state){state.timeLeft=data.timeLeft;$('timerText').textContent=data.timeLeft}
+    return;
+  }
   if(data.type==='state'){state=data.state;renderState(state)}
   else if(data.type==='chat')addChat(data.msg);
   else if(data.type==='action'){if(!(state&&state.drawerId===myId))applyAction(data.action,false)}
@@ -843,7 +1015,8 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
 function canDraw(){return state&&state.phase==='drawing'&&state.drawerId===myId}
 function ptFromEvent(e){
   const r=board.getBoundingClientRect();
-  return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};
+  const rx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),ry=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+  return{x:Math.round(rx*10000)/10000,y:Math.round(ry*10000)/10000};
 }
 function drawSegment(a,b,col,size){
   ctx.strokeStyle=col;ctx.lineWidth=size;ctx.lineCap='round';ctx.lineJoin='round';
@@ -871,7 +1044,12 @@ function floodFill(pt,col){
   ctx.putImageData(img,0,0);
 }
 function renderAction(a){
-  if(a.kind==='seg')drawSegment(a.a,a.b,a.colour,a.size);
+  if(a.kind==='segs'&&Array.isArray(a.pts)){
+    for(let i=1;i<a.pts.length;i++)
+      drawSegment({x:a.pts[i-1][0],y:a.pts[i-1][1]},{x:a.pts[i][0],y:a.pts[i][1]},a.colour,a.size);
+    if(a.pts.length===1)drawSegment({x:a.pts[0][0],y:a.pts[0][1]},{x:a.pts[0][0],y:a.pts[0][1]},a.colour,a.size);
+  }
+  else if(a.kind==='seg')drawSegment(a.a,a.b,a.colour,a.size);
   else if(a.kind==='fill')floodFill(a.pt,a.colour);
   else if(a.kind==='clear')clearCanvasLocal();
 }
@@ -886,13 +1064,15 @@ function applyAction(action,fromGuest){
     // remove last stroke group / fill / clear
     if(actions.length){
       const last=actions[actions.length-1];
-      if(last.kind==='seg'&&last.strokeId){
+      if((last.kind==='seg'||last.kind==='segs')&&last.strokeId){
         actions=actions.filter(a=>a.strokeId!==last.strokeId);
       }else actions.pop();
     }
     redrawAll();
   }else{
-    actions.push(action);renderAction(action);
+    actions.push(action);
+    // Drawer already drew these points locally — don't draw twice.
+    if(!(action.kind==='segs'&&state&&state.drawerId===myId))renderAction(action);
   }
   if(isHost){
     Object.entries(guestConns).forEach(([id,c])=>{
@@ -904,15 +1084,19 @@ function emitAction(action){
   if(isHost)applyAction(action,false);
   else{ // guest drawer: draw locally now, host relays (host echo would double-draw segments harmlessly; skip echo by stroke id check not needed for lines)
     if(action.kind==='undo'){applyAction(action,false)}
-    else{actions.push(action);renderAction(action)}
+    else{actions.push(action);if(action.kind!=='segs')renderAction(action)}
     if(hostConn&&hostConn.open)hostConn.send({type:'action',action:action});
   }
 }
 function flushPts(){
   if(!pendingPts.length)return;
   const pts=pendingPts;pendingPts=[];
-  for(let i=1;i<pts.length;i++)
-    emitAction({kind:'seg',strokeId:curStrokeId,a:pts[i-1],b:pts[i],colour:tool==='eraser'?'#ffffff':colour,size:tool==='eraser'?brushSize*2:brushSize});
+  if(pts.length<2){pendingPts=pts;return}
+  // One compact message per batch: [x,y] pairs, ~16ms cadence.
+  emitAction({kind:'segs',strokeId:curStrokeId,pts:pts.map(p=>[p.x,p.y]),
+    colour:tool==='eraser'?'#ffffff':colour,size:tool==='eraser'?brushSize*2:brushSize});
+  // Keep the last point as the start of the next batch so lines join up.
+  pendingPts=[pts[pts.length-1]];
 }
 board.addEventListener('pointerdown',e=>{
   if(!canDraw())return;
@@ -928,9 +1112,9 @@ board.addEventListener('pointermove',e=>{
   const pt=ptFromEvent(e);pendingPts.push(pt);
   drawSegment(lastPt,pt,tool==='eraser'?'#ffffff':colour,tool==='eraser'?brushSize*2:brushSize);
   lastPt=pt;
-  if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},40);
+  if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},16);
 });
-function endStroke(){if(drawing){flushPts();drawing=false}}
+function endStroke(){if(drawing){flushPts();pendingPts=[];drawing=false}}
 board.addEventListener('pointerup',endStroke);
 board.addEventListener('pointercancel',endStroke);
 $('undoBtn').onclick=()=>{if(canDraw())emitAction({kind:'undo'})};
@@ -1011,18 +1195,18 @@ function renderState(s){
   const sorted=s.players.slice().sort((a,b)=>b.score-a.score);
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=(i>0&&sorted[i-1].score===p.score)?rankOf[sorted[i-1].id]:i+1});
   const ul=$('playersList');
-  const sig=JSON.stringify(s.players.map(p=>[p.id,p.name,p.score,p.host,p.mic]))+s.drawerId+s.guessed.join(',')+s.phase;
+  const sig=JSON.stringify(s.players.map(p=>[p.id,p.name,p.score,p.host,p.mic,p.connected]))+s.drawerId+s.guessed.join(',')+s.phase;
   if(renderState._psig===sig){/* keep bubbles */}
   else{renderState._psig=sig;ul.innerHTML='';
   s.players.forEach(p=>{
     const li=document.createElement('li');
-    li.className='player-row'+(p.id===myId?' me':'')+(s.guessed.includes(p.id)?' guessed':'');
+    li.className='player-row'+(p.id===myId?' me':'')+(s.guessed.includes(p.id)?' guessed':'')+(p.connected===false?' disconnected':'');
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${rankOf[p.id]===1&&s.phase!=='lobby'?' 👑':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><br>
       <span class="p-score">${p.score} points</span></span>
-      <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?'🎤':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
+      <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?'🎤':''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.onclick=()=>openProfile(p);
     ul.appendChild(li);
   });}

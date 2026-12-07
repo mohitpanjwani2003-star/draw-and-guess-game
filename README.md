@@ -54,13 +54,18 @@ fast with no lag feel. Hosted as static files on GitHub Pages.
 - "Online" means the friend has the game page open. Mutual friend-add
   delivery needs both pages open at some overlapping time (no server).
 - The host's browser runs the game logic, so the host must stay in the room.
+  Connection help included: multiple STUN servers, heartbeat ping/pong,
+  auto-reconnect with backoff (score/place kept for a 45s grace period,
+  state + canvas resync on rejoin), and reconnect on tab-visible/network
+  back. There is no TURN server or game server, so a host closing their
+  tab, or very strict NAT/firewalls, can still end a room.
 - Voice chat is a WebRTC mesh, best with small groups.
 - Two-device live gameplay/voice should be tested with a real friend.
 
 ## Auto-update / deploying (cache-busting)
 
 Every deploy MUST bump the build version in all three places to the same
-new value (e.g. `20261207-8`):
+new value (e.g. `20261207-9`):
 
 1. `window.BUILD_VERSION` in `index.html`
 2. The `?v=` query on `style.css` and `app.js` in `index.html`

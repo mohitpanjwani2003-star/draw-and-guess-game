@@ -333,3 +333,7 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:1;backg
   #screen-game .overlay .avatar-preview{width:72px;height:72px}
   .invite-card{max-height:92dvh}
 }
+
+/* connection status + disconnected player */
+.conn-status{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:70;background:#b45309;color:#ffffff;font-weight:900;font-size:13px;padding:7px 14px;border-radius:999px;border:2px solid #7c2d12;box-shadow:0 8px 24px rgba(8,25,55,.35);white-space:nowrap}
+.player-row.disconnected{opacity:.55}
