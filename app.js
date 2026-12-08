@@ -88,21 +88,48 @@ function clearActiveRoomSession(){try{sessionStorage.removeItem('dg2_activeRoom'
 function loadActiveRoomSession(){try{const v=JSON.parse(sessionStorage.getItem('dg2_activeRoom')||'null');
   if(v&&isShortCode(normalizeShortCode(v.code))&&Date.now()-v.ts<2*60*60*1000)return v}catch(e){}return null}
 
+/* Avatar: custom photo (small compressed data URL, saved + sent to other
+   players) OR a built-in character style. Photo is capped tiny so joining
+   never gets slower because of it. */
+function cleanAvatar(a){
+  a=(a&&typeof a==='object')?a:{};
+  const num=(v,m)=>{v=parseInt(v,10);return isNaN(v)?0:((v%m)+m)%m};
+  const photo=(typeof a.photo==='string'&&a.photo.length<=24000&&
+    /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.photo))?a.photo:'';
+  return{face:num(a.face,FACE.length),eyes:num(a.eyes,4),mouth:num(a.mouth,4),
+    hat:num(a.hat,5),bg:num(a.bg,AVBG.length),hair:num(a.hair,6),
+    style:num(a.style,8),photo:photo};
+}
+const AVATAR_STYLES=[
+  {face:1,eyes:0,mouth:0,hat:0,bg:0,hair:0},{face:3,eyes:1,mouth:3,hat:2,bg:4,hair:1},
+  {face:0,eyes:2,mouth:0,hat:4,bg:1,hair:2},{face:4,eyes:0,mouth:1,hat:0,bg:2,hair:3},
+  {face:2,eyes:1,mouth:0,hat:1,bg:3,hair:4},{face:5,eyes:0,mouth:3,hat:3,bg:5,hair:5},
+  {face:1,eyes:3,mouth:0,hat:0,bg:4,hair:2},{face:3,eyes:2,mouth:3,hat:2,bg:0,hair:0}];
+const AVSHIRT=['#3b82f6','#ec4899','#22c55e','#f59e0b','#8b5cf6','#06b6d4'];
 function avatarSVG(a,size){
-  a=a||avatar;const face=FACE[a.face%FACE.length],bg=AVBG[a.bg%AVBG.length];
-  const eyes=[`<circle cx="38" cy="46" r="5" fill="#222"/><circle cx="62" cy="46" r="5" fill="#222"/>`,
-    `<circle cx="38" cy="46" r="7" fill="#fff"/><circle cx="38" cy="46" r="3" fill="#222"/><circle cx="62" cy="46" r="7" fill="#fff"/><circle cx="62" cy="46" r="3" fill="#222"/>`,
-    `<path d="M30 46q8-8 16 0M54 46q8-8 16 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>`,
-    `<text x="30" y="54" font-size="17">★</text><text x="54" y="54" font-size="17">★</text>`][a.eyes%4];
-  const mouth=[`<path d="M38 66q12 10 24 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>`,
-    `<ellipse cx="50" cy="68" rx="9" ry="7" fill="#7c2d12"/>`,
-    `<path d="M40 70h20" stroke="#222" stroke-width="4" stroke-linecap="round"/>`,
-    `<path d="M36 64q14 14 28 0z" fill="#fff" stroke="#222" stroke-width="3"/>`][a.mouth%4];
-  const hat=[``,`<path d="M28 30h44l-6-18H34z" fill="#ef4444"/><rect x="24" y="28" width="52" height="7" rx="3" fill="#b91c1c"/>`,
-    `<path d="M30 28a20 16 0 0 1 40 0z" fill="#2563eb"/><rect x="26" y="27" width="48" height="6" rx="3" fill="#1e40af"/>`,
-    `<path d="M50 4l7 16 17 2-12 12 3 17-15-8-15 8 3-17L26 22l17-2z" fill="#facc15"/>`,
-    `<circle cx="34" cy="20" r="9" fill="#ec4899"/><circle cx="66" cy="20" r="9" fill="#ec4899"/><path d="M34 20q16-12 32 0" stroke="#ec4899" stroke-width="6" fill="none"/>`][a.hat%5];
-  return `<svg viewBox="0 0 100 100" ${size?`width="${size}" height="${size}"`:''} aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><circle cx="50" cy="54" r="34" fill="${face}"/>${eyes}${mouth}<circle cx="28" cy="60" r="6" fill="#ffb3ba" opacity=".7"/><circle cx="72" cy="60" r="6" fill="#ffb3ba" opacity=".7"/>${hat}</svg>`;
+  a=cleanAvatar(a||avatar);
+  if(a.photo)return `<img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}>`;
+  const face=FACE[a.face],bg=AVBG[a.bg],shirt=AVSHIRT[(a.bg+a.style)%AVSHIRT.length];
+  const hairCol=['#2b2118','#4a2c14','#111827','#7c4a21','#b45309','#374151'][a.hair];
+  const hair=[`<path d="M24 46q-2-26 26-27t26 27q-8-13-26-13t-26 13z" fill="${hairCol}"/>`,
+    `<path d="M23 50q-4-30 27-31t27 31l-7 2q1-18-20-18t-20 18z" fill="${hairCol}"/><circle cx="50" cy="17" r="8" fill="${hairCol}"/>`,
+    `<path d="M22 58q-6-38 28-39t28 39l-9 0q3-24-19-24t-19 24z" fill="${hairCol}"/>`,
+    `<circle cx="32" cy="28" r="10" fill="${hairCol}"/><circle cx="50" cy="21" r="11" fill="${hairCol}"/><circle cx="68" cy="28" r="10" fill="${hairCol}"/>`,
+    `<path d="M25 42q25-24 50 0l-4-16q-21-10-42 0z" fill="${hairCol}"/>`,
+    `<path d="M24 48q0-28 26-28 10 0 16 7-14-3-24 4t-18 17z" fill="${hairCol}"/>`][a.hair];
+  const eyes=[`<circle cx="38" cy="50" r="4.6" fill="#1f2937"/><circle cx="62" cy="50" r="4.6" fill="#1f2937"/><circle cx="39.6" cy="48.4" r="1.5" fill="#fff"/><circle cx="63.6" cy="48.4" r="1.5" fill="#fff"/>`,
+    `<ellipse cx="38" cy="50" rx="6.4" ry="7.4" fill="#fff"/><ellipse cx="62" cy="50" rx="6.4" ry="7.4" fill="#fff"/><circle cx="38" cy="51" r="3.2" fill="#1f2937"/><circle cx="62" cy="51" r="3.2" fill="#1f2937"/><circle cx="39.2" cy="49.6" r="1.1" fill="#fff"/><circle cx="63.2" cy="49.6" r="1.1" fill="#fff"/>`,
+    `<path d="M31 51q7-7 14 0M55 51q7-7 14 0" stroke="#1f2937" stroke-width="3.6" fill="none" stroke-linecap="round"/>`,
+    `<path d="M38 43l2 4.4 4.8.6-3.5 3.3 1 4.7-4.3-2.4-4.3 2.4 1-4.7-3.5-3.3 4.8-.6zM62 43l2 4.4 4.8.6-3.5 3.3 1 4.7-4.3-2.4-4.3 2.4 1-4.7-3.5-3.3 4.8-.6z" fill="#f59e0b"/>`][a.eyes];
+  const mouth=[`<path d="M39 68q11 9 22 0" stroke="#9a3412" stroke-width="3.6" fill="none" stroke-linecap="round"/>`,
+    `<ellipse cx="50" cy="69" rx="7.5" ry="6" fill="#7c2d12"/><ellipse cx="50" cy="71.5" rx="4.6" ry="2.8" fill="#f87171"/>`,
+    `<path d="M41 70q9 4 18 0" stroke="#9a3412" stroke-width="3.4" fill="none" stroke-linecap="round"/>`,
+    `<path d="M37 66q13 13 26 0q-3 11-13 11t-13-11z" fill="#fff" stroke="#9a3412" stroke-width="2.6"/>`][a.mouth];
+  const hat=[``,`<path d="M27 34q23-14 46 0l-4-17q-19-8-38 0z" fill="#ef4444"/><rect x="22" y="32" width="56" height="7" rx="3.5" fill="#b91c1c"/>`,
+    `<path d="M26 36q24-18 48 0q-24 7-48 0z" fill="#2563eb"/><path d="M62 33q16-2 20 6-12 4-22-1z" fill="#1d4ed8"/>`,
+    `<path d="M32 30l6-14 12 9 12-9 6 14q-18 6-36 0z" fill="#facc15" stroke="#d97706" stroke-width="2"/><circle cx="50" cy="27" r="3.4" fill="#ef4444"/>`,
+    `<circle cx="72" cy="30" r="7" fill="#ec4899"/><circle cx="72" cy="30" r="3" fill="#fbcfe8"/>`][a.hat];
+  return `<svg viewBox="0 0 100 100" ${size?`width="${size}" height="${size}"`:''} aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><circle cx="16" cy="18" r="10" fill="#ffffff" opacity=".45"/><circle cx="86" cy="26" r="7" fill="#ffffff" opacity=".4"/><circle cx="82" cy="84" r="12" fill="#ffffff" opacity=".3"/><path d="M18 100q4-20 32-20t32 20z" fill="${shirt}"/><path d="M42 82h16l-8 9z" fill="#ffffff" opacity=".85"/><rect x="43" y="70" width="14" height="14" rx="5" fill="${face}"/><circle cx="24" cy="54" r="6" fill="${face}"/><circle cx="76" cy="54" r="6" fill="${face}"/><ellipse cx="50" cy="52" rx="27" ry="29" fill="${face}"/>${hair}<path d="M31 42q7-3 13 0M56 42q7-3 13 0" stroke="${hairCol}" stroke-width="3" fill="none" stroke-linecap="round"/>${eyes}<path d="M50 54q3 5 0 8" stroke="#c2703d" stroke-width="2.4" fill="none" stroke-linecap="round"/>${mouth}<circle cx="30" cy="63" r="5.6" fill="#fb9a9a" opacity=".65"/><circle cx="70" cy="63" r="5.6" fill="#fb9a9a" opacity=".65"/>${hat}</svg>`;
 }
 function renderAvatar(){ const p1=$('avatarPreview'),p2=$('avatarPreview2');
   if(p1)p1.innerHTML=avatarSVG(); if(p2)p2.innerHTML=avatarSVG();
@@ -278,9 +305,48 @@ document.addEventListener('click',e=>{if(!$('menuDrawer').contains(e.target))$('
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{showScreen(b.dataset.nav)});
 document.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{
   const k=b.dataset.av,max={face:FACE.length,eyes:4,mouth:4,hat:5,bg:AVBG.length}[k];
-  avatar[k]=(avatar[k]+1)%max;saveProfile();renderAvatar();
+  avatar=cleanAvatar(avatar);avatar.photo='';avatar[k]=(avatar[k]+1)%max;saveProfile();renderAvatar();
 });
-function randomAvatar(){avatar={face:ri(FACE.length),eyes:ri(4),mouth:ri(4),hat:ri(5),bg:ri(AVBG.length)};saveProfile();renderAvatar();}
+function applyAvatarStyle(i){
+  const st=AVATAR_STYLES[((i%AVATAR_STYLES.length)+AVATAR_STYLES.length)%AVATAR_STYLES.length];
+  avatar=Object.assign({},st,{style:((i%AVATAR_STYLES.length)+AVATAR_STYLES.length)%AVATAR_STYLES.length,photo:''});
+  saveProfile();renderAvatar();
+}
+document.querySelectorAll('[data-avatar-style]').forEach(b=>b.onclick=()=>{
+  applyAvatarStyle((cleanAvatar(avatar).style||0)+1);toast('Avatar style changed ✨')});
+document.querySelectorAll('[data-avatar-photo]').forEach(b=>b.onclick=()=>{
+  const inp=$('avatarPhotoInput');if(inp)inp.click()});
+document.querySelectorAll('[data-avatar-photo-remove]').forEach(b=>b.onclick=()=>{
+  avatar=cleanAvatar(avatar);avatar.photo='';saveProfile();renderAvatar();toast('Photo avatar removed')});
+/* Custom photo: centre-crop to a tiny square JPEG before saving/sending,
+   so other players see it without any joining delay. */
+async function setAvatarPhoto(file){
+  if(!file)return;
+  if(!/^image\//.test(file.type||'')){toast('Photo file choose karo');return}
+  try{
+    let bmp=null;
+    if(window.createImageBitmap){try{bmp=await createImageBitmap(file)}catch(e){}}
+    if(!bmp){
+      bmp=await new Promise((res,rej)=>{const img=new Image();
+        img.onload=()=>res(img);img.onerror=rej;
+        img.src=URL.createObjectURL(file)});
+    }
+    const render=(size,q)=>{
+      const c=document.createElement('canvas');c.width=size;c.height=size;
+      const x=c.getContext('2d'),sw=bmp.width,sh=bmp.height,side=Math.min(sw,sh);
+      x.drawImage(bmp,(sw-side)/2,(sh-side)/2,side,side,0,0,size,size);
+      return c.toDataURL('image/jpeg',q);
+    };
+    let url=render(96,.72);
+    if(url.length>18000)url=render(72,.6);
+    if(url.length>24000)url=render(56,.55);
+    avatar=cleanAvatar(avatar);avatar.photo=url;saveProfile();renderAvatar();
+    toast('Photo avatar saved 📷');
+  }catch(e){toast('Photo load nahi hui — dusri photo try karo')}
+}
+{const inp=$('avatarPhotoInput');
+ if(inp)inp.addEventListener('change',()=>{setAvatarPhoto(inp.files&&inp.files[0]);inp.value=''})}
+function randomAvatar(){applyAvatarStyle(ri(AVATAR_STYLES.length));}
 function ri(n){return Math.floor(Math.random()*n)}
 $('avatarRandom').onclick=randomAvatar;$('avatarRandom2').onclick=randomAvatar;
 function bindName(input){
@@ -350,11 +416,24 @@ renderAvatar();
 /* ---------- connection config (stability + speed) ---------- */
 const PEER_CONFIG={debug:0,config:{iceServers:[
   {urls:'stun:stun.l.google.com:19302'},
-  {urls:'stun:stun1.l.google.com:19302'},
-  {urls:'stun:stun2.l.google.com:19302'},
-  {urls:'stun:stun3.l.google.com:19302'},
   {urls:'stun:global.stun.twilio.com:3478'}
-],iceCandidatePoolSize:10}};
+],iceCandidatePoolSize:4}};
+/* PeerJS loads async so a slow CDN can never make buttons look dead.
+   Create/Join wait for it here (with visible feedback), not at page load. */
+let peerScriptPromise=null;
+function ensurePeer(cb,onFail){
+  if(typeof Peer!=='undefined'){cb();return}
+  if(!peerScriptPromise){
+    peerScriptPromise=new Promise((res,rej)=>{
+      const sc=document.createElement('script');
+      sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+      sc.onload=()=>res();sc.onerror=()=>{peerScriptPromise=null;rej(new Error('peerjs load'))};
+      document.head.appendChild(sc);
+    });
+  }
+  peerScriptPromise.then(cb).catch(()=>{if(onFail)onFail()});
+}
+window.__peerReady=function(){try{startPresence()}catch(e){}};
 function setConnStatus(text){
   const el=$('connStatus');if(!el)return;
   el.textContent=text||'';el.classList.toggle('hidden',!text);
@@ -406,7 +485,7 @@ function mapIncomingIdentity(data){
     }
     if(legacy&&legacy!==code&&!entry.legacyCode)entry.legacyCode=legacy;
   });
-  if(f){if(data.fromName)f.name=String(data.fromName).slice(0,16);if(data.avatar)f.avatar=data.avatar;saveFriends()}
+  if(f){if(data.fromName)f.name=String(data.fromName).slice(0,16);if(data.avatar)f.avatar=cleanAvatar(data.avatar);saveFriends()}
   if(r)saveRecent();
   if(f||r)savePendingAdds();
   return code;
@@ -541,24 +620,15 @@ function schedulePresenceRestart(){
 let presenceStartedAt=0,peerScriptReloadTried=false;
 function ensurePresenceReady(onReady,onFail){
   if(presencePeer&&presenceReady){onReady();return}
-  if(typeof Peer==='undefined'){
-    if(!peerScriptReloadTried){
-      peerScriptReloadTried=true;
-      const sc=document.createElement('script');
-      sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-      sc.onload=()=>{startPresence();ensurePresenceReady(onReady,onFail)};
-      sc.onerror=()=>onFail();
-      document.head.appendChild(sc);return;
-    }
-    onFail();return;
-  }
-  if(!presencePeer||presencePeer.destroyed)startPresence();
-  else if(presencePeer.disconnected){try{presencePeer.reconnect()}catch(e){schedulePresenceRestart()}}
-  const started=Date.now();
-  const iv=setInterval(()=>{
-    if(presencePeer&&presenceReady){clearInterval(iv);onReady()}
-    else if(Date.now()-started>6000){clearInterval(iv);onFail()}
-  },250);
+  ensurePeer(()=>{
+    if(!presencePeer||presencePeer.destroyed)startPresence();
+    else if(presencePeer.disconnected){try{presencePeer.reconnect()}catch(e){schedulePresenceRestart()}}
+    const started=Date.now();
+    const iv=setInterval(()=>{
+      if(presencePeer&&presenceReady){clearInterval(iv);onReady()}
+      else if(Date.now()-started>6000){clearInterval(iv);onFail()}
+    },200);
+  },onFail);
 }
 function presenceWatchdog(){
   if(typeof Peer==='undefined'){ensurePresenceReady(()=>{},()=>{});return}
@@ -579,7 +649,7 @@ function startPresence(){
        so friends on older builds / with old saved codes still reach us. */
     const aliasIds=[oldPresenceId(friendCode)];
     if(legacyFriendCode)aliasIds.push(legacyPresenceId(legacyFriendCode));
-    [...new Set(aliasIds)].forEach(id=>{
+    setTimeout(()=>{[...new Set(aliasIds)].forEach(id=>{
       try{
         const ap=new Peer(id,PEER_CONFIG);
         ap.on('connection',handlePresenceConnection);
@@ -588,7 +658,7 @@ function startPresence(){
         aliasPresencePeers.push(ap);
         if(id===legacyPresenceId(legacyFriendCode||''))legacyPresencePeer=ap;
       }catch(e){}
-    });
+    })},4000);
   }catch(e){}
 }
 let lastInviteKey='',lastInviteAt=0;
@@ -725,7 +795,7 @@ function receiveFriendAdd(data){
   const name=String(data.fromName||'Friend').slice(0,16);
   const existing=friends.find(f=>f.code===code||(data.legacyCode&&f.code===normalizeShortCode(data.legacyCode)));
   if(existing){
-    existing.name=name;if(data.avatar)existing.avatar=data.avatar;
+    existing.name=name;if(data.avatar)existing.avatar=cleanAvatar(data.avatar);
     saveFriends();renderFriends();return;
   }
   const entry={code:code,name:name};
@@ -990,108 +1060,137 @@ $('recentJoinChip').addEventListener('pointerdown',()=>{
 });
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>
   $('recentJoinChip').addEventListener(ev,()=>clearTimeout(recentChipPressTimer)));
+/* Create/Join must respond INSTANTLY: lobby UI opens on click and the
+   PeerJS broker connection finishes in the background. Before this, the
+   button looked dead until the broker replied (and unavailable-id retry
+   took 1.5s x 7), which is the delay Mohit reported. */
+let roomActionBusy=false;
+function setRoomBusy(on,label){
+  roomActionBusy=!!on;
+  [['createRoomHomeBtn','＋ Create Room'],['joinRoomBtn','Join'],['playFriendsBtn','👥 Play with Friends']]
+  .forEach(([id,text])=>{const b=$(id);if(!b)return;b.disabled=!!on;
+    b.textContent=on?(label||'Please wait…'):text});
+}
 function createRoom(codeOverride){
+  if(roomActionBusy)return;
   if(!ensureName())return;
-  if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
   leaveRoom(true);intentionalLeave=false;
-  roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):friendCode;isHost=true;inRoom=true;
-  peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
-  peer.on('open',id=>{
-    myId=id;state=newState();actions=[];redoStack=[];clearCanvasLocal();saveActiveRoomSession(true);
-    saveRecentJoinCode(roomCode);
-    enterGameUI();broadcastState();sysMsg('Room created! Share the link with friends.','join');
+  roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):friendCode;
+  isHost=true;inRoom=true;
+  state=newState();actions=[];redoStack=[];clearCanvasLocal();
+  enterGameUI();renderState(state);
+  setRoomBusy(true,'Creating…');setConnStatus('Creating room…');
+  ensurePeer(()=>startHostPeer(0),()=>{
+    setRoomBusy(false);setConnStatus('');
+    toast('Connection library failed to load — check internet')});
+}
+function startHostPeer(attempt){
+  if(!inRoom||intentionalLeave||!isHost)return;
+  const p=new Peer(roomPeerId(roomCode),PEER_CONFIG);peer=p;
+  p.on('open',id=>{
+    if(peer!==p)return;
+    myId=id;
+    if(state&&state.players[0])state.players[0].id=id;
+    saveActiveRoomSession(true);saveRecentJoinCode(roomCode);
+    setRoomBusy(false);setConnStatus('');renderState(state);
+    if(attempt===0)sysMsg('Room created! Share the link with friends.','join');
     if(pendingInvite){const f=pendingInvite;pendingInvite=null;setTimeout(()=>sendInviteToFriend(f),400)}
   });
-  peer.on('connection',conn=>hostOnConnection(conn));
-  peer.on('call',call=>answerVoice(call));
-  peer.on('disconnected',()=>{if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');try{peer.reconnect()}catch(e){}}});
-  peer.on('open',()=>setConnStatus(''));
-  peer.on('error',e=>{
-    if(e&&e.type==='unavailable-id'){setConnStatus('🔄 Reconnecting…');setTimeout(()=>createRoomRetry(1),1500)}
-    else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
+  p.on('connection',conn=>hostOnConnection(conn));
+  p.on('call',call=>answerVoice(call));
+  p.on('disconnected',()=>{if(peer===p&&inRoom&&!intentionalLeave){
+    setConnStatus('🔄 Reconnecting…');try{p.reconnect()}catch(e){}}});
+  p.on('error',e=>{
+    if(peer!==p)return;
+    if(e&&e.type==='unavailable-id'&&attempt<12){
+      /* Same-UID room still registered by a stale session: retry fast,
+         lobby stays open the whole time. */
       setConnStatus('🔄 Reconnecting…');
-      setTimeout(()=>{try{if(peer&&peer.disconnected)peer.reconnect()}catch(_){}},2000);
-    }
-    else toast('Connection problem: '+((e&&e.type)||'unknown'));
-  });
-}
-function createRoomRetry(attempt){attempt=attempt||1;const keep=roomCode;leaveRoom(true);intentionalLeave=false;roomCode=keep;isHost=true;inRoom=true;
-  peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
-  peer.on('open',id=>{myId=id;state=newState();actions=[];redoStack=[];saveRecentJoinCode(roomCode);enterGameUI();broadcastState()});
-  peer.on('connection',conn=>hostOnConnection(conn));peer.on('call',call=>answerVoice(call));
-  peer.on('disconnected',()=>{if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');try{peer.reconnect()}catch(e){}}});
-  peer.on('error',e=>{
-    if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
+      setTimeout(()=>{try{p.destroy()}catch(_){}startHostPeer(attempt+1)},700);
+    }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       setConnStatus('🔄 Reconnecting…');
-      setTimeout(()=>{try{if(peer&&peer.disconnected)peer.reconnect()}catch(_){}},2000);
-    }else if(e&&e.type==='unavailable-id'&&attempt<7){
-      setConnStatus('🔄 Reconnecting…');setTimeout(()=>createRoomRetry(attempt+1),1500);
-    }else{clearActiveRoomSession();leaveRoom(true);setConnStatus('');showScreen('home',false)}
+      setTimeout(()=>{try{if(p.disconnected)p.reconnect()}catch(_){}},1000);
+    }else{setRoomBusy(false);toast('Connection problem: '+((e&&e.type)||'unknown'))}
   });
 }
 function joinRoom(code){
+  if(roomActionBusy)return;
   if(!ensureName())return;
   code=normalizeShortCode(code);
   if(!isShortCode(code)){toast('Enter the 5-character room code');return}
-  if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
-  peer=new Peer(PEER_CONFIG);
-  peer.on('open',id=>{myId=id;connectToHost(true)});
-  peer.on('disconnected',()=>{
-    if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');try{peer.reconnect()}catch(e){scheduleGuestReconnect()}}
+  enterGameUI();
+  $('lobbyPanel').classList.remove('hidden');
+  $('lobbyStatus').textContent='Joining room '+code+'…';
+  setRoomBusy(true,'Joining…');setConnStatus('Joining room…');
+  ensurePeer(()=>startGuestPeer(),()=>{
+    setRoomBusy(false);setConnStatus('');
+    toast('Connection library failed to load — check internet')});
+}
+function startGuestPeer(){
+  if(!inRoom||intentionalLeave||isHost)return;
+  const p=new Peer(PEER_CONFIG);peer=p;
+  p.on('open',id=>{if(peer!==p)return;myId=id;connectToHost(true)});
+  p.on('disconnected',()=>{
+    if(peer===p&&inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');
+      try{p.reconnect()}catch(e){scheduleGuestReconnect()}}
   });
-  peer.on('call',call=>answerVoice(call));
-  peer.on('error',e=>{
-    if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
+  p.on('call',call=>answerVoice(call));
+  p.on('error',e=>{
+    if(peer!==p)return;
+    if(e&&e.type==='peer-unavailable'){
+      /* Host may still be registering — retry instead of failing at once. */
+      if(inRoom&&!intentionalLeave)scheduleGuestReconnect();
+    }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
-    }else if(e&&e.type==='peer-unavailable'){
-      if(reconnectAttempts>0)scheduleGuestReconnect();
-      else toast('Room not found — check the code');
     }else toast('Connection problem: '+((e&&e.type)||'unknown'));
   });
 }
 function connectToHost(first){
   if(!peer||!inRoom||intentionalLeave)return;
+  if(hostConn&&(hostConn.open||hostConn._dgConnecting))return;
   if(peer.disconnected){try{peer.reconnect()}catch(e){}}
   try{hostConn=peer.connect(roomPeerId(roomCode),{reliable:true})}catch(e){scheduleGuestReconnect();return}
+  const conn=hostConn;conn._dgConnecting=true;
   let opened=false;
   const timer=setTimeout(()=>{
-    if(!opened){
-      if(first&&reconnectAttempts===0){toast('Room not found — check the code');leaveRoom();showScreen('home')}
-      else scheduleGuestReconnect();
-    }
-  },8000);
-  hostConn.on('open',()=>{
-    opened=true;clearTimeout(timer);reconnectAttempts=0;lastHostPong=Date.now();setConnStatus('');
-    hostConn.send({type:'join',name:myName,avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,sessionId:mySessionId,mic:micOn,reconnect:!first});
+    conn._dgConnecting=false;
+    if(!opened&&inRoom&&!intentionalLeave)scheduleGuestReconnect();
+  },6000);
+  conn.on('open',()=>{
+    opened=true;conn._dgConnecting=false;clearTimeout(timer);
+    reconnectAttempts=0;lastHostPong=Date.now();setConnStatus('');setRoomBusy(false);
+    conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:friendCode,legacyCode:legacyFriendCode||undefined,sessionId:mySessionId,mic:micOn,reconnect:!first});
     saveRecentJoinCode(roomCode);saveActiveRoomSession(false);
-    enterGameUI();
     if(first)$('lobbyStatus').textContent='Joining room…';
   });
-  hostConn.on('data',data=>{lastHostPong=Date.now();guestOnData(data)});
-  hostConn.on('close',()=>{
-    clearTimeout(timer);
+  conn.on('data',data=>{lastHostPong=Date.now();guestOnData(data)});
+  conn.on('close',()=>{
+    conn._dgConnecting=false;clearTimeout(timer);
+    if(hostConn===conn)hostConn=null;
     if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
   });
-  hostConn.on('error',()=>{
-    clearTimeout(timer);
+  conn.on('error',()=>{
+    conn._dgConnecting=false;clearTimeout(timer);
     if(inRoom&&!intentionalLeave&&!opened)scheduleGuestReconnect();
   });
 }
 function scheduleGuestReconnect(){
   if(!inRoom||intentionalLeave||isHost||reconnectTimer)return;
   if(reconnectAttempts>=12){
-    setConnStatus('');
-    toast('Could not reconnect — host may have left. Tap Join to try again.');
+    setConnStatus('');setRoomBusy(false);
+    toast('Room not found — check the code, or host may have left.');
+    leaveRoom(true);showScreen('home',false);
     return;
   }
   reconnectAttempts++;
-  const delay=Math.min(15000,1000*Math.pow(2,reconnectAttempts-1));
+  const delay=Math.min(6000,600*Math.pow(2,reconnectAttempts-1));
   setConnStatus('🔄 Reconnecting…');
   reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectToHost(false)},delay);
 }
 function leaveRoom(silent){
+  setRoomBusy(false);
   if(!silent){clearRecentJoinCode();const ji=$('joinCodeInput');if(ji)ji.value=''}
   intentionalLeave=true;
   if(!silent)clearActiveRoomSession();
@@ -1200,7 +1299,7 @@ function hostOnData(conn,data){
         existing.id=conn.peer;
       }
       existing.name=String(data.name||existing.name).slice(0,16);
-      if(data.avatar)existing.avatar=data.avatar;
+      if(data.avatar)existing.avatar=cleanAvatar(data.avatar);
       if(validCode)existing.friendCode=validCode;
       if(data.legacyCode)existing.legacyCode=normalizeShortCode(data.legacyCode);
       if(data.sessionId)existing.sessionId=data.sessionId;
@@ -1213,7 +1312,7 @@ function hostOnData(conn,data){
     }
     if(state.players.length>=state.settings.maxPlayers){conn.send({type:'rejected',reason:'Room is full'});setTimeout(()=>conn.close(),300);return}
     guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
-    state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:data.avatar||avatar,
+    state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:cleanAvatar(data.avatar||avatar),
       friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
       sessionId:data.sessionId||'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:!!data.mic,connected:true});
     broadcastChat({kind:'join',fromId:conn.peer,text:data.name+' joined the room!'});
@@ -1897,7 +1996,7 @@ function renderState(s){
   const sorted=s.players.slice().sort((a,b)=>b.score-a.score);
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=(i>0&&sorted[i-1].score===p.score)?rankOf[sorted[i-1].id]:i+1});
   const ul=$('playersList');
-  const sig=JSON.stringify(s.players.map(p=>[p.id,p.name,p.score,p.host,p.mic,p.connected]))+s.drawerId+s.guessed.join(',')+s.phase;
+  const sig=JSON.stringify(s.players.map(p=>[p.id,p.name,p.score,p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length:0,p.avatar&&p.avatar.style]))+s.drawerId+s.guessed.join(',')+s.phase;
   if(renderState._psig===sig){/* keep bubbles */}
   else{renderState._psig=sig;ul.innerHTML='';
   s.players.forEach(p=>{
@@ -2118,13 +2217,13 @@ updateMicBtn();
   const room=normalizeShortCode(params.get('room')||'');
   if(room){
     saveRecentJoinCode(room);
-    if(identitySet&&myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),600)}
+    if(identitySet&&myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),0)}
     else{$('homeStatus').textContent='You were invited to room '+room+'.';
       openIdentityPopup(()=>joinRoom(room))}
   }else if(identitySet&&myName){
     const active=loadActiveRoomSession();
     if(active){ // page was refreshed mid-game: rejoin same room as same player
-      setTimeout(()=>{if(active.host)createRoom(active.code);else joinRoom(active.code)},600);
+      setTimeout(()=>{if(active.host)createRoom(active.code);else joinRoom(active.code)},0);
     }
   }
 })();

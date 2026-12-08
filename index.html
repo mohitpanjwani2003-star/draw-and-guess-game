@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261208-54">
+<link rel="stylesheet" href="style.css?v=20261208-55">
 <script>
-window.BUILD_VERSION='20261208-54';
+window.BUILD_VERSION='20261208-55';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -26,7 +26,7 @@ window.BUILD_VERSION='20261208-54';
     }).catch(function(){});
 }catch(e){}})();
 </script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script async src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onload="window.__peerReady&&window.__peerReady()"></script>
 </head>
 <body class="on-home">
 <div class="bg"></div>
@@ -165,12 +165,15 @@ window.BUILD_VERSION='20261208-54';
       <div class="avatar-box">
         <div id="avatarPreview2" class="avatar-preview"></div>
         <div class="avatar-controls">
-          <button data-av="face">😊 Face</button>
-          <button data-av="eyes">👀 Eyes</button>
-          <button data-av="mouth">👄 Mouth</button>
-          <button data-av="hat">🎩 Hat</button>
-          <button data-av="bg">🌈 Bg</button>
-          <button id="avatarRandom2">🎲 Random</button>
+          <button data-avatar-style type="button">✨ Style</button>
+          <button data-avatar-photo type="button">📷 Photo</button>
+          <button data-avatar-photo-remove type="button">✕ Photo</button>
+          <button data-av="face" type="button">Face</button>
+          <button data-av="eyes" type="button">Eyes</button>
+          <button data-av="mouth" type="button">Mouth</button>
+          <button data-av="hat" type="button">Hat</button>
+          <button data-av="bg" type="button">Bg</button>
+          <button id="avatarRandom2" type="button">🎲 Random</button>
         </div>
       </div>
       <label>🎵 Music <span id="musicLabel"></span>
@@ -296,12 +299,15 @@ window.BUILD_VERSION='20261208-54';
     <div class="avatar-box">
       <div id="avatarPreview" class="avatar-preview"></div>
       <div class="avatar-controls">
-        <button data-av="face" title="Face colour">😊 Face</button>
-        <button data-av="eyes" title="Eyes">👀 Eyes</button>
-        <button data-av="mouth" title="Mouth">👄 Mouth</button>
-        <button data-av="hat" title="Hat">🎩 Hat</button>
-        <button data-av="bg" title="Background">🌈 Bg</button>
-        <button id="avatarRandom" title="Random avatar">🎲 Random</button>
+        <button data-avatar-style type="button">✨ Style</button>
+        <button data-avatar-photo type="button">📷 Photo</button>
+        <button data-avatar-photo-remove type="button">✕ Photo</button>
+        <button data-av="face" type="button" title="Face colour">Face</button>
+        <button data-av="eyes" type="button" title="Eyes">Eyes</button>
+        <button data-av="mouth" type="button" title="Mouth">Mouth</button>
+        <button data-av="hat" type="button" title="Hat">Hat</button>
+        <button data-av="bg" type="button" title="Background">Bg</button>
+        <button id="avatarRandom" type="button" title="Random avatar">🎲 Random</button>
       </div>
     </div>
     <p id="usernameStatus" class="status tiny"></p>
@@ -345,8 +351,9 @@ window.BUILD_VERSION='20261208-54';
   </div>
 </div>
 
+<input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261208-54"></script>
+<script src="app.js?v=20261208-55"></script>
 </body>
 </html>

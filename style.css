@@ -1041,3 +1041,10 @@ body.in-lobby #startGameBtn{background:linear-gradient(180deg,#ffec8a,#ffd23f 60
   .menu-buttons::before{left:0}
   .menu-buttons::after{right:0}
 }
+
+/* BUILD 55: custom photo avatar + busy create/join buttons */
+.avatar-photo{width:100%;height:100%;object-fit:cover;display:block}
+.friend-avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;display:inline-block;vertical-align:middle}
+.friend-avatar svg,.friend-avatar img{width:100%;height:100%;display:block}
+.p-avatar img,.chip-avatar img,.podium-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+button:disabled{opacity:.65;cursor:wait}
