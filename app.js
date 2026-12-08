@@ -158,21 +158,22 @@ async function copyText(text,msg){
   catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg||'Copied!')}catch(_){toast(text)}ta.remove()}
 }
 /* sounds — original WebAudio beeps */
-let audioCtx=null,audioUnlocked=false;
+let audioCtx=null,audioUnlocked=false,masterGain=null;
+function ensureMasterGain(){if(!audioCtx)return null;if(!masterGain){masterGain=audioCtx.createGain();masterGain.gain.value=0.9;const comp=audioCtx.createDynamicsCompressor();masterGain.connect(comp);comp.connect(audioCtx.destination)}return masterGain}
 function unlockAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended')audioCtx.resume();
+    ensureMasterGain();if(audioCtx.state==='suspended')audioCtx.resume().then(()=>{audioUnlocked=audioCtx.state==='running'}).catch(()=>{});
     if(!audioUnlocked){const b=audioCtx.createBuffer(1,1,22050),src=audioCtx.createBufferSource();
-      src.buffer=b;src.connect(audioCtx.destination);src.start(0);}
-    audioUnlocked=true;
+      src.buffer=b;src.connect(ensureMasterGain()||audioCtx.destination);src.start(0);}
+    audioUnlocked=audioCtx.state==='running';
   }catch(e){}
 }
 document.addEventListener('pointerdown',unlockAudio,{capture:true});
 document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 document.addEventListener('keydown',unlockAudio);
 document.addEventListener('click',unlockAudio,{capture:true});
-window.__dgAudioState=()=>({unlocked:audioUnlocked,state:audioCtx?audioCtx.state:'none',volume:volume,muted:muted});
+window.__dgAudioState=()=>({unlocked:audioUnlocked,state:audioCtx?audioCtx.state:'none',volume:volume,muted:muted,masterGain:masterGain?masterGain.gain.value:0});
 function beep(freq,dur,type,delay,gainScale){
   if(muted||volume<=0)return;
   try{
@@ -182,8 +183,8 @@ function beep(freq,dur,type,delay,gainScale){
       try{
         const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type=type||'sine';o.frequency.value=freq;
-        g.gain.setValueAtTime(Math.min(.9,volume/100*0.42*(gainScale||1)),t);
-        g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(Math.min(.95,volume/100*0.65*(gainScale||1)),t);
+        g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(ensureMasterGain()||audioCtx.destination);
         o.start(t);o.stop(t+dur+0.02);
       }catch(e){}
     };
@@ -415,12 +416,12 @@ function startMusic(){
     if(musicVolume<=0){stopMusic();return}
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-      if(audioCtx.state==='suspended')audioCtx.resume();
+      ensureMasterGain();if(audioCtx.state==='suspended')audioCtx.resume().then(()=>{audioUnlocked=audioCtx.state==='running'}).catch(()=>{});
       const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
       o.type='triangle';o.frequency.value=notes[musicStep++%notes.length];
       g.gain.setValueAtTime(musicVolume/100*0.05,t);
       g.gain.exponentialRampToValueAtTime(0.001,t+0.42);
-      o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.45);
+      o.connect(g);g.connect(ensureMasterGain()||audioCtx.destination);o.start(t);o.stop(t+0.45);
     }catch(e){}
   },460);
 }
@@ -1201,13 +1202,19 @@ function renderSetupCard(){
     row.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',String(setupSettings[key])===b.dataset.val));
   });
   const _nav=document.querySelector('.menu-buttons');if(_nav)_nav.classList.toggle('setup-open',!$('setupCard').classList.contains('hidden'));
-  $('setupTitle').textContent='GAME SETUP';
-  $('setupDesc').textContent='Pick settings, then hit START — ya neeche room code se join karo!';
+  const room=setupMode==='room';
+  $('setupTitle').textContent=room?'BLITZ SETUP':'CLASSIC SETUP';
+  $('setupDesc').textContent=room?'Settings pick karo, START se room lobby banega — dost join karenge!':'Settings pick karo, START se AI game shuru hoga!';
+  $('setupStartBtn').textContent=room?'CREATE ROOM LOBBY':'START AI GAME';
 }
 function openSetupCard(mode){
   setupMode=mode;closeHomePopups('setupCard');
-  const card=$('setupCard');card.classList.remove('hidden','setup-left','setup-right');
-  card.classList.add('setup-unified');renderSetupCard();
+  const card=$('setupCard');card.classList.remove('hidden','setup-unified');
+  card.classList.toggle('setup-left',mode!=='room');
+  card.classList.toggle('setup-right',mode==='room');
+  const _n=document.querySelector('.menu-buttons');
+  if(_n){_n.classList.add('setup-open');_n.classList.toggle('setup-open-left',mode!=='room');_n.classList.toggle('setup-open-right',mode==='room')}
+  renderSetupCard();
 }
 document.querySelectorAll('#setupCard .seg-row button').forEach(b=>b.onclick=()=>{
   const key=b.parentElement.dataset.setup;
@@ -1218,13 +1225,14 @@ document.querySelectorAll('#setupCard .seg-row button').forEach(b=>b.onclick=()=
   }
   saveSetupSettings();renderSetupCard();
 });
-$('setupClose').onclick=()=>$('setupCard').classList.add('hidden');
-$('setupJoinBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();$('setupCard').classList.add('hidden');joinRoom($('setupJoinCode').value)})};
+$('setupClose').onclick=closeSetupCard;
+function closeSetupCard(){$('setupCard').classList.add('hidden');const n=document.querySelector('.menu-buttons');if(n)n.classList.remove('setup-open','setup-open-left','setup-open-right')}
+$('setupJoinBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();closeSetupCard();joinRoom($('setupJoinCode').value)})};
 const _hfb=$('homeFriendsBtn');if(_hfb)_hfb.onclick=()=>toggleHomeFriends();
 const _fdb=$('freeDrawBtn');if(_fdb)_fdb.onclick=()=>requireIdentity(()=>startAiMode());
 $('setupStartBtn').onclick=()=>{
   saveSetupSettings();
-  $('setupCard').classList.add('hidden');
+  closeSetupCard();
   if(setupMode==='room')requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()});
   else requireIdentity(()=>startAiMode());
 };
@@ -1234,14 +1242,15 @@ function closeHomePopups(exceptId){
   ['homeFriendsPanel','howtoCard','setupCard','homeBoardsPanel'].forEach(id=>{
     if(id!==exceptId)$(id).classList.add('hidden')});
   const _nav=document.querySelector('.menu-buttons');
-  if(_nav)_nav.classList.toggle('setup-open',exceptId==='setupCard'&&!$('setupCard').classList.contains('hidden'));
+  if(_nav){const so=exceptId==='setupCard'&&!$('setupCard').classList.contains('hidden');_nav.classList.toggle('setup-open',so);if(!so)_nav.classList.remove('setup-open-left','setup-open-right')}
 }
 $('playBtn').onclick=()=>{
   // Mode click -> GAME SETUP card first (rounds/theme/time/...), START opens Play options.
-  if(!$('setupCard').classList.contains('hidden')){$('setupCard').classList.add('hidden');return}
+  if(!$('setupCard').classList.contains('hidden')&&setupMode==='play'){closeSetupCard();return}
   requireIdentity(()=>openSetupCard('play'));
 };
 $('createRoomHomeBtn').onclick=()=>{
+  if(!$('setupCard').classList.contains('hidden')&&setupMode==='room'){closeSetupCard();return}
   requireIdentity(()=>openSetupCard('room'))};
 function toggleHowto(){
   const card=$('howtoCard'),open=card.classList.toggle('hidden')===false;

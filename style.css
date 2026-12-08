@@ -2228,3 +2228,135 @@ body.on-home .mode-name,body.on-home .mode-desc{position:relative;z-index:5}
   .game-start-scene .start-word-deco{top:112px}
 }
 @media(prefers-reduced-motion:reduce){.doodle-field span,body.on-home .bg.doodle-bg{animation:none}}
+
+/* ===== BUILD 20261208-46 fix round 10 (logic: chat/names/drawing/auto-role; leaderboard home) ===== */
+/* 1 setup IN-PLACE mode ki jagah, dusra blob visible (centered modal nahi) */
+body.on-home .menu-buttons{width:min(880px,94vw)}
+body.on-home .menu-buttons.setup-open{grid-template-columns:1fr 1fr!important;align-items:stretch}
+body.on-home .menu-buttons.setup-open-left .menu-btn.play{display:none!important}
+body.on-home .menu-buttons.setup-open-right .menu-btn.create-home{display:none!important}
+body.on-home .menu-buttons.setup-open .menu-btn{display:flex!important}
+body.on-home .menu-buttons.setup-open-left .menu-btn.play{display:none!important}
+body.on-home .menu-buttons.setup-open-right .menu-btn.create-home{display:none!important}
+body.on-home .menu-buttons .setup-card:not(.hidden){position:relative!important;inset:auto!important;
+  transform:none!important;width:100%!important;margin:0!important;grid-column:auto!important;
+  height:min(44dvh,430px);max-height:min(44dvh,430px);overflow-y:auto;overflow-x:hidden;
+  display:grid;grid-template-columns:1fr 1fr;align-content:start;z-index:20}
+body.on-home .menu-buttons .setup-card.setup-left{order:1}
+body.on-home .menu-buttons .setup-card.setup-right{order:2}
+body.on-home .menu-buttons .menu-btn.play{order:1}
+body.on-home .menu-buttons .menu-btn.create-home{order:2}
+.setup-card .popup-title,.setup-card .setup-desc,.setup-card .setup-start,.setup-card .setup-alt{grid-column:1/-1}
+.setup-card .setup-start{position:sticky!important;bottom:0;z-index:6}
+/* 2 home height: leaderboard button hamesha visible first load */
+body.on-home .menu-content{height:100dvh;max-height:100dvh;overflow:hidden;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:0}
+body.on-home .home-topbar,body.on-home .home-logo,body.on-home .host-label,
+body.on-home .choose-mode,body.on-home .home-bottom-icons,body.on-home .free-draw-banner,
+body.on-home .home-boards-btn{flex:none}
+body.on-home .home-logo{margin:0 0 10px}
+body.on-home .game-title{font-size:clamp(38px,5vw,58px)}
+body.on-home .host-label{margin:6px auto 2px}
+body.on-home .choose-mode{margin-top:2px}
+body.on-home .mode-arrows svg{height:52px;width:auto}
+body.on-home .home-spacer{flex:1 1 auto;min-height:0}
+body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{
+  height:min(40dvh,400px);min-height:280px}
+body.on-home .home-bottom-icons{margin-top:4px}
+body.on-home .free-draw-banner{margin-top:5px;padding:7px 16px 16px}
+body.on-home .home-boards-btn{margin-top:6px;position:relative;z-index:8}
+/* 3 background motion asal me chale: poora field + har doodle, 3s me saaf fark */
+.doodle-field{animation:fieldDrift46 4.6s ease-in-out infinite alternate;will-change:transform}
+@keyframes fieldDrift46{from{transform:translate3d(-20px,12px,0)}to{transform:translate3d(20px,-16px,0)}}
+.doodle-field span{animation:doodleFloat46 3s ease-in-out infinite alternate!important;will-change:translate}
+.doodle-field span:nth-child(3n){animation-duration:3.7s!important;animation-delay:-1.1s!important}
+.doodle-field span:nth-child(4n){animation-duration:2.6s!important;animation-delay:-.6s!important}
+.doodle-field span:nth-child(5n){animation-duration:4.3s!important;animation-delay:-1.8s!important}
+@keyframes doodleFloat46{from{translate:-14px 10px}to{translate:16px -26px}}
+@media(prefers-reduced-motion:reduce){
+  .doodle-field{animation:fieldDrift46 4.6s ease-in-out infinite alternate!important}
+  .doodle-field span{animation:doodleFloat46 3s ease-in-out infinite alternate!important}
+}
+/* 4 tilted bubble sticker logo wapas, host plain yellow label (pill nahi) */
+body.on-home .game-title.sticker-logo,.splash-logo,.start-logo{
+  transform:rotate(-4deg);padding:.1em .38em;background:transparent!important;
+  -webkit-text-stroke:5px #4c1d95;
+  text-shadow:0 5px 0 #4c1d95,0 12px 18px rgba(20,10,60,.35)}
+body.on-home .game-title.sticker-logo::before,.splash-logo::before,.start-logo::before{
+  content:"";position:absolute;inset:-.14em -.08em;z-index:-1;background:#fffdf6!important;
+  border:5px solid #4c1d95!important;border-radius:52% 48% 55% 45%/64% 58% 42% 36%;
+  box-shadow:0 7px 0 #4c1d95,0 18px 26px rgba(20,10,60,.35)!important;transform:rotate(-1.5deg)}
+body.on-home .game-title .t-draw{color:#fff}
+body.on-home .game-title .t-amp{color:#ff5fa2}
+body.on-home .game-title .t-guess{color:#ffd23f}
+body.on-home .host-label{background:none!important;border:0!important;box-shadow:none!important;
+  color:#ffd23f!important;border-radius:0;padding:0 6px;transform:none;
+  font-size:clamp(16px,2.2vw,21px);letter-spacing:2px;text-transform:uppercase;
+  text-shadow:0 3px 0 rgba(36,27,77,.55)}
+/* 5 splats paint blob, pencil/tube blob ke paas paint andar pour, hover visible */
+body.on-home .side-char{width:clamp(240px,26vw,330px);z-index:7;pointer-events:none;
+  transition:transform .25s cubic-bezier(.34,1.7,.64,1)}
+body.on-home .char-left{left:max(-96px,calc(50% - 575px));bottom:6%;top:auto}
+body.on-home .char-right{right:max(-96px,calc(50% - 575px));top:8%;bottom:auto}
+.menu-scene:has(.menu-btn.play:hover) .char-left{transform:translate(58px,-20px) rotate(-12deg) scale(1.16)}
+.menu-scene:has(.menu-btn.create-home:hover) .char-right{transform:translate(-58px,30px) rotate(12deg) scale(1.16)}
+.menu-scene:has(.menu-btn.play:hover) .char-left .paint-trail,
+.menu-scene:has(.menu-btn.create-home:hover) .char-right .paint-trail{
+  stroke-width:44;stroke-dasharray:15 8;animation:paintFlow .26s linear infinite}
+.menu-scene:has(.menu-btn.play:hover) .paint-drop,
+.menu-scene:has(.menu-btn.create-home:hover) .paint-drop{transform:scale(2.1)}
+body.on-home .mode-name,body.on-home .mode-desc,body.on-home .mode-ribbon{position:relative;z-index:5}
+/* 6 start crumpled paper (dotted/doodle bg nahi), logo/menu/timer/word */
+.game-start-scene{background:#fffdf6!important;background-image:none!important}
+.game-start-scene .start-paper{position:absolute;inset:0;background-color:#fffdf6;
+  background-image:
+    linear-gradient(104deg,rgba(36,27,77,.28),transparent 20%,rgba(36,27,77,.14) 44%,transparent 62%,rgba(36,27,77,.28)),
+    linear-gradient(31deg,transparent 42%,rgba(36,27,77,.22) 62%,transparent 82%),
+    linear-gradient(168deg,transparent 20%,rgba(36,27,77,.20) 40%,transparent 58%),
+    linear-gradient(72deg,transparent 56%,rgba(36,27,77,.18) 76%,transparent 92%),
+    radial-gradient(ellipse at 16% 12%,rgba(36,27,77,.20),transparent 46%),
+    radial-gradient(ellipse at 86% 90%,rgba(36,27,77,.22),transparent 50%)!important}
+.game-start-scene .start-logo{position:absolute;top:16px;left:20px;z-index:6;font-size:clamp(20px,3vw,30px)}
+.game-start-scene .start-menu-dot{position:absolute;top:16px;right:18px;z-index:6}
+.game-start-scene .start-timer-deco{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:6}
+.game-start-scene .start-word-deco{position:absolute;top:128px;left:50%;transform:translateX(-50%);z-index:6}
+.game-start-scene .start-scene-title{color:#7c3aed;-webkit-text-stroke:0;
+  text-shadow:3px 3px 0 #ffd23f,0 8px 0 rgba(76,29,149,.30)}
+/* 7 game full-bleed crumpled, gray gutters nahi, panels clean visible */
+#screen-game,#screen-game .game-top,#screen-game .canvas-panel,#screen-game .canvas-wrap,
+#screen-game .players-panel,#screen-game .chat-panel{background-color:#fffdf6!important;
+  background-image:linear-gradient(104deg,rgba(36,27,77,.12),transparent 26%,rgba(36,27,77,.07) 55%,transparent 78%,rgba(36,27,77,.12)),
+  linear-gradient(31deg,transparent 52%,rgba(36,27,77,.09) 70%,transparent 88%)!important}
+#screen-game .game-grid{gap:0!important;padding:0!important;margin:0!important;width:100%}
+#screen-game .canvas-panel{padding:0!important;border:0!important;box-shadow:none!important;min-width:0}
+#screen-game .canvas-wrap{border:0!important;border-radius:0!important;box-shadow:none!important;
+  margin:0!important;width:100%!important;height:100%}
+#screen-game canvas#board{width:100%!important;height:100%!important;margin:0!important;
+  min-width:0!important;aspect-ratio:auto;display:block;background:transparent}
+#screen-game .players-panel,#screen-game .chat-panel{border:0;box-shadow:none;border-radius:0}
+#screen-game .players-panel{border-right:3px dashed rgba(124,58,237,.35)}
+#screen-game .chat-panel{border-left:3px dashed rgba(124,58,237,.35)}
+@media(max-width:640px){
+  body.on-home .menu-content{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  body.on-home .game-title{font-size:clamp(30px,9vw,40px)}
+  body.on-home .game-title.sticker-logo{-webkit-text-stroke:4px #4c1d95}
+  body.on-home .mode-arrows svg{height:36px}
+  body.on-home .menu-buttons{width:100%;gap:8px}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{
+    height:clamp(200px,30dvh,270px);min-height:200px;padding:42px 8px 40px}
+  body.on-home .menu-buttons.setup-open-left{grid-template-columns:1.65fr .85fr!important}
+  body.on-home .menu-buttons.setup-open-right{grid-template-columns:.85fr 1.65fr!important}
+  body.on-home .menu-buttons .setup-card:not(.hidden){
+    height:clamp(260px,42dvh,380px);max-height:clamp(260px,42dvh,380px);
+    grid-template-columns:1fr;padding:26px 8px 8px}
+  .setup-card .setup-field{grid-column:1/-1}
+  body.on-home .char-left{left:-84px;bottom:14%;width:165px}
+  body.on-home .char-right{right:-80px;top:10%;width:165px}
+  .menu-scene:has(.menu-btn.play:hover) .char-left{transform:translate(38px,-14px) rotate(-12deg) scale(1.14)}
+  .menu-scene:has(.menu-btn.create-home:hover) .char-right{transform:translate(-38px,22px) rotate(12deg) scale(1.14)}
+  body.on-home .free-draw-banner{padding:6px 12px 15px;width:94vw}
+  .game-start-scene .start-timer-deco{top:56px}
+  .game-start-scene .start-word-deco{top:112px}
+  #screen-game .players-panel{border-right:0}
+  #screen-game .chat-panel{border-left:0}
+}
