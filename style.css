@@ -934,3 +934,128 @@ body.on-home .menu-buttons{width:min(980px,94vw);margin-bottom:2vh}
 @media(max-width:640px){
   body.on-home .menu-buttons{width:100%}
 }
+
+/* ===== BUILD 20261208-32: phone view + PC view optimization ===== */
+html,body{overflow-x:clip;max-width:100%}
+main{width:100%}
+img,svg,canvas{max-width:100%}
+.modal-card,.home-popup{max-width:calc(100vw - 24px);max-height:92dvh;overflow-y:auto}
+.card{min-width:0}
+.friends-list li,.player-row,.msg{min-width:0}
+
+/* ---- PC / wide: pura full-screen use, bada canvas, side panels fit ---- */
+@media(min-width:1024px){
+  main{max-width:1680px;padding:0 12px;margin:12px auto 20px}
+  .topnav{max-width:1680px;width:calc(100% - 24px)}
+  .card{width:min(880px,100%)}
+  body.on-home .menu-buttons{width:min(1120px,94vw)}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:min(32dvh,264px);font-size:clamp(34px,3.4vw,48px)}
+  body.on-home .menu-btn.create-home{font-size:clamp(28px,2.8vw,40px)}
+  body.on-home .game-title{font-size:clamp(72px,7vw,112px)}
+  body.on-home .choose-mode{font-size:36px}
+  body.on-home .side-char{font-size:118px;top:36%}
+  body.on-home .char-left{left:clamp(8px,3vw,64px)}
+  body.on-home .char-right{right:clamp(8px,3vw,64px)}
+  .game-grid{grid-template-columns:270px minmax(0,1fr) 370px;gap:14px;align-items:stretch}
+  .players-panel,.chat-panel{max-height:calc(100dvh - 168px);overflow-y:auto}
+  .chat-panel{display:flex;flex-direction:column;overflow:hidden}
+  .chat-box{flex:1;min-height:280px;height:auto}
+  .canvas-panel{display:flex;flex-direction:column;min-width:0}
+  .canvas-wrap{width:100%}
+  canvas#board{width:min(100%,calc((100dvh - 330px)*4/3));min-width:min(100%,520px);margin:0 auto}
+  .toolbar{width:min(780px,100%)}
+  .lobby-panel .settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .leaderboard ol{font-size:14px}
+}
+/* short PC/laptop windows: home ek screen me rahe */
+@media(min-width:641px) and (max-height:720px){
+  body.on-home .home-logo{margin-top:0}
+  body.on-home .game-title{font-size:clamp(44px,6vw,68px)}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:min(26dvh,176px)}
+  body.on-home .menu-content{padding-bottom:40px}
+  body.on-home .choose-mode{font-size:24px;margin-top:6px}
+}
+
+/* ---- Tablet / small window: 3 column game toote nahi ---- */
+@media(min-width:641px) and (max-width:1023px){
+  main{padding:0 10px}
+  .topnav{width:calc(100% - 16px)}
+  .card{width:min(820px,100%)}
+  body.on-home .menu-buttons{width:min(860px,94vw)}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:min(28dvh,210px)}
+  body.on-home .side-char{font-size:84px}
+  body.on-home .char-left{left:-8px}
+  body.on-home .char-right{right:-8px}
+  .game-grid{grid-template-columns:184px minmax(0,1fr) 252px;gap:10px}
+  .players-panel,.chat-panel{padding:10px;max-height:calc(100dvh - 168px);overflow-y:auto}
+  .chat-panel{display:flex;flex-direction:column;overflow:hidden}
+  .chat-box{flex:1;min-height:220px;height:auto}
+  .canvas-panel{padding:10px;min-width:0}
+  .toolbar{width:100%;padding:8px 10px}
+  .swatch{width:26px;height:26px}
+  .hint-text{font-size:22px}
+  .lobby-panel .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ---- Phone portrait (~390px): pura phone view, ek screen, no side scroll ---- */
+@media(max-width:640px){
+  main{max-width:100vw}
+  body.on-home .menu-content{padding:max(12px,env(safe-area-inset-top)) 14px calc(48px + env(safe-area-inset-bottom))}
+  body.on-home .profile-chip{max-width:46%;min-height:48px}
+  body.on-home .chip-name{font-size:14px}
+  body.on-home .fan-btn{width:52px;height:52px;flex:none}
+  body.on-home .fan-menu{right:60px;gap:6px}
+  body.on-home .fan-item{width:44px;height:44px;flex:none}
+  body.on-home .home-logo{margin-top:1.5dvh}
+  body.on-home .game-title{font-size:clamp(38px,12.5vw,54px)}
+  body.on-home .choose-mode{font-size:clamp(20px,6vw,26px);gap:8px;margin-top:10px}
+  body.on-home .menu-buttons{grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-bottom:0}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:clamp(118px,21dvh,158px);padding:36px 8px 14px}
+  body.on-home .menu-btn.play{font-size:clamp(24px,7.5vw,32px)}
+  body.on-home .menu-btn.create-home{font-size:clamp(19px,6vw,26px)}
+  body.on-home .side-char{font-size:46px;top:29%}
+  body.on-home .char-left{left:-18px}
+  body.on-home .char-right{right:-18px}
+  .home-popup,.modal-card{width:calc(100vw - 24px);padding:18px 14px}
+  .home-popup .menu-btn.small{min-height:52px}
+  .popup-close,.modal-x{width:48px;height:48px}
+  #screen-friends .card,#screen-settings .card{width:100%;padding:16px 14px}
+  #screen-friends .join-row{gap:8px}
+  #screen-friends .join-row input{width:100%}
+  .avatar-controls button{min-height:44px}
+  /* in-game phone: bade tap target, canvas + chat ek screen me */
+  body.in-game-screen main{height:calc(100dvh - 52px)}
+  body.in-game-screen .topnav{height:44px;padding:4px 6px}
+  body.in-game-screen .icon-btn,body.in-game-screen .pill-btn{height:36px;min-height:36px}
+  body.in-game-screen .menu-drawer{top:54px}
+  #screen-game .game-top{min-height:48px}
+  #screen-game .room-box .small-btn{min-height:36px}
+  #screen-game canvas#board{height:min(25dvh,225px)}
+  #screen-game .canvas-share{padding:6px 12px;font-size:13px;top:6px;right:6px}
+  #screen-game .rate-box{top:46px;right:6px}
+  #screen-game .rate-box button{height:32px;padding:0 8px;font-size:12px}
+  #screen-game .canvas-back{width:44px;height:44px;left:6px;bottom:6px}
+  #screen-game .peek-tool{font-size:32px}
+  #screen-game .palette{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+  #screen-game .swatch{width:auto;height:24px;min-width:0}
+  #screen-game .tool-btn{height:40px;font-size:11px}
+  #screen-game .brush-dot{height:34px}
+  #screen-game .players-list{flex:0 1 auto;min-height:52px}
+  #screen-game .leaderboards{margin-top:6px;padding-top:6px;min-height:0;overflow-y:auto}
+  #screen-game .leaderboards .panel-title{font-size:12px}
+  #screen-game .leaderboard{padding:5px 7px;margin-bottom:5px;border-radius:12px}
+  #screen-game .leaderboard h3{font-size:11px;margin-bottom:2px}
+  #screen-game .leaderboard ol{font-size:11px;line-height:1.35;padding-left:16px}
+  #screen-game .leaderboard .empty{margin-left:-16px}
+  #screen-game .guess-form input{font-size:16px;min-height:44px}
+  #screen-game .guess-form button[type=submit]{min-height:44px}
+  #screen-game .lobby-panel .settings-grid label{font-size:12px}
+}
+/* bahut chhota phone */
+@media(max-width:360px){
+  body.on-home .profile-chip{max-width:40%}
+  body.on-home .fan-item{width:40px;height:40px}
+  body.on-home .fan-menu{right:56px;gap:4px}
+  #screen-game .tool-btn{font-size:10px}
+  #screen-game .hint-text{font-size:16px}
+}
