@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261208-35">
+<link rel="stylesheet" href="style.css?v=20261208-36">
 <script>
-window.BUILD_VERSION='20261208-35';
+window.BUILD_VERSION='20261208-36';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -63,7 +63,7 @@ window.BUILD_VERSION='20261208-35';
       <div class="side-char char-left" aria-hidden="true"><svg viewBox="0 0 260 200">
 <path class="paint-trail" d="M8 168 C60 130 40 96 96 84 C140 74 150 44 196 30" fill="none" stroke="#ff5fa2" stroke-width="17" stroke-linecap="round"/>
 <path d="M8 168 C60 130 40 96 96 84" fill="none" stroke="#ff8fc7" stroke-width="7" stroke-linecap="round"/>
-<g transform="rotate(38 180 70)"><rect x="158" y="6" width="44" height="104" rx="9" fill="#ffb020" stroke="#241b4d" stroke-width="6"/>
+<circle class="paint-drop" cx="196" cy="30" r="13" fill="#ff5fa2"/><circle class="paint-drop d2" cx="216" cy="52" r="8" fill="#ff8fc7"/><g transform="rotate(38 180 70)"><rect x="158" y="6" width="44" height="104" rx="9" fill="#ffb020" stroke="#241b4d" stroke-width="6"/>
 <rect x="158" y="6" width="44" height="22" rx="9" fill="#ff8fc7" stroke="#241b4d" stroke-width="5"/>
 <path d="M158 110 L180 158 L202 110 Z" fill="#ffe3b3" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
 <path d="M171 136 L180 158 L189 136 Z" fill="#241b4d"/>
@@ -72,7 +72,7 @@ window.BUILD_VERSION='20261208-35';
       <div class="side-char char-right" aria-hidden="true"><svg viewBox="0 0 260 200">
 <path class="paint-trail" d="M252 168 C200 130 220 96 164 84 C120 74 110 44 64 30" fill="none" stroke="#ff5fa2" stroke-width="17" stroke-linecap="round"/>
 <path d="M252 168 C200 130 220 96 164 84" fill="none" stroke="#ff8fc7" stroke-width="7" stroke-linecap="round"/>
-<g transform="rotate(-32 82 76)"><path d="M48 22 h68 l-8 92 q-26 14 -52 0 Z" fill="#7c3aed" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
+<circle class="paint-drop" cx="64" cy="30" r="13" fill="#ffd23f"/><circle class="paint-drop d2" cx="44" cy="54" r="8" fill="#ff5fa2"/><g transform="rotate(-32 82 76)"><path d="M48 22 h68 l-8 92 q-26 14 -52 0 Z" fill="#7c3aed" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
 <rect x="44" y="8" width="76" height="20" rx="7" fill="#5b21b6" stroke="#241b4d" stroke-width="5"/>
 <path d="M58 114 q24 20 48 0 l-6 24 q-18 10 -36 0 Z" fill="#ff5fa2" stroke="#241b4d" stroke-width="5" stroke-linejoin="round"/>
 <circle cx="72" cy="62" r="5" fill="#fff"/><circle cx="92" cy="62" r="5" fill="#fff"/>
@@ -83,26 +83,26 @@ window.BUILD_VERSION='20261208-35';
           <span id="chipAvatar" class="chip-avatar"></span>
           <span id="chipName" class="chip-name">Guest</span>
         </button>
+        <button id="homeFriendsBtn" class="home-friends-btn" type="button" aria-label="Friends" title="Friends">👥</button>
         <div class="home-top-actions">
           <div class="fan-wrap">
-            <button id="fanBtn" class="fan-btn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+            <button id="fanBtn" class="fan-btn" type="button" data-tip="Menu" aria-label="Menu" aria-expanded="false">☰</button>
             <div id="fanMenu" class="fan-menu" aria-hidden="true">
               <button type="button" class="fan-item" data-fan="help" data-tip="Instructions" aria-label="Instructions">?</button>
               <button type="button" class="fan-item" data-fan="volume" data-tip="Volume" aria-label="Volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3 2.4 8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-              <button type="button" class="fan-item" data-fan="people" data-tip="Participants" aria-label="Participants"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.8 20c.7-3.6 3-5.4 6.2-5.4s5.5 1.8 6.2 5.4" fill="currentColor"/><circle cx="17.4" cy="9" r="2.7" fill="currentColor" opacity=".75"/><path d="M16.6 14.8c2.6.2 4.2 1.8 4.8 4.7h-4.2c-.3-2-.5-3.6-.6-4.7z" fill="currentColor" opacity=".75"/></svg></button>
+              <button type="button" class="fan-item" data-fan="settings" data-tip="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
             </div>
           </div>
         </div>
       </div>
       <div class="home-logo">
-        <span class="you-pill">YOU</span>
         <h1 class="game-title"><span class="t-draw">Draw</span> <span class="t-amp">&amp;</span> <span class="t-guess">Guess</span></h1>
-        <p class="sub menu-sub"><span class="logo-pill">Draw the word. Friends guess it.</span></p>
-      </div>
+        </div>
+      <div class="host-label" id="hostNameLabel">Guest</div>
       <div class="choose-mode" aria-hidden="true"><span class="choose-text">Choose a mode</span>
-        <span class="mode-arrows"><svg class="squiggle-arrow left" viewBox="0 0 90 64"><path d="M78 6 C60 34 42 30 24 48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M12 34 L22 52 L40 46" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="squiggle-arrow right" viewBox="0 0 90 64"><path d="M12 6 C30 34 48 30 66 48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M50 46 L68 52 L78 34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="home-spacer"></div>
+        <span class="mode-arrows"><svg class="squiggle-arrow left" viewBox="0 0 120 92"><path d="M108 8 C84 20 96 38 70 46 C48 53 44 66 26 80" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M12 58 L24 84 L50 74" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="squiggle-arrow right" viewBox="0 0 120 92"><path d="M12 8 C36 20 24 38 50 46 C72 53 76 66 94 80" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M70 74 L96 84 L108 58" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="home-spacer"></div>
       <nav class="menu-buttons" aria-label="Main menu">
-        <button id="playBtn" class="menu-btn play mode-card" type="button" aria-expanded="false"><span class="mode-name">PLAY!</span><span class="mode-desc">Classic rounds — draw it, friends guess it!</span><span class="mode-ribbon">2+ Players</span></button>
+        <button id="playBtn" class="menu-btn play mode-card" type="button" aria-expanded="false"><span class="mode-name">CLASSIC!</span><span class="mode-desc">Classic rounds — draw it, friends guess it!</span><span class="mode-ribbon">2+ Players</span></button>
         <button id="createRoomHomeBtn" class="menu-btn create-home mode-card" type="button"><span class="mode-name">CREATE!</span><span class="mode-desc">Make your room &amp; invite friends!</span><span class="mode-ribbon">Host + Friends</span></button>
         <div id="playPanel" class="play-panel home-popup hidden">
           <button id="playPanelClose" class="popup-close" type="button" aria-label="Close">✕</button>
@@ -139,6 +139,10 @@ window.BUILD_VERSION='20261208-35';
           <div class="setup-field"><span class="setup-label">Difficulty</span>
             <div class="seg-row" data-setup="difficulty"><button type="button" data-val="easy">Easy</button><button type="button" data-val="medium">Medium</button><button type="button" data-val="hard">Hard</button></div></div>
           <button id="setupStartBtn" class="setup-start" type="button">START!</button>
+          <div class="setup-alt">
+            <div class="join-row"><input id="setupJoinCode" maxlength="5" placeholder="Room code se join karo" autocapitalize="characters" autocomplete="off"><button id="setupJoinBtn" class="big-btn blue" type="button">Join</button></div>
+            <button id="setupAiBtn" class="menu-btn small teal" type="button">🤖 Play with AI</button>
+          </div>
         </div>
         <div id="homeFriendsPanel" class="home-popup hidden">
               <button id="homeFriendsClose" class="popup-close" type="button" aria-label="Close">✕</button>
@@ -149,6 +153,7 @@ window.BUILD_VERSION='20261208-35';
           <button class="small-btn" data-nav="friends">👥 Manage Friends / Add by UID</button>
         </div>
       </nav>
+      <button id="freeDrawBtn" class="free-draw-banner" type="button"><span class="fd-title">FREE DRAW!</span><span class="fd-sub">SKETCH SOLO OR SIDE BY SIDE!</span></button>
       </div>
     </div>
     <div class="card glass howto home-popup hidden" id="howtoCard">
@@ -435,6 +440,6 @@ window.BUILD_VERSION='20261208-35';
 </div>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261208-35"></script>
+<script src="app.js?v=20261208-36"></script>
 </body>
 </html>

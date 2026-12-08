@@ -106,7 +106,7 @@ function avatarSVG(a,size){
 function renderAvatar(){ const p1=$('avatarPreview'),p2=$('avatarPreview2');
   if(p1)p1.innerHTML=avatarSVG(); if(p2)p2.innerHTML=avatarSVG();
   const chip=$('chipAvatar');if(chip)chip.innerHTML=avatarSVG();
-  const chipName=$('chipName');if(chipName)chipName.textContent=myName||'Guest'; }
+  const chipName=$('chipName');if(chipName)chipName.textContent=myName||'Guest';const hn=$('hostNameLabel');if(hn)hn.textContent=myName||'Guest'; }
 function guestName(){return 'Guest'+String(friendCode||'').slice(-4)}
 function renderIdentity(){
   const st=$('usernameStatus');
@@ -246,7 +246,7 @@ document.addEventListener('pointerout',e=>{if(e.target===lastHoverEl)lastHoverEl
       fanMenu.classList.remove('open');fanBtn.setAttribute('aria-expanded','false');
       if(item.dataset.fan==='help')toggleHowto();
       else if(item.dataset.fan==='volume')showScreen('settings');
-      else if(item.dataset.fan==='people')toggleHomeFriends();
+      else if(item.dataset.fan==='settings')showScreen('settings');
     });
     document.addEventListener('click',e=>{
       if(!fanMenu.contains(e.target)&&e.target!==fanBtn)fanMenu.classList.remove('open');
@@ -1226,11 +1226,14 @@ document.querySelectorAll('#setupCard .seg-row button').forEach(b=>b.onclick=()=
   $(id).addEventListener('change',e=>{setupSettings[key]=cast(e.target.value);saveSetupSettings()});
 });
 $('setupClose').onclick=()=>$('setupCard').classList.add('hidden');
+$('setupJoinBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();$('setupCard').classList.add('hidden');joinRoom($('setupJoinCode').value)})};
+$('setupAiBtn').onclick=()=>{requireIdentity(()=>{$('setupCard').classList.add('hidden');startAiMode()})};
+const _hfb=$('homeFriendsBtn');if(_hfb)_hfb.onclick=()=>toggleHomeFriends();
+const _fdb=$('freeDrawBtn');if(_fdb)_fdb.onclick=()=>requireIdentity(()=>startAiMode());
 $('setupStartBtn').onclick=()=>{
   saveSetupSettings();sfx.gameStart();
   $('setupCard').classList.add('hidden');
-  if(setupMode==='room'){if(aiMode)quitAiMode();createRoom()}
-  else togglePlayPanel();
+  if(aiMode)quitAiMode();createRoom();
 };
 
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
