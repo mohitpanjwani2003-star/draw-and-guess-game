@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261208-29">
+<link rel="stylesheet" href="style.css?v=20261208-30">
 <script>
-window.BUILD_VERSION='20261208-29';
+window.BUILD_VERSION='20261208-30';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -57,6 +57,8 @@ window.BUILD_VERSION='20261208-29';
         <path d="M0 390 Q200 320 420 385 T800 375 V520 H0 Z" fill="#8fd14f"/>
         <path d="M0 450 Q260 395 520 445 T800 440 V520 H0 Z" fill="#69b83a"/>
       </svg>
+      <div class="side-char char-left" aria-hidden="true"><span class="char-eyes">• •</span>✏️</div>
+      <div class="side-char char-right" aria-hidden="true"><span class="char-eyes">• •</span>🖌️</div>
       <div class="menu-content">
       <div class="home-topbar">
         <button id="profileChip" class="profile-chip" type="button" aria-label="Edit profile">
@@ -66,13 +68,21 @@ window.BUILD_VERSION='20261208-29';
         <div class="home-top-actions">
           <button id="homeHelpBtn" class="home-icon-btn" type="button" aria-label="How to play" title="How to play">?</button>
           <button id="homeGearBtn" class="home-icon-btn" type="button" aria-label="Options" title="Options">⚙️</button>
+          <div class="fan-wrap">
+            <button id="fanBtn" class="fan-btn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+            <div id="fanMenu" class="fan-menu" aria-hidden="true">
+              <button type="button" class="fan-item" data-fan="help" data-tip="Instructions" aria-label="Instructions">?</button>
+              <button type="button" class="fan-item" data-fan="volume" data-tip="Volume" aria-label="Volume">🔊</button>
+              <button type="button" class="fan-item" data-fan="people" data-tip="Participants" aria-label="Participants">👥</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="home-logo">
         <h1 class="game-title"><span class="t-draw">Draw</span> <span class="t-amp">&amp;</span> <span class="t-guess">Guess</span></h1>
-        <p class="sub menu-sub">Draw the word. Friends guess it.</p>
+        <p class="sub menu-sub"><span class="logo-pill">Draw the word. Friends guess it.</span></p>
       </div>
-      <div class="home-spacer"></div>
+      <div class="choose-mode" aria-hidden="true"><span class="curve-arrow left">↩</span> Choose a mode <span class="curve-arrow right">↪</span></div><div class="home-spacer"></div>
       <nav class="menu-buttons" aria-label="Main menu">
         <button id="playBtn" class="menu-btn play" type="button" aria-expanded="false">▶ PLAY</button>
         <button id="createRoomHomeBtn" class="menu-btn create-home" type="button">＋ Create Room</button>
@@ -262,6 +272,13 @@ window.BUILD_VERSION='20261208-29';
             <button id="rateUpBtn" title="Good drawing">👍 Like <span id="likeCount">0</span></button>
             <button id="rateDownBtn" title="Bad drawing">👎 Dislike <span id="dislikeCount">0</span></button>
           </div>
+          <button id="canvasShareBtn" class="canvas-share" type="button">🔗 Share</button>
+          <button id="canvasBackBtn" class="canvas-back" type="button" aria-label="Back">←</button>
+          <div class="peek-tools" aria-label="Drawing tools">
+            <button type="button" class="peek-tool tube" data-peek="fill" title="Fill" aria-label="Fill">🧴</button>
+            <button type="button" class="peek-tool pencil" data-peek="brush" title="Pencil" aria-label="Pencil">✏️<i></i></button>
+            <button type="button" class="peek-tool bomb" data-peek="clear" title="Clear" aria-label="Clear">💣<i></i></button>
+          </div>
           <div id="overlay" class="overlay hidden"></div>
         </div>
 
@@ -358,6 +375,6 @@ window.BUILD_VERSION='20261208-29';
 
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261208-29"></script>
+<script src="app.js?v=20261208-30"></script>
 </body>
 </html>

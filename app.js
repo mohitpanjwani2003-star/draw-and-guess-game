@@ -213,7 +213,7 @@ const sfx={
   leave:()=>playSfx('leave',()=>{beep(587,.09,'sine',0,.55);beep(440,.12,'sine',.08,.55)}),
   settings:()=>playSfx('settings',()=>beep(880,.06,'triangle',0,.4)),
   start:()=>playSfx('start',()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.13,'triangle',i*.09,.7))}),
-  draw:()=>{const n=Date.now();if(sfx._d&&n-sfx._d<150)return;sfx._d=n;beep(900+Math.random()*700,.05,'sawtooth',0,.05)},
+  draw:()=>{}, /* no drawing scratch sound */
   winner:()=>playSfx('winner',()=>{[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>beep(f,.24,'triangle',i*.14,.85))})
 };
 /* Sab me sounds: har button/menu click aur settings change par halka sound. */
@@ -223,6 +223,44 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   if(e.target.matches&&e.target.matches('select,input[type="checkbox"],input[type="range"]'))sfx.settings();
 });
+/* BUILD 30: hover pop (only after audio unlocked), hamburger fan-out, peek tools */
+let lastHoverAt=0,lastHoverEl=null;
+document.addEventListener('pointerover',e=>{
+  if(!audioUnlocked||e.pointerType==='touch')return;
+  const b=e.target.closest&&e.target.closest('button,.swatch,.fan-item,.peek-tool');
+  if(!b||b===lastHoverEl)return;
+  const now=Date.now(); if(now-lastHoverAt<90)return;
+  lastHoverAt=now;lastHoverEl=b;beep(760,.045,'sine',0,.22);
+});
+document.addEventListener('pointerout',e=>{if(e.target===lastHoverEl)lastHoverEl=null});
+(function(){
+  const fanBtn=$('fanBtn'),fanMenu=$('fanMenu');
+  if(fanBtn&&fanMenu){
+    fanBtn.onclick=e=>{e.stopPropagation();
+      const open=fanMenu.classList.toggle('open');
+      fanBtn.setAttribute('aria-expanded',open?'true':'false');
+      fanMenu.setAttribute('aria-hidden',open?'false':'true');};
+    fanMenu.addEventListener('click',e=>{
+      const item=e.target.closest('[data-fan]'); if(!item)return;
+      fanMenu.classList.remove('open');fanBtn.setAttribute('aria-expanded','false');
+      if(item.dataset.fan==='help')$('homeHelpBtn').click();
+      else if(item.dataset.fan==='volume')$('homeGearBtn').click();
+      else if(item.dataset.fan==='people')$('homeFriendsBtn').click();
+    });
+    document.addEventListener('click',e=>{
+      if(!fanMenu.contains(e.target)&&e.target!==fanBtn)fanMenu.classList.remove('open');
+    });
+  }
+  document.querySelectorAll('.peek-tool').forEach(b=>{
+    b.onclick=()=>{
+      if(b.dataset.peek==='clear'){$('clearBtn').click();return}
+      const t=document.querySelector('.tool-btn[data-tool="'+b.dataset.peek+'"]');
+      if(t)t.click();
+    };
+  });
+  const share=$('canvasShareBtn'); if(share)share.onclick=()=>$('copyRoomLinkBtn').click();
+  const back=$('canvasBackBtn'); if(back)back.onclick=()=>$('backBtn').click();
+})();
 let lastTickSecond=null,lastTickPhase='';
 function timerTickSound(left,phase){
   left=Math.ceil(left);
