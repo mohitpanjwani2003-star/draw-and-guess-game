@@ -2221,10 +2221,14 @@ $('guessInput').addEventListener('input',e=>$('guessCounter').textContent=e.targ
 $('guessForm').addEventListener('submit',e=>{
   e.preventDefault();
   const v=$('guessInput').value.trim();if(!v)return;
+  const keepY=window.scrollY,keepX=window.scrollX;
   $('guessInput').value='';$('guessCounter').textContent='0/60';
   showLatestGuess(myName||'You',v,null);
   if((inRoom||aiMode)&&state)sendToHost({type:'guess',text:v});
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
+  // guess submit par page scroll jump na ho: header/timer screen par rahein
+  requestAnimationFrame(()=>{if(window.scrollY!==keepY||window.scrollX!==keepX)window.scrollTo(keepX,keepY);
+    try{$('guessInput').focus({preventScroll:true})}catch(_){}});
 });
 /* ---------- profile modal ---------- */
 let profilePlayer=null;

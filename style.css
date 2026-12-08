@@ -1973,3 +1973,111 @@ body.in-game-screen main{max-width:none;width:100%;margin:0;padding:0}
 }
 #screen-game .canvas-wrap{flex:1 1 auto;min-height:340px}
 @media(max-width:640px){#screen-game .canvas-wrap{min-height:250px}}
+
+/* ===== BUILD 20261208-43: fix round 8 (logic untouched: chat/names/drawing/auto-role) ===== */
+/* 1 logo bubble letters thick purple, host label pura visible, logo na dhake */
+body.on-home .home-logo{margin:0 0 16px;position:relative;z-index:3}
+body.on-home .game-title.sticker-logo,.splash-logo,.start-logo{
+  font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,sans-serif;
+  font-weight:900;letter-spacing:.02em;paint-order:stroke fill;
+  -webkit-text-stroke:8px #4c1d95;
+  text-shadow:0 7px 0 #4c1d95,6px 12px 0 rgba(76,29,149,.45),0 20px 26px rgba(20,10,60,.35)}
+body.on-home .game-title.sticker-logo::before,.splash-logo::before,.start-logo::before{
+  inset:-.06em -.02em;background:transparent;border:0;box-shadow:none}
+body.on-home .game-title{font-size:clamp(40px,5.6vw,64px);line-height:1.05}
+body.on-home .host-label{position:relative;z-index:5;display:inline-block;margin:14px auto 4px;
+  background:#ffd23f!important;color:#241b4d;border:3px solid #241b4d!important;border-radius:999px;
+  box-shadow:0 4px 0 #241b4d!important;padding:5px 26px;font-size:clamp(16px,2.4vw,22px);
+  font-weight:900;letter-spacing:2px;text-transform:uppercase;transform:rotate(-2deg)}
+body.on-home .choose-mode{margin-top:8px;position:relative;z-index:4}
+/* 2 taller paint blob, chhota highlight, connected drips, text clear */
+body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{
+  height:min(50dvh,470px);min-height:330px;padding:64px 30px 52px;gap:10px}
+body.on-home .mode-desc{position:relative;z-index:4;max-width:24ch;padding:0 26px;
+  text-shadow:0 2px 0 rgba(255,255,255,.65)}
+body.on-home .mode-name{position:relative;z-index:4;margin-top:6px}
+/* 3 brush overlap text bahar, tube stream Blitz andar, hover paint-out */
+body.on-home .char-left{left:calc(50% - 620px);bottom:1%;width:clamp(240px,27vw,360px);z-index:6}
+body.on-home .char-right{right:calc(50% - 620px);top:2%;width:clamp(240px,27vw,360px);z-index:6}
+.menu-scene:has(.menu-btn.play:hover) .char-left{transform:translate(84px,-26px) rotate(-13deg) scale(1.18)}
+.menu-scene:has(.menu-btn.create-home:hover) .char-right{transform:translate(-78px,44px) rotate(13deg) scale(1.18)}
+.menu-scene:has(.menu-btn.play:hover) .char-left .paint-trail,
+.menu-scene:has(.menu-btn.create-home:hover) .char-right .paint-trail{
+  stroke-width:46;stroke-dasharray:14 8;animation:paintFlow .26s linear infinite}
+.menu-scene:has(.menu-btn.play:hover) .paint-drop,
+.menu-scene:has(.menu-btn.create-home:hover) .paint-drop{transform:scale(2.2)}
+/* 4 setup compact cream, extra options rakho */
+body.on-home .menu-buttons .setup-card:not(.hidden){display:grid;grid-template-columns:1fr 1fr;
+  gap:5px 10px;background:#fff8e7;border:3px solid #4c1d95;border-radius:24px;
+  box-shadow:0 8px 0 rgba(76,29,149,.45);padding:24px 12px 12px;
+  max-height:calc(100dvh - 150px);overflow-y:auto}
+.setup-card .popup-title{font-size:20px;margin:0}
+.setup-card .setup-desc{font-size:11px;margin:0}
+.setup-card .setup-label{font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+.setup-card .seg-row,.setup-card .pill-row{gap:3px}
+.setup-card .seg-row button,.setup-card .pill-row button{min-height:26px!important;
+  padding:3px 7px!important;font-size:11px;border-width:2px}
+.setup-card .setup-start{padding:9px;margin:4px 0 2px;font-size:17px}
+.setup-card .setup-alt{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:2px;padding-top:6px}
+.setup-card .setup-alt .join-row{grid-column:1/-1}
+.setup-card .setup-alt .menu-btn.small{min-height:32px;padding:5px;font-size:12px}
+/* 5 start crumpled paper texture logo/menu/timer/word */
+.game-start-scene{background:#fffdf6!important}
+.game-start-scene .start-paper{inset:0;border-radius:0;box-shadow:none;background-color:#fffdf6;
+  background-image:
+    linear-gradient(104deg,rgba(36,27,77,.22),transparent 20%,rgba(36,27,77,.11) 44%,transparent 62%,rgba(36,27,77,.22)),
+    linear-gradient(31deg,transparent 46%,rgba(36,27,77,.17) 63%,transparent 81%),
+    linear-gradient(168deg,transparent 24%,rgba(36,27,77,.15) 41%,transparent 57%),
+    linear-gradient(72deg,transparent 60%,rgba(36,27,77,.13) 77%,transparent 91%),
+    radial-gradient(ellipse at 18% 14%,rgba(36,27,77,.15),transparent 44%),
+    radial-gradient(ellipse at 84% 88%,rgba(36,27,77,.17),transparent 48%);
+  background-size:100% 100%}
+.game-start-scene .start-splat{display:none!important}
+.game-start-scene .start-logo,.game-start-scene .start-menu-dot,
+.game-start-scene .start-timer-deco,.game-start-scene .start-word-deco{z-index:5}
+.game-start-scene .start-scene-title{color:#7c3aed;-webkit-text-stroke:0;
+  text-shadow:3px 3px 0 #ffd23f,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 8px 0 rgba(76,29,149,.35)}
+.game-start-scene .start-writing{color:#241b4d;text-shadow:none}
+/* 6 live guess plain paper par: green naam + handwritten, sahi par green pill */
+#screen-game .latest-guess-paper{background:transparent!important;border:0!important;
+  box-shadow:none!important;padding:0;right:18px;bottom:104px;z-index:60;pointer-events:none}
+#screen-game .latest-guess-name{color:#16a34a;font-weight:900;font-size:17px;margin-right:8px}
+#screen-game .latest-guess-text{font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",cursive;
+  color:#111;font-size:24px;font-weight:700}
+#screen-game .latest-guess-bonus{display:block;width:max-content;margin-top:5px;
+  background:#22c55e;color:#fff;border-radius:999px;padding:3px 12px;font-weight:900}
+#screen-game .latest-guess-bonus.hidden{display:none}
+/* 7 full-bleed crumpled paper, gutters nahi, scroll jump fix, panels visible */
+body.in-game-screen{background:#fffdf6;height:100dvh;overflow:hidden}
+body.in-game-screen .topnav{background:#fffdf6;border:0;box-shadow:none;border-radius:0;margin:0;width:100%;max-width:none}
+body.in-game-screen main{max-width:none;width:100%;margin:0;padding:0;height:calc(100dvh - 58px)}
+#screen-game{background:#fffdf6;width:100%;height:100%;display:flex;flex-direction:column;gap:0}
+#screen-game .game-top{background:#fffdf6;border:0;box-shadow:none;border-radius:0;flex:none}
+#screen-game .game-grid{flex:1;min-height:0;gap:0;padding:0;margin:0;width:100%;align-items:stretch}
+#screen-game .canvas-panel{padding:0!important;background:#fffdf6!important;border:0!important;
+  box-shadow:none!important;min-width:0;min-height:0;display:flex;flex-direction:column}
+#screen-game .canvas-wrap{flex:1 1 auto;min-height:0;border:0!important;border-radius:0;
+  box-shadow:none!important;margin:0;width:100%;background-color:#fffdf6}
+#screen-game .players-panel,#screen-game .chat-panel{background:#fffdf6!important;border:0;
+  border-radius:0;box-shadow:none;min-height:0;overflow-y:auto}
+#screen-game .players-panel{border-right:3px dashed rgba(124,58,237,.35)}
+#screen-game .chat-panel{border-left:3px dashed rgba(124,58,237,.35);display:flex;flex-direction:column}
+#screen-game .chat-box{overscroll-behavior:contain}
+#screen-game .paper-guess-form{overscroll-behavior:contain}
+@media(max-width:640px){
+  body.on-home .game-title{font-size:clamp(34px,10vw,46px)}
+  body.on-home .game-title.sticker-logo{-webkit-text-stroke:6px #4c1d95}
+  body.on-home .host-label{margin-top:12px;padding:4px 20px}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:clamp(270px,38dvh,350px);min-height:270px;padding:48px 14px 42px}
+  body.on-home .mode-desc{padding:0 10px}
+  body.on-home .char-left{left:-64px;bottom:4%;width:185px}
+  body.on-home .char-right{right:-60px;top:4%;width:185px}
+  .menu-scene:has(.menu-btn.play:hover) .char-left{transform:translate(46px,-16px) rotate(-13deg) scale(1.15)}
+  .menu-scene:has(.menu-btn.create-home:hover) .char-right{transform:translate(-42px,26px) rotate(13deg) scale(1.15)}
+  body.on-home .menu-buttons .setup-card:not(.hidden){max-height:calc(100dvh - 120px)}
+  #screen-game .latest-guess-paper{right:10px;bottom:86px}
+  #screen-game .latest-guess-text{font-size:19px}
+  #screen-game .players-panel{border-right:0}
+  #screen-game .chat-panel{border-left:0}
+  body.in-game-screen main{height:calc(100dvh - 52px)}
+}
