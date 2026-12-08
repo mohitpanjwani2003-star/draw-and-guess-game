@@ -75,7 +75,8 @@ let friends=store.get('friends',[]); // {code,name,legacyCode?}
   });
   friends=migrated;store.set('friends',friends);
 }
-let volume=store.get('volume',80), muted=store.get('muted',false);
+let volume=store.get('volume',100), muted=store.get('muted',false);
+if(volume<50){volume=100;store.set('volume',100)} /* purana dheema volume reset: sound sunai de */
 let voiceAnnouncements=store.get('voiceAnnouncements',true);
 let musicVolume=store.get('musicVolume',0), aiDifficulty=store.get('aiDifficulty','medium');
 let mutedPlayers=new Set(store.get('mutedPlayers',[]));
@@ -162,10 +163,13 @@ function unlockAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended')audioCtx.resume();
+    if(!audioUnlocked){const b=audioCtx.createBuffer(1,1,22050),src=audioCtx.createBufferSource();
+      src.buffer=b;src.connect(audioCtx.destination);src.start(0);}
     audioUnlocked=true;
   }catch(e){}
 }
-document.addEventListener('pointerdown',unlockAudio);
+document.addEventListener('pointerdown',unlockAudio,{capture:true});
+document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
   if(muted||volume<=0)return;
@@ -176,7 +180,7 @@ function beep(freq,dur,type,delay,gainScale){
       try{
         const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type=type||'sine';o.frequency.value=freq;
-        g.gain.setValueAtTime(volume/100*0.11*(gainScale||1),t);
+        g.gain.setValueAtTime(Math.min(.5,volume/100*0.24*(gainScale||1)),t);
         g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(audioCtx.destination);
         o.start(t);o.stop(t+dur+0.02);
       }catch(e){}
@@ -201,10 +205,10 @@ const sfx={
   choose:()=>playSfx('choose',()=>{beep(700,.07,'triangle',0,.65);beep(933,.09,'triangle',.06,.65)}),
   round:()=>playSfx('round',()=>{beep(659,.1,'triangle',0,.7);beep(784,.13,'triangle',.09,.7)}),
   end:()=>playSfx('end',()=>{beep(659,.12,'triangle',0,.7);beep(523,.16,'triangle',.11,.7)}),
-  tick:()=>beep(980,.045,'sine',0,.38),
+  tick:()=>beep(980,.06,'sine',0,.8),
   timeUp:()=>playSfx('timeUp',()=>{beep(880,.14,'triangle',0,.85);beep(659,.16,'triangle',.13,.85);beep(440,.24,'triangle',.28,.85)}),
   win:()=>playSfx('win',()=>{[523,659,784,1047,1319].forEach((f,i)=>beep(f,.2,'triangle',i*.13,.85))}),
-  click:()=>playSfx('click',()=>beep(620,.05,'triangle',0,.35)),
+  click:()=>playSfx('click',()=>{beep(620,.07,'triangle',0,.9);beep(930,.06,'sine',.03,.6)}),
   chat:()=>playSfx('chat',()=>beep(740,.06,'sine',0,.4)),
   wrong:()=>playSfx('wrong',()=>{beep(330,.12,'sawtooth',0,.35);beep(220,.16,'sawtooth',.1,.35)}),
   like:()=>playSfx('like',()=>{[587,880,1175].forEach((f,i)=>beep(f,.11,'sine',i*.06,.6))}),
@@ -230,7 +234,7 @@ document.addEventListener('pointerover',e=>{
   const b=e.target.closest&&e.target.closest('button,.swatch,.fan-item,.peek-tool');
   if(!b||b===lastHoverEl)return;
   const now=Date.now(); if(now-lastHoverAt<90)return;
-  lastHoverAt=now;lastHoverEl=b;beep(760,.045,'sine',0,.22);
+  lastHoverAt=now;lastHoverEl=b;beep(760,.05,'sine',0,.55);
 });
 document.addEventListener('pointerout',e=>{if(e.target===lastHoverEl)lastHoverEl=null});
 (function(){
@@ -258,7 +262,7 @@ document.addEventListener('pointerout',e=>{if(e.target===lastHoverEl)lastHoverEl
       if(t)t.click();
     };
   });
-  const share=$('canvasShareBtn'); if(share)share.onclick=()=>$('copyRoomLinkBtn').click();
+  const share=$('canvasShareBtn'); if(share)share.onclick=()=>copyText(roomLink(),'Room link copied!');
   const back=$('canvasBackBtn'); if(back)back.onclick=()=>$('backBtn').click();
 })();
 
@@ -336,7 +340,6 @@ function showScreen(name,push){
   document.body.classList.toggle('on-home',name==='home');
   ['home','friends','settings','game'].forEach(s=>$('screen-'+s).classList.toggle('hidden',s!==name));
   $('menuDrawer').classList.add('hidden');
-  $('menuLeaveBtn').classList.toggle('hidden',!inRoom);
   if(name==='friends')renderFriends();
   if(name==='home'&&typeof renderHomeFriends==='function'){renderHomeFriends();if(friends.length)refreshFriendStatus()}
   window.scrollTo({top:0});
@@ -344,7 +347,7 @@ function showScreen(name,push){
 $('backBtn').onclick=()=>{const prev=screenStack.pop();showScreen(prev||'home',false)};
 $('menuBtn').onclick=e=>{e.stopPropagation();
   if(inRoom||aiMode){$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')}
-  else{$('menuDrawer').classList.toggle('hidden');$('menuLeaveBtn').classList.toggle('hidden',!inRoom)}};
+  else{$('menuDrawer').classList.toggle('hidden')}};
 $('pauseClose').onclick=()=>$('pauseModal').classList.add('hidden');
 $('pauseResumeBtn').onclick=()=>{$('pauseModal').classList.add('hidden')};
 $('pauseOptionsBtn').onclick=()=>{$('pauseModal').classList.add('hidden');showScreen('settings')};
@@ -390,9 +393,10 @@ renderMyUid();
 $('volumeInput').value=volume;$('muteInput').checked=muted;
 function volLabel(){$('volumeLabel').textContent='('+volume+'%)'}
 volLabel();
-$('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();};
+$('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();unlockAudio();sfx.click()};
 $('muteInput').onchange=e=>{muted=e.target.checked;store.set('muted',muted);
-  if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}};
+  if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}
+  else{unlockAudio();sfx.correct()}};
 $('voiceAnnounceInput').checked=voiceAnnouncements;
 $('voiceAnnounceInput').onchange=e=>{voiceAnnouncements=e.target.checked;
   store.set('voiceAnnouncements',voiceAnnouncements);
@@ -1021,7 +1025,7 @@ function ensureName(){
 let recentJoinCode='';
 function renderRecentJoinCode(){
   const chip=$('recentJoinChip');if(!chip)return;
-  const input=$('joinCodeInput');
+  const input=$('setupJoinCode');
   const inputCode=input?normalizeShortCode(input.value):'';
   /* Never duplicate: if the input already shows the recent code, hide chip. */
   if(recentJoinCode&&inputCode!==recentJoinCode){
@@ -1051,11 +1055,11 @@ function clearRecentJoinCode(){
   const saved=normalizeShortCode(store.get('recentJoinCode',''));
   recentJoinCode=isShortCode(saved)?saved:'';
   if(!recentJoinCode)store.set('recentJoinCode','');
-  $('joinCodeInput').value=''; // Join input always opens empty
+  $('setupJoinCode').value=''; // Join input always opens empty
   renderRecentJoinCode();
 })();
-$('joinCodeInput').addEventListener('input',renderRecentJoinCode);
-$('recentJoinChip').onclick=()=>{$('joinCodeInput').value=recentJoinCode;renderRecentJoinCode();$('joinCodeInput').focus()};
+$('setupJoinCode').addEventListener('input',renderRecentJoinCode);
+$('recentJoinChip').onclick=()=>{$('setupJoinCode').value=recentJoinCode;renderRecentJoinCode();$('setupJoinCode').focus()};
 $('recentJoinChip').addEventListener('contextmenu',e=>{e.preventDefault();clearRecentJoinCode();toast('Recent room cleared')});
 let recentChipPressTimer=null;
 $('recentJoinChip').addEventListener('pointerdown',()=>{
@@ -1163,7 +1167,7 @@ function scheduleGuestReconnect(){
   reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectToHost(false)},delay);
 }
 function leaveRoom(silent){
-  if(!silent){clearRecentJoinCode();const ji=$('joinCodeInput');if(ji)ji.value=''}
+  if(!silent){clearRecentJoinCode();const ji=$('setupJoinCode');if(ji)ji.value=''}
   intentionalLeave=true;
   if(!silent)clearActiveRoomSession();
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
@@ -1177,9 +1181,6 @@ function leaveRoom(silent){
   if(was)setTimeout(broadcastPresenceUpdate,300);
   if(was&&!silent)toast('Left the room');
 }
-$('createRoomBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()})};
-$('joinRoomBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})};
-$('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})});
 $('leaveRoomBtn').onclick=()=>{if(aiMode)quitAiMode();else leaveRoom();showScreen('home')};
 
 /* ===== BUILD 33: GAME SETUP card (rounds/theme/time/difficulty/...) ===== */
@@ -1200,8 +1201,8 @@ function renderSetupCard(){
   const _nav=document.querySelector('.menu-buttons');if(_nav)_nav.classList.toggle('setup-open',!$('setupCard').classList.contains('hidden'));
   $('setupTitle').textContent=setupMode==='room'?'CREATE ROOM — GAME SETUP':'GAME SETUP';
   $('setupDesc').textContent=setupMode==='room'
-    ?'Room banne se pehle settings chuno — kitne rounds, kitna time, sab yahi se set hoga!'
-    :'Kitne rounds kheloge? Apni settings chuno, phir START dabao!';
+    ?'Pick settings for your room, then hit START!'
+     :'Pick your settings, then hit START!';
 }
 function openSetupCard(mode){
   setupMode=mode;closeHomePopups('setupCard');
@@ -1219,40 +1220,27 @@ document.querySelectorAll('#setupCard .seg-row button').forEach(b=>b.onclick=()=
 });
 $('setupClose').onclick=()=>$('setupCard').classList.add('hidden');
 $('setupJoinBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();$('setupCard').classList.add('hidden');joinRoom($('setupJoinCode').value)})};
-$('setupAiBtn').onclick=()=>{requireIdentity(()=>{$('setupCard').classList.add('hidden');startAiMode()})};
 const _hfb=$('homeFriendsBtn');if(_hfb)_hfb.onclick=()=>toggleHomeFriends();
-const _hsi=$('homeSpectatorIcon');if(_hsi)_hsi.onclick=()=>toast('Spectator mode — game join karke dekho 👁');
-const _hii=$('homeInviteIcon');if(_hii)_hii.onclick=()=>toggleHomeFriends();
 const _fdb=$('freeDrawBtn');if(_fdb)_fdb.onclick=()=>requireIdentity(()=>startAiMode());
 $('setupStartBtn').onclick=()=>{
   saveSetupSettings();
   $('setupCard').classList.add('hidden');
-  requireIdentity(()=>startAiMode());
-};
-const _srb=$('setupRoomBtn');if(_srb)_srb.onclick=()=>{
-  saveSetupSettings();$('setupCard').classList.add('hidden');
-  requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()});
+  if(setupMode==='room')requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()});
+  else requireIdentity(()=>startAiMode());
 };
 
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
-  ['playPanel','homeFriendsPanel','howtoCard','setupCard'].forEach(id=>{
+  ['homeFriendsPanel','howtoCard','setupCard','homeBoardsPanel'].forEach(id=>{
     if(id!==exceptId)$(id).classList.add('hidden')});
   const _nav=document.querySelector('.menu-buttons');
   if(_nav)_nav.classList.toggle('setup-open',exceptId==='setupCard'&&!$('setupCard').classList.contains('hidden'));
-}
-function togglePlayPanel(){
-  const panel=$('playPanel'),open=panel.classList.toggle('hidden')===false;
-  if(open)closeHomePopups('playPanel');
-  $('playBtn').setAttribute('aria-expanded',String(open));
-  if(open){$('joinCodeInput').value='';renderRecentJoinCode()} // input opens empty, recent is only a chip
 }
 $('playBtn').onclick=()=>{
   // Mode click -> GAME SETUP card first (rounds/theme/time/...), START opens Play options.
   if(!$('setupCard').classList.contains('hidden')){$('setupCard').classList.add('hidden');return}
   requireIdentity(()=>openSetupCard('play'));
 };
-$('playBackBtn').onclick=()=>{$('playPanel').classList.add('hidden');$('playBtn').setAttribute('aria-expanded','false')};
 $('createRoomHomeBtn').onclick=()=>{
   requireIdentity(()=>openSetupCard('room'))};
 function toggleHowto(){
@@ -1260,21 +1248,7 @@ function toggleHowto(){
   if(open)closeHomePopups('howtoCard');
 }
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden')};
-$('playPanelClose').onclick=()=>{$('playPanel').classList.add('hidden');
-  $('playBtn').setAttribute('aria-expanded','false')};
 $('homeFriendsClose').onclick=()=>{$('homeFriendsPanel').classList.add('hidden')};
-$('playFriendsBtn').onclick=()=>{
-  if(!requireIdentity(()=>$('playFriendsBtn').click()))return;
-  if(aiMode)quitAiMode();createRoom();
-  let tries=0;const iv=setInterval(()=>{
-    tries++;
-    if(inRoom&&state){clearInterval(iv);openInviteModal()}
-    else if(tries>40)clearInterval(iv);
-  },300);
-};
-$('playAiBtn').onclick=()=>{requireIdentity(()=>startAiMode())};
-$('menuLeaveBtn').onclick=()=>{leaveRoom();showScreen('home')};
-$('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
 $('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 
 /* ---------- host authoritative logic ---------- */
@@ -2348,14 +2322,14 @@ function startAiMode(){
     players:[{id:'ai-me',name:myName||'You',avatar:avatar,friendCode:friendCode,score:0,wins:0,likes:0,dislikes:0,host:false,mic:false,connected:true},
              {id:'ai-bot',name:'AI 🤖',avatar:{face:1,eyes:3,mouth:3,hat:3,bg:4},friendCode:'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:false,connected:true}]};
   showScreen('game');$('chatBox').innerHTML='';chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
-  $('inviteInGameBtn').style.display='none';$('copyRoomLinkBtn').style.display='none';
+  $('inviteInGameBtn').style.display='none';
   sfx.gameStart();showGameStartScene('ROUND 1','Play with AI — get ready!');sysMsg('🤖 Play with AI — '+(setupSettings.rounds||3)+' rounds. AI draws, you guess. Then you draw, AI guesses!','join');
   aiNextTurn();
 }
 function quitAiMode(){
   aiClearTimers();aiMode=false;state=null;actions=[];redoStack=[];aiSegQueue=[];
   $('overlay').classList.add('hidden');
-  $('inviteInGameBtn').style.display='';$('copyRoomLinkBtn').style.display='';
+  $('inviteInGameBtn').style.display='';
   if(!inRoom)myId='';
 }
 function aiPickMediumWords(n){
@@ -2518,7 +2492,7 @@ function aiPodium(){
   if(room){
     saveRecentJoinCode(room);
     if(identitySet&&myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),600)}
-    else{$('homeStatus').textContent='You were invited to room '+room+'.';
+    else{toast('You were invited to room '+room);
       openIdentityPopup(()=>joinRoom(room))}
   }else if(identitySet&&myName){
     const active=loadActiveRoomSession();
@@ -2531,3 +2505,8 @@ function aiPodium(){
 
 /* BUILD 33 entry splash: purple drip -> blue home */
 setTimeout(()=>{const s=$('entrySplash');if(s)s.remove()},1900);
+
+/* leaderboard sirf home par, game ke andar nahi */
+(function(){const b=$('homeBoardsBtn'),p=$('homeBoardsPanel');if(!b||!p)return;
+ b.onclick=()=>{const open=p.classList.toggle('hidden')===false;if(open)closeHomePopups('homeBoardsPanel')};
+ const c=$('homeBoardsClose');if(c)c.onclick=()=>p.classList.add('hidden');})();

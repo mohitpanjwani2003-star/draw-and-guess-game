@@ -2081,3 +2081,80 @@ body.in-game-screen main{max-width:none;width:100%;margin:0;padding:0;height:cal
   #screen-game .chat-panel{border-left:0}
   body.in-game-screen main{height:calc(100dvh - 52px)}
 }
+
+/* ===== BUILD 20261208-44: duplicate hatao + phone fit (logic untouched) ===== */
+@media(max-width:640px){
+  body.on-home{overflow:hidden}
+  body.on-home .menu-content{height:100dvh;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:0;overflow:hidden}
+  body.on-home .home-topbar{flex:none}
+  body.on-home .home-logo{margin:2px 0 8px}
+  body.on-home .game-title{font-size:clamp(32px,9.5vw,42px)}
+  body.on-home .host-label{margin:8px auto 2px;padding:3px 18px;font-size:15px}
+  body.on-home .choose-mode{font-size:20px;margin-top:4px}
+  body.on-home .mode-arrows svg{height:44px;width:auto}
+  body.on-home .home-spacer{flex:.1;min-height:0}
+  body.on-home .menu-buttons{width:100%;gap:8px}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{
+    height:clamp(215px,32dvh,285px);min-height:215px;padding:40px 10px 38px;gap:6px}
+  body.on-home .mode-name{font-size:clamp(24px,7.5vw,34px)}
+  body.on-home .mode-desc{font-size:11.5px;padding:0 6px;max-width:22ch}
+  body.on-home .mode-ribbon{font-size:11px;padding:4px 14px;bottom:20px}
+  body.on-home .char-left{left:-78px;bottom:16%;width:150px;opacity:.92}
+  body.on-home .char-right{right:-74px;top:12%;width:150px;opacity:.92}
+  .home-bottom-icons{margin-top:2px;flex:none}
+  .free-draw-banner{margin-top:6px;padding:7px 14px 18px;width:94vw;flex:none}
+  .fd-title{font-size:20px}.fd-sub{font-size:10px}
+  body.on-home .menu-buttons:has(.setup-card:not(.hidden)){grid-template-columns:1fr}
+  body.on-home .menu-buttons .setup-card:not(.hidden){grid-column:1!important;
+    max-height:calc(100dvh - 190px);overflow-y:auto;padding:22px 10px 10px}
+  .setup-card .setup-alt{grid-template-columns:1fr}
+  /* game phone: canvas + players/chat ek screen, kuch clipped nahi */
+  #screen-game .game-top{flex-wrap:nowrap;gap:5px;padding:4px 6px;min-height:42px;overflow:hidden}
+  #screen-game .game-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;
+    grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"canvas canvas" "players chat";
+    gap:0;padding:0 0 52px}
+  #screen-game .canvas-panel{grid-area:canvas;min-height:0}
+  #screen-game .canvas-wrap{flex:1;min-height:150px}
+  #screen-game canvas#board{height:100%!important}
+  #screen-game .players-panel{grid-area:players;min-height:0;overflow-y:auto;padding:6px}
+  #screen-game .chat-panel{grid-area:chat;min-height:0;overflow:hidden;padding:6px}
+  #screen-game .chat-box{flex:1;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain}
+  #screen-game .toolbar{flex:none;margin-top:2px}
+  #screen-game .palette{gap:2px}
+  #screen-game .swatch{height:16px}
+  #screen-game .tools-row{gap:3px;margin-top:3px}
+  #screen-game .tool-btn{min-height:30px;padding:2px 5px;font-size:11px}
+  #screen-game .paper-guess-form{right:6px;bottom:6px;width:min(300px,74%)}
+  #screen-game .latest-guess-paper{right:8px;bottom:64px;max-width:78%}
+}
+
+/* motion: background doodles float, blob jelly, arrows wiggle, logo bob (original) */
+.doodle-field span{animation:doodleFloat 7s ease-in-out infinite}
+.doodle-field span:nth-child(3n){animation-duration:9s;animation-delay:-3s}
+.doodle-field span:nth-child(4n){animation-duration:6s;animation-delay:-2s}
+.doodle-field span:nth-child(5n){animation-duration:11s;animation-delay:-5s}
+@keyframes doodleFloat{0%,100%{translate:0 0}50%{translate:0 -16px}}
+body.on-home .home-logo{animation:logoBob 3.6s ease-in-out infinite}
+@keyframes logoBob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+body.on-home .mode-arrows svg{animation:arrowWiggle 1.15s ease-in-out infinite;transform-origin:top center}
+body.on-home .mode-arrows svg.right{animation-delay:-.55s}
+@keyframes arrowWiggle{0%,100%{rotate:-4deg;translate:0 0}50%{rotate:5deg;translate:0 8px}}
+body.on-home .menu-btn.play .mode-splat,body.on-home .menu-btn.create-home .mode-splat{
+  animation:blobJelly 4.2s ease-in-out infinite;transform-origin:50% 88%}
+body.on-home .menu-btn.create-home .mode-splat{animation-delay:-2.1s}
+@keyframes blobJelly{0%,100%{scale:1 1}30%{scale:1.025 .975}55%{scale:.985 1.02}75%{scale:1.012 .99}}
+body.on-home .side-char{animation:charBob 3.8s ease-in-out infinite}
+body.on-home .char-right{animation-delay:-1.9s}
+@keyframes charBob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.free-draw-banner{animation:bannerBob 4.4s ease-in-out infinite}
+@keyframes bannerBob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media(prefers-reduced-motion:reduce){.doodle-field span,body.on-home .home-logo,
+ body.on-home .mode-arrows svg,body.on-home .mode-splat,body.on-home .side-char,
+ .free-draw-banner{animation:none}}
+@media(max-width:640px){.doodle-field span{opacity:.55}}
+.home-boards-btn{margin-top:8px;flex:none;background:#ffd23f;color:#241b4d;font-weight:900;
+  border:3px solid #241b4d;border-radius:999px;padding:7px 22px;box-shadow:0 4px 0 #241b4d;cursor:pointer}
+#homeBoardsPanel{max-height:min(70dvh,560px);overflow-y:auto}
+#screen-game .leaderboards{display:none!important}
+@media(max-width:640px){.home-boards-btn{margin-top:5px;padding:5px 18px;font-size:13px}}
+@media(max-width:640px){body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:clamp(205px,30dvh,270px);min-height:205px}}
