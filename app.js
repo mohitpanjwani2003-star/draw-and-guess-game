@@ -275,11 +275,7 @@ function updateTimerUI(left,s){
   const box=$('timerBox'),txt=$('timerText'),fill=$('timerBarFill');
   if(!txt)return;
   const shown=Math.max(0,Math.ceil(left||0));
-  txt.textContent=shown;
-  const total=Math.max(1,timerTotalFor(s||state));
-  const pct=Math.max(0,Math.min(100,shown/total*100));
-  if(fill)fill.style.width=pct+'%';
-  if(box){box.style.setProperty('--timer-pct',pct);box.classList.toggle('urgent',shown>0&&shown<=10&&!!s&&s.phase==='drawing')}
+  txt.textContent=Math.floor(shown/60)+':'+String(shown%60).padStart(2,'0');
 }
 let startSceneTimer=null,startTypeTimer=null;
 function typeWriting(el,text,speed){
@@ -1353,6 +1349,7 @@ function hostOnData(conn,data){
   if(data.type==='guess')handleGuess(p,data.text);
   else if(data.type==='choose')chooseWord(p,data.word);
   else if(data.type==='refreshWords')refreshWords(p);
+  else if(data.type==='skipWord')skipWordHost(p);
   else if(data.type==='action'&&state.drawerId===p.id)applyAction(data.action,true);
   else if(data.type==='mic'){p.mic=!!data.on;broadcastState()}
   else if(data.type==='rate')handleRate(p,data.up);
@@ -1580,7 +1577,8 @@ function handleGuess(p,text){
     state.guessed.push(p.id);p.wins=(p.wins||0)+1;
     const pts=100+Math.round(200*Math.max(0,state.timeLeft)/state.settings.drawTime);
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
-    broadcastChat({kind:'correct',text:p.name+' has guessed the word!',announceName:p.name,guesserId:p.id});
+    state.endsAt+=5000;state.timeLeft+=5; /* +5 second bonus */
+    broadcastChat({kind:'correct',text:p.name+' has guessed the word!',announceName:p.name,guesserId:p.id,pointsSuffix:'! +'+pts+' points'});
     broadcastState();
     if(allGuessed())endTurn();
     return;
@@ -1740,6 +1738,7 @@ function sendToHost(msg){
     const me=playerById(myId);if(!me)return;
     if(msg.type==='guess')handleGuess(me,msg.text);
     else if(msg.type==='choose')chooseWord(me,msg.word);
+    else if(msg.type==='skipWord')skipWordHost(me);
     else if(msg.type==='refreshWords')refreshWords(me);
     else if(msg.type==='rate')handleRate(me,msg.up);
     else if(msg.type==='votekick')handleVoteKick(me,msg.targetId);
@@ -1960,6 +1959,12 @@ function addChat(msg){
   if(wasNearBottom||chatPinnedToBottom||msg.fromId===myId)scrollChatToBottom();
   else{unreadChatCount++;updateChatNewBtn()}
   if(msg.kind==='guess'&&msg.fromId)showBubble(msg.fromId,msg.text);
+  if(msg.kind==='guess')showLatestGuess(msg.name,msg.text,null);
+  if(msg.kind==='correct'){
+    const _pts=(msg.pointsSuffix||'').match(/\+(\d+)/);
+    showLatestGuess(msg.announceName||'Player','guessed the word!','+5 second!');
+    if(_pts)showScorePop('+'+_pts[1]);
+  }
   // Sab me sounds (Mohit): har mode, har event.
   if(msg.kind==='join')sfx.join();
   else if(msg.kind==='leave')sfx.leave();
@@ -1991,19 +1996,20 @@ function showBubble(playerId,text){
 }
 function hintHTML(s){
   if(s.phase==='choosing'){const d=s.players.find(p=>p.id===s.drawerId);return esc(s.drawerId===myId?'Choose a word':((d?d.name:'Someone')+' is choosing a word'))}
-  const group=(chars,count)=>'<span class="hint-word">'+chars.map(esc).join(' ')+
+  const group=(chars,count)=>'<span class="hint-word">'+chars.map(c=>'<span class="hint-letter'+(c.revealed?' revealed':'')+'">'+esc(c.ch)+'</span>').join('')+
     '<sup class="hint-count">'+count+'</sup></span>';
   if(s.word){
     let idx=0;
     const showAll=s.guessed.includes(myId)||s.drawerId===myId||s.phase==='turnEnd'||s.phase==='podium';
     return s.word.split(' ').map(w=>{
-      const chars=[...w].map(ch=>(showAll||s.revealed.includes(idx++))?ch:'_');
+      const chars=[...w].map(ch=>{const i=idx++;const rev=s.revealed.includes(i);
+        return{ch:(showAll||rev)?ch:'_',revealed:rev&&!showAll}});
       idx++; // skip the space between words
       return group(chars,w.length);
     }).join('<span class="hint-gap"></span>');
   }
   if(s.hintParts&&s.hintParts.length)
-    return s.hintParts.map(x=>group(x.chars,x.count)).join('<span class="hint-gap"></span>');
+    return s.hintParts.map(x=>group(x.chars.map(c=>typeof c==='string'?{ch:c,revealed:c!=='_'}:c),x.count)).join('<span class="hint-gap"></span>');
   return esc(s.hintDisplay||'_ _ _');
 }
 function renderState(s){
@@ -2034,6 +2040,12 @@ function renderState(s){
   const _hintHtml=s.phase==='lobby'?'Waiting for players':hintHTML(s);
   if(hintEl._lastHtml!==_hintHtml){hintEl._lastHtml=_hintHtml;hintEl.innerHTML=_hintHtml;
     hintEl.classList.remove('hint-write');void hintEl.offsetWidth;hintEl.classList.add('hint-write')}
+  const _nb=$('drawingNotebook');
+  if(_nb){const _drawing=s.phase==='drawing'&&s.drawerId===myId;
+    _nb.classList.toggle('hidden',!_drawing);
+    if(_drawing)$('notebookSubject').textContent=s.word||''}
+  const _skip=$('skipWordBtn');
+  if(_skip)_skip.classList.toggle('hidden',!(s.phase==='drawing'&&s.drawerId===myId));
   $('playerCount').textContent='('+s.players.length+'/'+s.settings.maxPlayers+')';
   // players
   const sorted=s.players.slice().sort((a,b)=>b.score-a.score);
@@ -2141,9 +2153,9 @@ function renderOverlay(s){
     };
     const rest=sorted.slice(3);
     ov.innerHTML='<div class="confetti" aria-hidden="true">'+confetti+'</div>'+
-      '<div class="victory-trophy">🏆</div>'+
+      '<div class="all-done">All done!</div><div class="victory-trophy">🏆</div>'+
       '<h2 class="victory-title">Victory!</h2>'+
-      (top?'<div class="victory-winner"><span class="victory-crown">👑</span>'+
+      (top?'<div class="score-banner">'+esc(top.name)+' — '+top.score+' points</div><div class="victory-winner"><span class="victory-crown">👑</span>'+
         '<div class="avatar-preview victory-avatar">'+avatarSVG(top.avatar)+'</div></div>'+
         '<div class="victory-name">'+esc(top.name)+' wins!</div>'+
         '<div class="victory-points">'+top.score+' points</div>':'')+
@@ -2151,8 +2163,8 @@ function renderOverlay(s){
       (rest.length?'<div class="turn-points victory-rest">'+
         rest.map((p,i)=>`<div><span>#${i+4} ${esc(p.name)}</span><span>${p.score}</span></div>`).join('')+'</div>':'')+
       '<div class="victory-actions">'+
-        '<button id="victoryAgainBtn" class="menu-btn small green" type="button">▶ Play Again</button>'+
-        '<button id="victoryHomeBtn" class="menu-btn small grey" type="button">🏠 Home</button>'+
+        '<button id="victoryHomeBtn" class="results-main-menu" type="button">MAIN MENU</button>'+
+        '<button id="victoryAgainBtn" class="results-play-again" type="button">PLAY AGAIN</button>'+
       '</div>';
     $('victoryAgainBtn').onclick=()=>{
 
@@ -2168,6 +2180,40 @@ function renderOverlay(s){
     };
   }else{ov.classList.add('hidden');ov.classList.remove('victory')}
 }
+
+/* ===== BUILD 35: latest-guess paper, +score pop, Skip Word ===== */
+let latestGuessTypeTimer=null;
+function showLatestGuess(name,text,bonus){
+  const paper=$('latestGuessPaper');if(!paper)return;
+  paper.classList.remove('hidden');
+  $('latestGuessName').textContent=name||'';
+  const bonusEl=$('latestGuessBonus');
+  bonusEl.textContent=bonus||'';bonusEl.classList.toggle('hidden',!bonus);
+  const el=$('latestGuessText');clearInterval(latestGuessTypeTimer);el.textContent='';let i=0;
+  const full=String(text||'');
+  latestGuessTypeTimer=setInterval(()=>{el.textContent=full.slice(0,++i);
+    if(i>=full.length)clearInterval(latestGuessTypeTimer)},45);
+}
+let scorePopTimer=null;
+function showScorePop(text){
+  const el=$('scorePop');if(!el)return;
+  el.textContent=text;el.classList.remove('hidden','pop');void el.offsetWidth;el.classList.add('pop');
+  clearTimeout(scorePopTimer);scorePopTimer=setTimeout(()=>el.classList.add('hidden'),2400);
+}
+function skipWordHost(p){
+  if(!isHost||!state||state.phase!=='drawing'||state.drawerId!==p.id)return;
+  const fresh=pickWordChoices([state.word]);
+  if(!fresh.length)return;
+  state.word=fresh[0];state.usedWords=state.usedWords||[];
+  if(!state.usedWords.includes(state.word))state.usedWords.push(state.word);
+  state.revealed=[];state.guessed=[];state.rated={};
+  state.endsAt=Date.now()+state.settings.drawTime*1000;state.timeLeft=state.settings.drawTime;
+  actions=[];redoStack=[];broadcastActions();
+  broadcastChat({kind:'system',text:p.name+' skipped the word — new word!'});
+  broadcastState();
+}
+$('skipWordBtn').onclick=()=>{sfx.click();sendToHost({type:'skipWord'})};
+
 /* guess form */
 $('guessInput').addEventListener('input',e=>$('guessCounter').textContent=e.target.value.length+'/60');
 $('guessForm').addEventListener('submit',e=>{
@@ -2412,6 +2458,10 @@ function aiEditDistance1(a,b){
 function aiHandleAction(msg){
   if(!aiMode||!state)return;
   if(msg.type==='choose'){aiChooseWord(msg.word);return}
+  if(msg.type==='skipWord'&&state.phase==='drawing'&&state.drawerId==='ai-me'){
+    aiClearTimers();state.word=null;state.phase='choosing';state.timeLeft=15;state.revealed=[];state.guessed=[];
+    state.choices=aiPickMediumWords(setupSettings.wordCount||3);actions=[];redoStack=[];clearCanvasLocal();
+    sysMsg('⏭️ Word skipped — choose a new word!','system');aiRender();aiStartTick();return}
   if(msg.type==='refreshWords'){
     if(state.phase!=='choosing'||state.drawerId!=='ai-me'||state.wordRefreshUsed)return;
     const fresh=aiPickMediumWords(3);
@@ -2426,7 +2476,7 @@ function aiHandleAction(msg){
       addChat({kind:'guess',name:myName||'You',text:text,fromId:myId});
       const pts={};pts['ai-me']=100+Math.ceil(state.timeLeft)*2;pts['ai-bot']=60;
       state.guessed=['ai-me'];{const _m=state.players.find(x=>x.id==='ai-me');if(_m)_m.wins=(_m.wins||0)+1}
-      addChat({kind:'correct',text:'🎉 You guessed the word! +'+pts['ai-me']+' points',announceName:myName||'You',guesserId:'ai-me',pointsSuffix:'! +'+pts['ai-me']+' points'});
+      state.timeLeft+=5;addChat({kind:'correct',text:'🎉 You guessed the word! +'+pts['ai-me']+' points',announceName:myName||'You',guesserId:'ai-me',pointsSuffix:'! +'+pts['ai-me']+' points'});
       aiEndTurn(pts);
     }else if(aiEditDistance1(text.toLowerCase(),state.word.toLowerCase())){
       addChat({kind:'guess',name:myName||'You',text:text,fromId:myId});

@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261208-34">
+<link rel="stylesheet" href="style.css?v=20261208-35">
 <script>
-window.BUILD_VERSION='20261208-34';
+window.BUILD_VERSION='20261208-35';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -39,8 +39,6 @@ window.BUILD_VERSION='20261208-34';
   <button id="backBtn" class="icon-btn" title="Back" aria-label="Back">← Back</button>
   <div class="logo">🎨 Draw <span>&amp;</span> Guess</div>
   <div class="nav-actions">
-    <button id="micBtn" class="pill-btn" title="Voice chat mic">🎤 Mic Off</button>
-    <button id="menuBtn" class="icon-btn" title="Menu" aria-label="Menu">☰ Menu</button>
   </div>
 </header>
 
@@ -233,18 +231,33 @@ window.BUILD_VERSION='20261208-34';
   <!-- GAME -->
   <section id="screen-game" class="screen hidden">
     <div class="game-top glass">
-      <div class="timer-box" id="timerBox"><span class="timer-ring"><span class="clock">⏰</span></span><strong id="timerText">0</strong><span class="timer-bar" aria-hidden="true"><i id="timerBarFill"></i></span></div>
+      <div class="game-logo" aria-hidden="true">Draw <span>&amp;</span> Guess</div>
+      <div class="timer-box" id="timerBox" aria-label="Time left">
+        <svg class="timer-mascot" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="14" cy="12" r="9" fill="#ffd23f" stroke="#241b4d" stroke-width="4"/>
+          <circle cx="50" cy="12" r="9" fill="#ffd23f" stroke="#241b4d" stroke-width="4"/>
+          <circle cx="32" cy="36" r="23" fill="#7c3aed" stroke="#241b4d" stroke-width="4"/>
+          <circle cx="24" cy="33" r="6" fill="#fff"/><circle cx="40" cy="33" r="6" fill="#fff"/>
+          <circle cx="24" cy="34" r="2.6" fill="#241b4d"/><circle cx="40" cy="34" r="2.6" fill="#241b4d"/>
+          <path d="M25 45 Q32 50 39 45" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M20 56 l-5 6 M44 56 l5 6" stroke="#241b4d" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <strong id="timerText">0:00</strong>
+      </div>
       <div class="round-box" id="roundText">Waiting</div>
       <span id="connStatus" class="conn-status hidden" role="status"></span>
       <div class="hint-box">
         <div id="hintLabel" class="hint-label">WAITING</div>
         <div id="hintText" class="hint-text">_ _ _</div>
+        <div class="word-actions"><span id="scorePop" class="score-pop hidden"></span><button id="skipWordBtn" class="skip-word hidden" type="button">Skip Word</button></div>
       </div>
       <div class="room-box">
         <span id="roomCodeText"></span>
         <button id="inviteInGameBtn" class="small-btn invite-btn">🎮 Invite</button>
         <button id="copyRoomLinkBtn" class="small-btn">🔗 Copy link</button>
+        <button id="micBtn" class="pill-btn" title="Voice chat mic">🎤 Mic Off</button>
         <button id="leaveRoomBtn" class="small-btn danger">Leave</button>
+        <button id="menuBtn" class="game-menu-btn" title="Menu" aria-label="Menu">☰</button>
       </div>
     </div>
 
@@ -304,6 +317,14 @@ window.BUILD_VERSION='20261208-34';
           </div>
           <button id="canvasShareBtn" class="canvas-share" type="button">🔗 Share</button>
           <button id="canvasBackBtn" class="canvas-back" type="button" aria-label="Back">←</button>
+          <div id="drawingNotebook" class="drawing-notebook hidden" aria-hidden="true">
+            <div class="notebook-page"><span class="notebook-label">You are drawing</span><span id="notebookSubject" class="notebook-subject"></span></div>
+          </div>
+          <div id="latestGuessPaper" class="latest-guess-paper hidden" aria-live="polite">
+            <span id="latestGuessName" class="latest-guess-name"></span>
+            <span id="latestGuessText" class="latest-guess-text"></span>
+            <span id="latestGuessBonus" class="latest-guess-bonus hidden"></span>
+          </div>
           <div class="peek-tools" aria-label="Drawing tools">
             <button type="button" class="peek-tool tube" data-peek="fill" title="Fill" aria-label="Fill">🧴</button>
             <button type="button" class="peek-tool pencil" data-peek="brush" title="Pencil" aria-label="Pencil">✏️<i></i></button>
@@ -404,7 +425,7 @@ window.BUILD_VERSION='20261208-34';
   </div>
 </div>
 
-<div id="gameStartScene" class="game-start-scene hidden" aria-hidden="true">
+<div id="gameStartScene" class="game-start-scene doodle-bg hidden" aria-hidden="true"><div class="start-paper"></div>
   <div class="start-splat"></div>
   <div class="start-pencil">✏️</div>
   <div class="start-tube">🎨</div>
@@ -414,6 +435,6 @@ window.BUILD_VERSION='20261208-34';
 </div>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261208-34"></script>
+<script src="app.js?v=20261208-35"></script>
 </body>
 </html>

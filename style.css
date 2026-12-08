@@ -1194,3 +1194,93 @@ body.on-home .char-right{right:clamp(-120px,-6vw,-40px);transform:rotate(6deg)}
   .start-pencil{left:2%}.start-tube{right:2%}
 }
 @media(prefers-reduced-motion:reduce){.game-start-scene.play,.writing-pencil,.writing-caret,#screen-game .timer-box.urgent{animation:none}}
+
+/* ===== BUILD 20261208-35: exact timer/start/results details ===== */
+.doodle-bg{background-color:#3B5BFF}
+body.in-game-screen .topnav{display:none}
+body.in-game-screen main{margin-top:10px}
+#screen-game .game-top{background:transparent!important;border:0;box-shadow:none;padding:6px 2px;align-items:flex-start}
+.game-logo{flex:none;font-weight:900;font-size:clamp(19px,2.6vw,30px);color:#fff;transform:rotate(-3deg);line-height:1.05;
+  text-shadow:2px 2px 0 #241b4d,-1px -1px 0 #241b4d,1px -1px 0 #241b4d,-1px 1px 0 #241b4d,0 5px 0 rgba(36,27,77,.35)}
+.game-logo span{color:#ffd23f}
+#screen-game .round-box{color:#fff;text-shadow:0 2px 0 rgba(36,27,77,.5);align-self:center}
+/* timer: mascot + dark-purple pill m:ss, no bar/ring, no red */
+#screen-game .timer-box{background:transparent;border:0;box-shadow:none;padding:0;overflow:visible;gap:2px;animation:none}
+.timer-mascot{width:54px;height:54px;flex:none;filter:drop-shadow(0 4px 0 rgba(36,27,77,.35));animation:timerBob 2.2s ease-in-out infinite}
+@keyframes timerBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+#screen-game .timer-box strong{background:#2a1454;color:#fff;border:3px solid #1b0b38;border-radius:999px;padding:7px 16px;font-size:24px;min-width:76px;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+#screen-game .timer-box.urgent{background:transparent;color:#fff;animation:none}
+.timer-ring,.timer-bar{display:none!important}
+/* word: spaced underlined letters, revealed purple */
+#screen-game .hint-box{text-align:center}
+#screen-game .hint-label{color:#ffd23f;text-shadow:0 2px 0 rgba(36,27,77,.55)}
+#screen-game .hint-text{color:#fff;text-shadow:0 3px 0 rgba(36,27,77,.45)}
+.hint-letter{display:inline-block;min-width:.72em;margin:0 .14em;border-bottom:4px solid rgba(255,255,255,.9);line-height:1.25}
+.hint-letter.revealed{color:#c4b5fd;border-bottom-color:#c4b5fd}
+.word-actions{display:flex;gap:10px;align-items:center;justify-content:center;min-height:38px;margin-top:4px}
+.score-pop{color:#22c55e;font-weight:900;font-size:24px;text-shadow:0 2px 0 #fff,0 4px 0 rgba(36,27,77,.35)}
+.score-pop.pop{animation:scorePop .55s cubic-bezier(.34,1.9,.64,1)}
+@keyframes scorePop{0%{transform:scale(.4) translateY(12px);opacity:0}60%{transform:scale(1.25) translateY(-4px);opacity:1}100%{transform:scale(1)}}
+.skip-word{background:#7c3aed;color:#fff;font-weight:900;border:3px solid #241b4d;border-radius:999px;padding:7px 22px;box-shadow:0 4px 0 #241b4d;transition:transform .13s cubic-bezier(.34,1.7,.64,1)}
+.skip-word:hover{transform:translateY(-2px) scale(1.05) rotate(-1deg)}
+.game-menu-btn{width:52px;height:52px;border-radius:50%;background:#ffd23f;color:#241b4d;font-size:24px;font-weight:900;border:3px solid #241b4d;box-shadow:0 4px 0 #241b4d;flex:none}
+.game-menu-btn:hover{transform:scale(1.1) rotate(-4deg)}
+/* white crumpled-paper canvas */
+.canvas-wrap{background:#fffdf6}
+.canvas-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(115deg,rgba(0,0,0,.06),transparent 34%,rgba(0,0,0,.045) 55%,transparent 72%,rgba(0,0,0,.07)),
+  radial-gradient(ellipse 60% 40% at 22% 18%,rgba(0,0,0,.05),transparent 70%),
+  radial-gradient(ellipse 50% 36% at 82% 84%,rgba(0,0,0,.055),transparent 70%)}
+/* bottom-left pink notebook */
+.drawing-notebook{position:absolute;left:12px;bottom:12px;z-index:7;transform:rotate(-4deg);pointer-events:none}
+.notebook-page{background:linear-gradient(180deg,#ffd6ea,#ffb7d9);border:3px solid #241b4d;border-radius:8px 16px 16px 8px;
+  padding:10px 16px 10px 22px;box-shadow:0 6px 0 rgba(36,27,77,.45);position:relative;max-width:230px}
+.notebook-page::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:5px;
+  background:radial-gradient(circle,#fff 2.6px,transparent 3.2px);background-size:5px 15px;background-repeat:repeat-y}
+.notebook-label{display:block;font-family:"Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,sans-serif;font-weight:900;color:#241b4d;font-size:16px}
+.notebook-subject{display:block;font-family:"Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,sans-serif;font-weight:900;color:#7c3aed;font-size:24px;line-height:1.15;word-break:break-word}
+/* bottom-center round colour dots, no dark container */
+#screen-game .toolbar{background:transparent;border:0;box-shadow:none}
+#screen-game .palette{justify-content:center}
+#screen-game .swatch{border-radius:50%;border:3px solid rgba(36,27,77,.35);box-shadow:0 3px 0 rgba(36,27,77,.35)}
+/* bottom-right latest guess on paper */
+.latest-guess-paper{position:absolute;right:14px;bottom:74px;z-index:7;background:#fffdf6;border:3px solid #241b4d;border-radius:6px 16px 16px 16px;
+  padding:9px 14px;box-shadow:0 6px 0 rgba(36,27,77,.4);transform:rotate(2deg);max-width:min(280px,62%);pointer-events:none}
+.latest-guess-name{display:block;color:#16a34a;font-weight:900;font-size:14px}
+.latest-guess-text{display:block;color:#111;font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",cursive;font-weight:700;font-size:19px;line-height:1.25;word-break:break-word;min-height:1.25em}
+.latest-guess-bonus{display:inline-block;margin-top:5px;background:#22c55e;color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:3px 12px;border:2px solid #14532d}
+/* start transition: blue doodle -> white crumpled paper */
+.game-start-scene{background-color:#3B5BFF}
+.start-paper{position:absolute;inset:4% 3%;background:#fffdf6;border-radius:26px;box-shadow:0 18px 50px rgba(10,10,60,.45);
+  background-image:linear-gradient(115deg,rgba(0,0,0,.06),transparent 34%,rgba(0,0,0,.045) 58%,transparent 74%,rgba(0,0,0,.07))}
+.game-start-scene.play .start-paper{animation:paperIn .8s cubic-bezier(.34,1.5,.64,1) both}
+@keyframes paperIn{0%{transform:scale(.55) rotate(-5deg);opacity:0}100%{transform:scale(1) rotate(-.6deg);opacity:1}}
+.start-writing{color:#241b4d;text-shadow:none}
+/* results: All done! -> blue doodle, score banner, corner buttons */
+.overlay.victory{background-color:#3B5BFF}
+.all-done{font-size:clamp(42px,8vw,76px);font-weight:900;color:#ffd23f;transform:rotate(-2deg);
+  text-shadow:3px 3px 0 #241b4d,-2px -2px 0 #241b4d,2px -2px 0 #241b4d,-2px 2px 0 #241b4d,0 8px 0 rgba(36,27,77,.4);
+  animation:startTitle .7s cubic-bezier(.34,1.8,.64,1) both}
+.score-banner{background:#ffd23f;color:#241b4d;font-weight:900;font-size:clamp(19px,3.4vw,28px);border:4px solid #241b4d;
+  border-radius:999px;padding:9px 34px;box-shadow:0 6px 0 #241b4d;transform:rotate(-1.5deg)}
+.victory-actions{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 18px;z-index:5}
+.results-main-menu{background:#2a1454;color:#fff;font-weight:900;letter-spacing:1px;border:3px solid #1b0b38;border-radius:999px;padding:14px 30px;box-shadow:0 6px 0 rgba(0,0,0,.45)}
+.results-play-again{background:linear-gradient(180deg,#ff8fc7,#ec4899 60%,#db2777);color:#fff;font-weight:900;letter-spacing:1px;border:3px solid #241b4d;border-radius:999px;padding:14px 30px;box-shadow:0 6px 0 #241b4d}
+.results-main-menu:hover,.results-play-again:hover{transform:translateY(-3px) scale(1.04)}
+@media(max-width:640px){
+  body.in-game-screen main{height:100dvh}
+  .game-logo{font-size:17px}
+  .timer-mascot{width:40px;height:40px}
+  #screen-game .timer-box strong{font-size:18px;min-width:60px;padding:5px 11px}
+  #screen-game .round-box{display:none}
+  #screen-game .room-box .invite-btn,#screen-game #copyRoomLinkBtn{display:none}
+  #screen-game #micBtn{padding:6px 9px;font-size:12px}
+  .game-menu-btn{width:44px;height:44px;font-size:20px}
+  .drawing-notebook{left:6px;bottom:56px}
+  .notebook-page{padding:7px 11px 7px 18px;max-width:150px}
+  .notebook-label{font-size:12px}.notebook-subject{font-size:17px}
+  .latest-guess-paper{right:8px;bottom:64px;max-width:56%;padding:7px 10px}
+  .latest-guess-text{font-size:15px}
+  .victory-actions{padding:0 10px}
+  .results-main-menu,.results-play-again{padding:12px 18px;font-size:14px}
+}
