@@ -159,10 +159,13 @@ async function copyText(text,msg){
   catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg||'Copied!')}catch(_){toast(text)}ta.remove()}
 }
 /* sounds — original WebAudio beeps */
-let audioCtx=null,audioUnlocked=false;
+let audioCtx=null,audioUnlocked=false,masterGain=null;
 function unlockAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(!masterGain){try{masterGain=audioCtx.createGain();masterGain.gain.value=1;
+      const comp=audioCtx.createDynamicsCompressor();
+      masterGain.connect(comp);comp.connect(audioCtx.destination)}catch(e){masterGain=null}}
     if(audioCtx.state==='suspended'){const pr=audioCtx.resume();if(pr&&pr.catch)pr.catch(()=>{})}
     if(!audioUnlocked){try{const b=audioCtx.createBuffer(1,1,22050),src=audioCtx.createBufferSource();src.buffer=b;src.connect(audioCtx.destination);src.start(0)}catch(e){}}
     audioUnlocked=true;
@@ -181,8 +184,8 @@ function beep(freq,dur,type,delay,gainScale){
       try{
         const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type=type||'sine';o.frequency.value=freq;
-        g.gain.setValueAtTime(Math.min(.95,volume/100*0.85*(gainScale||1)),t);
-        g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(Math.min(.95,volume/100*0.95*(gainScale||1)),t);
+        g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(masterGain||audioCtx.destination);
         o.start(t);o.stop(t+dur+0.02);
       }catch(e){}
     };
@@ -206,16 +209,16 @@ const sfx={
   choose:()=>playSfx('choose',()=>{beep(700,.07,'triangle',0,.65);beep(933,.09,'triangle',.06,.65)}),
   round:()=>playSfx('round',()=>{beep(659,.1,'triangle',0,.7);beep(784,.13,'triangle',.09,.7)}),
   end:()=>playSfx('end',()=>{beep(659,.12,'triangle',0,.7);beep(523,.16,'triangle',.11,.7)}),
-  tick:()=>beep(980,.045,'sine',0,.38),
+  tick:()=>beep(980,.045,'sine',0,.52),
   timeUp:()=>playSfx('timeUp',()=>{beep(880,.14,'triangle',0,.85);beep(659,.16,'triangle',.13,.85);beep(440,.24,'triangle',.28,.85)}),
   win:()=>playSfx('win',()=>{[523,659,784,1047,1319].forEach((f,i)=>beep(f,.2,'triangle',i*.13,.85))}),
-  click:()=>playSfx('click',()=>beep(620,.05,'triangle',0,.35)),
+  click:()=>playSfx('click',()=>beep(620,.06,'triangle',0,.58)),
   chat:()=>playSfx('chat',()=>beep(740,.06,'sine',0,.4)),
   wrong:()=>playSfx('wrong',()=>{beep(220,.1,'triangle',0,.5);beep(185,.13,'triangle',.09,.5)}),
   like:()=>playSfx('like',()=>{beep(784,.08,'sine',0,.55);beep(988,.1,'sine',.07,.55)}),
   dislike:()=>playSfx('dislike',()=>{beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}),
   leave:()=>playSfx('leave',()=>{beep(587,.09,'sine',0,.55);beep(440,.12,'sine',.08,.55)}),
-  settings:()=>playSfx('settings',()=>beep(880,.06,'triangle',0,.4)),
+  settings:()=>playSfx('settings',()=>beep(880,.07,'triangle',0,.58)),
   start:()=>playSfx('start',()=>{[523,659,784].forEach((f,i)=>beep(f,.11,'triangle',i*.08,.65))})
 };
 /* Sab me sounds: har button/menu click aur settings change par halka sound. */
@@ -334,7 +337,7 @@ function startMusic(){
       o.type='triangle';o.frequency.value=notes[musicStep++%notes.length];
       g.gain.setValueAtTime(musicVolume/100*0.05,t);
       g.gain.exponentialRampToValueAtTime(0.001,t+0.42);
-      o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.45);
+      o.connect(g);g.connect(masterGain||audioCtx.destination);o.start(t);o.stop(t+0.45);
     }catch(e){}
   },460);
 }
@@ -2355,4 +2358,4 @@ function renderBoards(){
   const close=$('homeBoardsClose');
   if(close&&panel)close.onclick=()=>panel.classList.add('hidden');
 })();
-window.__dgAudioState=()=>({unlocked:audioUnlocked,state:audioCtx?audioCtx.state:'none',volume:volume,muted:muted});
+window.__dgAudioState=()=>({unlocked:audioUnlocked,state:audioCtx?audioCtx.state:'none',volume:volume,muted:muted,masterGain:masterGain?masterGain.gain.value:0});

@@ -859,3 +859,80 @@ body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top{
   .dock-btn{height:56px;min-height:56px}
   .doodle-field span{opacity:.6}
 }
+
+/* ===== BUILD 20261208-53: skin-only fix 3 =====
+   Original layout/logic/guess/chat/names/drawing/auto-role same.
+   Sirf logo/doodle/lobby/button skin + sound gain. */
+/* 1) tilted bubble sticker logo, subtitle DOM se hataya, text saaf */
+.home-logo{margin-top:2.2vh}
+.game-title{isolation:isolate;transform:rotate(-3deg);line-height:1.16;
+  padding:.22em .54em .28em;white-space:nowrap;
+  -webkit-text-stroke:2px #4c1d95;
+  text-shadow:3px 3px 0 #4c1d95,-2px -2px 0 #4c1d95,2px -2px 0 #4c1d95,-2px 2px 0 #4c1d95,0 7px 0 rgba(76,29,149,.30)}
+.game-title::before{content:"";position:absolute;inset:-.08em -.03em;z-index:-1;
+  background:linear-gradient(180deg,#ffffff 0%,#fff7dd 78%,#ffe9b8 100%);
+  border:4px solid #4c1d95;border-radius:64px 48px 70px 44px/52px 64px 44px 58px;
+  box-shadow:0 6px 0 #4c1d95,0 16px 24px rgba(20,10,60,.32);transform:rotate(-.8deg)}
+.game-title::after{content:"";position:absolute;right:.08em;bottom:-.12em;width:.42em;height:.42em;
+  background:linear-gradient(135deg,transparent 49%,#c7d2fe 50%,#eef2ff 100%);
+  border-radius:0 0 12px 0;transform:rotate(8deg);pointer-events:none}
+.game-title .t-draw{color:#7c3aed}.game-title .t-amp{color:#ff5fa2}.game-title .t-guess{color:#f59e0b}
+/* 2) scattered outline doodles, motion asal chale, clutter nahi */
+.doodle-field{z-index:0;animation:doodleDrift53 6s ease-in-out infinite alternate;will-change:transform}
+@keyframes doodleDrift53{from{transform:translate(-10px,8px)}to{transform:translate(12px,-14px)}}
+.doodle-field span{color:rgba(23,37,140,.40)}
+.doodle-field span svg{animation-name:doodleSkin53;animation-duration:1.9s;
+  animation-timing-function:ease-in-out;animation-iteration-count:infinite;
+  animation-direction:alternate;animation-play-state:running;will-change:transform}
+.doodle-field span:nth-child(3n) svg{animation-duration:2.5s;animation-delay:-1s}
+.doodle-field span:nth-child(4n) svg{animation-duration:1.6s;animation-delay:-.5s}
+@keyframes doodleSkin53{from{transform:translate(-20px,14px) rotate(-5deg) scale(.96)}
+  to{transform:translate(22px,-24px) rotate(6deg) scale(1.04)}}
+body.on-home .doodle-field,body.in-lobby .doodle-field{display:block}
+@media(prefers-reduced-motion:reduce){
+  .doodle-field{animation:doodleDrift53 6s ease-in-out infinite alternate}
+  .doodle-field span svg{animation-name:doodleSkin53;animation-duration:1.9s;
+    animation-iteration-count:infinite;animation-direction:alternate}
+}
+/* 3) lobby sirf skin: doodle card + dropdown pill, options/logic wahi */
+body.in-lobby .lobby-panel{background-color:#fffdf6;
+  background-image:radial-gradient(rgba(124,58,237,.14) 2px,transparent 2.6px),
+    radial-gradient(rgba(245,179,1,.16) 2px,transparent 2.6px);
+  background-size:34px 34px,46px 46px;background-position:0 0,14px 18px;
+  border:3px solid #4c1d95;border-radius:26px;padding:16px;
+  box-shadow:0 7px 0 rgba(76,29,149,.55)}
+body.in-lobby .lobby-panel .settings-grid label{background:rgba(255,255,255,.72);
+  border:2px dashed rgba(124,58,237,.45);border-radius:16px;padding:5px 9px}
+body.in-lobby .lobby-panel select{appearance:none;-webkit-appearance:none;
+  background-color:#fff7dd;color:#241b4d;border:3px solid #7c3aed;border-radius:999px;
+  font-weight:900;padding:7px 34px 7px 12px;box-shadow:0 3px 0 rgba(124,58,237,.55);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M1 1l6 7 6-7' fill='none' stroke='%234c1d95' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center}
+body.in-lobby .lobby-panel input,body.in-lobby .lobby-panel textarea{
+  background:#ffffff;border:3px solid #7c3aed;border-radius:16px}
+body.in-lobby .lobby-actions{background:transparent}
+body.in-lobby #startGameBtn{border:4px solid #241b4d;
+  border-radius:44px 34px 48px 32px/36px 44px 32px 42px;box-shadow:0 6px 0 #241b4d}
+/* 4) tall yellow paint-blob buttons, jagah wahi, text saaf kata nahi */
+.menu-btn.play,.menu-btn.create-home{position:relative;isolation:isolate;overflow:visible;
+  color:#241b4d;background:linear-gradient(180deg,#ffec8a 0%,#ffd23f 58%,#f5b301 100%);
+  border:4px solid #241b4d;white-space:nowrap;line-height:1.1;
+  box-shadow:0 8px 0 #241b4d,inset 0 3px 0 rgba(255,255,255,.7),inset 0 -10px 0 rgba(217,119,6,.28)}
+.menu-btn.play{height:94px;min-height:94px;border-radius:62px 48px 68px 44px/54px 66px 44px 58px}
+.menu-btn.create-home{height:74px;min-height:74px;border-radius:48px 62px 44px 66px/58px 44px 62px 46px}
+.menu-btn.play::before,.menu-btn.create-home::before{content:"";position:absolute;
+  left:11%;top:9%;width:34%;height:20%;border-radius:999px;pointer-events:none;
+  background:rgba(255,255,255,.62);transform:rotate(-7deg)}
+.menu-btn.play::after,.menu-btn.create-home::after{content:"";position:absolute;z-index:-1;
+  left:20%;bottom:-13px;width:20px;height:24px;background:#f5b301;
+  border:4px solid #241b4d;border-top:0;border-radius:0 0 999px 999px;pointer-events:none;
+  box-shadow:118px -5px 0 -3px #f5b301,118px -5px 0 1px #241b4d}
+.menu-btn.create-home::after{left:24%;box-shadow:92px -4px 0 -3px #f5b301,92px -4px 0 1px #241b4d}
+@media(max-width:640px){
+  .home-logo{margin-top:1.2vh}
+  .game-title{font-size:clamp(35px,10.2vw,48px);-webkit-text-stroke:2px #4c1d95}
+  .menu-btn.play{height:88px;min-height:88px;font-size:30px}
+  .menu-btn.create-home{height:70px;min-height:70px;font-size:20px}
+  .doodle-field span{opacity:.52}
+  body.in-lobby .lobby-panel{padding:11px;border-radius:22px}
+}
