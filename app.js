@@ -76,9 +76,9 @@ let friends=store.get('friends',[]); // {code,name,legacyCode?}
   friends=migrated;store.set('friends',friends);
 }
 let volume=store.get('volume',80), muted=store.get('muted',false);
-if(!muted&&(+volume||0)<70){volume=85;store.set('volume',volume)}
+if(!muted&&(+volume||0)<80){volume=90;store.set('volume',volume)}
 let voiceAnnouncements=store.get('voiceAnnouncements',true);
-let musicVolume=store.get('musicVolume',0), aiDifficulty=store.get('aiDifficulty','medium');
+let musicVolume=store.get('musicVolume',0);
 let mutedPlayers=new Set(store.get('mutedPlayers',[]));
 let mySessionId=store.get('sessionId','');
 if(!mySessionId){mySessionId='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);store.set('sessionId',mySessionId)}
@@ -163,12 +163,12 @@ let audioCtx=null,audioUnlocked=false,masterGain=null;
 function unlockAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    if(!masterGain){try{masterGain=audioCtx.createGain();masterGain.gain.value=1;
+    if(!masterGain){try{masterGain=audioCtx.createGain();masterGain.gain.value=1.15;
       const comp=audioCtx.createDynamicsCompressor();
       masterGain.connect(comp);comp.connect(audioCtx.destination)}catch(e){masterGain=null}}
-    if(audioCtx.state==='suspended'){const pr=audioCtx.resume();if(pr&&pr.catch)pr.catch(()=>{})}
+    if(audioCtx.state==='suspended'){const pr=audioCtx.resume();if(pr&&pr.then)pr.then(()=>{audioUnlocked=true}).catch(()=>{})}
     if(!audioUnlocked){try{const b=audioCtx.createBuffer(1,1,22050),src=audioCtx.createBufferSource();src.buffer=b;src.connect(audioCtx.destination);src.start(0)}catch(e){}}
-    audioUnlocked=true;
+    if(audioCtx.state==='running')audioUnlocked=true;
   }catch(e){}
 }
 document.addEventListener('pointerdown',unlockAudio,{capture:true});
@@ -184,7 +184,7 @@ function beep(freq,dur,type,delay,gainScale){
       try{
         const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type=type||'sine';o.frequency.value=freq;
-        g.gain.setValueAtTime(Math.min(.95,volume/100*0.95*(gainScale||1)),t);
+        g.gain.setValueAtTime(Math.min(1,volume/100*1.05*(gainScale||1)),t);
         g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(masterGain||audioCtx.destination);
         o.start(t);o.stop(t+dur+0.02);
       }catch(e){}
@@ -266,13 +266,13 @@ function showScreen(name,push){
 }
 $('backBtn').onclick=()=>{const prev=screenStack.pop();showScreen(prev||'home',false)};
 $('menuBtn').onclick=e=>{e.stopPropagation();
-  if(inRoom||aiMode){$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')}
+  if(inRoom){$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')}
   else{$('menuDrawer').classList.toggle('hidden');$('menuLeaveBtn').classList.toggle('hidden',!inRoom)}};
 $('pauseClose').onclick=()=>$('pauseModal').classList.add('hidden');
 $('pauseResumeBtn').onclick=()=>{$('pauseModal').classList.add('hidden')};
 $('pauseOptionsBtn').onclick=()=>{$('pauseModal').classList.add('hidden');showScreen('settings')};
 $('pauseQuitBtn').onclick=()=>{$('pauseModal').classList.add('hidden');
-  if(aiMode)quitAiMode();else leaveRoom();showScreen('home',false)};
+  leaveRoom();showScreen('home',false)};
 $('pauseModal').addEventListener('click',e=>{if(e.target.id==='pauseModal')e.target.classList.add('hidden')});
 document.addEventListener('click',e=>{if(!$('menuDrawer').contains(e.target))$('menuDrawer').classList.add('hidden')});
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{showScreen(b.dataset.nav)});
@@ -313,7 +313,7 @@ renderMyUid();
 $('volumeInput').value=volume;$('muteInput').checked=muted;
 function volLabel(){$('volumeLabel').textContent='('+volume+'%)'}
 volLabel();
-$('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();};
+$('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();unlockAudio()};
 $('muteInput').onchange=e=>{muted=e.target.checked;store.set('muted',muted);
   if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}};
 $('voiceAnnounceInput').checked=voiceAnnouncements;
@@ -344,10 +344,7 @@ function startMusic(){
 $('musicInput').value=musicVolume;musicLabel();
 $('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic()};
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()},{once:true});
-function renderDifficulty(){document.querySelectorAll('#difficultyRow button').forEach(b=>b.classList.toggle('sel',b.dataset.diff===aiDifficulty))}
-document.querySelectorAll('#difficultyRow button').forEach(b=>b.onclick=()=>{aiDifficulty=b.dataset.diff;store.set('aiDifficulty',aiDifficulty);renderDifficulty();});
-renderDifficulty();
-$('optionsClose').onclick=()=>{showScreen(inRoom||aiMode?'game':'home',false)};
+$('optionsClose').onclick=()=>{showScreen(inRoom?'game':'home',false)};
 renderAvatar();
 
 /* ---------- connection config (stability + speed) ---------- */
@@ -1109,9 +1106,9 @@ function leaveRoom(silent){
   if(was)setTimeout(broadcastPresenceUpdate,300);
   if(was&&!silent)toast('Left the room');
 }
-$('joinRoomBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})};
-$('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})});
-$('leaveRoomBtn').onclick=()=>{if(aiMode)quitAiMode();else leaveRoom();showScreen('home')};
+$('joinRoomBtn').onclick=()=>{requireIdentity(()=>{joinRoom($('joinCodeInput').value)})};
+$('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIdentity(()=>{joinRoom($('joinCodeInput').value)})});
+$('leaveRoomBtn').onclick=()=>{leaveRoom();showScreen('home')};
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
   ['playPanel','homeFriendsPanel','howtoCard'].forEach(id=>{
@@ -1131,18 +1128,15 @@ $('playBtn').onclick=()=>{
 };
 $('playBackBtn').onclick=()=>{$('playPanel').classList.add('hidden');$('playBtn').setAttribute('aria-expanded','false')};
 $('optionsBtn').onclick=()=>{showScreen('settings')};
-$('homeGearBtn').onclick=()=>{showScreen('settings')};
 $('profileChip').onclick=()=>{openIdentityPopup()};
 $('createRoomHomeBtn').onclick=()=>{
-  requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()})};
+  requireIdentity(()=>{createRoom()})};
 function toggleHowto(){
   const card=$('howtoCard'),open=card.classList.toggle('hidden')===false;
   if(open)closeHomePopups('howtoCard');
   $('howtoBtn').setAttribute('aria-expanded',String(open));
 }
 $('howtoBtn').onclick=()=>{toggleHowto()};
-$('homeHelpBtn').onclick=()=>{
-  if($('howtoCard').classList.contains('hidden'))toggleHowto()};
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
   $('howtoBtn').setAttribute('aria-expanded','false')};
 $('playPanelClose').onclick=()=>{$('playPanel').classList.add('hidden');
@@ -1151,7 +1145,7 @@ $('homeFriendsClose').onclick=()=>{$('homeFriendsPanel').classList.add('hidden')
   $('homeFriendsBtn').setAttribute('aria-expanded','false')};
 $('playFriendsBtn').onclick=()=>{
   if(!requireIdentity(()=>$('playFriendsBtn').click()))return;
-  if(aiMode)quitAiMode();createRoom(); /* invite popup auto-open nahi — Invite button se khulega */
+  createRoom(); /* invite popup auto-open nahi — Invite button se khulega */
 };
 $('menuLeaveBtn').onclick=()=>{leaveRoom();showScreen('home')};
 $('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
@@ -1603,7 +1597,6 @@ function guestOnData(data){
   else if(data.type==='kicked'){toast('You were voted out of the room');leaveRoom();showScreen('home')}
 }
 function sendToHost(msg){
-  if(aiMode){aiHandleAction(msg);return}
   if(isHost){ // host acts locally through same handlers
     const me=playerById(myId);if(!me)return;
     if(msg.type==='guess')handleGuess(me,msg.text);
@@ -1838,9 +1831,9 @@ function addChat(msg){
     const t=msg.text||'';
     if(/liked 👍/.test(t))sfx.like();
     else if(/disliked 👎/.test(t))sfx.dislike();
-    else if(/Game started|Play with AI/.test(t))sfx.start();
+    else if(/Game started/.test(t))sfx.start();
     else if(/^Round \d+ of/.test(t))sfx.round();
-    else if(/is choosing a word|is drawing now|AI is drawing|Your turn to draw|^✏️ Draw /.test(t))sfx.turn();
+    else if(/is choosing a word|is drawing now|Your turn to draw|^✏️ Draw /.test(t))sfx.turn();
     else if(/^⏰ Time up/.test(t))sfx.timeUp();
     else if(/^The word was/.test(t))sfx.end();
     else sfx.chat();
@@ -2013,13 +2006,12 @@ function renderOverlay(s){
       '</div>';
     $('victoryAgainBtn').onclick=()=>{
 
-      if(aiMode)startAiMode();
-      else if(isHost)backToLobby();
+      if(isHost)backToLobby();
       else toast('Waiting for the host to start again…');
     };
     $('victoryHomeBtn').onclick=()=>{
 
-      if(aiMode)quitAiMode();else leaveRoom();
+      leaveRoom();
       ov.classList.add('hidden');ov.classList.remove('victory');
       showScreen('home',false);
     };
@@ -2031,7 +2023,7 @@ $('guessForm').addEventListener('submit',e=>{
   e.preventDefault();
   const v=$('guessInput').value.trim();if(!v)return;
   $('guessInput').value='';$('guessCounter').textContent='0/60';
-  if((inRoom||aiMode)&&state)sendToHost({type:'guess',text:v});
+  if(inRoom&&state)sendToHost({type:'guess',text:v});
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
 });
 /* ---------- profile modal ---------- */
@@ -2118,195 +2110,6 @@ function maybeStartVoiceMesh(s){
   s.players.forEach(p=>{if(p.id!==myId&&p.mic)callVoice(p.id)});
 }
 updateMicBtn();
-
-/* ---------- Play with AI (solo, local, no network) ---------- */
-let aiMode=false,aiTimer=null,aiDrawTimer=null,aiTimeouts=[],aiTurn=0,aiUsedWords=[],aiSegQueue=[],aiGuessedWords=[];
-function aiCircle(cx,cy,r,ry){const pts=[];for(let i=0;i<=28;i++){const a=i/28*Math.PI*2;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*(ry||r)])}return pts}
-function aiStroke(c,pts,w){return{c:c,w:w||7,pts:pts}}
-const AI_DRAWINGS={
-  cottage:[aiStroke('#333',[[.3,.85],[.3,.45],[.7,.45],[.7,.85],[.3,.85]]),aiStroke('#e11d48',[[.24,.46],[.5,.22],[.76,.46]]),aiStroke('#92400e',[[.45,.85],[.45,.62],[.56,.62],[.56,.85]]),aiStroke('#0284c7',aiCircle(.38,.56,.045)),aiStroke('#0284c7',aiCircle(.63,.56,.045))],
-  sunrise:[aiStroke('#f59e0b',aiCircle(.5,.5,.17)),aiStroke('#f59e0b',[[.5,.18],[.5,.27]]),aiStroke('#f59e0b',[[.5,.73],[.5,.82]]),aiStroke('#f59e0b',[[.18,.5],[.27,.5]]),aiStroke('#f59e0b',[[.73,.5],[.82,.5]]),aiStroke('#f59e0b',[[.27,.27],[.34,.34]]),aiStroke('#f59e0b',[[.73,.27],[.66,.34]]),aiStroke('#f59e0b',[[.27,.73],[.34,.66]]),aiStroke('#f59e0b',[[.73,.73],[.66,.66]]),aiStroke('#333',aiCircle(.44,.47,.018)),aiStroke('#333',aiCircle(.56,.47,.018)),aiStroke('#333',[[.42,.57],[.5,.62],[.58,.57]])],
-  'pine tree':[aiStroke('#92400e',[[.46,.88],[.46,.58],[.54,.58],[.54,.88]]),aiStroke('#16a34a',aiCircle(.5,.38,.2)),aiStroke('#16a34a',aiCircle(.36,.48,.13)),aiStroke('#16a34a',aiCircle(.64,.48,.13)),aiStroke('#e11d48',aiCircle(.44,.36,.025)),aiStroke('#e11d48',aiCircle(.58,.46,.025)),aiStroke('#e11d48',aiCircle(.5,.28,.025))],
-  'race car':[aiStroke('#2563eb',[[.18,.68],[.2,.55],[.34,.53],[.42,.38],[.62,.38],[.72,.53],[.84,.56],[.85,.68],[.18,.68]]),aiStroke('#333',aiCircle(.32,.7,.07)),aiStroke('#333',aiCircle(.7,.7,.07)),aiStroke('#7dd3fc',[[.45,.42],[.45,.52],[.58,.52],[.58,.42]]),aiStroke('#facc15',aiCircle(.82,.6,.025))],
-  goldfish:[aiStroke('#f97316',[[.2,.5],[.42,.3],[.68,.34],[.8,.5],[.68,.66],[.42,.7],[.2,.5]]),aiStroke('#f97316',[[.2,.5],[.1,.34],[.12,.66],[.2,.5]]),aiStroke('#333',aiCircle(.68,.45,.025)),aiStroke('#0284c7',[[.55,.36],[.5,.5],[.55,.64]])],
-  sunflower:[aiStroke('#16a34a',[[.5,.88],[.5,.55]]),aiStroke('#16a34a',[[.5,.72],[.38,.64],[.36,.76],[.5,.72]]),aiStroke('#ec4899',aiCircle(.5,.3,.09)),aiStroke('#ec4899',aiCircle(.38,.4,.09)),aiStroke('#ec4899',aiCircle(.62,.4,.09)),aiStroke('#ec4899',aiCircle(.42,.5,.09)),aiStroke('#ec4899',aiCircle(.58,.5,.09)),aiStroke('#facc15',aiCircle(.5,.42,.07))],
-  sailboat:[aiStroke('#92400e',[[.22,.68],[.78,.68],[.68,.84],[.34,.84],[.22,.68]]),aiStroke('#333',[[.5,.68],[.5,.24]]),aiStroke('#e11d48',[[.52,.26],[.52,.6],[.74,.6],[.52,.26]]),aiStroke('#fff',[[.48,.3],[.48,.6],[.3,.6],[.48,.3]]),aiStroke('#0284c7',[[.12,.9],[.26,.86],[.4,.9],[.54,.86],[.68,.9],[.82,.86]])],
-  'shooting star':[aiStroke('#f59e0b',[[.5,.14],[.6,.4],[.88,.4],[.66,.57],[.74,.85],[.5,.68],[.26,.85],[.34,.57],[.12,.4],[.4,.4],[.5,.14]],9)],
-  'apple tree':[aiStroke('#dc2626',aiCircle(.5,.58,.24,.26)),aiStroke('#92400e',[[.5,.36],[.53,.24]]),aiStroke('#16a34a',[[.53,.26],[.66,.18],[.68,.3],[.53,.26]])],
-  kitten:[aiStroke('#333',aiCircle(.5,.54,.26,.24)),aiStroke('#333',[[.32,.38],[.28,.18],[.44,.3]]),aiStroke('#333',[[.68,.38],[.72,.18],[.56,.3]]),aiStroke('#333',aiCircle(.41,.5,.025)),aiStroke('#333',aiCircle(.59,.5,.025)),aiStroke('#ec4899',[[.47,.6],[.53,.6],[.5,.65],[.47,.6]]),aiStroke('#333',[[.2,.58],[.36,.6]]),aiStroke('#333',[[.8,.58],[.64,.6]])],
-  umbrella:[aiStroke('#7c3aed',[[.16,.52],[.24,.3],[.4,.2],[.5,.18],[.62,.2],[.76,.3],[.84,.52],[.72,.44],[.6,.52],[.5,.44],[.4,.52],[.28,.44],[.16,.52]]),aiStroke('#333',[[.5,.18],[.5,.78],[.44,.86],[.36,.82]])],
-  snowman:[aiStroke('#0284c7',aiCircle(.5,.32,.14)),aiStroke('#0284c7',aiCircle(.5,.62,.21)),aiStroke('#333',aiCircle(.45,.3,.018)),aiStroke('#333',aiCircle(.55,.3,.018)),aiStroke('#f97316',[[.5,.34],[.62,.37],[.5,.39]]),aiStroke('#333',[[.38,.22],[.62,.22]]),aiStroke('#333',[[.42,.22],[.42,.1],[.58,.1],[.58,.22]]),aiStroke('#92400e',[[.32,.58],[.16,.46]]),aiStroke('#92400e',[[.68,.58],[.84,.46]])]
-};
-const AI_WORDS=Object.keys(AI_DRAWINGS);
-function aiSettings(){return{ easy:{time:75,hints:3},medium:{time:60,hints:2},hard:{time:45,hints:1} }[aiDifficulty]||{time:60,hints:2}}
-function aiLater(fn,ms){const t=setTimeout(fn,ms);aiTimeouts.push(t);return t}
-function aiClearTimers(){if(aiTimer)clearInterval(aiTimer);if(aiDrawTimer)clearInterval(aiDrawTimer);aiTimer=aiDrawTimer=null;aiTimeouts.forEach(clearTimeout);aiTimeouts=[]}
-function aiRender(){if(!aiMode||!state)return;renderState(state);
-  $('roomCodeText').textContent='🤖 AI Mode';$('inviteLinkInput').value='';}
-function startAiMode(){
-  if(!ensureName())return;
-  if(inRoom)leaveRoom(true);
-  aiClearTimers();aiMode=true;aiTurn=0;aiUsedWords=[];myId='ai-me';actions=[];redoStack=[];
-  state={phase:'choosing',round:1,drawerId:'ai-bot',word:null,choices:[],timeLeft:0,revealed:[],guessed:[],
-    turnPoints:{},lastWord:null,rated:{},settings:{rounds:3,maxPlayers:2},
-    players:[{id:'ai-me',name:myName||'You',avatar:avatar,friendCode:friendCode,score:0,host:false,mic:false,connected:true},
-             {id:'ai-bot',name:'AI 🤖',avatar:{face:1,eyes:3,mouth:3,hat:3,bg:4},friendCode:'',score:0,host:false,mic:false,connected:true}]};
-  showScreen('game');$('chatBox').innerHTML='';chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
-  $('inviteInGameBtn').style.display='none';$('copyRoomLinkBtn').style.display='none';
-  sfx.start();sysMsg('🤖 Play with AI — 3 rounds. AI draws, you guess. Then you draw, AI guesses!','join');
-  aiNextTurn();
-}
-function quitAiMode(){
-  aiClearTimers();aiMode=false;state=null;actions=[];redoStack=[];aiSegQueue=[];
-  $('overlay').classList.add('hidden');
-  $('inviteInGameBtn').style.display='';$('copyRoomLinkBtn').style.display='';
-  if(!inRoom)myId='';
-}
-function aiPickMediumWords(n){
-  const out=[];
-  const easyPool=EASY_WORDS.filter(w=>!aiUsedWords.includes(w));
-  const easyCount=n>=3?(Math.random()<0.5?1:2):1;
-  for(let i=0;i<easyCount&&easyPool.length;i++){const w=easyPool.splice(ri(easyPool.length),1)[0];out.push(w);aiUsedWords.push(w)}
-  const pool=WORDS.filter(w=>!aiUsedWords.includes(w));
-  while(out.length<n&&pool.length){const w=pool.splice(ri(pool.length),1)[0];out.push(w);aiUsedWords.push(w)}
-  for(let i=out.length-1;i>0;i--){const j=ri(i+1);[out[i],out[j]]=[out[j],out[i]]}
-  return out;
-}
-function aiPickWord(){
-  const pool=AI_WORDS.filter(w=>!aiUsedWords.includes(w));
-  const w=pool[Math.floor(Math.random()*pool.length)]||AI_WORDS[0];aiUsedWords.push(w);return w;
-}
-function aiNextTurn(){
-  if(!aiMode)return;
-  aiClearTimers();
-  if(aiTurn>=6){aiPodium();return}
-  const cfg=aiSettings();
-  const _newRound=Math.floor(aiTurn/2)+1;if(_newRound>(state.round||1))sfx.round();state.round=_newRound;state.guessed=[];state.revealed=[];state.turnPoints={};state.rated={};
-  state.lastWord=null;actions=[];redoStack=[];clearCanvasLocal();aiGuessedWords=[];
-  const aiDraws=aiTurn%2===0;
-  state.drawerId=aiDraws?'ai-bot':'ai-me';
-  if(aiDraws){
-    state.word=aiPickWord();state.phase='drawing';state.timeLeft=cfg.time;
-    sysMsg('🤖 AI is drawing — guess the word in chat!','system');aiRender();aiStartDrawing();aiStartTick();
-  }else{
-    state.word=null;state.phase='choosing';state.timeLeft=15;
-    state.wordRefreshUsed=false;
-    state.choices=aiPickMediumWords(3);
-    sysMsg('✏️ Your turn to draw — choose a word!','system');aiRender();aiStartTick();
-  }
-  aiTurn++;
-}
-function aiStartDrawing(){
-  aiSegQueue=[];
-  (AI_DRAWINGS[state.word]||[]).forEach(st=>{
-    for(let i=1;i<st.pts.length;i++)
-      aiSegQueue.push({a:{x:st.pts[i-1][0],y:st.pts[i-1][1]},b:{x:st.pts[i][0],y:st.pts[i][1]},c:st.c,w:st.w});
-  });
-  const total=aiSegQueue.length,cfg=aiSettings();
-  const perTick=Math.max(1,Math.ceil(total/((cfg.time*0.72)*4))); // drawn over ~72% of the turn
-  aiDrawTimer=setInterval(()=>{
-    for(let i=0;i<perTick&&aiSegQueue.length;i++){const sg=aiSegQueue.shift();drawSegment(sg.a,sg.b,sg.c,sg.w)}
-    if(!aiSegQueue.length&&aiDrawTimer){clearInterval(aiDrawTimer);aiDrawTimer=null}
-  },250);
-}
-function aiStartTick(){
-  const cfg=aiSettings();let elapsed=0,aiGuessAt=6+Math.random()*4;
-  aiTimer=setInterval(()=>{
-    if(!aiMode||!state)return;
-    elapsed+=0.25;state.timeLeft=Math.max(0,state.timeLeft-0.25);
-    const shown=Math.ceil(state.timeLeft);$('timerText').textContent=shown;
-    timerTickSound(shown,state.phase);
-    if(state.phase==='drawing'&&state.word){
-      const want=Math.min(cfg.hints,Math.floor(elapsed/(cfg.time/(cfg.hints+1))));
-      while(state.revealed.length<want){
-        const hidden=[...state.word].map((c,i)=>i).filter(i=>!state.revealed.includes(i));
-        if(!hidden.length)break;
-        state.revealed.push(hidden[Math.floor(Math.random()*hidden.length)]);
-        aiRender();
-      }
-      // AI guesses while the player draws
-      if(state.drawerId==='ai-me'&&elapsed>=aiGuessAt){
-        aiGuessAt=elapsed+6+Math.random()*5;aiMakeGuess(elapsed,cfg);
-      }
-    }
-    if(state.timeLeft<=0){
-      if(state.phase==='choosing'){aiChooseWord(state.choices[0])}
-      else if(state.phase==='drawing'){aiEndTurn({})}
-    }
-  },250);
-}
-function aiMakeGuess(elapsed,cfg){
-  if(!aiMode||state.phase!=='drawing')return;
-  const drewSomething=actions.length>1;
-  const frac=elapsed/cfg.time;
-  const correctChance=drewSomething?(frac>0.75?0.75:frac>0.5?0.4:0.08):0;
-  if(Math.random()<correctChance){
-    addChat({kind:'guess',name:'AI 🤖',text:state.word,fromId:'ai-bot'});
-    const pts={};pts['ai-bot']=100+Math.ceil(state.timeLeft)*2;pts['ai-me']=60;
-    state.guessed=['ai-bot'];
-    addChat({kind:'correct',text:'🤖 AI has guessed the word! +'+pts['ai-bot']+' points (you get +60 for drawing)',announceName:'AI',guesserId:'ai-bot',pointsSuffix:'! +'+pts['ai-bot']+' points (you get +60 for drawing)'});
-    aiEndTurn(pts);return;
-  }
-  const pool=AI_WORDS.concat(WORDS).filter(w=>w.length===state.word.length&&w!==state.word&&!aiGuessedWords.includes(w)
-    &&state.revealed.every(i=>w[i]===state.word[i]));
-  const guess=pool.length?pool[Math.floor(Math.random()*pool.length)]:'something';
-  aiGuessedWords.push(guess);
-  addChat({kind:'guess',name:'AI 🤖',text:guess,fromId:'ai-bot'});
-}
-function aiChooseWord(word){
-  if(!aiMode||state.phase!=='choosing')return;
-  aiClearTimers();sfx.choose();state.word=word;state.phase='drawing';state.timeLeft=aiSettings().time;state.revealed=[];
-  clearCanvasLocal();actions=[];redoStack=[];
-  sysMsg('✏️ Draw "'+word+'" — AI will guess in chat!','system');aiRender();aiStartTick();
-}
-function aiEditDistance1(a,b){
-  if(Math.abs(a.length-b.length)>1)return false;
-  let diff=0;for(let i=0;i<Math.max(a.length,b.length);i++)if(a[i]!==b[i])diff++;
-  return diff===1;
-}
-function aiHandleAction(msg){
-  if(!aiMode||!state)return;
-  if(msg.type==='choose'){aiChooseWord(msg.word);return}
-  if(msg.type==='refreshWords'){
-    if(state.phase!=='choosing'||state.drawerId!=='ai-me'||state.wordRefreshUsed)return;
-    const fresh=aiPickMediumWords(3);
-    if(!fresh.length)return;
-    state.choices=fresh;state.wordRefreshUsed=true;aiRender();return;
-  }
-  if(msg.type==='rate'){if(msg.up)sfx.like();else sfx.dislike();toast(msg.up?'👍 AI says thanks!':'👎 AI will draw better!');return}
-  if(msg.type!=='guess')return;
-  const text=String(msg.text||'').trim();if(!text)return;
-  if(state.phase==='drawing'&&state.drawerId==='ai-bot'){
-    if(text.toLowerCase()===state.word.toLowerCase()){
-      addChat({kind:'guess',name:myName||'You',text:text,fromId:myId});
-      const pts={};pts['ai-me']=100+Math.ceil(state.timeLeft)*2;pts['ai-bot']=60;
-      state.guessed=['ai-me'];
-      addChat({kind:'correct',text:'🎉 You guessed the word! +'+pts['ai-me']+' points',announceName:myName||'You',guesserId:'ai-me',pointsSuffix:'! +'+pts['ai-me']+' points'});
-      aiEndTurn(pts);
-    }else if(aiEditDistance1(text.toLowerCase(),state.word.toLowerCase())){
-      addChat({kind:'guess',name:myName||'You',text:text,fromId:myId});
-      addChat({kind:'close',text:'🔥 So close! One letter off…'});
-    }else{addChat({kind:'guess',name:myName||'You',text:text,fromId:myId});sfx.wrong()}
-  }else addChat({kind:'guess',name:myName||'You',text:text,fromId:myId});
-}
-function aiEndTurn(points){
-  if(!aiMode||state.phase==='turnEnd')return;
-  aiClearTimers();
-  state.turnPoints=points||{};
-  state.players.forEach(p=>{p.score+=(state.turnPoints[p.id]||0)});
-  state.lastWord=state.word;state.phase='turnEnd';state.timeLeft=0;
-  if(!Object.keys(state.turnPoints).length)sysMsg('⏰ Time up! The word was "'+state.lastWord+'"','system');
-  else sfx.correct();
-  aiRender();
-  aiLater(()=>aiNextTurn(),3600);
-}
-function aiPodium(){
-  aiClearTimers();state.phase='podium';state.timeLeft=0;
-  const sorted=state.players.slice().sort((a,b)=>b.score-a.score);
-  sysMsg('🏆 '+(sorted[0].id==='ai-me'?'You win':'AI wins')+' '+sorted[0].score+' – '+sorted[1].score+'!','winner');
-  aiRender();
-  aiLater(()=>{quitAiMode();showScreen('home',false);toast('AI game finished 🏆')},20000);
-}
 
 /* ---------- init: invite link ?room=K7P2X ---------- */
 (function init(){
