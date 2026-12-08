@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261208-49">
+<link rel="stylesheet" href="style.css?v=20261208-50">
 <script>
-window.BUILD_VERSION='20261208-49';
+window.BUILD_VERSION='20261208-50';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -29,17 +29,15 @@ window.BUILD_VERSION='20261208-49';
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body class="on-home">
-<div class="bg doodle-bg" aria-hidden="true"></div>
-<div class="doodle-field outline-doodles" aria-hidden="true"><span style="left:59.4%;top:0.4%;width:111px;height:111px;transform:rotate(-11deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="54" r="30"/><path d="M28 38 q-14-24 2-32 M72 38 q14-24-2-32"/><circle cx="40" cy="50" r="3" fill="currentColor" stroke="none"/><circle cx="60" cy="50" r="3" fill="currentColor" stroke="none"/><path d="M42 66 q8 7 16 0"/></svg></span><span style="left:19.4%;top:67.2%;width:162px;height:162px;transform:rotate(27deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 6 q26 24 18 62 l-36 0 q-8-38 18-62z"/><circle cx="50" cy="36" r="9"/><path d="M32 68 l-16 22 20-6 M68 68 l16 22-20-6 M42 82 q8 16 16 0"/></svg></span><span style="left:6.3%;top:37.7%;width:79px;height:79px;transform:rotate(-31deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 18 l56 64 q-30 16-58 2z"/><path d="M18 16 q30-12 58 2"/><circle cx="42" cy="44" r="7"/><circle cx="58" cy="64" r="6"/></svg></span><span style="left:19.0%;top:45.5%;width:79px;height:79px;transform:rotate(29deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 84 q-38-32-18-56 q13-15 30 2 q17-17 30-2 q20 24-18 56 l-12 10z"/></svg></span><span style="left:17.1%;top:59.1%;width:145px;height:145px;transform:rotate(11deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 8 l10 24 26 3-19 18 5 26-22-13-22 13 5-26-19-18 26-3z"/></svg></span><span style="left:19.2%;top:53.4%;width:76px;height:76px;transform:rotate(-22deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M66 14 a38 38 0 1 0 20 58 a46 46 0 1 1-20-58z"/></svg></span><span style="left:65.0%;top:30.0%;width:95px;height:95px;transform:rotate(-15deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 50 m-34 0 a34 34 0 1 1 34 34 a24 24 0 1 0-24-24 a14 14 0 1 1 14 14"/></svg></span><span style="left:89.9%;top:29.6%;width:87px;height:87px;transform:rotate(6deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56 6 L26 56 h22 L36 94 l40-56 H52 l16-32z"/></svg></span><span style="left:7.3%;top:77.7%;width:153px;height:153px;transform:rotate(-9deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 78 q-4-48 52-56 q6 52-52 56z M26 76 q22-28 46-48"/></svg></span><span style="left:75.5%;top:66.6%;width:144px;height:144px;transform:rotate(-27deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 14 l34 18 v38 l-34 18-34-18 V32z M16 32 l34 18 34-18 M50 50 v38"/></svg></span><span style="left:91.4%;top:33.6%;width:146px;height:146px;transform:rotate(-5deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="50" r="20"/><path d="M50 14v-8M50 94v-8M14 50H6M94 50h-8M25 25l-6-6M81 81l-6-6M75 25l6-6M19 81l6-6"/></svg></span><span style="left:77.6%;top:56.1%;width:122px;height:122px;transform:rotate(31deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 66 q4-22 28-24 l14-20 q30-8 48 0 l16 20 q24 2 26 24z M10 66 h132" transform="scale(.68) translate(4 18)"/><circle cx="34" cy="68" r="11"/><circle cx="72" cy="68" r="11"/></svg></span><span style="left:16.5%;top:4.5%;width:160px;height:160px;transform:rotate(-13deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 18 l-26 14 11 20 11-7 v42 h36 V45 l11 7 11-20-26-14 q-14 13-28 0z"/></svg></span><span style="left:72.2%;top:90.6%;width:105px;height:105px;transform:rotate(-30deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="42" cy="56" r="28"/><path d="M42 40 a16 16 0 1 1-16 16 a9 9 0 1 0 9-9 M14 84 h72 q8-14-6-21 M80 63 q12-20 24-24"/></svg></span><span style="left:34.5%;top:40.6%;width:122px;height:122px;transform:rotate(-22deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 88 V34 h12 V22 h12 v12 h14 V22 h12 v12 h12 v54z M44 88 V66 q6-8 12 0 v22"/></svg></span><span style="left:33.5%;top:17.7%;width:110px;height:110px;transform:rotate(40deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 30 q24-16 48 0 q9 28-4 56 q-11 4-15-20 q-5-14-10 0 q-4 24-15 20 q-13-28-4-56z"/></svg></span><span style="left:4.9%;top:57.7%;width:144px;height:144px;transform:rotate(-11deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="54" r="30"/><path d="M28 38 q-14-24 2-32 M72 38 q14-24-2-32"/><circle cx="40" cy="50" r="3" fill="currentColor" stroke="none"/><circle cx="60" cy="50" r="3" fill="currentColor" stroke="none"/><path d="M42 66 q8 7 16 0"/></svg></span><span style="left:13.7%;top:33.7%;width:157px;height:157px;transform:rotate(29deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 6 q26 24 18 62 l-36 0 q-8-38 18-62z"/><circle cx="50" cy="36" r="9"/><path d="M32 68 l-16 22 20-6 M68 68 l16 22-20-6 M42 82 q8 16 16 0"/></svg></span><span style="left:19.1%;top:28.5%;width:174px;height:174px;transform:rotate(-35deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 18 l56 64 q-30 16-58 2z"/><path d="M18 16 q30-12 58 2"/><circle cx="42" cy="44" r="7"/><circle cx="58" cy="64" r="6"/></svg></span><span style="left:20.0%;top:1.0%;width:116px;height:116px;transform:rotate(9deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 84 q-38-32-18-56 q13-15 30 2 q17-17 30-2 q20 24-18 56 l-12 10z"/></svg></span><span style="left:23.7%;top:17.8%;width:148px;height:148px;transform:rotate(-2deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 8 l10 24 26 3-19 18 5 26-22-13-22 13 5-26-19-18 26-3z"/></svg></span><span style="left:18.4%;top:44.9%;width:158px;height:158px;transform:rotate(16deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M66 14 a38 38 0 1 0 20 58 a46 46 0 1 1-20-58z"/></svg></span><span style="left:11.7%;top:11.1%;width:171px;height:171px;transform:rotate(29deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 50 m-34 0 a34 34 0 1 1 34 34 a24 24 0 1 0-24-24 a14 14 0 1 1 14 14"/></svg></span><span style="left:49.7%;top:68.2%;width:130px;height:130px;transform:rotate(32deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56 6 L26 56 h22 L36 94 l40-56 H52 l16-32z"/></svg></span><span style="left:36.3%;top:18.6%;width:93px;height:93px;transform:rotate(23deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 78 q-4-48 52-56 q6 52-52 56z M26 76 q22-28 46-48"/></svg></span><span style="left:45.4%;top:69.0%;width:90px;height:90px;transform:rotate(-23deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 14 l34 18 v38 l-34 18-34-18 V32z M16 32 l34 18 34-18 M50 50 v38"/></svg></span><span style="left:58.2%;top:72.5%;width:130px;height:130px;transform:rotate(34deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="50" r="20"/><path d="M50 14v-8M50 94v-8M14 50H6M94 50h-8M25 25l-6-6M81 81l-6-6M75 25l6-6M19 81l6-6"/></svg></span><span style="left:4.1%;top:33.9%;width:135px;height:135px;transform:rotate(25deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 66 q4-22 28-24 l14-20 q30-8 48 0 l16 20 q24 2 26 24z M10 66 h132" transform="scale(.68) translate(4 18)"/><circle cx="34" cy="68" r="11"/><circle cx="72" cy="68" r="11"/></svg></span><span style="left:22.1%;top:50.0%;width:77px;height:77px;transform:rotate(-28deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 18 l-26 14 11 20 11-7 v42 h36 V45 l11 7 11-20-26-14 q-14 13-28 0z"/></svg></span><span style="left:63.4%;top:48.5%;width:110px;height:110px;transform:rotate(40deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="42" cy="56" r="28"/><path d="M42 40 a16 16 0 1 1-16 16 a9 9 0 1 0 9-9 M14 84 h72 q8-14-6-21 M80 63 q12-20 24-24"/></svg></span><span style="left:30.7%;top:25.6%;width:96px;height:96px;transform:rotate(16deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 88 V34 h12 V22 h12 v12 h14 V22 h12 v12 h12 v54z M44 88 V66 q6-8 12 0 v22"/></svg></span><span style="left:-1.7%;top:65.9%;width:168px;height:168px;transform:rotate(-9deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 30 q24-16 48 0 q9 28-4 56 q-11 4-15-20 q-5-14-10 0 q-4 24-15 20 q-13-28-4-56z"/></svg></span><span style="left:91.3%;top:69.6%;width:140px;height:140px;transform:rotate(-29deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="54" r="30"/><path d="M28 38 q-14-24 2-32 M72 38 q14-24-2-32"/><circle cx="40" cy="50" r="3" fill="currentColor" stroke="none"/><circle cx="60" cy="50" r="3" fill="currentColor" stroke="none"/><path d="M42 66 q8 7 16 0"/></svg></span><span style="left:81.6%;top:26.1%;width:157px;height:157px;transform:rotate(22deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 6 q26 24 18 62 l-36 0 q-8-38 18-62z"/><circle cx="50" cy="36" r="9"/><path d="M32 68 l-16 22 20-6 M68 68 l16 22-20-6 M42 82 q8 16 16 0"/></svg></span><span style="left:56.5%;top:12.4%;width:173px;height:173px;transform:rotate(-22deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 18 l56 64 q-30 16-58 2z"/><path d="M18 16 q30-12 58 2"/><circle cx="42" cy="44" r="7"/><circle cx="58" cy="64" r="6"/></svg></span><span style="left:49.8%;top:71.2%;width:143px;height:143px;transform:rotate(-42deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 84 q-38-32-18-56 q13-15 30 2 q17-17 30-2 q20 24-18 56 l-12 10z"/></svg></span><span style="left:55.5%;top:43.9%;width:90px;height:90px;transform:rotate(4deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 8 l10 24 26 3-19 18 5 26-22-13-22 13 5-26-19-18 26-3z"/></svg></span><span style="left:82.4%;top:76.2%;width:115px;height:115px;transform:rotate(-12deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M66 14 a38 38 0 1 0 20 58 a46 46 0 1 1-20-58z"/></svg></span><span style="left:3.6%;top:80.5%;width:86px;height:86px;transform:rotate(-32deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 50 m-34 0 a34 34 0 1 1 34 34 a24 24 0 1 0-24-24 a14 14 0 1 1 14 14"/></svg></span><span style="left:68.3%;top:74.7%;width:173px;height:173px;transform:rotate(26deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M56 6 L26 56 h22 L36 94 l40-56 H52 l16-32z"/></svg></span></div>
-<div id="entrySplash" class="entry-splash" aria-hidden="true">
-  <div class="splash-doodles">✦ ○ △ ☆ ♡ ✿</div>
-  <div class="splash-logo sticker-logo"><span class="lg-draw">Draw</span> <span class="lg-amp">&amp;</span> <span class="lg-guess">Guess</span></div>
-  <div class="splash-drip"></div>
-</div>
+<div class="bg"></div>
+<div class="doodle-field" aria-hidden="true"><span style="left:4%;top:6%;width:90px;height:90px;transform:rotate(-12deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 8 l10 24 26 3-19 18 5 26-22-13-22 13 5-26-19-18 26-3z"/></svg></span><span style="left:86%;top:8%;width:110px;height:110px;transform:rotate(14deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 84 q-38-32-18-56 q13-15 30 2 q17-17 30-2 q20 24-18 56 l-12 10z"/></svg></span><span style="left:8%;top:78%;width:120px;height:120px;transform:rotate(10deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M66 14 a38 38 0 1 0 20 58 a46 46 0 1 1-20-58z"/></svg></span><span style="left:88%;top:74%;width:96px;height:96px;transform:rotate(-16deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M56 6 L26 56 h22 L36 94 l40-56 H52 l16-32z"/></svg></span><span style="left:46%;top:3%;width:70px;height:70px;transform:rotate(8deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 6 q26 24 18 62 l-36 0 q-8-38 18-62z"/></svg></span><span style="left:2%;top:42%;width:76px;height:76px;transform:rotate(20deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18 l56 64 q-30 16-58 2z"/></svg></span><span style="left:92%;top:40%;width:84px;height:84px;transform:rotate(-8deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 8 l10 24 26 3-19 18 5 26-22-13-22 13 5-26-19-18 26-3z"/></svg></span><span style="left:30%;top:88%;width:88px;height:88px;transform:rotate(-10deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 84 q-38-32-18-56 q13-15 30 2 q17-17 30-2 q20 24-18 56 l-12 10z"/></svg></span><span style="left:68%;top:90%;width:76px;height:76px;transform:rotate(16deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M66 14 a38 38 0 1 0 20 58 a46 46 0 1 1-20-58z"/></svg></span><span style="left:16%;top:24%;width:64px;height:64px;transform:rotate(-20deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M56 6 L26 56 h22 L36 94 l40-56 H52 l16-32z"/></svg></span><span style="left:78%;top:24%;width:68px;height:68px;transform:rotate(22deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 6 q26 24 18 62 l-36 0 q-8-38 18-62z"/></svg></span><span style="left:58%;top:84%;width:64px;height:64px;transform:rotate(-14deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18 l56 64 q-30 16-58 2z"/></svg></span></div>
+
 <header class="topnav glass">
   <button id="backBtn" class="icon-btn" title="Back" aria-label="Back">← Back</button>
   <div class="logo">🎨 Draw <span>&amp;</span> Guess</div>
   <div class="nav-actions">
+    <button id="micBtn" class="pill-btn" title="Voice chat mic">🎤 Mic Off</button>
+    <button id="menuBtn" class="icon-btn" title="Menu" aria-label="Menu">☰ Menu</button>
   </div>
 </header>
 
@@ -47,6 +45,7 @@ window.BUILD_VERSION='20261208-49';
   <button data-nav="home">🏠 Home</button>
   <button data-nav="friends">👥 Friends</button>
   <button data-nav="settings">⚙️ Settings</button>
+  <button id="menuLeaveBtn" class="hidden">🚪 Leave Room</button>
 </nav>
 
 <main>
@@ -60,86 +59,57 @@ window.BUILD_VERSION='20261208-49';
         <path d="M0 390 Q200 320 420 385 T800 375 V520 H0 Z" fill="#8fd14f"/>
         <path d="M0 450 Q260 395 520 445 T800 440 V520 H0 Z" fill="#69b83a"/>
       </svg>
-      <div class="side-char char-left" aria-hidden="true"><svg viewBox="0 0 300 220">
-<path class="paint-trail" d="M96 152 C148 150 202 136 248 108" fill="none" stroke="#ff5fa2" stroke-width="20" stroke-linecap="round"/>
-<path class="paint-trail-core" d="M96 152 C148 150 202 136 248 108" fill="none" stroke="#ff8fc7" stroke-width="8" stroke-linecap="round"/>
-<circle class="paint-drop" cx="248" cy="108" r="13" fill="#ff5fa2"/><circle class="paint-drop d2" cx="220" cy="122" r="9" fill="#ff8fc7"/><circle class="paint-drop d3" cx="192" cy="134" r="7" fill="#ff5fa2"/>
-<g transform="rotate(42 78 118)"><rect x="56" y="18" width="44" height="104" rx="10" fill="#f97316" stroke="#241b4d" stroke-width="6"/>
-<rect x="56" y="18" width="44" height="24" rx="10" fill="#ff8fc7" stroke="#241b4d" stroke-width="5"/>
-<path d="M56 122 L78 172 L100 122 Z" fill="#ffe3b3" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
-<path d="M68 148 L78 172 L88 148 Z" fill="#ff5fa2"/>
-<circle cx="69" cy="70" r="5" fill="#241b4d"/><circle cx="87" cy="70" r="5" fill="#241b4d"/>
-<path d="M69 88 Q78 96 87 88" fill="none" stroke="#241b4d" stroke-width="5" stroke-linecap="round"/></g></svg></div>
-      <div class="side-char char-right" aria-hidden="true"><svg viewBox="0 0 300 240">
-<path class="paint-trail" d="M188 118 C140 148 74 178 6 202" fill="none" stroke="#ffd23f" stroke-width="20" stroke-linecap="round"/>
-<path class="paint-trail-core" d="M188 118 C140 148 74 178 6 202" fill="none" stroke="#ffe873" stroke-width="8" stroke-linecap="round"/>
-<circle class="paint-drop" cx="8" cy="202" r="15" fill="#ffd23f"/><circle class="paint-drop d2" cx="44" cy="190" r="10" fill="#ffe873"/><circle class="paint-drop d3" cx="84" cy="172" r="8" fill="#ffd23f"/>
-<g transform="rotate(-24 218 78)"><path d="M190 26 h56 l-7 78 q-21 10 -42 0 Z" fill="#7c3aed" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
-<path d="M190 26 h56 M196 26 v12 M208 26 v12 M220 26 v12 M232 26 v12" stroke="#241b4d" stroke-width="4" stroke-linecap="round"/>
-<rect x="188" y="10" width="60" height="16" rx="6" fill="#5b21b6" stroke="#241b4d" stroke-width="5"/>
-<path d="M196 52 q22 10 44 0 l-3 34 q-19 8 -38 0 Z" fill="#a78bfa" stroke="#241b4d" stroke-width="4" stroke-linejoin="round"/><path d="M204 62 q14 6 28 0" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/>
-<path d="M198 106 q20 12 40 0 l-9 22 h-22 Z" fill="#e9d5ff" stroke="#241b4d" stroke-width="5" stroke-linejoin="round"/>
-<rect x="207" y="128" width="22" height="14" rx="4" fill="#5b21b6" stroke="#241b4d" stroke-width="4"/>
-<circle cx="208" cy="70" r="4.5" fill="#241b4d"/><circle cx="228" cy="70" r="4.5" fill="#241b4d"/>
-<path d="M209 80 Q218 87 227 80" fill="none" stroke="#241b4d" stroke-width="4" stroke-linecap="round"/></g></svg></div>
       <div class="menu-content">
       <div class="home-topbar">
-        <button id="homeFriendsBtn" class="home-friends-btn notebook-btn" type="button" aria-label="Friends notebook" title="Friends"><span class="notebook-icon" aria-hidden="true"></span><span class="home-avatars" aria-hidden="true"><i id="homeAvatarSelf"></i><i id="homeAvatarGuest"></i></span></button>
+        <button id="profileChip" class="profile-chip" type="button" aria-label="Edit profile">
+          <span id="chipAvatar" class="chip-avatar"></span>
+          <span id="chipName" class="chip-name">Guest</span>
+        </button>
         <div class="home-top-actions">
-          <div class="fan-wrap">
-            <button id="fanBtn" class="fan-btn" type="button" data-tip="Menu" aria-label="Menu" aria-expanded="false">☰</button>
-            <div id="fanMenu" class="fan-menu" aria-hidden="true">
-              <button type="button" class="fan-item" data-fan="help" data-tip="Instructions" aria-label="Instructions">?</button>
-              <button type="button" class="fan-item" data-fan="volume" data-tip="Volume" aria-label="Volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3 2.4 8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-              <button type="button" class="fan-item" data-fan="settings" data-tip="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
-            </div>
-          </div>
+          <button id="homeHelpBtn" class="home-icon-btn" type="button" aria-label="How to play" title="How to play">?</button>
+          <button id="homeGearBtn" class="home-icon-btn" type="button" aria-label="Options" title="Options">⚙️</button>
         </div>
       </div>
       <div class="home-logo">
-        <h1 class="game-title sticker-logo"><span class="t-draw">Draw</span> <span class="t-amp">&amp;</span> <span class="t-guess">Guess</span></h1>
-        </div>
-      <div class="host-label" id="hostNameLabel">Guest</div>
-      <div class="choose-mode" aria-hidden="true"><span class="choose-text">Choose a mode</span>
-        <span class="mode-arrows"><svg class="squiggle-arrow left" viewBox="0 0 140 170"><path d="M126 6 C96 26 116 52 82 68 C50 83 52 112 30 150" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M8 118 L28 156 L62 138" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="squiggle-arrow right" viewBox="0 0 140 170"><path d="M14 6 C44 26 24 52 58 68 C90 83 88 112 110 150" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M78 138 L112 156 L132 118" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="home-spacer"></div>
+        <h1 class="game-title"><span class="t-draw">Draw</span> <span class="t-amp">&amp;</span> <span class="t-guess">Guess</span></h1>
+        <p class="sub menu-sub">Draw the word. Friends guess it.</p>
+      </div>
+      <div class="home-spacer"></div>
       <nav class="menu-buttons" aria-label="Main menu">
-        <button id="playBtn" class="menu-btn play mode-card" type="button" aria-expanded="false"><svg class="mode-splat" viewBox="0 0 320 360" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="splatGradA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe873"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path d="M158 4 C214 2 258 34 278 86 C292 124 286 168 270 204 C262 222 266 252 250 268 C238 280 220 268 216 248 C212 228 220 214 204 206 C188 198 178 214 176 238 C174 268 160 300 140 298 C120 296 116 262 120 236 C123 216 112 204 94 208 C70 214 52 196 46 168 C38 128 48 82 76 48 C98 22 126 6 158 4 Z" fill="url(#splatGradA)"/><ellipse cx="102" cy="46" rx="9" ry="3.5" fill="#fff" opacity=".35" transform="rotate(-18 96 42)"/><path d="M158 4 C214 2 258 34 278 86 C292 124 286 168 270 204 C262 222 266 252 250 268 C238 280 220 268 216 248 C212 228 220 214 204 206 C188 198 178 214 176 238 C174 268 160 300 140 298 C120 296 116 262 120 236 C123 216 112 204 94 208 C70 214 52 196 46 168 C38 128 48 82 76 48 C98 22 126 6 158 4 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".32"/></svg><span class="mode-name">CLASSIC!</span><span class="mode-desc">Classic rounds — draw it, friends guess it!</span><span class="mode-ribbon">2+ Players</span></button>
-        <button id="createRoomHomeBtn" class="menu-btn create-home mode-card" type="button"><svg class="mode-splat" viewBox="0 0 320 360" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="splatGradB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe873"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path d="M166 6 C226 10 264 48 280 98 C292 138 282 182 262 214 C252 230 258 258 240 270 C226 280 210 264 208 244 C206 226 214 210 196 204 C180 199 170 216 166 242 C162 272 146 302 128 296 C110 290 110 256 116 232 C120 214 106 202 88 208 C62 216 44 194 40 162 C34 116 52 70 84 40 C108 18 136 4 166 6 Z" fill="url(#splatGradB)"/><ellipse cx="108" cy="44" rx="9" ry="3.5" fill="#fff" opacity=".35" transform="rotate(-14 104 40)"/><path d="M166 6 C226 10 264 48 280 98 C292 138 282 182 262 214 C252 230 258 258 240 270 C226 280 210 264 208 244 C206 226 214 210 196 204 C180 199 170 216 166 242 C162 272 146 302 128 296 C110 290 110 256 116 232 C120 214 106 202 88 208 C62 216 44 194 40 162 C34 116 52 70 84 40 C108 18 136 4 166 6 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".32"/></svg><span class="mode-name">BLITZ!</span><span class="mode-desc">Co-op chaos — room banao, doston ko bulao!</span><span class="mode-ribbon">2+ Players</span></button>
-        <div id="setupCard" class="setup-card home-popup hidden" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
-          <button id="setupClose" class="popup-close" type="button" aria-label="Close">✕</button>
-          <h2 id="setupTitle" class="popup-title">GAME SETUP</h2>
-          <p id="setupDesc" class="setup-desc">Pick your settings, then hit START!</p>
-          <div class="setup-field"><span class="setup-label">Rounds</span>
-            <div class="seg-row" data-setup="rounds"><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button><button type="button" data-val="5">5</button></div></div>
-          <div class="setup-field"><span class="setup-label">Theme</span><div class="seg-row pill-row" data-setup="theme"><button type="button" data-val="General">General</button><button type="button" data-val="Animals">Animals</button><button type="button" data-val="Food">Food</button><button type="button" data-val="Objects">Objects</button><button type="button" data-val="Places">Places</button><button type="button" data-val="Easy Mix">Easy Mix</button></div></div><div class="setup-field"><span class="setup-label">Draw time</span><div class="seg-row pill-row" data-setup="drawTime"><button type="button" data-val="30">30s</button><button type="button" data-val="45">45s</button><button type="button" data-val="60">60s</button><button type="button" data-val="80">80s</button><button type="button" data-val="120">120s</button><button type="button" data-val="180">180s</button></div></div><div class="setup-field"><span class="setup-label">Max players</span><div class="seg-row pill-row" data-setup="maxPlayers"><button type="button" data-val="2">2</button><button type="button" data-val="4">4</button><button type="button" data-val="6">6</button><button type="button" data-val="8">8</button><button type="button" data-val="10">10</button><button type="button" data-val="12">12</button><button type="button" data-val="20">20</button></div></div><div class="setup-field"><span class="setup-label">Hints</span><div class="seg-row pill-row" data-setup="hints"><button type="button" data-val="0">0</button><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button><button type="button" data-val="5">5</button></div></div><div class="setup-field"><span class="setup-label">Word choices</span><div class="seg-row pill-row" data-setup="wordCount"><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button><button type="button" data-val="5">5</button></div></div><div class="setup-field"><span class="setup-label">Language</span><div class="seg-row pill-row" data-setup="language"><button type="button" data-val="English">English</button><button type="button" data-val="Hindi">Hindi</button><button type="button" data-val="Spanish">Spanish</button><button type="button" data-val="French">French</button><button type="button" data-val="German">German</button><button type="button" data-val="Portuguese">Portuguese</button><button type="button" data-val="Italian">Italian</button></div></div><div class="setup-field"><span class="setup-label">Hint mode</span><div class="seg-row pill-row" data-setup="gameMode"><button type="button" data-val="Normal">Normal</button><button type="button" data-val="Hidden">Hidden</button><button type="button" data-val="Combination">Combination</button></div></div><div class="setup-field"><span class="setup-label">Difficulty</span>
-            <div class="seg-row" data-setup="difficulty"><button type="button" data-val="easy">Easy</button><button type="button" data-val="medium">Medium</button><button type="button" data-val="hard">Hard</button></div></div>
-          <button id="setupStartBtn" class="setup-start" type="button">START!</button>
-          <div class="setup-alt"><span class="setup-label join-label">Join a room</span>
-            <button id="recentJoinChip" class="recent-chip hidden" type="button"></button><div class="join-row"><input id="setupJoinCode" maxlength="5" placeholder="Room code" autocapitalize="characters" autocomplete="off"><button id="setupJoinBtn" class="big-btn blue" type="button">Join</button></div>
+        <button id="playBtn" class="menu-btn play" type="button" aria-expanded="false">▶ PLAY</button>
+        <button id="createRoomHomeBtn" class="menu-btn create-home" type="button">＋ Create Room</button>
+        <div id="playPanel" class="play-panel home-popup hidden">
+          <button id="playPanelClose" class="popup-close" type="button" aria-label="Close">✕</button>
+          <h2 class="popup-title">Play</h2>
+          <div class="join-box">
+            <label class="join-label" for="joinCodeInput">Join Room</label>
+            <div class="join-row">
+              <input id="joinCodeInput" maxlength="5" placeholder="Room code (K7P2X)" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" name="dg-room-code">
+              <button id="joinRoomBtn" class="big-btn blue">Join</button>
+            </div>
+            <button id="recentJoinChip" class="recent-chip hidden" type="button"></button>
           </div>
+          <button id="playFriendsBtn" class="menu-btn small purple">👥 Play with Friends</button>
+          <button id="playBackBtn" class="menu-btn small grey">← Back</button>
+          <p id="homeStatus" class="status"></p>
         </div>
-        <div id="homeFriendsPanel" class="home-popup hidden">
+        <div class="home-dock">
+          <div class="home-friends">
+            <button id="homeFriendsBtn" class="dock-btn" type="button" aria-expanded="false">👥<span>Friends</span><span id="homeFriendsCount" class="dock-count"></span></button>
+            <div id="homeFriendsPanel" class="home-popup hidden">
               <button id="homeFriendsClose" class="popup-close" type="button" aria-label="Close">✕</button>
               <h2 class="popup-title">👥 My Friends</h2>
               <p class="sub my-uid-line">Your UID: <strong id="myFriendCodeHome"></strong>
                 <button id="copyFriendCodeHome" class="small-btn" type="button">Copy</button></p>
               <ul id="homeFriendsList" class="friends-list"></ul>
-          <button class="small-btn" data-nav="friends">👥 Manage Friends / Add by UID</button>
+              <button class="small-btn" data-nav="friends">👥 Manage Friends / Add by UID</button>
+            </div>
+          </div>
+          <button id="howtoBtn" class="dock-btn" type="button" aria-expanded="false">❓<span>How to Play</span></button>
+          <button id="homeBoardsBtn" class="dock-btn" type="button" aria-expanded="false">🏆<span>Leaderboards</span></button>
+          <button id="optionsBtn" class="dock-btn" type="button">⚙️<span>Options</span></button>
         </div>
       </nav>
-      <div class="home-bottom-icons"><span class="home-host-icon" title="Host">👑 <b id="homeHostName">Host</b></span></div>
-      <button id="freeDrawBtn" class="free-draw-banner" type="button"><span class="fd-title">FREE DRAW!</span><span class="fd-sub">SKETCH SOLO OR SIDE BY SIDE!</span></button>
-      <button id="homeBoardsBtn" class="home-boards-btn" type="button">🏆 Leaderboards</button>
-      <div id="homeBoardsPanel" class="home-popup hidden">
-        <button id="homeBoardsClose" class="popup-close" type="button" aria-label="Close">✕</button>
-        <h2 class="popup-title">🏆 Leaderboards</h2>
-        <div class="leaderboards" aria-label="Leaderboards">
-          <div class="panel-title">🏆 Leaderboards</div>
-          <div class="leaderboard won"><h3>🥇 Most Won</h3><ol id="wonBoard"></ol></div>
-          <div class="leaderboard liked"><h3>👍 Most Liked</h3><ol id="likedBoard"></ol></div>
-          <div class="leaderboard disliked"><h3>👎 Most Disliked</h3><ol id="dislikedBoard"></ol></div>
-        </div>
-      </div>
       </div>
     </div>
     <div class="card glass howto home-popup hidden" id="howtoCard">
@@ -151,6 +121,15 @@ window.BUILD_VERSION='20261208-49';
         <li>Everyone else types guesses in the chat. Faster guess = more points.</li>
         <li>Turns rotate automatically. Highest score at the podium wins.</li>
       </ol>
+      <button class="small-btn" data-nav="friends">👥 My Friends</button>
+      <button class="small-btn" data-nav="settings">⚙️ Settings</button>
+    </div>
+    <div class="card glass home-popup hidden" id="homeBoardsPanel">
+      <button id="homeBoardsClose" class="popup-close" type="button" aria-label="Close">✕</button>
+      <h2 class="popup-title">🏆 Leaderboards</h2>
+      <div class="board-block"><h3>🏆 Most Won</h3><ol id="boardWon" class="board-list"></ol></div>
+      <div class="board-block"><h3>👍 Most Liked</h3><ol id="boardLiked" class="board-list"></ol></div>
+      <div class="board-block"><h3>👎 Most Disliked</h3><ol id="boardDisliked" class="board-list"></ol></div>
     </div>
   </section>
 
@@ -207,14 +186,6 @@ window.BUILD_VERSION='20261208-49';
       </label>
       <label class="check-row"><input id="muteInput" type="checkbox"> Mute sounds</label>
       <label class="check-row"><input id="voiceAnnounceInput" type="checkbox"> 🗣️ Voice announcements</label>
-      <div class="difficulty-box">
-        <span class="difficulty-title">🤖 AI Difficulty</span>
-        <div class="difficulty-row" id="difficultyRow">
-          <button type="button" data-diff="easy">Easy</button>
-          <button type="button" data-diff="medium">Medium</button>
-          <button type="button" data-diff="hard">Hard</button>
-        </div>
-      </div>
       <button class="big-btn blue" data-nav="home">Done</button>
     </div>
   </section>
@@ -222,34 +193,18 @@ window.BUILD_VERSION='20261208-49';
   <!-- GAME -->
   <section id="screen-game" class="screen hidden">
     <div class="game-top glass">
-      <div class="game-logo" aria-hidden="true">Draw <span>&amp;</span> Guess</div>
-      <div class="timer-box" id="timerBox" aria-label="Time left">
-        <svg class="timer-mascot" viewBox="0 0 80 80" aria-hidden="true">
-          <path d="M22 22 L12 8 M58 22 L68 8" stroke="#241b4d" stroke-width="6" stroke-linecap="round"/>
-          <ellipse cx="11" cy="10" rx="11" ry="8" fill="#ffd23f" stroke="#241b4d" stroke-width="4" transform="rotate(-28 11 10)"/>
-          <ellipse cx="69" cy="10" rx="11" ry="8" fill="#ffd23f" stroke="#241b4d" stroke-width="4" transform="rotate(28 69 10)"/>
-          <circle cx="40" cy="46" r="27" fill="#7c3aed" stroke="#241b4d" stroke-width="4"/>
-          <circle cx="40" cy="46" r="19" fill="#fff"/>
-          <circle cx="33" cy="42" r="3.2" fill="#241b4d"/><circle cx="47" cy="42" r="3.2" fill="#241b4d"/>
-          <path d="M40 46 L40 34 M40 46 L49 51" stroke="#241b4d" stroke-width="4" stroke-linecap="round"/>
-          <path d="M34 56 Q40 60 46 56" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M26 70 l-6 7 M54 70 l6 7" stroke="#241b4d" stroke-width="5" stroke-linecap="round"/>
-        </svg>
-        <strong id="timerText">0:00</strong>
-      </div>
+      <div class="timer-box"><span class="clock">⏰</span><strong id="timerText">0</strong></div>
       <div class="round-box" id="roundText">Waiting</div>
       <span id="connStatus" class="conn-status hidden" role="status"></span>
       <div class="hint-box">
         <div id="hintLabel" class="hint-label">WAITING</div>
-        <div class="hint-row"><div id="hintText" class="hint-text"><span class="hint-word"><span class="hint-letter"></span><span class="hint-letter revealed">A</span><span class="hint-letter"></span></span></div>
-        <span id="scorePop" class="score-pop">+40</span></div><div class="word-actions"><button id="skipWordBtn" class="skip-word hidden" type="button">Skip Word</button></div>
+        <div id="hintText" class="hint-text">_ _ _</div>
       </div>
       <div class="room-box">
         <span id="roomCodeText"></span>
         <button id="inviteInGameBtn" class="small-btn invite-btn">🎮 Invite</button>
-        <button id="micBtn" class="pill-btn" title="Voice chat mic">🎤 Mic Off</button>
+        <button id="copyRoomLinkBtn" class="small-btn">🔗 Copy link</button>
         <button id="leaveRoomBtn" class="small-btn danger">Leave</button>
-        <button id="menuBtn" class="game-menu-btn" title="Menu" aria-label="Menu">☰</button>
       </div>
     </div>
 
@@ -257,7 +212,6 @@ window.BUILD_VERSION='20261208-49';
       <aside class="players-panel glass">
         <div class="panel-title">Players <span id="playerCount"></span></div>
         <ul id="playersList" class="players-list"></ul>
-        
       </aside>
 
       <div class="canvas-panel glass">
@@ -267,7 +221,29 @@ window.BUILD_VERSION='20261208-49';
             <input id="inviteLinkInput" readonly aria-label="Room invite link">
             <button id="copyInviteBtn" class="big-btn blue">Copy link</button>
           </div>
-          <p id="lobbySettingsSummary" class="lobby-settings-summary"></p>
+          <div class="settings-grid" id="hostSettings">
+            <label>Players
+              <select id="setMaxPlayers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select></label>
+            <label>Language
+              <select id="setLanguage"><option selected>English</option><option>Hindi</option><option>Spanish</option><option>French</option><option>German</option><option>Portuguese</option><option>Italian</option></select></label>
+            <label>Drawtime
+              <select id="setDrawTime"><option>15</option><option>30</option><option>45</option><option>60</option><option selected>80</option><option>90</option><option>120</option><option>150</option><option>180</option><option>240</option></select></label>
+            <label>Rounds
+              <select id="setRounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+            <label>Game Mode
+              <select id="setGameMode"><option selected>Normal</option><option>Hidden</option><option>Combination</option></select></label>
+            <label>Word Count
+              <select id="setWordCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+            <label>Hints
+              <select id="setHints"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          </div>
+          <p class="tiny sub lobby-mode-note">Game Mode: Normal = hint letters appear over time. Hidden = no hint letters. Combination = fewer hints, only in the second half.</p>
+          <details class="custom-words">
+            <summary>Custom words</summary>
+            <textarea id="setCustomWords" rows="2" maxlength="20000" placeholder="Minimum 10 words, separated by a , (comma)"></textarea>
+            <p id="customWordsError" class="error-text hidden" role="alert"></p>
+            <label class="check-row"><input id="setCustomOnly" type="checkbox"> Use custom words only</label>
+          </details>
           <div class="lobby-actions">
             <button id="startGameBtn" class="big-btn green">▶ Start Game</button>
             <p id="lobbyStatus" class="status">Waiting for players…</p>
@@ -277,27 +253,8 @@ window.BUILD_VERSION='20261208-49';
         <div id="canvasWrap" class="canvas-wrap hidden">
           <canvas id="board" width="800" height="600"></canvas>
           <div class="rate-box">
-            <button id="rateUpBtn" title="Good drawing">👍 Like <span id="likeCount">0</span></button>
-            <button id="rateDownBtn" title="Bad drawing">👎 Dislike <span id="dislikeCount">0</span></button>
-          </div>
-          <button id="canvasShareBtn" class="canvas-share" type="button">🔗 Share</button>
-          <button id="canvasBackBtn" class="canvas-back" type="button" aria-label="Back">←</button>
-          <div id="drawingNotebook" class="drawing-notebook hidden" aria-hidden="true">
-            <div class="notebook-page"><span class="notebook-label" id="notebookLabel">You are drawing</span><span id="notebookSubject" class="notebook-subject"></span></div>
-          </div>
-          <div id="latestGuessPaper" class="latest-guess-paper hidden" aria-live="polite">
-            <span id="latestGuessName" class="latest-guess-name"></span>
-            <span id="latestGuessText" class="latest-guess-text"></span>
-            <span id="latestGuessBonus" class="latest-guess-bonus hidden"></span>
-          </div>
-          <form id="guessForm" class="guess-form paper-guess-form">
-          <input id="guessInput" maxlength="60" placeholder="Make a guess, I dare ya!" autocomplete="off">
-          <span id="guessCounter" class="counter">0/60</span>
-        </form>
-          <div class="peek-tools" aria-label="Drawing tools">
-            <button type="button" class="peek-tool tube" data-peek="fill" title="Fill" aria-label="Fill">🧴</button>
-            <button type="button" class="peek-tool pencil" data-peek="brush" title="Pencil" aria-label="Pencil">✏️<i></i></button>
-            <button type="button" class="peek-tool bomb" data-peek="clear" title="Clear" aria-label="Clear">💣<i></i></button>
+            <button id="rateUpBtn" title="Good drawing">👍 Good</button>
+            <button id="rateDownBtn" title="Bad drawing">👎 Bad</button>
           </div>
           <div id="overlay" class="overlay hidden"></div>
         </div>
@@ -323,7 +280,11 @@ window.BUILD_VERSION='20261208-49';
           <div id="chatBox" class="chat-box"></div>
           <button id="chatNewBtn" class="chat-new-btn hidden" type="button">↓ New messages</button>
         </div>
-        <div class="writing-line" aria-hidden="true"><span class="writing-pencil">✏️</span><span id="writingText" class="writing-text"></span><span class="writing-caret"></span></div>
+        <form id="guessForm" class="guess-form">
+          <input id="guessInput" maxlength="60" placeholder="Type your guess here…" autocomplete="off">
+          <span id="guessCounter" class="counter">0/60</span>
+          <button type="submit" class="small-btn">Send</button>
+        </form>
       </aside>
     </div>
   </section>
@@ -389,20 +350,8 @@ window.BUILD_VERSION='20261208-49';
   </div>
 </div>
 
-<div id="gameStartScene" class="game-start-scene hidden" aria-hidden="true"><div class="start-paper"></div>
-  <div class="start-logo sticker-logo">Draw <span>&amp;</span> Guess</div>
-  <div class="start-menu-dot" aria-hidden="true">☰</div>
-  <div class="start-timer-deco" aria-hidden="true"><span class="start-clock" aria-hidden="true"></span><span>0:00</span></div>
-  <div class="start-word-deco" aria-hidden="true"><i></i><i class="revealed">A</i><i></i><i></i><b class="start-score-deco">+40</b></div>
-  <div class="start-splat"></div>
-  
-  
-  <div id="startSceneTitle" class="start-scene-title">ROUND 1</div>
-  <div id="startSceneSub" class="start-scene-sub">Get ready!</div>
-  <div class="start-writing"><span id="startWritingText"></span><span class="writing-caret"></span></div>
-</div>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261208-49"></script>
+<script src="app.js?v=20261208-50"></script>
 </body>
 </html>
