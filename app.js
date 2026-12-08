@@ -2187,7 +2187,7 @@ function renderOverlay(s){
 let latestGuessTypeTimer=null;
 function showLatestGuess(name,text,bonus){
   const paper=$('latestGuessPaper');if(!paper)return;
-  paper.classList.remove('hidden');
+  paper.classList.remove('hidden','guess-pop');paper.style.display='block';void paper.offsetWidth;paper.classList.add('guess-pop');
   $('latestGuessName').textContent=name||'';
   const bonusEl=$('latestGuessBonus');
   bonusEl.textContent=bonus||'';bonusEl.classList.toggle('hidden',!bonus);
