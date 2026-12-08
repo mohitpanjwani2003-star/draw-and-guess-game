@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261208-37">
+<link rel="stylesheet" href="style.css?v=20261208-38">
 <script>
-window.BUILD_VERSION='20261208-37';
+window.BUILD_VERSION='20261208-38';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -60,30 +60,28 @@ window.BUILD_VERSION='20261208-37';
         <path d="M0 390 Q200 320 420 385 T800 375 V520 H0 Z" fill="#8fd14f"/>
         <path d="M0 450 Q260 395 520 445 T800 440 V520 H0 Z" fill="#69b83a"/>
       </svg>
-      <div class="side-char char-left" aria-hidden="true"><svg viewBox="0 0 260 200">
-<path class="paint-trail" d="M8 168 C60 130 40 96 96 84 C140 74 150 44 196 30" fill="none" stroke="#ff5fa2" stroke-width="17" stroke-linecap="round"/>
-<path d="M8 168 C60 130 40 96 96 84" fill="none" stroke="#ff8fc7" stroke-width="7" stroke-linecap="round"/>
-<circle class="paint-drop" cx="196" cy="30" r="13" fill="#ff5fa2"/><circle class="paint-drop d2" cx="216" cy="52" r="8" fill="#ff8fc7"/><g transform="rotate(38 180 70)"><rect x="158" y="6" width="44" height="104" rx="9" fill="#ffb020" stroke="#241b4d" stroke-width="6"/>
-<rect x="158" y="6" width="44" height="22" rx="9" fill="#ff8fc7" stroke="#241b4d" stroke-width="5"/>
-<path d="M158 110 L180 158 L202 110 Z" fill="#ffe3b3" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
-<path d="M171 136 L180 158 L189 136 Z" fill="#241b4d"/>
-<circle cx="171" cy="58" r="5" fill="#241b4d"/><circle cx="189" cy="58" r="5" fill="#241b4d"/>
-<path d="M171 76 Q180 84 189 76" fill="none" stroke="#241b4d" stroke-width="5" stroke-linecap="round"/></g></svg></div>
-      <div class="side-char char-right" aria-hidden="true"><svg viewBox="0 0 260 200">
-<path class="paint-trail" d="M252 168 C200 130 220 96 164 84 C120 74 110 44 64 30" fill="none" stroke="#ff5fa2" stroke-width="17" stroke-linecap="round"/>
-<path d="M252 168 C200 130 220 96 164 84" fill="none" stroke="#ff8fc7" stroke-width="7" stroke-linecap="round"/>
-<circle class="paint-drop" cx="64" cy="30" r="13" fill="#ffd23f"/><circle class="paint-drop d2" cx="44" cy="54" r="8" fill="#ff5fa2"/><g transform="rotate(-32 82 76)"><path d="M48 22 h68 l-8 92 q-26 14 -52 0 Z" fill="#7c3aed" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
-<rect x="44" y="8" width="76" height="20" rx="7" fill="#5b21b6" stroke="#241b4d" stroke-width="5"/>
-<path d="M58 114 q24 20 48 0 l-6 24 q-18 10 -36 0 Z" fill="#ff5fa2" stroke="#241b4d" stroke-width="5" stroke-linejoin="round"/>
-<circle cx="72" cy="62" r="5" fill="#fff"/><circle cx="92" cy="62" r="5" fill="#fff"/>
-<path d="M72 82 Q82 90 92 82" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg></div>
+      <div class="side-char char-left" aria-hidden="true"><svg viewBox="0 0 300 220">
+<path class="paint-trail" d="M96 150 C150 138 196 116 252 78" fill="none" stroke="#ff5fa2" stroke-width="20" stroke-linecap="round"/>
+<path class="paint-trail-core" d="M96 150 C150 138 196 116 252 78" fill="none" stroke="#ff8fc7" stroke-width="8" stroke-linecap="round"/>
+<circle class="paint-drop" cx="252" cy="78" r="14" fill="#ff5fa2"/><circle class="paint-drop d2" cx="224" cy="98" r="9" fill="#ff8fc7"/><circle class="paint-drop d3" cx="196" cy="116" r="7" fill="#ff5fa2"/>
+<g transform="rotate(42 78 118)"><rect x="56" y="18" width="44" height="104" rx="10" fill="#f97316" stroke="#241b4d" stroke-width="6"/>
+<rect x="56" y="18" width="44" height="24" rx="10" fill="#ff8fc7" stroke="#241b4d" stroke-width="5"/>
+<path d="M56 122 L78 172 L100 122 Z" fill="#ffe3b3" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
+<path d="M68 148 L78 172 L88 148 Z" fill="#ff5fa2"/>
+<circle cx="69" cy="70" r="5" fill="#241b4d"/><circle cx="87" cy="70" r="5" fill="#241b4d"/>
+<path d="M69 88 Q78 96 87 88" fill="none" stroke="#241b4d" stroke-width="5" stroke-linecap="round"/></g></svg></div>
+      <div class="side-char char-right" aria-hidden="true"><svg viewBox="0 0 300 240">
+<path class="paint-trail" d="M196 108 C150 140 104 168 48 196" fill="none" stroke="#ffd23f" stroke-width="20" stroke-linecap="round"/>
+<path class="paint-trail-core" d="M196 108 C150 140 104 168 48 196" fill="none" stroke="#ffe873" stroke-width="8" stroke-linecap="round"/>
+<circle class="paint-drop" cx="48" cy="196" r="14" fill="#ffd23f"/><circle class="paint-drop d2" cx="78" cy="178" r="9" fill="#ffe873"/><circle class="paint-drop d3" cx="110" cy="160" r="7" fill="#ffd23f"/>
+<g transform="rotate(-30 216 74)"><path d="M182 22 h68 l-8 92 q-26 14 -52 0 Z" fill="#7c3aed" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
+<rect x="178" y="8" width="76" height="20" rx="7" fill="#5b21b6" stroke="#241b4d" stroke-width="5"/>
+<path d="M192 114 q24 20 48 0 l-6 24 q-18 10 -36 0 Z" fill="#ffd23f" stroke="#241b4d" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="206" cy="62" r="5" fill="#fff"/><circle cx="226" cy="62" r="5" fill="#fff"/>
+<path d="M206 82 Q216 90 226 82" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg></div>
       <div class="menu-content">
       <div class="home-topbar">
-        <button id="profileChip" class="profile-chip" type="button" aria-label="Edit profile">
-          <span id="chipAvatar" class="chip-avatar"></span>
-          <span id="chipName" class="chip-name">Guest</span>
-        </button>
-        <button id="homeFriendsBtn" class="home-friends-btn notebook-btn" type="button" aria-label="Friends notebook" title="Friends"><span class="notebook-icon" aria-hidden="true"></span><span class="home-avatars" aria-hidden="true"><i></i><i></i></span></button>
+        <button id="homeFriendsBtn" class="home-friends-btn notebook-btn" type="button" aria-label="Friends notebook" title="Friends"><span class="notebook-icon" aria-hidden="true"></span><span class="home-avatars" aria-hidden="true"><i id="homeAvatarSelf"></i><i id="homeAvatarGuest"></i></span></button>
         <div class="home-top-actions">
           <div class="fan-wrap">
             <button id="fanBtn" class="fan-btn" type="button" data-tip="Menu" aria-label="Menu" aria-expanded="false">☰</button>
@@ -102,8 +100,8 @@ window.BUILD_VERSION='20261208-37';
       <div class="choose-mode" aria-hidden="true"><span class="choose-text">Choose a mode</span>
         <span class="mode-arrows"><svg class="squiggle-arrow left" viewBox="0 0 140 170"><path d="M126 6 C96 26 116 52 82 68 C50 83 52 112 30 150" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M8 118 L28 156 L62 138" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="squiggle-arrow right" viewBox="0 0 140 170"><path d="M14 6 C44 26 24 52 58 68 C90 83 88 112 110 150" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M78 138 L112 156 L132 118" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="home-spacer"></div>
       <nav class="menu-buttons" aria-label="Main menu">
-        <button id="playBtn" class="menu-btn play mode-card" type="button" aria-expanded="false"><svg class="mode-splat" viewBox="0 0 320 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="splatGradA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe873"/><stop offset=".58" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path d="M160 8 C205 2 248 28 272 66 C300 92 306 132 292 168 C306 196 292 224 262 236 C266 258 252 282 232 276 C228 294 204 300 196 282 C188 296 164 298 158 280 C146 296 120 294 118 274 C96 286 72 272 80 250 C48 246 30 218 44 194 C18 172 22 132 46 112 C34 76 62 38 98 34 C112 14 136 10 160 8 Z" fill="url(#splatGradA)"/><ellipse cx="112" cy="62" rx="72" ry="30" fill="#fff" opacity=".55" transform="rotate(-16 112 62)"/></svg><span class="mode-name">CLASSIC!</span><span class="mode-desc">Classic rounds — draw it, friends guess it!</span><span class="mode-ribbon">2+ Players</span></button>
-        <button id="createRoomHomeBtn" class="menu-btn create-home mode-card" type="button"><svg class="mode-splat" viewBox="0 0 320 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="splatGradB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe873"/><stop offset=".58" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path d="M160 8 C205 2 248 28 272 66 C300 92 306 132 292 168 C306 196 292 224 262 236 C266 258 252 282 232 276 C228 294 204 300 196 282 C188 296 164 298 158 280 C146 296 120 294 118 274 C96 286 72 272 80 250 C48 246 30 218 44 194 C18 172 22 132 46 112 C34 76 62 38 98 34 C112 14 136 10 160 8 Z" fill="url(#splatGradB)"/><ellipse cx="112" cy="62" rx="72" ry="30" fill="#fff" opacity=".55" transform="rotate(-16 112 62)"/></svg><span class="mode-name">BLITZ!</span><span class="mode-desc">Co-op chaos — room banao, doston ko bulao!</span><span class="mode-ribbon">2+ Players</span></button>
+        <button id="playBtn" class="menu-btn play mode-card" type="button" aria-expanded="false"><svg class="mode-splat" viewBox="0 0 320 322" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="splatGradA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe873"/><stop offset=".58" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path d="M150 4 C196 -4 252 22 278 58 C312 82 318 126 298 160 C318 190 300 222 268 232 C278 256 262 292 238 282 C234 306 206 318 196 294 C186 314 156 316 150 292 C136 312 106 306 108 282 C82 296 54 278 66 252 C34 244 20 212 38 188 C10 164 16 118 44 96 C30 58 62 20 102 20 C114 6 130 8 150 4 Z" fill="url(#splatGradA)"/><ellipse cx="112" cy="62" rx="72" ry="30" fill="#fff" opacity=".55" transform="rotate(-16 112 62)"/></svg><span class="mode-name">CLASSIC!</span><span class="mode-desc">Classic rounds — draw it, friends guess it!</span><span class="mode-ribbon">2+ Players</span></button>
+        <button id="createRoomHomeBtn" class="menu-btn create-home mode-card" type="button"><svg class="mode-splat" viewBox="0 0 320 322" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="splatGradB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe873"/><stop offset=".58" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path d="M172 2 C218 8 258 38 274 78 C304 106 304 150 282 180 C300 212 278 240 246 244 C256 270 236 300 214 288 C208 312 178 320 168 296 C154 316 124 310 124 284 C98 300 68 284 78 258 C44 252 26 220 46 196 C16 174 22 126 52 104 C40 64 76 26 114 28 C128 10 150 6 172 2 Z" fill="url(#splatGradB)"/><ellipse cx="112" cy="62" rx="72" ry="30" fill="#fff" opacity=".55" transform="rotate(-16 112 62)"/></svg><span class="mode-name">BLITZ!</span><span class="mode-desc">Co-op chaos — room banao, doston ko bulao!</span><span class="mode-ribbon">2+ Players</span></button>
         <div id="playPanel" class="play-panel home-popup hidden">
           <button id="playPanelClose" class="popup-close" type="button" aria-label="Close">✕</button>
           <h2 class="popup-title">Play</h2>
@@ -127,16 +125,7 @@ window.BUILD_VERSION='20261208-37';
           <p id="setupDesc" class="setup-desc">Kitne rounds kheloge? Apni settings chuno, phir START dabao!</p>
           <div class="setup-field"><span class="setup-label">Rounds</span>
             <div class="seg-row" data-setup="rounds"><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button><button type="button" data-val="5">5</button></div></div>
-          <div class="setup-grid">
-            <label>Theme<select id="setupTheme"><option>General</option><option>Animals</option><option>Food</option><option>Objects</option><option>Places</option><option>Easy Mix</option></select></label>
-            <label>Draw time<select id="setupDrawTime"><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option><option value="80">80 sec</option><option value="120">120 sec</option><option value="180">180 sec</option></select></label>
-            <label>Max players<select id="setupMaxPlayers"><option>2</option><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option>20</option></select></label>
-            <label>Hints<select id="setupHints"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-            <label>Word choices<select id="setupWordCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-            <label>Language<select id="setupLanguage"><option>English</option><option>Hindi</option><option>Spanish</option><option>French</option><option>German</option><option>Portuguese</option><option>Italian</option></select></label>
-            <label>Hint mode<select id="setupGameMode"><option>Normal</option><option>Hidden</option><option>Combination</option></select></label>
-          </div>
-          <div class="setup-field"><span class="setup-label">Difficulty</span>
+          <div class="setup-field"><span class="setup-label">Theme</span><div class="seg-row pill-row" data-setup="theme"><button type="button" data-val="General">General</button><button type="button" data-val="Animals">Animals</button><button type="button" data-val="Food">Food</button><button type="button" data-val="Objects">Objects</button><button type="button" data-val="Places">Places</button><button type="button" data-val="Easy Mix">Easy Mix</button></div></div><div class="setup-field"><span class="setup-label">Draw time</span><div class="seg-row pill-row" data-setup="drawTime"><button type="button" data-val="30">30s</button><button type="button" data-val="45">45s</button><button type="button" data-val="60">60s</button><button type="button" data-val="80">80s</button><button type="button" data-val="120">120s</button><button type="button" data-val="180">180s</button></div></div><div class="setup-field"><span class="setup-label">Max players</span><div class="seg-row pill-row" data-setup="maxPlayers"><button type="button" data-val="2">2</button><button type="button" data-val="4">4</button><button type="button" data-val="6">6</button><button type="button" data-val="8">8</button><button type="button" data-val="10">10</button><button type="button" data-val="12">12</button><button type="button" data-val="20">20</button></div></div><div class="setup-field"><span class="setup-label">Hints</span><div class="seg-row pill-row" data-setup="hints"><button type="button" data-val="0">0</button><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button><button type="button" data-val="5">5</button></div></div><div class="setup-field"><span class="setup-label">Word choices</span><div class="seg-row pill-row" data-setup="wordCount"><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button><button type="button" data-val="5">5</button></div></div><div class="setup-field"><span class="setup-label">Language</span><div class="seg-row pill-row" data-setup="language"><button type="button" data-val="English">English</button><button type="button" data-val="Hindi">Hindi</button><button type="button" data-val="Spanish">Spanish</button><button type="button" data-val="French">French</button><button type="button" data-val="German">German</button><button type="button" data-val="Portuguese">Portuguese</button><button type="button" data-val="Italian">Italian</button></div></div><div class="setup-field"><span class="setup-label">Hint mode</span><div class="seg-row pill-row" data-setup="gameMode"><button type="button" data-val="Normal">Normal</button><button type="button" data-val="Hidden">Hidden</button><button type="button" data-val="Combination">Combination</button></div></div><div class="setup-field"><span class="setup-label">Difficulty</span>
             <div class="seg-row" data-setup="difficulty"><button type="button" data-val="easy">Easy</button><button type="button" data-val="medium">Medium</button><button type="button" data-val="hard">Hard</button></div></div>
           <button id="setupStartBtn" class="setup-start" type="button">START!</button>
           <div class="setup-alt">
@@ -436,17 +425,17 @@ window.BUILD_VERSION='20261208-37';
 <div id="gameStartScene" class="game-start-scene doodle-bg hidden" aria-hidden="true"><div class="start-paper"></div>
   <div class="start-logo sticker-logo">Draw <span>&amp;</span> Guess</div>
   <div class="start-menu-dot" aria-hidden="true">☰</div>
-  <div class="start-timer-deco" aria-hidden="true"><span class="start-clock">⏰</span><span>0:00</span></div>
+  <div class="start-timer-deco" aria-hidden="true"><span class="start-clock" aria-hidden="true"></span><span>0:00</span></div>
   <div class="start-word-deco" aria-hidden="true"><i></i><i class="revealed"></i><i></i><i></i></div>
   <div class="start-splat"></div>
-  <div class="start-pencil">✏️</div>
-  <div class="start-tube">🎨</div>
+  
+  
   <div id="startSceneTitle" class="start-scene-title">ROUND 1</div>
   <div id="startSceneSub" class="start-scene-sub">Get ready!</div>
   <div class="start-writing"><span id="startWritingText"></span><span class="writing-caret"></span></div>
 </div>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261208-37"></script>
+<script src="app.js?v=20261208-38"></script>
 </body>
 </html>

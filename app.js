@@ -105,8 +105,7 @@ function avatarSVG(a,size){
 }
 function renderAvatar(){ const p1=$('avatarPreview'),p2=$('avatarPreview2');
   if(p1)p1.innerHTML=avatarSVG(); if(p2)p2.innerHTML=avatarSVG();
-  const chip=$('chipAvatar');if(chip)chip.innerHTML=avatarSVG();
-  const chipName=$('chipName');if(chipName)chipName.textContent=myName||'Guest';const hn=$('hostNameLabel');if(hn)hn.textContent=myName||'Guest'; }
+  const _ha=$('homeAvatarSelf');if(_ha)_ha.innerHTML=avatarSVG();const _hg=$('homeAvatarGuest');if(_hg)_hg.innerHTML=avatarSVG({face:2,eyes:1,mouth:1,hat:2,bg:3});const hn=$('hostNameLabel');if(hn)hn.textContent=myName||'Guest'; }
 function guestName(){return 'Guest'+String(friendCode||'').slice(-4)}
 function renderIdentity(){
   const st=$('usernameStatus');
@@ -1198,32 +1197,25 @@ function renderSetupCard(){
     const key=row.dataset.setup;
     row.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',String(setupSettings[key])===b.dataset.val));
   });
-  $('setupTheme').value=setupSettings.theme;$('setupDrawTime').value=String(setupSettings.drawTime);
-  $('setupMaxPlayers').value=String(setupSettings.maxPlayers);$('setupHints').value=String(setupSettings.hints);
-  $('setupWordCount').value=String(setupSettings.wordCount);$('setupLanguage').value=setupSettings.language;
-  $('setupGameMode').value=setupSettings.gameMode;
+  const _nav=document.querySelector('.menu-buttons');if(_nav)_nav.classList.toggle('setup-open',!$('setupCard').classList.contains('hidden'));
   $('setupTitle').textContent=setupMode==='room'?'CREATE ROOM — GAME SETUP':'GAME SETUP';
   $('setupDesc').textContent=setupMode==='room'
     ?'Room banne se pehle settings chuno — kitne rounds, kitna time, sab yahi se set hoga!'
     :'Kitne rounds kheloge? Apni settings chuno, phir START dabao!';
 }
 function openSetupCard(mode){
-  setupMode=mode;closeHomePopups('setupCard');renderSetupCard();
-  $('setupCard').classList.remove('hidden');
+  setupMode=mode;closeHomePopups('setupCard');
+  const card=$('setupCard');card.classList.remove('hidden','setup-left','setup-right');
+  card.classList.add(mode==='room'?'setup-right':'setup-left');renderSetupCard();
 }
 document.querySelectorAll('#setupCard .seg-row button').forEach(b=>b.onclick=()=>{
   const key=b.parentElement.dataset.setup;
-  setupSettings[key]=key==='rounds'?+b.dataset.val:b.dataset.val;
+  setupSettings[key]=['rounds','drawTime','maxPlayers','hints','wordCount'].includes(key)?+b.dataset.val:b.dataset.val;
   if(key==='difficulty'){ // difficulty preset time/hints, user can still change after
     const preset={easy:{drawTime:120,hints:3},medium:{drawTime:80,hints:2},hard:{drawTime:45,hints:1}}[setupSettings.difficulty];
     if(preset)Object.assign(setupSettings,preset);
   }
   saveSetupSettings();renderSetupCard();
-});
-[['setupTheme','theme',v=>v],['setupDrawTime','drawTime',Number],['setupMaxPlayers','maxPlayers',Number],
- ['setupHints','hints',Number],['setupWordCount','wordCount',Number],['setupLanguage','language',v=>v],
- ['setupGameMode','gameMode',v=>v]].forEach(([id,key,cast])=>{
-  $(id).addEventListener('change',e=>{setupSettings[key]=cast(e.target.value);saveSetupSettings()});
 });
 $('setupClose').onclick=()=>$('setupCard').classList.add('hidden');
 $('setupJoinBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();$('setupCard').classList.add('hidden');joinRoom($('setupJoinCode').value)})};
@@ -1244,6 +1236,8 @@ const _srb=$('setupRoomBtn');if(_srb)_srb.onclick=()=>{
 function closeHomePopups(exceptId){
   ['playPanel','homeFriendsPanel','howtoCard','setupCard'].forEach(id=>{
     if(id!==exceptId)$(id).classList.add('hidden')});
+  const _nav=document.querySelector('.menu-buttons');
+  if(_nav)_nav.classList.toggle('setup-open',exceptId==='setupCard'&&!$('setupCard').classList.contains('hidden'));
 }
 function togglePlayPanel(){
   const panel=$('playPanel'),open=panel.classList.toggle('hidden')===false;
@@ -1257,7 +1251,6 @@ $('playBtn').onclick=()=>{
   requireIdentity(()=>openSetupCard('play'));
 };
 $('playBackBtn').onclick=()=>{$('playPanel').classList.add('hidden');$('playBtn').setAttribute('aria-expanded','false')};
-$('profileChip').onclick=()=>{openIdentityPopup()};
 $('createRoomHomeBtn').onclick=()=>{
   requireIdentity(()=>openSetupCard('room'))};
 function toggleHowto(){
@@ -2010,13 +2003,13 @@ function hintHTML(s){
     const showAll=s.guessed.includes(myId)||s.drawerId===myId||s.phase==='turnEnd'||s.phase==='podium';
     return s.word.split(' ').map(w=>{
       const chars=[...w].map(ch=>{const i=idx++;const rev=s.revealed.includes(i);
-        return{ch:(showAll||rev)?ch:'_',revealed:rev&&!showAll}});
+        return{ch:(showAll||rev)?ch:'',revealed:rev&&!showAll}});
       idx++; // skip the space between words
       return group(chars,w.length);
     }).join('<span class="hint-gap"></span>');
   }
   if(s.hintParts&&s.hintParts.length)
-    return s.hintParts.map(x=>group(x.chars.map(c=>typeof c==='string'?{ch:c,revealed:c!=='_'}:c),x.count)).join('<span class="hint-gap"></span>');
+    return s.hintParts.map(x=>group(x.chars.map(c=>typeof c==='string'?{ch:c==='_'?'':c,revealed:c!=='_'}:c),x.count)).join('<span class="hint-gap"></span>');
   return esc(s.hintDisplay||'_ _ _');
 }
 function renderState(s){
@@ -2031,7 +2024,7 @@ function renderState(s){
   $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';
   $('inviteLinkInput').value=roomLink();
   const label=$('hintLabel');
-  if(s.phase==='drawing')label.textContent=s.drawerId===myId?'DRAW THIS':'GUESS THIS';
+  if(s.phase==='drawing')label.textContent='';
   else if(s.phase==='choosing')label.textContent='TURN';
   else if(s.phase==='turnEnd')label.textContent='THE WORD WAS';
   else if(s.phase==='podium')label.textContent='WINNER';

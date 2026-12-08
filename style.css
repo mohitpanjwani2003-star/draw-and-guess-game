@@ -1494,3 +1494,110 @@ body.in-game-screen .bg{display:none}
 /* top-left: profile sirf avatar, naam host label me plain */
 body.on-home .profile-chip{padding:3px;border-radius:50%}
 body.on-home .chip-name{display:none}
+
+/* ===== BUILD 20261208-38: fix round 3 — root-cause: old DOM/CSS overrides, not cache ===== */
+/* 1 logo sticker peel, no subtitle/host pill (DOM removed), plain yellow host */
+body.on-home .home-logo{margin-top:1.2vh}
+body.on-home .game-title.sticker-logo{display:inline-block;background:#fff;color:#fff;
+  border:5px solid #4c1d95;border-radius:46% 54% 52% 48%/62% 66% 34% 38%;
+  padding:.12em .55em .18em;transform:rotate(-3.5deg);
+  -webkit-text-stroke:3px #4c1d95;
+  text-shadow:4px 4px 0 #4c1d95,-3px -3px 0 #4c1d95,3px -3px 0 #4c1d95,-3px 3px 0 #4c1d95;
+  box-shadow:0 10px 0 rgba(76,29,149,.55),0 24px 38px rgba(20,10,60,.35)}
+body.on-home .game-title .t-draw{color:#fff}
+body.on-home .game-title .t-amp{color:#ff5fa2}
+body.on-home .game-title .t-guess{color:#ffd23f}
+body.on-home .host-label{display:block;background:none!important;border:0!important;box-shadow:none!important;
+  color:#ffd23f;font-weight:900;letter-spacing:2px;text-transform:uppercase;
+  font-size:clamp(15px,2.2vw,21px);padding:0;margin-top:10px;text-shadow:0 3px 0 rgba(36,27,77,.65)}
+/* doodles irregular: kill regular tile feel with offset second layer + varied scale */
+body.on-home .bg.doodle-bg{background-size:980px 980px;background-position:-140px -90px}
+body.on-home .menu-scene::before{background-size:1180px 1180px;background-position:210px 40px;opacity:.42}
+/* 2 taller asymmetric splats */
+body.on-home .menu-buttons{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;
+  width:min(900px,96vw);gap:clamp(10px,3vw,34px);position:relative}
+body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{width:100%;height:min(42dvh,380px);min-height:270px;
+  padding:52px 26px 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+body.on-home .mode-splat{inset:-5% -3%;width:106%;height:110%}
+body.on-home .mode-name{font-size:clamp(34px,5.4vw,58px);color:#7c3aed;-webkit-text-stroke:2px #fff;
+  text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 7px 0 rgba(76,29,149,.35)}
+/* 3 brush overlap Classic, tube stream into Blitz, hover paint-out */
+body.on-home .char-left{left:clamp(-24px,1vw,26px);bottom:10%;width:clamp(210px,27vw,360px);z-index:7}
+body.on-home .char-right{right:clamp(-18px,2vw,34px);top:8%;width:clamp(210px,27vw,360px);z-index:7}
+body.on-home .char-right .paint-trail{stroke:#ffd23f}
+.menu-scene:has(.menu-btn.play:hover) .char-left{transform:translate(54px,-18px) rotate(-9deg) scale(1.12)}
+.menu-scene:has(.menu-btn.create-home:hover) .char-right{transform:translate(-46px,30px) rotate(9deg) scale(1.12)}
+.menu-scene:has(.menu-btn.play:hover) .char-left .paint-trail,
+.menu-scene:has(.menu-btn.create-home:hover) .char-right .paint-trail{stroke-width:34;stroke-dasharray:18 8;animation:paintFlow .32s linear infinite}
+.menu-scene:has(.menu-btn.play:hover) .paint-drop,.menu-scene:has(.menu-btn.create-home:hover) .paint-drop{animation:dropPop .45s cubic-bezier(.34,1.8,.64,1) infinite alternate}
+@keyframes dropPop{from{transform:scale(1)}to{transform:scale(1.9)}}
+/* 4 top-left notebook + real avatars, no profile pill */
+body.on-home .home-topbar{justify-content:flex-start}
+body.on-home .home-friends-btn.notebook-btn{height:56px}
+.home-avatars i{overflow:hidden;padding:0}
+.home-avatars i svg{width:100%;height:100%;display:block}
+/* 5 setup in-place: replaces one blob column, other blob stays, pill choices */
+body.on-home .menu-buttons .setup-card:not(.hidden){position:relative;left:auto;right:auto;top:auto;bottom:auto;
+  transform:none;width:100%;max-width:none;max-height:min(58dvh,560px);overflow-y:auto;z-index:8;
+  grid-row:1;align-self:stretch;border:4px solid #4c1d95;border-radius:34px 38px 30px 36px;
+  background:#fff8e7;box-shadow:0 12px 0 rgba(36,27,77,.35);padding:34px 16px 16px}
+body.on-home .menu-buttons .setup-card.setup-left{grid-column:1;grid-row:1}
+body.on-home .menu-buttons .setup-card.setup-right{grid-column:2;grid-row:1}
+body.on-home .menu-buttons:has(.setup-left:not(.hidden)) .menu-btn.play{display:none}
+body.on-home .menu-buttons:has(.setup-right:not(.hidden)) .menu-btn.create-home{display:none}
+.setup-card .pill-row{display:flex;flex-wrap:wrap;gap:6px}
+.setup-card .pill-row button{flex:1 1 auto;min-height:38px;padding:7px 12px;border-radius:999px;
+  border:3px solid #4c1d95;background:#fff;color:#241b4d;font-weight:900;cursor:pointer}
+.setup-card .pill-row button.sel{background:#7c3aed;color:#fff;box-shadow:0 4px 0 #4c1d95}
+.setup-card .seg-row button.sel{background:#7c3aed;color:#fff}
+.setup-card select{display:none!important}
+/* 6 start scene crumpled paper full-bleed */
+.game-start-scene{background:#fffdf6!important}
+.game-start-scene .start-paper{position:absolute;inset:0;border-radius:0;box-shadow:none;
+  background-image:linear-gradient(112deg,rgba(36,27,77,.10),transparent 30%,rgba(36,27,77,.06) 55%,transparent 72%,rgba(36,27,77,.11)),radial-gradient(rgba(36,27,77,.06) 1px,transparent 1.6px);
+  background-size:100% 100%,22px 22px}
+.game-start-scene .start-splat{display:none}
+.game-start-scene .start-scene-title{background:none;border:0;box-shadow:none;border-radius:0;
+  color:#7c3aed;font-size:clamp(42px,8vw,84px);text-shadow:3px 3px 0 #ffd23f;transform:rotate(-2deg)}
+.game-start-scene .start-logo{color:#241b4d;text-shadow:2px 2px 0 #ffd23f}
+.game-start-scene .start-clock{display:inline-block;width:20px;height:20px;border-radius:50%;
+  background:#7c3aed;border:3px solid #ffd23f;vertical-align:-3px}
+/* 7 timer word big underlined slots, revealed purple, green score, no tiny label */
+#screen-game .hint-label{display:none!important}
+#screen-game .hint-text{font-size:clamp(42px,5.6vw,66px);line-height:1.05}
+#screen-game .hint-letter{display:inline-block;min-width:.82em;min-height:1.05em;margin:0 .14em;
+  border-bottom:7px solid #241b4d;color:#241b4d;text-align:center}
+#screen-game .hint-letter.revealed{color:#7c3aed;border-bottom-color:#7c3aed}
+#screen-game .score-pop{color:#16a34a;font-weight:900;font-size:38px}
+/* 8 guess box bottom-right on paper feel, status bottom-left, live guess */
+#screen-game .chat-panel .guess-form{border:4px solid #7c3aed;border-radius:18px;background:#fffdf6;
+  box-shadow:0 5px 0 rgba(124,58,237,.45)}
+#screen-game .drawing-notebook{left:14px;bottom:14px;z-index:9}
+#screen-game .latest-guess-paper{right:16px;bottom:96px;z-index:9;background:transparent;border:0;box-shadow:none}
+#screen-game .latest-guess-name{color:#16a34a;font-weight:900}
+#screen-game .latest-guess-text{font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",cursive;color:#111}
+#screen-game .latest-guess-bonus{background:#22c55e;color:#fff;border-radius:999px;padding:3px 12px;font-weight:900}
+/* 9 full-bleed paper game, panels restyled, chat/names visible */
+body.in-game-screen{background:#fffdf6}
+#screen-game .game-grid{gap:10px}
+#screen-game .players-panel,#screen-game .chat-panel{background:#fffdf6!important;
+  border:3px solid rgba(36,27,77,.28);border-radius:22px;box-shadow:0 7px 0 rgba(36,27,77,.20)}
+#screen-game .canvas-panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:0}
+#screen-game .canvas-wrap{border:0;border-radius:10px;background:#fffdf6;
+  background-image:linear-gradient(112deg,rgba(36,27,77,.07),transparent 34%,rgba(36,27,77,.05) 60%,transparent 78%);
+  box-shadow:inset 0 0 0 2px rgba(36,27,77,.14)}
+@media(max-width:640px){
+  body.on-home .menu-buttons{grid-template-columns:1fr 1fr;gap:8px;width:98vw}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:clamp(240px,34dvh,300px);min-height:240px;padding:38px 12px 34px}
+  body.on-home .mode-name{font-size:clamp(26px,8vw,38px)}
+  body.on-home .char-left{width:170px;left:-46px;bottom:13%}
+  body.on-home .char-right{width:170px;right:-42px;top:9%}
+  body.on-home .menu-buttons:has(.setup-card:not(.hidden)){grid-template-columns:1fr}
+  body.on-home .menu-buttons .setup-card:not(.hidden){grid-column:1!important;max-height:62dvh}
+  body.on-home .menu-buttons:has(.setup-card:not(.hidden)) .menu-btn{display:none}
+  #screen-game .hint-text{font-size:clamp(32px,10vw,44px)}
+  #screen-game .latest-guess-paper{right:8px;bottom:82px}
+}
+
+body.on-home .menu-btn.play{grid-column:1;grid-row:1}
+body.on-home .menu-btn.create-home{grid-column:2;grid-row:1}
