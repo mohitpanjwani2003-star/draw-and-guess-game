@@ -171,6 +171,8 @@ function unlockAudio(){
 document.addEventListener('pointerdown',unlockAudio,{capture:true});
 document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 document.addEventListener('keydown',unlockAudio);
+document.addEventListener('click',unlockAudio,{capture:true});
+window.__dgAudioState=()=>({unlocked:audioUnlocked,state:audioCtx?audioCtx.state:'none',volume:volume,muted:muted});
 function beep(freq,dur,type,delay,gainScale){
   if(muted||volume<=0)return;
   try{
@@ -180,7 +182,7 @@ function beep(freq,dur,type,delay,gainScale){
       try{
         const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type=type||'sine';o.frequency.value=freq;
-        g.gain.setValueAtTime(Math.min(.5,volume/100*0.24*(gainScale||1)),t);
+        g.gain.setValueAtTime(Math.min(.9,volume/100*0.42*(gainScale||1)),t);
         g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(audioCtx.destination);
         o.start(t);o.stop(t+dur+0.02);
       }catch(e){}
@@ -1199,15 +1201,13 @@ function renderSetupCard(){
     row.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',String(setupSettings[key])===b.dataset.val));
   });
   const _nav=document.querySelector('.menu-buttons');if(_nav)_nav.classList.toggle('setup-open',!$('setupCard').classList.contains('hidden'));
-  $('setupTitle').textContent=setupMode==='room'?'CREATE ROOM — GAME SETUP':'GAME SETUP';
-  $('setupDesc').textContent=setupMode==='room'
-    ?'Pick settings for your room, then hit START!'
-     :'Pick your settings, then hit START!';
+  $('setupTitle').textContent='GAME SETUP';
+  $('setupDesc').textContent='Pick settings, then hit START — ya neeche room code se join karo!';
 }
 function openSetupCard(mode){
   setupMode=mode;closeHomePopups('setupCard');
   const card=$('setupCard');card.classList.remove('hidden','setup-left','setup-right');
-  card.classList.add(mode==='room'?'setup-right':'setup-left');renderSetupCard();
+  card.classList.add('setup-unified');renderSetupCard();
 }
 document.querySelectorAll('#setupCard .seg-row button').forEach(b=>b.onclick=()=>{
   const key=b.parentElement.dataset.setup;
@@ -1881,8 +1881,15 @@ document.addEventListener('keydown',e=>{
   else if(k==='r')$('redoBtn').click();
   else if(k==='c')$('clearBtn').click();
 });
-$('rateUpBtn').onclick=()=>{sendToHost({type:'rate',up:true});toast('👍 sent')};
-$('rateDownBtn').onclick=()=>{sendToHost({type:'rate',up:false});toast('👎 sent')};
+function rateDrawing(up){
+  if(!state||state.phase!=='drawing'){toast('Drawing shuru hone do');return}
+  if(state.drawerId===myId){toast('Apni drawing ko rate nahi kar sakte');return}
+  const myKey=aiMode?'ai-me':myId;
+  if(state.rated&&state.rated[myKey]){toast('Is drawing ko pehle hi rate kar diya');return}
+  sendToHost({type:'rate',up:up});
+}
+$('rateUpBtn').onclick=()=>rateDrawing(true);
+$('rateDownBtn').onclick=()=>rateDrawing(false);
 
 /* ---------- rendering ---------- */
 function enterGameUI(){
@@ -2046,7 +2053,7 @@ function renderState(s){
   const board=(id,key,unit)=>{const el=$(id);if(!el)return;
     const rows=s.players.slice().sort((a,b)=>((b[key]||0)-(a[key]||0))||(b.score-a.score));
     el.innerHTML=rows.length?rows.map(pl=>'<li>'+esc(pl.name)+(pl.id===myId?' (You)':'')+' — '+(pl[key]||0)+' '+unit+'</li>').join(''):'<li class="empty">Abhi koi nahi</li>'};
-  board('wonBoard','wins','wins');board('likedBoard','likes','👍');board('dislikedBoard','dislikes','👎');
+  boardStatsSave(s.players);renderHomeBoards();
   const ratedVals=Object.values(s.rated||{});
   if($('likeCount'))$('likeCount').textContent=ratedVals.filter(v=>v==='up').length;
   if($('dislikeCount'))$('dislikeCount').textContent=ratedVals.filter(v=>v==='down').length;
@@ -2201,7 +2208,8 @@ $('guessForm').addEventListener('submit',e=>{
   if((inRoom||aiMode)&&state)sendToHost({type:'guess',text:v});
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
   // guess submit par page scroll jump na ho: header/timer screen par rahein
-  requestAnimationFrame(()=>{if(window.scrollY!==keepY||window.scrollX!==keepX)window.scrollTo(keepX,keepY);
+  try{$('guessInput').focus({preventScroll:true})}catch(_){}
+  requestAnimationFrame(()=>{window.scrollTo(keepX,keepY);
     try{$('guessInput').focus({preventScroll:true})}catch(_){}});
 });
 /* ---------- profile modal ---------- */
@@ -2449,7 +2457,14 @@ function aiHandleAction(msg){
     if(!fresh.length)return;
     state.choices=fresh;state.wordRefreshUsed=true;aiRender();return;
   }
-  if(msg.type==='rate'){const _d=state.players.find(x=>x.id===state.drawerId);if(_d&&state.drawerId!=='ai-me'){if(msg.up)_d.likes=(_d.likes||0)+1;else _d.dislikes=(_d.dislikes||0)+1;aiRender()}if(msg.up)sfx.like();else sfx.dislike();toast(msg.up?'👍 AI says thanks!':'👎 AI will draw better!');return}
+  if(msg.type==='rate'){
+    if(state.phase!=='drawing'||state.drawerId==='ai-me'||state.rated['ai-me']){toast('Is drawing ko pehle hi rate kar diya');return}
+    state.rated['ai-me']=msg.up?'up':'down';
+    const _d=state.players.find(x=>x.id===state.drawerId);
+    if(_d){if(msg.up)_d.likes=(_d.likes||0)+1;else _d.dislikes=(_d.dislikes||0)+1}
+    boardStatsSave(state.players);aiRender();
+    if(msg.up)sfx.like();else sfx.dislike();
+    toast(msg.up?'👍 AI says thanks!':'👎 AI will draw better!');return}
   if(msg.type!=='guess')return;
   const text=String(msg.text||'').trim();if(!text)return;
   if(state.phase==='drawing'&&state.drawerId==='ai-bot'){
@@ -2506,7 +2521,46 @@ function aiPodium(){
 /* BUILD 33 entry splash: purple drip -> blue home */
 setTimeout(()=>{const s=$('entrySplash');if(s)s.remove()},1900);
 
+
+/* ===== BUILD 45: leaderboard bahar (home), asal players + saved stats ===== */
+function boardStatsLoad(){const v=store.get('boardStats',{});return (v&&typeof v==='object')?v:{}}
+function boardStatsSave(players){
+  if(!players||!players.length)return;
+  const stats=boardStatsLoad();let changed=false;
+  players.forEach(p=>{
+    if(!p||!p.name)return;
+    const cur=stats[p.name]||{wins:0,likes:0,dislikes:0};
+    ['wins','likes','dislikes'].forEach(k=>{
+      const v=Math.max(cur[k]||0,p[k]||0);
+      if(v!==cur[k]){cur[k]=v;changed=true}
+    });
+    stats[p.name]=cur;
+  });
+  if(changed)store.set('boardStats',stats);
+}
+function renderHomeBoards(){
+  const stats=boardStatsLoad();
+  const byName={};
+  Object.keys(stats).forEach(n=>{byName[n]={name:n,wins:stats[n].wins||0,likes:stats[n].likes||0,dislikes:stats[n].dislikes||0}});
+  if(state&&state.players)state.players.forEach(p=>{
+    const cur=byName[p.name]||{name:p.name,wins:0,likes:0,dislikes:0};
+    cur.wins=Math.max(cur.wins,p.wins||0);cur.likes=Math.max(cur.likes,p.likes||0);cur.dislikes=Math.max(cur.dislikes,p.dislikes||0);
+    byName[p.name]=cur;
+  });
+  const me=myName||'You';
+  if(!byName[me])byName[me]={name:me,wins:0,likes:0,dislikes:0};
+  const rows=Object.values(byName);
+  const anyScore=rows.some(r=>r.wins||r.likes||r.dislikes);
+  const fill=(id,key,unit)=>{
+    const el=$(id);if(!el)return;
+    const sorted=rows.slice().sort((a,b)=>(b[key]-a[key])||a.name.localeCompare(b.name));
+    el.innerHTML=sorted.map(r=>'<li>'+esc(r.name)+(r.name===me?' (You)':'')+' — '+r[key]+' '+unit+'</li>').join('')
+      +(anyScore?'':'<li class="empty">Abhi koi game nahi hua — pehla game khelo, naam yahin aayega!</li>');
+  };
+  fill('wonBoard','wins','wins');fill('likedBoard','likes','👍');fill('dislikedBoard','dislikes','👎');
+}
+
 /* leaderboard sirf home par, game ke andar nahi */
 (function(){const b=$('homeBoardsBtn'),p=$('homeBoardsPanel');if(!b||!p)return;
- b.onclick=()=>{const open=p.classList.toggle('hidden')===false;if(open)closeHomePopups('homeBoardsPanel')};
+ b.onclick=()=>{renderHomeBoards();const open=p.classList.toggle('hidden')===false;if(open)closeHomePopups('homeBoardsPanel')};renderHomeBoards();
  const c=$('homeBoardsClose');if(c)c.onclick=()=>p.classList.add('hidden');})();
