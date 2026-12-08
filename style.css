@@ -918,3 +918,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 @media(prefers-reduced-motion:reduce){
   .home-logo,.curve-arrow,.side-char,.menu-btn.play,.menu-btn.create-home{animation:none}
 }
+
+/* ===== BUILD 20261208-31: full-screen home, single top-right menu ===== */
+body.on-home{height:100dvh;overflow:hidden}
+body.on-home main{max-width:none;width:100vw;height:100dvh;margin:0;padding:0}
+body.on-home #screen-home{width:100%;height:100%}
+body.on-home .menu-scene{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0}
+body.on-home .menu-content{width:100%;height:100%;padding:max(16px,env(safe-area-inset-top)) clamp(16px,4vw,56px) calc(56px + env(safe-area-inset-bottom))}
+body.on-home .menu-buttons{width:min(980px,94vw);margin-bottom:2vh}
+@media(min-width:900px){
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:min(30vh,240px)}
+  body.on-home .game-title{font-size:clamp(64px,8vw,104px)}
+  body.on-home .side-char{font-size:110px}
+}
+@media(max-width:640px){
+  body.on-home .menu-buttons{width:100%}
+}

@@ -243,9 +243,9 @@ document.addEventListener('pointerout',e=>{if(e.target===lastHoverEl)lastHoverEl
     fanMenu.addEventListener('click',e=>{
       const item=e.target.closest('[data-fan]'); if(!item)return;
       fanMenu.classList.remove('open');fanBtn.setAttribute('aria-expanded','false');
-      if(item.dataset.fan==='help')$('homeHelpBtn').click();
-      else if(item.dataset.fan==='volume')$('homeGearBtn').click();
-      else if(item.dataset.fan==='people')$('homeFriendsBtn').click();
+      if(item.dataset.fan==='help')toggleHowto();
+      else if(item.dataset.fan==='volume')showScreen('settings');
+      else if(item.dataset.fan==='people')toggleHomeFriends();
     });
     document.addEventListener('click',e=>{
       if(!fanMenu.contains(e.target)&&e.target!==fanBtn)fanMenu.classList.remove('open');
@@ -849,9 +849,6 @@ function friendStatusText(f){
 }
 function renderHomeFriends(){
   const ul=$('homeFriendsList');if(!ul)return;
-  const onlineCount=friends.filter(f=>friendStatus[f.code]).length;
-  $('homeFriendsCount').textContent=friends.length
-    ? '('+friends.length+(onlineCount?' · '+onlineCount+' online':'')+')' : '';
   ul.innerHTML='';
   if(!friends.length){
     ul.innerHTML='<li class="sub">No friends yet — add one by UID from Manage Friends below.</li>';
@@ -878,12 +875,10 @@ function renderHomeFriends(){
     li.appendChild(inv);ul.appendChild(li);
   });
 }
-$('homeFriendsBtn').onclick=()=>{
-
+function toggleHomeFriends(){
   const panel=$('homeFriendsPanel'),open=panel.classList.toggle('hidden')===false;
-  $('homeFriendsBtn').setAttribute('aria-expanded',String(open));
   if(open){closeHomePopups('homeFriendsPanel');renderHomeFriends();refreshFriendStatus()}
-};
+}
 function renderFriends(){
   renderHomeFriends();
   renderMyUid();
@@ -1160,25 +1155,17 @@ $('playBtn').onclick=()=>{
   requireIdentity(togglePlayPanel);
 };
 $('playBackBtn').onclick=()=>{$('playPanel').classList.add('hidden');$('playBtn').setAttribute('aria-expanded','false')};
-$('optionsBtn').onclick=()=>{showScreen('settings')};
-$('homeGearBtn').onclick=()=>{showScreen('settings')};
 $('profileChip').onclick=()=>{openIdentityPopup()};
 $('createRoomHomeBtn').onclick=()=>{
   requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()})};
 function toggleHowto(){
   const card=$('howtoCard'),open=card.classList.toggle('hidden')===false;
   if(open)closeHomePopups('howtoCard');
-  $('howtoBtn').setAttribute('aria-expanded',String(open));
 }
-$('howtoBtn').onclick=()=>{toggleHowto()};
-$('homeHelpBtn').onclick=()=>{
-  if($('howtoCard').classList.contains('hidden'))toggleHowto()};
-$('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
-  $('howtoBtn').setAttribute('aria-expanded','false')};
+$('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden')};
 $('playPanelClose').onclick=()=>{$('playPanel').classList.add('hidden');
   $('playBtn').setAttribute('aria-expanded','false')};
-$('homeFriendsClose').onclick=()=>{$('homeFriendsPanel').classList.add('hidden');
-  $('homeFriendsBtn').setAttribute('aria-expanded','false')};
+$('homeFriendsClose').onclick=()=>{$('homeFriendsPanel').classList.add('hidden')};
 $('playFriendsBtn').onclick=()=>{
   if(!requireIdentity(()=>$('playFriendsBtn').click()))return;
   if(aiMode)quitAiMode();createRoom();
