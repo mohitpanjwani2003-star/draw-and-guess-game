@@ -150,9 +150,10 @@ function setUsername(name,announce){
 function saveProfile(){ store.set('name',myName); store.set('avatar',avatar); store.set('friendCode',friendCode); }
 /* One-time identity popup: opened only when an action needs an identity
    and none is set yet. After Save it never shows again. */
-let pendingIdentityAction=null;
+let pendingIdentityAction=null,identitySnapshot=null;
 function openIdentityPopup(action){
   pendingIdentityAction=typeof action==='function'?action:null;
+  identitySnapshot={name:myName,avatar:JSON.parse(JSON.stringify(cleanAvatar(avatar)))};
   // First run is pre-filled with a guest name/avatar: Play needs zero typing.
   $('nameInput').value=myName||guestName();
   $('identityTitle').textContent=identitySet&&myName?'Edit Profile':'Set your username';
@@ -161,6 +162,14 @@ function openIdentityPopup(action){
   setTimeout(()=>{try{$('nameInput').focus()}catch(e){}},60);
 }
 function closeIdentityPopup(){
+  /* Cancel/X/backdrop: avatar/name changes revert, kuch save nahi rehta. */
+  if(identitySnapshot){
+    avatar=cleanAvatar(identitySnapshot.avatar);
+    if(identitySnapshot.name)myName=identitySnapshot.name;
+    saveProfile();renderAvatar();renderIdentity();
+    $('nameInput').value=myName;$('settingsNameInput').value=myName;
+    identitySnapshot=null;
+  }
   pendingIdentityAction=null;
   $('identityModal').classList.add('hidden');
 }
@@ -173,7 +182,7 @@ function saveIdentityFromPopup(){
   if(!name){toast('Set your username first 🙂');$('nameInput').focus();return}
   myName=name;identitySet=true;store.set('identitySet',true);saveProfile();
   $('settingsNameInput').value=myName;renderIdentity();
-  const action=pendingIdentityAction;pendingIdentityAction=null;
+  const action=pendingIdentityAction;pendingIdentityAction=null;identitySnapshot=null;
   $('identityModal').classList.add('hidden');
   toast('Username saved: '+myName);
   if(action)action();
@@ -182,8 +191,13 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 let toastTimer=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3200)}
 async function copyText(text,msg){
-  try{await navigator.clipboard.writeText(text);toast(msg||'Copied!')}
-  catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg||'Copied!')}catch(_){toast(text)}ta.remove()}
+  /* Toast FIRST: clipboard can hang/reject when the tab is not focused,
+     and the user must always get instant feedback on the click. */
+  toast(msg||'Copied!');
+  try{
+    await Promise.race([navigator.clipboard.writeText(text),
+      new Promise((_,rej)=>setTimeout(rej,800))]);
+  }catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}
 }
 /* sounds — original WebAudio beeps */
 let audioCtx=null,audioUnlocked=false,masterGain=null;
@@ -252,6 +266,10 @@ const sfx={
 document.addEventListener('click',e=>{
   if(e.target.closest&&e.target.closest('button,a,[role="button"],.menu-btn,.big-btn'))sfx.click();
 },true); // capture: stopPropagation wale buttons (Menu) par bhi sound aaye
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest&&e.target.closest('button');
+  if(b&&b.disabled)sfx.click(); // disabled button par bhi turant sound/feedback
+},true);
 document.addEventListener('change',e=>{
   if(e.target.matches&&e.target.matches('select,input[type="checkbox"],input[type="range"]'))sfx.settings();
 });
@@ -286,6 +304,7 @@ function showScreen(name,push){
   document.body.classList.toggle('on-home',name==='home');
   ['home','friends','settings','game'].forEach(s=>$('screen-'+s).classList.toggle('hidden',s!==name));
   $('menuDrawer').classList.add('hidden');
+  ['howtoCard','homeBoardsPanel','playPanel','homeFriendsPanel'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
   $('menuLeaveBtn').classList.toggle('hidden',!inRoom);
   if(name==='friends')renderFriends();
   if(name==='home'&&typeof renderHomeFriends==='function'){renderHomeFriends();if(friends.length)refreshFriendStatus()}
@@ -410,13 +429,20 @@ function startMusic(){
 $('musicInput').value=musicVolume;musicLabel();
 $('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic()};
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()},{once:true});
-$('optionsClose').onclick=()=>{showScreen(inRoom?'game':'home',false)};
+function returnFromSettings(){showScreen(inRoom?'game':'home',false)}
+$('optionsClose').onclick=returnFromSettings;
+{const d=$('optionsDone');if(d)d.onclick=returnFromSettings}
 renderAvatar();
 
 /* ---------- connection config (stability + speed) ---------- */
 const PEER_CONFIG={debug:0,config:{iceServers:[
   {urls:'stun:stun.l.google.com:19302'},
-  {urls:'stun:global.stun.twilio.com:3478'}
+  {urls:'stun:global.stun.twilio.com:3478'},
+  /* TURN relay: STUN-only fails when the two players are on different
+     NATs (host lobby open, guest join never connects). */
+  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
 ],iceCandidatePoolSize:4}};
 /* PeerJS loads async so a slow CDN can never make buttons look dead.
    Create/Join wait for it here (with visible feedback), not at page load. */
@@ -660,7 +686,7 @@ function startPresence(){
         aliasPresencePeers.push(ap);
         if(id===legacyPresenceId(legacyFriendCode||''))legacyPresencePeer=ap;
       }catch(e){}
-    })},4000);
+    })},15000);
   }catch(e){}
 }
 let lastInviteKey='',lastInviteAt=0;
@@ -687,9 +713,20 @@ function showInvite(data){
 }
 function sendInviteToFriend(friend,btn){
   if(!(identitySet&&myName)){openIdentityPopup(()=>sendInviteToFriend(friend,btn));return}
+  if(friendStatus[friend.code]===false){
+    /* Offline friend: turant toast, room banane ka wait nahi. */
+    const link=(inRoom&&roomCode)?roomLink():(location.origin+location.pathname+'?room='+roomCodeForUid(friendCode));
+    copyText(link,'❌ '+friend.name+' offline hai — invite link copy kar diya');
+    return;
+  }
   const setBtn=text=>{if(btn){btn.disabled=!!text;btn.textContent=text||'🎮 Invite'}};
   const doSend=()=>{
     const link=roomLink();
+    if(friendStatus[friend.code]===false){
+      toast('❌ '+friend.name+' offline hai — invite link copy kar diya');
+      copyText(link,'❌ '+friend.name+' offline hai — invite link copy kar diya');
+      return;
+    }
     setBtn('Sending…');toast('Sending invite to '+friend.name+'…');
     ensurePresenceReady(()=>{
       connectPresence(friend,conn=>{
@@ -947,12 +984,17 @@ function renderFriends(){
     li.appendChild(inv);li.appendChild(rem);ul.appendChild(li);
   });
 }
+const friendCheckInFlight=new Set();
 function checkFriendOnline(friend){
   const code=normalizeShortCode(friend&&friend.code?friend.code:friend);
-  const done=()=>{renderFriends();maybeRenderInviteList()};
+  if(friendCheckInFlight.has(code))return;
+  friendCheckInFlight.add(code);
+  const done=()=>{friendCheckInFlight.delete(code);renderFriends();maybeRenderInviteList()};
+  /* 'checking…' kabhi atke nahi: 3s me jawab na aaye to offline dikhao. */
+  setTimeout(()=>{if(friendCheckInFlight.has(code)&&friendStatus[code]===undefined){friendStatus[code]=false;done()}},3000);
   if(!presencePeer||!presenceReady){
-    friendStatus[code]=undefined;done();
-    ensurePresenceReady(()=>checkFriendOnline(friend),()=>{friendStatus[code]=false;done()});
+    ensurePresenceReady(()=>{friendCheckInFlight.delete(code);checkFriendOnline(friend)},
+      ()=>{friendStatus[code]=false;done()});
     return;
   }
   connectPresence(friend,conn=>{
@@ -971,10 +1013,10 @@ function checkFriendOnline(friend){
     });
     try{conn.send(Object.assign({type:'ping'},myIdentityPayload()))}catch(e){}
     // Old builds reply with a bare pong / no room info — still online.
-    setTimeout(()=>finish(friendRoomStatus[code]||null),1500);
+    setTimeout(()=>finish(friendRoomStatus[code]||null),900);
   },()=>{
     friendStatus[code]=false;friendRoomStatus[code]=null;done();
-  },1500);
+  },1200);
 }
 function refreshFriendStatus(){friends.forEach(f=>checkFriendOnline(f));recentPlayers.forEach(r=>{if(!isFriend(r.code))checkFriendOnline(r)});retryPendingFriendAdds()}
 $('addFriendBtn').onclick=()=>{
@@ -982,7 +1024,7 @@ $('addFriendBtn').onclick=()=>{
     $('addFriendCode').value='';$('addFriendName').value='';
   }
 };
-$('refreshFriendsBtn').onclick=()=>{refreshFriendStatus();toast('Checking who is online…')};
+$('refreshFriendsBtn').onclick=()=>{toast('Checking who is online…');friendCheckInFlight.clear();refreshFriendStatus()};
 setInterval(()=>{
   presenceWatchdog();
   if(friends.length||recentPlayers.length||pendingFriendAdds.length){
@@ -997,6 +1039,24 @@ let peer=null,hostConn=null,guestConns={}; // host: peerId->conn
 let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0;
 let graceTimers={},lastSeenAt={}; // host: playerId -> timers / last heartbeat
 let isHost=false,inRoom=false,roomCode='',myId='';
+let roomConfirmed=false,joinStartedAt=0,joinStateTimer=null,hostOpenTimer=null,peerUnavailableCount=0;
+function roomCodeForUid(uid){
+  /* Same creator = same room har baar, lekin room code UID se ALAG. */
+  let h=2166136261;const str='room:'+uid;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+  let code=String(10000+(Math.abs(h)%90000));
+  if(code===uid)code=String(10000+((Math.abs(h)+1)%90000));
+  return code;
+}
+function setRoomConfirmed(v){
+  roomConfirmed=!!v;
+  const inv=$('inviteInGameBtn'),copy=$('copyRoomLinkBtn'),jp=$('joiningPanel');
+  if(inv)inv.classList.toggle('hidden',!roomConfirmed);
+  if(copy)copy.classList.toggle('hidden',!roomConfirmed);
+  if(jp)jp.classList.toggle('hidden',roomConfirmed||!inRoom);
+  const st=$('startGameBtn');
+  if(st&&!roomConfirmed){st.disabled=true;st.textContent=isHost?'Creating room…':'Joining…'}
+}
 let state=null; // authoritative on host, mirrored on guests
 let actions=[],redoStack=[]; // drawing actions for redraw/undo/redo (mirrored on every client)
 let localStream=null,micOn=false,voiceCalls={};
@@ -1023,7 +1083,7 @@ function renderRecentJoinCode(){
   const input=$('joinCodeInput');
   const inputCode=input?normalizeShortCode(input.value):'';
   /* Never duplicate: if the input already shows the recent code, hide chip. */
-  if(recentJoinCode&&inputCode!==recentJoinCode){
+  if(recentJoinCode){
     chip.textContent='🕐 Recent: '+recentJoinCode;
     chip.title='Tap to fill, long-press/right-click to clear';
     chip.classList.remove('hidden');
@@ -1077,10 +1137,12 @@ function createRoom(codeOverride){
   if(roomActionBusy){toast('Please wait…');return}
   if(!ensureName())return;
   leaveRoom(true);intentionalLeave=false;
-  roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):friendCode;
-  isHost=true;inRoom=true;
+  roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):roomCodeForUid(friendCode);
+  isHost=true;inRoom=true;roomConfirmed=false;
   state=newState();actions=[];redoStack=[];clearCanvasLocal();
-  enterGameUI();renderState(state);
+  enterGameUI();setRoomConfirmed(false);
+  const ct=$('joiningText');if(ct)ct.textContent='Creating room '+roomCode+'…';
+  renderState(state);
   setRoomBusy(true,'Creating…');setConnStatus('Creating room…');
   ensurePeer(()=>startHostPeer(0),()=>{
     setRoomBusy(false);setConnStatus('');
@@ -1089,8 +1151,17 @@ function createRoom(codeOverride){
 function startHostPeer(attempt){
   if(!inRoom||intentionalLeave||!isHost)return;
   const p=new Peer(roomPeerId(roomCode),PEER_CONFIG);peer=p;
+  clearTimeout(hostOpenTimer);
+  hostOpenTimer=setTimeout(()=>{
+    if(peer!==p||roomConfirmed||!inRoom||intentionalLeave)return;
+    /* Broker open hi nahi hua: fresh peer se retry, Creating par atka nahi. */
+    try{p.destroy()}catch(e){}
+    if(attempt<3)startHostPeer(attempt+1);
+    else{setRoomBusy(false);setConnStatus('');toast('Room create nahi hua — internet check karke phir try karo');leaveRoom(true);showScreen('home',false)}
+  },7000);
   p.on('open',id=>{
     if(peer!==p)return;
+    clearTimeout(hostOpenTimer);setRoomConfirmed(true);
     myId=id;
     if(state&&state.players[0])state.players[0].id=id;
     saveActiveRoomSession(true);saveRecentJoinCode(roomCode);
@@ -1101,14 +1172,24 @@ function startHostPeer(attempt){
   p.on('connection',conn=>hostOnConnection(conn));
   p.on('call',call=>answerVoice(call));
   p.on('disconnected',()=>{if(peer===p&&inRoom&&!intentionalLeave){
-    setConnStatus('🔄 Reconnecting…');try{p.reconnect()}catch(e){}}});
+    setConnStatus('🔄 Reconnecting…');try{p.reconnect()}catch(e){}
+    setTimeout(()=>{if(peer===p&&!p.disconnected)setConnStatus('')},3000)}});
   p.on('error',e=>{
     if(peer!==p)return;
-    if(e&&e.type==='unavailable-id'&&attempt<10){
-      /* Same-UID room still registered by a stale session: retry fast,
-         lobby stays open the whole time. */
-      setConnStatus('🔄 Reconnecting…');
-      setTimeout(()=>{try{p.destroy()}catch(_){}startHostPeer(attempt+1)},500);
+    if(e&&e.type==='unavailable-id'&&attempt<6){
+      /* Purani session room ID pakde hai: thodi der retry, phir naya
+         room code le lo — lobby khula par room register na ho, yehi
+         guest join fail ki asal wajah thi. */
+      setConnStatus('Creating room…');
+      setTimeout(()=>{try{p.destroy()}catch(_){}startHostPeer(attempt+1)},600);
+    }else if(e&&e.type==='unavailable-id'){
+      roomCode=randNumericUid();if(roomCode===friendCode)roomCode=randNumericUid();
+      $('roomCodeText').textContent='Room '+roomCode;
+      $('lobbyRoomCode').textContent='Room '+roomCode;
+      $('inviteLinkInput').value=roomLink();
+      toast('Naya room code mila: '+roomCode);
+      try{p.destroy()}catch(_){}
+      startHostPeer(0);
     }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       setConnStatus('🔄 Reconnecting…');
       setTimeout(()=>{try{if(p.disconnected)p.reconnect()}catch(_){}},1000);
@@ -1122,8 +1203,13 @@ function joinRoom(code){
   if(!isShortCode(code)){toast('Enter the 5-character room code');return}
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
-  enterGameUI();
-  $('lobbyPanel').classList.remove('hidden');
+  roomConfirmed=false;joinStartedAt=Date.now();state=null;peerUnavailableCount=0;
+  saveRecentJoinCode(code);
+  enterGameUI();setRoomConfirmed(false);
+  $('lobbyPanel').classList.add('hidden');
+  $('canvasWrap').classList.add('hidden');
+  $('playersList').innerHTML='';$('playerCount').textContent='';
+  const jt=$('joiningText');if(jt)jt.textContent='Joining room '+code+'…';
   $('lobbyStatus').textContent='Joining room '+code+'…';
   setRoomBusy(true,'Joining…');setConnStatus('Joining room…');
   ensurePeer(()=>startGuestPeer(),()=>{
@@ -1145,6 +1231,7 @@ function startGuestPeer(){
       /* Host may still be registering — retry instead of failing at once.
          Connecting flag clear karo warna har retry 6s timeout tak rukti hai. */
       if(hostConn){hostConn._dgConnecting=false;hostConn=null}
+      peerUnavailableCount++;
       if(inRoom&&!intentionalLeave)scheduleGuestReconnect();
     }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
@@ -1160,14 +1247,27 @@ function connectToHost(first){
   let opened=false;
   const timer=setTimeout(()=>{
     conn._dgConnecting=false;
-    if(!opened&&inRoom&&!intentionalLeave)scheduleGuestReconnect();
-  },4000);
+    if(!opened&&inRoom&&!intentionalLeave){try{conn.close()}catch(e){}scheduleGuestReconnect()}
+  },7000);
   conn.on('open',()=>{
     opened=true;conn._dgConnecting=false;clearTimeout(timer);
     reconnectAttempts=0;lastHostPong=Date.now();setConnStatus('');setRoomBusy(false);
-    conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:friendCode,legacyCode:legacyFriendCode||undefined,sessionId:mySessionId,mic:micOn,reconnect:!first});
+    const sendJoin=()=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:friendCode,legacyCode:legacyFriendCode||undefined,sessionId:mySessionId,mic:micOn,reconnect:!first})}catch(e){}};
+    sendJoin();
     saveRecentJoinCode(roomCode);saveActiveRoomSession(false);
     if(first)$('lobbyStatus').textContent='Joining room…';
+    /* Join tabhi confirm jab host ka state aaye. Na aaye to join dobara
+       bhejo, phir fresh connection. */
+    clearTimeout(joinStateTimer);
+    let resends=0;
+    const waitState=()=>{
+      joinStateTimer=setTimeout(()=>{
+        if(roomConfirmed||!inRoom||intentionalLeave||hostConn!==conn)return;
+        if(++resends<=2){sendJoin();waitState()}
+        else{try{conn.close()}catch(e){}scheduleGuestReconnect()}
+      },3500);
+    };
+    if(!roomConfirmed)waitState();
   });
   conn.on('data',data=>{lastHostPong=Date.now();guestOnData(data)});
   conn.on('close',()=>{
@@ -1182,14 +1282,20 @@ function connectToHost(first){
 }
 function scheduleGuestReconnect(){
   if(!inRoom||intentionalLeave||isHost||reconnectTimer)return;
-  if(reconnectAttempts>=6){
+  if(!roomConfirmed&&joinStartedAt&&(Date.now()-joinStartedAt>20000||peerUnavailableCount>=8)){
+    setConnStatus('');setRoomBusy(false);
+    toast('Room not found — check the code, or host may have left.');
+    leaveRoom(true);showScreen('home',false);
+    return;
+  }
+  if(reconnectAttempts>=10&&roomConfirmed){
     setConnStatus('');setRoomBusy(false);
     toast('Room not found — check the code, or host may have left.');
     leaveRoom(true);showScreen('home',false);
     return;
   }
   reconnectAttempts++;
-  const delay=Math.min(2000,450*Math.pow(1.6,reconnectAttempts-1));
+  const delay=Math.min(1500,400*Math.pow(1.5,reconnectAttempts-1));
   setConnStatus('🔄 Reconnecting…');
   reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectToHost(false)},delay);
 }
@@ -1203,7 +1309,7 @@ function leaveRoom(silent){
   if(inRoom&&isHost)_oldGuestConns.forEach(c=>{try{c.send({type:'room-closed'});_sentLeave=true}catch(e){}});
   else if(inRoom&&hostConn&&hostConn.open){try{hostConn.send({type:'leave'});_sentLeave=true}catch(e){}}
   setRoomBusy(false);
-  if(!silent){clearRecentJoinCode();const ji=$('joinCodeInput');if(ji)ji.value=''}
+  if(!silent){const ji=$('joinCodeInput');if(ji)ji.value=''} /* Recent chip leave/fail par gayab nahi hota */
   intentionalLeave=true;
   if(!silent)clearActiveRoomSession();
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
@@ -1218,6 +1324,8 @@ function leaveRoom(silent){
   };
   if(_sentLeave)setTimeout(_closeOld,250);else _closeOld();
   const was=inRoom;inRoom=false;isHost=false;state=null;actions=[];redoStack=[];
+  roomConfirmed=false;clearTimeout(joinStateTimer);clearTimeout(hostOpenTimer);
+  const jp=$('joiningPanel');if(jp)jp.classList.add('hidden');
   if(was)setTimeout(broadcastPresenceUpdate,300);
   if(was&&!silent)toast('Left the room');
 }
@@ -1258,6 +1366,15 @@ $('playPanelClose').onclick=()=>{$('playPanel').classList.add('hidden');
   $('playBtn').setAttribute('aria-expanded','false')};
 $('homeFriendsClose').onclick=()=>{$('homeFriendsPanel').classList.add('hidden');
   $('homeFriendsBtn').setAttribute('aria-expanded','false')};
+$('quickMatchBtn').onclick=()=>{
+  requireIdentity(()=>{
+    const inGameFriend=friends.find(f=>friendStatus[f.code]&&friendRoomStatus[f.code]&&friendRoomStatus[f.code].roomCode);
+    if(inGameFriend){toast('Joining '+inGameFriend.name+' ka room…');joinRoom(friendRoomStatus[inGameFriend.code].roomCode);return}
+    if(recentJoinCode&&recentJoinCode!==roomCodeForUid(friendCode)){toast('Joining recent room '+recentJoinCode+'…');joinRoom(recentJoinCode);return}
+    toast('Quick Match: naya room bana raha hoon…');createRoom();
+  });
+};
+{const jc=$('joiningCancelBtn');if(jc)jc.onclick=()=>{leaveRoom();showScreen('home',false)}}
 $('playFriendsBtn').onclick=()=>{
   if(!(identitySet&&myName)){openIdentityPopup(()=>$('playFriendsBtn').click());return}
   createRoom(); /* invite popup auto-open nahi — Invite button se khulega */
@@ -1323,6 +1440,7 @@ function hostOnData(conn,data){
       existing.mic=!!data.mic;existing.connected=true;
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
       broadcastChat({kind:'join',fromId:conn.peer,text:existing.name+' reconnected!'});
+      try{conn.send({type:'joined'})}catch(e){}
       broadcastState();
       try{conn.send({type:'actions',actions:actions})}catch(e){}
       return;
@@ -1333,6 +1451,7 @@ function hostOnData(conn,data){
       friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
       sessionId:data.sessionId||'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:!!data.mic,connected:true});
     broadcastChat({kind:'join',fromId:conn.peer,text:data.name+' joined the room!'});
+    try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
     conn.send({type:'actions',actions:actions});
     return;
@@ -1446,7 +1565,9 @@ $('setCustomWords').addEventListener('input',()=>{
   showCustomWordsError(validateCustomWords($('setCustomWords').value,$('setCustomOnly').checked).error);
 });
 $('startGameBtn').onclick=()=>{
-  if(!isHost||!state)return;
+  if(!roomConfirmed){toast(isHost?'Room abhi create ho raha hai…':'Join confirm nahi hua — thoda wait karo');return}
+  if(!isHost){toast('Host hi game start karega');return}
+  if(!state){toast('Room ready nahi hai');return}
   if(state.players.length<2){toast('At least 2 players needed — share the link!');return}
   state.settings=readSettingsFromUI();saveRoomSettings();
   const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly);
@@ -1623,6 +1744,7 @@ function backToLobby(){
 setInterval(()=>{
   if(!inRoom||intentionalLeave)return;
   if(isHost){
+    if(peer&&!peer.disconnected&&roomConfirmed)setConnStatus('');
     Object.entries(guestConns).forEach(([id,conn])=>{
       try{conn.send({type:'ping'})}catch(e){}
       const p=playerById(id);
@@ -1709,7 +1831,10 @@ function guestOnData(data){
       timerTickSound(data.timeLeft,state.phase)}
     return;
   }
-  if(data.type==='state'){state=data.state;renderState(state)}
+  if(data.type==='joined'){if(!roomConfirmed){setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
+  else if(data.type==='state'){state=data.state;
+    if(!roomConfirmed){setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}
+    renderState(state)}
   else if(data.type==='chat')addChat(data.msg);
   else if(data.type==='action'){if(!(state&&state.drawerId===myId))applyAction(data.action,false)}
   else if(data.type==='actions'){actions=data.actions||[];redoStack=[];redrawAll();updateUndoRedoBtns()}
@@ -2042,9 +2167,9 @@ function renderState(s){
     ul.appendChild(li);
   });}
   // lobby vs canvas
-  const inLobby=s.phase==='lobby';
+  const inLobby=s.phase==='lobby'&&roomConfirmed;
   $('lobbyPanel').classList.toggle('hidden',!inLobby);
-  $('canvasWrap').classList.toggle('hidden',inLobby);
+  $('canvasWrap').classList.toggle('hidden',s.phase==='lobby');
   $('toolbar').classList.toggle('hidden',!(s.phase==='drawing'&&s.drawerId===myId));
   document.querySelector('.rate-box').style.display=(s.phase==='drawing'&&s.drawerId!==myId)?'':'none';
   if(renderState._rateKey!==s.phase+'|'+s.drawerId){renderState._rateKey=s.phase+'|'+s.drawerId;ratedThisTurn=false}
@@ -2054,8 +2179,8 @@ function renderState(s){
     const dis=!isHost;
     ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
       .forEach(id=>$(id).disabled=dis);
-    $('startGameBtn').disabled=!isHost;
-    $('startGameBtn').textContent=isHost?(s.players.length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
+    $('startGameBtn').disabled=!isHost||!roomConfirmed;
+    $('startGameBtn').textContent=!roomConfirmed?(isHost?'Creating room…':'Joining…'):isHost?(s.players.length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
     $('lobbyStatus').textContent=s.players.length+' player(s) in room'+(isHost?(s.players.length<2?' — invite a friend to start.':' — ready, press Start.'):' — host will start the game.');
   }
   renderOverlay(s);
@@ -2276,19 +2401,20 @@ function saveBoardStatsFromState(){
       const delta=Math.max(0,cur[k]-(snap[k]||0));
       if(delta){prev[k]=(prev[k]||0)+delta;changed=true}
     });
-    prev.name=p.name;all[key]=prev;boardSnapshot[snapKey]=cur;
+    prev.name=String(p.name||'').trim()||prev.name||'Player';all[key]=prev;boardSnapshot[snapKey]=cur;
   });
   if(changed)store.set('boardStats',all);
 }
 function renderBoards(){
   saveBoardStatsFromState();
-  const rows=Object.values(boardStats());
+  const rows=Object.entries(boardStats()).map(([key,r])=>Object.assign({},r,{
+    name:(r&&String(r.name||'').trim())||('Player '+String(key).slice(-4))}));
   if(myName&&!rows.some(r=>r.name===myName))rows.push({name:myName,wins:0,likes:0,dislikes:0});
   const fill=(id,key)=>{
     const el=$(id);if(!el)return;
     const sorted=rows.slice().sort((a,b)=>(b[key]||0)-(a[key]||0)).slice(0,10);
     el.innerHTML=sorted.length&&sorted.some(r=>(r[key]||0)>0)
-      ?sorted.map(r=>'<li>'+esc(r.name)+' — '+(r[key]||0)+'</li>').join('')
+      ?sorted.map(r=>'<li>'+esc(String(r.name||'').trim()||'Player')+' — '+(r[key]||0)+'</li>').join('')
       :'<li class="board-empty">Abhi koi data nahi hai — game khelo!</li>';
   };
   fill('boardWon','wins');fill('boardLiked','likes');fill('boardDisliked','dislikes');

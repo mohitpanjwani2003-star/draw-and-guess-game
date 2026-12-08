@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261208-56">
+<link rel="stylesheet" href="style.css?v=20261208-57">
 <script>
-window.BUILD_VERSION='20261208-56';
+window.BUILD_VERSION='20261208-57';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -84,6 +84,7 @@ window.BUILD_VERSION='20261208-56';
             </div>
             <button id="recentJoinChip" class="recent-chip hidden" type="button"></button>
           </div>
+          <button id="quickMatchBtn" class="menu-btn small green" type="button">⚡ Quick Match</button>
           <button id="playFriendsBtn" class="menu-btn small purple">👥 Play with Friends</button>
           <button id="playBackBtn" class="menu-btn small grey">← Back</button>
           <p id="homeStatus" class="status"></p>
@@ -184,7 +185,7 @@ window.BUILD_VERSION='20261208-56';
       </label>
       <label class="check-row"><input id="muteInput" type="checkbox"> Mute sounds</label>
       <label class="check-row"><input id="voiceAnnounceInput" type="checkbox"> 🗣️ Voice announcements</label>
-      <button class="big-btn blue" data-nav="home">Done</button>
+      <button id="optionsDone" class="big-btn blue" type="button">Done</button>
     </div>
   </section>
 
@@ -213,6 +214,11 @@ window.BUILD_VERSION='20261208-56';
       </aside>
 
       <div class="canvas-panel glass">
+        <div id="joiningPanel" class="lobby-panel hidden">
+          <h2 id="joiningText">Joining room…</h2>
+          <p class="status">Host se connect ho raha hai, thoda wait karo…</p>
+          <button id="joiningCancelBtn" class="big-btn blue" type="button">Cancel</button>
+        </div>
         <div id="lobbyPanel" class="lobby-panel hidden">
           <div class="lobby-head"><h2>Room Lobby</h2><span id="lobbyRoomCode" class="lobby-room-code"></span></div>
           <div class="join-row lobby-share-row">
@@ -354,6 +360,6 @@ window.BUILD_VERSION='20261208-56';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261208-56"></script>
+<script src="app.js?v=20261208-57"></script>
 </body>
 </html>
