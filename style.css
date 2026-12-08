@@ -1799,3 +1799,84 @@ body.in-game-screen main{max-width:none;margin:0;padding:0}
   body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:min(38dvh,300px);min-height:230px}
   .free-draw-banner{padding:7px 16px 20px}
 }
+
+/* ===== BUILD 20261208-41: fix round 6 (logic untouched: chat/names/drawing/auto-role) ===== */
+/* 1 doodles bade scattered poore background me, opacity halki */
+.doodle-field span{filter:saturate(.35) brightness(1.55);text-shadow:none}
+/* 2 logo bubble letters, thick purple outline/shadow, peel */
+body.on-home .game-title.sticker-logo,.splash-logo,.start-logo{
+  font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,sans-serif;
+  font-weight:900;letter-spacing:.02em;paint-order:stroke fill;
+  -webkit-text-stroke:7px #4c1d95;
+  text-shadow:0 6px 0 #4c1d95,5px 10px 0 rgba(76,29,149,.45),0 18px 24px rgba(20,10,60,.35)}
+body.on-home .game-title .t-draw{color:#fff}
+body.on-home .game-title .t-amp{color:#ff8fc7}
+body.on-home .game-title .t-guess{color:#ffd23f}
+body.on-home .game-title.sticker-logo::after{width:.6em;height:.6em;right:-.42em;bottom:-.2em;z-index:2}
+/* 3 splats highlight chhota (SVG), drips gol connected; mode text upar clear */
+body.on-home .mode-name{position:relative;z-index:3}
+body.on-home .mode-desc,body.on-home .mode-ribbon{position:relative;z-index:3}
+/* 4 pencil/tube text ke bahar side se overlap, stream blob andar, hover paint */
+body.on-home .side-char{z-index:6}
+body.on-home .char-left{left:calc(50% - 590px);bottom:6%;width:clamp(230px,25vw,340px)}
+body.on-home .char-right{right:calc(50% - 590px);top:5%;width:clamp(230px,25vw,340px)}
+.menu-scene:has(.menu-btn.play:hover) .char-left{transform:translate(38px,-14px) rotate(-9deg) scale(1.1)}
+.menu-scene:has(.menu-btn.create-home:hover) .char-right{transform:translate(-34px,26px) rotate(9deg) scale(1.1)}
+.menu-scene:has(.menu-btn.play:hover) .char-left .paint-trail,
+.menu-scene:has(.menu-btn.create-home:hover) .char-right .paint-trail{stroke-width:34;animation-duration:.3s}
+.menu-scene:has(.menu-btn.play:hover) .char-left .paint-drop,
+.menu-scene:has(.menu-btn.create-home:hover) .char-right .paint-drop{transform:scale(1.8)}
+/* 5 setup khulne par pencil peeche/hide, START card ke andar */
+.menu-scene:has(.setup-card:not(.hidden)) .side-char{opacity:.1;z-index:1;pointer-events:none}
+body.on-home .menu-buttons .setup-card:not(.hidden){position:relative;z-index:20;
+  max-height:calc(100dvh - 190px);overflow-y:auto;padding-bottom:14px}
+.setup-card .setup-start{position:sticky;bottom:8px;margin-bottom:2px}
+/* 6 start paper crumpled texture (dotted nahi), logo/menu/timer/word */
+.game-start-scene .start-paper{background-color:#fffdf6;background-image:
+  linear-gradient(108deg,rgba(36,27,77,.16),transparent 24%,rgba(36,27,77,.08) 47%,transparent 66%,rgba(36,27,77,.17)),
+  linear-gradient(28deg,transparent 52%,rgba(36,27,77,.12) 68%,transparent 84%),
+  linear-gradient(164deg,transparent 30%,rgba(36,27,77,.10) 44%,transparent 60%),
+  radial-gradient(ellipse at 22% 18%,rgba(36,27,77,.10),transparent 42%),
+  radial-gradient(ellipse at 82% 86%,rgba(36,27,77,.12),transparent 46%);
+  background-size:100% 100%}
+/* 7 revealed letter bada purple asal round me */
+#screen-game .hint-letter.revealed{color:#7c3aed;font-size:1.18em;font-weight:900;
+  border-bottom:8px solid #7c3aed;text-transform:uppercase}
+/* 8 live guess feed paper par clear: green naam, handwritten guess, +N pill; chat visible */
+#screen-game .latest-guess-paper{display:block;right:16px;bottom:96px;z-index:30;max-width:min(420px,72%);
+  background:rgba(255,253,246,.94);border:3px solid rgba(36,27,77,.25);border-radius:6px 18px 18px 18px;
+  padding:8px 14px;box-shadow:0 6px 0 rgba(36,27,77,.18);transform:rotate(1.2deg)}
+#screen-game .latest-guess-paper.hidden{display:none}
+#screen-game .latest-guess-name{color:#16a34a;font-weight:900;font-size:17px;margin-right:8px}
+#screen-game .latest-guess-text{font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",cursive;
+  color:#111;font-size:24px;font-weight:700}
+#screen-game .latest-guess-bonus{display:block;width:max-content;margin-top:5px;background:#22c55e;color:#fff;
+  border-radius:999px;padding:3px 12px;font-weight:900}
+#screen-game .latest-guess-bonus.hidden{display:none}
+#screen-game .chat-panel{display:flex;flex-direction:column}
+/* 9 full-bleed crumpled paper, gray dotted gutters nahi, panels restyle visible */
+body.in-game-screen{background:#fffdf6}
+#screen-game .game-grid{gap:0;padding:0;margin-top:0}
+#screen-game .canvas-panel{padding:0!important;background:#fffdf6!important;border:0!important;box-shadow:none!important}
+#screen-game .canvas-wrap{border:0!important;border-radius:0;box-shadow:none!important;background-color:#fffdf6;
+  background-image:
+    linear-gradient(108deg,rgba(36,27,77,.10),transparent 28%,rgba(36,27,77,.06) 54%,transparent 74%,rgba(36,27,77,.11)),
+    linear-gradient(28deg,transparent 56%,rgba(36,27,77,.08) 70%,transparent 86%),
+    radial-gradient(ellipse at 18% 14%,rgba(36,27,77,.07),transparent 44%),
+    radial-gradient(ellipse at 86% 90%,rgba(36,27,77,.08),transparent 48%);
+  background-size:100% 100%}
+#screen-game .players-panel,#screen-game .chat-panel{background:#fffdf6!important;
+  border:0;border-radius:0;box-shadow:none}
+#screen-game .players-panel{border-right:3px dashed rgba(124,58,237,.35)}
+#screen-game .chat-panel{border-left:3px dashed rgba(124,58,237,.35)}
+@media(max-width:640px){
+  body.on-home .char-left{left:-52px;bottom:9%;width:165px}
+  body.on-home .char-right{right:-48px;top:7%;width:165px}
+  body.on-home .game-title.sticker-logo{-webkit-text-stroke:5px #4c1d95}
+  body.on-home .menu-buttons .setup-card:not(.hidden){max-height:calc(100dvh - 140px)}
+  #screen-game .latest-guess-paper{right:8px;bottom:78px;max-width:76%;padding:6px 10px}
+  #screen-game .latest-guess-text{font-size:19px}
+  #screen-game .game-grid{gap:0;padding:0}
+  #screen-game .players-panel{border-right:0}
+  #screen-game .chat-panel{border-left:0}
+}

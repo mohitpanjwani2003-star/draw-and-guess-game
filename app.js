@@ -1554,7 +1554,7 @@ function hintSchedule(){
     const late=Math.max(0,elapsed-total/2);
     should=Math.min(hints,Math.floor(late/((total/2)/(hints+1))));
   }else{
-    should=elapsed<total*0.15?0:Math.min(hints,1+Math.floor((elapsed-total*0.15)/((total*0.7)/hints)));
+    should=elapsed<total*0.05?0:Math.min(hints,1+Math.floor((elapsed-total*0.05)/((total*0.8)/hints)));
   }
   const letterIdx=[];[...state.word].forEach((ch,i)=>{if(ch!==' ')letterIdx.push(i)});
   while(state.revealed.length<Math.min(should,letterIdx.length-1)){
@@ -2004,13 +2004,13 @@ function hintHTML(s){
     const showAll=s.guessed.includes(myId)||s.drawerId===myId||s.phase==='turnEnd'||s.phase==='podium';
     return s.word.split(' ').map(w=>{
       const chars=[...w].map(ch=>{const i=idx++;const rev=s.revealed.includes(i);
-        return{ch:(showAll||rev)?ch:'',revealed:rev&&!showAll}});
+        return{ch:(showAll||rev)?ch.toUpperCase():'',revealed:rev&&!showAll}});
       idx++; // skip the space between words
       return group(chars,w.length);
     }).join('<span class="hint-gap"></span>');
   }
   if(s.hintParts&&s.hintParts.length)
-    return s.hintParts.map(x=>group(x.chars.map(c=>typeof c==='string'?{ch:c==='_'?'':c,revealed:c!=='_'}:c),x.count)).join('<span class="hint-gap"></span>');
+    return s.hintParts.map(x=>group(x.chars.map(c=>typeof c==='string'?{ch:c==='_'?'':c.toUpperCase(),revealed:c!=='_'}:c),x.count)).join('<span class="hint-gap"></span>');
   const hd=String(s.hintDisplay||'').replace(/_/g,'').trim();return hd?esc(hd):group([{ch:'',revealed:false},{ch:'A',revealed:true},{ch:'',revealed:false}],3);
 }
 function renderState(s){
@@ -2222,6 +2222,7 @@ $('guessForm').addEventListener('submit',e=>{
   e.preventDefault();
   const v=$('guessInput').value.trim();if(!v)return;
   $('guessInput').value='';$('guessCounter').textContent='0/60';
+  showLatestGuess(myName||'You',v,null);
   if((inRoom||aiMode)&&state)sendToHost({type:'guess',text:v});
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
 });
@@ -2410,7 +2411,7 @@ function aiStartTick(){
     const shown=Math.ceil(state.timeLeft);updateTimerUI(shown,state);
     timerTickSound(shown,state.phase);
     if(state.phase==='drawing'&&state.word){
-      const want=elapsed<cfg.time*0.15?0:Math.min(cfg.hints,1+Math.floor((elapsed-cfg.time*0.15)/((cfg.time*0.7)/cfg.hints)));
+      const want=elapsed<cfg.time*0.05?0:Math.min(cfg.hints,1+Math.floor((elapsed-cfg.time*0.05)/((cfg.time*0.8)/cfg.hints)));
       while(state.revealed.length<want){
         const hidden=[...state.word].map((c,i)=>i).filter(i=>state.word[i]!==' '&&!state.revealed.includes(i));
         if(!hidden.length)break;
