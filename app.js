@@ -1554,7 +1554,7 @@ function hintSchedule(){
     const late=Math.max(0,elapsed-total/2);
     should=Math.min(hints,Math.floor(late/((total/2)/(hints+1))));
   }else{
-    should=Math.min(hints,Math.floor(elapsed/(total/(hints+1))));
+    should=elapsed<total*0.15?0:Math.min(hints,1+Math.floor((elapsed-total*0.15)/((total*0.7)/hints)));
   }
   const letterIdx=[];[...state.word].forEach((ch,i)=>{if(ch!==' ')letterIdx.push(i)});
   while(state.revealed.length<Math.min(should,letterIdx.length-1)){
@@ -2410,9 +2410,9 @@ function aiStartTick(){
     const shown=Math.ceil(state.timeLeft);updateTimerUI(shown,state);
     timerTickSound(shown,state.phase);
     if(state.phase==='drawing'&&state.word){
-      const want=Math.min(cfg.hints,Math.floor(elapsed/(cfg.time/(cfg.hints+1))));
+      const want=elapsed<cfg.time*0.15?0:Math.min(cfg.hints,1+Math.floor((elapsed-cfg.time*0.15)/((cfg.time*0.7)/cfg.hints)));
       while(state.revealed.length<want){
-        const hidden=[...state.word].map((c,i)=>i).filter(i=>!state.revealed.includes(i));
+        const hidden=[...state.word].map((c,i)=>i).filter(i=>state.word[i]!==' '&&!state.revealed.includes(i));
         if(!hidden.length)break;
         state.revealed.push(hidden[Math.floor(Math.random()*hidden.length)]);
         aiRender();
