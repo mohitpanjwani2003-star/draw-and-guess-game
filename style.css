@@ -814,3 +814,48 @@ body.in-lobby .lobby-actions{background:#fffdf6}
   .game-title{font-size:clamp(36px,10.5vw,50px)}
   .doodle-field span{opacity:.55}
 }
+
+/* ===== BUILD 20261208-52: skin-only, squash root-cause fix =====
+   Root cause: home flex column me logo/buttons flex-shrink se dab rahe the
+   aur % border-radius unhe flat ellipse bana raha tha. Ab flex:none +
+   min-height + px radius. Layout/logic/guess/chat/names/drawing same. */
+.home-topbar,.home-logo,.menu-buttons,.home-dock{flex:none}
+.home-spacer{flex:1 1 auto;min-height:4px}
+.home-logo{margin-top:3vh}
+.game-title{line-height:1.22;padding:.2em .52em .26em;transform:rotate(-2deg);
+  -webkit-text-stroke:2px #4c1d95;
+  text-shadow:3px 3px 0 #4c1d95,-2px -2px 0 #4c1d95,2px -2px 0 #4c1d95,-2px 2px 0 #4c1d95,0 8px 0 rgba(76,29,149,.35)}
+.game-title::before{inset:-.1em -.04em;background:linear-gradient(180deg,#ffffff,#fff3d6);
+  border:4px solid #4c1d95;border-radius:999px;box-shadow:0 6px 0 #4c1d95,0 16px 24px rgba(20,10,60,.32);
+  transform:rotate(-.6deg)}
+.game-title .t-draw{color:#7c3aed}.game-title .t-amp{color:#ff5fa2}.game-title .t-guess{color:#f5b301}
+.menu-btn.play,.menu-btn.create-home{flex:none;line-height:1.12;white-space:nowrap}
+.menu-btn.play{height:84px;min-height:84px;border-radius:42px}
+.menu-btn.create-home{height:64px;min-height:64px;border-radius:34px}
+@keyframes jelly50{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-4px) rotate(.4deg)}}
+.home-dock{flex-wrap:wrap}
+.home-dock .home-friends,.home-dock>#howtoBtn,.home-dock>#optionsBtn,.home-dock>#homeBoardsBtn{flex:1 1 42%}
+.dock-btn{flex:none;height:58px;min-height:58px;border-radius:20px;line-height:1.12}
+.dock-btn span{white-space:nowrap}
+/* doodles: scattered outline, motion saaf chale, clutter nahi */
+.doodle-field{animation:doodleDrift52 7s ease-in-out infinite alternate;will-change:transform}
+@keyframes doodleDrift52{from{transform:translate(-8px,6px)}to{transform:translate(10px,-12px)}}
+.doodle-field span{color:rgba(24,44,150,.30)}
+.doodle-field span svg{animation:doodleSkin 2.4s ease-in-out infinite alternate}
+.doodle-field span:nth-child(3n) svg{animation-duration:3s;animation-delay:-1s}
+.doodle-field span:nth-child(4n) svg{animation-duration:2.1s;animation-delay:-.6s}
+@keyframes doodleSkin{from{transform:translate(-14px,10px) rotate(-4deg)}to{transform:translate(16px,-18px) rotate(5deg)}}
+/* lobby skin: doodle bg dikhe, cream card upar, options/logic wahi */
+body.in-lobby .doodle-field{display:block;z-index:0}
+body.in-lobby main{position:relative;z-index:1}
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top{
+  background:rgba(255,253,246,.96)}
+@media(max-width:640px){
+  .home-logo{margin-top:1.5vh}
+  .game-title{font-size:clamp(36px,10.5vw,50px);-webkit-text-stroke:2px #4c1d95}
+  .menu-btn.play{height:80px;min-height:80px;font-size:30px}
+  .menu-btn.create-home{height:62px;min-height:62px;font-size:20px}
+  .dock-btn{height:56px;min-height:56px}
+  .doodle-field span{opacity:.6}
+}

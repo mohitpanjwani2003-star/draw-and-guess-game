@@ -76,6 +76,7 @@ let friends=store.get('friends',[]); // {code,name,legacyCode?}
   friends=migrated;store.set('friends',friends);
 }
 let volume=store.get('volume',80), muted=store.get('muted',false);
+if(!muted&&(+volume||0)<70){volume=85;store.set('volume',volume)}
 let voiceAnnouncements=store.get('voiceAnnouncements',true);
 let musicVolume=store.get('musicVolume',0), aiDifficulty=store.get('aiDifficulty','medium');
 let mutedPlayers=new Set(store.get('mutedPlayers',[]));
@@ -162,7 +163,7 @@ let audioCtx=null,audioUnlocked=false;
 function unlockAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended')audioCtx.resume();
+    if(audioCtx.state==='suspended'){const pr=audioCtx.resume();if(pr&&pr.catch)pr.catch(()=>{})}
     if(!audioUnlocked){try{const b=audioCtx.createBuffer(1,1,22050),src=audioCtx.createBufferSource();src.buffer=b;src.connect(audioCtx.destination);src.start(0)}catch(e){}}
     audioUnlocked=true;
   }catch(e){}
@@ -1006,7 +1007,7 @@ function createRoom(codeOverride){
   peer.on('disconnected',()=>{if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');try{peer.reconnect()}catch(e){}}});
   peer.on('open',()=>setConnStatus(''));
   peer.on('error',e=>{
-    if(e&&e.type==='unavailable-id'){toast('Your room is reconnecting…');setTimeout(createRoomRetry,1500)}
+    if(e&&e.type==='unavailable-id'){setConnStatus('🔄 Reconnecting…');setTimeout(()=>createRoomRetry(1),1500)}
     else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       setConnStatus('🔄 Reconnecting…');
       setTimeout(()=>{try{if(peer&&peer.disconnected)peer.reconnect()}catch(_){}},2000);
@@ -1014,7 +1015,7 @@ function createRoom(codeOverride){
     else toast('Connection problem: '+((e&&e.type)||'unknown'));
   });
 }
-function createRoomRetry(){const keep=roomCode;leaveRoom(true);intentionalLeave=false;roomCode=keep;isHost=true;inRoom=true;
+function createRoomRetry(attempt){attempt=attempt||1;const keep=roomCode;leaveRoom(true);intentionalLeave=false;roomCode=keep;isHost=true;inRoom=true;
   peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
   peer.on('open',id=>{myId=id;state=newState();actions=[];redoStack=[];saveRecentJoinCode(roomCode);enterGameUI();broadcastState()});
   peer.on('connection',conn=>hostOnConnection(conn));peer.on('call',call=>answerVoice(call));
@@ -1023,7 +1024,9 @@ function createRoomRetry(){const keep=roomCode;leaveRoom(true);intentionalLeave=
     if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       setConnStatus('🔄 Reconnecting…');
       setTimeout(()=>{try{if(peer&&peer.disconnected)peer.reconnect()}catch(_){}},2000);
-    }else toast('Could not create room — try again');
+    }else if(e&&e.type==='unavailable-id'&&attempt<7){
+      setConnStatus('🔄 Reconnecting…');setTimeout(()=>createRoomRetry(attempt+1),1500);
+    }else{clearActiveRoomSession();leaveRoom(true);setConnStatus('');showScreen('home',false)}
   });
 }
 function joinRoom(code){
@@ -2315,7 +2318,6 @@ function aiPodium(){
   }else if(identitySet&&myName){
     const active=loadActiveRoomSession();
     if(active){ // page was refreshed mid-game: rejoin same room as same player
-      toast('Rejoining room '+active.code+'…');
       setTimeout(()=>{if(active.host)createRoom(active.code);else joinRoom(active.code)},600);
     }
   }
