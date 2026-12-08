@@ -789,3 +789,28 @@ body.in-game-screen{background:#fffdf6}
   .dock-btn{height:54px}
   .doodle-field span{opacity:.7}
 }
+
+/* ===== BUILD 20261208-51: skin-only polish, layout/logic original ===== */
+/* logo squashed nahi: proper height/padding, sticker par text saaf padhe */
+.game-title{line-height:1.18;padding:.24em .58em .3em;white-space:nowrap}
+.game-title::before{inset:-.16em -.05em;background:linear-gradient(180deg,#7c3aed,#4c1d95)}
+.game-title .t-draw{color:#ffffff}.game-title .t-amp{color:#ff8fbf}.game-title .t-guess{color:#ffd23f}
+/* doodle motion asal me dikhe: bada float, lobby par bhi doodle bg */
+.doodle-field span svg{animation-duration:2.7s}
+@keyframes doodleSkin{from{transform:translate(-16px,12px) rotate(-4deg)}to{transform:translate(18px,-22px) rotate(5deg)}}
+body.in-lobby .doodle-field{display:block}
+body.in-lobby{background:#3B5BFF}
+body.in-lobby .bg{background:#3B5BFF}
+/* lobby sirf skin: cream card, options/logic wahi */
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top{
+  background:#fffdf6;border:3px solid #241b4d;border-radius:24px;
+  box-shadow:0 7px 0 rgba(36,27,77,.55)}
+body.in-lobby .lobby-head h2{color:#241b4d;font-weight:900}
+body.in-lobby .lobby-room-code{background:#ffd23f;border:2px solid #241b4d;color:#241b4d}
+body.in-lobby .lobby-panel select{border:2px solid #7c3aed;border-radius:12px;background:#fff;font-weight:700}
+body.in-lobby .lobby-actions{background:#fffdf6}
+@media(max-width:640px){
+  .game-title{font-size:clamp(36px,10.5vw,50px)}
+  .doodle-field span{opacity:.55}
+}

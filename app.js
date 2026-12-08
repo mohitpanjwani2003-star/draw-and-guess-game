@@ -163,6 +163,7 @@ function unlockAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended')audioCtx.resume();
+    if(!audioUnlocked){try{const b=audioCtx.createBuffer(1,1,22050),src=audioCtx.createBufferSource();src.buffer=b;src.connect(audioCtx.destination);src.start(0)}catch(e){}}
     audioUnlocked=true;
   }catch(e){}
 }
@@ -179,7 +180,7 @@ function beep(freq,dur,type,delay,gainScale){
       try{
         const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type=type||'sine';o.frequency.value=freq;
-        g.gain.setValueAtTime(Math.min(.9,volume/100*0.5*(gainScale||1)),t);
+        g.gain.setValueAtTime(Math.min(.95,volume/100*0.85*(gainScale||1)),t);
         g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(audioCtx.destination);
         o.start(t);o.stop(t+dur+0.02);
       }catch(e){}
@@ -666,9 +667,11 @@ function renderInviteList(){
   if(!fl||!rl)return;
   $('inviteRoomCode').textContent=roomCode||'';
   fl.innerHTML='';rl.innerHTML='';
-  if(!friends.length)fl.innerHTML='<li class="sub">No friends yet — add one by UID from the Friends page, or copy the room link above.</li>';
-  friends.forEach(f=>fl.appendChild(inviteRow(f)));
-  const recent=recentPlayers.filter(r=>!isFriend(r.code));
+  const seen=new Set([friendCode]);
+  const uniqFriends=friends.filter(f=>f&&f.code&&!seen.has(f.code)&&seen.add(f.code));
+  if(!uniqFriends.length)fl.innerHTML='<li class="sub">No friends yet — add one by UID from the Friends page, or copy the room link above.</li>';
+  uniqFriends.forEach(f=>fl.appendChild(inviteRow(f)));
+  const recent=recentPlayers.filter(r=>r&&r.code&&!seen.has(r.code)&&seen.add(r.code));
   if(!recent.length)rl.innerHTML='<li class="sub">No recent players yet.</li>';
   recent.forEach(r=>rl.appendChild(inviteRow(r)));
 }
@@ -1142,12 +1145,7 @@ $('homeFriendsClose').onclick=()=>{$('homeFriendsPanel').classList.add('hidden')
   $('homeFriendsBtn').setAttribute('aria-expanded','false')};
 $('playFriendsBtn').onclick=()=>{
   if(!requireIdentity(()=>$('playFriendsBtn').click()))return;
-  if(aiMode)quitAiMode();createRoom();
-  let tries=0;const iv=setInterval(()=>{
-    tries++;
-    if(inRoom&&state){clearInterval(iv);openInviteModal()}
-    else if(tries>40)clearInterval(iv);
-  },300);
+  if(aiMode)quitAiMode();createRoom(); /* invite popup auto-open nahi — Invite button se khulega */
 };
 $('menuLeaveBtn').onclick=()=>{leaveRoom();showScreen('home')};
 $('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
