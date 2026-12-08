@@ -1231,9 +1231,13 @@ $('setupAiBtn').onclick=()=>{requireIdentity(()=>{$('setupCard').classList.add('
 const _hfb=$('homeFriendsBtn');if(_hfb)_hfb.onclick=()=>toggleHomeFriends();
 const _fdb=$('freeDrawBtn');if(_fdb)_fdb.onclick=()=>requireIdentity(()=>startAiMode());
 $('setupStartBtn').onclick=()=>{
-  saveSetupSettings();sfx.gameStart();
+  saveSetupSettings();
   $('setupCard').classList.add('hidden');
-  if(aiMode)quitAiMode();createRoom();
+  requireIdentity(()=>startAiMode());
+};
+const _srb=$('setupRoomBtn');if(_srb)_srb.onclick=()=>{
+  saveSetupSettings();$('setupCard').classList.add('hidden');
+  requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()});
 };
 
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */

@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261208-36">
+<link rel="stylesheet" href="style.css?v=20261208-37">
 <script>
-window.BUILD_VERSION='20261208-36';
+window.BUILD_VERSION='20261208-37';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -32,7 +32,7 @@ window.BUILD_VERSION='20261208-36';
 <div class="bg doodle-bg" aria-hidden="true"></div>
 <div id="entrySplash" class="entry-splash" aria-hidden="true">
   <div class="splash-doodles">✦ ○ △ ☆ ♡ ✿</div>
-  <div class="splash-logo">Draw <span>&amp;</span> Guess</div>
+  <div class="splash-logo sticker-logo"><span class="lg-draw">Draw</span> <span class="lg-amp">&amp;</span> <span class="lg-guess">Guess</span></div>
   <div class="splash-drip"></div>
 </div>
 <header class="topnav glass">
@@ -83,7 +83,7 @@ window.BUILD_VERSION='20261208-36';
           <span id="chipAvatar" class="chip-avatar"></span>
           <span id="chipName" class="chip-name">Guest</span>
         </button>
-        <button id="homeFriendsBtn" class="home-friends-btn" type="button" aria-label="Friends" title="Friends">👥</button>
+        <button id="homeFriendsBtn" class="home-friends-btn notebook-btn" type="button" aria-label="Friends notebook" title="Friends"><span class="notebook-icon" aria-hidden="true"></span><span class="home-avatars" aria-hidden="true"><i></i><i></i></span></button>
         <div class="home-top-actions">
           <div class="fan-wrap">
             <button id="fanBtn" class="fan-btn" type="button" data-tip="Menu" aria-label="Menu" aria-expanded="false">☰</button>
@@ -96,14 +96,14 @@ window.BUILD_VERSION='20261208-36';
         </div>
       </div>
       <div class="home-logo">
-        <h1 class="game-title"><span class="t-draw">Draw</span> <span class="t-amp">&amp;</span> <span class="t-guess">Guess</span></h1>
+        <h1 class="game-title sticker-logo"><span class="t-draw">Draw</span> <span class="t-amp">&amp;</span> <span class="t-guess">Guess</span></h1>
         </div>
       <div class="host-label" id="hostNameLabel">Guest</div>
       <div class="choose-mode" aria-hidden="true"><span class="choose-text">Choose a mode</span>
-        <span class="mode-arrows"><svg class="squiggle-arrow left" viewBox="0 0 120 92"><path d="M108 8 C84 20 96 38 70 46 C48 53 44 66 26 80" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M12 58 L24 84 L50 74" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="squiggle-arrow right" viewBox="0 0 120 92"><path d="M12 8 C36 20 24 38 50 46 C72 53 76 66 94 80" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M70 74 L96 84 L108 58" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="home-spacer"></div>
+        <span class="mode-arrows"><svg class="squiggle-arrow left" viewBox="0 0 140 170"><path d="M126 6 C96 26 116 52 82 68 C50 83 52 112 30 150" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M8 118 L28 156 L62 138" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="squiggle-arrow right" viewBox="0 0 140 170"><path d="M14 6 C44 26 24 52 58 68 C90 83 88 112 110 150" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M78 138 L112 156 L132 118" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="home-spacer"></div>
       <nav class="menu-buttons" aria-label="Main menu">
-        <button id="playBtn" class="menu-btn play mode-card" type="button" aria-expanded="false"><span class="mode-name">CLASSIC!</span><span class="mode-desc">Classic rounds — draw it, friends guess it!</span><span class="mode-ribbon">2+ Players</span></button>
-        <button id="createRoomHomeBtn" class="menu-btn create-home mode-card" type="button"><span class="mode-name">CREATE!</span><span class="mode-desc">Make your room &amp; invite friends!</span><span class="mode-ribbon">Host + Friends</span></button>
+        <button id="playBtn" class="menu-btn play mode-card" type="button" aria-expanded="false"><svg class="mode-splat" viewBox="0 0 320 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="splatGradA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe873"/><stop offset=".58" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path d="M160 8 C205 2 248 28 272 66 C300 92 306 132 292 168 C306 196 292 224 262 236 C266 258 252 282 232 276 C228 294 204 300 196 282 C188 296 164 298 158 280 C146 296 120 294 118 274 C96 286 72 272 80 250 C48 246 30 218 44 194 C18 172 22 132 46 112 C34 76 62 38 98 34 C112 14 136 10 160 8 Z" fill="url(#splatGradA)"/><ellipse cx="112" cy="62" rx="72" ry="30" fill="#fff" opacity=".55" transform="rotate(-16 112 62)"/></svg><span class="mode-name">CLASSIC!</span><span class="mode-desc">Classic rounds — draw it, friends guess it!</span><span class="mode-ribbon">2+ Players</span></button>
+        <button id="createRoomHomeBtn" class="menu-btn create-home mode-card" type="button"><svg class="mode-splat" viewBox="0 0 320 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="splatGradB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe873"/><stop offset=".58" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path d="M160 8 C205 2 248 28 272 66 C300 92 306 132 292 168 C306 196 292 224 262 236 C266 258 252 282 232 276 C228 294 204 300 196 282 C188 296 164 298 158 280 C146 296 120 294 118 274 C96 286 72 272 80 250 C48 246 30 218 44 194 C18 172 22 132 46 112 C34 76 62 38 98 34 C112 14 136 10 160 8 Z" fill="url(#splatGradB)"/><ellipse cx="112" cy="62" rx="72" ry="30" fill="#fff" opacity=".55" transform="rotate(-16 112 62)"/></svg><span class="mode-name">BLITZ!</span><span class="mode-desc">Co-op chaos — room banao, doston ko bulao!</span><span class="mode-ribbon">2+ Players</span></button>
         <div id="playPanel" class="play-panel home-popup hidden">
           <button id="playPanelClose" class="popup-close" type="button" aria-label="Close">✕</button>
           <h2 class="popup-title">Play</h2>
@@ -142,6 +142,7 @@ window.BUILD_VERSION='20261208-36';
           <div class="setup-alt">
             <div class="join-row"><input id="setupJoinCode" maxlength="5" placeholder="Room code se join karo" autocapitalize="characters" autocomplete="off"><button id="setupJoinBtn" class="big-btn blue" type="button">Join</button></div>
             <button id="setupAiBtn" class="menu-btn small teal" type="button">🤖 Play with AI</button>
+            <button id="setupRoomBtn" class="menu-btn small purple" type="button">👥 Room banao doston ke liye</button>
           </div>
         </div>
         <div id="homeFriendsPanel" class="home-popup hidden">
@@ -238,14 +239,16 @@ window.BUILD_VERSION='20261208-36';
     <div class="game-top glass">
       <div class="game-logo" aria-hidden="true">Draw <span>&amp;</span> Guess</div>
       <div class="timer-box" id="timerBox" aria-label="Time left">
-        <svg class="timer-mascot" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="14" cy="12" r="9" fill="#ffd23f" stroke="#241b4d" stroke-width="4"/>
-          <circle cx="50" cy="12" r="9" fill="#ffd23f" stroke="#241b4d" stroke-width="4"/>
-          <circle cx="32" cy="36" r="23" fill="#7c3aed" stroke="#241b4d" stroke-width="4"/>
-          <circle cx="24" cy="33" r="6" fill="#fff"/><circle cx="40" cy="33" r="6" fill="#fff"/>
-          <circle cx="24" cy="34" r="2.6" fill="#241b4d"/><circle cx="40" cy="34" r="2.6" fill="#241b4d"/>
-          <path d="M25 45 Q32 50 39 45" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M20 56 l-5 6 M44 56 l5 6" stroke="#241b4d" stroke-width="4" stroke-linecap="round"/>
+        <svg class="timer-mascot" viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M22 22 L12 8 M58 22 L68 8" stroke="#241b4d" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="11" cy="10" rx="11" ry="8" fill="#ffd23f" stroke="#241b4d" stroke-width="4" transform="rotate(-28 11 10)"/>
+          <ellipse cx="69" cy="10" rx="11" ry="8" fill="#ffd23f" stroke="#241b4d" stroke-width="4" transform="rotate(28 69 10)"/>
+          <circle cx="40" cy="46" r="27" fill="#7c3aed" stroke="#241b4d" stroke-width="4"/>
+          <circle cx="40" cy="46" r="19" fill="#fff"/>
+          <circle cx="33" cy="42" r="3.2" fill="#241b4d"/><circle cx="47" cy="42" r="3.2" fill="#241b4d"/>
+          <path d="M40 46 L40 34 M40 46 L49 51" stroke="#241b4d" stroke-width="4" stroke-linecap="round"/>
+          <path d="M34 56 Q40 60 46 56" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M26 70 l-6 7 M54 70 l6 7" stroke="#241b4d" stroke-width="5" stroke-linecap="round"/>
         </svg>
         <strong id="timerText">0:00</strong>
       </div>
@@ -360,7 +363,7 @@ window.BUILD_VERSION='20261208-36';
           <button id="chatNewBtn" class="chat-new-btn hidden" type="button">↓ New messages</button>
         </div>
         <form id="guessForm" class="guess-form">
-          <input id="guessInput" maxlength="60" placeholder="Type your guess here…" autocomplete="off">
+          <input id="guessInput" maxlength="60" placeholder="Make a guess, I dare ya!" autocomplete="off">
           <span id="guessCounter" class="counter">0/60</span>
           <button type="submit" class="small-btn">Send</button>
         </form>
@@ -431,6 +434,10 @@ window.BUILD_VERSION='20261208-36';
 </div>
 
 <div id="gameStartScene" class="game-start-scene doodle-bg hidden" aria-hidden="true"><div class="start-paper"></div>
+  <div class="start-logo sticker-logo">Draw <span>&amp;</span> Guess</div>
+  <div class="start-menu-dot" aria-hidden="true">☰</div>
+  <div class="start-timer-deco" aria-hidden="true"><span class="start-clock">⏰</span><span>0:00</span></div>
+  <div class="start-word-deco" aria-hidden="true"><i></i><i class="revealed"></i><i></i><i></i></div>
   <div class="start-splat"></div>
   <div class="start-pencil">✏️</div>
   <div class="start-tube">🎨</div>
@@ -440,6 +447,6 @@ window.BUILD_VERSION='20261208-36';
 </div>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261208-36"></script>
+<script src="app.js?v=20261208-37"></script>
 </body>
 </html>
