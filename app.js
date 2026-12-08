@@ -647,7 +647,7 @@ function pausePresence(){
 }
 function resumePresenceSoon(){
   presencePaused=false;
-  setTimeout(()=>{if(!presencePaused&&!presencePeer)startPresence()},5000);
+  setTimeout(()=>{if(!presencePaused&&!presencePeer)startPresence()},20000);
 }
 function schedulePresenceRestart(delay){
   if(presencePaused||presenceRestartTimer)return;
@@ -1181,7 +1181,7 @@ function mqttConnect(onReady,onFail){
     if(idx>=urls.length){done=true;if(onFail)onFail();return}
     let client;
     try{client=mqtt.connect(urls[idx],{clientId:'dg2-'+Math.random().toString(36).slice(2,12),
-      connectTimeout:6000,reconnectPeriod:0,clean:true})}catch(e){idx++;tryNext();return}
+      connectTimeout:6000,reconnectPeriod:2000,clean:true})}catch(e){idx++;tryNext();return}
     const timer=setTimeout(()=>{try{client.end(true)}catch(e){}idx++;tryNext()},7000);
     client.on('connect',()=>{if(done)return;done=true;clearTimeout(timer);onReady(client)});
     client.on('error',()=>{if(done)return;clearTimeout(timer);try{client.end(true)}catch(e){}idx++;tryNext()});
@@ -1210,10 +1210,11 @@ function confirmHostRoom(viaMqtt){
   clearTimeout(hostOpenTimer);
   if(viaMqtt){
     hostViaMqtt=true;
-    /* PeerJS peer abhi register nahi hua: use band karo taaki baad me
-       host ID flip na ho. Room MQTT transport par chalega. */
-    if(peer){try{peer.destroy()}catch(e){}peer=null}
     myId='host-'+roomCode;
+    /* PeerJS peer DESTROY NAHI karna: wo baad me register hokar
+       dg2-room-<code> par guest ke PeerJS join ko bhi accept karega.
+       Pehle destroy karne se lobby khula dikhta tha par broker par
+       host ID hota hi nahi tha — guest ko 'Room not found' milta tha. */
   }
   setRoomConfirmed(true);
   if(state&&state.players[0])state.players[0].id=myId;
@@ -1229,6 +1230,10 @@ function startMqttHost(){
     mqttConnect(client=>{
       if(!isHost||!inRoom){try{client.end(true)}catch(e){}return}
       mqttHostClient=client;
+      client.on('close',()=>{
+        if(mqttHostClient===client){mqttHostClient=null;mqttHostReady=false;
+          if(isHost&&inRoom&&!intentionalLeave)setTimeout(startMqttHost,2000)}
+      });
       client.subscribe(mqttBase()+'/signal/host',err=>{
         if(err)return;
         mqttHostReady=true;
@@ -1293,11 +1298,12 @@ function startMqttGuest(){
       conn.on('open',()=>onHostConnOpen(conn,false));
       conn.on('data',data=>{lastHostPong=Date.now();guestOnData(data)});
       conn.on('close',()=>{
-        if(hostConn===conn)hostConn=null;
-        if(inRoom&&!intentionalLeave){mqttGuestActive=false;setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
+        const wasCurrent=hostConn===conn;
+        if(wasCurrent)hostConn=null;
+        if(inRoom&&!intentionalLeave&&(!roomConfirmed||wasCurrent)){mqttGuestActive=false;mqttGuestTried=false;setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
       });
       client.subscribe(mqttBase()+'/signal/guest/'+guestId,err=>{
-        if(err){mqttGuestActive=false;scheduleGuestReconnect();return}
+        if(err){mqttGuestActive=false;mqttGuestTried=false;scheduleGuestReconnect();return}
         pc.createOffer().then(offer=>pc.setLocalDescription(offer).then(()=>offer)).then(offer=>{
           const sendOffer=()=>{try{client.publish(hostTopic,JSON.stringify({kind:'offer',from:guestId,sdp:{type:offer.type,sdp:offer.sdp}}))}catch(e){}};
           sendOffer();
@@ -1307,11 +1313,11 @@ function startMqttGuest(){
           },3000);
           setTimeout(()=>{clearInterval(resend);
             if(!answered&&!roomConfirmed&&inRoom&&!intentionalLeave){
-              mqttGuestActive=false;try{conn.close()}catch(e){}
+              mqttGuestActive=false;mqttGuestTried=false;try{conn.close()}catch(e){}
               if(hostConn===conn)hostConn=null;
               scheduleGuestReconnect();
             }},15000);
-        }).catch(()=>{mqttGuestActive=false;scheduleGuestReconnect()});
+        }).catch(()=>{mqttGuestActive=false;mqttGuestTried=false;scheduleGuestReconnect()});
       });
       client.on('message',(topic,payload)=>{
         let m=null;try{m=JSON.parse(payload.toString())}catch(e){return}
@@ -1326,8 +1332,8 @@ function startMqttGuest(){
           else iceQueue.push(m.candidate);
         }
       });
-    },()=>{mqttGuestActive=false;scheduleGuestReconnect()});
-  },()=>{mqttGuestActive=false;scheduleGuestReconnect()});
+    },()=>{mqttGuestActive=false;mqttGuestTried=false;scheduleGuestReconnect()});
+  },()=>{mqttGuestActive=false;mqttGuestTried=false;scheduleGuestReconnect()});
 }
 function stopMqtt(){
   if(mqttHostClient){try{mqttHostClient.end(true)}catch(e){}mqttHostClient=null}
@@ -1369,6 +1375,7 @@ function startHostPeer(attempt){
   },8000);
   p.on('open',id=>{
     if(peer!==p)return;
+    if(roomConfirmed)return; // MQTT pehle confirm kar chuka: host ID stable rakho, peer sirf backup listener hai
     myId=id;
     confirmHostRoom(false);
   });
@@ -1380,6 +1387,7 @@ function startHostPeer(attempt){
   p.on('error',e=>{
     if(peer!==p)return;
     lastPeerError=(e&&e.type)||'unknown';
+    if(roomConfirmed)return; // room ban chuka hai: backup peer ki error par code/UI kabhi mat badlo
     try{console.warn('[dg] host peer error',lastPeerError)}catch(_){}
     if(e&&e.type==='unavailable-id'&&attempt<6){
       /* Purani session room ID pakde hai: thodi der retry, phir naya
@@ -1418,6 +1426,9 @@ function joinRoom(code){
   $('lobbyStatus').textContent='Joining room '+code+'…';
   setRoomBusy(true,'Joining…');setConnStatus('Joining room…');
   pausePresence();
+  /* Parallel fallback: 4s me PeerJS join confirm na ho to MQTT signaling
+     bhi shuru — kisi ek transport ke atke rehne par join nahi rukega. */
+  setTimeout(()=>{if(inRoom&&!isHost&&!roomConfirmed&&!intentionalLeave)startMqttGuest()},4000);
   ensurePeer(()=>startGuestPeer(),()=>{
     setRoomBusy(false);setConnStatus('');
     toast('Connection library failed to load — check internet')});
@@ -1439,7 +1450,7 @@ function startGuestPeer(){
       if(hostConn&&!mqttGuestActive){hostConn._dgConnecting=false;hostConn=null}
       peerUnavailableCount++;
       lastPeerError='peer-unavailable';
-      if(inRoom&&!intentionalLeave&&!roomConfirmed&&peerUnavailableCount>=2&&!mqttGuestTried)startMqttGuest();
+      if(inRoom&&!intentionalLeave&&!roomConfirmed&&peerUnavailableCount>=1&&!mqttGuestActive)startMqttGuest();
       else if(inRoom&&!intentionalLeave)scheduleGuestReconnect();
     }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
@@ -1460,7 +1471,7 @@ function onHostConnOpen(conn,first){
     joinStateTimer=setTimeout(()=>{
       if(roomConfirmed||!inRoom||intentionalLeave||hostConn!==conn)return;
       if(++resends<=2){sendJoin();waitState()}
-      else{try{conn.close()}catch(e){}mqttGuestActive=false;scheduleGuestReconnect()}
+      else{try{conn.close()}catch(e){}mqttGuestActive=false;mqttGuestTried=false;scheduleGuestReconnect()}
     },3500);
   };
   if(!roomConfirmed)waitState();
@@ -1478,7 +1489,7 @@ function connectToHost(first){
     if(!opened&&inRoom&&!intentionalLeave){try{conn.close()}catch(e){}
       if(hostConn===conn)hostConn=null;
       /* Broker mila par WebRTC/ICE nahi jura: MQTT signaling try karo. */
-      if(!roomConfirmed&&!mqttGuestTried)startMqttGuest();else scheduleGuestReconnect()}
+      if(!roomConfirmed)startMqttGuest();else scheduleGuestReconnect()}
   },7000);
   conn.on('open',()=>{
     opened=true;conn._dgConnecting=false;clearTimeout(timer);
@@ -1487,8 +1498,9 @@ function connectToHost(first){
   conn.on('data',data=>{lastHostPong=Date.now();guestOnData(data)});
   conn.on('close',()=>{
     conn._dgConnecting=false;clearTimeout(timer);
-    if(hostConn===conn)hostConn=null;
-    if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
+    const wasCurrent=hostConn===conn;
+    if(wasCurrent)hostConn=null;
+    if(inRoom&&!intentionalLeave&&(!roomConfirmed||wasCurrent)){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
   });
   conn.on('error',()=>{
     conn._dgConnecting=false;clearTimeout(timer);
@@ -1498,7 +1510,7 @@ function connectToHost(first){
 function scheduleGuestReconnect(){
   if(!inRoom||intentionalLeave||isHost||reconnectTimer)return;
   if(!roomConfirmed&&mqttGuestActive)return; // fallback apna timeout khud sambhalta hai
-  if(!roomConfirmed&&joinStartedAt&&(Date.now()-joinStartedAt>30000||(peerUnavailableCount>=8&&mqttGuestTried))){
+  if(!roomConfirmed&&joinStartedAt&&(Date.now()-joinStartedAt>45000)){
     setConnStatus('');setRoomBusy(false);
     toast('Room not found — check the code, or host may have left.');
     leaveRoom(true);showScreen('home',false);
