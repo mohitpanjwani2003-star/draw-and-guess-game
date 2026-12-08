@@ -213,6 +213,7 @@ const sfx={
   leave:()=>playSfx('leave',()=>{beep(587,.09,'sine',0,.55);beep(440,.12,'sine',.08,.55)}),
   settings:()=>playSfx('settings',()=>beep(880,.06,'triangle',0,.4)),
   start:()=>playSfx('start',()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.13,'triangle',i*.09,.7))}),
+  gameStart:()=>playSfx('gameStart',()=>{[392,523,659,784,1047,1319].forEach((f,i)=>beep(f,.17,'triangle',i*.085,.95));beep(1568,.3,'sine',.55,.8)}),
   draw:()=>{}, /* no drawing scratch sound */
   winner:()=>playSfx('winner',()=>{[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>beep(f,.24,'triangle',i*.14,.85))})
 };
@@ -960,7 +961,7 @@ let localStream=null,micOn=false,voiceCalls={};
 let ratedThisTurn=false;
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
-function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Normal',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);return saved?Object.assign(base,saved):base}
+function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Normal',wordCount:3,hints:2,theme:'General',difficulty:'medium',customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const fromSetup=(typeof setupSettings!=='undefined'&&setupSettings)?{maxPlayers:setupSettings.maxPlayers,language:setupSettings.language,drawTime:setupSettings.drawTime,rounds:setupSettings.rounds,gameMode:setupSettings.gameMode,wordCount:setupSettings.wordCount,hints:setupSettings.hints,theme:setupSettings.theme,difficulty:setupSettings.difficulty}:{};return Object.assign(base,saved||{},fromSetup)}
 function saveRoomSettings(){if(state&&state.settings)store.set('roomSettings_'+friendCode,state.settings)}
 function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,wins:0,likes:0,dislikes:0,host:isHost,mic:micOn,connected:true}}
 function newState(){
@@ -1137,9 +1138,60 @@ $('createRoomBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();crea
 $('joinRoomBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})};
 $('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIdentity(()=>{if(aiMode)quitAiMode();joinRoom($('joinCodeInput').value)})});
 $('leaveRoomBtn').onclick=()=>{if(aiMode)quitAiMode();else leaveRoom();showScreen('home')};
+
+/* ===== BUILD 33: GAME SETUP card (rounds/theme/time/difficulty/...) ===== */
+const THEME_WORDS={
+  Animals:["cat","dog","elephant","penguin","giraffe","kangaroo","octopus","butterfly","dinosaur","turtle","rabbit","monkey","tiger","lion","frog","duck","horse","snake","spider","jellyfish","zebra","panda","owl","fox","bear","shark","whale","snail","bee","ant"],
+  Food:["pizza","burger","ice cream","cake","banana","apple","mango","grapes","carrot","chocolate","cookie","sandwich","popcorn","pineapple","strawberry","cheese","egg","bread","lemon","orange","cupcake","donut","spaghetti","watermelon","peach","potato","tomato","candy","hamburger","avocado"],
+  Objects:["umbrella","bicycle","camera","guitar","keyboard","toothbrush","balloon","kite","clock","phone","chair","table","lamp","key","book","shoe","hat","glasses","watch","bag","crown","rocket","train","boat","car","plane","drum","piano","scissors","candle"],
+  Places:["castle","beach","mountain","island","bridge","school","hospital","farm","garden","park","lighthouse","volcano","waterfall","desert","forest","city","village","market","station","airport","library","museum","temple","palace","cave","river","lake","snowman","igloo","tent"]
+};
+let setupSettings=Object.assign({rounds:3,theme:'General',drawTime:80,maxPlayers:8,hints:2,wordCount:3,language:'English',gameMode:'Normal',difficulty:aiDifficulty||'medium'},store.get('setupSettings',{}));
+let setupMode='play';
+function saveSetupSettings(){store.set('setupSettings',setupSettings);aiDifficulty=setupSettings.difficulty;store.set('aiDifficulty',aiDifficulty);if(typeof renderDifficulty==='function')renderDifficulty()}
+function renderSetupCard(){
+  document.querySelectorAll('#setupCard .seg-row').forEach(row=>{
+    const key=row.dataset.setup;
+    row.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',String(setupSettings[key])===b.dataset.val));
+  });
+  $('setupTheme').value=setupSettings.theme;$('setupDrawTime').value=String(setupSettings.drawTime);
+  $('setupMaxPlayers').value=String(setupSettings.maxPlayers);$('setupHints').value=String(setupSettings.hints);
+  $('setupWordCount').value=String(setupSettings.wordCount);$('setupLanguage').value=setupSettings.language;
+  $('setupGameMode').value=setupSettings.gameMode;
+  $('setupTitle').textContent=setupMode==='room'?'CREATE ROOM — GAME SETUP':'GAME SETUP';
+  $('setupDesc').textContent=setupMode==='room'
+    ?'Room banne se pehle settings chuno — kitne rounds, kitna time, sab yahi se set hoga!'
+    :'Kitne rounds kheloge? Apni settings chuno, phir START dabao!';
+}
+function openSetupCard(mode){
+  setupMode=mode;closeHomePopups('setupCard');renderSetupCard();
+  $('setupCard').classList.remove('hidden');
+}
+document.querySelectorAll('#setupCard .seg-row button').forEach(b=>b.onclick=()=>{
+  const key=b.parentElement.dataset.setup;
+  setupSettings[key]=key==='rounds'?+b.dataset.val:b.dataset.val;
+  if(key==='difficulty'){ // difficulty preset time/hints, user can still change after
+    const preset={easy:{drawTime:120,hints:3},medium:{drawTime:80,hints:2},hard:{drawTime:45,hints:1}}[setupSettings.difficulty];
+    if(preset)Object.assign(setupSettings,preset);
+  }
+  saveSetupSettings();renderSetupCard();
+});
+[['setupTheme','theme',v=>v],['setupDrawTime','drawTime',Number],['setupMaxPlayers','maxPlayers',Number],
+ ['setupHints','hints',Number],['setupWordCount','wordCount',Number],['setupLanguage','language',v=>v],
+ ['setupGameMode','gameMode',v=>v]].forEach(([id,key,cast])=>{
+  $(id).addEventListener('change',e=>{setupSettings[key]=cast(e.target.value);saveSetupSettings()});
+});
+$('setupClose').onclick=()=>$('setupCard').classList.add('hidden');
+$('setupStartBtn').onclick=()=>{
+  saveSetupSettings();sfx.gameStart();
+  $('setupCard').classList.add('hidden');
+  if(setupMode==='room'){if(aiMode)quitAiMode();createRoom()}
+  else togglePlayPanel();
+};
+
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
-  ['playPanel','homeFriendsPanel','howtoCard'].forEach(id=>{
+  ['playPanel','homeFriendsPanel','howtoCard','setupCard'].forEach(id=>{
     if(id!==exceptId)$(id).classList.add('hidden')});
 }
 function togglePlayPanel(){
@@ -1149,15 +1201,14 @@ function togglePlayPanel(){
   if(open){$('joinCodeInput').value='';renderRecentJoinCode()} // input opens empty, recent is only a chip
 }
 $('playBtn').onclick=()=>{
-
-  // First-time users set username/avatar once, then the Play menu opens.
-  if(!$('playPanel').classList.contains('hidden')){togglePlayPanel();return}
-  requireIdentity(togglePlayPanel);
+  // Mode click -> GAME SETUP card first (rounds/theme/time/...), START opens Play options.
+  if(!$('setupCard').classList.contains('hidden')){$('setupCard').classList.add('hidden');return}
+  requireIdentity(()=>openSetupCard('play'));
 };
 $('playBackBtn').onclick=()=>{$('playPanel').classList.add('hidden');$('playBtn').setAttribute('aria-expanded','false')};
 $('profileChip').onclick=()=>{openIdentityPopup()};
 $('createRoomHomeBtn').onclick=()=>{
-  requireIdentity(()=>{if(aiMode)quitAiMode();createRoom()})};
+  requireIdentity(()=>openSetupCard('room'))};
 function toggleHowto(){
   const card=$('howtoCard'),open=card.classList.toggle('hidden')===false;
   if(open)closeHomePopups('howtoCard');
@@ -1337,6 +1388,8 @@ function showCustomWordsError(err){
 function readSettingsFromUI(){
   return{maxPlayers:+$('setMaxPlayers').value,language:$('setLanguage').value,drawTime:+$('setDrawTime').value,rounds:+$('setRounds').value,
     gameMode:$('setGameMode').value,wordCount:+$('setWordCount').value,hints:+$('setHints').value,
+    theme:(state&&state.settings&&state.settings.theme)||setupSettings.theme,
+    difficulty:(state&&state.settings&&state.settings.difficulty)||setupSettings.difficulty,
     customWords:$('setCustomWords').value,customOnly:$('setCustomOnly').checked};
 }
 function applySettingsToUI(s){
@@ -1359,6 +1412,7 @@ $('setCustomWords').addEventListener('input',()=>{
   showCustomWordsError(validateCustomWords($('setCustomWords').value,$('setCustomOnly').checked).error);
 });
 $('startGameBtn').onclick=()=>{
+  sfx.gameStart();
   if(!isHost||!state)return;
   if(state.players.length<2){toast('At least 2 players needed — share the link!');return}
   state.settings=readSettingsFromUI();saveRoomSettings();
@@ -1376,8 +1430,13 @@ $('startGameBtn').onclick=()=>{
 };
 function wordPool(){
   const custom=validateCustomWords(state.settings.customWords,state.settings.customOnly).words;
-  const base=WORDS_BY_LANGUAGE[state.settings.language]||WORDS;
   if(state.settings.customOnly&&custom.length>=10)return custom;
+  let base;
+  if(state.settings.theme==='Easy Mix')base=EASY_WORDS;
+  else if(THEME_WORDS[state.settings.theme])base=THEME_WORDS[state.settings.theme];
+  else if(state.settings.difficulty==='easy')base=EASY_WORDS;
+  else if(state.settings.difficulty==='hard')base=(WORDS_BY_LANGUAGE[state.settings.language]||WORDS).filter(w=>w.replace(/ /g,'').length>=8);
+  else base=WORDS_BY_LANGUAGE[state.settings.language]||WORDS;
   return custom.length>=10?base.concat(custom):base;
 }
 function pickWordChoices(exclude){
@@ -1392,7 +1451,7 @@ function pickWordChoices(exclude){
   }
   const choices=[];
   const customOnly=state.settings.customOnly&&validateCustomWords(state.settings.customWords,true).words.length>=10;
-  if(!customOnly&&count>=2){
+  if(!customOnly&&count>=2&&state.settings.difficulty==='medium'&&(!state.settings.theme||state.settings.theme==='General')){
     const easyPool=EASY_WORDS.filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
     const easyCount=count>=3?(Math.random()<0.5?1:2):1;
     for(let i=0;i<easyCount&&easyPool.length;i++)choices.push(easyPool.splice(ri(easyPool.length),1)[0]);
@@ -2171,7 +2230,7 @@ const AI_DRAWINGS={
   snowman:[aiStroke('#0284c7',aiCircle(.5,.32,.14)),aiStroke('#0284c7',aiCircle(.5,.62,.21)),aiStroke('#333',aiCircle(.45,.3,.018)),aiStroke('#333',aiCircle(.55,.3,.018)),aiStroke('#f97316',[[.5,.34],[.62,.37],[.5,.39]]),aiStroke('#333',[[.38,.22],[.62,.22]]),aiStroke('#333',[[.42,.22],[.42,.1],[.58,.1],[.58,.22]]),aiStroke('#92400e',[[.32,.58],[.16,.46]]),aiStroke('#92400e',[[.68,.58],[.84,.46]])]
 };
 const AI_WORDS=Object.keys(AI_DRAWINGS);
-function aiSettings(){return{ easy:{time:75,hints:3},medium:{time:60,hints:2},hard:{time:45,hints:1} }[aiDifficulty]||{time:60,hints:2}}
+function aiSettings(){const preset={easy:{time:75,hints:3},medium:{time:60,hints:2},hard:{time:45,hints:1}}[setupSettings.difficulty]||{time:60,hints:2};return{time:setupSettings.drawTime||preset.time,hints:setupSettings.hints!=null?setupSettings.hints:preset.hints}}
 function aiLater(fn,ms){const t=setTimeout(fn,ms);aiTimeouts.push(t);return t}
 function aiClearTimers(){if(aiTimer)clearInterval(aiTimer);if(aiDrawTimer)clearInterval(aiDrawTimer);aiTimer=aiDrawTimer=null;aiTimeouts.forEach(clearTimeout);aiTimeouts=[]}
 function aiRender(){if(!aiMode||!state)return;renderState(state);
@@ -2181,12 +2240,12 @@ function startAiMode(){
   if(inRoom)leaveRoom(true);
   aiClearTimers();aiMode=true;aiTurn=0;aiUsedWords=[];myId='ai-me';actions=[];redoStack=[];
   state={phase:'choosing',round:1,drawerId:'ai-bot',word:null,choices:[],timeLeft:0,revealed:[],guessed:[],
-    turnPoints:{},lastWord:null,rated:{},settings:{rounds:3,maxPlayers:2},
+    turnPoints:{},lastWord:null,rated:{},settings:{rounds:setupSettings.rounds||3,maxPlayers:2,theme:setupSettings.theme,difficulty:setupSettings.difficulty},
     players:[{id:'ai-me',name:myName||'You',avatar:avatar,friendCode:friendCode,score:0,wins:0,likes:0,dislikes:0,host:false,mic:false,connected:true},
              {id:'ai-bot',name:'AI 🤖',avatar:{face:1,eyes:3,mouth:3,hat:3,bg:4},friendCode:'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:false,connected:true}]};
   showScreen('game');$('chatBox').innerHTML='';chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
   $('inviteInGameBtn').style.display='none';$('copyRoomLinkBtn').style.display='none';
-  sfx.start();sysMsg('🤖 Play with AI — 3 rounds. AI draws, you guess. Then you draw, AI guesses!','join');
+  sfx.gameStart();sysMsg('🤖 Play with AI — '+(setupSettings.rounds||3)+' rounds. AI draws, you guess. Then you draw, AI guesses!','join');
   aiNextTurn();
 }
 function quitAiMode(){
@@ -2197,10 +2256,12 @@ function quitAiMode(){
 }
 function aiPickMediumWords(n){
   const out=[];
+  const themed=THEME_WORDS[setupSettings.theme]||(setupSettings.theme==='Easy Mix'?EASY_WORDS:null);
   const easyPool=EASY_WORDS.filter(w=>!aiUsedWords.includes(w));
-  const easyCount=n>=3?(Math.random()<0.5?1:2):1;
+  const easyCount=(!themed&&setupSettings.difficulty==='medium')?(n>=3?(Math.random()<0.5?1:2):1):0;
   for(let i=0;i<easyCount&&easyPool.length;i++){const w=easyPool.splice(ri(easyPool.length),1)[0];out.push(w);aiUsedWords.push(w)}
-  const pool=WORDS.filter(w=>!aiUsedWords.includes(w));
+  const source=themed||(setupSettings.difficulty==='easy'?EASY_WORDS:setupSettings.difficulty==='hard'?WORDS.filter(w=>w.replace(/ /g,'').length>=8):WORDS);
+  const pool=source.filter(w=>!aiUsedWords.includes(w));
   while(out.length<n&&pool.length){const w=pool.splice(ri(pool.length),1)[0];out.push(w);aiUsedWords.push(w)}
   for(let i=out.length-1;i>0;i--){const j=ri(i+1);[out[i],out[j]]=[out[j],out[i]]}
   return out;
@@ -2212,7 +2273,7 @@ function aiPickWord(){
 function aiNextTurn(){
   if(!aiMode)return;
   aiClearTimers();
-  if(aiTurn>=6){aiPodium();return}
+  if(aiTurn>=(setupSettings.rounds||3)*2){aiPodium();return}
   const cfg=aiSettings();
   const _newRound=Math.floor(aiTurn/2)+1;if(_newRound>(state.round||1))sfx.round();state.round=_newRound;state.guessed=[];state.revealed=[];state.turnPoints={};state.rated={};
   state.lastWord=null;actions=[];redoStack=[];clearCanvasLocal();aiGuessedWords=[];
@@ -2224,7 +2285,7 @@ function aiNextTurn(){
   }else{
     state.word=null;state.phase='choosing';state.timeLeft=15;
     state.wordRefreshUsed=false;
-    state.choices=aiPickMediumWords(3);
+    state.choices=aiPickMediumWords(setupSettings.wordCount||3);
     sysMsg('✏️ Your turn to draw — choose a word!','system');aiRender();aiStartTick();
   }
   aiTurn++;
@@ -2359,3 +2420,6 @@ function aiPodium(){
     }
   }
 })();
+
+/* BUILD 33 entry splash: purple drip -> blue home */
+setTimeout(()=>{const s=$('entrySplash');if(s)s.remove()},1900);

@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261208-32">
+<link rel="stylesheet" href="style.css?v=20261208-33">
 <script>
-window.BUILD_VERSION='20261208-32';
+window.BUILD_VERSION='20261208-33';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -29,7 +29,12 @@ window.BUILD_VERSION='20261208-32';
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body class="on-home">
-<div class="bg"></div>
+<div class="bg doodle-bg" aria-hidden="true"></div>
+<div id="entrySplash" class="entry-splash" aria-hidden="true">
+  <div class="splash-doodles">✦ ○ △ ☆ ♡ ✿</div>
+  <div class="splash-logo">Draw <span>&amp;</span> Guess</div>
+  <div class="splash-drip"></div>
+</div>
 <header class="topnav glass">
   <button id="backBtn" class="icon-btn" title="Back" aria-label="Back">← Back</button>
   <div class="logo">🎨 Draw <span>&amp;</span> Guess</div>
@@ -57,8 +62,23 @@ window.BUILD_VERSION='20261208-32';
         <path d="M0 390 Q200 320 420 385 T800 375 V520 H0 Z" fill="#8fd14f"/>
         <path d="M0 450 Q260 395 520 445 T800 440 V520 H0 Z" fill="#69b83a"/>
       </svg>
-      <div class="side-char char-left" aria-hidden="true"><span class="char-eyes">• •</span>✏️</div>
-      <div class="side-char char-right" aria-hidden="true"><span class="char-eyes">• •</span>🖌️</div>
+      <div class="side-char char-left" aria-hidden="true"><svg viewBox="0 0 260 200">
+<path class="paint-trail" d="M8 168 C60 130 40 96 96 84 C140 74 150 44 196 30" fill="none" stroke="#ff5fa2" stroke-width="17" stroke-linecap="round"/>
+<path d="M8 168 C60 130 40 96 96 84" fill="none" stroke="#ff8fc7" stroke-width="7" stroke-linecap="round"/>
+<g transform="rotate(38 180 70)"><rect x="158" y="6" width="44" height="104" rx="9" fill="#ffb020" stroke="#241b4d" stroke-width="6"/>
+<rect x="158" y="6" width="44" height="22" rx="9" fill="#ff8fc7" stroke="#241b4d" stroke-width="5"/>
+<path d="M158 110 L180 158 L202 110 Z" fill="#ffe3b3" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
+<path d="M171 136 L180 158 L189 136 Z" fill="#241b4d"/>
+<circle cx="171" cy="58" r="5" fill="#241b4d"/><circle cx="189" cy="58" r="5" fill="#241b4d"/>
+<path d="M171 76 Q180 84 189 76" fill="none" stroke="#241b4d" stroke-width="5" stroke-linecap="round"/></g></svg></div>
+      <div class="side-char char-right" aria-hidden="true"><svg viewBox="0 0 260 200">
+<path class="paint-trail" d="M252 168 C200 130 220 96 164 84 C120 74 110 44 64 30" fill="none" stroke="#ff5fa2" stroke-width="17" stroke-linecap="round"/>
+<path d="M252 168 C200 130 220 96 164 84" fill="none" stroke="#ff8fc7" stroke-width="7" stroke-linecap="round"/>
+<g transform="rotate(-32 82 76)"><path d="M48 22 h68 l-8 92 q-26 14 -52 0 Z" fill="#7c3aed" stroke="#241b4d" stroke-width="6" stroke-linejoin="round"/>
+<rect x="44" y="8" width="76" height="20" rx="7" fill="#5b21b6" stroke="#241b4d" stroke-width="5"/>
+<path d="M58 114 q24 20 48 0 l-6 24 q-18 10 -36 0 Z" fill="#ff5fa2" stroke="#241b4d" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="72" cy="62" r="5" fill="#fff"/><circle cx="92" cy="62" r="5" fill="#fff"/>
+<path d="M72 82 Q82 90 92 82" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg></div>
       <div class="menu-content">
       <div class="home-topbar">
         <button id="profileChip" class="profile-chip" type="button" aria-label="Edit profile">
@@ -70,20 +90,22 @@ window.BUILD_VERSION='20261208-32';
             <button id="fanBtn" class="fan-btn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
             <div id="fanMenu" class="fan-menu" aria-hidden="true">
               <button type="button" class="fan-item" data-fan="help" data-tip="Instructions" aria-label="Instructions">?</button>
-              <button type="button" class="fan-item" data-fan="volume" data-tip="Volume" aria-label="Volume">🔊</button>
-              <button type="button" class="fan-item" data-fan="people" data-tip="Participants" aria-label="Participants">👥</button>
+              <button type="button" class="fan-item" data-fan="volume" data-tip="Volume" aria-label="Volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3 2.4 8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+              <button type="button" class="fan-item" data-fan="people" data-tip="Participants" aria-label="Participants"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.8 20c.7-3.6 3-5.4 6.2-5.4s5.5 1.8 6.2 5.4" fill="currentColor"/><circle cx="17.4" cy="9" r="2.7" fill="currentColor" opacity=".75"/><path d="M16.6 14.8c2.6.2 4.2 1.8 4.8 4.7h-4.2c-.3-2-.5-3.6-.6-4.7z" fill="currentColor" opacity=".75"/></svg></button>
             </div>
           </div>
         </div>
       </div>
       <div class="home-logo">
+        <span class="you-pill">YOU</span>
         <h1 class="game-title"><span class="t-draw">Draw</span> <span class="t-amp">&amp;</span> <span class="t-guess">Guess</span></h1>
         <p class="sub menu-sub"><span class="logo-pill">Draw the word. Friends guess it.</span></p>
       </div>
-      <div class="choose-mode" aria-hidden="true"><span class="curve-arrow left">↩</span> Choose a mode <span class="curve-arrow right">↪</span></div><div class="home-spacer"></div>
+      <div class="choose-mode" aria-hidden="true"><span class="choose-text">Choose a mode</span>
+        <span class="mode-arrows"><svg class="squiggle-arrow left" viewBox="0 0 90 64"><path d="M78 6 C60 34 42 30 24 48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M12 34 L22 52 L40 46" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="squiggle-arrow right" viewBox="0 0 90 64"><path d="M12 6 C30 34 48 30 66 48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M50 46 L68 52 L78 34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="home-spacer"></div>
       <nav class="menu-buttons" aria-label="Main menu">
-        <button id="playBtn" class="menu-btn play" type="button" aria-expanded="false">▶ PLAY</button>
-        <button id="createRoomHomeBtn" class="menu-btn create-home" type="button">＋ Create Room</button>
+        <button id="playBtn" class="menu-btn play mode-card" type="button" aria-expanded="false"><span class="mode-name">PLAY!</span><span class="mode-desc">Classic rounds — draw it, friends guess it!</span><span class="mode-ribbon">2+ Players</span></button>
+        <button id="createRoomHomeBtn" class="menu-btn create-home mode-card" type="button"><span class="mode-name">CREATE!</span><span class="mode-desc">Make your room &amp; invite friends!</span><span class="mode-ribbon">Host + Friends</span></button>
         <div id="playPanel" class="play-panel home-popup hidden">
           <button id="playPanelClose" class="popup-close" type="button" aria-label="Close">✕</button>
           <h2 class="popup-title">Play</h2>
@@ -100,6 +122,25 @@ window.BUILD_VERSION='20261208-32';
           <button id="playAiBtn" class="menu-btn small teal">🤖 Play with AI</button>
           <button id="playBackBtn" class="menu-btn small grey">← Back</button>
           <p id="homeStatus" class="status"></p>
+        </div>
+        <div id="setupCard" class="setup-card home-popup hidden" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+          <button id="setupClose" class="popup-close" type="button" aria-label="Close">✕</button>
+          <h2 id="setupTitle" class="popup-title">GAME SETUP</h2>
+          <p id="setupDesc" class="setup-desc">Kitne rounds kheloge? Apni settings chuno, phir START dabao!</p>
+          <div class="setup-field"><span class="setup-label">Rounds</span>
+            <div class="seg-row" data-setup="rounds"><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button><button type="button" data-val="5">5</button></div></div>
+          <div class="setup-grid">
+            <label>Theme<select id="setupTheme"><option>General</option><option>Animals</option><option>Food</option><option>Objects</option><option>Places</option><option>Easy Mix</option></select></label>
+            <label>Draw time<select id="setupDrawTime"><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option><option value="80">80 sec</option><option value="120">120 sec</option><option value="180">180 sec</option></select></label>
+            <label>Max players<select id="setupMaxPlayers"><option>2</option><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option>20</option></select></label>
+            <label>Hints<select id="setupHints"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+            <label>Word choices<select id="setupWordCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+            <label>Language<select id="setupLanguage"><option>English</option><option>Hindi</option><option>Spanish</option><option>French</option><option>German</option><option>Portuguese</option><option>Italian</option></select></label>
+            <label>Hint mode<select id="setupGameMode"><option>Normal</option><option>Hidden</option><option>Combination</option></select></label>
+          </div>
+          <div class="setup-field"><span class="setup-label">Difficulty</span>
+            <div class="seg-row" data-setup="difficulty"><button type="button" data-val="easy">Easy</button><button type="button" data-val="medium">Medium</button><button type="button" data-val="hard">Hard</button></div></div>
+          <button id="setupStartBtn" class="setup-start" type="button">START!</button>
         </div>
         <div id="homeFriendsPanel" class="home-popup hidden">
               <button id="homeFriendsClose" class="popup-close" type="button" aria-label="Close">✕</button>
@@ -364,6 +405,6 @@ window.BUILD_VERSION='20261208-32';
 
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261208-32"></script>
+<script src="app.js?v=20261208-33"></script>
 </body>
 </html>

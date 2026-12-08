@@ -1059,3 +1059,90 @@ img,svg,canvas{max-width:100%}
   #screen-game .tool-btn{font-size:10px}
   #screen-game .hint-text{font-size:16px}
 }
+
+/* ===== BUILD 20261208-33: doodle bg fix, paint-splat cards, setup card ===== */
+/* 1. Background: doodle layer ON .bg (pehle solid .bg ne pattern daba diya tha) */
+body{background:#3B5BFF}
+body::before{display:none}
+.bg.doodle-bg{background-color:#3B5BFF;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27480%27%20height%3D%27480%27%20viewBox%3D%270%200%20480%20480%27%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%232a48cf%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20opacity%3D%27.62%27%3E%0A%3C%21--%20dog%20head%20--%3E%3Cpath%20d%3D%27M38%2058%20q-16-26%204-34%20q14%2010%2018%2026%20M96%2050%20q16-26-4-34%20q-14%2010-18%2026%27%2F%3E%3Ccircle%20cx%3D%2767%27%20cy%3D%2772%27%20r%3D%2730%27%2F%3E%3Ccircle%20cx%3D%2756%27%20cy%3D%2768%27%20r%3D%273%27%20fill%3D%27%232a48cf%27%2F%3E%3Ccircle%20cx%3D%2778%27%20cy%3D%2768%27%20r%3D%273%27%20fill%3D%27%232a48cf%27%2F%3E%3Cpath%20d%3D%27M60%2084%20q7%206%2014%200%27%2F%3E%0A%3C%21--%20rocket%20--%3E%3Cpath%20d%3D%27M196%2022%20q26%2024%2018%2062%20l-36%200%20q-8-38%2018-62z%27%2F%3E%3Ccircle%20cx%3D%27196%27%20cy%3D%2752%27%20r%3D%279%27%2F%3E%3Cpath%20d%3D%27M178%2084%20l-16%2022%2020-6%20M214%2084%20l16%2022-20-6%20M188%2096%20q8%2018%2016%200%27%2F%3E%0A%3C%21--%20pizza%20--%3E%3Cpath%20d%3D%27M300%2026%20l52%2062%20q-30%2016-58%202z%27%2F%3E%3Cpath%20d%3D%27M296%2024%20q30-12%2058%202%27%2F%3E%3Ccircle%20cx%3D%27318%27%20cy%3D%2752%27%20r%3D%277%27%2F%3E%3Ccircle%20cx%3D%27336%27%20cy%3D%2772%27%20r%3D%276%27%2F%3E%0A%3C%21--%20sun%20--%3E%3Ccircle%20cx%3D%27404%27%20cy%3D%2758%27%20r%3D%2720%27%2F%3E%3Cpath%20d%3D%27M404%2024v-12M404%2092v12M370%2058h-12M438%2058h12M380%2034l-9-9M428%2034l9-9M380%2082l-9%209M428%2082l9%209%27%2F%3E%0A%3C%21--%20car%20--%3E%3Cpath%20d%3D%27M28%20176%20q4-22%2030-24%20l16-22%20q34-8%2052%200%20l18%2022%20q28%202%2030%2024z%27%2F%3E%3Ccircle%20cx%3D%2762%27%20cy%3D%27178%27%20r%3D%2713%27%2F%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%27178%27%20r%3D%2713%27%2F%3E%3Cpath%20d%3D%27M82%20152%20l10-16%20M118%20152%20l-8-16%27%2F%3E%0A%3C%21--%20t-shirt%20--%3E%3Cpath%20d%3D%27M216%20138%20l-34%2018%2014%2024%2014-8%20v52%20h52%20v-52%20l14%208%2014-24-34-18%20q-20%2016-40%200z%27%2F%3E%0A%3C%21--%20snail%20--%3E%3Ccircle%20cx%3D%27356%27%20cy%3D%27176%27%20r%3D%2730%27%2F%3E%3Cpath%20d%3D%27M356%20158%20a18%2018%200%201%201-18%2018%20a10%2010%200%201%200%2010-10%27%2F%3E%3Cpath%20d%3D%27M322%20206%20h96%20q10-16-8-24%20M410%20182%20q14-22%2026-26%20M436%20156%20q-2-12%206-16%20M424%20162%20q-10-8-8-18%27%2F%3E%0A%3C%21--%20spiral%20--%3E%3Cpath%20d%3D%27M62%20268%20a34%2034%200%201%201%2034%2034%20a24%2024%200%201%200-24-24%20a14%2014%200%201%201%2014%2014%27%2F%3E%0A%3C%21--%20heart%20--%3E%3Cpath%20d%3D%27M168%20292%20q-34-30-16-52%20q12-14%2028%202%20q16-16%2028-2%20q18%2022-16%2052%20l-12%2010z%27%2F%3E%0A%3C%21--%20leaf%20--%3E%3Cpath%20d%3D%27M286%20246%20q44-6%2052%2038%20q-44%208-52-38z%20M288%20282%20q24-22%2046-34%27%2F%3E%0A%3C%21--%20cube%20--%3E%3Cpath%20d%3D%27M392%20246%20l34-18%2034%2018%20v40%20l-34%2018-34-18z%20M392%20246%20l34%2018%2034-18%20M426%20264%20v40%27%2F%3E%0A%3C%21--%20moon%20%2B%20star%20--%3E%3Cpath%20d%3D%27M84%20382%20a34%2034%200%201%200%2026%2052%20a42%2042%200%201%201-26-52z%27%2F%3E%3Cpath%20d%3D%27M168%20356%20l7%2016%2017%202-12%2012%203%2017-15-8-15%208%203-17-12-12%2017-2z%27%2F%3E%0A%3C%21--%20tooth%20--%3E%3Cpath%20d%3D%27M252%20362%20q26-18%2052%200%20q10%2030-4%2062%20q-12%204-16-22%20q-6-16-12%200%20q-4%2026-16%2022%20q-14-32-4-62z%27%2F%3E%0A%3C%21--%20lightning%20--%3E%3Cpath%20d%3D%27M386%20348%20l-30%2052%20h24%20l-14%2044%2044-60%20h-26%20l18-36z%27%2F%3E%0A%3C%21--%20small%20stars%2Fdots%20--%3E%3Cpath%20d%3D%27M452%20150%20l4%2010%2010%201-8%207%202%2010-8-5-8%205%202-10-8-7%2010-1z%27%2F%3E%3Ccircle%20cx%3D%27452%27%20cy%3D%27262%27%20r%3D%276%27%2F%3E%3Ccircle%20cx%3D%27130%27%20cy%3D%27330%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M20%20452%20q16-14%2032%200%20t32%200%27%2F%3E%3Cpath%20d%3D%27M330%20452%20q16-14%2032%200%20t32%200%27%2F%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E");background-size:480px 480px;background-repeat:repeat;z-index:-1}
+/* entry splash: purple dripping paint -> blue home */
+.entry-splash{position:fixed;inset:0;z-index:200;background:linear-gradient(180deg,#7c3aed,#5b21b6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;animation:splashOut 1.85s ease-in forwards}
+.splash-doodles{color:#ffd23f;font-size:34px;letter-spacing:18px;animation:logoBob 1s ease-in-out infinite}
+.splash-logo{color:#fff;font-size:clamp(44px,9vw,84px);font-weight:900;transform:rotate(-2deg);text-shadow:0 5px 0 #3b1470,0 10px 24px rgba(0,0,0,.35)}
+.splash-logo span{color:#ffd23f}
+.splash-drip{position:absolute;left:0;right:0;bottom:-46px;height:52px;background:radial-gradient(circle at 8% 0,#5b21b6 0 26px,transparent 27px),radial-gradient(circle at 30% 0,#5b21b6 0 17px,transparent 18px),radial-gradient(circle at 54% 0,#5b21b6 0 30px,transparent 31px),radial-gradient(circle at 78% 0,#5b21b6 0 19px,transparent 20px),radial-gradient(circle at 95% 0,#5b21b6 0 25px,transparent 26px)}
+@keyframes splashOut{0%,42%{transform:translateY(0);opacity:1}100%{transform:translateY(-112%);opacity:1;visibility:hidden}}
+/* 2. Logo: compact sticker */
+body.on-home .home-logo{margin-top:1vh;position:relative}
+.you-pill{display:inline-block;background:#ffd23f;color:#241b4d;font-weight:900;letter-spacing:2px;font-size:13px;padding:3px 16px;border:3px solid #241b4d;border-radius:999px;box-shadow:0 3px 0 #241b4d;transform:rotate(-3deg)}
+body.on-home .game-title{font-size:clamp(46px,7vw,76px);line-height:1.02;-webkit-text-stroke:2px #241b4d;text-shadow:3px 3px 0 #241b4d,-2px -2px 0 #241b4d,2px -2px 0 #241b4d,-2px 2px 0 #241b4d,0 8px 0 rgba(36,27,77,.35)}
+.t-draw{color:#fff}.t-amp{color:#ffd23f}.t-guess{color:#ffd23f}
+body.on-home .menu-sub{margin-top:8px}
+/* 3. Choose a mode + squiggle arrows seedhe neeche */
+body.on-home .choose-mode{flex-direction:column;gap:0;margin-top:10px}
+.choose-text{display:block}
+.mode-arrows{display:flex;gap:clamp(70px,18vw,240px);margin-top:2px}
+.squiggle-arrow{width:clamp(56px,8vw,86px);height:auto;filter:drop-shadow(0 3px 0 rgba(36,27,77,.4));animation:arrowWiggle 1.5s ease-in-out infinite}
+.squiggle-arrow.right{animation-delay:.28s}
+body.on-home .home-spacer{flex:.45;min-height:4px}
+/* 4. Mode cards: tall yellow paint splat, drips, glossy, bubble letters, ribbon */
+body.on-home .menu-buttons{align-items:start}
+body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:min(34dvh,300px);min-height:190px;padding:30px 18px 52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;overflow:visible;background:radial-gradient(ellipse 70% 34% at 32% 16%,rgba(255,255,255,.75),transparent 60%),linear-gradient(180deg,#ffe873,#ffd23f 58%,#ffb020);border:4px solid #241b4d;border-radius:46% 54% 52% 48%/38% 42% 58% 62%;box-shadow:0 10px 0 rgba(36,27,77,.55),inset 0 -18px 0 rgba(249,115,22,.35)}
+body.on-home .menu-btn.create-home{border-radius:54% 46% 48% 52%/42% 38% 62% 58%}
+body.on-home .menu-btn.play::before,body.on-home .menu-btn.create-home::before{content:"";position:absolute;left:12%;right:12%;bottom:-24px;top:auto;transform:none;background:radial-gradient(circle at 12% 0,#ffb020 0 13px,transparent 14px),radial-gradient(circle at 42% 0,#ffb020 0 19px,transparent 20px),radial-gradient(circle at 72% 0,#ffb020 0 12px,transparent 13px),radial-gradient(circle at 94% 0,#ffb020 0 16px,transparent 17px);height:28px;padding:0;clip-path:none;z-index:-1}
+.mode-name{font-size:clamp(38px,5.4vw,62px);font-weight:900;letter-spacing:1px;color:#7c3aed;line-height:1;transform:rotate(-2deg);text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 5px 0 rgba(36,27,77,.35)}
+.mode-desc{font-size:clamp(14px,1.7vw,19px);font-weight:800;color:#241b4d;line-height:1.3;max-width:26ch}
+.mode-ribbon{position:absolute;left:50%;bottom:16px;transform:translateX(-50%) rotate(-2deg);background:#7c3aed;color:#fff;font-size:14px;font-weight:900;letter-spacing:1px;padding:6px 26px;white-space:nowrap;clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%);box-shadow:0 4px 0 rgba(36,27,77,.4)}
+/* 5. Side pencil/tube: bade, edge se diagonal, card overlap, paint trail */
+body.on-home .side-char{font-size:0;width:clamp(190px,24vw,330px);top:auto;bottom:9%;z-index:3;filter:drop-shadow(0 8px 0 rgba(36,27,77,.30));transition:transform .25s cubic-bezier(.34,1.7,.64,1)}
+body.on-home .side-char svg{width:100%;height:auto;display:block;overflow:visible}
+body.on-home .char-left{left:clamp(-120px,-6vw,-40px);transform:rotate(-6deg)}
+body.on-home .char-right{right:clamp(-120px,-6vw,-40px);transform:rotate(6deg)}
+.menu-scene:has(.menu-btn.play:hover) .char-left{transform:translate(26px,-16px) rotate(-13deg) scale(1.07)}
+.menu-scene:has(.menu-btn.create-home:hover) .char-right{transform:translate(-26px,-16px) rotate(13deg) scale(1.07)}
+.menu-scene:has(.menu-btn.play:hover) .char-left .paint-trail,.menu-scene:has(.menu-btn.create-home:hover) .char-right .paint-trail{stroke-width:24}
+.paint-trail{transition:stroke-width .2s}
+/* 6. Fan menu: dark-navy circle, white icon */
+.fan-item{background:#1b1440;color:#fff;border-color:#1b1440;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.fan-item svg{width:24px;height:24px;display:block;margin:auto}
+/* 8. GAME SETUP card */
+.setup-card{width:min(94vw,520px);padding:44px 22px 22px;text-align:left}
+.setup-card .popup-title{text-align:center;font-size:30px;margin:0 40px 4px}
+.setup-desc{text-align:center;color:#5b5486;font-weight:700;margin:0 0 14px}
+.setup-field{margin:12px 0}
+.setup-label{font-weight:900;color:#241b4d;display:block;margin-bottom:7px}
+.seg-row{display:flex;gap:8px}
+.seg-row button{flex:1;padding:11px 4px;border-radius:999px;border:3px solid #241b4d;background:#fff;color:#241b4d;font-weight:900;transition:transform .12s cubic-bezier(.34,1.7,.64,1)}
+.seg-row button:hover{transform:translateY(-2px) scale(1.05)}
+.seg-row button.sel{background:#7c3aed;color:#fff;box-shadow:0 4px 0 #241b4d}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
+.setup-grid label{margin:6px 0}
+.setup-grid select{border:3px solid #d9d4ff;border-radius:14px;font-weight:700}
+.setup-start{display:block;width:min(78%,320px);margin:18px auto 2px;padding:15px;border-radius:999px;background:linear-gradient(180deg,#ff8fc7,#ec4899 60%,#db2777);color:#fff;font-size:24px;font-weight:900;letter-spacing:2px;border:4px solid #241b4d;box-shadow:0 7px 0 #241b4d;transition:transform .13s cubic-bezier(.34,1.7,.64,1)}
+.setup-start:hover{transform:translateY(-3px) scale(1.04) rotate(-1deg)}
+.setup-start:active{transform:translateY(4px);box-shadow:0 2px 0 #241b4d}
+/* phone: pura phone view */
+@media(max-width:640px){
+  .bg.doodle-bg{background-size:340px 340px}
+  body.on-home .game-title{font-size:clamp(36px,11.5vw,50px)}
+  body.on-home .menu-sub{display:none}
+  .mode-arrows{gap:clamp(56px,22vw,110px)}
+  .squiggle-arrow{width:52px}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:clamp(178px,29dvh,230px);min-height:178px;padding:22px 8px 48px}
+  .mode-name{font-size:clamp(27px,8.4vw,36px)}
+  .mode-desc{font-size:12.5px}
+  .mode-ribbon{font-size:11.5px;padding:5px 16px;bottom:12px}
+  body.on-home .side-char{width:132px;bottom:5%}
+  body.on-home .char-left{left:-62px}
+  body.on-home .char-right{right:-62px}
+  .setup-card{padding:40px 14px 16px}
+  .setup-grid{grid-template-columns:1fr 1fr;gap:0 10px}
+  .seg-row button{padding:10px 2px}
+}
+@media(max-width:360px){.mode-desc{display:none}body.on-home .side-char{width:108px}}
+@media(min-width:641px) and (max-height:720px){
+  body.on-home .game-title{font-size:clamp(38px,5.4vw,56px)}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:min(30dvh,220px);min-height:168px}
+  .squiggle-arrow{width:52px}
+}
+@media(prefers-reduced-motion:reduce){.entry-splash{display:none}.squiggle-arrow,.splash-doodles{animation:none}}
