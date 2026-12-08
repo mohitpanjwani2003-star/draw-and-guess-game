@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261208-33">
+<link rel="stylesheet" href="style.css?v=20261208-34">
 <script>
-window.BUILD_VERSION='20261208-33';
+window.BUILD_VERSION='20261208-34';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -233,7 +233,7 @@ window.BUILD_VERSION='20261208-33';
   <!-- GAME -->
   <section id="screen-game" class="screen hidden">
     <div class="game-top glass">
-      <div class="timer-box"><span class="clock">⏰</span><strong id="timerText">0</strong></div>
+      <div class="timer-box" id="timerBox"><span class="timer-ring"><span class="clock">⏰</span></span><strong id="timerText">0</strong><span class="timer-bar" aria-hidden="true"><i id="timerBarFill"></i></span></div>
       <div class="round-box" id="roundText">Waiting</div>
       <span id="connStatus" class="conn-status hidden" role="status"></span>
       <div class="hint-box">
@@ -338,6 +338,7 @@ window.BUILD_VERSION='20261208-33';
           <span id="guessCounter" class="counter">0/60</span>
           <button type="submit" class="small-btn">Send</button>
         </form>
+        <div class="writing-line" aria-hidden="true"><span class="writing-pencil">✏️</span><span id="writingText" class="writing-text"></span><span class="writing-caret"></span></div>
       </aside>
     </div>
   </section>
@@ -403,8 +404,16 @@ window.BUILD_VERSION='20261208-33';
   </div>
 </div>
 
+<div id="gameStartScene" class="game-start-scene hidden" aria-hidden="true">
+  <div class="start-splat"></div>
+  <div class="start-pencil">✏️</div>
+  <div class="start-tube">🎨</div>
+  <div id="startSceneTitle" class="start-scene-title">ROUND 1</div>
+  <div id="startSceneSub" class="start-scene-sub">Get ready!</div>
+  <div class="start-writing"><span id="startWritingText"></span><span class="writing-caret"></span></div>
+</div>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261208-33"></script>
+<script src="app.js?v=20261208-34"></script>
 </body>
 </html>

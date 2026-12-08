@@ -262,6 +262,54 @@ document.addEventListener('pointerout',e=>{if(e.target===lastHoverEl)lastHoverEl
   const share=$('canvasShareBtn'); if(share)share.onclick=()=>$('copyRoomLinkBtn').click();
   const back=$('canvasBackBtn'); if(back)back.onclick=()=>$('backBtn').click();
 })();
+
+/* ===== BUILD 34: timer design, game-start scene, writing animation ===== */
+function timerTotalFor(s){
+  if(!s)return 80;
+  if(s.phase==='choosing')return 15;
+  if(s.phase==='turnEnd')return 3;
+  if(s.phase==='podium')return 15;
+  return (s.settings&&s.settings.drawTime)||setupSettings.drawTime||80;
+}
+function updateTimerUI(left,s){
+  const box=$('timerBox'),txt=$('timerText'),fill=$('timerBarFill');
+  if(!txt)return;
+  const shown=Math.max(0,Math.ceil(left||0));
+  txt.textContent=shown;
+  const total=Math.max(1,timerTotalFor(s||state));
+  const pct=Math.max(0,Math.min(100,shown/total*100));
+  if(fill)fill.style.width=pct+'%';
+  if(box){box.style.setProperty('--timer-pct',pct);box.classList.toggle('urgent',shown>0&&shown<=10&&!!s&&s.phase==='drawing')}
+}
+let startSceneTimer=null,startTypeTimer=null;
+function typeWriting(el,text,speed){
+  if(!el)return;clearInterval(startTypeTimer);el.textContent='';let i=0;
+  startTypeTimer=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(startTypeTimer)},speed||45);
+}
+function showGameStartScene(title,sub){
+  const scene=$('gameStartScene');if(!scene)return;
+  $('startSceneTitle').textContent=title||'GET READY!';
+  $('startSceneSub').textContent=sub||'Draw fast, guess faster!';
+  scene.classList.remove('hidden','play');void scene.offsetWidth;scene.classList.add('play');
+  typeWriting($('startWritingText'),'Draw fast... guess faster!',42);
+  clearTimeout(startSceneTimer);
+  startSceneTimer=setTimeout(()=>scene.classList.add('hidden'),2150);
+}
+/* neeche writing animation: guess box ke neeche text likhta hua aata hai */
+(function writingLoop(){
+  const phrases=['Type your guess here...','Jaldi guess karo!','Drawing dekho, word socho...','Sahi guess = zyada points!'];
+  let pi=0;
+  function cycle(){
+    const el=$('writingText'),input=$('guessInput');
+    if(el&&(!input||!input.value)){
+      const text=phrases[pi++%phrases.length];let i=0;el.textContent='';
+      const iv=setInterval(()=>{el.textContent=text.slice(0,++i);
+        if(i>=text.length){clearInterval(iv);setTimeout(cycle,2600)}},55);
+    }else setTimeout(cycle,2600);
+  }
+  cycle();
+})();
+
 let lastTickSecond=null,lastTickPhase='';
 function timerTickSound(left,phase){
   left=Math.ceil(left);
@@ -1630,7 +1678,7 @@ setInterval(()=>{
       else{
         // Lightweight tick instead of full state every second.
         Object.values(guestConns).forEach(c=>{try{c.send({type:'tick',timeLeft:left})}catch(e){}});
-        $('timerText').textContent=left;
+        updateTimerUI(left,state);
       }
     }
     if(Date.now()>=state.endsAt){
@@ -1674,7 +1722,7 @@ function guestOnData(data){
   if(data.type==='ping'){if(hostConn&&hostConn.open)try{hostConn.send({type:'pong'})}catch(e){}return}
   if(data.type==='pong'){lastHostPong=Date.now();return}
   if(data.type==='tick'){
-    if(state){state.timeLeft=data.timeLeft;$('timerText').textContent=data.timeLeft;
+    if(state){state.timeLeft=data.timeLeft;updateTimerUI(data.timeLeft,state);
       timerTickSound(data.timeLeft,state.phase)}
     return;
   }
@@ -1922,8 +1970,9 @@ function addChat(msg){
     const t=msg.text||'';
     if(/liked 👍/.test(t))sfx.like();
     else if(/disliked 👎/.test(t))sfx.dislike();
-    else if(/Game started|Play with AI/.test(t))sfx.start();
-    else if(/^Round \d+ of/.test(t))sfx.round();
+    if(/Game started/.test(t)){sfx.gameStart();const m=t.match(/Round (\d+) of (\d+)/);showGameStartScene(m?'ROUND '+m[1]:'GET READY!',m?'Round '+m[1]+' of '+m[2]+' — get ready!':'Get ready!')}
+    else if(/Play with AI/.test(t))sfx.gameStart();
+    else if(/^Round \d+ of/.test(t)){sfx.round();const m=t.match(/Round (\d+) of (\d+)/);if(m)showGameStartScene('ROUND '+m[1],'Round '+m[1]+' of '+m[2]+' — get ready!')}
     else if(/is choosing a word|is drawing now|AI is drawing|Your turn to draw|^✏️ Draw /.test(t))sfx.turn();
     else if(/^⏰ Time up/.test(t))sfx.timeUp();
     else if(/^The word was/.test(t))sfx.end();
@@ -1962,7 +2011,7 @@ function renderState(s){
   if(renderState._phase!==s.phase){renderState._phase=s.phase;setTimeout(broadcastPresenceUpdate,300)}
   recordRecentPlayers(s.players);
   // host must include hint display for guessers who cannot see word
-  $('timerText').textContent=s.phase==='lobby'?0:s.timeLeft;
+  updateTimerUI(s.phase==='lobby'?0:s.timeLeft,s);
   $('roundText').textContent=s.phase==='lobby'?'Waiting':('Round '+s.round+' of '+s.settings.rounds);
   document.body.classList.toggle('in-lobby',s.phase==='lobby');
   $('roomCodeText').textContent='Room '+roomCode;
@@ -1982,7 +2031,9 @@ function renderState(s){
     hintEl.parentElement.classList.toggle('hint-long',hintLen>10);
     hintEl.parentElement.classList.toggle('hint-xlong',hintLen>16);
   }
-  hintEl.innerHTML=s.phase==='lobby'?'Waiting for players':hintHTML(s);
+  const _hintHtml=s.phase==='lobby'?'Waiting for players':hintHTML(s);
+  if(hintEl._lastHtml!==_hintHtml){hintEl._lastHtml=_hintHtml;hintEl.innerHTML=_hintHtml;
+    hintEl.classList.remove('hint-write');void hintEl.offsetWidth;hintEl.classList.add('hint-write')}
   $('playerCount').textContent='('+s.players.length+'/'+s.settings.maxPlayers+')';
   // players
   const sorted=s.players.slice().sort((a,b)=>b.score-a.score);
@@ -2245,7 +2296,7 @@ function startAiMode(){
              {id:'ai-bot',name:'AI 🤖',avatar:{face:1,eyes:3,mouth:3,hat:3,bg:4},friendCode:'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:false,connected:true}]};
   showScreen('game');$('chatBox').innerHTML='';chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
   $('inviteInGameBtn').style.display='none';$('copyRoomLinkBtn').style.display='none';
-  sfx.gameStart();sysMsg('🤖 Play with AI — '+(setupSettings.rounds||3)+' rounds. AI draws, you guess. Then you draw, AI guesses!','join');
+  sfx.gameStart();showGameStartScene('ROUND 1','Play with AI — get ready!');sysMsg('🤖 Play with AI — '+(setupSettings.rounds||3)+' rounds. AI draws, you guess. Then you draw, AI guesses!','join');
   aiNextTurn();
 }
 function quitAiMode(){
@@ -2308,7 +2359,7 @@ function aiStartTick(){
   aiTimer=setInterval(()=>{
     if(!aiMode||!state)return;
     elapsed+=0.25;state.timeLeft=Math.max(0,state.timeLeft-0.25);
-    const shown=Math.ceil(state.timeLeft);$('timerText').textContent=shown;
+    const shown=Math.ceil(state.timeLeft);updateTimerUI(shown,state);
     timerTickSound(shown,state.phase);
     if(state.phase==='drawing'&&state.word){
       const want=Math.min(cfg.hints,Math.floor(elapsed/(cfg.time/(cfg.hints+1))));

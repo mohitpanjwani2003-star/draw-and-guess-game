@@ -1146,3 +1146,51 @@ body.on-home .char-right{right:clamp(-120px,-6vw,-40px);transform:rotate(6deg)}
   .squiggle-arrow{width:52px}
 }
 @media(prefers-reduced-motion:reduce){.entry-splash{display:none}.squiggle-arrow,.splash-doodles{animation:none}}
+
+/* ===== BUILD 20261208-34: timer, game-start scene, writing animation ===== */
+/* upar timer: yellow ring + bada number + ghata hua bar */
+#screen-game .timer-box{position:relative;display:flex;align-items:center;gap:9px;background:#ffd23f;color:#241b4d;border:3px solid #241b4d;border-radius:999px;padding:5px 16px 12px 6px;box-shadow:0 5px 0 #241b4d;overflow:hidden;flex:none}
+.timer-ring{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:conic-gradient(#7c3aed calc(var(--timer-pct,100)*1%),#fff3c4 0);border:3px solid #241b4d}
+.timer-ring .clock{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:16px}
+#screen-game .timer-box strong{font-size:27px;font-weight:900;line-height:1;min-width:34px;text-align:center}
+.timer-bar{position:absolute;left:10px;right:10px;bottom:4px;height:5px;border-radius:99px;background:rgba(36,27,77,.22);overflow:hidden}
+.timer-bar i{display:block;height:100%;width:100%;border-radius:99px;background:#7c3aed;transition:width .9s linear}
+#screen-game .timer-box.urgent{background:#ff5fa2;color:#fff;animation:timerPulse .5s ease-in-out infinite alternate}
+#screen-game .timer-box.urgent .timer-bar i{background:#fff}
+@keyframes timerPulse{from{transform:scale(1)}to{transform:scale(1.07) rotate(-1deg)}}
+/* game start scene */
+.game-start-scene{position:fixed;inset:0;z-index:180;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;background:radial-gradient(circle at 50% 42%,rgba(124,58,237,.88),rgba(36,27,77,.93) 72%)}
+.game-start-scene.play{animation:startSceneIn 2.15s ease forwards}
+@keyframes startSceneIn{0%{opacity:0}10%{opacity:1}82%{opacity:1}100%{opacity:0;visibility:hidden}}
+.start-splat{position:absolute;width:min(78vw,560px);aspect-ratio:1.25;background:radial-gradient(ellipse 70% 34% at 32% 16%,rgba(255,255,255,.8),transparent 60%),linear-gradient(180deg,#ffe873,#ffd23f 60%,#ffb020);border:5px solid #241b4d;border-radius:46% 54% 52% 48%/40% 44% 56% 60%;box-shadow:0 12px 0 rgba(0,0,0,.35)}
+.game-start-scene.play .start-splat{animation:splatPop .65s cubic-bezier(.34,1.8,.64,1)}
+@keyframes splatPop{0%{transform:scale(.3) rotate(-9deg)}60%{transform:scale(1.1) rotate(3deg)}100%{transform:scale(1) rotate(-1deg)}}
+.start-scene-title{position:relative;font-size:clamp(46px,10vw,92px);font-weight:900;color:#7c3aed;line-height:1;transform:rotate(-2deg);text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 7px 0 rgba(36,27,77,.4)}
+.game-start-scene.play .start-scene-title{animation:startTitle .7s .12s cubic-bezier(.34,1.8,.64,1) both}
+@keyframes startTitle{0%{transform:translateY(46px) scale(.6) rotate(5deg);opacity:0}100%{transform:translateY(0) scale(1) rotate(-2deg);opacity:1}}
+.start-scene-sub{position:relative;background:#7c3aed;color:#fff;font-weight:900;font-size:clamp(15px,3vw,21px);padding:7px 30px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}
+.start-pencil,.start-tube{position:absolute;font-size:clamp(56px,10vw,96px);filter:drop-shadow(0 7px 0 rgba(0,0,0,.3))}
+.start-pencil{left:6%;bottom:16%;transform:rotate(-24deg)}
+.start-tube{right:6%;top:15%;transform:rotate(18deg)}
+.game-start-scene.play .start-pencil{animation:startPencil 1s cubic-bezier(.34,1.7,.64,1) both}
+.game-start-scene.play .start-tube{animation:startTube 1s .15s cubic-bezier(.34,1.7,.64,1) both}
+@keyframes startPencil{0%{transform:translate(-90px,70px) rotate(-60deg);opacity:0}100%{transform:translate(0,0) rotate(-24deg);opacity:1}}
+@keyframes startTube{0%{transform:translate(90px,-70px) rotate(55deg);opacity:0}100%{transform:translate(0,0) rotate(18deg);opacity:1}}
+.start-writing{position:relative;margin-top:14px;color:#fff;font-weight:900;font-size:clamp(17px,3.4vw,24px);text-shadow:0 3px 0 rgba(36,27,77,.6);min-height:1.4em}
+/* neeche writing animation */
+.writing-line{display:flex;align-items:center;gap:6px;min-height:26px;padding:3px 8px;color:#5b5486;font-weight:800;font-size:13.5px}
+.writing-pencil{display:inline-block;animation:writingBob .55s ease-in-out infinite alternate}
+@keyframes writingBob{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-3px) rotate(7deg)}}
+.writing-caret{display:inline-block;width:3px;height:1.05em;background:#ec4899;border-radius:2px;vertical-align:-2px;animation:caretBlink .7s steps(1) infinite}
+@keyframes caretBlink{50%{opacity:0}}
+.hint-text.hint-write{animation:hintWrite .55s cubic-bezier(.34,1.6,.64,1)}
+@keyframes hintWrite{0%{transform:translateY(9px) scale(.94);opacity:.25;letter-spacing:9px}100%{transform:translateY(0) scale(1);opacity:1}}
+@media(max-width:640px){
+  #screen-game .timer-box{padding:3px 11px 9px 4px;gap:6px}
+  .timer-ring{width:34px;height:34px}.timer-ring .clock{width:24px;height:24px;font-size:13px;display:grid}
+  #screen-game .timer-box strong{font-size:21px;min-width:27px}
+  .writing-line{position:fixed;left:10px;right:10px;bottom:calc(58px + env(safe-area-inset-bottom));z-index:44;background:rgba(255,255,255,.94);border:2px solid #e6e2ff;border-radius:999px;justify-content:center;box-shadow:0 4px 14px rgba(8,25,55,.25)}
+  .start-pencil{left:2%}.start-tube{right:2%}
+}
+@media(prefers-reduced-motion:reduce){.game-start-scene.play,.writing-pencil,.writing-caret,#screen-game .timer-box.urgent{animation:none}}
