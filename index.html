@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261207-28">
+<link rel="stylesheet" href="style.css?v=20261208-29">
 <script>
-window.BUILD_VERSION='20261207-28';
+window.BUILD_VERSION='20261208-29';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -212,6 +212,12 @@ window.BUILD_VERSION='20261207-28';
       <aside class="players-panel glass">
         <div class="panel-title">Players <span id="playerCount"></span></div>
         <ul id="playersList" class="players-list"></ul>
+        <div class="leaderboards" aria-label="Leaderboards">
+          <div class="panel-title">🏆 Leaderboards</div>
+          <div class="leaderboard won"><h3>🥇 Most Won</h3><ol id="wonBoard"></ol></div>
+          <div class="leaderboard liked"><h3>👍 Most Liked</h3><ol id="likedBoard"></ol></div>
+          <div class="leaderboard disliked"><h3>👎 Most Disliked</h3><ol id="dislikedBoard"></ol></div>
+        </div>
       </aside>
 
       <div class="canvas-panel glass">
@@ -253,8 +259,8 @@ window.BUILD_VERSION='20261207-28';
         <div id="canvasWrap" class="canvas-wrap hidden">
           <canvas id="board" width="800" height="600"></canvas>
           <div class="rate-box">
-            <button id="rateUpBtn" title="Good drawing">👍 Good</button>
-            <button id="rateDownBtn" title="Bad drawing">👎 Bad</button>
+            <button id="rateUpBtn" title="Good drawing">👍 Like <span id="likeCount">0</span></button>
+            <button id="rateDownBtn" title="Bad drawing">👎 Dislike <span id="dislikeCount">0</span></button>
           </div>
           <div id="overlay" class="overlay hidden"></div>
         </div>
@@ -352,6 +358,6 @@ window.BUILD_VERSION='20261207-28';
 
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261207-28"></script>
+<script src="app.js?v=20261208-29"></script>
 </body>
 </html>

@@ -196,7 +196,7 @@ function playSfx(name,fn){
 }
 const sfx={
   join:()=>playSfx('join',()=>{beep(660,.09,'sine',0,.7);beep(880,.11,'sine',.08,.7)}),
-  correct:()=>playSfx('correct',()=>{beep(784,.11,'sine',0,.8);beep(1047,.16,'sine',.09,.8)}),
+  correct:()=>playSfx('correct',()=>{[659,880,1047,1319].forEach((f,i)=>beep(f,.15,'triangle',i*.08,.8))}),
   close:()=>playSfx('close',()=>{beep(880,.07,'triangle',0,.6);beep(880,.07,'triangle',.1,.6)}),
   turn:()=>playSfx('turn',()=>{beep(587,.09,'triangle',0,.65);beep(740,.11,'triangle',.08,.65)}),
   choose:()=>playSfx('choose',()=>{beep(700,.07,'triangle',0,.65);beep(933,.09,'triangle',.06,.65)}),
@@ -207,12 +207,14 @@ const sfx={
   win:()=>playSfx('win',()=>{[523,659,784,1047,1319].forEach((f,i)=>beep(f,.2,'triangle',i*.13,.85))}),
   click:()=>playSfx('click',()=>beep(620,.05,'triangle',0,.35)),
   chat:()=>playSfx('chat',()=>beep(740,.06,'sine',0,.4)),
-  wrong:()=>playSfx('wrong',()=>{beep(220,.1,'triangle',0,.5);beep(185,.13,'triangle',.09,.5)}),
-  like:()=>playSfx('like',()=>{beep(784,.08,'sine',0,.55);beep(988,.1,'sine',.07,.55)}),
-  dislike:()=>playSfx('dislike',()=>{beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}),
+  wrong:()=>playSfx('wrong',()=>{beep(330,.12,'sawtooth',0,.35);beep(220,.16,'sawtooth',.1,.35)}),
+  like:()=>playSfx('like',()=>{[587,880,1175].forEach((f,i)=>beep(f,.11,'sine',i*.06,.6))}),
+  dislike:()=>playSfx('dislike',()=>{beep(440,.13,'triangle',0,.55);beep(349,.15,'triangle',.11,.55);beep(262,.2,'triangle',.22,.55)}),
   leave:()=>playSfx('leave',()=>{beep(587,.09,'sine',0,.55);beep(440,.12,'sine',.08,.55)}),
   settings:()=>playSfx('settings',()=>beep(880,.06,'triangle',0,.4)),
-  start:()=>playSfx('start',()=>{[523,659,784].forEach((f,i)=>beep(f,.11,'triangle',i*.08,.65))})
+  start:()=>playSfx('start',()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.13,'triangle',i*.09,.7))}),
+  draw:()=>{const n=Date.now();if(sfx._d&&n-sfx._d<150)return;sfx._d=n;beep(900+Math.random()*700,.05,'sawtooth',0,.05)},
+  winner:()=>playSfx('winner',()=>{[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>beep(f,.24,'triangle',i*.14,.85))})
 };
 /* Sab me sounds: har button/menu click aur settings change par halka sound. */
 document.addEventListener('click',e=>{
@@ -927,7 +929,7 @@ const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
 function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Normal',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);return saved?Object.assign(base,saved):base}
 function saveRoomSettings(){if(state&&state.settings)store.set('roomSettings_'+friendCode,state.settings)}
-function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,host:isHost,mic:micOn,connected:true}}
+function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,wins:0,likes:0,dislikes:0,host:isHost,mic:micOn,connected:true}}
 function newState(){
   return{phase:'lobby',players:[mePlayer()],settings:defaultSettings(),round:0,order:[],turnIdx:0,
     drawerId:null,word:null,choices:[],usedWords:[],endsAt:0,timeLeft:0,revealed:[],guessed:[],turnPoints:{},lastWord:null,rated:{}};
@@ -1217,7 +1219,7 @@ function hostOnData(conn,data){
     guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:data.avatar||avatar,
       friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
-      sessionId:data.sessionId||'',score:0,host:false,mic:!!data.mic,connected:true});
+      sessionId:data.sessionId||'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:!!data.mic,connected:true});
     broadcastChat({kind:'join',fromId:conn.peer,text:data.name+' joined the room!'});
     broadcastState();
     conn.send({type:'actions',actions:actions});
@@ -1339,7 +1341,7 @@ $('startGameBtn').onclick=()=>{
   showCustomWordsError(customCheck.error);
   if(customCheck.error){toast(customCheck.error);$('lobbyStatus').textContent=customCheck.error;broadcastState();return}
   if(state.players.length>state.settings.maxPlayers){toast('Players setting is '+state.settings.maxPlayers+' but '+state.players.length+' players are in the room');return}
-  state.players.forEach(p=>p.score=0);
+  state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});
   state.order=state.players.map(p=>p.id);
   // shuffle first drawer order, then it repeats each round
   for(let i=state.order.length-1;i>0;i--){const j=ri(i+1);[state.order[i],state.order[j]]=[state.order[j],state.order[i]]}
@@ -1443,7 +1445,7 @@ function handleGuess(p,text){
   const inGame=state.phase==='drawing';
   const isDrawer=p.id===state.drawerId;
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&text.toLowerCase()===String(state.word).toLowerCase()){
-    state.guessed.push(p.id);
+    state.guessed.push(p.id);p.wins=(p.wins||0)+1;
     const pts=100+Math.round(200*Math.max(0,state.timeLeft)/state.settings.drawTime);
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
     broadcastChat({kind:'correct',text:p.name+' has guessed the word!',announceName:p.name,guesserId:p.id});
@@ -1498,7 +1500,7 @@ function showPodium(){
 }
 function backToLobby(){
   state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
-  state.players.forEach(p=>p.score=0);actions=[];redoStack=[];broadcastActions();broadcastState();
+  state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});actions=[];redoStack=[];broadcastActions();broadcastState();
 }
 /* heartbeat: detect drops fast, auto-reconnect instead of kicking */
 setInterval(()=>{
@@ -1561,6 +1563,9 @@ setInterval(()=>{
 function handleRate(p,up){
   if(state.phase!=='drawing'||p.id===state.drawerId||state.rated[p.id])return;
   state.rated[p.id]=up?'up':'down';
+  const drawer=playerById(state.drawerId);
+  if(drawer){if(up)drawer.likes=(drawer.likes||0)+1;else drawer.dislikes=(drawer.dislikes||0)+1}
+  broadcastState();
   sendTo(state.drawerId,{type:'chat',msg:{kind:'system',text:p.name+(up?' liked 👍':' disliked 👎')+' the drawing'}});
 }
 let kickVotes={};
@@ -1748,7 +1753,7 @@ board.addEventListener('pointerdown',e=>{
 board.addEventListener('pointermove',e=>{
   if(!drawing||!canDraw())return;
   const pt=ptFromEvent(e);pendingPts.push(pt);
-  drawSegment(lastPt,pt,tool==='eraser'?'#ffffff':colour,tool==='eraser'?brushSize*2:brushSize);
+  drawSegment(lastPt,pt,tool==='eraser'?'#ffffff':colour,tool==='eraser'?brushSize*2:brushSize);sfx.draw();
   lastPt=pt;
   if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},16);
 });
@@ -1914,6 +1919,14 @@ function renderState(s){
     li.onclick=()=>openProfile(p);
     ul.appendChild(li);
   });}
+  // 3 leaderboards + like/dislike counts for current drawing
+  const board=(id,key,unit)=>{const el=$(id);if(!el)return;
+    const rows=s.players.slice().sort((a,b)=>((b[key]||0)-(a[key]||0))||(b.score-a.score));
+    el.innerHTML=rows.length?rows.map(pl=>'<li>'+esc(pl.name)+(pl.id===myId?' (You)':'')+' — '+(pl[key]||0)+' '+unit+'</li>').join(''):'<li class="empty">Abhi koi nahi</li>'};
+  board('wonBoard','wins','wins');board('likedBoard','likes','👍');board('dislikedBoard','dislikes','👎');
+  const ratedVals=Object.values(s.rated||{});
+  if($('likeCount'))$('likeCount').textContent=ratedVals.filter(v=>v==='up').length;
+  if($('dislikeCount'))$('dislikeCount').textContent=ratedVals.filter(v=>v==='down').length;
   // lobby vs canvas
   const inLobby=s.phase==='lobby';
   $('lobbyPanel').classList.toggle('hidden',!inLobby);
@@ -2144,8 +2157,8 @@ function startAiMode(){
   aiClearTimers();aiMode=true;aiTurn=0;aiUsedWords=[];myId='ai-me';actions=[];redoStack=[];
   state={phase:'choosing',round:1,drawerId:'ai-bot',word:null,choices:[],timeLeft:0,revealed:[],guessed:[],
     turnPoints:{},lastWord:null,rated:{},settings:{rounds:3,maxPlayers:2},
-    players:[{id:'ai-me',name:myName||'You',avatar:avatar,friendCode:friendCode,score:0,host:false,mic:false,connected:true},
-             {id:'ai-bot',name:'AI 🤖',avatar:{face:1,eyes:3,mouth:3,hat:3,bg:4},friendCode:'',score:0,host:false,mic:false,connected:true}]};
+    players:[{id:'ai-me',name:myName||'You',avatar:avatar,friendCode:friendCode,score:0,wins:0,likes:0,dislikes:0,host:false,mic:false,connected:true},
+             {id:'ai-bot',name:'AI 🤖',avatar:{face:1,eyes:3,mouth:3,hat:3,bg:4},friendCode:'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:false,connected:true}]};
   showScreen('game');$('chatBox').innerHTML='';chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
   $('inviteInGameBtn').style.display='none';$('copyRoomLinkBtn').style.display='none';
   sfx.start();sysMsg('🤖 Play with AI — 3 rounds. AI draws, you guess. Then you draw, AI guesses!','join');
@@ -2238,7 +2251,7 @@ function aiMakeGuess(elapsed,cfg){
   if(Math.random()<correctChance){
     addChat({kind:'guess',name:'AI 🤖',text:state.word,fromId:'ai-bot'});
     const pts={};pts['ai-bot']=100+Math.ceil(state.timeLeft)*2;pts['ai-me']=60;
-    state.guessed=['ai-bot'];
+    state.guessed=['ai-bot'];{const _b=state.players.find(x=>x.id==='ai-bot');if(_b)_b.wins=(_b.wins||0)+1}
     addChat({kind:'correct',text:'🤖 AI has guessed the word! +'+pts['ai-bot']+' points (you get +60 for drawing)',announceName:'AI',guesserId:'ai-bot',pointsSuffix:'! +'+pts['ai-bot']+' points (you get +60 for drawing)'});
     aiEndTurn(pts);return;
   }
@@ -2268,14 +2281,14 @@ function aiHandleAction(msg){
     if(!fresh.length)return;
     state.choices=fresh;state.wordRefreshUsed=true;aiRender();return;
   }
-  if(msg.type==='rate'){if(msg.up)sfx.like();else sfx.dislike();toast(msg.up?'👍 AI says thanks!':'👎 AI will draw better!');return}
+  if(msg.type==='rate'){const _d=state.players.find(x=>x.id===state.drawerId);if(_d&&state.drawerId!=='ai-me'){if(msg.up)_d.likes=(_d.likes||0)+1;else _d.dislikes=(_d.dislikes||0)+1;aiRender()}if(msg.up)sfx.like();else sfx.dislike();toast(msg.up?'👍 AI says thanks!':'👎 AI will draw better!');return}
   if(msg.type!=='guess')return;
   const text=String(msg.text||'').trim();if(!text)return;
   if(state.phase==='drawing'&&state.drawerId==='ai-bot'){
     if(text.toLowerCase()===state.word.toLowerCase()){
       addChat({kind:'guess',name:myName||'You',text:text,fromId:myId});
       const pts={};pts['ai-me']=100+Math.ceil(state.timeLeft)*2;pts['ai-bot']=60;
-      state.guessed=['ai-me'];
+      state.guessed=['ai-me'];{const _m=state.players.find(x=>x.id==='ai-me');if(_m)_m.wins=(_m.wins||0)+1}
       addChat({kind:'correct',text:'🎉 You guessed the word! +'+pts['ai-me']+' points',announceName:myName||'You',guesserId:'ai-me',pointsSuffix:'! +'+pts['ai-me']+' points'});
       aiEndTurn(pts);
     }else if(aiEditDistance1(text.toLowerCase(),state.word.toLowerCase())){
