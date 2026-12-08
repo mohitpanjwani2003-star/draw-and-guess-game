@@ -1415,32 +1415,17 @@ function showCustomWordsError(err){
   const el=$('customWordsError');if(!el)return;
   el.textContent=err||'';el.classList.toggle('hidden',!err);
 }
+/* Ek hi setup: settings sirf home setup card se aati hain.
+   Lobby me purana settings form dobara nahi aata, sirf summary dikhta hai. */
 function readSettingsFromUI(){
-  return{maxPlayers:+$('setMaxPlayers').value,language:$('setLanguage').value,drawTime:+$('setDrawTime').value,rounds:+$('setRounds').value,
-    gameMode:$('setGameMode').value,wordCount:+$('setWordCount').value,hints:+$('setHints').value,
-    theme:(state&&state.settings&&state.settings.theme)||setupSettings.theme,
-    difficulty:(state&&state.settings&&state.settings.difficulty)||setupSettings.difficulty,
-    customWords:$('setCustomWords').value,customOnly:$('setCustomOnly').checked};
+  const cur=(state&&state.settings)||{};
+  return Object.assign(defaultSettings(),cur);
 }
 function applySettingsToUI(s){
   s=Object.assign(defaultSettings(),s||{});
-  $('setMaxPlayers').value=String(s.maxPlayers);$('setLanguage').value=s.language;
-  $('setDrawTime').value=String(s.drawTime);$('setRounds').value=String(s.rounds);
-  $('setGameMode').value=s.gameMode;$('setWordCount').value=String(s.wordCount);
-  $('setHints').value=String(s.hints);$('setCustomWords').value=s.customWords||'';
-  $('setCustomOnly').checked=!!s.customOnly;
+  const el=$('lobbySettingsSummary');
+  if(el)el.textContent=s.rounds+' rounds \u2022 '+s.drawTime+'s draw \u2022 '+s.theme+' \u2022 Max '+s.maxPlayers+' players \u2022 '+s.hints+' hints';
 }
-['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
-.forEach(id=>$(id).addEventListener('change',()=>{
-  if(isHost&&state&&state.phase==='lobby'){
-    state.settings=readSettingsFromUI();saveRoomSettings();
-    showCustomWordsError(validateCustomWords(state.settings.customWords,state.settings.customOnly).error);
-    broadcastState();
-  }
-}));
-$('setCustomWords').addEventListener('input',()=>{
-  showCustomWordsError(validateCustomWords($('setCustomWords').value,$('setCustomOnly').checked).error);
-});
 $('startGameBtn').onclick=()=>{
   sfx.gameStart();
   if(!isHost||!state)return;
@@ -2073,11 +2058,7 @@ function renderState(s){
   $('toolbar').classList.toggle('hidden',!(s.phase==='drawing'&&s.drawerId===myId));
   document.querySelector('.rate-box').style.display=s.phase==='drawing'?'':'none';
   if(inLobby){
-    if(!isHost||!$('hostSettings').contains(document.activeElement)&&document.activeElement!==$('setCustomWords'))
-      applySettingsToUI(s.settings);
-    const dis=!isHost;
-    ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
-      .forEach(id=>$(id).disabled=dis);
+    applySettingsToUI(s.settings);
     $('startGameBtn').disabled=!isHost||s.players.length<2;
     $('startGameBtn').textContent=isHost?(s.players.length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
     $('lobbyStatus').textContent=s.players.length+' player(s) in room'+(isHost?(s.players.length<2?' — invite a friend to start.':' — ready, press Start.'):' — host will start the game.');
