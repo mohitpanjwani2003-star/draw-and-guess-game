@@ -159,7 +159,7 @@ async function copyText(text,msg){
 }
 /* sounds — original WebAudio beeps */
 let audioCtx=null,audioUnlocked=false,masterGain=null;
-function ensureMasterGain(){if(!audioCtx)return null;if(!masterGain){masterGain=audioCtx.createGain();masterGain.gain.value=0.9;const comp=audioCtx.createDynamicsCompressor();masterGain.connect(comp);comp.connect(audioCtx.destination)}return masterGain}
+function ensureMasterGain(){if(!audioCtx)return null;if(!masterGain){masterGain=audioCtx.createGain();masterGain.gain.value=1;const comp=audioCtx.createDynamicsCompressor();masterGain.connect(comp);comp.connect(audioCtx.destination)}return masterGain}
 function unlockAudio(){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -183,7 +183,7 @@ function beep(freq,dur,type,delay,gainScale){
       try{
         const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type=type||'sine';o.frequency.value=freq;
-        g.gain.setValueAtTime(Math.min(.95,volume/100*0.65*(gainScale||1)),t);
+        g.gain.setValueAtTime(Math.min(.95,volume/100*0.85*(gainScale||1)),t);
         g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(ensureMasterGain()||audioCtx.destination);
         o.start(t);o.stop(t+dur+0.02);
       }catch(e){}
@@ -1075,11 +1075,14 @@ function createRoom(codeOverride){
   if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
   leaveRoom(true);intentionalLeave=false;
   roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):friendCode;isHost=true;inRoom=true;
+  /* BUILD 49: seedha lobby — Peer open ka wait home par flash nahi karega */
+  state=newState();actions=[];redoStack=[];clearCanvasLocal();
+  enterGameUI();renderState(state);setConnStatus('Creating room…');
   peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
   peer.on('open',id=>{
-    myId=id;state=newState();actions=[];redoStack=[];clearCanvasLocal();saveActiveRoomSession(true);
-    saveRecentJoinCode(roomCode);
-    enterGameUI();broadcastState();sysMsg('Room created! Share the link with friends.','join');
+    myId=id;if(state&&state.players[0])state.players[0].id=id;
+    saveActiveRoomSession(true);saveRecentJoinCode(roomCode);setConnStatus('');
+    renderState(state);broadcastState();sysMsg('Room created! Share the link with friends.','join');
     if(pendingInvite){const f=pendingInvite;pendingInvite=null;setTimeout(()=>sendInviteToFriend(f),400)}
   });
   peer.on('connection',conn=>hostOnConnection(conn));
@@ -1096,8 +1099,9 @@ function createRoom(codeOverride){
   });
 }
 function createRoomRetry(){const keep=roomCode;leaveRoom(true);intentionalLeave=false;roomCode=keep;isHost=true;inRoom=true;
+  state=newState();actions=[];redoStack=[];enterGameUI();renderState(state);setConnStatus('Creating room…');
   peer=new Peer(roomPeerId(roomCode),PEER_CONFIG);
-  peer.on('open',id=>{myId=id;state=newState();actions=[];redoStack=[];saveRecentJoinCode(roomCode);enterGameUI();broadcastState()});
+  peer.on('open',id=>{myId=id;if(state&&state.players[0])state.players[0].id=id;saveRecentJoinCode(roomCode);setConnStatus('');renderState(state);broadcastState()});
   peer.on('connection',conn=>hostOnConnection(conn));peer.on('call',call=>answerVoice(call));
   peer.on('disconnected',()=>{if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');try{peer.reconnect()}catch(e){}}});
   peer.on('error',e=>{
@@ -1114,6 +1118,7 @@ function joinRoom(code){
   if(typeof Peer==='undefined'){toast('Connection library failed to load — check internet');return}
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
+  state=newState();enterGameUI();renderState(state);setConnStatus('Joining room…');
   peer=new Peer(PEER_CONFIG);
   peer.on('open',id=>{myId=id;connectToHost(true)});
   peer.on('disconnected',()=>{
@@ -2055,7 +2060,8 @@ function renderState(s){
   const inLobby=s.phase==='lobby';
   $('lobbyPanel').classList.toggle('hidden',!inLobby);
   $('canvasWrap').classList.toggle('hidden',inLobby);
-  $('toolbar').classList.toggle('hidden',!(s.phase==='drawing'&&s.drawerId===myId));
+  $('toolbar').classList.toggle('hidden',s.phase!=='drawing');
+  $('toolbar').classList.toggle('guesser-toolbar',!(s.phase==='drawing'&&s.drawerId===myId));
   document.querySelector('.rate-box').style.display=s.phase==='drawing'?'':'none';
   if(inLobby){
     applySettingsToUI(s.settings);
