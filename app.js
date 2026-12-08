@@ -239,19 +239,19 @@ const sfx={
   tick:()=>beep(980,.045,'sine',0,.52),
   timeUp:()=>playSfx('timeUp',()=>{beep(880,.14,'triangle',0,.85);beep(659,.16,'triangle',.13,.85);beep(440,.24,'triangle',.28,.85)}),
   win:()=>playSfx('win',()=>{[523,659,784,1047,1319].forEach((f,i)=>beep(f,.2,'triangle',i*.13,.85))}),
-  click:()=>playSfx('click',()=>beep(620,.06,'triangle',0,.58)),
+  click:()=>beep(620,.06,'triangle',0,.58),
   chat:()=>playSfx('chat',()=>beep(740,.06,'sine',0,.4)),
   wrong:()=>playSfx('wrong',()=>{beep(220,.1,'triangle',0,.5);beep(185,.13,'triangle',.09,.5)}),
   like:()=>playSfx('like',()=>{beep(784,.08,'sine',0,.55);beep(988,.1,'sine',.07,.55)}),
   dislike:()=>playSfx('dislike',()=>{beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}),
   leave:()=>playSfx('leave',()=>{beep(587,.09,'sine',0,.55);beep(440,.12,'sine',.08,.55)}),
-  settings:()=>playSfx('settings',()=>beep(880,.07,'triangle',0,.58)),
+  settings:()=>beep(880,.07,'triangle',0,.58),
   start:()=>playSfx('start',()=>{[523,659,784].forEach((f,i)=>beep(f,.11,'triangle',i*.08,.65))})
 };
 /* Sab me sounds: har button/menu click aur settings change par halka sound. */
 document.addEventListener('click',e=>{
   if(e.target.closest&&e.target.closest('button,a,[role="button"],.menu-btn,.big-btn'))sfx.click();
-});
+},true); // capture: stopPropagation wale buttons (Menu) par bhi sound aaye
 document.addEventListener('change',e=>{
   if(e.target.matches&&e.target.matches('select,input[type="checkbox"],input[type="range"]'))sfx.settings();
 });
@@ -548,34 +548,36 @@ function handlePresenceConnection(conn){
    friends who have not updated yet can still be reached. */
 function connectPresence(friend,onOpen,onFail,timeoutMs){
   if(!presencePeer){onFail();return}
-  const ids=presenceIdsFor(friend);let idx=0,done=false;
-  const attempt=()=>{
-    if(done)return;
-    if(idx>=ids.length){done=true;onFail();return}
-    const targetId=ids[idx++];
+  /* All alias IDs tried in PARALLEL (was sequential: up to 3x timeout
+     delay before online/invite status answered). First open wins. */
+  const ids=presenceIdsFor(friend);
+  let done=false,failed=0;const conns=[];
+  const timer=setTimeout(()=>{if(!done){done=true;conns.forEach(c=>{try{c.close()}catch(e){}});onFail()}},timeoutMs||1800);
+  ids.forEach(targetId=>{
     let conn;
-    try{conn=presencePeer.connect(targetId,{reliable:true})}catch(e){attempt();return}
+    try{conn=presencePeer.connect(targetId,{reliable:true})}catch(e){
+      if(++failed>=ids.length&&!done){done=true;clearTimeout(timer);onFail()}return}
+    conns.push(conn);
     let settled=false;
     const fail=()=>{
-      if(settled||done)return;settled=true;
-      clearTimeout(timer);
+      if(settled)return;settled=true;
       const set=pendingPresenceAttempts.get(targetId);
       if(set){set.delete(fail);if(!set.size)pendingPresenceAttempts.delete(targetId)}
       try{conn.close()}catch(e){}
-      attempt();
+      if(!done&&++failed>=ids.length){done=true;clearTimeout(timer);onFail()}
     };
-    const timer=setTimeout(fail,timeoutMs||2000);
     if(!pendingPresenceAttempts.has(targetId))pendingPresenceAttempts.set(targetId,new Set());
     pendingPresenceAttempts.get(targetId).add(fail);
     conn.on('open',()=>{
-      if(settled||done)return;settled=true;done=true;clearTimeout(timer);
+      if(done){try{conn.close()}catch(e){}return}
+      if(settled)return;settled=true;done=true;clearTimeout(timer);
       const set=pendingPresenceAttempts.get(targetId);
       if(set){set.delete(fail);if(!set.size)pendingPresenceAttempts.delete(targetId)}
+      conns.forEach(c=>{if(c!==conn)try{c.close()}catch(e){}});
       onOpen(conn);
     });
     conn.on('error',fail);
-  };
-  attempt();
+  });
 }
 function onPresencePeerError(e){
   /* peer-unavailable just means that friend/alias is offline. It must NOT
@@ -684,7 +686,7 @@ function showInvite(data){
   };
 }
 function sendInviteToFriend(friend,btn){
-  if(!requireIdentity(()=>sendInviteToFriend(friend,btn)))return;
+  if(!(identitySet&&myName)){openIdentityPopup(()=>sendInviteToFriend(friend,btn));return}
   const setBtn=text=>{if(btn){btn.disabled=!!text;btn.textContent=text||'🎮 Invite'}};
   const doSend=()=>{
     const link=roomLink();
@@ -972,7 +974,7 @@ function checkFriendOnline(friend){
     setTimeout(()=>finish(friendRoomStatus[code]||null),1500);
   },()=>{
     friendStatus[code]=false;friendRoomStatus[code]=null;done();
-  },2500);
+  },1500);
 }
 function refreshFriendStatus(){friends.forEach(f=>checkFriendOnline(f));recentPlayers.forEach(r=>{if(!isFriend(r.code))checkFriendOnline(r)});retryPendingFriendAdds()}
 $('addFriendBtn').onclick=()=>{
@@ -1072,7 +1074,7 @@ function setRoomBusy(on,label){
     b.textContent=on?(label||'Please wait…'):text});
 }
 function createRoom(codeOverride){
-  if(roomActionBusy)return;
+  if(roomActionBusy){toast('Please wait…');return}
   if(!ensureName())return;
   leaveRoom(true);intentionalLeave=false;
   roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):friendCode;
@@ -1102,11 +1104,11 @@ function startHostPeer(attempt){
     setConnStatus('🔄 Reconnecting…');try{p.reconnect()}catch(e){}}});
   p.on('error',e=>{
     if(peer!==p)return;
-    if(e&&e.type==='unavailable-id'&&attempt<12){
+    if(e&&e.type==='unavailable-id'&&attempt<10){
       /* Same-UID room still registered by a stale session: retry fast,
          lobby stays open the whole time. */
       setConnStatus('🔄 Reconnecting…');
-      setTimeout(()=>{try{p.destroy()}catch(_){}startHostPeer(attempt+1)},700);
+      setTimeout(()=>{try{p.destroy()}catch(_){}startHostPeer(attempt+1)},500);
     }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       setConnStatus('🔄 Reconnecting…');
       setTimeout(()=>{try{if(p.disconnected)p.reconnect()}catch(_){}},1000);
@@ -1114,7 +1116,7 @@ function startHostPeer(attempt){
   });
 }
 function joinRoom(code){
-  if(roomActionBusy)return;
+  if(roomActionBusy){toast('Please wait…');return}
   if(!ensureName())return;
   code=normalizeShortCode(code);
   if(!isShortCode(code)){toast('Enter the 5-character room code');return}
@@ -1140,7 +1142,9 @@ function startGuestPeer(){
   p.on('error',e=>{
     if(peer!==p)return;
     if(e&&e.type==='peer-unavailable'){
-      /* Host may still be registering — retry instead of failing at once. */
+      /* Host may still be registering — retry instead of failing at once.
+         Connecting flag clear karo warna har retry 6s timeout tak rukti hai. */
+      if(hostConn){hostConn._dgConnecting=false;hostConn=null}
       if(inRoom&&!intentionalLeave)scheduleGuestReconnect();
     }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
@@ -1157,7 +1161,7 @@ function connectToHost(first){
   const timer=setTimeout(()=>{
     conn._dgConnecting=false;
     if(!opened&&inRoom&&!intentionalLeave)scheduleGuestReconnect();
-  },6000);
+  },4000);
   conn.on('open',()=>{
     opened=true;conn._dgConnecting=false;clearTimeout(timer);
     reconnectAttempts=0;lastHostPong=Date.now();setConnStatus('');setRoomBusy(false);
@@ -1178,18 +1182,26 @@ function connectToHost(first){
 }
 function scheduleGuestReconnect(){
   if(!inRoom||intentionalLeave||isHost||reconnectTimer)return;
-  if(reconnectAttempts>=12){
+  if(reconnectAttempts>=6){
     setConnStatus('');setRoomBusy(false);
     toast('Room not found — check the code, or host may have left.');
     leaveRoom(true);showScreen('home',false);
     return;
   }
   reconnectAttempts++;
-  const delay=Math.min(6000,600*Math.pow(2,reconnectAttempts-1));
+  const delay=Math.min(2000,450*Math.pow(1.6,reconnectAttempts-1));
   setConnStatus('🔄 Reconnecting…');
   reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectToHost(false)},delay);
 }
 function leaveRoom(silent){
+  if(typeof saveBoardStatsFromState==='function')saveBoardStatsFromState();
+  /* Explicit leave/room-closed message pehle flush ho, phir connection
+     band ho — turant close karne se message drop ho jata tha aur ghost
+     player 15s grace tak room me atka rehta tha. */
+  const _oldPeer=peer,_oldHostConn=hostConn,_oldGuestConns=Object.values(guestConns);
+  let _sentLeave=false;
+  if(inRoom&&isHost)_oldGuestConns.forEach(c=>{try{c.send({type:'room-closed'});_sentLeave=true}catch(e){}});
+  else if(inRoom&&hostConn&&hostConn.open){try{hostConn.send({type:'leave'});_sentLeave=true}catch(e){}}
   setRoomBusy(false);
   if(!silent){clearRecentJoinCode();const ji=$('joinCodeInput');if(ji)ji.value=''}
   intentionalLeave=true;
@@ -1198,9 +1210,13 @@ function leaveRoom(silent){
   Object.values(graceTimers).forEach(t=>clearTimeout(t));graceTimers={};lastSeenAt={};
   setConnStatus('');
   Object.values(voiceCalls).forEach(c=>{try{c.close()}catch(e){}});voiceCalls={};
-  Object.values(guestConns).forEach(c=>{try{c.close()}catch(e){}});guestConns={};
-  if(hostConn){try{hostConn.close()}catch(e){}hostConn=null}
-  if(peer){try{peer.destroy()}catch(e){}peer=null}
+  guestConns={};hostConn=null;peer=null;
+  const _closeOld=()=>{
+    _oldGuestConns.forEach(c=>{try{c.close()}catch(e){}});
+    if(_oldHostConn)try{_oldHostConn.close()}catch(e){}
+    if(_oldPeer)try{_oldPeer.destroy()}catch(e){}
+  };
+  if(_sentLeave)setTimeout(_closeOld,250);else _closeOld();
   const was=inRoom;inRoom=false;isHost=false;state=null;actions=[];redoStack=[];
   if(was)setTimeout(broadcastPresenceUpdate,300);
   if(was&&!silent)toast('Left the room');
@@ -1243,7 +1259,7 @@ $('playPanelClose').onclick=()=>{$('playPanel').classList.add('hidden');
 $('homeFriendsClose').onclick=()=>{$('homeFriendsPanel').classList.add('hidden');
   $('homeFriendsBtn').setAttribute('aria-expanded','false')};
 $('playFriendsBtn').onclick=()=>{
-  if(!requireIdentity(()=>$('playFriendsBtn').click()))return;
+  if(!(identitySet&&myName)){openIdentityPopup(()=>$('playFriendsBtn').click());return}
   createRoom(); /* invite popup auto-open nahi — Invite button se khulega */
 };
 $('menuLeaveBtn').onclick=()=>{leaveRoom();showScreen('home')};
@@ -1260,6 +1276,7 @@ function playerById(id){return state?state.players.find(p=>p.id===id):null}
 function hostOnData(conn,data){
   if(!state||!data)return;
   if(data.type==='ping'){try{conn.send({type:'pong'})}catch(e){}return}
+  if(data.type==='leave'){hostOnLeave(conn.peer,true);return}
   if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
   if(data.type==='join'){
     const code=normalizeShortCode(data.friendCode);
@@ -1440,7 +1457,7 @@ $('startGameBtn').onclick=()=>{
   state.order=state.players.map(p=>p.id);
   // shuffle first drawer order, then it repeats each round
   for(let i=state.order.length-1;i>0;i--){const j=ri(i+1);[state.order[i],state.order[j]]=[state.order[j],state.order[i]]}
-  state.round=1;state.turnIdx=0;
+  state.round=1;state.turnIdx=0;state.winnerCounted=false;state.gameId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
   broadcastChat({kind:'system',text:'Game started! Round 1 of '+state.settings.rounds});
   startChoosing();
 };
@@ -1539,8 +1556,12 @@ function handleGuess(p,text){
   text=String(text||'').trim().slice(0,60);if(!text)return;
   const inGame=state.phase==='drawing';
   const isDrawer=p.id===state.drawerId;
+  if(inGame&&state.word&&(isDrawer||state.guessed.includes(p.id))&&
+     text.toLowerCase().includes(String(state.word).toLowerCase())){
+    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word chat me mat likho!'}});return;
+  }
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&text.toLowerCase()===String(state.word).toLowerCase()){
-    state.guessed.push(p.id);p.wins=(p.wins||0)+1;
+    state.guessed.push(p.id);
     const pts=100+Math.round(200*Math.max(0,state.timeLeft)/state.settings.drawTime);
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
     broadcastChat({kind:'correct',text:p.name+' has guessed the word!',announceName:p.name,guesserId:p.id});
@@ -1590,6 +1611,7 @@ function nextRoundOrPodium(){
 function showPodium(){
   state.phase='podium';state.endsAt=Date.now()+15000;state.timeLeft=15;
   const sorted=state.players.slice().sort((a,b)=>b.score-a.score);
+  if(sorted[0]&&!state.winnerCounted){state.winnerCounted=true;sorted[0].wins=(sorted[0].wins||0)+1}
   if(sorted[0])broadcastChat({kind:'winner',text:sorted[0].name+' won with a score of '+sorted[0].score+'!'});
   broadcastState();
 }
@@ -1692,8 +1714,9 @@ function guestOnData(data){
   else if(data.type==='action'){if(!(state&&state.drawerId===myId))applyAction(data.action,false)}
   else if(data.type==='actions'){actions=data.actions||[];redoStack=[];redrawAll();updateUndoRedoBtns()}
   else if(data.type==='sfx'&&sfx[data.name])sfx[data.name]();
-  else if(data.type==='rejected'){toast(data.reason||'Could not join');leaveRoom();showScreen('home')}
-  else if(data.type==='kicked'){toast('You were voted out of the room');leaveRoom();showScreen('home')}
+  else if(data.type==='rejected'){const r=data.reason||'Could not join';leaveRoom();showScreen('home');toast(r)}
+  else if(data.type==='kicked'){leaveRoom();showScreen('home');toast('You were voted out of the room')}
+  else if(data.type==='room-closed'){leaveRoom();showScreen('home',false);toast('Host left — room closed')}
 }
 function sendToHost(msg){
   if(isHost){ // host acts locally through same handlers
@@ -1707,7 +1730,7 @@ function sendToHost(msg){
 }
 /* ---------- canvas ---------- */
 const board=$('board'),ctx=board.getContext('2d');
-let tool='brush',colour='#000000',brushSize=6,drawing=false,lastPt=null,curStrokeId=null,pendingPts=[],flushTimer=null;
+let tool='brush',colour='#000000',brushSize=6,drawing=false,lastPt=null,curStrokeId=null,pendingPts=[],flushTimer=null,strokeEmitted=false;
 function clearCanvasLocal(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,board.width,board.height)}
 clearCanvasLocal();
 function buildPalette(){
@@ -1782,8 +1805,8 @@ function broadcastActions(){
 function updateUndoRedoBtns(){
   const u=$('undoBtn'),r=$('redoBtn');if(!u||!r)return;
   const can=typeof canDraw==='function'&&canDraw();
-  u.disabled=!can||!actions.length;
-  r.disabled=!can||!redoStack.length;
+  u.disabled=!can;r.disabled=!can;
+  u.style.opacity=actions.length?'1':'.55';r.style.opacity=redoStack.length?'1':'.55';
 }
 function applyAction(action,fromGuest){
   // host receives drawer actions; guests receive relayed actions.
@@ -1826,7 +1849,14 @@ function emitAction(action){
 function flushPts(){
   if(!pendingPts.length)return;
   const pts=pendingPts;pendingPts=[];
-  if(pts.length<2){pendingPts=pts;return}
+  if(pts.length<2){
+    if(strokeEmitted)return; // trailing point of an emitted stroke
+    strokeEmitted=true;
+    emitAction({kind:'segs',strokeId:curStrokeId,pts:[[pts[0].x,pts[0].y],[pts[0].x,pts[0].y]],
+      colour:tool==='eraser'?'#ffffff':colour,size:tool==='eraser'?brushSize*2:brushSize});
+    return;
+  }
+  strokeEmitted=true;
   // One compact message per batch: [x,y] pairs, ~16ms cadence.
   emitAction({kind:'segs',strokeId:curStrokeId,pts:pts.map(p=>[p.x,p.y]),
     colour:tool==='eraser'?'#ffffff':colour,size:tool==='eraser'?brushSize*2:brushSize});
@@ -1838,7 +1868,7 @@ board.addEventListener('pointerdown',e=>{
   e.preventDefault();board.setPointerCapture(e.pointerId);
   const pt=ptFromEvent(e);
   if(tool==='fill'){emitAction({kind:'fill',pt:pt,colour:colour});return}
-  drawing=true;lastPt=pt;curStrokeId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  drawing=true;strokeEmitted=false;lastPt=pt;curStrokeId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
   pendingPts=[pt];
   drawSegment(pt,pt,tool==='eraser'?'#ffffff':colour,tool==='eraser'?brushSize*2:brushSize);
 });
@@ -1852,8 +1882,8 @@ board.addEventListener('pointermove',e=>{
 function endStroke(){if(drawing){flushPts();pendingPts=[];drawing=false}}
 board.addEventListener('pointerup',endStroke);
 board.addEventListener('pointercancel',endStroke);
-$('undoBtn').onclick=()=>{if(canDraw()&&actions.length)emitAction({kind:'undo'})};
-$('redoBtn').onclick=()=>{if(canDraw()&&redoStack.length)emitAction({kind:'redo'})};
+$('undoBtn').onclick=()=>{if(!canDraw())return;if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
+$('redoBtn').onclick=()=>{if(!canDraw())return;if(redoStack.length)emitAction({kind:'redo'});else toast('Nothing to redo')};
 updateUndoRedoBtns();
 $('clearBtn').onclick=()=>{if(canDraw())emitAction({kind:'clear'})};
 document.addEventListener('keydown',e=>{
@@ -1866,8 +1896,8 @@ document.addEventListener('keydown',e=>{
   else if(k==='r')$('redoBtn').click();
   else if(k==='c')$('clearBtn').click();
 });
-$('rateUpBtn').onclick=()=>{sendToHost({type:'rate',up:true});toast('👍 sent')};
-$('rateDownBtn').onclick=()=>{sendToHost({type:'rate',up:false});toast('👎 sent')};
+$('rateUpBtn').onclick=()=>{if(ratedThisTurn){toast('Already rated this turn');return}ratedThisTurn=true;sendToHost({type:'rate',up:true});toast('👍 sent')};
+$('rateDownBtn').onclick=()=>{if(ratedThisTurn){toast('Already rated this turn');return}ratedThisTurn=true;sendToHost({type:'rate',up:false});toast('👎 sent')};
 
 /* ---------- rendering ---------- */
 function enterGameUI(){
@@ -2016,18 +2046,20 @@ function renderState(s){
   $('lobbyPanel').classList.toggle('hidden',!inLobby);
   $('canvasWrap').classList.toggle('hidden',inLobby);
   $('toolbar').classList.toggle('hidden',!(s.phase==='drawing'&&s.drawerId===myId));
-  document.querySelector('.rate-box').style.display=s.phase==='drawing'?'':'none';
+  document.querySelector('.rate-box').style.display=(s.phase==='drawing'&&s.drawerId!==myId)?'':'none';
+  if(renderState._rateKey!==s.phase+'|'+s.drawerId){renderState._rateKey=s.phase+'|'+s.drawerId;ratedThisTurn=false}
   if(inLobby){
     if(!isHost||!$('hostSettings').contains(document.activeElement)&&document.activeElement!==$('setCustomWords'))
       applySettingsToUI(s.settings);
     const dis=!isHost;
     ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
       .forEach(id=>$(id).disabled=dis);
-    $('startGameBtn').disabled=!isHost||s.players.length<2;
+    $('startGameBtn').disabled=!isHost;
     $('startGameBtn').textContent=isHost?(s.players.length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
     $('lobbyStatus').textContent=s.players.length+' player(s) in room'+(isHost?(s.players.length<2?' — invite a friend to start.':' — ready, press Start.'):' — host will start the game.');
   }
   renderOverlay(s);
+  if(s.phase==='podium')saveBoardStatsFromState();
   updateUndoRedoBtns();
   maybeStartVoiceMesh(s);
 }
@@ -2039,7 +2071,7 @@ function renderOverlay(s){
     ov.classList.remove('hidden');ov.classList.remove('victory');
     if(s.drawerId===myId){
       ov.innerHTML='<h2>Choose a word</h2>'+
-        '<button type="button" class="refresh-words-btn"'+(s.wordRefreshUsed?' disabled':'')+'>'+
+        '<button type="button" class="refresh-words-btn">'+
         (s.wordRefreshUsed?'Refresh used':'🔄 Refresh words (1 time)')+'</button>'+
         '<div class="word-choices"></div>';
       const box=ov.querySelector('.word-choices');
@@ -2050,7 +2082,7 @@ function renderOverlay(s){
       });
       const refreshBtn=ov.querySelector('.refresh-words-btn');
       if(refreshBtn)refreshBtn.onclick=()=>{
-        if(s.wordRefreshUsed)return;
+        if(s.wordRefreshUsed){toast('Refresh already used this turn');return}
         refreshBtn.disabled=true;refreshBtn.textContent='Refresh used';
         sfx.click();sendToHost({type:'refreshWords'});
       };
@@ -2230,16 +2262,23 @@ updateMicBtn();
 
 /* ===== Leaderboards BAHAR home par (game ke andar nahi) ===== */
 function boardStats(){return store.get('boardStats',{})}
+let boardSnapshot={};
 function saveBoardStatsFromState(){
   if(!state||!state.players)return;
-  const all=boardStats();
+  const all=boardStats();let changed=false;
   state.players.forEach(p=>{
     const key=(p.friendCode||p.name||'').toString();if(!key)return;
+    const snapKey=(state.gameId||'room')+':'+key;
+    const snap=boardSnapshot[snapKey]||{wins:0,likes:0,dislikes:0};
+    const cur={wins:p.wins||0,likes:p.likes||0,dislikes:p.dislikes||0};
     const prev=all[key]||{name:p.name,wins:0,likes:0,dislikes:0};
-    all[key]={name:p.name,wins:Math.max(prev.wins||0,p.wins||0),
-      likes:Math.max(prev.likes||0,p.likes||0),dislikes:Math.max(prev.dislikes||0,p.dislikes||0)};
+    ['wins','likes','dislikes'].forEach(k=>{
+      const delta=Math.max(0,cur[k]-(snap[k]||0));
+      if(delta){prev[k]=(prev[k]||0)+delta;changed=true}
+    });
+    prev.name=p.name;all[key]=prev;boardSnapshot[snapKey]=cur;
   });
-  store.set('boardStats',all);
+  if(changed)store.set('boardStats',all);
 }
 function renderBoards(){
   saveBoardStatsFromState();

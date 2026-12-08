@@ -1048,3 +1048,8 @@ body.in-lobby #startGameBtn{background:linear-gradient(180deg,#ffec8a,#ffd23f 60
 .friend-avatar svg,.friend-avatar img{width:100%;height:100%;display:block}
 .p-avatar img,.chip-avatar img,.podium-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 button:disabled{opacity:.65;cursor:wait}
+
+/* BUILD 56: har button turant responsive — tap delay nahi, dabte hi feedback */
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .05s ease,filter .05s ease}
+button:active:not(:disabled){transform:scale(.96);filter:brightness(1.08)}
+a,input,select,textarea{touch-action:manipulation}
