@@ -1601,3 +1601,115 @@ body.in-game-screen{background:#fffdf6}
 
 body.on-home .menu-btn.play{grid-column:1;grid-row:1}
 body.on-home .menu-btn.create-home{grid-column:2;grid-row:1}
+
+/* ===== BUILD 20261208-39: fix round 4 render-level (logic untouched) ===== */
+/* 1 logo: no white oval, rotate -4, thick purple outline, peel corner */
+body.on-home .game-title.sticker-logo{background:none!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding:0!important;transform:rotate(-4deg);position:relative;
+  -webkit-text-stroke:4px #4c1d95;filter:drop-shadow(0 12px 0 rgba(76,29,149,.35)) drop-shadow(0 22px 26px rgba(20,10,60,.35));
+  text-shadow:5px 5px 0 #4c1d95,-4px -4px 0 #4c1d95,4px -4px 0 #4c1d95,-4px 4px 0 #4c1d95}
+body.on-home .game-title.sticker-logo::after{content:"";position:absolute;right:-.32em;bottom:-.12em;width:.42em;height:.42em;
+  background:linear-gradient(315deg,transparent 49%,#fff 50%,#e9d5ff 78%,#c4b5fd);clip-path:polygon(100% 0,0 100%,100% 100%);
+  filter:drop-shadow(-3px -3px 3px rgba(76,29,149,.45))}
+.splash-logo{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:rotate(-4deg)}
+/* doodles: tile hatao, individually scattered */
+.bg.doodle-bg{background-image:none!important;background-color:#3B5BFF}
+body.on-home .menu-scene::before{display:none!important}
+.doodle-field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.doodle-field span{position:absolute;color:#7d96ff;font-weight:900;line-height:1;text-shadow:0 0 0 #7d96ff}
+body:not(.on-home) .doodle-field{display:none}
+/* 2 splats asymmetric tall, connected drips in path, glossy highlight visible */
+body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:min(44dvh,400px);min-height:285px;overflow:visible}
+body.on-home .mode-splat{inset:-6% -3%;width:106%;height:112%}
+body.on-home .menu-btn.play{transform:rotate(-1.2deg)}
+body.on-home .menu-btn.create-home{transform:rotate(1.4deg)}
+body.on-home .menu-btn.play:hover{transform:rotate(-1.2deg) translateY(-5px) scale(1.03)}
+body.on-home .menu-btn.create-home:hover{transform:rotate(1.4deg) translateY(-5px) scale(1.03)}
+/* 3 pencil/tube overlap blob, stream andar, hover paint flow dikhe */
+body.on-home .char-left{left:clamp(0px,4vw,70px);bottom:15%;margin-right:-90px;z-index:9;width:clamp(240px,29vw,390px)}
+body.on-home .char-right{right:clamp(0px,4vw,70px);top:9%;margin-left:-90px;z-index:9;width:clamp(240px,29vw,390px)}
+body.on-home .side-char .paint-trail{stroke-dasharray:18 9;animation:paintFlow 1.1s linear infinite}
+.menu-scene:has(.menu-btn.play:hover) .char-left{transform:translate(84px,-26px) rotate(-13deg) scale(1.16)}
+.menu-scene:has(.menu-btn.create-home:hover) .char-right{transform:translate(-72px,42px) rotate(13deg) scale(1.16)}
+.menu-scene:has(.menu-btn.play:hover) .char-left .paint-trail,
+.menu-scene:has(.menu-btn.create-home:hover) .char-right .paint-trail{stroke-width:42;animation-duration:.28s}
+/* 4 top-left notebook/avatars float, no dark pill container; bottom host/spectator */
+body.on-home .home-friends-btn.notebook-btn{background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:0;padding:0;height:auto}
+body.on-home .notebook-icon{width:34px;height:44px;transform:rotate(-7deg);box-shadow:0 6px 0 rgba(36,27,77,.35)}
+body.on-home .home-avatars i{width:38px;height:38px}
+.home-bottom-icons{position:relative;z-index:5;width:min(900px,96vw);margin:8px auto 0;display:flex;justify-content:space-between;align-items:center}
+.home-host-icon{color:#fff;font-weight:900;text-shadow:0 3px 0 rgba(36,27,77,.6);display:flex;gap:7px;align-items:center}
+.home-spectator-icons{display:flex;gap:10px}
+.home-spectator-icons button{width:50px;height:50px;border-radius:50%;background:#241b4d;color:#ffd23f;
+  border:3px solid rgba(255,255,255,.75);font-size:22px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.home-spectator-icons button:hover{transform:scale(1.1) rotate(-4deg)}
+/* 5 setup compact, no scrollbar, small pill grid, cover na kare */
+body.on-home .menu-buttons .setup-card:not(.hidden){max-height:none!important;overflow:visible!important;
+  padding:30px 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;align-content:start}
+.setup-card .popup-title,.setup-card .setup-desc,.setup-card .setup-start,.setup-card .setup-alt{grid-column:1/-1}
+.setup-card .popup-title{font-size:23px;margin:0}
+.setup-card .setup-desc{font-size:12px;margin:0}
+.setup-card .setup-field{margin:0;min-width:0}
+.setup-card .setup-label{font-size:11px;letter-spacing:.4px}
+.setup-card .seg-row,.setup-card .pill-row{gap:4px}
+.setup-card .seg-row button,.setup-card .pill-row button{min-height:29px!important;padding:4px 8px!important;font-size:12px;border-width:2px}
+.setup-card .setup-start{padding:10px;margin-top:4px}
+.setup-card .setup-alt{margin-top:4px;padding-top:8px;gap:6px}
+.setup-card .setup-alt .menu-btn.small{min-height:36px;padding:7px}
+.setup-card .setup-alt .join-row input{padding:7px 9px}
+/* 6 start scene paper + logo/menu/alarm/word slots */
+.game-start-scene .start-logo{transform:rotate(-4deg);-webkit-text-stroke:2px #4c1d95;
+  text-shadow:3px 3px 0 #4c1d95,-2px -2px 0 #4c1d95,2px -2px 0 #4c1d95,-2px 2px 0 #4c1d95}
+.game-start-scene .start-timer-deco{font-size:26px;padding:9px 22px}
+.game-start-scene .start-clock{width:30px;height:30px;background:#7c3aed;border:4px solid #ffd23f;position:relative}
+.game-start-scene .start-word-deco{align-items:end}
+.game-start-scene .start-word-deco i{display:grid;place-items:center;font-style:normal;font-weight:900;font-size:34px;color:#7c3aed}
+.start-score-deco{color:#16a34a;font-size:30px;font-weight:900;margin-left:8px}
+.game-start-scene .start-scene-title{margin-top:70px}
+/* 7 word slots underline, revealed purple, green score hamesha paas */
+#screen-game .hint-box{display:flex;flex-direction:column;align-items:center}
+#screen-game .hint-text{display:flex;justify-content:center;align-items:end;flex-wrap:wrap}
+#screen-game .hint-word{display:inline-flex;align-items:end}
+#screen-game .hint-letter{display:inline-grid;place-items:end center;min-width:.82em;min-height:1.08em;
+  border-bottom:7px solid #241b4d;color:#241b4d}
+#screen-game .hint-letter.revealed{color:#7c3aed;border-bottom-color:#7c3aed}
+#screen-game .word-actions{display:flex;align-items:center;gap:12px;justify-content:center;min-height:44px}
+#screen-game .score-pop{display:inline-block!important;color:#16a34a;font-size:36px;font-weight:900}
+/* 8 guess form paper bottom-right, status bottom-left, live guess; chat alag visible */
+#screen-game .canvas-wrap .paper-guess-form{position:absolute;right:14px;bottom:14px;z-index:10;width:min(360px,58%);
+  display:flex;gap:6px;align-items:center;margin:0;background:#fffdf6;border:4px solid #7c3aed;border-radius:18px;
+  padding:6px;box-shadow:0 5px 0 rgba(124,58,237,.45)}
+#screen-game .paper-guess-form input{flex:1;min-width:0;border:0;outline:none;background:transparent;
+  font-family:"Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,sans-serif;font-weight:700;padding:9px}
+#screen-game .paper-guess-form .counter{display:none}
+#screen-game .paper-guess-form button[type=submit]{background:#7c3aed;color:#fff;border-radius:11px;padding:9px 16px;font-weight:900}
+#screen-game .drawing-notebook{left:14px;bottom:14px;z-index:10}
+#screen-game .latest-guess-paper{right:16px;bottom:92px;z-index:10}
+#screen-game .chat-panel{display:flex;flex-direction:column}
+/* 9 full-bleed paper, no gray gutters, small paper buttons, panels visible */
+body.in-game-screen main{max-width:none;margin:0;padding:0}
+#screen-game{gap:0}
+#screen-game .game-grid{gap:8px;margin-top:0;padding:0 8px 8px}
+#screen-game .canvas-panel{padding:0!important;background:transparent!important}
+#screen-game .canvas-wrap{border:0!important;border-radius:6px;box-shadow:none!important;background:#fffdf6}
+#screen-game .canvas-share{top:8px;right:8px;padding:6px 14px;font-size:13px;border-width:2px;box-shadow:0 3px 0 #241b4d}
+#screen-game .rate-box{top:48px;right:8px;gap:5px}
+#screen-game .rate-box button{height:30px;padding:0 9px;font-size:12px;border-width:2px;box-shadow:0 3px 0 #241b4d}
+#screen-game .room-box{max-width:250px;gap:5px}
+#screen-game .room-box .small-btn,#screen-game .room-box .pill-btn{padding:6px 10px;font-size:12px}
+#screen-game .players-panel,#screen-game .chat-panel{background:#fffdf6!important;border:3px solid rgba(36,27,77,.28)}
+@media(max-width:640px){
+  body.on-home .char-left{width:185px;left:-28px;bottom:16%}
+  body.on-home .char-right{width:185px;right:-24px;top:10%}
+  body.on-home .menu-btn.play,body.on-home .menu-btn.create-home{height:clamp(255px,36dvh,320px);min-height:255px}
+  .home-spectator-icons button{width:44px;height:44px}
+  body.on-home .menu-buttons .setup-card:not(.hidden){grid-template-columns:1fr 1fr;max-height:none!important}
+  #screen-game .canvas-wrap .paper-guess-form{right:6px;bottom:6px;width:min(300px,72%);padding:4px}
+  #screen-game .paper-guess-form input{font-size:16px;padding:7px}
+  #screen-game .drawing-notebook{left:6px;bottom:64px}
+  #screen-game .latest-guess-paper{bottom:70px;right:8px}
+  #screen-game .game-grid{padding:0 4px 4px;gap:4px}
+  .game-start-scene .start-timer-deco{top:58px;font-size:20px}
+  .game-start-scene .start-word-deco{top:112px}
+}

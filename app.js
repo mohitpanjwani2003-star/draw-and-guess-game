@@ -1221,6 +1221,8 @@ $('setupClose').onclick=()=>$('setupCard').classList.add('hidden');
 $('setupJoinBtn').onclick=()=>{requireIdentity(()=>{if(aiMode)quitAiMode();$('setupCard').classList.add('hidden');joinRoom($('setupJoinCode').value)})};
 $('setupAiBtn').onclick=()=>{requireIdentity(()=>{$('setupCard').classList.add('hidden');startAiMode()})};
 const _hfb=$('homeFriendsBtn');if(_hfb)_hfb.onclick=()=>toggleHomeFriends();
+const _hsi=$('homeSpectatorIcon');if(_hsi)_hsi.onclick=()=>toast('Spectator mode — game join karke dekho 👁');
+const _hii=$('homeInviteIcon');if(_hii)_hii.onclick=()=>toggleHomeFriends();
 const _fdb=$('freeDrawBtn');if(_fdb)_fdb.onclick=()=>requireIdentity(()=>startAiMode());
 $('setupStartBtn').onclick=()=>{
   saveSetupSettings();
@@ -1996,8 +1998,7 @@ function showBubble(playerId,text){
 }
 function hintHTML(s){
   if(s.phase==='choosing'){const d=s.players.find(p=>p.id===s.drawerId);return esc(s.drawerId===myId?'Choose a word':((d?d.name:'Someone')+' is choosing a word'))}
-  const group=(chars,count)=>'<span class="hint-word">'+chars.map(c=>'<span class="hint-letter'+(c.revealed?' revealed':'')+'">'+esc(c.ch)+'</span>').join('')+
-    '<sup class="hint-count">'+count+'</sup></span>';
+  const group=(chars,count)=>'<span class="hint-word">'+chars.map(c=>'<span class="hint-letter'+(c.revealed?' revealed':'')+'">'+esc(c.ch)+'</span>').join('')+'</span>';
   if(s.word){
     let idx=0;
     const showAll=s.guessed.includes(myId)||s.drawerId===myId||s.phase==='turnEnd'||s.phase==='podium';
@@ -2010,7 +2011,7 @@ function hintHTML(s){
   }
   if(s.hintParts&&s.hintParts.length)
     return s.hintParts.map(x=>group(x.chars.map(c=>typeof c==='string'?{ch:c==='_'?'':c,revealed:c!=='_'}:c),x.count)).join('<span class="hint-gap"></span>');
-  return esc(s.hintDisplay||'_ _ _');
+  const hd=String(s.hintDisplay||'').replace(/_/g,'').trim();return hd?esc(hd):group([{ch:'',revealed:false},{ch:'A',revealed:true},{ch:'',revealed:false}],3);
 }
 function renderState(s){
   if(!s)return;
@@ -2041,9 +2042,10 @@ function renderState(s){
   if(hintEl._lastHtml!==_hintHtml){hintEl._lastHtml=_hintHtml;hintEl.innerHTML=_hintHtml;
     hintEl.classList.remove('hint-write');void hintEl.offsetWidth;hintEl.classList.add('hint-write')}
   const _nb=$('drawingNotebook');
-  if(_nb){const _drawing=s.phase==='drawing'&&s.drawerId===myId;
+  if(_nb){const _drawing=s.phase==='drawing';const _drawer=s.players.find(p=>p.id===s.drawerId);
     _nb.classList.toggle('hidden',!_drawing);
-    if(_drawing)$('notebookSubject').textContent=s.word||''}
+    if(_drawing){$('notebookLabel').textContent=s.drawerId===myId?'You are drawing':((_drawer?_drawer.name:'Someone')+' is drawing');
+      $('notebookSubject').textContent=s.drawerId===myId?(s.word||''):''}}
   const _skip=$('skipWordBtn');
   if(_skip)_skip.classList.toggle('hidden',!(s.phase==='drawing'&&s.drawerId===myId));
   $('playerCount').textContent='('+s.players.length+'/'+s.settings.maxPlayers+')';
@@ -2198,7 +2200,7 @@ let scorePopTimer=null;
 function showScorePop(text){
   const el=$('scorePop');if(!el)return;
   el.textContent=text;el.classList.remove('hidden','pop');void el.offsetWidth;el.classList.add('pop');
-  clearTimeout(scorePopTimer);scorePopTimer=setTimeout(()=>el.classList.add('hidden'),2400);
+  clearTimeout(scorePopTimer);
 }
 function skipWordHost(p){
   if(!isHost||!state||state.phase!=='drawing'||state.drawerId!==p.id)return;
