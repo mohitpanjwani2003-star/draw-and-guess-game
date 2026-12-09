@@ -1066,3 +1066,5 @@ body:not(.in-game-screen) #deafenBtn{display:none}
 /* BUILD 68 perf: will-change layers kam, hidden tab par animation band */
 .doodle-field,.doodle-field span svg{will-change:auto}
 body.perf-paused *,body.perf-paused *::before,body.perf-paused *::after{animation-play-state:paused!important}
+
+.secret-word-banner{margin-top:2px;font-weight:900;font-size:15px;color:#fde68a;text-shadow:0 1px 6px rgba(0,0,0,.45);letter-spacing:.02em}

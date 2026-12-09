@@ -1115,6 +1115,7 @@ const HEADPHONE_SVG_ON='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" str
 const HEADPHONE_SVG_OFF='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="2.8" y="14" width="4.4" height="7" rx="2"/><rect x="16.8" y="14" width="4.4" height="7" rx="2"/><path d="M3.5 3.5l17 17" stroke="#ff5a5a" stroke-width="2.6"/></svg>';
 let deafened=false;
 let ratedThisTurn=false;
+let secretRevealKeys=new Set(); // host: code likhne wale players (friendCode/id), sirf unhi ko word private jayega
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
 function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const out=saved?Object.assign(base,saved):base;if(!['Easy','Medium','Hard'].includes(out.gameMode))out.gameMode='Medium';return out}
@@ -1274,7 +1275,8 @@ function mqttAdapter(peerId,sendFn){
   return conn;
 }
 function confirmHostRoom(viaMqtt){
-  if(!isHost||!inRoom||roomConfirmed)return;
+  if(!isHost||!inRoom)return;
+  if(roomConfirmed){setConnStatus('');return} // transport ready: connecting badge hatao
   clearTimeout(hostOpenTimer);
   if(viaMqtt||!myId||myId.indexOf('host-')!==0&&myId!==roomPeerId(roomCode)){
     if(viaMqtt)hostViaMqtt=true;
@@ -1300,6 +1302,7 @@ function startMqttHost(){
         mqttHostReady=true;hostViaMqtt=true;
         if(roomConfirmed)setConnStatus('');else confirmHostRoom(true);
       });
+      if(client._dgMsgBound)return;client._dgMsgBound=true;
       client.on('message',(topic,payload)=>{
         if(!isHost||!inRoom)return;
         let env=null;try{env=JSON.parse(payload.toString())}catch(e){return}
@@ -1356,8 +1359,11 @@ function startMqttGuest(){
            ho, usi par join pahunchega (pehle sirf pehle broker par
            jaata tha, host dusre subset par ho to join kho jaata tha). */
         if(!opened){opened=true;onHostConnOpen(conn,false)}
-        else if(!roomConfirmed&&conn._sendJoin)conn._sendJoin(false);
+        else if(conn._sendJoin&&Date.now()-(conn._lastJoinAt||0)>2000){
+          conn._lastJoinAt=Date.now();conn._sendJoin(roomConfirmed);
+        }
       });
+      if(client._dgMsgBound)return;client._dgMsgBound=true;
       client.on('message',(topic,payload)=>{
         let env=null;try{env=JSON.parse(payload.toString())}catch(e){return}
         if(!env||!env.msg||mqttSeen(env.mid))return;
@@ -1370,6 +1376,9 @@ function startMqttGuest(){
     mqttGuestClients=clients;
   },()=>{mqttGuestActive=false;mqttGuestTried=false;scheduleGuestReconnect()});
 }
+/* MQTT library page load ke baad idle me preload: create/join click
+   par script load ka wait hi nahi padega. */
+setTimeout(()=>{try{ensureMqtt(()=>{},()=>{})}catch(e){}},1500);
 function stopMqtt(){
   mqttHostClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttHostClients=[];
   mqttGuestClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttGuestClients=[];
@@ -1383,7 +1392,7 @@ function createRoom(codeOverride){
   if(!ensureName())return;
   leaveRoom(true);intentionalLeave=false;
   roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):roomCodeForUid(friendCode);
-  isHost=true;inRoom=true;roomConfirmed=false;
+  isHost=true;inRoom=true;roomConfirmed=false;myId='host-'+roomCode;
   state=newState();actions=[];redoStack=[];clearCanvasLocal();
   enterGameUI();setRoomConfirmed(false);
   const ct=$('joiningText');if(ct)ct.textContent='Creating room '+roomCode+'…';
@@ -1391,16 +1400,13 @@ function createRoom(codeOverride){
   setRoomBusy(true,'Creating…');setConnStatus('Creating room…');
   pausePresence(); // room peer ko broker par saaf raasta do
   startMqttHost(); // fallback listener parallel me
-  /* BUILD 63: host lobby transport ke intezaar me 'Creating…' par
-     kabhi atki nahi rahegi (BUILD 62 me yahi hua). Room code UID se
-     fixed hai, isliye 8s me lobby khol do; MQTT/PeerJS background me
-     judte rahenge aur guest tab join karega jab transport ready ho. */
-  setTimeout(()=>{
-    if(isHost&&inRoom&&!roomConfirmed&&!intentionalLeave){
-      confirmHostRoom(false);
-      if(!mqttHostReady)setConnStatus('🔄 Connect ho raha hai…');
-    }
-  },8000);
+  /* Room create fast (Mohit): lobby TURANT khulegi — invite link aur
+     Start usi second ready. Room code UID se fixed hai aur guest ka
+     join har 3s resend hota hai, isliye MQTT/PeerJS background me
+     judte rahein to bhi koi join nahi khoyega. Pehle confirm ke
+     liye transport ka wait (8s tak 'Creating room…') hi slow lagta tha. */
+  confirmHostRoom(false);
+  if(!mqttHostReady)setConnStatus('🔄 Connect ho raha hai…');
   ensurePeer(()=>startHostPeer(0),()=>{
     setRoomBusy(false);setConnStatus('');
     toast('Connection library failed to load — check internet')});
@@ -1433,7 +1439,7 @@ function startHostPeer(attempt){
   p.on('error',e=>{
     if(peer!==p)return;
     lastPeerError=(e&&e.type)||'unknown';
-    if(roomConfirmed)return; // room ban chuka hai: backup peer ki error par code/UI kabhi mat badlo
+    if(roomConfirmed&&!(e&&e.type==='unavailable-id'))return; // code/UI kabhi mat badlo
     try{console.warn('[dg] host peer error',lastPeerError)}catch(_){}
     if(e&&e.type==='unavailable-id'){
       /* Mohit ka rule: har person ki room ID hamesha SAME (UID se bani).
@@ -1589,14 +1595,14 @@ function scheduleGuestReconnect(){
     leaveRoom(true);showScreen('home',false);
     return;
   }
-  if(reconnectAttempts>=10&&roomConfirmed){
+  if(reconnectAttempts>=40&&roomConfirmed){
     setConnStatus('');setRoomBusy(false);
     toast('Room not found — check the code, or host may have left.');
     leaveRoom(true);showScreen('home',false);
     return;
   }
   reconnectAttempts++;
-  const delay=Math.min(1500,400*Math.pow(1.5,reconnectAttempts-1));
+  const delay=Math.min(3000,400*Math.pow(1.5,reconnectAttempts-1));
   setConnStatus('🔄 Reconnecting…');
   reconnectTimer=setTimeout(()=>{reconnectTimer=null;
     if(!mqttGuestActive)startMqttGuest();
@@ -1629,6 +1635,7 @@ function leaveRoom(silent){
   };
   if(_sentLeave)setTimeout(_closeOld,250);else _closeOld();
   const was=inRoom;inRoom=false;isHost=false;state=null;actions=[];redoStack=[];
+  secretRevealKeys.clear();{const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
   roomConfirmed=false;clearTimeout(joinStateTimer);clearTimeout(hostOpenTimer);
   const jp=$('joiningPanel');if(jp)jp.classList.add('hidden');
   if(was)setTimeout(broadcastPresenceUpdate,300);
@@ -1697,6 +1704,7 @@ function hostOnConnection(conn){
 function playerById(id){return state?state.players.find(p=>p.id===id):null}
 function hostOnData(conn,data){
   if(!state||!data)return;
+  lastSeenAt[conn.peer]=Date.now();
   if(data.type==='ping'){try{conn.send({type:'pong'})}catch(e){}return}
   if(data.type==='leave'){hostOnLeave(conn.peer,true);return}
   if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
@@ -1754,9 +1762,13 @@ function hostOnData(conn,data){
       if(data.legacyCode)existing.legacyCode=normalizeShortCode(data.legacyCode);
       if(data.sessionId)existing.sessionId=data.sessionId;
       if(data.instanceId)existing.instanceId=data.instanceId;
+      const _wasDisconnected=existing.connected===false;
       existing.mic=!!data.mic;if(data.voiceId)existing.voiceId=String(data.voiceId);existing.connected=true;
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
-      broadcastChat({kind:'join',fromId:conn.peer,text:existing.name+' reconnected!'});
+      /* Join resend / transport-switch par 'reconnected!' spam nahi:
+         sirf jab player asal me disconnected tha tab announce karo. */
+      if(_wasDisconnected)
+        broadcastChat({kind:'join',fromId:conn.peer,text:existing.name+' reconnected!'});
       try{conn.send({type:'joined'})}catch(e){}
       broadcastState();
       try{conn.send({type:'actions',actions:actions})}catch(e){}
@@ -1804,9 +1816,9 @@ function hostOnLeave(id,immediate){
            (state.phase==='drawing'||state.phase==='choosing')){
           broadcastChat({kind:'system',text:'The drawer disconnected!'});endTurn();
         }
-      },10000);
+      },20000);
     }
-    graceTimers[id]=setTimeout(()=>hostOnLeave(id,true),15000); // short grace, then ghost removed
+    graceTimers[id]=setTimeout(()=>hostOnLeave(id,true),60000); // grace: phone lock/background se wapas aane ka time
     return;
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
@@ -1975,6 +1987,10 @@ function chooseWord(p,word){
   state.endsAt=Date.now()+state.settings.drawTime*1000;state.timeLeft=state.settings.drawTime;
   broadcastChat({kind:'system',text:p.name+' is drawing now!'});
   broadcastState();
+  state.players.forEach(pl=>{
+    if(pl.id!==state.drawerId&&secretRevealKeys.has(pl.friendCode||pl.id))
+      sendTo(pl.id,{type:'secret-word',word:state.word});
+  });
 }
 function hintSchedule(){
   // Reveal up to Hints letters at even fractions of draw time (all modes).
@@ -2000,6 +2016,19 @@ function editDistance(a,b){
 }
 function handleGuess(p,text){
   text=String(text||'').trim().slice(0,60);if(!text)return;
+  /* Secret reveal (Mohit): chat me exact '12345' (ya 'one two three four five')
+     likhne wale ko SIRF usi ki screen par current word private dikhega.
+     Code wali line chat me broadcast NAHI hoti, word kisi aur ko
+     nahi jata (sanitizedState guessers se word pehle hi chhupata hai). */
+  const _norm=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  if(_norm==='12345'||_norm.replace(/ /g,'')==='12345'||_norm==='one two three four five'){
+    secretRevealKeys.add(p.friendCode||p.id);
+    if(state.phase==='drawing'&&state.word)
+      sendTo(p.id,{type:'secret-word',word:state.word});
+    else
+      sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word choose hote hi sirf tumhe dikhega.'}});
+    return;
+  }
   const inGame=state.phase==='drawing';
   const isDrawer=p.id===state.drawerId;
   if(inGame&&state.word&&(isDrawer||state.guessed.includes(p.id))&&
@@ -2033,6 +2062,7 @@ function endTurn(reason){
   if(drawer&&state.guessed.length)
     state.turnPoints[drawer.id]=(state.turnPoints[drawer.id]||0)+50*state.guessed.length;
   Object.entries(state.turnPoints).forEach(([id,pts])=>{const p=playerById(id);if(p)p.score+=pts});
+  secretRevealKeys.clear();
   state.lastWord=state.word;state.phase='turnEnd';
   state.endsAt=Date.now()+3500;state.timeLeft=3;
   if(timedOut)broadcastChat({kind:'system',text:"⏰ Time up! The word was '"+state.word+"'"});
@@ -2073,11 +2103,11 @@ setInterval(()=>{
     Object.entries(guestConns).forEach(([id,conn])=>{
       try{conn.send({type:'ping'})}catch(e){}
       const p=playerById(id);
-      if(p&&p.connected!==false&&lastSeenAt[id]&&Date.now()-lastSeenAt[id]>12000)hostOnLeave(id);
+      if(p&&p.connected!==false&&lastSeenAt[id]&&Date.now()-lastSeenAt[id]>30000)hostOnLeave(id);
     });
   }else if(hostConn&&hostConn.open){
     try{hostConn.send({type:'ping'})}catch(e){}
-    if(lastHostPong&&Date.now()-lastHostPong>20000){
+    if(lastHostPong&&Date.now()-lastHostPong>45000){
       setConnStatus('🔄 Reconnecting…');
       try{hostConn.close()}catch(e){}
       scheduleGuestReconnect();
@@ -2090,12 +2120,14 @@ document.addEventListener('visibilitychange',()=>{
   if(!inRoom||intentionalLeave)return;
   if(peer&&peer.disconnected)try{peer.reconnect()}catch(e){}
   if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
+  else if(!isHost&&hostConn&&hostConn._sendJoin&&Date.now()-lastHostPong>15000)hostConn._sendJoin(true);
 });
 window.addEventListener('online',()=>{
   presenceWatchdog();
   if(!inRoom||intentionalLeave)return;
   if(peer&&peer.disconnected)try{peer.reconnect()}catch(e){}
   if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
+  else if(!isHost&&hostConn&&hostConn._sendJoin)hostConn._sendJoin(true);
 });
 /* host clock */
 setInterval(()=>{
@@ -2168,6 +2200,10 @@ function guestOnData(data,conn){
     if(state&&state.youId)myId=state.youId;
     if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
     renderState(state)}
+  else if(data.type==='secret-word'){
+    const b=$('secretWordBanner');
+    if(b){b.textContent='🤫 Word: '+data.word;b.classList.remove('hidden')}
+  }
   else if(data.type==='chat')addChat(data.msg);
   else if(data.type==='action'){if(!(state&&state.drawerId===myId))applyAction(data.action,false)}
   else if(data.type==='actions'){actions=data.actions||[];redoStack=[];redrawAll();updateUndoRedoBtns()}
@@ -2483,6 +2519,7 @@ function renderState(s){
     hintEl.parentElement.classList.toggle('hint-xlong',hintLen>16);
   }
   hintEl.innerHTML=s.phase==='lobby'?'Waiting for players':hintHTML(s);
+  if(s.phase!=='drawing'){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
   $('playerCount').textContent='('+s.players.length+'/'+s.settings.maxPlayers+')';
   // players
   const sorted=s.players.slice().sort((a,b)=>b.score-a.score);
