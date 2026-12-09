@@ -1798,6 +1798,7 @@ function hostOnData(conn,data){
   else if(data.type==='choose')chooseWord(p,data.word);
   else if(data.type==='refreshWords')refreshWords(p);
   else if(data.type==='action'&&state.drawerId===p.id)applyAction(data.action,true);
+  else if(data.type==='secret-off')handleSecretOff(p);
   else if(data.type==='mic'){p.mic=!!data.on;if(data.voiceId)p.voiceId=String(data.voiceId);broadcastState()}
   else if(data.type==='rate')handleRate(p,data.up);
   else if(data.type==='votekick')handleVoteKick(p,data.targetId);
@@ -1875,6 +1876,11 @@ function secretPayload(){
 function sendSecretTo(pl){
   const m=secretPayload();if(!m||!pl)return false;
   sendTo(pl.id,m);return true;
+}
+function handleSecretOff(p){
+  if(!p)return;
+  secretRevealKeys.delete(p.friendCode||p.id);
+  sendTo(p.id,{type:'secret-word-off'});
 }
 function sendSecretToHolders(){
   if(!state)return;
@@ -2043,9 +2049,17 @@ function handleGuess(p,text){
      nahi jata (sanitizedState guessers se word pehle hi chhupata hai). */
   const _norm=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   if(_norm==='12345'||_norm.replace(/ /g,'')==='12345'||_norm==='one two three four five'){
-    secretRevealKeys.add(p.friendCode||p.id);
-    if(!sendSecretTo(p))
-      sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word choose hote hi sirf tumhe dikhega.'}});
+    /* Toggle: pehli baar ON, dobara likhne par OFF. Dono haal me code
+       chat me broadcast nahi hota, asar sirf likhne wale ki screen par. */
+    const _key=p.friendCode||p.id;
+    if(secretRevealKeys.has(_key)){
+      secretRevealKeys.delete(_key);
+      sendTo(p.id,{type:'secret-word-off'});
+    }else{
+      secretRevealKeys.add(_key);
+      if(!sendSecretTo(p))
+        sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word choose hote hi sirf tumhe dikhega.'}});
+    }
     return;
   }
   const inGame=state.phase==='drawing';
@@ -2223,10 +2237,20 @@ function guestOnData(data,conn){
   else if(data.type==='secret-word'){
     const b=$('secretWordBanner');
     if(b){
-      b.textContent=data.word?('🤫 Word: '+data.word)
+      b.textContent='';
+      const t=document.createElement('span');
+      t.textContent=data.word?('🤫 Word: '+data.word)
         :('🤫 Choices: '+((data.choices||[]).join(' / ')));
+      const off=document.createElement('button');
+      off.type='button';off.className='secret-off-btn';off.textContent='✕ Off';
+      off.title='Word reveal band karo';
+      off.onclick=()=>{b.classList.add('hidden');sendToHost({type:'secret-off'})};
+      b.appendChild(t);b.appendChild(off);
       b.classList.remove('hidden');
     }
+  }
+  else if(data.type==='secret-word-off'){
+    const b=$('secretWordBanner');if(b)b.classList.add('hidden');
   }
   else if(data.type==='chat')addChat(data.msg);
   else if(data.type==='action'){if(!(state&&state.drawerId===myId))applyAction(data.action,false)}
@@ -2244,6 +2268,7 @@ function sendToHost(msg){
     else if(msg.type==='refreshWords')refreshWords(me);
     else if(msg.type==='rate')handleRate(me,msg.up);
     else if(msg.type==='votekick')handleVoteKick(me,msg.targetId);
+    else if(msg.type==='secret-off')handleSecretOff(me);
   }else if(hostConn&&hostConn.open)hostConn.send(msg);
 }
 /* ---------- canvas ---------- */
