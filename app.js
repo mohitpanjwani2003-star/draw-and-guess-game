@@ -1366,10 +1366,9 @@ function startHostPeer(attempt){
     /* Broker open hi nahi hua: fresh peer se retry, Creating par atka nahi. */
     try{p.destroy()}catch(e){}
     if(mqttHostReady){confirmHostRoom(true);return}
-    if(attempt<2)startHostPeer(attempt+1);
-    else if(!roomConfirmed){setRoomBusy(false);setConnStatus('');
-      toast('Room create nahi hua'+(lastPeerError?' ('+lastPeerError+')':'')+' — internet check karke phir try karo');
-      leaveRoom(true);showScreen('home',false)}
+    /* Room ID hamesha same: timeout par bhi usi code se retry, code
+       badal kar naya room kabhi nahi. User chahe to khud leave kare. */
+    if(!roomConfirmed)startHostPeer(attempt+1);
   },8000);
   p.on('open',id=>{
     if(peer!==p)return;
@@ -1387,20 +1386,14 @@ function startHostPeer(attempt){
     lastPeerError=(e&&e.type)||'unknown';
     if(roomConfirmed)return; // room ban chuka hai: backup peer ki error par code/UI kabhi mat badlo
     try{console.warn('[dg] host peer error',lastPeerError)}catch(_){}
-    if(e&&e.type==='unavailable-id'&&attempt<6){
-      /* Purani session room ID pakde hai: thodi der retry, phir naya
-         room code le lo — lobby khula par room register na ho, yehi
-         guest join fail ki asal wajah thi. */
-      setConnStatus('Creating room…');
-      setTimeout(()=>{try{p.destroy()}catch(_){}startHostPeer(attempt+1)},600);
-    }else if(e&&e.type==='unavailable-id'){
-      roomCode=randNumericUid();if(roomCode===friendCode)roomCode=randNumericUid();
-      $('roomCodeText').textContent='Room '+roomCode;
-      $('lobbyRoomCode').textContent='Room '+roomCode;
-      $('inviteLinkInput').value=roomLink();
-      toast('Naya room code mila: '+roomCode);
-      try{p.destroy()}catch(_){}
-      startHostPeer(0);
+    if(e&&e.type==='unavailable-id'){
+      /* Mohit ka rule: har person ki room ID hamesha SAME (UID se bani).
+         Purani session room ID pakde hai to code KABHI mat badlo —
+         usi code par retry karte raho jab tak purani session chhode.
+         (MQTT host parallel me confirm kar de to ye peer sirf backup hai.) */
+      setConnStatus('Creating room '+roomCode+'…');
+      const delay=Math.min(5000,600+attempt*600);
+      setTimeout(()=>{try{p.destroy()}catch(_){}startHostPeer(attempt+1)},delay);
     }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       setConnStatus('🔄 Reconnecting…');
       setTimeout(()=>{try{if(p.disconnected)p.reconnect()}catch(_){}},1000);
