@@ -2215,8 +2215,11 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));
 });
 function canDraw(){return state&&state.phase==='drawing'&&state.drawerId===myId}
+let boardRect=null;
+addEventListener('resize',()=>{boardRect=null});
+addEventListener('scroll',()=>{boardRect=null},{passive:true});
 function ptFromEvent(e){
-  const r=board.getBoundingClientRect();
+  const r=boardRect||(boardRect=board.getBoundingClientRect());
   const rx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),ry=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
   return{x:Math.round(rx*10000)/10000,y:Math.round(ry*10000)/10000};
 }
@@ -2322,6 +2325,7 @@ function flushPts(){
   pendingPts=[pts[pts.length-1]];
 }
 board.addEventListener('pointerdown',e=>{
+  boardRect=null;
   if(!canDraw())return;
   e.preventDefault();board.setPointerCapture(e.pointerId);
   const pt=ptFromEvent(e);
@@ -2872,3 +2876,8 @@ function renderBoards(){
   if(close&&panel)close.onclick=()=>panel.classList.add('hidden');
 })();
 window.__dgAudioState=()=>({unlocked:audioUnlocked,state:audioCtx?audioCtx.state:'none',volume:volume,muted:muted,masterGain:masterGain?masterGain.gain.value:0});
+
+/* BUILD 68 perf: tab hidden ho to saari animation pause (CPU/battery) */
+document.addEventListener('visibilitychange',()=>{
+  document.body.classList.toggle('perf-paused',document.visibilityState!=='visible');
+});

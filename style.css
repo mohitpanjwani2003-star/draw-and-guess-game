@@ -1062,3 +1062,7 @@ a,input,select,textarea{touch-action:manipulation}
 body:not(.in-game-screen) #deafenBtn{display:none}
 .mic-badge{display:inline-flex;vertical-align:-3px;color:#22c55e}
 .mic-badge .mic-ico{width:15px;height:15px;display:block}
+
+/* BUILD 68 perf: will-change layers kam, hidden tab par animation band */
+.doodle-field,.doodle-field span svg{will-change:auto}
+body.perf-paused *,body.perf-paused *::before,body.perf-paused *::after{animation-play-state:paused!important}
