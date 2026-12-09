@@ -449,15 +449,23 @@ const PEER_CONFIG={debug:0,config:{iceServers:[
 /* PeerJS loads async so a slow CDN can never make buttons look dead.
    Create/Join wait for it here (with visible feedback), not at page load. */
 let peerScriptPromise=null;
+function loadScriptFallback(urls){
+  return new Promise((res,rej)=>{
+    let i=0;const tryNext=()=>{
+      if(i>=urls.length){rej(new Error('script load'));return}
+      const sc=document.createElement('script');
+      sc.src=urls[i++];
+      sc.onload=()=>res();sc.onerror=()=>{sc.remove();tryNext()};
+      document.head.appendChild(sc);
+    };tryNext();
+  });
+}
 function ensurePeer(cb,onFail){
   if(typeof Peer!=='undefined'){cb();return}
   if(!peerScriptPromise){
-    peerScriptPromise=new Promise((res,rej)=>{
-      const sc=document.createElement('script');
-      sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-      sc.onload=()=>res();sc.onerror=()=>{peerScriptPromise=null;rej(new Error('peerjs load'))};
-      document.head.appendChild(sc);
-    });
+    peerScriptPromise=loadScriptFallback(['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+      'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'])
+      .catch(e=>{peerScriptPromise=null;throw e});
   }
   peerScriptPromise.then(cb).catch(()=>{if(onFail)onFail()});
 }
@@ -1166,24 +1174,24 @@ function setRoomBusy(on,label){
 let mqttScriptPromise=null,mqttHostClients=[],mqttGuestClients=[];
 let mqttHostReady=false,mqttGuestActive=false,mqttGuestTried=false,hostViaMqtt=false;
 let mqttHostConns={}; // guestId -> conn adapter
+let mqttGuestConn=null,peerGuestConn=null,mqttGuestId='';
+const myInstanceId='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); // per page-load, duplicate-transport pehchan
 let mqttSeenIds=new Set();
 let joinDeadlineTimer=null;
 let lastPeerError='';
 function ensureMqtt(cb,onFail){
   if(typeof mqtt!=='undefined'){cb();return}
   if(!mqttScriptPromise){
-    mqttScriptPromise=new Promise((res,rej)=>{
-      const sc=document.createElement('script');
-      sc.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
-      sc.onload=()=>res();sc.onerror=()=>{mqttScriptPromise=null;rej(new Error('mqtt load'))};
-      document.head.appendChild(sc);
-    });
+    mqttScriptPromise=loadScriptFallback(['https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js',
+      'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'])
+      .catch(e=>{mqttScriptPromise=null;throw e});
   }
   mqttScriptPromise.then(cb).catch(()=>{if(onFail)onFail()});
 }
 const MQTT_BROKERS=[
   'wss://mqtt.eclipseprojects.io:443/mqtt',
   'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker-cn.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt',
   'wss://test.mosquitto.org:8081/mqtt'];
 const mqttBase=()=>'dg2drawguess/room/'+String(roomCode).toLowerCase();
@@ -1196,7 +1204,7 @@ function mqttSeen(mid){
 }
 function mqttPublishAll(clients,topic,obj){
   const payload=JSON.stringify(obj);
-  clients.forEach(c=>{try{if(c.connected)c.publish(topic,payload)}catch(e){}});
+  clients.forEach(c=>{try{if(c.connected)c.publish(topic,payload,{qos:1})}catch(e){}});
 }
 /* Saare broker parallel connect karo. onClient(client) har broker ke
    connect par, onAllFail jab ek bhi na jure (8s ke andar). */
@@ -1249,7 +1257,7 @@ function startMqttHost(){
     if(!isHost||!inRoom||mqttHostClients.length)return;
     const clients=mqttConnectAll(client=>{
       if(!isHost||!inRoom)return;
-      client.subscribe(mqttBase()+'/to-host/+',{qos:0},err=>{
+      client.subscribe(mqttBase()+'/to-host/+',{qos:1},err=>{
         if(err||!isHost||!inRoom)return;
         mqttHostReady=true;
         confirmHostRoom(true);
@@ -1275,35 +1283,42 @@ function startMqttHost(){
   },()=>{});
 }
 function startMqttGuest(){
-  if(mqttGuestActive||roomConfirmed||!inRoom||isHost)return;
+  if(mqttGuestActive||!inRoom||isHost)return;
+  if(roomConfirmed&&hostConn&&hostConn.open&&!hostConn._closed)return;
   mqttGuestActive=true;mqttGuestTried=true;
   /* joinStartedAt RESET NAHI: 45s hard deadline original join se. */
-  setConnStatus('🔄 Dusre tareeke se connect ho raha hai…');
+  setConnStatus('🔄 Connect ho raha hai…');
   ensureMqtt(()=>{
-    if(!inRoom||isHost||roomConfirmed){mqttGuestActive=false;return}
+    if(!inRoom||isHost){mqttGuestActive=false;return}
     const guestId='mq-'+friendCode+'-'+String(mySessionId||'').slice(1,7);
-    myId=guestId;
+    mqttGuestId=guestId;if(!myId)myId=guestId;
     let opened=false;
     const conn=mqttAdapter(roomPeerId(roomCode),obj=>{
       mqttPublishAll(mqttGuestClients,mqttBase()+'/to-host/'+guestId,
         {mid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,10),from:guestId,msg:obj});
     });
-    hostConn=conn;
-    conn.on('data',data=>{lastHostPong=Date.now();guestOnData(data)});
+    conn._myId=guestId;mqttGuestConn=conn;
+    if(!hostConn)hostConn=conn;
+    conn.on('data',data=>{lastHostPong=Date.now();guestOnData(data,conn)});
     conn.on('close',()=>{
+      clearInterval(conn._joinTimer);
       const wasCurrent=hostConn===conn;
-      if(wasCurrent)hostConn=null;
+      if(wasCurrent)hostConn=peerGuestConn;
       mqttGuestClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttGuestClients=[];
-      if(inRoom&&!intentionalLeave&&(!roomConfirmed||wasCurrent)){
-        mqttGuestActive=false;mqttGuestTried=false;
+      mqttGuestActive=false;mqttGuestTried=false;
+      if(inRoom&&!intentionalLeave&&wasCurrent&&!roomConfirmed){
         setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
     });
     const clients=mqttConnectAll(client=>{
       if(!inRoom||isHost)return;
-      client.subscribe(mqttBase()+'/to-guest/'+guestId,{qos:0},err=>{
-        if(err||!inRoom||isHost||opened)return;
-        opened=true;conn.open=true;
-        onHostConnOpen(conn,false);
+      client.subscribe(mqttBase()+'/to-guest/'+guestId,{qos:1},err=>{
+        if(err||!inRoom||isHost||conn._closed)return;
+        conn.open=true;
+        /* Har broker subscribe par join bhejo: host jis broker par bhi
+           ho, usi par join pahunchega (pehle sirf pehle broker par
+           jaata tha, host dusre subset par ho to join kho jaata tha). */
+        if(!opened){opened=true;onHostConnOpen(conn,false)}
+        else if(!roomConfirmed&&conn._sendJoin)conn._sendJoin(false);
       });
       client.on('message',(topic,payload)=>{
         let env=null;try{env=JSON.parse(payload.toString())}catch(e){return}
@@ -1311,10 +1326,8 @@ function startMqttGuest(){
         conn.emit('data',env.msg);
       });
     },()=>{
-      /* Ek bhi broker nahi jura: PeerJS backup chalta rahe, deadline
-         45s par saaf error dega. */
       if(!opened&&!roomConfirmed){mqttGuestActive=false;mqttGuestTried=false;
-        if(hostConn===conn)hostConn=null;scheduleGuestReconnect()}
+        if(hostConn===conn)hostConn=peerGuestConn;scheduleGuestReconnect()}
     });
     mqttGuestClients=clients;
   },()=>{mqttGuestActive=false;mqttGuestTried=false;scheduleGuestReconnect()});
@@ -1323,7 +1336,7 @@ function stopMqtt(){
   mqttHostClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttHostClients=[];
   mqttGuestClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttGuestClients=[];
   Object.values(mqttHostConns).forEach(c=>{c._closed=true});
-  mqttHostConns={};mqttHostReady=false;mqttGuestActive=false;mqttGuestTried=false;hostViaMqtt=false;
+  mqttHostConns={};mqttHostReady=false;mqttGuestActive=false;mqttGuestTried=false;hostViaMqtt=false;mqttGuestConn=null;
   clearTimeout(joinDeadlineTimer);joinDeadlineTimer=null;
 }
 
@@ -1431,7 +1444,7 @@ function joinRoom(code){
 function startGuestPeer(){
   if(!inRoom||intentionalLeave||isHost)return;
   const p=new Peer(PEER_CONFIG);peer=p;
-  p.on('open',id=>{if(peer!==p)return;myId=id;connectToHost(true)});
+  p.on('open',id=>{if(peer!==p)return;if(!myId)myId=id;connectToHost(true)});
   p.on('disconnected',()=>{
     if(peer===p&&inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');
       try{p.reconnect()}catch(e){scheduleGuestReconnect()}}
@@ -1442,11 +1455,13 @@ function startGuestPeer(){
     if(e&&e.type==='peer-unavailable'){
       /* Host may still be registering — retry instead of failing at once.
          Connecting flag clear karo warna har retry 6s timeout tak rukti hai. */
-      if(hostConn&&!mqttGuestActive){hostConn._dgConnecting=false;hostConn=null}
+      if(peerGuestConn){peerGuestConn._dgConnecting=false;if(hostConn===peerGuestConn)hostConn=mqttGuestConn;peerGuestConn=null}
       peerUnavailableCount++;
       lastPeerError='peer-unavailable';
-      if(inRoom&&!intentionalLeave&&!roomConfirmed&&peerUnavailableCount>=1&&!mqttGuestActive)startMqttGuest();
-      else if(inRoom&&!intentionalLeave)scheduleGuestReconnect();
+      /* PeerJS retry hamesha schedule karo — MQTT chal raha ho tab bhi.
+         Pehle MQTT active hote hi PeerJS path hamesha ke liye band ho
+         jaata tha, isliye MQTT fail = join fail. */
+      if(inRoom&&!intentionalLeave)scheduleGuestReconnect();
     }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       if(inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
     }else toast('Connection problem: '+((e&&e.type)||'unknown'));
@@ -1454,51 +1469,70 @@ function startGuestPeer(){
 }
 function onHostConnOpen(conn,first){
   reconnectAttempts=0;lastHostPong=Date.now();setConnStatus('');setRoomBusy(false);
-  const sendJoin=()=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:friendCode,legacyCode:legacyFriendCode||undefined,sessionId:mySessionId,mic:micOn,reconnect:!first})}catch(e){}};
-  sendJoin();
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:friendCode,legacyCode:legacyFriendCode||undefined,sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,reconnect:!first})}catch(e){}};
+  conn._sendJoin=sendJoin;
+  sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare
   saveRecentJoinCode(roomCode);saveActiveRoomSession(false);
   if(first)$('lobbyStatus').textContent='Joining room…';
-  /* Join tabhi confirm jab host ka state aaye. Na aaye to join dobara
-     bhejo, phir fresh connection. */
-  clearTimeout(joinStateTimer);
-  let resends=0;
-  const waitState=()=>{
-    joinStateTimer=setTimeout(()=>{
-      if(roomConfirmed||!inRoom||intentionalLeave||hostConn!==conn)return;
-      if(++resends<=2){sendJoin();waitState()}
-      else{try{conn.close()}catch(e){}mqttGuestActive=false;mqttGuestTried=false;scheduleGuestReconnect()}
-    },3500);
-  };
-  if(!roomConfirmed)waitState();
+  /* Join confirm (host state) aane tak har 3s dobara bhejo, connection
+     todo mat — host der se subscribe kare ya broker subset alag ho,
+     join phir bhi pahunch jayega. 45s deadline final error dega. */
+  clearInterval(conn._joinTimer);
+  conn._joinTimer=setInterval(()=>{
+    if(roomConfirmed||!inRoom||intentionalLeave||conn._closed){clearInterval(conn._joinTimer);return}
+    sendJoin(false);
+  },3000);
+}
+function winTransport(conn){
+  /* Pehla transport jo host ka joined/state laaye wahi winner; dusra
+     band. Winner se confirm-join bhejo taaki host apni row isi
+     connection par rakhe. */
+  hostConn=conn;
+  if(conn._myId)myId=conn._myId;
+  clearInterval(conn._joinTimer);
+  const loser=conn===mqttGuestConn?peerGuestConn:mqttGuestConn;
+  if(loser&&loser!==conn){clearInterval(loser._joinTimer);try{loser.close()}catch(e){}}
+  if(conn!==mqttGuestConn){
+    mqttGuestClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttGuestClients=[];
+    mqttGuestActive=false;mqttGuestTried=false;
+  }
+  if(conn._sendJoin)conn._sendJoin(true);
+  setRoomConfirmed(true);setConnStatus('');setRoomBusy(false);
 }
 function connectToHost(first){
-  if(mqttGuestActive&&!roomConfirmed)return; // fallback chal raha hai, race mat karo
-  if(!peer||!inRoom||intentionalLeave)return;
-  if(hostConn&&(hostConn.open||hostConn._dgConnecting))return;
+  /* MQTT ke saath ASAL parallel race: pehle wala code MQTT active hote
+     hi PeerJS ko hamesha rok deta tha, isliye ek transport fail matlab
+     poora join fail. Ab dono chalte hain, pehle confirm wala jeet-ta hai. */
+  if(!peer||!inRoom||intentionalLeave||isHost)return;
+  if(peerGuestConn&&(peerGuestConn.open||peerGuestConn._dgConnecting))return;
   if(peer.disconnected){try{peer.reconnect()}catch(e){}}
-  try{hostConn=peer.connect(roomPeerId(roomCode),{reliable:true})}catch(e){scheduleGuestReconnect();return}
-  const conn=hostConn;conn._dgConnecting=true;
+  let conn;
+  try{conn=peer.connect(roomPeerId(roomCode),{reliable:true})}catch(e){scheduleGuestReconnect();return}
+  peerGuestConn=conn;conn._dgConnecting=true;conn._myId=peer.id;
+  if(!hostConn)hostConn=conn;
   let opened=false;
   const timer=setTimeout(()=>{
     conn._dgConnecting=false;
     if(!opened&&inRoom&&!intentionalLeave){try{conn.close()}catch(e){}
-      if(hostConn===conn)hostConn=null;
-      /* Broker mila par WebRTC/ICE nahi jura: MQTT signaling try karo. */
-      if(!roomConfirmed)startMqttGuest();else scheduleGuestReconnect()}
+      if(peerGuestConn===conn)peerGuestConn=null;
+      if(hostConn===conn)hostConn=mqttGuestConn;
+      scheduleGuestReconnect()}
   },7000);
   conn.on('open',()=>{
     opened=true;conn._dgConnecting=false;clearTimeout(timer);
     onHostConnOpen(conn,first);
   });
-  conn.on('data',data=>{lastHostPong=Date.now();guestOnData(data)});
+  conn.on('data',data=>{lastHostPong=Date.now();guestOnData(data,conn)});
   conn.on('close',()=>{
-    conn._dgConnecting=false;clearTimeout(timer);
+    conn._dgConnecting=false;clearTimeout(timer);clearInterval(conn._joinTimer);
     const wasCurrent=hostConn===conn;
-    if(wasCurrent)hostConn=null;
-    if(inRoom&&!intentionalLeave&&(!roomConfirmed||wasCurrent)){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
+    if(peerGuestConn===conn)peerGuestConn=null;
+    if(wasCurrent)hostConn=mqttGuestConn;
+    if(inRoom&&!intentionalLeave&&wasCurrent){setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
   });
   conn.on('error',()=>{
     conn._dgConnecting=false;clearTimeout(timer);
+    if(peerGuestConn===conn&&!opened)peerGuestConn=null;
     if(inRoom&&!intentionalLeave&&!opened)scheduleGuestReconnect();
   });
 }
@@ -1520,7 +1554,7 @@ function scheduleGuestReconnect(){
   const delay=Math.min(1500,400*Math.pow(1.5,reconnectAttempts-1));
   setConnStatus('🔄 Reconnecting…');
   reconnectTimer=setTimeout(()=>{reconnectTimer=null;
-    if(!roomConfirmed&&!mqttGuestActive&&!hostConn)startMqttGuest();
+    if(!mqttGuestActive)startMqttGuest();
     connectToHost(false)},delay);
 }
 function leaveRoom(silent){
@@ -1540,7 +1574,8 @@ function leaveRoom(silent){
   Object.values(graceTimers).forEach(t=>clearTimeout(t));graceTimers={};lastSeenAt={};
   setConnStatus('');
   Object.values(voiceCalls).forEach(c=>{try{c.close()}catch(e){}});voiceCalls={};
-  guestConns={};hostConn=null;peer=null;
+  [mqttGuestConn,peerGuestConn].forEach(c=>{if(c)clearInterval(c._joinTimer)});
+  guestConns={};hostConn=null;peer=null;peerGuestConn=null;
   stopMqtt();resumePresenceSoon();
   const _closeOld=()=>{
     _oldGuestConns.forEach(c=>{try{c.close()}catch(e){}});
@@ -1633,6 +1668,17 @@ function hostOnData(conn,data){
       // Keep the best row: same session first, then highest score.
       matches.sort((a,b)=>((b.sessionId===data.sessionId)-(a.sessionId===data.sessionId))||(b.score-a.score));
       const existing=matches[0];
+      /* Same page-load ka dusra transport (MQTT+PeerJS race): pehli
+         connection hi rakho, dusri ko sirf joined/state do. Winner ka
+         confirm-join ya refresh (naya instance) aaye tab switch hoga. */
+      const _oc=guestConns[existing.id];
+      if(existing.id!==conn.peer&&_oc&&_oc!==conn&&_oc.open&&!_oc._closed&&
+         data.instanceId&&existing.instanceId===data.instanceId&&!data.confirm){
+        existing.connected=true;lastSeenAt[existing.id]=Date.now();
+        try{conn.send({type:'joined'})}catch(e){}
+        try{conn.send({type:'state',state:sanitizedState(existing.id)})}catch(e){}
+        return;
+      }
       // Remove every other duplicate ghost row + close its old connection.
       matches.slice(1).forEach(ghost=>{
         if(graceTimers[ghost.id]){clearTimeout(graceTimers[ghost.id]);delete graceTimers[ghost.id]}
@@ -1662,6 +1708,7 @@ function hostOnData(conn,data){
       if(validCode)existing.friendCode=validCode;
       if(data.legacyCode)existing.legacyCode=normalizeShortCode(data.legacyCode);
       if(data.sessionId)existing.sessionId=data.sessionId;
+      if(data.instanceId)existing.instanceId=data.instanceId;
       existing.mic=!!data.mic;existing.connected=true;
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
       broadcastChat({kind:'join',fromId:conn.peer,text:existing.name+' reconnected!'});
@@ -1674,7 +1721,7 @@ function hostOnData(conn,data){
     guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:cleanAvatar(data.avatar||avatar),
       friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
-      sessionId:data.sessionId||'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:!!data.mic,connected:true});
+      sessionId:data.sessionId||'',instanceId:data.instanceId||'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:!!data.mic,connected:true});
     broadcastChat({kind:'join',fromId:conn.peer,text:data.name+' joined the room!'});
     try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
@@ -1735,7 +1782,7 @@ function sanitizedState(forId){
     });
     s.hintDisplay=s.hintParts.map(x=>x.chars.join(' ')).join('   ')+'  '+s.hintParts.map(x=>x.count).join(' ');
   }
-  s.players.forEach(p=>{delete p.sessionId});
+  s.players.forEach(p=>{delete p.sessionId;delete p.instanceId});
   if(!canSeeWord)s.word=null;
   if(forId!==state.drawerId)s.choices=[];
   s.youId=forId;
@@ -2047,8 +2094,15 @@ function handleVoteKick(voter,targetId){
 }
 
 /* ---------- guest ---------- */
-function guestOnData(data){
+function guestOnData(data,conn){
   if(!data)return;
+  if(conn&&roomConfirmed&&hostConn&&conn!==hostConn){
+    /* Winner drop ho gaya ho to dusra transport takeover kare, warna
+       loser ka data ignore. */
+    if((data.type==='joined'||data.type==='state')&&(!hostConn.open||hostConn._closed)){
+      hostConn=conn;if(conn._myId)myId=conn._myId;if(conn._sendJoin)conn._sendJoin(true);
+    }else return;
+  }
   if(data.type==='ping'){if(hostConn&&hostConn.open)try{hostConn.send({type:'pong'})}catch(e){}return}
   if(data.type==='pong'){lastHostPong=Date.now();return}
   if(data.type==='tick'){
@@ -2056,9 +2110,10 @@ function guestOnData(data){
       timerTickSound(data.timeLeft,state.phase)}
     return;
   }
-  if(data.type==='joined'){if(!roomConfirmed){setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
+  if(data.type==='joined'){if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}}
   else if(data.type==='state'){state=data.state;
-    if(!roomConfirmed){setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}
+    if(state&&state.youId)myId=state.youId;
+    if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
     renderState(state)}
   else if(data.type==='chat')addChat(data.msg);
   else if(data.type==='action'){if(!(state&&state.drawerId===myId))applyAction(data.action,false)}
