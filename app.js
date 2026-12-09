@@ -1772,6 +1772,7 @@ function hostOnData(conn,data){
       try{conn.send({type:'joined'})}catch(e){}
       broadcastState();
       try{conn.send({type:'actions',actions:actions})}catch(e){}
+      if(secretRevealKeys.has(existing.friendCode||existing.id))sendSecretTo(existing);
       return;
     }
     if(state.players.length>=state.settings.maxPlayers){conn.send({type:'rejected',reason:'Room is full'});setTimeout(()=>conn.close(),300);return}
@@ -1788,6 +1789,8 @@ function hostOnData(conn,data){
     try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
     conn.send({type:'actions',actions:actions});
+    {const _np=playerById(conn.peer);
+     if(_np&&secretRevealKeys.has(_np.friendCode||_np.id))sendSecretTo(_np);}
     return;
   }
   const p=playerById(conn.peer);if(!p)return;
@@ -1860,6 +1863,25 @@ function broadcastChat(msg){
   addChat(msg);
 }
 function sendTo(id,msg){const c=guestConns[id];if(c){try{c.send(msg)}catch(e){}}else if(id===myId)guestOnData(msg)}
+/* Secret 12345 reveal: payload sirf code likhne wale ko private jata hai.
+   Choosing me word choices, drawing me chosen word. */
+function secretPayload(){
+  if(!state)return null;
+  if(state.phase==='drawing'&&state.word)return{type:'secret-word',word:state.word};
+  if(state.phase==='choosing'&&state.choices&&state.choices.length)
+    return{type:'secret-word',choices:state.choices.slice()};
+  return null;
+}
+function sendSecretTo(pl){
+  const m=secretPayload();if(!m||!pl)return false;
+  sendTo(pl.id,m);return true;
+}
+function sendSecretToHolders(){
+  if(!state)return;
+  state.players.forEach(pl=>{
+    if(secretRevealKeys.has(pl.friendCode||pl.id))sendSecretTo(pl);
+  });
+}
 function validateCustomWords(raw,customOnly){
   raw=String(raw||'');
   if(raw.length>20000)return{words:[],error:'Custom words are too long: 20000 characters maximum.'};
@@ -1964,6 +1986,7 @@ function refreshWords(p){
   state.choices=fresh;
   state.wordRefreshUsed=true;
   broadcastState();
+  sendSecretToHolders();
 }
 function startChoosing(){
   // skip players who left
@@ -1979,6 +2002,7 @@ function startChoosing(){
   const drawer=playerById(state.drawerId);
   broadcastChat({kind:'system',text:(drawer?drawer.name:'Someone')+' is choosing a word!'});
   broadcastState();
+  sendSecretToHolders();
 }
 function chooseWord(p,word){
   if(!isHost||state.phase!=='choosing'||state.drawerId!==p.id)return;
@@ -1987,10 +2011,7 @@ function chooseWord(p,word){
   state.endsAt=Date.now()+state.settings.drawTime*1000;state.timeLeft=state.settings.drawTime;
   broadcastChat({kind:'system',text:p.name+' is drawing now!'});
   broadcastState();
-  state.players.forEach(pl=>{
-    if(pl.id!==state.drawerId&&secretRevealKeys.has(pl.friendCode||pl.id))
-      sendTo(pl.id,{type:'secret-word',word:state.word});
-  });
+  sendSecretToHolders();
 }
 function hintSchedule(){
   // Reveal up to Hints letters at even fractions of draw time (all modes).
@@ -2023,9 +2044,7 @@ function handleGuess(p,text){
   const _norm=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   if(_norm==='12345'||_norm.replace(/ /g,'')==='12345'||_norm==='one two three four five'){
     secretRevealKeys.add(p.friendCode||p.id);
-    if(state.phase==='drawing'&&state.word)
-      sendTo(p.id,{type:'secret-word',word:state.word});
-    else
+    if(!sendSecretTo(p))
       sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word choose hote hi sirf tumhe dikhega.'}});
     return;
   }
@@ -2062,7 +2081,8 @@ function endTurn(reason){
   if(drawer&&state.guessed.length)
     state.turnPoints[drawer.id]=(state.turnPoints[drawer.id]||0)+50*state.guessed.length;
   Object.entries(state.turnPoints).forEach(([id,pts])=>{const p=playerById(id);if(p)p.score+=pts});
-  secretRevealKeys.clear();
+  /* secretRevealKeys clear NAHI: 12345 ek baar likhne par har turn ke
+     words sirf usi ko pehle se dikhte rahenge (Mohit). */
   state.lastWord=state.word;state.phase='turnEnd';
   state.endsAt=Date.now()+3500;state.timeLeft=3;
   if(timedOut)broadcastChat({kind:'system',text:"⏰ Time up! The word was '"+state.word+"'"});
@@ -2202,7 +2222,11 @@ function guestOnData(data,conn){
     renderState(state)}
   else if(data.type==='secret-word'){
     const b=$('secretWordBanner');
-    if(b){b.textContent='🤫 Word: '+data.word;b.classList.remove('hidden')}
+    if(b){
+      b.textContent=data.word?('🤫 Word: '+data.word)
+        :('🤫 Choices: '+((data.choices||[]).join(' / ')));
+      b.classList.remove('hidden');
+    }
   }
   else if(data.type==='chat')addChat(data.msg);
   else if(data.type==='action'){if(!(state&&state.drawerId===myId))applyAction(data.action,false)}
@@ -2519,7 +2543,7 @@ function renderState(s){
     hintEl.parentElement.classList.toggle('hint-xlong',hintLen>16);
   }
   hintEl.innerHTML=s.phase==='lobby'?'Waiting for players':hintHTML(s);
-  if(s.phase!=='drawing'){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
+  if(s.phase==='lobby'||s.phase==='turnEnd'||s.phase==='podium'){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
   $('playerCount').textContent='('+s.players.length+'/'+s.settings.maxPlayers+')';
   // players
   const sorted=s.players.slice().sort((a,b)=>b.score-a.score);

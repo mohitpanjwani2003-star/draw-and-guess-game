@@ -8,22 +8,39 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261209-69">
+<link rel="stylesheet" href="style.css?v=20261209-70">
 <script>
-window.BUILD_VERSION='20261209-69';
-(function(){try{
-  fetch('version.json?ts='+Date.now(),{cache:'no-store'})
-    .then(function(r){return r.ok?r.json():null})
-    .then(function(d){
-      if(!d||!d.version||d.version===window.BUILD_VERSION)return;
-      var key='dg-reloaded-for';
-      if(sessionStorage.getItem(key)===d.version)return;
-      sessionStorage.setItem(key,d.version);
-      var u=new URL(location.href);
-      u.searchParams.set('v',d.version);
-      location.replace(u.toString());
-    }).catch(function(){});
-}catch(e){}})();
+window.BUILD_VERSION='20261209-70';
+(function(){
+  /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
+     Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
+  function check(){
+    fetch('version.json?ts='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(d){
+        if(!d||!d.version||d.version===window.BUILD_VERSION)return;
+        var inGame=document.body&&document.body.classList.contains('in-game-screen')
+          &&!document.body.classList.contains('in-lobby');
+        if(inGame)return; /* agle check me lobby/home par reload hoga */
+        var key='dg-reloaded-for',tries=0;
+        try{
+          var prev=sessionStorage.getItem(key);
+          if(prev&&prev.indexOf(d.version+':')===0)tries=+prev.split(':')[1]||0;
+          if(tries>=3)return;
+          sessionStorage.setItem(key,d.version+':'+(tries+1));
+        }catch(e){}
+        var u=new URL(location.href);
+        u.searchParams.set('v',d.version);
+        u.searchParams.set('_u',Date.now());
+        location.replace(u.toString());
+      }).catch(function(){});
+  }
+  check();
+  setInterval(check,45000);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible')check();
+  });
+})();
 </script>
 <script async src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onload="window.__peerReady&&window.__peerReady()"></script>
 </head>
@@ -347,6 +364,6 @@ window.BUILD_VERSION='20261209-69';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261209-69"></script>
+<script src="app.js?v=20261209-70"></script>
 </body>
 </html>
