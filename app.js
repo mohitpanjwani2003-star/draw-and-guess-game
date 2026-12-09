@@ -1124,8 +1124,55 @@ function saveRoomSettings(){if(state&&state.settings)store.set('roomSettings_'+f
 function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,wins:0,likes:0,dislikes:0,host:isHost,mic:micOn,voiceId:(peer&&peer.id)||'',connected:true}}
 function newState(){
   return{phase:'lobby',players:[mePlayer()],settings:defaultSettings(),round:0,order:[],turnIdx:0,hostEpoch:0,hostId:myId,
-    drawerId:null,word:null,choices:[],usedWords:[],endsAt:0,timeLeft:0,revealed:[],guessed:[],turnPoints:{},lastWord:null,rated:{}};
+    drawerId:null,word:null,choices:[],usedWords:[],endsAt:0,timeLeft:0,revealed:[],guessed:[],turnPoints:{},lastWord:null,rated:{},gameId:null,scoreMemory:{}};
 }
+/* SCORE-RESTORE-BEGIN
+   Mohit: galti se leave karke USI game me wapas aaye to score wahi
+   rahe jo leave ke time tha, zero nahi. Lekin NAYE game (naya match/
+   restart) me purana score carry nahi hoga — isliye har entry current
+   gameId se bandhi hai aur naya game start hote hi memory saaf.
+   Pehchan: UID pehle, UID na ho to naam. Memory state ke andar hai,
+   isliye host migration par naye host ko bhi mil jati hai. */
+function scoreMemoryKey(friendCode,name){
+  const code=normalizeShortCode(friendCode);
+  if(isShortCode(code))return 'uid:'+code;
+  const n=String(name||'').trim().toLowerCase().replace(/\s+/g,' ');
+  return n?'name:'+n:'';
+}
+function rememberScore(st,pl){
+  if(!st||!pl||!st.gameId)return;
+  st.scoreMemory=st.scoreMemory||{};
+  const code=normalizeShortCode(pl.friendCode);
+  const entry={gameId:st.gameId,uid:isShortCode(code)?code:'',name:pl.name||'',
+    score:pl.score||0,wins:pl.wins||0,likes:pl.likes||0,dislikes:pl.dislikes||0};
+  const k1=scoreMemoryKey(pl.friendCode,pl.name);
+  const k2=scoreMemoryKey('',pl.name);
+  if(k1)st.scoreMemory[k1]=entry;
+  if(k2&&k2!==k1)st.scoreMemory[k2]=entry;
+}
+function recalledScore(st,friendCode,name){
+  if(!st||!st.gameId||!st.scoreMemory)return null;
+  const code=normalizeShortCode(friendCode);
+  if(isShortCode(code)){
+    const e=st.scoreMemory['uid:'+code];
+    if(e&&e.gameId===st.gameId)return e;
+    /* Naam wali entry sirf tab, jab wo bina-UID wale player ki ho —
+       warna dusra same-naam player kisi aur ka score le lega. */
+    const ne=st.scoreMemory[scoreMemoryKey('',name)];
+    return (ne&&ne.gameId===st.gameId&&!ne.uid)?ne:null;
+  }
+  const e=st.scoreMemory[scoreMemoryKey('',name)];
+  return (e&&e.gameId===st.gameId)?e:null;
+}
+function forgetScore(st,pl){
+  if(!st||!pl||!st.scoreMemory)return;
+  delete st.scoreMemory[scoreMemoryKey(pl.friendCode,pl.name)];
+  delete st.scoreMemory[scoreMemoryKey('',pl.name)];
+}
+function rankedPlayers(players){
+  return (players||[]).slice().sort((a,b)=>(b.score||0)-(a.score||0));
+}
+/* SCORE-RESTORE-END */
 function ensureName(){
   if(!identitySet||!myName){openIdentityPopup();return false}
   return true;
@@ -1540,7 +1587,7 @@ function joinRoom(code){
   enterGameUI();setRoomConfirmed(false);
   $('lobbyPanel').classList.add('hidden');
   $('canvasWrap').classList.add('hidden');
-  $('playersList').innerHTML='';$('playerCount').textContent='';
+  $('playersList').innerHTML='';$('playerCount').textContent='';renderState._psig=null;renderState._prevRankIdx={};
   const jt=$('joiningText');if(jt)jt.textContent='Joining room '+code+'…';
   $('lobbyStatus').textContent='Joining room '+code+'…';
   setRoomBusy(true,'Joining…');setConnStatus('Joining room…');
@@ -1689,6 +1736,7 @@ function leaveRoom(silent){
     /* Host migration: room band nahi hoga. Ownership pehle connected
        guest ko full state ke saath do, baakiyon ko naye host se
        reconnect karne ko bolo. Koi guest na ho tabhi room-closed. */
+    if(state)rememberScore(state,playerById(myId));
     const _succ=state?state.players.find(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open&&!guestConns[p.id]._closed):null;
     if(_succ){
       const _epoch=hostEpoch+1;
@@ -1869,9 +1917,14 @@ function hostOnData(conn,data){
     }
     if(state.players.length>=state.settings.maxPlayers){conn.send({type:'rejected',reason:'Room is full'});setTimeout(()=>conn.close(),300);return}
     guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
+    /* Usi game me wapas aaya player: leave wala score restore.
+       Naya player / naya game: recalledScore null, score 0. */
+    const _rec=recalledScore(state,validCode,data.name);
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:cleanAvatar(data.avatar||avatar),
       friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
-      sessionId:data.sessionId||'',instanceId:data.instanceId||'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:!!data.mic,voiceId:data.voiceId?String(data.voiceId):'',connected:true});
+      sessionId:data.sessionId||'',instanceId:data.instanceId||'',
+      score:_rec?_rec.score:0,wins:_rec?_rec.wins:0,likes:_rec?_rec.likes:0,dislikes:_rec?_rec.dislikes:0,
+      host:false,mic:!!data.mic,voiceId:data.voiceId?String(data.voiceId):'',connected:true});
     /* Mohit ka rule: game start hone ke BAAD bhi join ho sake, lock
        out nahi. Mid-game joiner isi round ke order ke end me aa
        jata hai taaki use bhi drawing turn mile. */
@@ -1919,6 +1972,7 @@ function hostOnLeave(id,immediate){
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
   if(graceTimers[id+'-drawer']){clearTimeout(graceTimers[id+'-drawer']);delete graceTimers[id+'-drawer']}
+  rememberScore(state,p); // wapas aaye to yahi score milega (usi game me)
   state.players=state.players.filter(x=>x.id!==id);
   broadcastChat({kind:'leave',text:p.name+' left the room!'});
   if(state.phase==='drawing'||state.phase==='choosing'){
@@ -2029,6 +2083,7 @@ $('startGameBtn').onclick=()=>{
   if(customCheck.error){toast(customCheck.error);$('lobbyStatus').textContent=customCheck.error;broadcastState();return}
   if(state.players.length>state.settings.maxPlayers){toast('Players setting is '+state.settings.maxPlayers+' but '+state.players.length+' players are in the room');return}
   state.players.forEach(p=>p.score=0);
+  state.scoreMemory={}; // naya game: purana score carry nahi hoga
   state.order=state.players.map(p=>p.id);
   // shuffle first drawer order, then it repeats each round
   for(let i=state.order.length-1;i>0;i--){const j=ri(i+1);[state.order[i],state.order[j]]=[state.order[j],state.order[i]]}
@@ -2187,6 +2242,7 @@ function endTurn(reason){
   if(drawer&&state.guessed.length)
     state.turnPoints[drawer.id]=(state.turnPoints[drawer.id]||0)+50*state.guessed.length;
   Object.entries(state.turnPoints).forEach(([id,pts])=>{const p=playerById(id);if(p)p.score+=pts});
+  state.players.forEach(p=>rememberScore(state,p));
   /* secretRevealKeys clear NAHI: 12345 ek baar likhne par har turn ke
      words sirf usi ko pehle se dikhte rahenge (Mohit). */
   state.lastWord=state.word;state.phase='turnEnd';
@@ -2219,7 +2275,7 @@ function showPodium(){
 }
 function backToLobby(){
   state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
-  state.players.forEach(p=>p.score=0);actions=[];redoStack=[];broadcastActions();broadcastState();
+  state.players.forEach(p=>p.score=0);state.scoreMemory={};state.gameId=null;actions=[];redoStack=[];broadcastActions();broadcastState();
 }
 /* heartbeat: detect drops fast, auto-reconnect instead of kicking */
 setInterval(()=>{
@@ -2298,7 +2354,7 @@ function handleVoteKick(voter,targetId){
   if(kickVotes[targetId].size>=need){
     sendTo(targetId,{type:'kicked'});
     const conn=guestConns[targetId];
-    setTimeout(()=>{if(conn)try{conn.close()}catch(e){}hostOnLeave(targetId,true)},300);
+    setTimeout(()=>{if(conn)try{conn.close()}catch(e){}hostOnLeave(targetId,true);forgetScore(state,target);broadcastState()},300);
     delete kickVotes[targetId];
   }
 }
@@ -2791,24 +2847,46 @@ function renderState(s){
   hintEl.innerHTML=s.phase==='lobby'?'Waiting for players':hintHTML(s);
   if(s.phase==='lobby'||s.phase==='turnEnd'||s.phase==='podium'){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
   $('playerCount').textContent='('+s.players.length+'/'+s.settings.maxPlayers+')';
-  // players
-  const sorted=s.players.slice().sort((a,b)=>b.score-a.score);
+  // players: score ke hisaab se order (#1 sabse upar). Points badalne
+  // par row FLIP animation se upar/neeche slide hoti hai + ▲/▼ nishan.
+  const sorted=rankedPlayers(s.players);
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=(i>0&&sorted[i-1].score===p.score)?rankOf[sorted[i-1].id]:i+1});
   const ul=$('playersList');
-  const sig=JSON.stringify(s.players.map(p=>[p.id,p.name,p.score,p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length:0,p.avatar&&p.avatar.style]))+s.drawerId+s.guessed.join(',')+s.phase;
+  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,p.score,p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length:0,p.avatar&&p.avatar.style]))+s.drawerId+s.guessed.join(',')+s.phase;
   if(renderState._psig===sig){/* keep bubbles */}
-  else{renderState._psig=sig;ul.innerHTML='';
-  s.players.forEach(p=>{
+  else{renderState._psig=sig;
+  const _prevPos={},_prevIdx=renderState._prevRankIdx||{};
+  Array.from(ul.children).forEach(li=>{const r=li.getBoundingClientRect();_prevPos[li.dataset.player]={x:r.left,y:r.top}});
+  ul.innerHTML='';
+  const _newIdx={};
+  sorted.forEach((p,i)=>{
+    _newIdx[p.id]=i;
+    const _delta=(_prevIdx[p.id]==null)?0:(_prevIdx[p.id]-i);
     const li=document.createElement('li');
     li.className='player-row'+(p.id===myId?' me':'')+(s.guessed.includes(p.id)?' guessed':'')+(p.connected===false?' disconnected':'');
     li.dataset.player=p.id;
-    li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${rankOf[p.id]===1&&s.phase!=='lobby'?' 👑':''}</span>
+    li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${rankOf[p.id]===1&&s.phase!=='lobby'?' 👑':''}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><br>
       <span class="p-score">${p.score} points</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.onclick=()=>openProfile(p);
     ul.appendChild(li);
+  });
+  renderState._prevRankIdx=_newIdx;
+  // FLIP: purani jagah se nayi jagah tak slide
+  Array.from(ul.children).forEach(li=>{
+    const prev=_prevPos[li.dataset.player];if(!prev)return;
+    const r=li.getBoundingClientRect(),dx=prev.x-r.left,dy=prev.y-r.top;
+    if(!dx&&!dy)return;
+    li.classList.add('rank-moving');
+    li.style.transition='none';
+    li.style.transform='translate('+dx+'px,'+dy+'px)';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      li.style.transition='transform .55s ease';
+      li.style.transform='';
+      setTimeout(()=>{li.classList.remove('rank-moving');li.style.transition=''},600);
+    }));
   });}
   // lobby vs canvas
   const inLobby=s.phase==='lobby'&&roomConfirmed;
