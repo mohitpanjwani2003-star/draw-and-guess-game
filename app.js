@@ -1084,13 +1084,19 @@ function setRoomConfirmed(v){
 }
 let state=null; // authoritative on host, mirrored on guests
 let actions=[],redoStack=[]; // drawing actions for redraw/undo/redo (mirrored on every client)
-let localStream=null,micOn=false,voiceCalls={};
+let localStream=null,micOn=false,voiceOut={},voiceIn={}; // one-way calls: out=meri awaaz jaati hai, in=dusre ki aati hai
+const MIC_SVG_ON='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg>';
+const MIC_SVG_OFF='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/><path d="M3.5 3.5l17 17" stroke="#ff5a5a" stroke-width="2.6"/></svg>';
+const MIC_SVG_ON_SMALL='<span class="mic-badge" title="Mic on">'+MIC_SVG_ON+'</span>';
+const HEADPHONE_SVG_ON='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="2.8" y="14" width="4.4" height="7" rx="2" fill="currentColor" stroke="none"/><rect x="16.8" y="14" width="4.4" height="7" rx="2" fill="currentColor" stroke="none"/><path d="M19 21h-4"/></svg>';
+const HEADPHONE_SVG_OFF='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="2.8" y="14" width="4.4" height="7" rx="2"/><rect x="16.8" y="14" width="4.4" height="7" rx="2"/><path d="M3.5 3.5l17 17" stroke="#ff5a5a" stroke-width="2.6"/></svg>';
+let deafened=false;
 let ratedThisTurn=false;
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
 function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Normal',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);return saved?Object.assign(base,saved):base}
 function saveRoomSettings(){if(state&&state.settings)store.set('roomSettings_'+friendCode,state.settings)}
-function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,wins:0,likes:0,dislikes:0,host:isHost,mic:micOn,connected:true}}
+function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,wins:0,likes:0,dislikes:0,host:isHost,mic:micOn,voiceId:(peer&&peer.id)||'',connected:true}}
 function newState(){
   return{phase:'lobby',players:[mePlayer()],settings:defaultSettings(),round:0,order:[],turnIdx:0,
     drawerId:null,word:null,choices:[],usedWords:[],endsAt:0,timeLeft:0,revealed:[],guessed:[],turnPoints:{},lastWord:null,rated:{}};
@@ -1391,6 +1397,7 @@ function startHostPeer(attempt){
   },8000);
   p.on('open',id=>{
     if(peer!==p)return;
+    if(state&&state.players[0]){state.players[0].voiceId=id;if(roomConfirmed)broadcastState()}
     if(roomConfirmed){setConnStatus('');return} // MQTT/local pehle confirm: host ID stable, peer sirf backup listener
     myId=id;
     confirmHostRoom(false);
@@ -1459,7 +1466,7 @@ function joinRoom(code){
 function startGuestPeer(){
   if(!inRoom||intentionalLeave||isHost)return;
   const p=new Peer(PEER_CONFIG);peer=p;
-  p.on('open',id=>{if(peer!==p)return;if(!myId)myId=id;connectToHost(true)});
+  p.on('open',id=>{if(peer!==p)return;if(!myId)myId=id;connectToHost(true);if(roomConfirmed&&hostConn&&hostConn.open){try{hostConn.send({type:'mic',on:micOn,voiceId:id})}catch(e){}}});
   p.on('disconnected',()=>{
     if(peer===p&&inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');
       try{p.reconnect()}catch(e){scheduleGuestReconnect()}}
@@ -1484,7 +1491,7 @@ function startGuestPeer(){
 }
 function onHostConnOpen(conn,first){
   reconnectAttempts=0;lastHostPong=Date.now();setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:friendCode,legacyCode:legacyFriendCode||undefined,sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:friendCode,legacyCode:legacyFriendCode||undefined,sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare
   saveRecentJoinCode(roomCode);saveActiveRoomSession(false);
@@ -1588,7 +1595,7 @@ function leaveRoom(silent){
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
   Object.values(graceTimers).forEach(t=>clearTimeout(t));graceTimers={};lastSeenAt={};
   setConnStatus('');
-  Object.values(voiceCalls).forEach(c=>{try{c.close()}catch(e){}});voiceCalls={};
+  if(typeof cleanupVoice==='function')cleanupVoice();
   [mqttGuestConn,peerGuestConn].forEach(c=>{if(c)clearInterval(c._joinTimer)});
   guestConns={};hostConn=null;peer=null;peerGuestConn=null;
   stopMqtt();resumePresenceSoon();
@@ -1724,7 +1731,7 @@ function hostOnData(conn,data){
       if(data.legacyCode)existing.legacyCode=normalizeShortCode(data.legacyCode);
       if(data.sessionId)existing.sessionId=data.sessionId;
       if(data.instanceId)existing.instanceId=data.instanceId;
-      existing.mic=!!data.mic;existing.connected=true;
+      existing.mic=!!data.mic;if(data.voiceId)existing.voiceId=String(data.voiceId);existing.connected=true;
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
       broadcastChat({kind:'join',fromId:conn.peer,text:existing.name+' reconnected!'});
       try{conn.send({type:'joined'})}catch(e){}
@@ -1736,7 +1743,7 @@ function hostOnData(conn,data){
     guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:cleanAvatar(data.avatar||avatar),
       friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
-      sessionId:data.sessionId||'',instanceId:data.instanceId||'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:!!data.mic,connected:true});
+      sessionId:data.sessionId||'',instanceId:data.instanceId||'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:!!data.mic,voiceId:data.voiceId?String(data.voiceId):'',connected:true});
     /* Mohit ka rule: game start hone ke BAAD bhi join ho sake, lock
        out nahi. Mid-game joiner isi round ke order ke end me aa
        jata hai taaki use bhi drawing turn mile. */
@@ -1753,7 +1760,7 @@ function hostOnData(conn,data){
   else if(data.type==='choose')chooseWord(p,data.word);
   else if(data.type==='refreshWords')refreshWords(p);
   else if(data.type==='action'&&state.drawerId===p.id)applyAction(data.action,true);
-  else if(data.type==='mic'){p.mic=!!data.on;broadcastState()}
+  else if(data.type==='mic'){p.mic=!!data.on;if(data.voiceId)p.voiceId=String(data.voiceId);broadcastState()}
   else if(data.type==='rate')handleRate(p,data.up);
   else if(data.type==='votekick')handleVoteKick(p,data.targetId);
 }
@@ -2462,7 +2469,7 @@ function renderState(s){
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><br>
       <span class="p-score">${p.score} points</span></span>
-      <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?'🎤':''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
+      <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.onclick=()=>openProfile(p);
     ul.appendChild(li);
   });}
@@ -2611,61 +2618,174 @@ $('profileMute').onclick=()=>{
   else mutedPlayers.add(profilePlayer.id);
   store.set('mutedPlayers',[...mutedPlayers]);
   // mute their voice audio element
-  const el=document.querySelector(`audio[data-peer="${CSS.escape(profilePlayer.id)}"]`);
-  if(el)el.muted=mutedPlayers.has(profilePlayer.id);
+  const el=document.querySelector(`audio[data-peer="${CSS.escape(profilePlayer.voiceId||profilePlayer.id)}"]`);
+  if(el)el.muted=deafened||mutedPlayers.has(profilePlayer.id);
   openProfile(profilePlayer);
 };
 $('profileKick').onclick=()=>{
   if(profilePlayer){sendToHost({type:'votekick',targetId:profilePlayer.id});toast('Vote kick sent 🗳️')}
   $('profileModal').classList.add('hidden');
 };
-/* ---------- voice chat (WebRTC mesh) ---------- */
+/* ---------- voice chat (WebRTC mesh, one-way per direction) ----------
+   Echo/fat-fat ke asal cause jo fix hue:
+   1) getUserMedia({audio:true}) tha — echoCancellation/noiseSuppression/
+      autoGainControl kabhi maange hi nahi gaye, speaker ki awaaz mic me
+      wapas jaakar chee-chee feedback banati thi.
+   2) Har call dono taraf ki awaaz le jaati thi aur dono player ek dusre
+      ko call karte the — ek hi awaaz ki do copy, delay ke saath = echo.
+      Ab har direction alag one-way call hai, answer bina stream ke.
+   3) Call band hone par audio element kabhi saaf nahi hota tha — purani
+      stream bajti rehti thi aur nayi copy uske upar chadh jaati thi.
+   4) Voice call player.id par jaati thi jo PeerJS id hai hi nahi (host
+      'host-<code>', guest MQTT id) — ab voiceId (asal peer id) state me
+      jaata hai. */
+const MIC_AUDIO={echoCancellation:{ideal:true},noiseSuppression:{ideal:true},
+  autoGainControl:{ideal:true},channelCount:{ideal:1},sampleRate:{ideal:48000}};
+function opusSdp(sdp){
+  /* Clear voice: Opus 64kbps mono + FEC, taaki awaaz fati hui na jaye. */
+  try{
+    const m=sdp.match(/a=rtpmap:(\d+) opus\/48000/i);if(!m)return sdp;
+    const pt=m[1],fmtp='a=fmtp:'+pt+' minptime=10;useinbandfec=1;stereo=0;sprop-stereo=0;maxaveragebitrate=64000';
+    if(new RegExp('a=fmtp:'+pt+' ').test(sdp))return sdp.replace(new RegExp('a=fmtp:'+pt+'[^\\r\\n]*'),fmtp);
+    return sdp.replace(m[0],m[0]+'\r\n'+fmtp);
+  }catch(e){return sdp}
+}
 function updateMicBtn(){
-  const b=$('micBtn');b.textContent=micOn?'🎤 Mic On':'🎤 Mic Off';b.classList.toggle('on',micOn);
+  const b=$('micBtn');
+  b.innerHTML=micOn?MIC_SVG_ON:MIC_SVG_OFF;
+  b.setAttribute('aria-label',micOn?'Mic on':'Mic off');
+  b.classList.toggle('on',micOn);b.classList.toggle('off',!micOn);
+  b.setAttribute('aria-pressed',micOn?'true':'false');
+  b.title=micOn?'Mic on hai — band karne ke liye dabao':'Mic off hai — on karne ke liye dabao';
+}
+
+function updateDeafenBtn(){
+  const b=$('deafenBtn');if(!b)return;
+  b.innerHTML=deafened?HEADPHONE_SVG_OFF:HEADPHONE_SVG_ON;
+  b.classList.toggle('on',!deafened);b.classList.toggle('off',deafened);
+  b.setAttribute('aria-pressed',deafened?'true':'false');
+  b.setAttribute('aria-label',deafened?'Deafened — dusro ki awaaz band':'Deafen — dusro ki awaaz band karo');
+  b.title=deafened?'Deafen on hai — awaaz sunne ke liye dabao':'Deafen — dusro ki awaaz band karo';
+}
+function applyDeafen(){
+  document.querySelectorAll('#voiceAudios audio').forEach(el=>{
+    const owner=state?state.players.find(x=>x.voiceId===el.dataset.peer||x.id===el.dataset.peer):null;
+    el.muted=deafened||mutedPlayers.has(el.dataset.peer)||(owner&&mutedPlayers.has(owner.id));
+  });
+}
+$('deafenBtn').onclick=()=>{
+  deafened=!deafened;applyDeafen();updateDeafenBtn();
+  toast(deafened?'Deafen on — dusro ki awaaz band':'Deafen off — awaaz sunai degi');
+};
+function stopLocalMic(){
+  if(localStream){try{localStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}catch(e){}}
+  localStream=null;
+}
+function removeRemoteAudio(peerId){
+  document.querySelectorAll('audio[data-peer="'+CSS.escape(peerId)+'"]').forEach(el=>{
+    try{el.pause()}catch(e){} el.srcObject=null; el.remove();
+  });
+}
+function closeVoiceOut(peerId){
+  const c=voiceOut[peerId];delete voiceOut[peerId];
+  if(c){try{c.close()}catch(e){}}
+}
+function cleanupVoice(){
+  Object.keys(voiceOut).forEach(closeVoiceOut);
+  Object.entries(voiceIn).forEach(([pid,c])=>{try{c.close()}catch(e){}removeRemoteAudio(pid)});
+  voiceIn={};micOn=false;stopLocalMic();
+  const box=$('voiceAudios');if(box)box.innerHTML='';
+  updateMicBtn();
+}
+async function acquireMic(){
+  stopLocalMic(); // purani stream hamesha saaf, phir nayi
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:MIC_AUDIO,video:false})}
+  catch(e){
+    if(e&&(e.name==='OverconstrainedError'||e.name==='NotReadableError'))
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    else throw e;
+  }
+  /* Kuch browser constraints chup-chaap ignore kar dete hain — track par
+     dobara apply karke pakka karo. */
+  stream.getAudioTracks().forEach(t=>{
+    t.enabled=true;
+    if(t.applyConstraints)t.applyConstraints(MIC_AUDIO).catch(()=>{});
+  });
+  return stream;
 }
 $('micBtn').onclick=async()=>{
   if(micOn){
     micOn=false;
-    if(localStream)localStream.getAudioTracks().forEach(t=>t.enabled=false);
+    Object.keys(voiceOut).forEach(closeVoiceOut); // meri awaaz jaana band
+    stopLocalMic(); // tracks asal me band, sirf enabled=false nahi
+    toast('Mic off');
   }else{
     try{
-      if(!localStream)localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
-      localStream.getAudioTracks().forEach(t=>t.enabled=true);
-      micOn=true;toast('Mic on — friends can hear you 🎤');
-    }catch(e){toast('Mic permission denied — game still works without voice');micOn=false}
+      Object.keys(voiceOut).forEach(closeVoiceOut);
+      localStream=await acquireMic();
+      micOn=true;toast('Mic on — friends can hear you');
+    }catch(e){toast('Mic permission denied — game still works without voice');micOn=false;stopLocalMic()}
   }
   updateMicBtn();
-  if(isHost&&state){const me=playerById(myId);if(me){me.mic=micOn;broadcastState()}}
-  else if(hostConn&&hostConn.open)hostConn.send({type:'mic',on:micOn});
-  if(micOn&&state)state.players.forEach(p=>{if(p.id!==myId)callVoice(p.id)});
+  if(isHost&&state){const me=playerById(myId);if(me){me.mic=micOn;me.voiceId=(peer&&peer.id)||me.voiceId||'';broadcastState()}}
+  else if(hostConn&&hostConn.open)hostConn.send({type:'mic',on:micOn,voiceId:(peer&&peer.id)||''});
+  if(micOn&&state)state.players.forEach(p=>{if(p.id!==myId)callVoice(p)});
 };
-function callVoice(peerId){
-  if(!peer||!localStream||voiceCalls[peerId])return;
+function voiceTargetId(p){
+  if(!p)return '';
+  if(p.voiceId)return p.voiceId;
+  if(p.host)return roomPeerId(roomCode);
+  return p.id;
+}
+function callVoice(p){
+  if(!peer||!peer.id||!localStream||!micOn)return;
+  const target=voiceTargetId(p);
+  if(!target||target===peer.id||voiceOut[target])return;
   try{
-    const call=peer.call(peerId,localStream);
-    if(call)setupVoiceCall(call);
+    const call=peer.call(target,localStream,{metadata:{from:myId},sdpTransform:opusSdp});
+    if(call)setupVoiceOut(call);
   }catch(e){}
 }
-function answerVoice(call){
-  try{call.answer(localStream||undefined)}catch(e){try{call.answer()}catch(_){}}
-  setupVoiceCall(call);
+function setupVoiceOut(call){
+  const old=voiceOut[call.peer];
+  if(old&&old!==call){try{old.close()}catch(e){}}
+  voiceOut[call.peer]=call;
+  /* Outgoing call par aayi stream KABHI play nahi: dusre ki awaaz sirf
+     uski apni one-way call se aayegi, warna do copy = echo. */
+  call.on('stream',()=>{});
+  const done=()=>{if(voiceOut[call.peer]===call)delete voiceOut[call.peer]};
+  call.on('close',done);call.on('error',done);
 }
-function setupVoiceCall(call){
-  voiceCalls[call.peer]=call;
+function answerVoice(call){
+  /* Bina stream answer: meri awaaz meri apni outgoing call se jayegi. */
+  try{call.answer(undefined,{sdpTransform:opusSdp})}catch(e){try{call.answer()}catch(_){}}
+  setupVoiceIn(call);
+}
+function setupVoiceIn(call){
+  const old=voiceIn[call.peer];
+  if(old&&old!==call){try{old.close()}catch(e){}removeRemoteAudio(call.peer)}
+  voiceIn[call.peer]=call;
   call.on('stream',stream=>{
-    let el=document.querySelector(`audio[data-peer="${CSS.escape(call.peer)}"]`);
+    if(voiceIn[call.peer]!==call)return; // purani call ki stream ignore
+    if(peer&&call.peer===peer.id)return; // apni awaaz khud ko kabhi nahi
+    let el=document.querySelector('audio[data-peer="'+CSS.escape(call.peer)+'"]');
     if(!el){el=document.createElement('audio');el.autoplay=true;el.dataset.peer=call.peer;$('voiceAudios').appendChild(el)}
-    el.srcObject=stream;el.muted=mutedPlayers.has(call.peer);
+    if(el.srcObject!==stream)el.srcObject=stream;
+    el.volume=0.9;
+    const owner=state?state.players.find(x=>x.voiceId===call.peer||x.id===call.peer):null;
+    el.muted=deafened||mutedPlayers.has(call.peer)||(owner&&mutedPlayers.has(owner.id));
     el.play&&el.play().catch(()=>{});
   });
-  call.on('close',()=>{delete voiceCalls[call.peer]});
-  call.on('error',()=>{delete voiceCalls[call.peer]});
+  const done=()=>{if(voiceIn[call.peer]===call){delete voiceIn[call.peer];removeRemoteAudio(call.peer)}};
+  call.on('close',done);call.on('error',done);
 }
 function maybeStartVoiceMesh(s){
   if(!micOn||!localStream||!peer)return;
-  s.players.forEach(p=>{if(p.id!==myId&&p.mic)callVoice(p.id)});
+  s.players.forEach(p=>{if(p.id!==myId)callVoice(p)});
 }
 updateMicBtn();
+
 
 /* ---------- init: invite link ?room=K7P2X ---------- */
 (function init(){

@@ -1053,3 +1053,12 @@ button:disabled{opacity:.65;cursor:wait}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .05s ease,filter .05s ease}
 button:active:not(:disabled){transform:scale(.96);filter:brightness(1.08)}
 a,input,select,textarea{touch-action:manipulation}
+
+/* BUILD 64: Discord-style mic + deafen icon buttons (text nahi) */
+.voice-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:14px}
+.voice-btn .mic-ico{width:22px;height:22px;display:block}
+#micBtn.on,#deafenBtn.on{background:#15803d;color:#fff;border-color:#14532d}
+#micBtn.off,#deafenBtn.off{background:#17233b;color:#cbd5e1;border-color:#0b1220}
+body:not(.in-game-screen) #deafenBtn{display:none}
+.mic-badge{display:inline-flex;vertical-align:-3px;color:#22c55e}
+.mic-badge .mic-ico{width:15px;height:15px;display:block}
