@@ -1188,12 +1188,20 @@ function ensureMqtt(cb,onFail){
   }
   mqttScriptPromise.then(cb).catch(()=>{if(onFail)onFail()});
 }
+/* BUILD 63: 443-port wale broker PEHLE. Evidence: BUILD 60/61/62 live
+   test me host cloud browser me MQTT kabhi connect nahi hua (host
+   'Creating/Reconnecting' par atka, guest join kabhi host tak nahi
+   pahuncha) — saare purane broker non-443 port par the (8084/8884/
+   8081) jo kai network/cloud browser me band hote hain, aur
+   mqtt.eclipseprojects.io broker band ho chuka hai. Neeche wale do
+   443 broker asal pub/sub test se verify hue hain (9 Dec 2026). */
 const MQTT_BROKERS=[
-  'wss://mqtt.eclipseprojects.io:443/mqtt',
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://broker-cn.emqx.io:8084/mqtt',
-  'wss://broker.hivemq.com:8884/mqtt',
-  'wss://test.mosquitto.org:8081/mqtt'];
+  {url:'wss://public.cloud.shiftr.io',username:'public',password:'public'},
+  {url:'wss://mqtt.iotbhai.io'},
+  {url:'wss://broker.emqx.io:8084/mqtt'},
+  {url:'wss://broker-cn.emqx.io:8084/mqtt'},
+  {url:'wss://broker.hivemq.com:8884/mqtt'},
+  {url:'wss://test.mosquitto.org:8081/'}];
 const mqttBase=()=>'dg2drawguess/room/'+String(roomCode).toLowerCase();
 function mqttSeen(mid){
   if(!mid)return false;
@@ -1211,9 +1219,10 @@ function mqttPublishAll(clients,topic,obj){
 function mqttConnectAll(onClient,onAllFail){
   let settled=false,connected=0,failed=0;
   const clients=[];
-  MQTT_BROKERS.forEach(url=>{
+  MQTT_BROKERS.forEach(b=>{
     let client;
-    try{client=mqtt.connect(url,{clientId:'dg2-'+Math.random().toString(36).slice(2,12),
+    try{client=mqtt.connect(b.url,{clientId:'dg2-'+Math.random().toString(36).slice(2,12),
+      username:b.username,password:b.password,
       connectTimeout:6000,reconnectPeriod:3000,clean:true,keepalive:30})}catch(e){failed++;return}
     clients.push(client);
     client.on('connect',()=>{connected++;onClient(client)});
@@ -1238,8 +1247,8 @@ function mqttAdapter(peerId,sendFn){
 function confirmHostRoom(viaMqtt){
   if(!isHost||!inRoom||roomConfirmed)return;
   clearTimeout(hostOpenTimer);
-  if(viaMqtt){
-    hostViaMqtt=true;
+  if(viaMqtt||!myId||myId.indexOf('host-')!==0&&myId!==roomPeerId(roomCode)){
+    if(viaMqtt)hostViaMqtt=true;
     myId='host-'+roomCode;
     /* PeerJS peer DESTROY NAHI karna: wo baad me register hokar
        dg2-room-<code> par guest ke PeerJS join ko bhi accept karega. */
@@ -1259,8 +1268,8 @@ function startMqttHost(){
       if(!isHost||!inRoom)return;
       client.subscribe(mqttBase()+'/to-host/+',{qos:1},err=>{
         if(err||!isHost||!inRoom)return;
-        mqttHostReady=true;
-        confirmHostRoom(true);
+        mqttHostReady=true;hostViaMqtt=true;
+        if(roomConfirmed)setConnStatus('');else confirmHostRoom(true);
       });
       client.on('message',(topic,payload)=>{
         if(!isHost||!inRoom)return;
@@ -1353,6 +1362,16 @@ function createRoom(codeOverride){
   setRoomBusy(true,'Creating…');setConnStatus('Creating room…');
   pausePresence(); // room peer ko broker par saaf raasta do
   startMqttHost(); // fallback listener parallel me
+  /* BUILD 63: host lobby transport ke intezaar me 'Creating…' par
+     kabhi atki nahi rahegi (BUILD 62 me yahi hua). Room code UID se
+     fixed hai, isliye 8s me lobby khol do; MQTT/PeerJS background me
+     judte rahenge aur guest tab join karega jab transport ready ho. */
+  setTimeout(()=>{
+    if(isHost&&inRoom&&!roomConfirmed&&!intentionalLeave){
+      confirmHostRoom(false);
+      if(!mqttHostReady)setConnStatus('🔄 Connect ho raha hai…');
+    }
+  },8000);
   ensurePeer(()=>startHostPeer(0),()=>{
     setRoomBusy(false);setConnStatus('');
     toast('Connection library failed to load — check internet')});
@@ -1372,7 +1391,7 @@ function startHostPeer(attempt){
   },8000);
   p.on('open',id=>{
     if(peer!==p)return;
-    if(roomConfirmed)return; // MQTT pehle confirm kar chuka: host ID stable rakho, peer sirf backup listener hai
+    if(roomConfirmed){setConnStatus('');return} // MQTT/local pehle confirm: host ID stable, peer sirf backup listener
     myId=id;
     confirmHostRoom(false);
   });
@@ -1391,9 +1410,12 @@ function startHostPeer(attempt){
          Purani session room ID pakde hai to code KABHI mat badlo —
          usi code par retry karte raho jab tak purani session chhode.
          (MQTT host parallel me confirm kar de to ye peer sirf backup hai.) */
-      setConnStatus('Creating room '+roomCode+'…');
-      const delay=Math.min(5000,600+attempt*600);
-      setTimeout(()=>{try{p.destroy()}catch(_){}startHostPeer(attempt+1)},delay);
+      /* BUILD 63: retry churn band — kuch try ke baad PeerJS backup
+         chhod do, MQTT (443 broker) primary transport hai. Code
+         phir bhi wahi rehta hai, lobby local-confirm se khul jayegi. */
+      if(attempt>=8){try{p.destroy()}catch(_){}return}
+      const delay=Math.min(8000,1000+attempt*1000);
+      setTimeout(()=>{try{p.destroy()}catch(_){}if(inRoom&&isHost&&!intentionalLeave)startHostPeer(attempt+1)},delay);
     }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       setConnStatus('🔄 Reconnecting…');
       setTimeout(()=>{try{if(p.disconnected)p.reconnect()}catch(_){}},1000);
@@ -1715,6 +1737,11 @@ function hostOnData(conn,data){
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:cleanAvatar(data.avatar||avatar),
       friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
       sessionId:data.sessionId||'',instanceId:data.instanceId||'',score:0,wins:0,likes:0,dislikes:0,host:false,mic:!!data.mic,connected:true});
+    /* Mohit ka rule: game start hone ke BAAD bhi join ho sake, lock
+       out nahi. Mid-game joiner isi round ke order ke end me aa
+       jata hai taaki use bhi drawing turn mile. */
+    if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer))
+      state.order.push(conn.peer);
     broadcastChat({kind:'join',fromId:conn.peer,text:data.name+' joined the room!'});
     try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
