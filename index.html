@@ -9,9 +9,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Draw &amp; Guess</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261209-66">
+<link rel="stylesheet" href="style.css?v=20261209-67">
 <script>
-window.BUILD_VERSION='20261209-66';
+window.BUILD_VERSION='20261209-67';
 (function(){try{
   fetch('version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null})
@@ -167,10 +167,8 @@ window.BUILD_VERSION='20261209-66';
       <div class="avatar-box">
         <div id="avatarPreview2" class="avatar-preview"></div>
         <div class="avatar-controls">
-          <button data-avatar-style type="button">🎌 Anime</button>
-          <button data-avatar-photo type="button">📷 Photo</button>
-          <button data-avatar-photo-remove type="button">✕ Photo</button>
           <button id="avatarRandom2" type="button">🎲 Random</button>
+          <button data-avatar-photo type="button">📷 Photo</button>
         </div>
       </div>
       <label>🎵 Music <span id="musicLabel"></span>
@@ -301,10 +299,8 @@ window.BUILD_VERSION='20261209-66';
     <div class="avatar-box">
       <div id="avatarPreview" class="avatar-preview"></div>
       <div class="avatar-controls">
-        <button data-avatar-style type="button">🎌 Anime</button>
-        <button data-avatar-photo type="button">📷 Photo</button>
-        <button data-avatar-photo-remove type="button">✕ Photo</button>
         <button id="avatarRandom" type="button" title="Random avatar">🎲 Random</button>
+        <button data-avatar-photo type="button">📷 Photo</button>
       </div>
     </div>
     <p id="usernameStatus" class="status tiny"></p>
@@ -351,6 +347,6 @@ window.BUILD_VERSION='20261209-66';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261209-66"></script>
+<script src="app.js?v=20261209-67"></script>
 </body>
 </html>

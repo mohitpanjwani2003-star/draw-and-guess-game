@@ -101,7 +101,7 @@ function cleanAvatar(a){
     hat:num(a.hat,5),bg:num(a.bg,AVBG.length),hair:num(a.hair,6),
     style:num(a.style,16),photo:photo};
 }
-/* Anime avatars: 8 male + 8 female styles. Random/Style dono me saare
+/* Anime avatars: 8 male + 8 female styles. Random me saare
    aate hain. Style index hi dusre players ko bheja jata hai, isliye
    sabko wahi anime avatar dikhta hai. Custom photo alag se barkarar. */
 const AVATAR_STYLES=[
@@ -360,12 +360,8 @@ function applyAvatarStyle(i){
   avatar=Object.assign({},st,{style:((i%AVATAR_STYLES.length)+AVATAR_STYLES.length)%AVATAR_STYLES.length,photo:''});
   saveProfile();renderAvatar();
 }
-document.querySelectorAll('[data-avatar-style]').forEach(b=>b.onclick=()=>{
-  applyAvatarStyle((cleanAvatar(avatar).style||0)+1);toast('Avatar style changed ✨')});
 document.querySelectorAll('[data-avatar-photo]').forEach(b=>b.onclick=()=>{
   const inp=$('avatarPhotoInput');if(inp)inp.click()});
-document.querySelectorAll('[data-avatar-photo-remove]').forEach(b=>b.onclick=()=>{
-  avatar=cleanAvatar(avatar);avatar.photo='';saveProfile();renderAvatar();toast('Photo avatar removed')});
 /* Custom photo: centre-crop to a tiny square JPEG before saving/sending,
    so other players see it without any joining delay. */
 async function setAvatarPhoto(file){
