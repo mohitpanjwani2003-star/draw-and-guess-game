@@ -99,38 +99,64 @@ function cleanAvatar(a){
     /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.photo))?a.photo:'';
   return{face:num(a.face,FACE.length),eyes:num(a.eyes,4),mouth:num(a.mouth,4),
     hat:num(a.hat,5),bg:num(a.bg,AVBG.length),hair:num(a.hair,6),
-    style:num(a.style,8),photo:photo};
+    style:num(a.style,16),photo:photo};
 }
+/* Anime avatars: 8 male + 8 female styles. Random/Style dono me saare
+   aate hain. Style index hi dusre players ko bheja jata hai, isliye
+   sabko wahi anime avatar dikhta hai. Custom photo alag se barkarar. */
 const AVATAR_STYLES=[
-  {face:1,eyes:0,mouth:0,hat:0,bg:0,hair:0},{face:3,eyes:1,mouth:3,hat:2,bg:4,hair:1},
-  {face:0,eyes:2,mouth:0,hat:4,bg:1,hair:2},{face:4,eyes:0,mouth:1,hat:0,bg:2,hair:3},
-  {face:2,eyes:1,mouth:0,hat:1,bg:3,hair:4},{face:5,eyes:0,mouth:3,hat:3,bg:5,hair:5},
-  {face:1,eyes:3,mouth:0,hat:0,bg:4,hair:2},{face:3,eyes:2,mouth:3,hat:2,bg:0,hair:0}];
-const AVSHIRT=['#3b82f6','#ec4899','#22c55e','#f59e0b','#8b5cf6','#06b6d4'];
+  // male
+  {g:'m',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:0,outfit:'#2563eb',acc:0},
+  {g:'m',hairStyle:1,hairCol:'#5b3a1e',eyeCol:'#16a34a',skin:'#f1c27d',bg:2,outfit:'#16a34a',acc:3},
+  {g:'m',hairStyle:2,hairCol:'#c0c7d1',eyeCol:'#7c3aed',skin:'#ffe0bd',bg:4,outfit:'#111827',acc:0},
+  {g:'m',hairStyle:3,hairCol:'#b91c1c',eyeCol:'#d97706',skin:'#ffd9b3',bg:3,outfit:'#dc2626',acc:4},
+  {g:'m',hairStyle:0,hairCol:'#0e7490',eyeCol:'#0891b2',skin:'#e0ac69',bg:5,outfit:'#0f766e',acc:0},
+  {g:'m',hairStyle:1,hairCol:'#111827',eyeCol:'#92400e',skin:'#c68642',bg:1,outfit:'#f59e0b',acc:3},
+  {g:'m',hairStyle:2,hairCol:'#facc15',eyeCol:'#2563eb',skin:'#ffe0bd',bg:0,outfit:'#ffffff',acc:0},
+  {g:'m',hairStyle:3,hairCol:'#6d28d9',eyeCol:'#db2777',skin:'#ffd9b3',bg:4,outfit:'#4c1d95',acc:4},
+  // female
+  {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#db2777',skin:'#ffe0bd',bg:1,outfit:'#ec4899',acc:1},
+  {g:'f',hairStyle:5,hairCol:'#f472b6',eyeCol:'#7c3aed',skin:'#ffe0bd',bg:4,outfit:'#ffffff',acc:2},
+  {g:'f',hairStyle:6,hairCol:'#92400e',eyeCol:'#16a34a',skin:'#ffd9b3',bg:2,outfit:'#22c55e',acc:0},
+  {g:'f',hairStyle:7,hairCol:'#facc15',eyeCol:'#2563eb',skin:'#ffe0bd',bg:3,outfit:'#3b82f6',acc:1},
+  {g:'f',hairStyle:4,hairCol:'#0e7490',eyeCol:'#0891b2',skin:'#f1c27d',bg:5,outfit:'#0f766e',acc:2},
+  {g:'f',hairStyle:5,hairCol:'#dc2626',eyeCol:'#d97706',skin:'#ffe0bd',bg:1,outfit:'#111827',acc:0},
+  {g:'f',hairStyle:6,hairCol:'#c0c7d1',eyeCol:'#db2777',skin:'#ffe0bd',bg:0,outfit:'#7c3aed',acc:1},
+  {g:'f',hairStyle:7,hairCol:'#5b3a1e',eyeCol:'#92400e',skin:'#e0ac69',bg:3,outfit:'#f97316',acc:2}];
 function avatarSVG(a,size){
   a=cleanAvatar(a||avatar);
   if(a.photo)return `<img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}>`;
-  const face=FACE[a.face],bg=AVBG[a.bg],shirt=AVSHIRT[(a.bg+a.style)%AVSHIRT.length];
-  const hairCol=['#2b2118','#4a2c14','#111827','#7c4a21','#b45309','#374151'][a.hair];
-  const hair=[`<path d="M24 46q-2-26 26-27t26 27q-8-13-26-13t-26 13z" fill="${hairCol}"/>`,
-    `<path d="M23 50q-4-30 27-31t27 31l-7 2q1-18-20-18t-20 18z" fill="${hairCol}"/><circle cx="50" cy="17" r="8" fill="${hairCol}"/>`,
-    `<path d="M22 58q-6-38 28-39t28 39l-9 0q3-24-19-24t-19 24z" fill="${hairCol}"/>`,
-    `<circle cx="32" cy="28" r="10" fill="${hairCol}"/><circle cx="50" cy="21" r="11" fill="${hairCol}"/><circle cx="68" cy="28" r="10" fill="${hairCol}"/>`,
-    `<path d="M25 42q25-24 50 0l-4-16q-21-10-42 0z" fill="${hairCol}"/>`,
-    `<path d="M24 48q0-28 26-28 10 0 16 7-14-3-24 4t-18 17z" fill="${hairCol}"/>`][a.hair];
-  const eyes=[`<circle cx="38" cy="50" r="4.6" fill="#1f2937"/><circle cx="62" cy="50" r="4.6" fill="#1f2937"/><circle cx="39.6" cy="48.4" r="1.5" fill="#fff"/><circle cx="63.6" cy="48.4" r="1.5" fill="#fff"/>`,
-    `<ellipse cx="38" cy="50" rx="6.4" ry="7.4" fill="#fff"/><ellipse cx="62" cy="50" rx="6.4" ry="7.4" fill="#fff"/><circle cx="38" cy="51" r="3.2" fill="#1f2937"/><circle cx="62" cy="51" r="3.2" fill="#1f2937"/><circle cx="39.2" cy="49.6" r="1.1" fill="#fff"/><circle cx="63.2" cy="49.6" r="1.1" fill="#fff"/>`,
-    `<path d="M31 51q7-7 14 0M55 51q7-7 14 0" stroke="#1f2937" stroke-width="3.6" fill="none" stroke-linecap="round"/>`,
-    `<path d="M38 43l2 4.4 4.8.6-3.5 3.3 1 4.7-4.3-2.4-4.3 2.4 1-4.7-3.5-3.3 4.8-.6zM62 43l2 4.4 4.8.6-3.5 3.3 1 4.7-4.3-2.4-4.3 2.4 1-4.7-3.5-3.3 4.8-.6z" fill="#f59e0b"/>`][a.eyes];
-  const mouth=[`<path d="M39 68q11 9 22 0" stroke="#9a3412" stroke-width="3.6" fill="none" stroke-linecap="round"/>`,
-    `<ellipse cx="50" cy="69" rx="7.5" ry="6" fill="#7c2d12"/><ellipse cx="50" cy="71.5" rx="4.6" ry="2.8" fill="#f87171"/>`,
-    `<path d="M41 70q9 4 18 0" stroke="#9a3412" stroke-width="3.4" fill="none" stroke-linecap="round"/>`,
-    `<path d="M37 66q13 13 26 0q-3 11-13 11t-13-11z" fill="#fff" stroke="#9a3412" stroke-width="2.6"/>`][a.mouth];
-  const hat=[``,`<path d="M27 34q23-14 46 0l-4-17q-19-8-38 0z" fill="#ef4444"/><rect x="22" y="32" width="56" height="7" rx="3.5" fill="#b91c1c"/>`,
-    `<path d="M26 36q24-18 48 0q-24 7-48 0z" fill="#2563eb"/><path d="M62 33q16-2 20 6-12 4-22-1z" fill="#1d4ed8"/>`,
-    `<path d="M32 30l6-14 12 9 12-9 6 14q-18 6-36 0z" fill="#facc15" stroke="#d97706" stroke-width="2"/><circle cx="50" cy="27" r="3.4" fill="#ef4444"/>`,
-    `<circle cx="72" cy="30" r="7" fill="#ec4899"/><circle cx="72" cy="30" r="3" fill="#fbcfe8"/>`][a.hat];
-  return `<svg viewBox="0 0 100 100" ${size?`width="${size}" height="${size}"`:''} aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><circle cx="16" cy="18" r="10" fill="#ffffff" opacity=".45"/><circle cx="86" cy="26" r="7" fill="#ffffff" opacity=".4"/><circle cx="82" cy="84" r="12" fill="#ffffff" opacity=".3"/><path d="M18 100q4-20 32-20t32 20z" fill="${shirt}"/><path d="M42 82h16l-8 9z" fill="#ffffff" opacity=".85"/><rect x="43" y="70" width="14" height="14" rx="5" fill="${face}"/><circle cx="24" cy="54" r="6" fill="${face}"/><circle cx="76" cy="54" r="6" fill="${face}"/><ellipse cx="50" cy="52" rx="27" ry="29" fill="${face}"/>${hair}<path d="M31 42q7-3 13 0M56 42q7-3 13 0" stroke="${hairCol}" stroke-width="3" fill="none" stroke-linecap="round"/>${eyes}<path d="M50 54q3 5 0 8" stroke="#c2703d" stroke-width="2.4" fill="none" stroke-linecap="round"/>${mouth}<circle cx="30" cy="63" r="5.6" fill="#fb9a9a" opacity=".65"/><circle cx="70" cy="63" r="5.6" fill="#fb9a9a" opacity=".65"/>${hat}</svg>`;
+  const st=AVATAR_STYLES[a.style%AVATAR_STYLES.length];
+  const bg=AVBG[st.bg%AVBG.length],hc=st.hairCol,ec=st.eyeCol,skin=st.skin;
+  const female=st.g==='f';
+  /* Baal peeche (female long/twin/ponytail/bob) */
+  const hairBack=[
+    ``,``,
+    `<path d="M24 40q-4 34 6 52l10-4q-6-24-4-46zM76 40q4 34-6 52l-10-4q6-24 4-46z" fill="${hc}"/>`,
+    ``,
+    `<path d="M22 34q-6 44 4 66l14-6q-8-30-6-58zM78 34q6 44-4 66l-14-6q8-30 6-58z" fill="${hc}"/>`,
+    `<path d="M26 30q-16 6-14 34 1 22 10 34l8-6q-8-30-2-58zM74 30q16 6 14 34-1 22-10 34l-8-6q8-30 2-58z" fill="${hc}"/>`,
+    `<path d="M72 26q20 4 16 34-3 24-14 34l-6-8q10-28 2-56z" fill="${hc}"/>`,
+    `<path d="M23 36q-5 30 3 48l12-4q-6-22-4-42zM77 36q5 30-3 48l-12-4q6-22 4-42z" fill="${hc}"/>`
+  ][st.hairStyle];
+  /* Baal upar: male spiky/messy/sweep/curly, female fringe styles */
+  const hairTop=[
+    `<path d="M24 44L20 24l12 8-2-16 12 10 2-16 10 12 8-13 4 15 12-8-3 18 9-6-6 18q-6-14-16-16l4 8q-12-8-24-4l3-8q-12 3-15 18z" fill="${hc}"/>`,
+    `<path d="M23 46q-3-26 27-27 28 1 27 27-6-12-14-14l3 8q-10-8-22-6l2-7q-13 2-17 13l-2-6q-3 5-4 12z" fill="${hc}"/>`,
+    `<path d="M23 48q-4-28 27-29 30 1 27 29-4-16-18-19-18-4-28 6l4-9q-10 6-12 22z" fill="${hc}"/>`,
+    `<circle cx="30" cy="30" r="11" fill="${hc}"/><circle cx="46" cy="22" r="12" fill="${hc}"/><circle cx="63" cy="23" r="12" fill="${hc}"/><circle cx="74" cy="34" r="10" fill="${hc}"/><path d="M24 44q26-16 52 0-4-12-26-13t-26 13z" fill="${hc}"/>`,
+    `<path d="M23 50q-3-31 27-32 30 1 27 32-5-15-13-18l2 9q-9-8-18-7l1-8q-10 1-16 9l-2-7q-6 7-8 22z" fill="${hc}"/>`,
+    `<path d="M23 48q-2-29 27-30 29 1 27 30-6-14-15-16l3 8q-11-8-24-5l2-7q-13 3-16 14l-2-6q-2 6-2 12z" fill="${hc}"/><circle cx="24" cy="34" r="7" fill="${hc}"/><circle cx="76" cy="34" r="7" fill="${hc}"/>`,
+    `<path d="M23 48q-2-29 27-30 29 1 27 30-6-14-15-16l3 8q-11-8-24-5l2-7q-13 3-16 14l-2-6q-2 6-2 12z" fill="${hc}"/><circle cx="74" cy="24" r="8" fill="${hc}"/>`,
+    `<path d="M22 52q-4-33 28-34 32 1 28 34-6-16-16-19l3 9q-11-9-24-6l2-8q-14 3-17 15l-2-7q-2 7-2 16z" fill="${hc}"/><circle cx="50" cy="14" r="9" fill="${hc}"/>`
+  ][st.hairStyle];
+  const eye=(cx)=>`<ellipse cx="${cx}" cy="55" rx="6.6" ry="8.6" fill="#fff"/><circle cx="${cx}" cy="56" r="5" fill="${ec}"/><circle cx="${cx}" cy="56.6" r="2.6" fill="#14141f"/><circle cx="${cx-1.8}" cy="52.8" r="1.9" fill="#fff"/><circle cx="${cx+2}" cy="59.4" r="1.1" fill="#fff" opacity=".9"/><path d="M${cx-7.4} 52q7.4-7 14.8 0" stroke="#14141f" stroke-width="${female?3.6:3}" fill="none" stroke-linecap="round"/>${female?`<path d="M${cx-7.4} 52l-3.4-2.6M${cx+7.4} 52l3.4-2.6" stroke="#14141f" stroke-width="2.4" stroke-linecap="round"/>`:''}`;
+  const acc=[``,
+    `<path d="M68 24l12-7-1 13zM68 24l-11-8 0 14z" fill="#ef4444"/><circle cx="68" cy="24" r="4" fill="#b91c1c"/>`,
+    `<path d="M30 34l1.8 4 4.4.5-3.2 3 .9 4.3-3.9-2.2-3.9 2.2.9-4.3-3.2-3 4.4-.5z" fill="#facc15" stroke="#d97706"/>`,
+    `<path d="M22 52q0-30 28-30t28 30" stroke="#111827" stroke-width="5" fill="none"/><rect x="16" y="48" width="11" height="18" rx="5" fill="#111827"/><rect x="73" y="48" width="11" height="18" rx="5" fill="#111827"/><rect x="19" y="52" width="5" height="10" rx="2.5" fill="#38bdf8"/><rect x="76" y="52" width="5" height="10" rx="2.5" fill="#38bdf8"/>`,
+    `<circle cx="74" cy="66" r="3" fill="#facc15"/>`][st.acc];
+  return `<svg viewBox="0 0 100 100" ${size?`width="${size}" height="${size}"`:''} aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><circle cx="14" cy="16" r="9" fill="#ffffff" opacity=".5"/><circle cx="88" cy="22" r="6" fill="#ffffff" opacity=".45"/><path d="M86 66l1.6 3.6 3.9.5-2.9 2.7.8 3.8-3.4-1.9-3.4 1.9.8-3.8-2.9-2.7 3.9-.5z" fill="#ffffff" opacity=".7"/>${hairBack}<path d="M16 100q5-19 34-19t34 19z" fill="${st.outfit}"/><path d="M40 82h20l-10 11z" fill="#ffffff" opacity=".9"/><rect x="43" y="70" width="14" height="14" rx="5" fill="${skin}"/><circle cx="25" cy="56" r="5.4" fill="${skin}"/><circle cx="75" cy="56" r="5.4" fill="${skin}"/><path d="M26 38q0-16 24-16t24 16q0 22-8 34-7 10-16 10t-16-10q-8-12-8-34z" fill="${skin}"/>${hairTop}<path d="M29 44q7-3.4 14-.6M57 43.4q7-2.8 14 .6" stroke="${hc}" stroke-width="2.8" fill="none" stroke-linecap="round"/>${eye(37)}${eye(63)}<path d="M50 60q2.4 3.4-.4 5.4" stroke="#c2703d" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M43 72q7 5.6 14 0" stroke="#9a3412" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="67" rx="6" ry="3.6" fill="#fb9a9a" opacity=".65"/><ellipse cx="70" cy="67" rx="6" ry="3.6" fill="#fb9a9a" opacity=".65"/>${acc}</svg>`;
 }
 function renderAvatar(){ const p1=$('avatarPreview'),p2=$('avatarPreview2');
   if(p1)p1.innerHTML=avatarSVG(); if(p2)p2.innerHTML=avatarSVG();
@@ -1886,7 +1912,8 @@ function wordPool(){
   const custom=validateCustomWords(state.settings.customWords,state.settings.customOnly).words;
   if(state.settings.customOnly&&custom.length>=10)return custom;
   const mode=['Easy','Medium','Hard'].includes(state.settings.gameMode)?state.settings.gameMode:'Medium';
-  const base=mode==='Easy'?EASY_WORDS:mode==='Hard'?HARD_WORDS:(WORDS_BY_LANGUAGE[state.settings.language]||WORDS);
+  const mediumPool=WORDS_BY_LANGUAGE[state.settings.language]||WORDS;
+  const base=mode==='Easy'?EASY_WORDS:mode==='Hard'?mediumPool.concat(HARD_WORDS):mediumPool;
   return custom.length>=10?base.concat(custom):base;
 }
 function pickWordChoices(exclude){
@@ -1905,6 +1932,14 @@ function pickWordChoices(exclude){
     const easyPool=EASY_WORDS.filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
     const easyCount=count>=3?(Math.random()<0.5?1:2):1;
     for(let i=0;i<easyCount&&easyPool.length;i++)choices.push(easyPool.splice(ri(easyPool.length),1)[0]);
+  }
+  if(!customOnly&&state.settings.gameMode==='Hard'&&count>=2){
+    /* Hard = medium + hard mix: choices me dono pakke aayein. */
+    const hardPool=HARD_WORDS.filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
+    const medPool=(WORDS_BY_LANGUAGE[state.settings.language]||WORDS).filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
+    const hardCount=count>=3?(Math.random()<0.5?1:2):1;
+    for(let i=0;i<hardCount&&hardPool.length;i++)choices.push(hardPool.splice(ri(hardPool.length),1)[0]);
+    if(medPool.length&&choices.length<count)choices.push(medPool[ri(medPool.length)]);
   }
   while(choices.length<count&&pool.length){const w=pool.splice(ri(pool.length),1)[0];if(!choices.includes(w))choices.push(w)}
   for(let i=choices.length-1;i>0;i--){const j=ri(i+1);[choices[i],choices[j]]=[choices[j],choices[i]]}
