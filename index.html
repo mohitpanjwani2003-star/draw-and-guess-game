@@ -14,9 +14,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261210-85">
+<link rel="stylesheet" href="style.css?v=20261210-86">
 <script>
-window.BUILD_VERSION='20261210-85';
+window.BUILD_VERSION='20261210-86';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -69,7 +69,6 @@ window.BUILD_VERSION='20261210-85';
 
 <nav id="menuDrawer" class="menu-drawer glass hidden" aria-label="Menu">
   <button data-nav="home">🏠 Home</button>
-  <button data-nav="friends">👥 Friends</button>
   <button data-nav="settings">⚙️ Settings</button>
   <button id="menuLeaveBtn" class="hidden">🚪 Leave Room</button>
 </nav>
@@ -115,17 +114,6 @@ window.BUILD_VERSION='20261210-85';
           <p id="homeStatus" class="status"></p>
         </div>
         <div class="home-dock">
-          <div class="home-friends">
-            <button id="homeFriendsBtn" class="dock-btn" type="button" aria-expanded="false">👥<span>Friends</span><span id="homeFriendsCount" class="dock-count"></span></button>
-            <div id="homeFriendsPanel" class="home-popup hidden">
-              <button id="homeFriendsClose" class="popup-close" type="button" aria-label="Close">✕</button>
-              <h2 class="popup-title">👥 My Friends</h2>
-              <p class="sub my-uid-line">Your UID: <strong id="myFriendCodeHome"></strong>
-                <button id="copyFriendCodeHome" class="small-btn" type="button">Copy</button></p>
-              <ul id="homeFriendsList" class="friends-list"></ul>
-              <button class="small-btn" data-nav="friends">👥 Manage Friends</button>
-            </div>
-          </div>
           <button id="howtoBtn" class="dock-btn" type="button" aria-expanded="false">❓<span>How to Play</span></button>
           <button id="homeBoardsBtn" class="dock-btn" type="button" aria-expanded="false">🏆<span>Leaderboards</span></button>
           <button id="optionsBtn" class="dock-btn" type="button">⚙️<span>Options</span></button>
@@ -149,7 +137,6 @@ window.BUILD_VERSION='20261210-85';
         <li>Everyone else types guesses in the chat. Faster guess = more points.</li>
         <li>Turns rotate automatically. Highest score at the podium wins.</li>
       </ol>
-      <button class="small-btn" data-nav="friends">👥 My Friends</button>
       <button class="small-btn" data-nav="settings">⚙️ Settings</button>
     </div>
     <div class="card glass home-popup hidden" id="homeBoardsPanel">
@@ -158,24 +145,6 @@ window.BUILD_VERSION='20261210-85';
       <div class="board-block"><h3>🏆 Most Won</h3><ol id="boardWon" class="board-list"></ol></div>
       <div class="board-block"><h3>👍 Most Liked</h3><ol id="boardLiked" class="board-list"></ol></div>
       <div class="board-block"><h3>👎 Most Disliked</h3><ol id="boardDisliked" class="board-list"></ol></div>
-    </div>
-  </section>
-
-  <!-- FRIENDS -->
-  <section id="screen-friends" class="screen hidden">
-    <div class="card glass">
-      <h2>👥 Friends</h2>
-      <p class="sub">Your UID: <strong id="myFriendCode2"></strong>
-        <button id="copyFriendCode2" class="small-btn">Copy</button></p>
-      <div class="row-between">
-        <span id="friendsCount" class="sub"></span>
-        <button id="refreshFriendsBtn" class="small-btn">↻ Refresh online status</button>
-      </div>
-      <ul id="friendsList" class="friends-list"></ul>
-      <p class="sub tiny">Online means your friend has the game page open. Friends are saved on this device.</p>
-      <h3>🕐 Recently Played</h3>
-      <p id="recentCount" class="sub"></p>
-      <ul id="recentList" class="friends-list"></ul>
     </div>
   </section>
 
@@ -350,12 +319,8 @@ window.BUILD_VERSION='20261210-85';
   <div class="modal-card glass invite-card">
     <button id="inviteClose" class="icon-btn modal-x" aria-label="Close">✕ Close</button>
     <h3>🎮 Invite to this room</h3>
-    <p class="sub">Room <strong id="inviteRoomCode"></strong> — online friends get a join popup, offline friends get the room link copied.</p>
+    <p class="sub">Room <strong id="inviteRoomCode"></strong> — copy the room link and send it to players.</p>
     <button id="inviteCopyLinkBtn" class="big-btn blue">🔗 Copy room link</button>
-    <h4>Friends</h4>
-    <ul id="inviteFriendsList" class="friends-list invite-list"></ul>
-    <h4>🕐 Recently Played</h4>
-    <ul id="inviteRecentList" class="friends-list invite-list"></ul>
   </div>
 </div>
 
@@ -373,6 +338,6 @@ window.BUILD_VERSION='20261210-85';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-85"></script>
+<script src="app.js?v=20261210-86"></script>
 </body>
 </html>
