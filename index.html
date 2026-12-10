@@ -14,9 +14,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261210-148">
+<link rel="stylesheet" href="style.css?v=20261210-149">
 <script>
-window.BUILD_VERSION='20261210-148';
+window.BUILD_VERSION='20261210-149';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -152,18 +152,18 @@ window.BUILD_VERSION='20261210-148';
             <button id="playPanelClose" class="popup-close" type="button" aria-label="Close">✕</button>
           </div>
           <div id="playMainView" class="play-view">
-            <button id="quickMatchBtn" class="menu-btn play-option quick" type="button"><span>⚡ Quick Play</span><small>Public room me auto-join</small></button>
+            <button id="quickMatchBtn" class="menu-btn play-option quick" type="button"><span>⚡ Quick Play</span><small>Auto-join a public room</small></button>
             <button id="playWithFriendBtn" class="menu-btn play-option" type="button"><span>👥 Play with Friend</span><small>Create an invite or join a friend</small></button>
           </div>
           <div id="friendPlayView" class="play-view hidden">
             <button id="createInviteBtn" class="menu-btn play-option" type="button"><span>＋ Create Invite</span><small>Create a room and share the link/code</small></button>
-            <button id="joinFriendBtn" class="menu-btn play-option" type="button"><span>→ Join Friend</span><small>Friend ka code/link daalo</small></button>
+            <button id="joinFriendBtn" class="menu-btn play-option" type="button"><span>→ Join Friend</span><small>Enter a friend's code/link</small></button>
           </div>
           <div id="joinFriendView" class="play-view hidden">
             <div class="join-box">
-              <label class="join-label" for="joinCodeInput">Friend ka room code ya link</label>
+              <label class="join-label" for="joinCodeInput">Friend's room code or link</label>
               <div class="join-row">
-                <input id="joinCodeInput" placeholder="Room code ya invite link" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" name="dg-room-code">
+                <input id="joinCodeInput" placeholder="Room code or invite link" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" name="dg-room-code">
                 <button id="joinRoomBtn" class="big-btn blue" type="button">Join</button>
               </div>
               <button id="recentJoinChip" class="recent-chip hidden" type="button"></button>
@@ -394,6 +394,6 @@ window.BUILD_VERSION='20261210-148';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-148"></script>
+<script src="app.js?v=20261210-149"></script>
 </body>
 </html>
