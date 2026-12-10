@@ -3653,3 +3653,30 @@ document.addEventListener('visibilitychange',()=>{
     },{passive:true});
   }
 })();
+
+/* Asal background elements par mouse hover: cursor pen/bulb/brush/book/
+   palette ke paas jaye to wahi aligned hissa zyada zoom/hile + sound. */
+(function(){
+  var zones=[
+    {sel:'.cut-pencil',x:.10,y:.16,r:.17,note:660},
+    {sel:'.cut-bulb',x:.91,y:.15,r:.15,note:880},
+    {sel:'.cut-brush',x:.96,y:.50,r:.20,note:740},
+    {sel:'.cut-book',x:.13,y:.87,r:.22,note:523},
+    {sel:'.cut-palette',x:.35,y:.94,r:.16,note:587}
+  ];
+  var lastSound=0;
+  window.addEventListener('pointermove',function(ev){
+    if(ev.pointerType&&ev.pointerType!=='mouse')return;
+    var px=ev.clientX/window.innerWidth,py=ev.clientY/window.innerHeight;
+    zones.forEach(function(z){
+      var el=document.querySelector(z.sel);if(!el)return;
+      var d=Math.hypot(px-z.x,(py-z.y)*.75);
+      var active=d<z.r;
+      if(active&&!el.classList.contains('cut-hover')){
+        el.classList.add('cut-hover');
+        var now=Date.now();
+        if(now-lastSound>250&&audioUnlocked&&!muted&&volume>0){lastSound=now;beep(z.note,.09,'triangle',0,.25)}
+      }else if(!active)el.classList.remove('cut-hover');
+    });
+  },{passive:true});
+})();
