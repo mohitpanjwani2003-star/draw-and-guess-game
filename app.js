@@ -3447,10 +3447,14 @@ function renderState(s){
   $('playerCount').textContent='('+s.players.filter(p=>p.connected!==false).length+'/'+s.settings.maxPlayers+')';
   // players: score ke hisaab se order (#1 sabse upar). Points badalne
   // par row FLIP animation se upar/neeche slide hoti hai + ▲/▼ nishan.
-  const sorted=rankedPlayers(s.players.filter(p=>p.connected!==false));
-  const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=(i>0&&sorted[i-1].score===p.score)?rankOf[sorted[i-1].id]:i+1});
+  /* BUILD 210: rank displayed points par — drawing phase me turnPoints
+     score me turn-end par judte hain, sirf p.score se sort karne par
+     sahi guess ke baad bhi rank purana rehta tha (157 pts par #2). */
+  const effScore=p=>(p.score||0)+((s.phase==='drawing'&&s.turnPoints&&s.turnPoints[p.id])||0);
+  const sorted=s.players.filter(p=>p.connected!==false).slice().sort((a,b)=>effScore(b)-effScore(a));
+  const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=(i>0&&effScore(sorted[i-1])===effScore(p))?rankOf[sorted[i-1].id]:i+1});
   const ul=$('playersList');
-  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,p.score,p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length:0,p.avatar&&p.avatar.style]))+s.drawerId+s.guessed.join(',')+s.phase;
+  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length:0,p.avatar&&p.avatar.style]))+s.drawerId+s.guessed.join(',')+s.phase;
   if(renderState._psig===sig){/* keep bubbles */}
   else{renderState._psig=sig;
   const _prevPos={},_prevIdx=renderState._prevRankIdx||{};
@@ -3466,7 +3470,7 @@ function renderState(s){
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><br>
-      <span class="p-score">${p.score+((s.phase==='drawing'&&s.turnPoints&&s.turnPoints[p.id])||0)} points</span></span>
+      <span class="p-score">${effScore(p)} points</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.onclick=()=>openProfile(p);
     ul.appendChild(li);
