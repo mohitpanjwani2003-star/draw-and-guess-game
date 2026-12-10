@@ -1249,8 +1249,21 @@ function joinRoom(code){
     setTimeout(_ownCodeFallback,8000);
     return;
   }
+  /* BUILD 226: demote hokar guest bante waqt override UID mat mitao —
+     pehle yahi clear hone se promoted guest creator ke UID se mirror
+     bankar join hota tha (player row nahi banti thi, room 1/8 atka
+     rehta tha / tab home chali jati thi). Apne code par stored guest
+     UID wapas lao taaki wahi distinct player bankar rejoin ho. */
+  if(demotingHost){
+    if(clean===roomCodeForUid(friendCode)&&
+       (!isNumericUid(joinFriendCodeOverride)||joinFriendCodeOverride===friendCode)){
+      try{joinFriendCodeOverride=sessionStorage.getItem('dg2_guestUid_'+clean)||''}catch(e){}
+      if(!isNumericUid(joinFriendCodeOverride)||joinFriendCodeOverride===friendCode){
+        joinFriendCodeOverride=randNumericUid();
+        try{sessionStorage.setItem('dg2_guestUid_'+clean,joinFriendCodeOverride)}catch(e){}}
+    }
+    startJoinRoom(clean);return}
   joinFriendCodeOverride='';
-  if(demotingHost){startJoinRoom(clean);return}
   /* Room exist hi nahi karta to Joining screen nahi dikhayenge:
      pehle host heartbeat probe, na mile to seedha home. */
   const seq=++joinProbeSeq;
@@ -2334,6 +2347,12 @@ function cancelHostLost(){
 }
 function promoteToHost(fullState,secretKeys,epoch,fullActions){
   if(isHost||!inRoom||intentionalLeave||!state&&!fullState)return;
+  /* BUILD 226: apne hi deterministic code par guest se host bane ho to
+     stored guest UID effective identity rakho (heartbeat/demote ke liye). */
+  if(roomCode===roomCodeForUid(friendCode)&&
+     (!isNumericUid(joinFriendCodeOverride)||joinFriendCodeOverride===friendCode)){
+    try{const _g=sessionStorage.getItem('dg2_guestUid_'+roomCode)||'';
+      if(isNumericUid(_g)&&_g!==friendCode)joinFriendCodeOverride=_g}catch(e){}}
   stopMigrationReconnect();clearTimeout(migrationTimer);migrationTimer=null;hostLostSince=0;
   if(fullState)state=fullState;
   if(fullActions)actions=fullActions;
