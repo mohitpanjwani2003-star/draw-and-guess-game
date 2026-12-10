@@ -496,7 +496,7 @@ function ensurePeer(cb,onFail){
 window.__peerReady=function(){};
 let createIntent=false; /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
 function setConnStatus(text){
-  if(createIntent&&typeof roomConfirmed!=='undefined'&&!roomConfirmed)text='';
+  if((createIntent||(typeof isHost!=='undefined'&&isHost))&&/reconnect|connect ho|joining/i.test(text||''))text='';
   const el=$('connStatus');if(!el)return;
   el.textContent=text||'';el.classList.toggle('hidden',!text);
 }
