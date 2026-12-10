@@ -2287,7 +2287,6 @@ function guestOnData(data,conn){
       const _nh=data.state.players.find(p=>p.host);
       addChat({kind:'system',text:'New host: '+(_nh?_nh.name:'?')+' — the game continues!'});
     }
-    if(_ep===knownHostEpoch&&data.state._seq&&data.state._seq<=lastStateSeq)return;
     if(data.state._seq)lastStateSeq=data.state._seq;
     state=data.state;
     if(state&&state.youId)myId=state.youId;
