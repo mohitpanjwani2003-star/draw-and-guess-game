@@ -2950,3 +2950,18 @@ select option{background:#232a62;color:#fff}
   #screen-game .brush-dot{width:34px!important;height:34px!important}
   #screen-game .tools-row{gap:5px!important;flex-wrap:wrap!important}
 }
+
+/* BUILD 20261210-218: short-height desktop par tool labels phir overlap
+   (flex shrink buttons ko daba raha tha) aur row bottom clip — children
+   flex:none + wrap, header compact, canvas reserve 360px. */
+@media (min-width:901px) and (max-height:760px){
+  .topnav{padding:5px 14px!important;margin-top:6px!important}
+  main{margin-top:6px!important}
+  #screen-game .game-top{padding:6px 14px!important}
+  #screen-game .hint-text{font-size:21px!important}
+  #screen-game .game-grid{margin-top:6px!important}
+  #screen-game .canvas-panel{padding:8px!important}
+  #screen-game .canvas-wrap{width:min(100%,calc((100dvh - 360px)*4/3))!important}
+  #screen-game .tools-row>*{flex:none!important}
+  #screen-game .tool-btn{overflow:visible!important}
+}
