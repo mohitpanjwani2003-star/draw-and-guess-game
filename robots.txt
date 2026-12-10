@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mohitpanjwani2003-star.github.io/draw-and-guess-game/sitemap.xml

@@ -1089,3 +1089,9 @@ body.perf-paused *,body.perf-paused *::before,body.perf-paused *::after{animatio
 .blueprint-refresh{background:#ffffff;color:#1d4ed8}
 .blueprint-btn.hidden{display:none}
 @media (max-width:640px){.blueprint-bar{top:4px;left:4px}.blueprint-btn{height:28px;padding:0 8px;font-size:12px}}
+
+/* BUILD 77: AdSense-ready site information links on home (game logic unchanged) */
+.site-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 7px;max-width:100%;padding:6px 12px;border-radius:999px;background:rgba(23,35,59,.72);color:#dbeafe;font-size:12px;font-weight:800;line-height:1.2}
+.site-links a{color:#fff;text-decoration:none;white-space:nowrap}
+.site-links a:hover,.site-links a:focus{text-decoration:underline}
+@media(max-height:700px){.site-links{font-size:11px;padding:4px 9px}}
