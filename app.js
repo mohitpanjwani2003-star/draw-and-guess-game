@@ -1455,6 +1455,9 @@ function leaveRoom(silent){
       const _epoch=hostEpoch+1;
       const _full=JSON.parse(JSON.stringify(state));
       _full.hostEpoch=_epoch;_full.hostId=_succ.id;
+      /* BUILD 222: drawer khud chhod ke gaya hai ye migrate state me
+         saaf likho — id matching (peer/mqtt alag id) par bharosa nahi. */
+      _full._drawerLeft=(state.drawerId===myId);
       _full.players.forEach(p=>{if(p.id===myId){p.host=false;p.connected=false}else if(p.id===_succ.id){p.host=true;p.connected=true}});
       Object.entries(guestConns).forEach(([id,c])=>{
         try{
@@ -2332,8 +2335,8 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
      milta hi nahi tha aur BUILD 220 wala turant-endTurn chala hi nahi.
      Drawer ka connected status sabko false karne se PEHLE pakdo:
      migrate state me drawer disconnected = drawer hi chhod ke gaya. */
-  const _migratedDrawerGone=!!(fullState&&state.drawerId&&state.drawerId!==myId&&
-    (()=>{const d=playerById(state.drawerId);return d&&d.connected===false})());
+  const _migratedDrawerGone=!!(fullState&&fullState._drawerLeft);
+  if(state)delete state._drawerLeft;
   state.players.forEach(p=>{
     if(p.id===myId){p.host=true;p.connected=true}
     else if(p.host){p.host=false;p.connected=false}
