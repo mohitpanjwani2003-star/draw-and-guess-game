@@ -422,9 +422,9 @@ $('voiceAnnounceInput').onchange=e=>{voiceAnnouncements=e.target.checked;
   if(!voiceAnnouncements){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(err){}}
 };
 /* background music: original WebAudio loop, off by default */
-let musicTimer=null,musicStep=0;
+let musicTimer=null,musicStep=0,musicNodes=[];
 function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)'}
-function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[]}
 function startMusic(){
   stopMusic();if(musicVolume<=0)return;
   const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
@@ -440,7 +440,7 @@ function startMusic(){
         g.gain.setValueAtTime(0.0001,t);
         g.gain.exponentialRampToValueAtTime(musicVolume/100*0.07,t+0.4);
         g.gain.exponentialRampToValueAtTime(0.0001,t+4.2);
-        o.connect(g);g.connect(masterGain||audioCtx.destination);o.start(t);o.stop(t+4.3);
+        o.connect(g);g.connect(masterGain||audioCtx.destination);o.start(t);o.stop(t+4.3);musicNodes.push(o);
       });
     }catch(e){}
   };
