@@ -8,9 +8,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261210-74">
+<link rel="stylesheet" href="style.css?v=20261210-75">
 <script>
-window.BUILD_VERSION='20261210-74';
+window.BUILD_VERSION='20261210-75';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -19,9 +19,11 @@ window.BUILD_VERSION='20261210-74';
       .then(function(r){return r.ok?r.json():null})
       .then(function(d){
         if(!d||!d.version||d.version===window.BUILD_VERSION)return;
-        var inGame=document.body&&document.body.classList.contains('in-game-screen')
-          &&!document.body.classList.contains('in-lobby');
-        if(inGame)return; /* agle check me lobby/home par reload hoga */
+        /* BUILD 75: room ke andar (lobby bhi) reload kabhi nahi — host
+           lobby me reload ho jaye to guest ka join fail ho jaata tha.
+           Update home par aane par lagega. */
+        var inGame=document.body&&document.body.classList.contains('in-game-screen');
+        if(inGame)return;
         var key='dg-reloaded-for',tries=0;
         try{
           var prev=sessionStorage.getItem(key);
@@ -42,7 +44,8 @@ window.BUILD_VERSION='20261210-74';
   });
 })();
 </script>
-<script async src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onload="window.__peerReady&&window.__peerReady()"></script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" onerror="window.__mqttHeadFailed=true"></script>
 </head>
 <body class="on-home">
 <div class="bg"></div>
@@ -364,6 +367,6 @@ window.BUILD_VERSION='20261210-74';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-74"></script>
+<script src="app.js?v=20261210-75"></script>
 </body>
 </html>

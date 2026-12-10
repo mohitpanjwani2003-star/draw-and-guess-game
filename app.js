@@ -477,20 +477,37 @@ function loadScriptFallback(urls){
     let i=0;const tryNext=()=>{
       if(i>=urls.length){rej(new Error('script load'));return}
       const sc=document.createElement('script');
+      let settled=false;
+      /* BUILD 75: CDN hang ho to 3s me dusra CDN try karo. Pehle koi
+         timeout nahi tha — unpkg atka to join hamesha atka rehta tha. */
+      const to=setTimeout(()=>{if(settled)return;settled=true;sc.remove();tryNext()},3000);
       sc.src=urls[i++];
-      sc.onload=()=>res();sc.onerror=()=>{sc.remove();tryNext()};
+      sc.onload=()=>{if(settled)return;settled=true;clearTimeout(to);res()};
+      sc.onerror=()=>{if(settled)return;settled=true;clearTimeout(to);sc.remove();tryNext()};
       document.head.appendChild(sc);
     };tryNext();
   });
 }
+/* BUILD 75: PeerJS/MQTT dono head me async load hote hain (jsdelivr,
+   measured unpkg se 2-3x tez). Join ke time library abhi aa rahi ho to
+   duplicate download shuru mat karo — head wale script ka wait karo,
+   fail/hang ho tabhi fallback CDN. */
+function waitForLib(name,failFlag,urls,getP,setP,cb,onFail){
+  if(typeof window[name]!=='undefined'){cb();return}
+  const t0=Date.now();
+  const iv=setInterval(()=>{
+    if(typeof window[name]!=='undefined'){clearInterval(iv);cb();return}
+    if(!window[failFlag]&&Date.now()-t0<2500)return;
+    clearInterval(iv);
+    if(!getP())setP(loadScriptFallback(urls).catch(e=>{setP(null);throw e}));
+    getP().then(cb).catch(()=>{if(onFail)onFail()});
+  },100);
+}
 function ensurePeer(cb,onFail){
-  if(typeof Peer!=='undefined'){cb();return}
-  if(!peerScriptPromise){
-    peerScriptPromise=loadScriptFallback(['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
-      'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'])
-      .catch(e=>{peerScriptPromise=null;throw e});
-  }
-  peerScriptPromise.then(cb).catch(()=>{if(onFail)onFail()});
+  waitForLib('Peer','__peerHeadFailed',
+    ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+     'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],
+    ()=>peerScriptPromise,v=>{peerScriptPromise=v},cb,onFail);
 }
 window.__peerReady=function(){try{startPresence()}catch(e){}};
 function setConnStatus(text){
@@ -1098,7 +1115,7 @@ function roomCodeForUid(uid){
 }
 function setRoomConfirmed(v){
   roomConfirmed=!!v;
-  if(roomConfirmed){resumePresenceSoon();clearTimeout(joinDeadlineTimer);joinDeadlineTimer=null}
+  if(roomConfirmed){resumePresenceSoon();clearTimeout(joinDeadlineTimer);joinDeadlineTimer=null;if(typeof stopJoinProgress==='function')stopJoinProgress()}
   const inv=$('inviteInGameBtn'),copy=$('copyRoomLinkBtn'),jp=$('joiningPanel');
   if(inv)inv.classList.toggle('hidden',!roomConfirmed);
   if(copy)copy.classList.toggle('hidden',!roomConfirmed);
@@ -1256,15 +1273,31 @@ let mqttGuestConn=null,peerGuestConn=null,mqttGuestId='';
 const myInstanceId='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); // per page-load, duplicate-transport pehchan
 let mqttSeenIds=new Set();
 let joinDeadlineTimer=null;
+let joinProgressTimer=null;
+function stopJoinProgress(){if(joinProgressTimer){clearInterval(joinProgressTimer);joinProgressTimer=null}}
+/* BUILD 75: Joining par elapsed time + stage dikhao, taaki slow network
+   par screen atki hui na lage. */
+function startJoinProgress(code){
+  stopJoinProgress();
+  const t0=Date.now();
+  const tick=()=>{
+    if(roomConfirmed||!inRoom||isHost){stopJoinProgress();return}
+    const s=Math.floor((Date.now()-t0)/1000);
+    const stage=s<2?'connect ho raha hai…':'host ko dhoondh rahe hain — host room me hai to join ho jayega…';
+    const jt=$('joiningText');if(jt)jt.textContent='Joining room '+code+'… '+s+'s';
+    const ls=$('lobbyStatus');if(ls)ls.textContent='Joining room '+code+'… ('+s+'s) '+stage;
+  };
+  tick();joinProgressTimer=setInterval(tick,1000);
+}
 let lastPeerError='';
 function ensureMqtt(cb,onFail){
-  if(typeof mqtt!=='undefined'){cb();return}
-  if(!mqttScriptPromise){
-    mqttScriptPromise=loadScriptFallback(['https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js',
-      'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'])
-      .catch(e=>{mqttScriptPromise=null;throw e});
-  }
-  mqttScriptPromise.then(cb).catch(()=>{if(onFail)onFail()});
+  /* BUILD 75: mqtt.min.js (330KB) ab head me async load hota hai.
+     Pehle ye sirf join/create par ya 1.5s baad preload se aata tha,
+     isliye link se auto-join hamesha is download ka wait karta tha. */
+  waitForLib('mqtt','__mqttHeadFailed',
+    ['https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
+     'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'],
+    ()=>mqttScriptPromise,v=>{mqttScriptPromise=v},cb,onFail);
 }
 /* BUILD 63: 443-port wale broker PEHLE. Evidence: BUILD 60/61/62 live
    test me host cloud browser me MQTT kabhi connect nahi hua (host
@@ -1277,9 +1310,11 @@ const MQTT_BROKERS=[
   {url:'wss://public.cloud.shiftr.io',username:'public',password:'public'},
   {url:'wss://mqtt.iotbhai.io'},
   {url:'wss://broker.emqx.io:8084/mqtt'},
-  {url:'wss://broker-cn.emqx.io:8084/mqtt'},
-  {url:'wss://broker.hivemq.com:8884/mqtt'},
-  {url:'wss://test.mosquitto.org:8081/'}];
+  {url:'wss://broker-cn.emqx.io:8084/mqtt'}];
+/* BUILD 75: hivemq (8884) aur mosquitto (8081) hata diye — 10 Dec ko
+   dono ka WebSocket 8s me bhi open nahi hua, aur har 3s reconnect churn
+   host+guest dono taraf chal raha tha. Upar ke 4 broker (2x443 +
+   2x8084) asal test me ~1-1.4s me connect hue. */
 const mqttBase=()=>'dg2drawguess/room/'+String(roomCode).toLowerCase();
 function mqttSeen(mid){
   if(!mid)return false;
@@ -1329,7 +1364,7 @@ function mqttConnectAll(onClient,onAllFail){
     let client;
     try{client=mqtt.connect(b.url,{clientId:'dg2-'+Math.random().toString(36).slice(2,12),
       username:b.username,password:b.password,
-      connectTimeout:6000,reconnectPeriod:3000,clean:true,keepalive:30})}catch(e){failed++;return}
+      connectTimeout:4000,reconnectPeriod:2000,clean:true,keepalive:30})}catch(e){failed++;return}
     clients.push(client);
     client.on('connect',()=>{connected++;onClient(client)});
     client.on('error',()=>{});
@@ -1337,7 +1372,7 @@ function mqttConnectAll(onClient,onAllFail){
   });
   setTimeout(()=>{
     if(!connected&&onAllFail)onAllFail();
-  },8000);
+  },5000);
   return clients;
 }
 function mqttAdapter(peerId,sendFn){
@@ -1369,11 +1404,7 @@ function confirmHostRoom(viaMqtt){
   sysMsg('Room created! Share the link with friends.','join');
   if(pendingInvite){const f=pendingInvite;pendingInvite=null;setTimeout(()=>sendInviteToFriend(f),400)}
 }
-function startMqttHost(){
-  if(mqttHostClients.length||!isHost||!inRoom)return;
-  ensureMqtt(()=>{
-    if(!isHost||!inRoom||mqttHostClients.length)return;
-    const clients=mqttConnectAll(client=>{
+function bindMqttHostClient(client){
       if(!isHost||!inRoom)return;
       client.subscribe([mqttBase()+'/to-host/+',mqttBase()+'/host'],{qos:1},err=>{
         if(err||!isHost||!inRoom)return;
@@ -1399,8 +1430,23 @@ function startMqttHost(){
         }
         conn.emit('data',env.msg);
       });
-    },()=>{});
-    mqttHostClients=clients;
+}
+function startMqttHost(preClients){
+  if(mqttHostClients.length||!isHost||!inRoom)return;
+  /* BUILD 75: probe ke broker clients hi host clients ban jate hain.
+     Pehle probe clients band karke saare broker DOBARA connect hote
+     the (~1s extra) aur tab tak guest ka join kho jaata tha. */
+  if(preClients&&preClients.length){
+    mqttHostClients=preClients;
+    preClients.forEach(c=>{
+      if(c.connected)bindMqttHostClient(c);
+      c.on('connect',()=>bindMqttHostClient(c)); // reconnect par dobara subscribe
+    });
+    return;
+  }
+  ensureMqtt(()=>{
+    if(!isHost||!inRoom||mqttHostClients.length)return;
+    mqttHostClients=mqttConnectAll(bindMqttHostClient,()=>{});
   },()=>{});
 }
 function startMqttGuest(){
@@ -1439,7 +1485,7 @@ function startMqttGuest(){
            ho, usi par join pahunchega (pehle sirf pehle broker par
            jaata tha, host dusre subset par ho to join kho jaata tha). */
         if(!opened){opened=true;onHostConnOpen(conn,false)}
-        else if(conn._sendJoin&&Date.now()-(conn._lastJoinAt||0)>2000){
+        else if(conn._sendJoin&&Date.now()-(conn._lastJoinAt||0)>800){
           conn._lastJoinAt=Date.now();conn._sendJoin(roomConfirmed);
         }
       });
@@ -1459,7 +1505,7 @@ function startMqttGuest(){
 }
 /* MQTT library page load ke baad idle me preload: create/join click
    par script load ka wait hi nahi padega. */
-setTimeout(()=>{try{ensureMqtt(()=>{},()=>{})}catch(e){}},1500);
+setTimeout(()=>{try{ensureMqtt(()=>{},()=>{})}catch(e){}},0); /* BUILD 75: 1.5s delay hata diya */
 function stopMqtt(){
   mqttHostClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttHostClients=[];
   mqttGuestClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttGuestClients=[];
@@ -1485,7 +1531,7 @@ function createRoom(codeOverride){
      Lobby UI turant khul gayi hai, probe background me ~1s chalega;
      guest ka join har 3s resend hota hai isliye kuch nahi khoyega. */
   const _probeToken=++createProbeToken;
-  probeExistingHost(roomCode,_probeToken,found=>{
+  probeExistingHost(roomCode,_probeToken,(found,probeClients)=>{
     if(_probeToken!==createProbeToken||!inRoom||!isHost)return;
     if(found){
       toast('Room pehle se chal raha hai — join kar raha hoon');
@@ -1493,7 +1539,7 @@ function createRoom(codeOverride){
       try{joinRoom(roomCode)}finally{demotingHost=false}
       return;
     }
-    startMqttHost(); // fallback listener parallel me
+    startMqttHost(probeClients); // probe clients reuse, reconnect nahi
     confirmHostRoom(false);
     if(!mqttHostReady)setConnStatus('🔄 Connect ho raha hai…');
     ensurePeer(()=>startHostPeer(0),()=>{
@@ -1502,14 +1548,24 @@ function createRoom(codeOverride){
   });
 }
 function probeExistingHost(code,token,cb){
-  let done=false;
-  const finish=found=>{if(done)return;done=true;cb(found)};
+  let done=false,clients=[];
+  /* BUILD 75: probe pehle connect+subscribe ke baad 1s aur rukta tha,
+     phir host saare broker dobara connect karta tha. Ab retained
+     heartbeat ke liye 400ms kaafi hai (subscribe ke turant baad aata
+     hai; der se aaye to host-heartbeat handler demote kar dega), hard
+     cap 3s se 1.8s, aur not-found par clients host ko mil jate hain. */
+  const finish=found=>{
+    if(done)return;done=true;
+    if(found||token!==createProbeToken){
+      clients.forEach(c=>{try{c.end(true)}catch(e){}});cb(found);
+    }else cb(false,clients);
+  };
   ensureMqtt(()=>{
     if(token!==createProbeToken){finish(false);return}
     const base='dg2drawguess/room/'+String(code).toLowerCase();
-    const clients=mqttConnectAll(client=>{
+    clients=mqttConnectAll(client=>{
       client.subscribe(base+'/host',{qos:1},err=>{
-        if(!err)setTimeout(()=>finish(false),1000);
+        if(!err)setTimeout(()=>finish(false),400);
       });
       if(client._dgProbeBound)return;client._dgProbeBound=true;
       client.on('message',(topic,payload)=>{
@@ -1521,10 +1577,7 @@ function probeExistingHost(code,token,cb){
         }catch(e){}
       });
     },()=>finish(false));
-    const _origFinish=finish;
-    setTimeout(()=>{clients.forEach(c=>{try{c.end(true)}catch(e){}});_origFinish(false)},3000);
-    /* found par bhi probe clients band karo */
-    const iv=setInterval(()=>{if(done){clearInterval(iv);clients.forEach(c=>{try{c.end(true)}catch(e){}})}},200);
+    setTimeout(()=>finish(false),1800);
   },()=>finish(false));
 }
 function startHostPeer(attempt){
@@ -1591,6 +1644,7 @@ function joinRoom(code){
   const jt=$('joiningText');if(jt)jt.textContent='Joining room '+code+'…';
   $('lobbyStatus').textContent='Joining room '+code+'…';
   setRoomBusy(true,'Joining…');setConnStatus('Joining room…');
+  startJoinProgress(code);
   pausePresence();
   /* HARD DEADLINE: join 45s se zyada kabhi atka nahi rahega — ya join
      hoga ya saaf error. Ye timer koi retry reset nahi karta. */
@@ -1642,14 +1696,15 @@ function onHostConnOpen(conn,first){
   sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare
   saveRecentJoinCode(roomCode);saveActiveRoomSession(false);
   if(first)$('lobbyStatus').textContent='Joining room…';
-  /* Join confirm (host state) aane tak har 3s dobara bhejo, connection
-     todo mat — host der se subscribe kare ya broker subset alag ho,
-     join phir bhi pahunch jayega. 45s deadline final error dega. */
+  /* Join confirm (host state) aane tak har 1.2s dobara bhejo (BUILD 75,
+     pehle 3s — pehla join kho jaye to guest 3s khada rehta tha),
+     connection todo mat — host der se subscribe kare ya broker subset
+     alag ho, join phir bhi pahunch jayega. 45s deadline final error. */
   clearInterval(conn._joinTimer);
   conn._joinTimer=setInterval(()=>{
     if(roomConfirmed||!inRoom||intentionalLeave||conn._closed){clearInterval(conn._joinTimer);return}
     sendJoin(false);
-  },3000);
+  },1200);
 }
 function winTransport(conn){
   /* Pehla transport jo host ka joined/state laaye wahi winner; dusra
@@ -1685,7 +1740,7 @@ function connectToHost(first){
       if(peerGuestConn===conn)peerGuestConn=null;
       if(hostConn===conn)hostConn=mqttGuestConn;
       scheduleGuestReconnect()}
-  },7000);
+  },5000);
   conn.on('open',()=>{
     opened=true;conn._dgConnecting=false;clearTimeout(timer);
     onHostConnOpen(conn,first);
@@ -1719,7 +1774,7 @@ function scheduleGuestReconnect(){
     return;
   }
   reconnectAttempts++;
-  const delay=Math.min(3000,400*Math.pow(1.5,reconnectAttempts-1));
+  const delay=Math.min(2000,400*Math.pow(1.5,reconnectAttempts-1));
   setConnStatus('🔄 Reconnecting…');
   reconnectTimer=setTimeout(()=>{reconnectTimer=null;
     if(!mqttGuestActive)startMqttGuest();
@@ -1776,7 +1831,7 @@ function leaveRoom(silent){
   if(_sentLeave)setTimeout(_closeOld,250);else _closeOld();
   const was=inRoom;inRoom=false;isHost=false;state=null;actions=[];redoStack=[];
   secretRevealKeys.clear();{const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
-  roomConfirmed=false;clearTimeout(joinStateTimer);clearTimeout(hostOpenTimer);
+  roomConfirmed=false;clearTimeout(joinStateTimer);clearTimeout(hostOpenTimer);stopJoinProgress();
   const jp=$('joiningPanel');if(jp)jp.classList.add('hidden');
   if(was)setTimeout(broadcastPresenceUpdate,300);
   if(was&&!silent)toast('Left the room');
