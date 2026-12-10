@@ -1790,6 +1790,16 @@ function hostOnData(conn,data){
   /* Winner transport zinda hai to loser ki duplicate action/guess ignore. */
   const _cur=guestConns[p.id];
   if(_cur&&_cur!==conn&&_cur.open&&!_cur._closed)return;
+  /* BUILD 230: rejoin ke baad guest ka guess is conn par aa raha hai
+     lekin guestConns purani band conn par atka hai — guess accept ho
+     jata tha par state/tick/action kabhi wapas nahi jata tha, screen
+     freeze (timer/canvas/hint stale). Zinda conn ko adopt karke fresh
+     state+actions turant bhejo. Mirror/host row kabhi adopt nahi. */
+  if(!p.host&&!conn._mirror&&_cur!==conn){
+    guestConns[p.id]=conn;conn._playerId=p.id;p.connected=true;
+    try{conn.send({type:'state',state:sanitizedState(p.id)})}catch(e){}
+    try{conn.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}
+  }
   if(data.type==='guess')handleGuess(p,data.text);
   else if(data.type==='choose')chooseWord(p,data.word);
   else if(data.type==='refreshWords')refreshWords(p);
@@ -2233,6 +2243,16 @@ setInterval(()=>{
 setInterval(()=>{
   if(!inRoom||intentionalLeave||isHost||!roomConfirmed)return;
   if(lastHostPong&&Date.now()-lastHostPong>14000)checkHostLost();
+  /* BUILD 230: stale-state heal tez karo — pehle 9s threshold + 5s
+     interval = freeze 14s tak dikhta tha. Active phase me tick har
+     second aata hai, 4.5s band matlab conn mapping atki hai:
+     confirm-join resend (3s throttle) host ko row isi conn par
+     switch + fresh state bhejne par majboor karega. */
+  if(state&&['choosing','drawing','turnEnd','podium'].includes(state.phase)&&
+     lastStateAt&&Date.now()-lastStateAt>4500&&hostConn&&hostConn._sendJoin&&
+     Date.now()-(hostConn._staleJoinAt||0)>3000){
+    hostConn._staleJoinAt=Date.now();hostConn._sendJoin(true);
+  }
 },1000);
 /* BUILD 207: guest tab band/refresh ho to host ko turant batao taaki
    ghost player list me na dikhe. Session clear NAHI karte — refresh
@@ -2491,8 +2511,11 @@ function guestOnData(data,conn){
   if(hostLostSince&&!(data.type==='state'&&(data.state.hostEpoch||0)>knownHostEpoch))cancelHostLost();
   if(conn&&roomConfirmed&&hostConn&&conn!==hostConn){
     /* Winner drop ho gaya ho to dusra transport takeover kare, warna
-       loser ka data ignore. */
-    if((data.type==='joined'||data.type==='state')&&(!hostConn.open||hostConn._closed)){
+       loser ka data ignore. BUILD 230: winner 'open' dikhe par state/
+       tick 4s se band ho (rejoin freeze) to data laane wala transport
+       hi winner hai — usi par switch + confirm-join. */
+    const _stale=lastStateAt&&Date.now()-lastStateAt>4000;
+    if((data.type==='joined'||data.type==='state'||data.type==='tick')&&(!hostConn.open||hostConn._closed||_stale)){
       hostConn=conn;if(conn._myId)myId=conn._myId;if(conn._sendJoin)conn._sendJoin(true);
     }else return;
   }
