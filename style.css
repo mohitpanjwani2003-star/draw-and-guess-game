@@ -2204,7 +2204,7 @@ body.on-home .profile-chip{background:rgba(255,255,255,.35)!important;color:#173
   #screen-home .home-dock .dock-btn span{font-size:17px!important}
 }
 
-/* ===== BUILD 20261210-107: home = approved preview artwork 1:1 =====
+/* ===== BUILD 20261210-108: home = approved preview artwork 1:1 =====
    Artwork itself is the home screen; transparent hotspots sit exactly
    over its PLAY / rows and proxy to the existing buttons/handlers. */
 body.on-home{background:#141b45!important}
@@ -2215,7 +2215,7 @@ body.on-home main{padding:0!important;margin:0!important;display:block!important
 .home-art{position:absolute;inset:0;overflow:hidden;background:#141b45}
 .home-art-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:max(100vw,56.5dvh);aspect-ratio:1184/2096;
-  background:url("assets/home-phone.jpg?v=20261210-107") center/100% 100% no-repeat}
+  background:url("assets/home-phone.jpg?v=20261210-108") center/100% 100% no-repeat}
 .hotspot{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;
   border-radius:999px;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .08s}
 .hotspot:active{background:rgba(255,255,255,.18);transform:scale(.97)}
@@ -2227,7 +2227,7 @@ body.on-home main{padding:0!important;margin:0!important;display:block!important
 .hs-options{left:25.7%;top:63.2%;width:49%;height:6.1%}
 @media(min-aspect-ratio:1/1){
   .home-art-stage{width:max(100vw,177dvh);aspect-ratio:2096/1184;
-    background-image:url("assets/home-pc.jpg?v=20261210-107")}
+    background-image:url("assets/home-pc.jpg?v=20261210-108")}
   /* PC artwork button boxes (% of 2096x1184) */
   .hs-play{left:39.3%;top:40.4%;width:21.1%;height:13.8%}
   .hs-how{left:38.8%;top:56.4%;width:21.6%;height:7.8%}
@@ -2235,7 +2235,7 @@ body.on-home main{padding:0!important;margin:0!important;display:block!important
   .hs-options{left:38.7%;top:74.4%;width:21.7%;height:7.9%}
 }
 
-/* ===== BUILD 20261210-107: home animation layer =====
+/* ===== BUILD 20261210-108: home animation layer =====
    Buttons: hover shine/glow/scale, press bounce, PLAY pulse.
    Elements: hover glow + sound zones (NO duplicate cutout layers).
    Bulb: click toggles dim overlay. Whole artwork: subtle parallax,
@@ -2295,4 +2295,27 @@ body.on-home main{padding:0!important;margin:0!important;display:block!important
 @media(prefers-reduced-motion:reduce){
   .hs-play{animation:none}
   .hotspot,.el-zone::after,.bulb-dim{transition:none}
+}
+
+/* BUILD 20261210-108: phone lobby fit, no left/right clipping */
+html,body{max-width:100%;overflow-x:hidden}
+@media(max-width:640px){
+  body.in-game-screen main{width:100%;max-width:100%;padding:0 6px!important}
+  #screen-game,#screen-game .game-grid,#screen-game .canvas-panel,
+  #screen-game .lobby-panel{max-width:100%;min-width:0}
+  #screen-game .lobby-panel{padding:8px!important;overflow-x:hidden!important}
+  body.in-lobby .lobby-panel .settings-grid{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important}
+  body.in-lobby .lobby-panel .settings-grid label{
+    min-width:0!important;gap:4px!important;padding:6px!important;
+    font-size:11px!important;letter-spacing:.4px!important}
+  body.in-lobby .glass-select{
+    flex:1 1 54%!important;width:auto!important;max-width:58%!important;min-width:0!important}
+  body.in-lobby .glass-select-btn{padding:8px 7px!important;font-size:14px!important}
+  body.in-lobby .glass-select.open .glass-select-menu{
+    left:auto!important;right:0!important;width:min(220px,72vw)!important;min-width:0!important}
+  .lobby-share-row{display:flex;min-width:0}
+  .lobby-share-row input{flex:1 1 auto;min-width:0}
+  .lobby-share-row .big-btn{flex:none}
+  .custom-words textarea{max-width:100%}
 }
