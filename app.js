@@ -2327,6 +2327,13 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
   knownHostEpoch=hostEpoch;
   state.hostEpoch=hostEpoch;state.hostId=myId;
   const oldHost=state.players.find(p=>p.host&&p.id!==myId);
+  /* BUILD 221: explicit migrate wale fullState me purane host ka host
+     flag pehle hi false + connected false hota hai, isliye oldHost
+     milta hi nahi tha aur BUILD 220 wala turant-endTurn chala hi nahi.
+     Drawer ka connected status sabko false karne se PEHLE pakdo:
+     migrate state me drawer disconnected = drawer hi chhod ke gaya. */
+  const _migratedDrawerGone=!!(fullState&&state.drawerId&&state.drawerId!==myId&&
+    (()=>{const d=playerById(state.drawerId);return d&&d.connected===false})());
   state.players.forEach(p=>{
     if(p.id===myId){p.host=true;p.connected=true}
     else if(p.host){p.host=false;p.connected=false}
@@ -2349,7 +2356,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
   ensurePeer(()=>startHostPeer(0),()=>{});
   /* Phase repair: mirrored state me word/choices na hon (guesser tha)
      to turn saaf tareeke se aage badhao, game atke nahi. */
-  if(fullState&&oldHost&&state.drawerId===oldHost.id&&
+  if(_migratedDrawerGone&&
      (state.phase==='drawing'||state.phase==='choosing')){
     /* BUILD 220: host drawer khud Leave karke gaya (explicit migrate) —
        20s grace me blank canvas guess karwana galat tha, turn turant
