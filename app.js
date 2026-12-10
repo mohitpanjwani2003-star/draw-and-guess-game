@@ -3158,7 +3158,7 @@ function renderState(s){
     const li=document.createElement('li');
     li.className='player-row'+(p.id===myId?' me':'')+(s.guessed.includes(p.id)?' guessed':'')+(p.connected===false?' disconnected':'');
     li.dataset.player=p.id;
-    li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${rankOf[p.id]===1&&s.phase!=='lobby'?' 👑':''}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
+    li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><br>
       <span class="p-score">${p.score} points</span></span>
