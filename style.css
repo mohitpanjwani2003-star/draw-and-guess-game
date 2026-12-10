@@ -2965,3 +2965,15 @@ select option{background:#232a62;color:#fff}
   #screen-game .tools-row>*{flex:none!important}
   #screen-game .tool-btn{overflow:visible!important}
 }
+
+/* BUILD 20261210-219: 6789 blueprint buttons safed canvas par invisible
+   the (glass inner-bg rgba(255,255,255,.10) + safed text = white-on-white,
+   Off dikhta hi nahi tha) aur overlay drag block kar raha tha. Buttons ab
+   dark glass (wahi blur) safed canvas par saaf dikhenge; blueprint canvas
+   aur bar pointer-events none (sirf buttons clickable) taaki drawer
+   blueprint ke upar trace/draw kar sake. */
+.blueprint-canvas{pointer-events:none!important}
+.blueprint-bar{pointer-events:none!important}
+.blueprint-btn{pointer-events:auto!important;
+  background:rgba(23,35,59,.78)!important;color:#fff!important;
+  border:1px solid var(--dg-glass-border)!important}
