@@ -1474,7 +1474,7 @@ function quickPlay(){
           }catch(e){}
         });
       },finish);
-      setTimeout(finish,2200);
+      setTimeout(finish,6000);
     },finish);
   });
 }
