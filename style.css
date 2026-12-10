@@ -2895,3 +2895,11 @@ select option{background:#232a62;color:#fff}
   border:1px solid var(--dg-glass-border)!important}
 .blueprint-btn{background:var(--dg-inner-bg)!important;color:var(--dg-text)!important;
   border:1px solid var(--dg-inner-border)!important}
+
+/* BUILD 20261210-214: ek-line player row me naam kat raha tha (narrow
+   panel) — avatar/rank/gap thoda compact, naam ko jagah mile. */
+#screen-game .player-row{gap:5px!important;padding:6px 7px!important}
+#screen-game .p-rank{flex:0 0 auto!important;min-width:22px!important;font-size:12px!important}
+#screen-game .p-avatar{flex:0 0 34px!important;width:34px!important;height:34px!important}
+#screen-game .player-row .p-name{font-size:13px!important}
+#screen-game .player-row .p-score{font-size:11px!important}
