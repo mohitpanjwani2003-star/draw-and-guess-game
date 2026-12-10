@@ -2721,6 +2721,9 @@ button:active{transform:scale(.96)}
 .home-popup:not(.hidden){animation:dg-pop-center .32s ease both!important;
   left:50%!important;top:50%!important}
 
-/* BUILD 20261210-169: phone touch hover animation */
+/* BUILD 20261210-170: phone touch hover animation */
 .el-zone.touch-glow,.hotspot.touch-glow{filter:brightness(1.35) drop-shadow(0 0 14px rgba(255,220,120,.9))!important;
   transform:scale(1.06);transition:filter .2s ease,transform .2s ease}
+
+/* BUILD 20261210-170: music button sirf home par */
+body:not(.on-home) #musicBtn{display:none!important}
