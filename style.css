@@ -2727,3 +2727,9 @@ button:active{transform:scale(.96)}
 
 /* BUILD 20261210-172: music button sirf home par */
 body:not(.on-home) #musicBtn{display:none!important}
+
+/* BUILD 20261210-174: player name ellipsis fix — .p-name inline span tha,
+   isliye overflow/ellipsis kaam nahi karta tha; lamba naam badges (crown)
+   ko panel se bahar dhakel kar clip kar deta tha */
+.player-row .p-name{display:block!important;max-width:100%}
+.player-row .p-badges{flex:none}
