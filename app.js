@@ -1457,7 +1457,7 @@ function leaveRoom(silent){
       _full.hostEpoch=_epoch;_full.hostId=_succ.id;
       /* BUILD 222: drawer khud chhod ke gaya hai ye migrate state me
          saaf likho — id matching (peer/mqtt alag id) par bharosa nahi. */
-      _full._drawerLeft=(state.drawerId===myId);
+      _full._drawerLeft=!!(playerById(state.drawerId)&&playerById(state.drawerId).host);
       _full.players.forEach(p=>{if(p.id===myId){p.host=false;p.connected=false}else if(p.id===_succ.id){p.host=true;p.connected=true}});
       Object.entries(guestConns).forEach(([id,c])=>{
         try{
