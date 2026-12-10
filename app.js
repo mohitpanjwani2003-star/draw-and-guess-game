@@ -82,6 +82,34 @@ function saveActiveRoomSession(host){try{sessionStorage.setItem('dg2_activeRoom'
 function clearActiveRoomSession(){try{sessionStorage.removeItem('dg2_activeRoom')}catch(e){}}
 function loadActiveRoomSession(){try{const v=JSON.parse(sessionStorage.getItem('dg2_activeRoom')||'null');
   if(v&&isShortCode(normalizeShortCode(v.code))&&Date.now()-v.ts<2*60*60*1000)return v}catch(e){}return null}
+/* BUILD 211: host refresh par game abort ho jata tha — refreshed host
+   fresh lobby state lekar takeover karta tha, sabke score 0 aur game
+   band, jabki chat 'game continues' bolta tha. Host apni authoritative
+   state+canvas ka snapshot isi tab ke sessionStorage me rakhta hai;
+   refresh par wahi state restore hoti hai, guests naye epoch par
+   reconnect karke usi game/score me wapas aa jate hain. Snapshot sirf
+   refresh-rejoin (init restore) par use hota hai, manual Create Invite
+   par nahi, aur 10 minute se purana snapshot ignore hota hai. */
+let _hostSnapTimer=null;
+function saveHostSnapshotNow(){
+  if(!isHost||!state||!roomCode)return;
+  const snap={code:roomCode,ts:Date.now(),state:state,actions:actions,
+    secretKeys:[...secretRevealKeys]};
+  try{sessionStorage.setItem('dg2_hostSnap',JSON.stringify(snap))}
+  catch(e){try{snap.actions=[];sessionStorage.setItem('dg2_hostSnap',JSON.stringify(snap))}catch(e2){}}
+}
+function scheduleHostSnapshot(){
+  if(_hostSnapTimer)return;
+  _hostSnapTimer=setTimeout(()=>{_hostSnapTimer=null;saveHostSnapshotNow()},800);
+}
+function loadHostSnapshot(code){
+  try{const v=JSON.parse(sessionStorage.getItem('dg2_hostSnap')||'null');
+    if(v&&normalizeShortCode(v.code)===normalizeShortCode(code)&&
+       Date.now()-v.ts<10*60*1000&&v.state&&Array.isArray(v.state.players)&&
+       v.state.players.length)return v}catch(e){}
+  return null;
+}
+function clearHostSnapshot(){try{sessionStorage.removeItem('dg2_hostSnap')}catch(e){}}
 
 /* Avatar: custom photo (small compressed data URL, saved + sent to other
    players) OR a built-in character style. Photo is capped tiny so joining
@@ -1027,10 +1055,38 @@ function createRoom(codeOverride,opts){
   roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):roomCodeForUid(friendCode);
   isHost=true;inRoom=true;roomConfirmed=false;myId='host-'+roomCode;myHostStartedAt=Date.now();
   state=newState();state.publicRoom=roomPublic;actions=[];redoStack=[];clearCanvasLocal();
+  /* BUILD 211: refresh-rejoin par purani game state restore karo —
+     score/round/word/canvas waisa hi, sirf timer refresh ke time
+     (max 2 min) aage badha do. Baaki players tab tak disconnected
+     rahenge jab tak wo naye host se reconnect na kar lein. */
+  const _snap=(opts&&opts.restore)?loadHostSnapshot(roomCode):null;
+  if(!_snap)clearHostSnapshot();
+  if(_snap){
+    state=_snap.state;actions=Array.isArray(_snap.actions)?_snap.actions:[];
+    secretRevealKeys=new Set(Array.isArray(_snap.secretKeys)?_snap.secretKeys:[]);
+    const _age=Math.min(Date.now()-_snap.ts,120000);
+    if(['choosing','drawing','turnEnd','podium'].includes(state.phase)&&state.endsAt>_snap.ts)
+      state.endsAt+=_age;
+    const _me=state.players.find(p=>p.host)||state.players[0];
+    const _oldId=_me.id;
+    if(_oldId!==myId){
+      state.order=(state.order||[]).map(id=>id===_oldId?myId:id);
+      if(state.drawerId===_oldId)state.drawerId=myId;
+      state.guessed=(state.guessed||[]).map(id=>id===_oldId?myId:id);
+      if(state.turnPoints&&state.turnPoints[_oldId]!=null){
+        state.turnPoints[myId]=state.turnPoints[_oldId];delete state.turnPoints[_oldId];}
+      if(state.rated&&state.rated[_oldId]){state.rated[myId]=state.rated[_oldId];delete state.rated[_oldId];}
+      _me.id=myId;
+    }
+    _me.host=true;_me.connected=true;_me.name=myName||_me.name;_me.avatar=avatar;
+    state.players.forEach(p=>{if(p!==_me)p.connected=false});
+    state.hostId=myId;
+  }
   enterGameUI();setRoomConfirmed(false);
   /* BUILD 83: host seedha lobby me — koi joining/creating status nahi,
      connection background me confirm hoga. */
   renderState(state);
+  if(_snap&&actions.length)redrawAll();
   setRoomBusy(true,roomPublic?'⚡ Quick Play':'＋ Create Invite');setConnStatus('');
   /* Host migration: agar ye room pehle se kisi (migrated) host ke paas
      chal raha hai to duplicate host mat bano — guest bankar join karo.
@@ -1039,7 +1095,7 @@ function createRoom(codeOverride,opts){
   const _probeToken=++createProbeToken;
   probeExistingHost(roomCode,_probeToken,(found,probeClients)=>{
     if(_probeToken!==createProbeToken||!inRoom||!isHost)return;
-    if(found&&roomCode===roomCodeForUid(friendCode)){
+    if(found&&(roomCode===roomCodeForUid(friendCode)||_snap)){
       /* Apna room, apna server: room banane wala hi owner/host hoga.
          Purana host zyada epoch dekh kar guest ban jayega. */
       hostEpoch=Math.max(hostEpoch,knownHostEpoch)+1000+Math.floor(Date.now()/1000)%100000;
@@ -1760,6 +1816,7 @@ function sanitizedState(forId,hideWord){
 }
 function broadcastState(){
   if(!isHost||!state)return;
+  scheduleHostSnapshot();
   state._seq=(state._seq||0)+1;
   Object.entries(guestConns).forEach(([id,conn])=>{try{conn.send({type:'state',state:sanitizedState(id)})}catch(e){}});
   renderState(sanitizedState(myId));
@@ -2092,7 +2149,8 @@ setInterval(()=>{
    par wahi room/score rejoin hota rahega. Host ke liye nahi: host
    refresh par apna room reclaim karta hai, transfer heartbeat se. */
 const _tabClosing=()=>{
-  if(!inRoom||isHost||intentionalLeave)return;
+  if(!inRoom||intentionalLeave)return;
+  if(isHost){saveHostSnapshotNow();return}
   /* BUILD 208: dono transport par bhejo — ek par pagehide ka message
      drop ho jaye to dusra pahunche. Live test me sirf hostConn wala
      message ~15s late/ghost raha tha. */
@@ -2463,6 +2521,7 @@ function renderAction(a){
 }
 function redrawAll(){clearCanvasLocal();actions.forEach(renderAction)}
 function broadcastActions(){
+  if(isHost)scheduleHostSnapshot();
   actionsSeq++;
   Object.values(guestConns).forEach(c=>{try{c.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}});
   redrawAll();
@@ -3814,7 +3873,7 @@ updateMicBtn();
   }else if(identitySet&&myName){
     const active=loadActiveRoomSession();
     if(active){ // page was refreshed mid-game: rejoin same room as same player
-      setTimeout(()=>{if(active.host)createRoom(active.code);else joinRoom(active.code)},0);
+      setTimeout(()=>{if(active.host)createRoom(active.code,{restore:true});else joinRoom(active.code)},0);
     }
   }
 })();
