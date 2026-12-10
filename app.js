@@ -65,7 +65,7 @@ try{['friends','recentPlayers','removedFriendUids'].forEach(k=>localStorage.remo
 let volume=store.get('volume',80), muted=store.get('muted',false);
 muted=false;store.set('muted',false);if((+volume||0)<80){volume=90;store.set('volume',volume)}
 let voiceAnnouncements=store.get('voiceAnnouncements',true);
-let musicVolume=store.get('musicVolume',45);
+let musicVolume=store.get('musicVolume',60);if((+musicVolume||0)<60){musicVolume=60;store.set('musicVolume',musicVolume)}
 let mutedPlayers=new Set(store.get('mutedPlayers',[]));
 let mySessionId='';
 try{mySessionId=sessionStorage.getItem('dg2_sessionId')||''}catch(e){}
@@ -435,7 +435,7 @@ function startMusic(){
       if(audioCtx.state==='suspended')audioCtx.resume();
       const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
       o.type='triangle';o.frequency.value=notes[musicStep++%notes.length];
-      g.gain.setValueAtTime(musicVolume/100*0.05,t);
+      g.gain.setValueAtTime(musicVolume/100*0.28,t);
       g.gain.exponentialRampToValueAtTime(0.001,t+0.42);
       o.connect(g);g.connect(masterGain||audioCtx.destination);o.start(t);o.stop(t+0.45);
     }catch(e){}
