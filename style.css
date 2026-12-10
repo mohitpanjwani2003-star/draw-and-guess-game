@@ -2763,3 +2763,96 @@ button:active{transform:scale(.96)!important}
 #screen-game .overlay{align-items:center!important;justify-content:center!important;text-align:center!important}
 .secret-word-banner{position:fixed!important;top:70px;left:50%;transform:translateX(-50%);z-index:9999!important}
 .secret-word-banner.hidden{display:none!important}
+
+/* BUILD 20261210-203: sab colour + blur ek hi glass theme.
+   Home popup ka approved blur (11px/saturate 150%) aur transparent
+   purple glass hi popups, lobby, game, players, chat, buttons aur
+   dropdowns sab par — koi alag dark/opaque/no-blur surface nahi.
+   Canvas white hi rahega (drawing ke liye). */
+:root{
+  --dg-glass-bg:linear-gradient(145deg,rgba(255,255,255,.10),rgba(160,190,255,.045) 45%,rgba(255,190,230,.05));
+  --dg-glass-tint:rgba(35,42,98,.34);
+  --dg-glass-border:rgba(255,255,255,.48);
+  --dg-glass-shadow:0 14px 42px rgba(3,6,30,.30),inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 26px rgba(255,255,255,.08);
+  --dg-glass-blur:blur(11px) saturate(150%);
+  --dg-inner-bg:rgba(255,255,255,.10);
+  --dg-inner-border:rgba(255,255,255,.32);
+  --dg-text:#fff;
+  --dg-muted:rgba(235,242,255,.74);
+  --dg-blue:#0a84ff;
+  --dg-green:#30d158;
+}
+/* Bade glass surfaces — sab ek colour, ek blur */
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.topnav,.home-dock,.toast,
+#screen-game .game-top,#screen-game .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,
+#screen-game .canvas-panel,#screen-game .guess-form,.guess-form,
+body.in-lobby .lobby-panel,body.in-lobby #screen-game .canvas-panel,
+body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel,
+body.in-lobby #screen-game .game-top,
+.glass-select-menu{
+  background-color:var(--dg-glass-tint)!important;
+  border:1px solid var(--dg-glass-border)!important;
+  box-shadow:var(--dg-glass-shadow)!important;
+  color:var(--dg-text)!important;
+  -webkit-backdrop-filter:var(--dg-glass-blur)!important;
+  backdrop-filter:var(--dg-glass-blur)!important}
+/* Modal card ka purana border texture barkarar, sirf colour/blur match */
+.modal-card{background-color:var(--dg-glass-tint)!important}
+/* Choosing / victory overlay bhi wahi glass */
+#screen-game .overlay,.overlay.victory{
+  background-color:var(--dg-glass-tint)!important;
+  background-image:var(--dg-glass-bg)!important;
+  color:var(--dg-text)!important;
+  -webkit-backdrop-filter:var(--dg-glass-blur)!important;
+  backdrop-filter:var(--dg-glass-blur)!important}
+/* Backdrop dim bhi sab jagah ek jaisa */
+.modal,body:has(.home-popup:not(.hidden))::after,#screen-settings::before{
+  background:rgba(8,10,42,.42)!important;
+  -webkit-backdrop-filter:var(--dg-glass-blur)!important;
+  backdrop-filter:var(--dg-glass-blur)!important}
+/* Andar ke controls: buttons, inputs, dropdowns — ek hi inner glass */
+.icon-btn,.pill-btn,.small-btn,.avatar-controls button,.menu-drawer button,
+.tool-btn,.brush-dot,.rate-box button,.recent-chip,.chat-new-btn,
+.popup-close,.wood-x,.profile-chip,.menu-btn,.big-btn,
+.glass-select-btn,input,select,textarea,
+#screen-game .word-choices button,#screen-game .refresh-words-btn,
+.modal-card .menu-btn,.pause-card button,.timer-box{
+  background:var(--dg-inner-bg)!important;
+  border:1px solid var(--dg-inner-border)!important;
+  color:var(--dg-text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;
+  -webkit-backdrop-filter:var(--dg-glass-blur)!important;
+  backdrop-filter:var(--dg-glass-blur)!important}
+/* Player rows, chat messages, lobby setting boxes — wahi inner colour */
+.player-row,.msg,body.in-lobby .lobby-panel .settings-grid label,.custom-words{
+  background:var(--dg-inner-bg)!important;
+  border:1px solid var(--dg-inner-border)!important;
+  color:var(--dg-text)!important}
+.player-row:nth-child(even),.msg:nth-child(even){
+  background:rgba(255,255,255,.14)!important}
+/* Primary colours sab jagah ek */
+.menu-btn.play,.menu-btn.play-option.quick,.big-btn.blue,
+.guess-form button[type=submit],body.in-lobby #startGameBtn,
+.tool-btn.active,.brush-dot.sel{
+  background:var(--dg-blue)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.32)!important}
+.big-btn.green,.menu-btn.green{background:var(--dg-green)!important;color:#052e16!important}
+#micBtn.on,#deafenBtn.on{background:var(--dg-green)!important;color:#062b16!important}
+.invite-btn{background:rgba(48,209,88,.20)!important;color:#8ff0aa!important;
+  border:1px solid rgba(48,209,88,.45)!important}
+.small-btn.danger,.menu-btn.small.danger{background:rgba(255,69,58,.16)!important;
+  color:#ffc4c0!important;border:1px solid rgba(255,69,58,.40)!important}
+/* Text colours ek */
+.panel-title,.popup-title,.hint-text,#screen-game .overlay h2{color:var(--dg-text)!important}
+.hint-label,.sub,.tiny,.status,.counter,.p-score,.lobby-mode-note,
+.menu-btn.play-option small{color:var(--dg-muted)!important}
+input::placeholder,textarea::placeholder{color:rgba(235,242,255,.55)!important;opacity:1!important}
+select option{background:#232a62;color:#fff}
+.glass-select-option{color:var(--dg-text)!important}
+.glass-select-option:hover,.glass-select-option.selected{
+  background:rgba(10,132,255,.35)!important}
+/* Canvas white hi — drawing surface glass nahi */
+#screen-game .canvas-wrap,#screen-game canvas#board{
+  background:#fff!important;opacity:1!important;filter:none!important}
