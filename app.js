@@ -882,8 +882,15 @@ function handleHostHeartbeat(msg){
       return;
     }
     /* Naya host (zyada epoch) aa gaya hai: purana host duplicate na bane,
-       guest bankar usi room me join kare. */
-    if((msg.epoch||0)>hostEpoch&&!demotingHost){
+       guest bankar usi room me join kare.
+       BUILD 229: dono guests ek saath promote ho jayein to epoch BARABAR
+       hota hai — pehle koi demote nahi karta tha, split-brain hamesha ke
+       liye atka rehta tha (dono 1/8). Tie-break: pehle promote hua host
+       jeetega, baad wala guest bankar usi room me join karega. */
+    const _tieLost=(msg.epoch||0)===hostEpoch&&
+      ((msg.startedAt||0)<myHostStartedAt||
+       ((msg.startedAt||0)===myHostStartedAt&&String(msg.instanceId||'')<myInstanceId));
+    if(((msg.epoch||0)>hostEpoch||_tieLost)&&!demotingHost){
       demotingHost=true;
       try{joinRoom(roomCode)}finally{demotingHost=false}
     }
@@ -953,6 +960,11 @@ function bindMqttHostClient(client){
         if(err||!isHost||!inRoom)return;
         mqttHostReady=true;hostViaMqtt=true;
         if(roomConfirmed)setConnStatus('');else confirmHostRoom(true);
+        /* BUILD 229: broker judte hi heartbeat turant bhejo — promote ke
+           baad MQTT connect hone me time lagta tha aur pehla heartbeat
+           5s interval par jaata tha, tab tak rank-1 guest bhi promote
+           ho chuka hota tha (split-brain). */
+        publishHostHeartbeat();
       });
       if(client._dgMsgBound)return;client._dgMsgBound=true;
       client.on('message',(topic,payload)=>{
@@ -992,9 +1004,13 @@ function startMqttHost(preClients){
     mqttHostClients=mqttConnectAll(bindMqttHostClient,()=>{});
   },()=>{});
 }
-function startMqttGuest(){
+function startMqttGuest(force){
   if(mqttGuestActive||!inRoom||isHost)return;
-  if(roomConfirmed&&hostConn&&hostConn.open&&!hostConn._closed)return;
+  /* BUILD 229: force = host migration. PeerJS hostConn 'open' dikh sakta
+     hai jabki host tab band ho chuka ho — us guard ki wajah se MQTT
+     guest kabhi start hi nahi hota tha, naye host ka heartbeat kabhi
+     milta hi nahi tha aur election radd nahi hoti thi. */
+  if(!force&&roomConfirmed&&hostConn&&hostConn.open&&!hostConn._closed)return;
   mqttGuestActive=true;mqttGuestTried=true;
   /* joinStartedAt RESET NAHI: 45s hard deadline original join se. */
   setConnStatus('🔄 Connecting…');
@@ -1444,7 +1460,7 @@ function scheduleGuestReconnect(){
   const delay=Math.min(2000,400*Math.pow(1.5,reconnectAttempts-1));
   setConnStatus('🔄 Reconnecting…');
   reconnectTimer=setTimeout(()=>{reconnectTimer=null;
-    if(!mqttGuestActive)startMqttGuest();
+    if(!mqttGuestActive)startMqttGuest(true);
     connectToHost(false)},delay);
 }
 /* BUILD 155: invite URL ka ?room= home/leave ke baad address bar me reh
@@ -2330,7 +2346,7 @@ function startMigrationReconnect(targetEpoch){
   if(hostConn&&hostConn!==mqttGuestConn)hostConn=mqttGuestConn;
   const attempt=()=>{
     if(isHost||!inRoom||intentionalLeave){stopMigrationReconnect();return}
-    if(!mqttGuestActive)startMqttGuest();
+    if(!mqttGuestActive)startMqttGuest(true);
     if(mqttGuestConn&&mqttGuestConn._sendJoin)mqttGuestConn._sendJoin(true);
     else if(hostConn&&hostConn.open&&hostConn._sendJoin)hostConn._sendJoin(true);
     connectToHost(false);
@@ -2448,6 +2464,9 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
         if(cur&&cur.connected===false)hostOnLeave(p.id,true)},60000);
   });
   publishHostHeartbeat();
+  /* BUILD 229: promote ke turant baad heartbeat repeat karo taaki
+     rank-1 guest ki election uske timer (3.5s baad) se pehle radd ho. */
+  [1000,2000,4000].forEach(d=>setTimeout(()=>{if(isHost&&inRoom&&!intentionalLeave)publishHostHeartbeat()},d));
   /* Purana host grace me rahega: wapas aaye to guest bankar apni row
      (score ke saath) reclaim karega, duplicate host nahi banega. */
   if(oldHost){
