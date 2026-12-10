@@ -352,7 +352,7 @@ document.querySelectorAll('[data-avatar-photo]').forEach(b=>b.onclick=()=>{
    so other players see it without any joining delay. */
 async function setAvatarPhoto(file){
   if(!file)return;
-  if(!/^image\//.test(file.type||'')){toast('Photo file choose karo');return}
+  if(!/^image\//.test(file.type||'')){toast('Please choose a photo file');return}
   try{
     let bmp=null;
     if(window.createImageBitmap){try{bmp=await createImageBitmap(file)}catch(e){}}
@@ -372,7 +372,7 @@ async function setAvatarPhoto(file){
     if(url.length>24000)url=render(56,.55);
     avatar=cleanAvatar(avatar);avatar.photo=url;saveProfile();renderAvatar();
     toast('Photo avatar saved 📷');
-  }catch(e){toast('Photo load nahi hui — dusri photo try karo')}
+  }catch(e){toast('Photo could not load — please try another photo')}
 }
 {const inp=$('avatarPhotoInput');
  if(inp)inp.addEventListener('change',()=>{setAvatarPhoto(inp.files&&inp.files[0]);inp.value=''})}
@@ -708,7 +708,7 @@ function startJoinProgress(code){
   const tick=()=>{
     if(roomConfirmed||!inRoom||isHost){stopJoinProgress();return}
     const s=Math.floor((Date.now()-t0)/1000);
-    const stage=s<2?'connect ho raha hai…':'host ko dhoondh rahe hain — host room me hai to join ho jayega…';
+    const stage=s<2?'connecting…':'looking for the host — you will join if the host is in the room…';
     const jt=$('joiningText');if(jt)jt.textContent='Joining room '+code+'… '+s+'s';
     const ls=$('lobbyStatus');if(ls&&!createIntent)ls.textContent='Joining room '+code+'… ('+s+'s) '+stage;
   };
@@ -895,7 +895,7 @@ function startMqttGuest(){
   if(roomConfirmed&&hostConn&&hostConn.open&&!hostConn._closed)return;
   mqttGuestActive=true;mqttGuestTried=true;
   /* joinStartedAt RESET NAHI: 45s hard deadline original join se. */
-  setConnStatus('🔄 Connect ho raha hai…');
+  setConnStatus('🔄 Connecting…');
   ensureMqtt(()=>{
     if(!inRoom||isHost){mqttGuestActive=false;return}
     const guestId='mq-'+friendCode+'-'+String(mySessionId||'').slice(1,7);
@@ -976,7 +976,7 @@ function createRoom(codeOverride,opts){
   probeExistingHost(roomCode,_probeToken,(found,probeClients)=>{
     if(_probeToken!==createProbeToken||!inRoom||!isHost)return;
     if(found){
-      toast('Room pehle se chal raha hai — join kar raha hoon');
+      toast('Room is already running — joining it');
       setRoomBusy(false);demotingHost=true;
       try{joinRoom(roomCode)}finally{demotingHost=false}
       return;
@@ -1081,11 +1081,11 @@ function joinRoom(code){
   /* Room exist hi nahi karta to Joining screen nahi dikhayenge:
      pehle host heartbeat probe, na mile to seedha home. */
   const seq=++joinProbeSeq;
-  toast('Room check kar raha hoon…');
+  toast('Checking the room…');
   probeExistingHost(clean,-seq,found=>{
     if(seq!==joinProbeSeq)return;
     if(found)startJoinRoom(clean);
-    else{toast('Ye room exist nahi karta — home par bhej raha hoon');showScreen('home',false)}
+    else{toast('This room does not exist — taking you home');showScreen('home',false)}
   },1600);
 }
 function startJoinRoom(code){
@@ -1115,7 +1115,7 @@ function startJoinRoom(code){
   joinDeadlineTimer=setTimeout(()=>{
     if(inRoom&&!isHost&&!roomConfirmed&&!intentionalLeave){
       setConnStatus('');setRoomBusy(false);
-      toast('Room join nahi hua — code check karo, ya host room me hai ya nahi dekho.');
+      toast('Could not join the room — check the code, or make sure the host is in the room.');
       leaveRoom(true);showScreen('home',false);
     }
   },45000);
@@ -1344,7 +1344,7 @@ $('playWithFriendBtn').onclick=()=>showPlayView('friend');
 $('joinFriendBtn').onclick=()=>showPlayView('join');
 $('createInviteBtn').onclick=()=>{
   requireIdentity(()=>{closePlayPanel();createRoom(null,{public:false});
-    toast('Invite room ban raha hai — lobby se link/code share karo')});
+    toast('Creating your invite room — share the link/code from the lobby')});
 };
 $('optionsBtn').onclick=()=>{showScreen('settings')};
 $('profileChip').onclick=()=>{openIdentityPopup()};
@@ -1363,7 +1363,7 @@ $('playPanelClose').onclick=closePlayPanel;
 function quickPlay(){
   requireIdentity(()=>{
     closePlayPanel();
-    toast('⚡ Quick Play: public room dhoondh raha hoon…');
+    toast('⚡ Quick Play: looking for a public room…');
     let done=false;const found=new Map();let clients=[];
     const finish=()=>{
       if(done)return;done=true;
@@ -1373,8 +1373,8 @@ function quickPlay(){
         normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&
         r.phase==='lobby'&&(r.players||1)<(r.maxPlayers||8)&&now-(r.ts||0)<25000)
         .sort((a,b)=>(b.players||0)-(a.players||0));
-      if(rooms.length){toast('⚡ Public room mil gaya — join kar raha hoon');joinRoom(rooms[0].roomCode)}
-      else{toast('⚡ Public waiting room bana raha hoon…');createRoom(null,{public:true})}
+      if(rooms.length){toast('⚡ Public room found — joining');joinRoom(rooms[0].roomCode)}
+      else{toast('⚡ Creating a public waiting room…');createRoom(null,{public:true})}
     };
     ensureMqtt(()=>{
       clients=mqttConnectAll(client=>{
@@ -1662,10 +1662,10 @@ $('setCustomWords').addEventListener('input',()=>{
   showCustomWordsError(validateCustomWords($('setCustomWords').value,$('setCustomOnly').checked).error);
 });
 $('startGameBtn').onclick=()=>{
-  if(!roomConfirmed){toast(isHost?'Room abhi create ho raha hai…':'Join confirm nahi hua — thoda wait karo');return}
-  if(!isHost){toast('Host hi game start karega');return}
-  if(!state){toast('Room ready nahi hai');return}
-  if(state.phase!=='lobby'&&state.phase!=='podium'){toast('Game already chal raha hai');return}
+  if(!roomConfirmed){toast(isHost?'Room is still being created…':'Join not confirmed yet — please wait a moment');return}
+  if(!isHost){toast('Only the host can start the game');return}
+  if(!state){toast('Room is not ready');return}
+  if(state.phase!=='lobby'&&state.phase!=='podium'){toast('Game is already running');return}
   if(state.players.filter(p=>p.connected!==false).length<2){toast('At least 2 players needed — share the link!');return}
   state.settings=readSettingsFromUI();saveRoomSettings();
   const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly);
@@ -1803,7 +1803,7 @@ function handleGuess(p,text){
     }else{
       secretRevealKeys.add(_key);
       if(!sendSecretTo(p))
-        sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word choose hote hi sirf tumhe dikhega.'}});
+        sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 You will see the word here as soon as it is chosen.'}});
     }
     return;
   }
@@ -1822,14 +1822,14 @@ function handleGuess(p,text){
   const _containsWord=_wordNorm&&(' '+_normGuess+' ').includes(' '+_wordNorm+' ');
   const _exactGuess=_wordNorm&&_normGuess===_wordNorm;
   if(inGame&&_containsWord&&!_exactGuess){
-    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word chat me mat likho!'}});return;
+    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}});return;
   }
   if(inGame&&_exactGuess&&(isDrawer||state.guessed.includes(p.id))){
-    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word chat me mat likho!'}});return;
+    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}});return;
   }
   if(state.phase==='choosing'&&isDrawer&&(state.choices||[]).some(w=>
       (' '+_normGuess+' ').includes(' '+String(w).toLowerCase()+' '))){
-    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word chat me mat likho!'}});return;
+    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}});return;
   }
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&_exactGuess){
     state.guessed.push(p.id);
@@ -1985,7 +1985,7 @@ function startMigrationReconnect(targetEpoch){
   if(targetEpoch)migrationTargetEpoch=Math.max(migrationTargetEpoch,targetEpoch);
   if(migrationReconnectTimer)return;
   reconnectAttempts=0;
-  setConnStatus('🔄 Naye host se connect ho raha hai…');
+  setConnStatus('🔄 Naye host se connecting…');
   /* Purana PeerJS conn dead host ki taraf hai: band karke naye host
      (usi room id) se fresh connect karo. MQTT guest bhi dobara chalao,
      join har 2.5s resend hoga jab tak naye epoch ka state na aaye. */
@@ -2064,15 +2064,15 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
   if(state.phase==='choosing'&&!(state.choices&&state.choices.length)){
     const di=state.order.indexOf(state.drawerId);
     if(di>=0)state.turnIdx=di;
-    addChat({kind:'system',text:'Host badal gaya — game chal raha hai!'});
+    addChat({kind:'system',text:'Host changed — the game continues!'});
     startChoosing();
   }else if(state.phase==='drawing'&&!state.word){
-    addChat({kind:'system',text:'Host badal gaya — ye turn khatam, agla turn!'});
+    addChat({kind:'system',text:'Host changed — this turn is over, next turn!'});
     endTurn();
   }else{
     if(['choosing','drawing','turnEnd','podium'].includes(state.phase))
       state.endsAt=Math.max(state.endsAt||0,Date.now()+(state.phase==='podium'?8000:5000));
-    addChat({kind:'system',text:'Host badal gaya — ab tum host ho, game chal raha hai!'});
+    addChat({kind:'system',text:'Host changed — you are the host now, the game continues!'});
     broadcastState();
   }
   /* Drawer hi disconnected hai (purana host) to turn hamesha ke liye
@@ -2108,7 +2108,7 @@ function guestOnData(data,conn){
   if(isHost&&(data.type==='state'||data.type==='joined'||data.type==='tick'))return; // purane host ka data ignore
   if(data.type==='host-migrate'){promoteToHost(data.state,data.secretKeys,data.epoch,data.actions);return}
   if(data.type==='host-changing'){
-    addChat({kind:'system',text:'Host ja raha hai — naya host aa raha hai, game chalega!'});
+    addChat({kind:'system',text:'Host is leaving — a new host is coming, the game will continue!'});
     startMigrationReconnect(data.epoch);return;
   }
   /* Purane host se kuch bhi aaya matlab host zinda hai: election radd. */
@@ -2136,7 +2136,7 @@ function guestOnData(data,conn){
       clearTimeout(migrationTimer);migrationTimer=null;stopMigrationReconnect();
       setConnStatus('');
       const _nh=data.state.players.find(p=>p.host);
-      addChat({kind:'system',text:'Naya host: '+(_nh?_nh.name:'?')+' — game chal raha hai!'});
+      addChat({kind:'system',text:'New host: '+(_nh?_nh.name:'?')+' — the game continues!'});
     }
     if(_ep===knownHostEpoch&&data.state._seq&&data.state._seq<=lastStateSeq)return;
     if(data.state._seq)lastStateSeq=data.state._seq;
@@ -2153,7 +2153,7 @@ function guestOnData(data,conn){
         :('🤫 Choices: '+((data.choices||[]).join(' / ')));
       const off=document.createElement('button');
       off.type='button';off.className='secret-off-btn';off.textContent='✕ Off';
-      off.title='Word reveal band karo';
+      off.title='Turn off word reveal';
       off.onclick=()=>{b.classList.add('hidden');sendToHost({type:'secret-off'})};
       b.appendChild(t);b.appendChild(off);
       b.classList.remove('hidden');
@@ -2993,15 +2993,15 @@ function bpEnsureEls(){
   const bar=document.createElement('div');bar.id='blueprintBar';bar.className='blueprint-bar hidden';
   const auto=document.createElement('button');auto.type='button';auto.id='autoDrawBtn';
   auto.className='blueprint-btn';auto.textContent='✨ Auto Draw';
-  auto.title='Drawing khud ban jayegi';
+  auto.title='The drawing will be made automatically';
   auto.onclick=()=>bpAutoDraw();
   const refresh=document.createElement('button');refresh.type='button';refresh.id='blueprintRefreshBtn';
   refresh.className='blueprint-btn blueprint-refresh';refresh.textContent='🔄 Refresh';
-  refresh.title='Isi word ki dusri drawing lao';
+  refresh.title='Show another drawing for this word';
   refresh.onclick=()=>bpRefresh();
   const off=document.createElement('button');off.type='button';off.id='blueprintOffBtn';
   off.className='blueprint-btn blueprint-off';off.textContent='✕ Off';
-  off.title='Blueprint band karo';
+  off.title='Close blueprint';
   off.onclick=()=>bpHide();
   bar.appendChild(auto);bar.appendChild(refresh);bar.appendChild(off);
   wrap.appendChild(cv);wrap.appendChild(bar);
@@ -3024,9 +3024,9 @@ function bpDrawOverlay(word){
     c.font='700 34px system-ui,sans-serif';
     c.fillText(String(word||''),400,270);
     c.font='700 26px system-ui,sans-serif';
-    c.fillText('Is word ki drawing nahi hai',400,320);
+    c.fillText('No drawing available for this word',400,320);
     c.font='600 22px system-ui,sans-serif';
-    c.fillText('khud banao \u270f\ufe0f',400,358);
+    c.fillText('draw it yourself \u270f\ufe0f',400,358);
     c.restore();
     els.cv.classList.remove('hidden');els.bar.classList.remove('hidden');
     return;
@@ -3051,7 +3051,7 @@ function bpRefresh(){
   bpVariantIdx++;
   const els=bpEnsureEls();
   if(els&&els.auto){els.auto.disabled=false;
-    els.auto.textContent=bpAutoDrawn?'\u2728 Dobara Banao':'\u2728 Auto Draw'}
+    els.auto.textContent=bpAutoDrawn?'\u2728 Draw Again':'\u2728 Auto Draw'}
   bpDrawOverlay(bpWord);
 }
 function bpHide(){
@@ -3109,7 +3109,7 @@ async function bpAutoDraw(){
     }
   }
   if(els&&els.auto){els.auto.disabled=false;
-    els.auto.textContent=bpAutoDrawn?'✨ Dobara Banao':'✨ Auto Draw'}
+    els.auto.textContent=bpAutoDrawn?'✨ Draw Again':'✨ Auto Draw'}
 }
 
 document.addEventListener('keydown',e=>{
@@ -3463,7 +3463,7 @@ function updateMicBtn(){
   b.setAttribute('aria-label',micOn?'Mic on':'Mic off');
   b.classList.toggle('on',micOn);b.classList.toggle('off',!micOn);
   b.setAttribute('aria-pressed',micOn?'true':'false');
-  b.title=micOn?'Mic on hai — band karne ke liye dabao':'Mic off hai — on karne ke liye dabao';
+  b.title=micOn?'Mic is on — tap to turn it off':'Mic is off — tap to turn it on';
 }
 
 function updateDeafenBtn(){
@@ -3471,8 +3471,8 @@ function updateDeafenBtn(){
   b.innerHTML=deafened?HEADPHONE_SVG_OFF:HEADPHONE_SVG_ON;
   b.classList.toggle('on',!deafened);b.classList.toggle('off',deafened);
   b.setAttribute('aria-pressed',deafened?'true':'false');
-  b.setAttribute('aria-label',deafened?'Deafened — dusro ki awaaz band':'Deafen — dusro ki awaaz band karo');
-  b.title=deafened?'Deafen on hai — awaaz sunne ke liye dabao':'Deafen — dusro ki awaaz band karo';
+  b.setAttribute('aria-label',deafened?'Deafened — other players are muted':'Deafen — mute other players');
+  b.title=deafened?'Deafen is on — tap to hear other players':'Deafen — mute other players';
 }
 function applyDeafen(){
   document.querySelectorAll('#voiceAudios audio').forEach(el=>{
@@ -3482,7 +3482,7 @@ function applyDeafen(){
 }
 $('deafenBtn').onclick=()=>{
   deafened=!deafened;applyDeafen();updateDeafenBtn();
-  toast(deafened?'Deafen on — dusro ki awaaz band':'Deafen off — awaaz sunai degi');
+  toast(deafened?'Deafen on — other players are muted':'Deafen off — you can hear other players');
 };
 function stopLocalMic(){
   if(localStream){try{localStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}catch(e){}}
@@ -3640,7 +3640,7 @@ function renderBoards(){
     const sorted=rows.slice().sort((a,b)=>(b[key]||0)-(a[key]||0)).slice(0,10);
     el.innerHTML=sorted.length&&sorted.some(r=>(r[key]||0)>0)
       ?sorted.map(r=>'<li>'+esc(String(r.name||'').trim()||'Player')+' — '+(r[key]||0)+'</li>').join('')
-      :'<li class="board-empty">Abhi koi data nahi hai — game khelo!</li>';
+      :'<li class="board-empty">No data yet — play a game!</li>';
   };
   fill('boardWon','wins');fill('boardLiked','likes');fill('boardDisliked','dislikes');
 }
