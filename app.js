@@ -68,6 +68,13 @@ let voiceAnnouncements=store.get('voiceAnnouncements',true);
 let musicVolume=store.get('musicVolume',60);if((+musicVolume||0)<60){musicVolume=60;store.set('musicVolume',musicVolume)}
 let mutedPlayers=new Set(store.get('mutedPlayers',[]));
 let mySessionId='';
+/* BUILD 190: dusri tab se apne hi room code par Join Friend karne par
+   guest identity alag (per-tab) hogi, warna same UID dekh kar naya
+   instance host ban jata tha aur pehli tab 'newer tab' kick ho jati
+   thi — dono tab ek room me reh hi nahi pati thi. Create Invite par
+   creator-host wala purana behaviour bilkul same rahega. */
+let joinFriendCodeOverride='';
+function effectiveFriendCode(){return joinFriendCodeOverride||friendCode}
 try{mySessionId=sessionStorage.getItem('dg2_sessionId')||''}catch(e){}
 if(!mySessionId){mySessionId='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   try{sessionStorage.setItem('dg2_sessionId',mySessionId)}catch(e){}}
@@ -953,7 +960,7 @@ function startMqttGuest(){
   setConnStatus('🔄 Connecting…');
   ensureMqtt(()=>{
     if(!inRoom||isHost){mqttGuestActive=false;return}
-    const guestId='mq-'+friendCode+'-'+String(mySessionId||'').slice(1,7);
+    const guestId='mq-'+effectiveFriendCode()+'-'+String(mySessionId||'').slice(1,7);
     mqttGuestId=guestId;if(!myId)myId=guestId;
     let opened=false;
     const conn=mqttAdapter(roomPeerId(roomCode),obj=>{
@@ -1012,6 +1019,7 @@ function stopMqtt(){
 
 function createRoom(codeOverride,opts){
   if(roomActionBusy){toast('Please wait…');return}
+  joinFriendCodeOverride='';
   createIntent=true;roomPublic=!!(opts&&opts.public);
   if(!ensureName())return;
   leaveRoom(true);intentionalLeave=false;roomPublic=!!(opts&&opts.public);
@@ -1147,7 +1155,26 @@ function joinRoom(code){
   const roomParam=/[?&]room=([A-Za-z0-9]{5})/.exec(String(code||''));
   const clean=normalizeShortCode(roomParam?roomParam[1]:code);
   if(!isShortCode(clean)){toast('Enter the 5-character room code or invite link');return}
-  if(clean===roomCodeForUid(friendCode)&&!demotingHost){createRoom();return}
+  if(clean===roomCodeForUid(friendCode)&&!demotingHost){
+    /* Apna code Join Friend se dala: room pehle se chal raha hai (dusri
+       tab/device par host hai) to guest bankar join karo, host bankar
+       pehli tab ko kick mat karo. Room band hai to creator host bano. */
+    const seq2=++joinProbeSeq;
+    toast('Checking the room…');
+    probeExistingHost(clean,-seq2,found=>{
+      if(seq2!==joinProbeSeq)return;
+      if(found){
+        try{joinFriendCodeOverride=sessionStorage.getItem('dg2_guestUid_'+clean)||''}catch(e){}
+        if(!isNumericUid(joinFriendCodeOverride)||joinFriendCodeOverride===friendCode){
+          joinFriendCodeOverride=randNumericUid();
+          try{sessionStorage.setItem('dg2_guestUid_'+clean,joinFriendCodeOverride)}catch(e){}
+        }
+        startJoinRoom(clean);
+      }else{joinFriendCodeOverride='';createRoom()}
+    },1600);
+    return;
+  }
+  joinFriendCodeOverride='';
   if(demotingHost){startJoinRoom(clean);return}
   /* Room exist hi nahi karta to Joining screen nahi dikhayenge:
      pehle host heartbeat probe, na mile to seedha home. */
@@ -1225,7 +1252,7 @@ function startGuestPeer(){
 }
 function onHostConnOpen(conn,first){
   lastHostPong=Date.now();setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:friendCode,legacyCode:legacyFriendCode||undefined,sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare
   saveRecentJoinCode(roomCode);saveActiveRoomSession(false);
