@@ -1671,3 +1671,25 @@ body.on-home main{display:flex;align-items:center;justify-content:center}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ===== BUILD 20261210-83: screenshot defects fix =====
+   Subtitle tang column, dock label wrap, dialog ghost overlap,
+   card zyada opaque. Host ko joining screen nahi (app.js). */
+.bg{background-image:linear-gradient(180deg,rgba(8,10,32,.14),rgba(8,10,32,.06) 42%,rgba(8,10,32,.20)),url("assets/bg-game.jpg?v=20261210-83")!important}
+.menu-scene{background:rgba(18,24,38,.46)!important}
+.home-logo{width:100%!important}
+.game-title{display:block!important;width:100%!important;white-space:normal!important}
+.game-title::after{width:100%!important;max-width:420px!important;margin:10px auto 0!important;
+  white-space:normal!important;text-align:center!important;line-height:1.45!important}
+.home-dock{gap:0!important;padding:8px 4px!important}
+.dock-btn,#homeFriendsBtn,#howtoBtn,#optionsBtn,#homeBoardsBtn{position:relative!important;padding:6px 1px!important}
+.dock-btn span{font-size:10.5px!important;letter-spacing:-.01em!important;white-space:nowrap!important;
+  overflow:visible!important;text-overflow:clip!important;max-width:none!important}
+.dock-btn .dock-count{position:absolute!important;top:2px!important;right:6px!important;
+  font-size:10px!important;color:#7cc4ff!important}
+.dock-btn .dock-count:empty{display:none!important}
+/* Dialog strong glass + backdrop dim: peeche ka title ghost nahi dikhega */
+.home-popup,.play-panel{background:rgba(14,19,31,.90)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;backdrop-filter:blur(18px) saturate(160%)!important}
+body:has(.home-popup:not(.hidden))::after{content:"";position:fixed;inset:0;z-index:69;
+  background:rgba(3,7,16,.55);pointer-events:none}

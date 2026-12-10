@@ -1041,9 +1041,11 @@ function setRoomConfirmed(v){
   const inv=$('inviteInGameBtn'),copy=$('copyRoomLinkBtn'),jp=$('joiningPanel');
   if(inv)inv.classList.toggle('hidden',!roomConfirmed);
   if(copy)copy.classList.toggle('hidden',!roomConfirmed);
-  if(jp)jp.classList.toggle('hidden',roomConfirmed||!inRoom);
+  /* BUILD 83: joining panel sirf guest ko — room banane wale host ko
+     turant apna lobby dikhega, joining/creating screen kabhi nahi. */
+  if(jp)jp.classList.toggle('hidden',roomConfirmed||!inRoom||isHost);
   const st=$('startGameBtn');
-  if(st&&!roomConfirmed){st.disabled=true;st.textContent=isHost?'Creating room…':'Joining…'}
+  if(st&&!roomConfirmed){st.disabled=true;st.textContent=isHost?'Need 2+ players':'Joining…'}
 }
 let state=null; // authoritative on host, mirrored on guests
 let actions=[],redoStack=[]; // drawing actions for redraw/undo/redo (mirrored on every client)
@@ -1444,9 +1446,10 @@ function createRoom(codeOverride){
   isHost=true;inRoom=true;roomConfirmed=false;myId='host-'+roomCode;
   state=newState();actions=[];redoStack=[];clearCanvasLocal();
   enterGameUI();setRoomConfirmed(false);
-  const ct=$('joiningText');if(ct)ct.textContent='Creating room '+roomCode+'…';
+  /* BUILD 83: host seedha lobby me — koi joining/creating status nahi,
+     connection background me confirm hoga. */
   renderState(state);
-  setRoomBusy(true,'Creating…');setConnStatus('Creating room…');
+  setRoomBusy(true,'＋ Create Room');setConnStatus('');
   pausePresence(); // room peer ko broker par saaf raasta do
   /* Host migration: agar ye room pehle se kisi (migrated) host ke paas
      chal raha hai to duplicate host mat bano — guest bankar join karo.
@@ -3619,7 +3622,7 @@ function renderState(s){
     }));
   });}
   // lobby vs canvas
-  const inLobby=s.phase==='lobby'&&roomConfirmed;
+  const inLobby=s.phase==='lobby'&&(roomConfirmed||isHost); /* BUILD 83: host lobby turant */
   $('lobbyPanel').classList.toggle('hidden',!inLobby);
   $('canvasWrap').classList.toggle('hidden',s.phase==='lobby');
   $('toolbar').classList.toggle('hidden',!(s.phase==='drawing'&&s.drawerId===myId));
@@ -3632,7 +3635,7 @@ function renderState(s){
     ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
       .forEach(id=>$(id).disabled=dis);
     $('startGameBtn').disabled=!isHost||!roomConfirmed;
-    $('startGameBtn').textContent=!roomConfirmed?(isHost?'Creating room…':'Joining…'):isHost?(s.players.length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
+    $('startGameBtn').textContent=isHost?(s.players.length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
     $('lobbyStatus').textContent=s.players.length+' player(s) in room'+(isHost?(s.players.length<2?' — invite a friend to start.':' — ready, press Start.'):' — host will start the game.');
   }
   renderOverlay(s);
