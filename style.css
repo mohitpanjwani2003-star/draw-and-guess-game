@@ -2752,3 +2752,12 @@ button:active{transform:scale(.96)!important}
 
 /* BUILD 20261210-182: paint visible */
 .glass-sparkle{animation:none!important;opacity:.85!important;z-index:9999!important}
+/* BUILD 191 alignment */
+#screen-game .player-row{display:flex!important;align-items:center!important;gap:8px!important;padding:8px!important}
+#screen-game .p-rank{flex:0 0 28px;text-align:center}
+#screen-game .p-avatar{flex:0 0 42px;width:42px;height:42px}
+#screen-game .p-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+#screen-game .p-info{flex:1;min-width:0;text-align:left}
+#screen-game .p-name{display:block;line-height:1.15}
+#screen-game .p-score{display:block;line-height:1.15;margin-top:2px}
+#screen-game .overlay{align-items:center!important;justify-content:center!important;text-align:center!important}
