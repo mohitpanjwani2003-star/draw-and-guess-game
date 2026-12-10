@@ -2232,7 +2232,7 @@ function guestOnData(data,conn){
       t.textContent=data.word?('🤫 Word: '+data.word)
         :('🤫 Choices: '+((data.choices||[]).join(' / ')));
       const off=document.createElement('button');
-      off.type='button';off.className='secret-off-btn';off.textContent='✕ Off';
+      off.type='button';off.className='secret-off-btn';off.textContent='× Off';
       off.title='Turn off word reveal';
       off.onclick=()=>{b.classList.add('hidden');sendToHost({type:'secret-off'})};
       b.appendChild(t);b.appendChild(off);
@@ -3080,7 +3080,7 @@ function bpEnsureEls(){
   refresh.title='Show another drawing for this word';
   refresh.onclick=()=>bpRefresh();
   const off=document.createElement('button');off.type='button';off.id='blueprintOffBtn';
-  off.className='blueprint-btn blueprint-off';off.textContent='✕ Off';
+  off.className='blueprint-btn blueprint-off';off.textContent='× Off';
   off.title='Close blueprint';
   off.onclick=()=>bpHide();
   bar.appendChild(auto);bar.appendChild(refresh);bar.appendChild(off);
