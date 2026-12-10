@@ -138,7 +138,7 @@ function avatarSVG(a,size){
     `<path d="M23 48q-2-29 27-30 29 1 27 30-6-14-15-16l3 8q-11-8-24-5l2-7q-13 3-16 14l-2-6q-2 6-2 12z" fill="${hc}"/><circle cx="74" cy="24" r="8" fill="${hc}"/>`,
     `<path d="M22 52q-4-33 28-34 32 1 28 34-6-16-16-19l3 9q-11-9-24-6l2-8q-14 3-17 15l-2-7q-2 7-2 16z" fill="${hc}"/><circle cx="50" cy="14" r="9" fill="${hc}"/>`
   ][st.hairStyle];
-  const eye=(cx)=>`<ellipse cx="${cx}" cy="55" rx="6.6" ry="8.6" fill="#fff"/><circle cx="${cx}" cy="56" r="5" fill="${ec}"/><circle cx="${cx}" cy="56.6" r="2.6" fill="#14141f"/><circle cx="${cx-1.8}" cy="52.8" r="1.9" fill="#fff"/><circle cx="${cx+2}" cy="59.4" r="1.1" fill="#fff" opacity=".9"/><path d="M${cx-7.4} 52q7.4-7 14.8 0" stroke="#14141f" stroke-width="${female?3.6:3}" fill="none" stroke-linecap="round"/>${female?`<path d="M${cx-7.4} 52l-3.4-2.6M${cx+7.4} 52l3.4-2.6" stroke="#14141f" stroke-width="2.4" stroke-linecap="round"/>`:''}`;
+  const eye=(cx)=>`<ellipse cx="${cx}" cy="55" rx="7.4" ry="10" fill="#fff"/><circle cx="${cx}" cy="56" r="5.8" fill="${ec}"/><circle cx="${cx}" cy="56.6" r="2.6" fill="#14141f"/><circle cx="${cx-1.8}" cy="52.8" r="1.9" fill="#fff"/><circle cx="${cx+2}" cy="59.4" r="1.1" fill="#fff" opacity=".9"/><path d="M${cx-7.4} 52q7.4-7 14.8 0" stroke="#14141f" stroke-width="${female?3.6:3}" fill="none" stroke-linecap="round"/>${female?`<path d="M${cx-7.4} 52l-3.4-2.6M${cx+7.4} 52l3.4-2.6" stroke="#14141f" stroke-width="2.4" stroke-linecap="round"/>`:''}`;
   const acc=[``,
     `<path d="M68 24l12-7-1 13zM68 24l-11-8 0 14z" fill="#ef4444"/><circle cx="68" cy="24" r="4" fill="#b91c1c"/>`,
     `<path d="M30 34l1.8 4 4.4.5-3.2 3 .9 4.3-3.9-2.2-3.9 2.2.9-4.3-3.2-3 4.4-.5z" fill="#facc15" stroke="#d97706"/>`,
@@ -275,6 +275,8 @@ const sfx={
   timeUp:()=>playSfx('timeUp',()=>{beep(880,.14,'triangle',0,.85);beep(659,.16,'triangle',.13,.85);beep(440,.24,'triangle',.28,.85)}),
   win:()=>playSfx('win',()=>{[523,659,784,1047,1319].forEach((f,i)=>beep(f,.2,'triangle',i*.13,.85))}),
   click:()=>beep(620,.06,'triangle',0,.58),
+  closeBtn:()=>{beep(520,.07,'sine',0,.5);beep(340,.1,'sine',.06,.5)},
+  backBtn:()=>{beep(440,.07,'sine',0,.5);beep(330,.1,'sine',.06,.5)},
   chat:()=>playSfx('chat',()=>beep(740,.06,'sine',0,.4)),
   wrong:()=>playSfx('wrong',()=>{beep(220,.1,'triangle',0,.5);beep(185,.13,'triangle',.09,.5)}),
   like:()=>playSfx('like',()=>{beep(784,.08,'sine',0,.55);beep(988,.1,'sine',.07,.55)}),
@@ -285,7 +287,11 @@ const sfx={
 };
 /* Sab me sounds: har button/menu click aur settings change par halka sound. */
 document.addEventListener('click',e=>{
-  if(e.target.closest&&e.target.closest('button,a,[role="button"],.menu-btn,.big-btn'))sfx.click();
+  const b=e.target.closest&&e.target.closest('button,a,[role="button"],.menu-btn,.big-btn');
+  if(b){const t=(b.textContent||'')+' '+(b.className||'')+' '+(b.id||'');
+    if(/close|cancel|modal-x|wood-x|×/i.test(t))sfx.closeBtn();
+    else if(/back|leave/i.test(t))sfx.backBtn();
+    else sfx.click();}
 },true); // capture: stopPropagation wale buttons (Menu) par bhi sound aaye
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest&&e.target.closest('button');
