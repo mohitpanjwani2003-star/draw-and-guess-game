@@ -1170,11 +1170,23 @@ function joinRoom(code){
       try{sessionStorage.setItem('dg2_guestUid_'+clean,joinFriendCodeOverride)}catch(e){}
     }
     startJoinRoom(clean);
-    setTimeout(()=>{
-      if(inRoom&&!isHost&&!roomConfirmed&&!intentionalLeave&&roomCode===clean){
+    /* BUILD 209: 8s me join confirm na ho to seedha host mat bano —
+       host chal raha ho lekin join confirm der se aaye (mid-game/
+       broker delay) to ye tab dusra host bankar asli host ko 'newer
+       tab' kick kar deti thi aur room do hisso me bant jata tha.
+       Pehle heartbeat probe karo: host zinda hai to guest bankar
+       wait/retry karte raho, host sirf tab bano jab probe ko bhi
+       koi host na mile (room sach me band hai). */
+    const _ownCodeFallback=()=>{
+      if(!inRoom||isHost||roomConfirmed||intentionalLeave||roomCode!==clean)return;
+      probeExistingHost(clean,-(++joinProbeSeq),(found,probeClients)=>{
+        if(probeClients)probeClients.forEach(c=>{try{c.end(true)}catch(e){}});
+        if(!inRoom||isHost||roomConfirmed||intentionalLeave||roomCode!==clean)return;
+        if(found){setTimeout(_ownCodeFallback,8000);return}
         setRoomBusy(false);createRoom();
-      }
-    },8000);
+      },1600);
+    };
+    setTimeout(_ownCodeFallback,8000);
     return;
   }
   joinFriendCodeOverride='';
