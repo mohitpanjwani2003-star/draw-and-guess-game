@@ -1969,7 +1969,7 @@ function handleGuess(p,text){
   const _normGuess=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   const _wordNorm=state.word?String(state.word).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim():'';
   const _containsWord=_wordNorm&&(' '+_normGuess+' ').includes(' '+_wordNorm+' ');
-  const _exactGuess=_wordNorm&&_normGuess===_wordNorm;
+  const _exactGuess=_wordNorm&&_normGuess.replace(/ /g,'')===_wordNorm.replace(/ /g,'');
   if(inGame&&_containsWord&&!_exactGuess){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}});return;
   }
