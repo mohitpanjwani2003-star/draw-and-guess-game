@@ -2165,7 +2165,7 @@ function drawSegment(a,b,col,size){
   ctx.lineTo(b.x*board.width,b.y*board.height);ctx.stroke();
 }
 function floodFill(pt,col){
-  const sx=Math.floor(pt.x*board.width),sy=Math.floor(pt.y*board.height);
+  const sx=Math.min(board.width-1,Math.max(0,Math.floor(pt.x*board.width))),sy=Math.min(board.height-1,Math.max(0,Math.floor(pt.y*board.height)));
   const img=ctx.getImageData(0,0,board.width,board.height),d=img.data,W=board.width,H=board.height;
   const idx=(x,y)=>(y*W+x)*4,si=idx(sx,sy);
   const target=[d[si],d[si+1],d[si+2],d[si+3]];
@@ -3240,7 +3240,7 @@ function renderState(s){
 }
 function renderOverlay(s){
   const ov=$('overlay');
-  const osig=s.phase+'|'+s.drawerId+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.score).join(',');
+  const osig=s.phase+'|'+s.drawerId+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score).join(',');
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
     ov.classList.remove('hidden');ov.classList.remove('victory');

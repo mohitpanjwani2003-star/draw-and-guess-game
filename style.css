@@ -2658,3 +2658,6 @@ body.on-home #inviteInGameBtn,body.on-home #leaveRoomBtn{display:none!important}
 .home-popup,.play-panel.home-popup{
   -webkit-backdrop-filter:blur(11px) saturate(150%)!important;
   backdrop-filter:blur(11px) saturate(150%)!important}
+
+/* BUILD 20261210-140: duplicate Leave (menu wala) hatao, upar wala hi rahega */
+#menuLeaveBtn{display:none!important}
