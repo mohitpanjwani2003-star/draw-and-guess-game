@@ -2203,3 +2203,34 @@ body.on-home .profile-chip{background:rgba(255,255,255,.35)!important;color:#173
   #screen-home .home-dock .dock-btn{height:48px!important;min-height:48px!important}
   #screen-home .home-dock .dock-btn span{font-size:17px!important}
 }
+
+/* ===== BUILD 20261210-106: home = approved preview artwork 1:1 =====
+   Artwork itself is the home screen; transparent hotspots sit exactly
+   over its PLAY / rows and proxy to the existing buttons/handlers. */
+body.on-home{background:#141b45!important}
+body.on-home .bg,body.on-home .doodle-field{display:none!important}
+body.on-home main{padding:0!important;margin:0!important;display:block!important}
+#screen-home{position:fixed;inset:0;overflow:hidden}
+#screen-home .card.hero{display:none!important}
+.home-art{position:absolute;inset:0;overflow:hidden;background:#141b45}
+.home-art-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(100vw,56.5dvh);aspect-ratio:1184/2096;
+  background:url("assets/home-phone.jpg?v=20261210-106") center/100% 100% no-repeat}
+.hotspot{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;
+  border-radius:999px;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .08s}
+.hotspot:active{background:rgba(255,255,255,.18);transform:scale(.97)}
+.hotspot:focus-visible{outline:3px solid rgba(255,255,255,.85);outline-offset:2px}
+/* phone artwork button boxes (% of 1184x2096) */
+.hs-play{left:30.2%;top:37.4%;width:40.5%;height:9.4%}
+.hs-how{left:25.7%;top:48.7%;width:48.9%;height:6.2%}
+.hs-boards{left:25.7%;top:55.9%;width:49%;height:6.1%}
+.hs-options{left:25.7%;top:63.2%;width:49%;height:6.1%}
+@media(min-aspect-ratio:1/1){
+  .home-art-stage{width:max(100vw,177dvh);aspect-ratio:2096/1184;
+    background-image:url("assets/home-pc.jpg?v=20261210-106")}
+  /* PC artwork button boxes (% of 2096x1184) */
+  .hs-play{left:39.3%;top:40.4%;width:21.1%;height:13.8%}
+  .hs-how{left:38.8%;top:56.4%;width:21.6%;height:7.8%}
+  .hs-boards{left:38.8%;top:65.4%;width:21.7%;height:7.8%}
+  .hs-options{left:38.7%;top:74.4%;width:21.7%;height:7.9%}
+}

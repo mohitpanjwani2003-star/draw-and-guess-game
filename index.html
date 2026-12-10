@@ -14,9 +14,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261210-105">
+<link rel="stylesheet" href="style.css?v=20261210-106">
 <script>
-window.BUILD_VERSION='20261210-105';
+window.BUILD_VERSION='20261210-106';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -78,6 +78,14 @@ window.BUILD_VERSION='20261210-105';
 <main>
   <!-- HOME -->
   <section id="screen-home" class="screen">
+    <div class="home-art" aria-label="Draw and Guess main menu">
+      <div class="home-art-stage">
+        <button class="hotspot hs-play" type="button" aria-label="Play" onclick="document.getElementById('playBtn').click()"></button>
+        <button class="hotspot hs-how" type="button" aria-label="How to Play" onclick="document.getElementById('howtoBtn').click()"></button>
+        <button class="hotspot hs-boards" type="button" aria-label="Leaderboards" onclick="document.getElementById('homeBoardsBtn').click()"></button>
+        <button class="hotspot hs-options" type="button" aria-label="Options" onclick="document.getElementById('optionsBtn').click()"></button>
+      </div>
+    </div>
     <div class="card glass hero menu-scene">
       <svg class="scene-art" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="800" height="520" fill="#7fd4f2"/>
@@ -381,6 +389,6 @@ window.BUILD_VERSION='20261210-105';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-105"></script>
+<script src="app.js?v=20261210-106"></script>
 </body>
 </html>
