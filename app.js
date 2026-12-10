@@ -450,6 +450,7 @@ $('musicInput').value=musicVolume;musicLabel();
 $('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic()};
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()});
 try{startMusic()}catch(e){}
+setInterval(()=>{if(!document.body.classList.contains('on-home')&&(musicTimer||musicNodes.length))stopMusic()},400);
 function returnFromSettings(){showScreen(inRoom?'game':'home',false)}
 $('optionsClose').onclick=returnFromSettings;
 {const d=$('optionsDone');if(d)d.onclick=returnFromSettings}
