@@ -1095,3 +1095,205 @@ body.perf-paused *,body.perf-paused *::before,body.perf-paused *::after{animatio
 .site-links a{color:#fff;text-decoration:none;white-space:nowrap}
 .site-links a:hover,.site-links a:focus{text-decoration:underline}
 @media(max-height:700px){.site-links{font-size:11px;padding:4px 9px}}
+
+/* ===== BUILD 20261210-78: MOHIT JOURNAL iPhone glass theme (full website) =====
+   Theme/design layer only. Layout, game logic, chat, names, drawing,
+   automatic role passing, guess-at-bottom and room flow are unchanged. */
+:root{
+  --accent:#0a84ff;--green:#30d158;--red:#ff453a;--amber:#ffd60a;
+  --glass-bg:rgba(18,24,38,.46);--glass-bg-strong:rgba(14,19,31,.72);
+  --glass-border:rgba(255,255,255,.16);--glass-field:rgba(255,255,255,.08);
+  --ink:#f4f7fb;--muted:rgba(235,242,255,.72);--blue:#0a84ff;
+  --gold:#ffd60a;--page-bg:#07111f;--panel:var(--glass-bg-strong);
+  --panel-alt:rgba(255,255,255,.08);--border:var(--glass-border);
+  --radius:20px;--shadow:0 18px 50px rgba(2,6,18,.45);
+}
+html{color-scheme:dark}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;color:var(--ink)}
+body,body.on-home,body.in-lobby,body.in-game-screen{
+  background:
+    radial-gradient(900px 560px at 12% -8%,rgba(10,132,255,.34),transparent 62%),
+    radial-gradient(820px 540px at 96% 8%,rgba(94,92,230,.26),transparent 60%),
+    radial-gradient(760px 620px at 50% 112%,rgba(48,209,88,.14),transparent 62%),
+    linear-gradient(160deg,#07111f 0%,#0b1b31 52%,#10233f 100%);
+  background-attachment:fixed;
+}
+.bg{background:transparent}
+.doodle-field span{color:rgba(255,255,255,.10);opacity:.5}
+.screen:not(#screen-game){animation:pageIn .25s ease backwards}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+h1,h2,h3,h4{letter-spacing:-.02em}
+a{color:#7cc4ff}
+.sub,.tiny,.status,.round-box,.hint-label,.hint-count,.counter,.p-score,
+.friend-code-small,.board-empty,.lobby-mode-note{color:var(--muted)}
+.glass,.card,.players-panel,.chat-panel,.canvas-panel,.game-top,.topnav,
+.menu-drawer,.modal-card,.home-popup,.wood-panel,.play-panel,
+#homeFriendsPanel.home-popup,.howto.home-popup{
+  background:var(--glass-bg);color:var(--ink);
+  border:1px solid var(--glass-border);border-radius:var(--radius);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+}
+.modal-card,.home-popup,.menu-drawer,.wood-panel{background:var(--glass-bg-strong)}
+.topnav{border-radius:999px}
+.menu-scene{background:transparent;border:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.scene-art{display:none}
+.home-logo{animation:none}
+.game-title{transform:none;padding:.22em .58em .28em;border-radius:999px;
+  background:var(--glass-bg);border:1px solid var(--glass-border);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.20);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  -webkit-text-stroke:0;text-shadow:0 2px 14px rgba(0,0,0,.35);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
+  font-weight:800;letter-spacing:-.03em}
+.game-title::before,.game-title::after{display:none}
+.game-title .t-draw{color:#fff}.game-title .t-amp{color:var(--accent)}.game-title .t-guess{color:#64d2ff}
+.logo{color:#fff;font-weight:800;letter-spacing:-.02em}.logo span{color:var(--accent)}
+.menu-buttons::before,.menu-buttons::after{display:none}
+button{transition:transform .15s ease,filter .15s ease,background .15s ease,border-color .15s ease}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:active:not(:disabled){transform:scale(.97);filter:brightness(1.08)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{
+  outline:3px solid rgba(10,132,255,.55);outline-offset:2px}
+.icon-btn,.pill-btn,.small-btn,.avatar-controls button,.menu-drawer button,
+.dock-btn,.profile-chip,.home-icon-btn,.tool-btn,.brush-dot,.rate-box button,
+.blueprint-btn,.refresh-words-btn,.recent-chip,.chat-new-btn,.popup-close,
+.wood-x,.difficulty-row button,.secret-off-btn{
+  background:var(--glass-field);color:var(--ink);
+  border:1px solid var(--glass-border);border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);text-shadow:none}
+.dock-btn,.profile-chip,.pill-btn,.recent-chip,.chat-new-btn{border-radius:999px}
+.dock-btn span,.chip-name{color:var(--ink)}
+.dock-btn .dock-count{color:var(--muted)}
+.chip-avatar{border:1px solid var(--glass-border);box-shadow:none}
+#homeFriendsBtn,#howtoBtn,#optionsBtn,#homeBoardsBtn{background:var(--glass-field);
+  border-color:var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.small-btn.danger,.menu-btn.danger{color:#ffb3ad}
+.invite-btn{background:rgba(48,209,88,.18)!important;color:#8ff0aa!important;
+  border:1px solid rgba(48,209,88,.45)!important}
+.menu-btn,.menu-btn.small,.menu-btn.play,.menu-btn.create-home,.menu-btn.friends,
+.menu-btn.options,.menu-btn.howto-btn,.menu-btn.green,.menu-btn.purple,
+.menu-btn.teal,.menu-btn.grey,.menu-btn.danger,.menu-btn.options.small{
+  animation:none;color:#fff;background:var(--glass-field);
+  border:1px solid var(--glass-border);border-radius:999px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 28px rgba(2,6,18,.28);
+  text-shadow:none;letter-spacing:-.01em}
+.menu-btn.play{background:var(--accent);border-color:rgba(255,255,255,.28)}
+.menu-btn.create-home{background:var(--glass-bg-strong)}
+.menu-btn.play::before,.menu-btn.play::after,
+.menu-btn.create-home::before,.menu-btn.create-home::after{display:none}
+.menu-btn:active{transform:scale(.97);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.big-btn{border:1px solid var(--glass-border);border-radius:12px;color:#fff;
+  background:var(--glass-field);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.big-btn.blue,.guess-form button[type=submit]{background:var(--accent);color:#fff;
+  border-color:rgba(255,255,255,.28)}
+.big-btn.green{background:var(--green);color:#062b16;border-color:rgba(255,255,255,.30)}
+.big-btn.danger-btn{background:#d92d20;color:#fff}
+input,select,textarea{background:var(--glass-field);color:var(--ink);
+  border:1px solid var(--glass-border);border-radius:12px}
+input::placeholder,textarea::placeholder{color:rgba(235,242,255,.52);opacity:1}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(10,132,255,.28)}
+select option{background:#16233a;color:#fff}
+input[type=range]{accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent)}
+button:disabled,input:disabled,select:disabled,textarea:disabled{
+  opacity:.55;background:rgba(255,255,255,.06);color:rgba(235,242,255,.62);cursor:not-allowed}
+.friend-code-box,.friends-list li,.player-row,.msg,.custom-words,
+body.in-lobby .lobby-panel .settings-grid label{
+  background:rgba(255,255,255,.07);color:var(--ink);
+  border:1px solid rgba(255,255,255,.11);border-radius:12px}
+.friends-list li,.player-row{border-radius:14px}
+.player-row:nth-child(even),.msg:nth-child(even){background:rgba(255,255,255,.10)}
+.player-row.guessed{background:rgba(48,209,88,.22);color:#eaffef}
+.player-row.guessed .p-score{color:#a7f3c0}
+.player-row.me .p-name{color:#7cc4ff}
+.player-row.rank-moving{box-shadow:0 10px 28px rgba(2,6,18,.42)}
+.rank-move.up{color:var(--green)}.rank-move.down{color:var(--red)}
+.speech{background:var(--glass-bg-strong);color:var(--ink);
+  border:1px solid var(--glass-border);border-radius:12px;box-shadow:var(--shadow)}
+.avatar-preview{background:rgba(255,255,255,.08);border:1px solid var(--glass-border)}
+.chat-box{background:transparent}
+.msg.system{color:#bfe1ff;background:rgba(10,132,255,.18)}
+.msg.correct{background:rgba(48,209,88,.24);color:#eaffef}
+.msg.close{background:rgba(255,214,10,.20);color:#fff3b0}
+.msg.join{background:rgba(48,209,88,.18);color:#a7f3c0}
+.msg.leave{background:rgba(255,69,58,.16);color:#ffc4c0}
+.msg.winner{background:rgba(255,214,10,.20);color:#ffe97a}
+.canvas-wrap{background:#fff;border:1px solid var(--glass-border);border-radius:16px}
+canvas#board{background:#fff}
+.overlay{background:rgba(3,7,16,.72);color:#fff;
+  -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+.word-choices button{border:1px solid var(--glass-border);border-radius:12px;
+  background:var(--glass-field);color:#fff}
+.word-choices button:hover{background:var(--accent);color:#fff}
+.plus{color:var(--green)}.zero{color:#ffb3ad}
+.swatch{border:2px solid rgba(255,255,255,.28)}
+.swatch.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(10,132,255,.55)}
+.brush-dot i{background:#fff}
+.brush-dot.sel,.tool-btn.active{background:var(--accent);color:#fff;
+  border-color:rgba(255,255,255,.30);outline:none}
+.current-colour{border-color:rgba(255,255,255,.45)}
+.tool-label{color:var(--muted)}
+.timer-box{background:var(--glass-field);color:#fff;border:1px solid var(--glass-border);
+  border-radius:999px;padding:6px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.hint-text{color:#fff}
+.lobby-room-code,body.in-lobby .lobby-room-code{background:rgba(255,214,10,.18);
+  color:#ffe97a;border:1px solid rgba(255,214,10,.42);border-radius:999px}
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top{
+  background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.18)}
+body.in-lobby .lobby-panel{background:rgba(255,255,255,.045);background-image:none;
+  border:1px solid rgba(255,255,255,.11);border-radius:16px;box-shadow:none}
+body.in-lobby .lobby-head h2{background:transparent;color:#fff;border:0;
+  box-shadow:none;transform:none;padding:0}
+body.in-lobby .lobby-panel select,body.in-lobby .lobby-panel input,
+body.in-lobby .lobby-panel textarea{background:var(--glass-field);color:var(--ink);
+  border:1px solid var(--glass-border);border-radius:12px;box-shadow:none}
+body.in-lobby .lobby-panel select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M1 1l6 7 6-7' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center}
+.lobby-actions,body.in-lobby .lobby-actions{background:transparent}
+body.in-lobby #startGameBtn{background:var(--green);color:#062b16;
+  border:1px solid rgba(255,255,255,.30);border-radius:999px;box-shadow:none}
+.guess-form,#screen-game .guess-form{background:var(--glass-bg-strong);
+  border:1px solid var(--glass-border);border-radius:16px;padding:5px;box-shadow:var(--shadow)}
+#screen-game .guess-form input{background:transparent;border:0;box-shadow:none;color:#fff}
+.modal{background:rgba(3,7,16,.55)}
+.wood-panel h2,.wood-panel h3{color:#fff;text-shadow:none}
+.wood-panel label{color:var(--ink)}
+.wood-panel .sub,.wood-panel .tiny{color:var(--muted)}
+.wood-panel .my-uid-line strong,.my-uid-line strong{color:#fff}
+.profile-heading{color:#fff!important}
+.difficulty-row button.sel{background:var(--accent);color:#fff}
+.toast{background:var(--glass-bg-strong);color:#fff;border:1px solid var(--glass-border);
+  border-radius:999px;box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.conn-status{background:var(--amber);color:#2b2100;border:1px solid rgba(255,255,255,.35)}
+.secret-word-banner{background:rgba(255,214,10,.92);color:#2b2100;border-color:rgba(255,255,255,.4)}
+.secret-off-btn{background:rgba(255,255,255,.65);color:#5c4700;border-color:rgba(92,71,0,.35)}
+.blueprint-btn{background:var(--accent);color:#fff;border:1px solid rgba(255,255,255,.30);border-radius:12px}
+.blueprint-off,.blueprint-refresh{background:var(--glass-bg-strong);color:#fff}
+.site-links{background:var(--glass-bg);color:var(--muted);
+  border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.site-links a{color:#fff}
+.overlay.victory{background:radial-gradient(circle at 50% 18%,rgba(10,132,255,.30),transparent 55%),rgba(3,7,16,.88)}
+.victory-title{color:#fff;text-shadow:0 4px 24px rgba(10,132,255,.55)}
+.victory-points,.podium-score{color:#ffe97a}
+@media(max-width:640px){
+  /* Phone: halka blur taaki game slow na ho; canvas solid white hi rahega. */
+  .glass,.card,.players-panel,.chat-panel,.canvas-panel,.game-top,.topnav,
+  .menu-drawer,.modal-card,.home-popup,.wood-panel,.play-panel,.game-title,.site-links{
+    -webkit-backdrop-filter:blur(8px) saturate(145%);backdrop-filter:blur(8px) saturate(145%)}
+  #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+  #screen-game .game-top{-webkit-backdrop-filter:blur(6px) saturate(135%);
+    backdrop-filter:blur(6px) saturate(135%)}
+  .overlay{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .doodle-field,.doodle-field span svg{animation:none!important}
+}
