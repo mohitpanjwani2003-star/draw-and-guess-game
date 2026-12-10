@@ -3636,7 +3636,23 @@ document.addEventListener('visibilitychange',()=>{
         document.documentElement.style.setProperty('--bg-y',(-y*14).toFixed(1)+'px');
         document.documentElement.style.setProperty('--doodle-x',(x*26).toFixed(1)+'px');
         document.documentElement.style.setProperty('--doodle-y',(y*20).toFixed(1)+'px');
+        document.documentElement.style.setProperty('--par-x',(x*34).toFixed(1)+'px');
+        document.documentElement.style.setProperty('--par-y',(y*26).toFixed(1)+'px');
       });
     },{passive:true});
   }
+})();
+
+/* Floating drawing elements: hover par halki alag sound (audio pehle
+   user interaction se unlock hota hai; mute/volume respect hota hai). */
+(function(){
+  let lastHoverAt=0;
+  document.querySelectorAll('.float-el').forEach(function(el){
+    el.addEventListener('mouseenter',function(){
+      const now=Date.now();
+      if(now-lastHoverAt<180||muted||volume<=0||!audioUnlocked)return;
+      lastHoverAt=now;
+      beep(+(el.dataset.note||660),.09,'triangle',0,.28);
+    });
+  });
 })();
