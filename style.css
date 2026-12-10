@@ -1709,7 +1709,7 @@ canvas#board{background:#fff!important}
   border:1px solid rgba(22,35,58,.18)!important}
 
 
-/* ===== BUILD 20261210-95: journal-exact glass, glass dropdowns,
+/* ===== BUILD 20261210-96: journal-exact glass, glass dropdowns,
    background motion + PC hover parallax, Friends UI removed =====
    Exact MOHIT JOURNAL dark values: glass .46 / strong .72,
    border .16, highlight .10, radius 20, shadow 0 18px 50px,
@@ -1774,7 +1774,7 @@ body:has(.home-popup:not(.hidden))::after{
 /* Moving game background: slow drift + mouse parallax (PC). */
 .bg{
   inset:-34px!important;z-index:-2!important;
-  background-image:linear-gradient(180deg,rgba(8,10,32,.14),rgba(8,10,32,.06) 42%,rgba(8,10,32,.20)),url("assets/bg-game.jpg?v=20261210-95")!important;
+  background-image:linear-gradient(180deg,rgba(8,10,32,.14),rgba(8,10,32,.06) 42%,rgba(8,10,32,.20)),url("assets/bg-game.jpg?v=20261210-96")!important;
   background-size:cover,cover!important;background-repeat:no-repeat,no-repeat!important;
   transform:translate3d(var(--bg-x),var(--bg-y),0) scale(1.055)!important;
   transition:transform .45s cubic-bezier(.2,.8,.2,1)!important;
@@ -1838,7 +1838,7 @@ body:has(.home-popup:not(.hidden))::after{
 .glass-select-option[aria-selected="true"]::after{content:"✓";color:#64d2ff;font-weight:800}
 body.in-lobby .canvas-panel,body.in-lobby .lobby-panel{overflow:visible!important}
 
-/* ===== BUILD 20261210-95: friend-request logic removed + subtitle fix ===== */
+/* ===== BUILD 20261210-96: friend-request logic removed + subtitle fix ===== */
 .game-title::before{display:none!important;content:none!important}
 .game-title::after{
   content:"Draw the word. Guess fast. Win with friends."!important;
@@ -1862,7 +1862,7 @@ body.in-lobby .canvas-panel,body.in-lobby .lobby-panel{overflow:visible!importan
 .menu-btn.play,.big-btn.blue{background:#0a84ff!important;color:#fff!important;border-color:transparent!important}
 
 
-/* ===== BUILD 20261210-95: visible idle bg motion + dropdown no-overlay ===== */
+/* ===== BUILD 20261210-96: visible idle bg motion + dropdown no-overlay ===== */
 .bg{
   animation:bgDrift87 16s ease-in-out infinite alternate!important;
   transition:none!important;
@@ -1888,7 +1888,7 @@ body.in-lobby .canvas-panel,body.in-lobby .lobby-panel{overflow:visible!importan
   .bg,.doodle-field{animation:none!important;transform:none!important}
 }
 
-/* ===== BUILD 20261210-95: final PLAY menu flow ===== */
+/* ===== BUILD 20261210-96: final PLAY menu flow ===== */
 .menu-buttons>#playBtn{width:100%!important}
 .play-panel-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .play-panel-head .popup-title{flex:1;margin:0!important;text-align:center}
@@ -1913,7 +1913,7 @@ body.in-lobby .canvas-panel,body.in-lobby .lobby-panel{overflow:visible!importan
 .menu-btn.play-option.quick{background:#0a84ff!important;color:#fff!important;border-color:transparent!important}
 .menu-btn.play-option.quick small{color:rgba(255,255,255,.82)}
 
-/* ===== BUILD 20261210-95: separate floating drawing elements ===== */
+/* ===== BUILD 20261210-96: separate floating drawing elements ===== */
 :root{--par-x:0px;--par-y:0px}
 .float-elements{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .float-el{
@@ -1951,7 +1951,7 @@ body:not(.on-home) .float-elements{opacity:.55}
 .glass-select-menu{max-height:248px!important;scrollbar-width:thin}
 .glass-select-option{padding:9px 12px!important;line-height:1.2!important}
 
-/* ===== BUILD 20261210-95: dropdown overlay, no layout shift ===== */
+/* ===== BUILD 20261210-96: dropdown overlay, no layout shift ===== */
 .glass-select{position:relative!important;z-index:1}
 .glass-select.open{z-index:90!important}
 .glass-select.open .glass-select-menu{
@@ -1960,7 +1960,7 @@ body:not(.on-home) .float-elements{opacity:.55}
   box-shadow:0 22px 54px rgba(2,6,18,.55),inset 0 1px 0 rgba(255,255,255,.10)!important;
 }
 
-/* ===== BUILD 20261210-95: clean professional home menu ===== */
+/* ===== BUILD 20261210-96: clean professional home menu ===== */
 .float-elements{z-index:1!important;opacity:.86}
 body.on-home main{position:relative;z-index:2;padding:18px 14px!important}
 .menu-scene{
@@ -1999,10 +1999,10 @@ body.on-home main{position:relative;z-index:2;padding:18px 14px!important}
   .float-elements{opacity:.78}
 }
 
-/* BUILD 20261210-95: fake floating elements removed, only 3D background */
+/* BUILD 20261210-96: fake floating elements removed, only 3D background */
 .float-elements{display:none!important}
 
-/* ===== BUILD 20261210-95: phone dropdown no card growth + bg hover zoom ===== */
+/* ===== BUILD 20261210-96: phone dropdown no card growth + bg hover zoom ===== */
 body.in-lobby .lobby-panel .settings-grid label{
   height:52px!important;min-height:52px!important;max-height:52px!important;
   align-items:center!important;overflow:visible!important;
@@ -2031,6 +2031,34 @@ body.in-lobby .glass-select.open .glass-select-menu{
   body:hover .bg{filter:saturate(1.08) brightness(1.03)}
 }
 
-/* BUILD 20261210-95: player card name/crown overflow fix */
+/* BUILD 20261210-96: player card name/crown overflow fix */
 .player-row{min-width:0!important;overflow:hidden!important}
 .player-row .p-name,.player-name{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+
+/* ===== BUILD 20261210-96: asal background elements motion =====
+   Same bg photo ki aligned clipped layers: pen/bulb/brush/book/palette
+   khud float karte hain, upar se fake icon nahi chipkaya gaya. */
+.bg-cuts{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-cut{
+  position:absolute;inset:-3%;display:block;pointer-events:none;
+  background-image:url("assets/bg-game.jpg?v=20261210-96");
+  background-size:cover;background-position:center;
+  will-change:transform,filter;
+}
+.cut-pencil{clip-path:ellipse(13% 19% at 10% 16%);transform-origin:10% 16%;animation:cutFloat96 4.4s ease-in-out infinite alternate}
+.cut-bulb{clip-path:ellipse(9% 17% at 91% 15%);transform-origin:91% 15%;animation:cutGlow96 3.8s ease-in-out -1.2s infinite alternate}
+.cut-brush{clip-path:ellipse(11% 36% at 96% 50%);transform-origin:96% 50%;animation:cutFloat96 5.6s ease-in-out -2s infinite alternate}
+.cut-book{clip-path:ellipse(23% 21% at 13% 87%);transform-origin:13% 87%;animation:cutFloat96 6.2s ease-in-out -.7s infinite alternate}
+.cut-palette{clip-path:ellipse(13% 13% at 35% 94%);transform-origin:35% 94%;animation:cutFloat96 5s ease-in-out -3s infinite alternate}
+@keyframes cutFloat96{
+  from{transform:translate3d(calc(var(--par-x,0px)*.35),-7px,0) rotate(-1.2deg) scale(1.01)}
+  to{transform:translate3d(calc(var(--par-x,0px)*.35),9px,0) rotate(1.4deg) scale(1.045)}
+}
+@keyframes cutGlow96{
+  from{transform:translate3d(calc(var(--par-x,0px)*.4),-5px,0) scale(1.01);filter:brightness(1)}
+  to{transform:translate3d(calc(var(--par-x,0px)*.4),7px,0) scale(1.06);filter:brightness(1.22)}
+}
+@media(hover:hover) and (pointer:fine){
+  body:hover .bg-cut{filter:saturate(1.1) brightness(1.06)}
+}
+@media(prefers-reduced-motion:reduce){.bg-cut{animation:none!important}}
