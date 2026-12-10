@@ -245,7 +245,7 @@ document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 document.addEventListener('touchend',unlockAudio,{capture:true,passive:true});
 /* iPhone: HTML audio fallback (WebAudio silent-switch par band ho sakta hai) */
 let clickAudio=null;
-document.addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('button,a,[role="button"]')))return;try{clickAudio=clickAudio||new Audio('assets/click.wav');clickAudio.volume=Math.min(1,(volume||80)/100);clickAudio.currentTime=0;clickAudio.play().catch(()=>{})}catch(e){}},{capture:true});
+document.addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('.el-zone,.hotspot')))return;try{clickAudio=clickAudio||new Audio('assets/click.wav');clickAudio.volume=Math.min(1,(volume||80)/100);clickAudio.currentTime=0;clickAudio.play().catch(()=>{})}catch(e){}},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
