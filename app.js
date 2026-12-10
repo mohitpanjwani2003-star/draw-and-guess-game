@@ -3953,12 +3953,12 @@ document.addEventListener('visibilitychange',()=>{
     const s=document.createElement('span'); s.className='glass-sparkle';
     const size=10+Math.random()*16;
     const cols=['#f472b6','#38bdf8','#facc15','#4ade80','#a78bfa','#fb923c'];s.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:50% 46% 54% 48%`;
-    document.body.appendChild(s); setTimeout(()=>s.remove(),780);
+    document.body.appendChild(s); s.style.transition='opacity 6s ease'; requestAnimationFrame(()=>{s.style.opacity='0'}); setTimeout(()=>s.remove(),6500);
   }
   function move(e){
     const card=e.target.closest&&e.target.closest(
       '.home-popup,#screen-settings .card,.home-art-stage');
-    sparkle(e.clientX,e.clientY);
+    if(document.body.classList.contains('on-home'))sparkle(e.clientX,e.clientY);
     if(!card||card.classList.contains('home-art-stage'))return;
     const r=card.getBoundingClientRect();
     const px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
