@@ -1519,7 +1519,8 @@ function hostOnData(conn,data){
     const matches=state.players.filter(p=>!p.host&&(
       p.id===conn.peer||
       (validCode&&normalizeShortCode(p.friendCode)===validCode)||
-      (data.sessionId&&p.sessionId&&p.sessionId===data.sessionId)));
+      (data.sessionId&&p.sessionId&&p.sessionId===data.sessionId)||
+      (p.connected===false&&data.name&&p.name===String(data.name).slice(0,16))));
     if(matches.length){
       // Keep the best row: same session first, then highest score.
       matches.sort((a,b)=>((b.sessionId===data.sessionId)-(a.sessionId===data.sessionId))||(b.score-a.score));
