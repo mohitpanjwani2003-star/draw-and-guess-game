@@ -1473,3 +1473,23 @@ body.in-lobby .lobby-panel textarea{background:rgba(255,255,255,.09);color:#fff;
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* ===== BUILD 20261210-80: game-themed background (Mohit correction) =====
+   Background journal wala copy nahi — drawing game wala: dark indigo base,
+   rang-birange colour glows, doodle outlines (star/heart/pencil/squiggle).
+   Upar dark shade taaki glass blur aur safed text saaf dikhe.
+   Glass UI system journal jaisa hi hai. Canvas solid white. */
+body,body.on-home,body.in-lobby,body.in-game-screen{background:#121a3d}
+.bg{background:
+  radial-gradient(560px 380px at 10% 8%,rgba(255,95,162,.38),transparent 65%),
+  radial-gradient(540px 360px at 92% 12%,rgba(255,210,63,.34),transparent 65%),
+  radial-gradient(600px 420px at 6% 92%,rgba(45,212,191,.32),transparent 65%),
+  radial-gradient(580px 400px at 96% 90%,rgba(139,92,246,.40),transparent 65%),
+  radial-gradient(700px 460px at 50% 45%,rgba(59,91,255,.36),transparent 70%),
+  linear-gradient(165deg,#1b2560 0%,#232f73 34%,#1a2152 62%,#101736 100%)}
+.bg::after{content:"";position:absolute;inset:0;opacity:1;
+  -webkit-mask-image:none;mask-image:none;
+  background-image:
+    linear-gradient(180deg,rgba(6,9,26,.30),rgba(6,9,26,.18) 40%,rgba(6,9,26,.38)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300' fill='none' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='rgba(255,255,255,0.16)'%3E%3Cpath d='M52 22 l7 17 18 2-13 13 3 18-15-9-15 9 3-18-13-13 18-2z'/%3E%3Cpath d='M238 52 q-24-20-36-4 q-11 15 8 32 l28 22 28-22 q19-17 8-32 q-12-16-36 4z'/%3E%3Ccircle cx='70' cy='170' r='26'/%3E%3Cpath d='M70 152 a18 18 0 1 1 0 36 a18 18 0 1 1 0-36'/%3E%3Cpath d='M196 150 l-16 34 h13 l-8 30 30-40 h-14 l12-24z'/%3E%3Cpath d='M30 262 q18-16 36 0 q18 16 36 0 q18-16 36 0'/%3E%3Cpath d='M222 252 l34-44 12 10-34 44-16 4z M256 208 l8-10 12 10-8 10z'/%3E%3C/g%3E%3Cg stroke='rgba(255,210,63,0.20)'%3E%3Cpath d='M150 96 q14-20 30-6 q14 12 2 28 q-12 15-30 6 q-16-8-8-24'/%3E%3C/g%3E%3Cg stroke='rgba(255,143,191,0.20)'%3E%3Cpath d='M128 206 q10 14 26 8 q14-6 10-20'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:cover,300px 300px;background-repeat:no-repeat,repeat}
