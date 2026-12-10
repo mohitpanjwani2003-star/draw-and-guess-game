@@ -14,9 +14,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261210-205">
+<link rel="stylesheet" href="style.css?v=20261210-206">
 <script>
-window.BUILD_VERSION='20261210-205';
+window.BUILD_VERSION='20261210-206';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -246,11 +246,9 @@ window.BUILD_VERSION='20261210-205';
     <div class="game-top glass">
       <div class="timer-box"><span class="clock">⏰</span><strong id="timerText">0</strong></div>
       <div class="round-box" id="roundText">Waiting</div>
-      <span id="connStatus" class="conn-status hidden" role="status"></span>
       <div class="hint-box">
         <div id="hintLabel" class="hint-label">WAITING</div>
         <div id="hintText" class="hint-text">_ _ _</div>
-        <div id="secretWordBanner" class="secret-word-banner hidden" role="status"></div>
       </div>
       <div class="room-box">
         <span id="roomCodeText"></span>
@@ -260,6 +258,8 @@ window.BUILD_VERSION='20261210-205';
       </div>
     </div>
 
+    <span id="connStatus" class="conn-status hidden" role="status"></span>
+    <div id="secretWordBanner" class="secret-word-banner hidden" role="status"></div>
     <div class="game-grid">
       <aside class="players-panel glass">
         <div class="panel-title">Players <span id="playerCount"></span></div>
@@ -401,6 +401,6 @@ window.BUILD_VERSION='20261210-205';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-205"></script>
+<script src="app.js?v=20261210-206"></script>
 </body>
 </html>

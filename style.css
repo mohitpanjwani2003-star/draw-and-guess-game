@@ -2863,3 +2863,13 @@ select option{background:#232a62;color:#fff}
    Rank/avatar/points/badges alignment waisa hi. */
 #screen-game .player-row .p-name{white-space:normal!important;overflow:visible!important;
   text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.15!important}
+
+/* BUILD 20261210-206: (1) player name mid-word wrap fix — BUILD 205 ke
+   overflow-wrap:anywhere se 'Guest192' 'Guest19/2' tut raha tha; ab naam
+   poora ek shabd rahega, sirf '(You)' agli line par jayega.
+   (2) 12345 reveal + connecting pill glass header ke andar fixed the —
+   backdrop-filter unhe header me trap karke canvas ke peeche aadha
+   clip kar raha tha; dono pill ab header ke bahar hain (index.html),
+   top/z-index wahi, poori pill dikhegi. */
+#screen-game .player-row .p-name{overflow-wrap:normal!important;
+  word-break:normal!important}
