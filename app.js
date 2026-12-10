@@ -3952,7 +3952,7 @@ document.addEventListener('visibilitychange',()=>{
     const now=performance.now(); if(now-last<55)return; last=now;
     const s=document.createElement('span'); s.className='glass-sparkle';
     const size=10+Math.random()*16;
-    s.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
+    const cols=['#f472b6','#38bdf8','#facc15','#4ade80','#a78bfa','#fb923c'];s.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:50% 46% 54% 48%`;
     document.body.appendChild(s); setTimeout(()=>s.remove(),780);
   }
   function move(e){
