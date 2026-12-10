@@ -3387,7 +3387,7 @@ function renderState(s){
   $('playerCount').textContent='('+s.players.filter(p=>p.connected!==false).length+'/'+s.settings.maxPlayers+')';
   // players: score ke hisaab se order (#1 sabse upar). Points badalne
   // par row FLIP animation se upar/neeche slide hoti hai + ▲/▼ nishan.
-  const sorted=rankedPlayers(s.players);
+  const sorted=rankedPlayers(s.players.filter(p=>p.connected!==false));
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=(i>0&&sorted[i-1].score===p.score)?rankOf[sorted[i-1].id]:i+1});
   const ul=$('playersList');
   const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,p.score,p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length:0,p.avatar&&p.avatar.style]))+s.drawerId+s.guessed.join(',')+s.phase;
