@@ -890,7 +890,14 @@ function handleHostHeartbeat(msg){
     return;
   }
   if((msg.epoch||0)>=knownHostEpoch)lastHostPong=Date.now();
-  if((msg.epoch||0)>knownHostEpoch)startMigrationReconnect(msg.epoch);
+  if((msg.epoch||0)>knownHostEpoch){
+    /* BUILD 228: naya host (zyada epoch) zinda hai — apni election
+       radd karo, warna rank-1 guest ka timer baad me fire hokar dusra
+       host bana deta tha (split-brain, dono 1/8). Migration reconnect
+       chalta rahega taaki naye host se join ho jaye. */
+    if(hostLostSince){hostLostSince=0;clearTimeout(migrationTimer);migrationTimer=null}
+    startMigrationReconnect(msg.epoch);
+  }
 }
 /* Saare broker parallel connect karo. onClient(client) har broker ke
    connect par, onAllFail jab ek bhi na jure (8s ke andar). */
@@ -2202,6 +2209,15 @@ setInterval(()=>{
     if(lastHostPong&&Date.now()-lastHostPong>14000)checkHostLost();
   }
 },5000);
+/* BUILD 228: host-lost election har 1s check karo. Upar wala 5s interval
+   har tab me alag phase par chalta hai, isliye rank-1 guest (6s timer)
+   rank-0 (2.5s) se pehle promote ho sakta tha — dono host, split-brain.
+   1s check se sab guests ki election ~1s ke andar start hoti hai aur
+   rank delay (3.5s) hamesha sahi order deta hai. */
+setInterval(()=>{
+  if(!inRoom||intentionalLeave||isHost||!roomConfirmed)return;
+  if(lastHostPong&&Date.now()-lastHostPong>14000)checkHostLost();
+},1000);
 /* BUILD 207: guest tab band/refresh ho to host ko turant batao taaki
    ghost player list me na dikhe. Session clear NAHI karte — refresh
    par wahi room/score rejoin hota rahega. Host ke liye nahi: host
