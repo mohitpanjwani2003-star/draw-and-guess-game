@@ -1246,12 +1246,14 @@ function joinRoom(code){
     /* BUILD 192: heartbeat probe par bharosa nahi (broker subset alag
        ho to retained heartbeat miss ho jata tha aur tab host bankar
        pehli tab ko kick kar deti thi). Pehle guest bankar join try
-       karo; 8s me host na mile (room band hai) tab creator host bano. */
-    try{joinFriendCodeOverride=sessionStorage.getItem('dg2_guestUid_'+clean)||''}catch(e){}
-    if(!isNumericUid(joinFriendCodeOverride)||joinFriendCodeOverride===friendCode){
-      joinFriendCodeOverride=randNumericUid();
-      try{sessionStorage.setItem('dg2_guestUid_'+clean,joinFriendCodeOverride)}catch(e){}
-    }
+       karo; 8s me host na mile (room band hai) tab creator host bano.
+       BUILD 232: guest override UID mat do — har nayi tab ko random
+       UID milne se host use naya player samajh leta tha aur same
+       naam ki duplicate row (0 pts) ban jati thi, game desync hota
+       tha. Asli UID se join karo: host mirror-dedupe (BUILD 153)
+       dusri row nahi banayega, aur migrated host ke room me creator
+       apni purani row/score reclaim karega. */
+    joinFriendCodeOverride='';
     startJoinRoom(clean);
     /* BUILD 209: 8s me join confirm na ho to seedha host mat bano —
        host chal raha ho lekin join confirm der se aaye (mid-game/
