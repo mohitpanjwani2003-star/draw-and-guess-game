@@ -1204,6 +1204,17 @@ function startJoinRoom(code){
   enterGameUI();setRoomConfirmed(false);
   $('lobbyPanel').classList.toggle('hidden',!createIntent);
   $('canvasWrap').classList.add('hidden');
+  /* BUILD 193: purani game ki stale UI joining screen ke peeche dikhti
+     thi (DRAW THIS + secret word, round, timer, tools). Join shuru
+     hote hi sab reset karo — naya state aane par renderState bhar dega. */
+  $('hintLabel').textContent='WAITING';
+  $('hintText').textContent='Waiting for players';
+  $('timerText').textContent='0';
+  $('roundText').textContent='Waiting';
+  $('toolbar').classList.add('hidden');
+  $('overlay').classList.add('hidden');renderOverlay._sig=null;
+  {const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
+  {const rb=document.querySelector('.rate-box');if(rb)rb.style.display='none'}
   $('playersList').innerHTML='';$('playerCount').textContent='';renderState._psig=null;renderState._prevRankIdx={};
   const jt=$('joiningText');if(jt)jt.textContent='Joining room '+code+'…';
   $('lobbyStatus').textContent=createIntent?'Waiting for players…':'Joining room '+code+'…';
