@@ -231,6 +231,7 @@ function unlockAudio(){
 }
 document.addEventListener('pointerdown',unlockAudio,{capture:true});
 document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
+document.addEventListener('touchend',unlockAudio,{capture:true,passive:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
