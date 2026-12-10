@@ -2713,3 +2713,10 @@ button:active{transform:scale(.96)}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
     transition-duration:.01ms!important}
 }
+
+/* BUILD 20261210-152: Play popup center fix (animation transform override) */
+@keyframes dg-pop-center{
+  from{opacity:0;transform:translate(-50%,-46%) scale(.97)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.home-popup:not(.hidden){animation:dg-pop-center .32s ease both!important;
+  left:50%!important;top:50%!important}
