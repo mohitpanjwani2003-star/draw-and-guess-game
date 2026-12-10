@@ -510,7 +510,9 @@ function ensurePeer(cb,onFail){
     ()=>peerScriptPromise,v=>{peerScriptPromise=v},cb,onFail);
 }
 window.__peerReady=function(){try{startPresence()}catch(e){}};
+let createIntent=false; /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
 function setConnStatus(text){
+  if(createIntent&&typeof roomConfirmed!=='undefined'&&!roomConfirmed)text='';
   const el=$('connStatus');if(!el)return;
   el.textContent=text||'';el.classList.toggle('hidden',!text);
 }
@@ -1037,13 +1039,13 @@ function roomCodeForUid(uid){
 }
 function setRoomConfirmed(v){
   roomConfirmed=!!v;
-  if(roomConfirmed){resumePresenceSoon();clearTimeout(joinDeadlineTimer);joinDeadlineTimer=null;if(typeof stopJoinProgress==='function')stopJoinProgress()}
+  if(roomConfirmed){createIntent=false;resumePresenceSoon();clearTimeout(joinDeadlineTimer);joinDeadlineTimer=null;if(typeof stopJoinProgress==='function')stopJoinProgress()}
   const inv=$('inviteInGameBtn'),copy=$('copyRoomLinkBtn'),jp=$('joiningPanel');
   if(inv)inv.classList.toggle('hidden',!roomConfirmed);
   if(copy)copy.classList.toggle('hidden',!roomConfirmed);
   /* BUILD 83: joining panel sirf guest ko — room banane wale host ko
      turant apna lobby dikhega, joining/creating screen kabhi nahi. */
-  if(jp)jp.classList.toggle('hidden',roomConfirmed||!inRoom||isHost);
+  if(jp)jp.classList.toggle('hidden',roomConfirmed||!inRoom||isHost||createIntent);
   const st=$('startGameBtn');
   if(st&&!roomConfirmed){st.disabled=true;st.textContent=isHost?'Need 2+ players':'Joining…'}
 }
@@ -1209,7 +1211,7 @@ function startJoinProgress(code){
     const s=Math.floor((Date.now()-t0)/1000);
     const stage=s<2?'connect ho raha hai…':'host ko dhoondh rahe hain — host room me hai to join ho jayega…';
     const jt=$('joiningText');if(jt)jt.textContent='Joining room '+code+'… '+s+'s';
-    const ls=$('lobbyStatus');if(ls)ls.textContent='Joining room '+code+'… ('+s+'s) '+stage;
+    const ls=$('lobbyStatus');if(ls&&!createIntent)ls.textContent='Joining room '+code+'… ('+s+'s) '+stage;
   };
   tick();joinProgressTimer=setInterval(tick,1000);
 }
@@ -1440,6 +1442,7 @@ function stopMqtt(){
 
 function createRoom(codeOverride){
   if(roomActionBusy){toast('Please wait…');return}
+  createIntent=true;
   if(!ensureName())return;
   leaveRoom(true);intentionalLeave=false;
   roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):roomCodeForUid(friendCode);
@@ -1554,6 +1557,7 @@ function startHostPeer(attempt){
 }
 function joinRoom(code){
   if(roomActionBusy){toast('Please wait…');return}
+  if(!demotingHost)createIntent=false;
   if(!ensureName())return;
   code=normalizeShortCode(code);
   if(!isShortCode(code)){toast('Enter the 5-character room code');return}
@@ -1563,11 +1567,11 @@ function joinRoom(code){
   hostEpoch=0;knownHostEpoch=0;hostLostSince=0;migrationTargetEpoch=0;
   saveRecentJoinCode(code);
   enterGameUI();setRoomConfirmed(false);
-  $('lobbyPanel').classList.add('hidden');
+  $('lobbyPanel').classList.toggle('hidden',!createIntent);
   $('canvasWrap').classList.add('hidden');
   $('playersList').innerHTML='';$('playerCount').textContent='';renderState._psig=null;renderState._prevRankIdx={};
   const jt=$('joiningText');if(jt)jt.textContent='Joining room '+code+'…';
-  $('lobbyStatus').textContent='Joining room '+code+'…';
+  $('lobbyStatus').textContent=createIntent?'Waiting for players…':'Joining room '+code+'…';
   setRoomBusy(true,'Joining…');setConnStatus('Joining room…');
   startJoinProgress(code);
   pausePresence();

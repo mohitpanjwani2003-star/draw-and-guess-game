@@ -1693,3 +1693,17 @@ body.on-home main{display:flex;align-items:center;justify-content:center}
   -webkit-backdrop-filter:blur(18px) saturate(160%)!important;backdrop-filter:blur(18px) saturate(160%)!important}
 body:has(.home-popup:not(.hidden))::after{content:"";position:fixed;inset:0;z-index:69;
   background:rgba(3,7,16,.55);pointer-events:none}
+
+/* ===== BUILD 20261210-84: canvas/choose-word safed, grey nahi ===== */
+.bg{background-image:linear-gradient(180deg,rgba(8,10,32,.14),rgba(8,10,32,.06) 42%,rgba(8,10,32,.20)),url("assets/bg-game.jpg?v=20261210-84")!important}
+.canvas-wrap{background:#fff!important}
+canvas#board{background:#fff!important}
+.overlay:not(.victory){background:rgba(255,255,255,.96)!important;color:#16233a!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.overlay:not(.victory) h2{color:#16233a!important}
+.overlay:not(.victory) .status{color:rgba(22,35,58,.72)!important}
+.word-choices button{background:#fff!important;color:#16233a!important;
+  border:1px solid rgba(22,35,58,.18)!important;box-shadow:0 6px 18px rgba(22,35,58,.10)!important}
+.word-choices button:hover{background:#0a84ff!important;color:#fff!important}
+.refresh-words-btn{background:#fff!important;color:#16233a!important;
+  border:1px solid rgba(22,35,58,.18)!important}
