@@ -1159,19 +1159,21 @@ function joinRoom(code){
     /* Apna code Join Friend se dala: room pehle se chal raha hai (dusri
        tab/device par host hai) to guest bankar join karo, host bankar
        pehli tab ko kick mat karo. Room band hai to creator host bano. */
-    const seq2=++joinProbeSeq;
-    toast('Checking the room…');
-    probeExistingHost(clean,-seq2,found=>{
-      if(seq2!==joinProbeSeq)return;
-      if(found){
-        try{joinFriendCodeOverride=sessionStorage.getItem('dg2_guestUid_'+clean)||''}catch(e){}
-        if(!isNumericUid(joinFriendCodeOverride)||joinFriendCodeOverride===friendCode){
-          joinFriendCodeOverride=randNumericUid();
-          try{sessionStorage.setItem('dg2_guestUid_'+clean,joinFriendCodeOverride)}catch(e){}
-        }
-        startJoinRoom(clean);
-      }else{joinFriendCodeOverride='';createRoom()}
-    },1600);
+    /* BUILD 192: heartbeat probe par bharosa nahi (broker subset alag
+       ho to retained heartbeat miss ho jata tha aur tab host bankar
+       pehli tab ko kick kar deti thi). Pehle guest bankar join try
+       karo; 8s me host na mile (room band hai) tab creator host bano. */
+    try{joinFriendCodeOverride=sessionStorage.getItem('dg2_guestUid_'+clean)||''}catch(e){}
+    if(!isNumericUid(joinFriendCodeOverride)||joinFriendCodeOverride===friendCode){
+      joinFriendCodeOverride=randNumericUid();
+      try{sessionStorage.setItem('dg2_guestUid_'+clean,joinFriendCodeOverride)}catch(e){}
+    }
+    startJoinRoom(clean);
+    setTimeout(()=>{
+      if(inRoom&&!isHost&&!roomConfirmed&&!intentionalLeave&&roomCode===clean){
+        setRoomBusy(false);createRoom();
+      }
+    },8000);
     return;
   }
   joinFriendCodeOverride='';
