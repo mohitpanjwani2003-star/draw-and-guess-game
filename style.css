@@ -2140,3 +2140,66 @@ body.on-home .profile-chip{background:rgba(255,255,255,.35)!important;color:#173
   -webkit-backdrop-filter:blur(18px) saturate(170%)!important;
   backdrop-filter:blur(18px) saturate(170%)!important;
 }
+
+/* ===== BUILD 20261210-105: approved glass + 4C colour menu =====
+   Clean tall phone bg (no baked glass) + wide PC bg, ONE transparent
+   glass card, texture only at borders, coloured 4C elements. */
+.bg{background-image:url("assets/bg-dark-tall.jpg?v=20261210-105")!important;background-size:cover!important;background-position:center!important;animation:none!important;transform:none!important;filter:none!important}
+@media(min-aspect-ratio:1/1){.bg{background-image:url("assets/bg-game.jpg?v=20261210-105")!important}}
+#screen-home .card.hero{
+  width:min(440px,94vw)!important;position:relative!important;overflow:hidden!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06))!important;
+  border:1px solid rgba(255,255,255,.45)!important;border-radius:30px!important;
+  -webkit-backdrop-filter:blur(14px) saturate(150%)!important;
+  backdrop-filter:blur(14px) saturate(150%)!important;
+  box-shadow:0 22px 60px rgba(10,6,40,.45),inset 0 0 34px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.55)!important;
+}
+.glass-decor{position:absolute;inset:0;pointer-events:none;z-index:0}
+.glass-texture{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.decor-pencils{position:absolute;left:8px;top:10px;width:76px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.decor-palette{position:absolute;right:10px;top:14px;width:84px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.decor-crayon{position:absolute;bottom:8px;font-size:26px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.decor-crayon.left{left:14px;transform:rotate(-18deg)}
+.decor-crayon.right{right:14px;transform:rotate(18deg)}
+#screen-home .menu-content{position:relative;z-index:2;padding:26px 30px 20px!important;gap:14px!important}
+#screen-home .home-topbar{justify-content:center!important}
+#screen-home .profile-chip{background:rgba(255,255,255,.18)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important;min-height:34px!important;font-size:13px!important}
+#screen-home .home-logo{margin:0!important;text-align:center!important}
+#screen-home .game-title{font-size:clamp(42px,11vw,56px)!important;line-height:1.04!important;font-weight:900!important;letter-spacing:.01em!important}
+#screen-home .game-title .t-draw,#screen-home .game-title .t-amp,#screen-home .game-title .t-guess{
+  color:#2ea3ff!important;
+  text-shadow:2px 0 0 #123a7a,-2px 0 0 #123a7a,0 2px 0 #123a7a,0 -2px 0 #123a7a,0 5px 14px rgba(0,40,120,.45)!important;
+}
+#screen-home .game-title .t-guess{display:block!important}
+#screen-home .game-title::after{
+  content:""!important;display:block!important;width:min(220px,62%)!important;height:5px!important;
+  margin:10px auto 0!important;border-radius:99px!important;
+  background:linear-gradient(90deg,#ff5964,#ff9f1c,#ffd23f,#2ec66d,#12b5c9,#7b61ff)!important;
+}
+#screen-home .menu-btn.play{
+  width:min(300px,86%)!important;margin:4px auto 2px!important;height:64px!important;min-height:64px!important;
+  border-radius:999px!important;font-size:30px!important;font-weight:900!important;letter-spacing:.06em!important;color:#fff!important;
+  background:linear-gradient(180deg,#35a7ff,#1283e8)!important;border:2px solid rgba(18,58,122,.55)!important;
+  box-shadow:0 12px 28px rgba(18,131,232,.5),inset 0 2px 0 rgba(255,255,255,.5)!important;
+}
+#screen-home .home-dock{
+  display:flex!important;flex-direction:column!important;gap:12px!important;width:min(320px,90%)!important;
+  margin:6px auto 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+#screen-home .home-dock .dock-btn{
+  flex:none!important;width:100%!important;height:52px!important;min-height:52px!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:10px!important;
+  background:rgba(255,255,255,.94)!important;color:#173a8f!important;border:2px solid rgba(23,58,143,.5)!important;
+  border-radius:999px!important;font-size:20px!important;font-weight:700!important;
+  box-shadow:0 8px 20px rgba(10,6,40,.3),inset 0 1px 0 #fff!important;
+}
+#screen-home .home-dock .dock-btn span{font-size:19px!important;color:#173a8f!important;font-weight:700!important}
+#screen-home .site-links,#screen-home .site-links a{color:rgba(255,255,255,.75)!important}
+@media(max-width:640px){
+  #screen-home .menu-content{padding:22px 22px 18px!important}
+  .decor-pencils{width:62px}.decor-palette{width:68px}
+  #screen-home .menu-btn.play{height:58px!important;min-height:58px!important;font-size:27px!important}
+  #screen-home .home-dock .dock-btn{height:48px!important;min-height:48px!important}
+  #screen-home .home-dock .dock-btn span{font-size:17px!important}
+}

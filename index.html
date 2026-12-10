@@ -14,9 +14,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261210-104">
+<link rel="stylesheet" href="style.css?v=20261210-105">
 <script>
-window.BUILD_VERSION='20261210-104';
+window.BUILD_VERSION='20261210-105';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -86,6 +86,37 @@ window.BUILD_VERSION='20261210-104';
         <path d="M0 390 Q200 320 420 385 T800 375 V520 H0 Z" fill="#8fd14f"/>
         <path d="M0 450 Q260 395 520 445 T800 440 V520 H0 Z" fill="#69b83a"/>
       </svg>
+      <div class="glass-decor" aria-hidden="true">
+        <svg class="glass-texture" viewBox="0 0 440 640" preserveAspectRatio="none">
+          <g fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.6" stroke-linecap="round">
+            <path d="M18 150 q14-18 28 0 q-14 10-28 0 M32 150 v-14"/><path d="M392 120 q14-18 28 0 q-14 10-28 0"/>
+            <path d="M26 300 c-12-14-30 2-16 16 l16 12 16-12 c14-14-4-30-16-16z"/>
+            <path d="M414 300 c-12-14-30 2-16 16 l16 12 16-12 c14-14-4-30-16-16z"/>
+            <path d="M24 470 q10-34 34-48 M34 448 q-16-4-20-18 q16 0 20 18 M44 434 q-4-16 6-26 q8 14-6 26"/>
+            <path d="M416 470 q-10-34-34-48 M406 448 q16-4 20-18 q-16 0-20 18 M396 434 q4-16-6-26 q-8 14 6 26"/>
+            <path d="M60 596 q22-18 44 0 q22-14 40 2"/><path d="M300 600 q22-18 44 0 q22-14 40 2"/>
+            <path d="M70 60 l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M370 560 l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+            <circle cx="52" cy="220" r="3"/><circle cx="388" cy="220" r="3"/><circle cx="52" cy="400" r="3"/><circle cx="388" cy="400" r="3"/>
+            <path d="M120 24 q8-12 20-6 q12-8 22 4"/><path d="M280 24 q8-12 20-6 q12-8 22 4"/>
+          </g>
+        </svg>
+        <svg class="decor-pencils" viewBox="0 0 100 110">
+          <g stroke="#3a2a4a" stroke-width="2" stroke-linejoin="round">
+            <g transform="rotate(-14 30 60)"><rect x="22" y="22" width="13" height="66" fill="#ff6fae"/><path d="M22 22 L28.5 6 L35 22z" fill="#ffe3c2"/><path d="M26 12 L28.5 6 L31 12z" fill="#ff6fae"/></g>
+            <g transform="rotate(-5 45 60)"><rect x="38" y="18" width="13" height="70" fill="#ffd23f"/><path d="M38 18 L44.5 2 L51 18z" fill="#ffe3c2"/><path d="M42 8 L44.5 2 L47 8z" fill="#ffd23f"/></g>
+            <g transform="rotate(5 60 60)"><rect x="54" y="18" width="13" height="70" fill="#2ec4b6"/><path d="M54 18 L60.5 2 L67 18z" fill="#ffe3c2"/><path d="M58 8 L60.5 2 L63 8z" fill="#2ec4b6"/></g>
+            <g transform="rotate(14 75 60)"><rect x="68" y="22" width="13" height="66" fill="#8d99ae"/><path d="M68 22 L74.5 6 L81 22z" fill="#ffe3c2"/><path d="M72 12 L74.5 6 L77 12z" fill="#8d99ae"/></g>
+            <path d="M18 58 q32 12 64 0 l0 12 q-32 12-64 0z" fill="#c98a4b"/>
+          </g>
+        </svg>
+        <svg class="decor-palette" viewBox="0 0 110 92">
+          <path d="M55 6 a48 40 0 1 0 20 76 q14 2 16-10 q2-14-12-16 q-14-3-10-16 q3-12-6-20 q-4-8-8-14z" fill="#f7e8c9" stroke="#3a2a4a" stroke-width="2.5"/>
+          <circle cx="30" cy="28" r="9" fill="#12b5c9"/><circle cx="55" cy="20" r="9" fill="#ffd23f"/><circle cx="80" cy="28" r="9" fill="#ff5964"/>
+          <circle cx="24" cy="52" r="9" fill="#3a5ccc"/><circle cx="52" cy="46" r="9" fill="#ff9f1c"/><circle cx="76" cy="56" r="8" fill="#2ec66d"/>
+          <circle cx="42" cy="70" r="7" fill="#ff6fae"/>
+        </svg>
+        <span class="decor-crayon left">🖍️</span><span class="decor-crayon right">✏️</span>
+      </div>
       <div class="menu-content">
       <div class="home-topbar">
         <button id="profileChip" class="profile-chip" type="button" aria-label="Edit profile">
@@ -350,6 +381,6 @@ window.BUILD_VERSION='20261210-104';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-104"></script>
+<script src="app.js?v=20261210-105"></script>
 </body>
 </html>
