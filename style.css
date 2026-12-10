@@ -2204,7 +2204,7 @@ body.on-home .profile-chip{background:rgba(255,255,255,.35)!important;color:#173
   #screen-home .home-dock .dock-btn span{font-size:17px!important}
 }
 
-/* ===== BUILD 20261210-106: home = approved preview artwork 1:1 =====
+/* ===== BUILD 20261210-107: home = approved preview artwork 1:1 =====
    Artwork itself is the home screen; transparent hotspots sit exactly
    over its PLAY / rows and proxy to the existing buttons/handlers. */
 body.on-home{background:#141b45!important}
@@ -2215,7 +2215,7 @@ body.on-home main{padding:0!important;margin:0!important;display:block!important
 .home-art{position:absolute;inset:0;overflow:hidden;background:#141b45}
 .home-art-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:max(100vw,56.5dvh);aspect-ratio:1184/2096;
-  background:url("assets/home-phone.jpg?v=20261210-106") center/100% 100% no-repeat}
+  background:url("assets/home-phone.jpg?v=20261210-107") center/100% 100% no-repeat}
 .hotspot{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;
   border-radius:999px;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .08s}
 .hotspot:active{background:rgba(255,255,255,.18);transform:scale(.97)}
@@ -2227,10 +2227,72 @@ body.on-home main{padding:0!important;margin:0!important;display:block!important
 .hs-options{left:25.7%;top:63.2%;width:49%;height:6.1%}
 @media(min-aspect-ratio:1/1){
   .home-art-stage{width:max(100vw,177dvh);aspect-ratio:2096/1184;
-    background-image:url("assets/home-pc.jpg?v=20261210-106")}
+    background-image:url("assets/home-pc.jpg?v=20261210-107")}
   /* PC artwork button boxes (% of 2096x1184) */
   .hs-play{left:39.3%;top:40.4%;width:21.1%;height:13.8%}
   .hs-how{left:38.8%;top:56.4%;width:21.6%;height:7.8%}
   .hs-boards{left:38.8%;top:65.4%;width:21.7%;height:7.8%}
   .hs-options{left:38.7%;top:74.4%;width:21.7%;height:7.9%}
+}
+
+/* ===== BUILD 20261210-107: home animation layer =====
+   Buttons: hover shine/glow/scale, press bounce, PLAY pulse.
+   Elements: hover glow + sound zones (NO duplicate cutout layers).
+   Bulb: click toggles dim overlay. Whole artwork: subtle parallax,
+   hotspots are children so alignment never breaks. */
+.home-art-stage{--px:0px;--py:0px;--bulb-x:88%;--bulb-y:9%;
+  transform:translate(calc(-50% + var(--px)),calc(-50% + var(--py))) scale(1.02)}
+.hotspot{overflow:hidden;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .18s,box-shadow .18s}
+.hotspot::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+  transform:translateX(-130%);transition:transform .55s ease}
+@media(hover:hover) and (pointer:fine){
+  .hotspot:hover{transform:scale(1.035);background:rgba(255,255,255,.14);
+    box-shadow:0 0 26px 4px rgba(110,190,255,.65),inset 0 0 18px rgba(255,255,255,.35)}
+  .hotspot:hover::before{transform:translateX(130%)}
+}
+.hotspot:active{background:rgba(255,255,255,.22);transform:scale(.95);
+  box-shadow:0 0 18px 2px rgba(110,190,255,.5)}
+.hs-play{animation:hsPlayPulse 2.4s ease-in-out infinite}
+.hs-play:hover{animation:none}
+@keyframes hsPlayPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(110,190,255,0)}
+  50%{box-shadow:0 0 34px 7px rgba(110,190,255,.55)}}
+/* element hover zones: glow only, artwork itself untouched */
+.el-zone{position:absolute;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.el-zone::after{content:"";position:absolute;inset:-6%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(255,240,200,.5),rgba(255,220,150,.18) 45%,transparent 70%);
+  opacity:0;transform:scale(.85);transition:opacity .3s ease,transform .3s ease}
+@media(hover:hover) and (pointer:fine){
+  .el-zone:hover::after{opacity:1;transform:scale(1.05)}
+}
+.el-zone:active::after{opacity:1;transform:scale(1.02)}
+/* phone artwork element boxes (% of 1184x2096) */
+.zone-pens{left:0;top:0;width:33%;height:17%}
+.zone-bulb{left:79%;top:0;width:21%;height:16%}
+.zone-brushes{left:85%;top:15%;width:15%;height:60%}
+.zone-book{left:0;top:75%;width:37%;height:25%}
+.zone-palette{left:29%;top:85%;width:25%;height:15%}
+.zone-eraser{left:61%;top:83%;width:25%;height:17%}
+/* bulb on/off: dim overlay, strongest at the bulb */
+.bulb-dim{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s ease;
+  background:radial-gradient(circle at var(--bulb-x) var(--bulb-y),
+    rgba(12,10,44,.62) 0%,rgba(12,10,44,.5) 7%,rgba(10,8,40,.34) 20%,
+    rgba(8,6,36,.3) 55%,rgba(8,6,36,.44) 100%)}
+.home-art-stage.bulb-off .bulb-dim{opacity:1}
+.home-art-stage.bulb-off .zone-bulb::after{background:radial-gradient(ellipse at center,rgba(180,190,255,.35),transparent 70%)}
+.zone-bulb:focus-visible{outline:3px solid rgba(255,255,255,.85);outline-offset:-3px;border-radius:50%}
+@media(min-aspect-ratio:1/1){
+  .home-art-stage{--bulb-x:90%;--bulb-y:13%}
+  /* PC artwork element boxes (% of 2096x1184) */
+  .zone-pens{left:0;top:0;width:25%;height:31%}
+  .zone-bulb{left:83%;top:0;width:14%;height:27%}
+  .zone-brushes{left:86%;top:24%;width:14%;height:56%}
+  .zone-book{left:0;top:67%;width:29%;height:33%}
+  .zone-palette{left:26%;top:81%;width:17%;height:19%}
+  .zone-eraser{left:71%;top:79%;width:15%;height:21%}
+}
+@media(prefers-reduced-motion:reduce){
+  .hs-play{animation:none}
+  .hotspot,.el-zone::after,.bulb-dim{transition:none}
 }

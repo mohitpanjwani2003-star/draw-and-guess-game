@@ -14,9 +14,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261210-106">
+<link rel="stylesheet" href="style.css?v=20261210-107">
 <script>
-window.BUILD_VERSION='20261210-106';
+window.BUILD_VERSION='20261210-107';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -79,7 +79,14 @@ window.BUILD_VERSION='20261210-106';
   <!-- HOME -->
   <section id="screen-home" class="screen">
     <div class="home-art" aria-label="Draw and Guess main menu">
-      <div class="home-art-stage">
+      <div class="home-art-stage" id="homeArtStage">
+        <div class="bulb-dim" aria-hidden="true"></div>
+        <div class="el-zone zone-pens" data-note="784" aria-hidden="true"></div>
+        <div class="el-zone zone-brushes" data-note="740" aria-hidden="true"></div>
+        <div class="el-zone zone-book" data-note="523" aria-hidden="true"></div>
+        <div class="el-zone zone-palette" data-note="587" aria-hidden="true"></div>
+        <div class="el-zone zone-eraser" data-note="659" aria-hidden="true"></div>
+        <div class="el-zone zone-bulb" id="bulbZone" role="button" tabindex="0" aria-pressed="true" aria-label="Toggle bulb light" title="Bulb on/off"></div>
         <button class="hotspot hs-play" type="button" aria-label="Play" onclick="document.getElementById('playBtn').click()"></button>
         <button class="hotspot hs-how" type="button" aria-label="How to Play" onclick="document.getElementById('howtoBtn').click()"></button>
         <button class="hotspot hs-boards" type="button" aria-label="Leaderboards" onclick="document.getElementById('homeBoardsBtn').click()"></button>
@@ -389,6 +396,6 @@ window.BUILD_VERSION='20261210-106';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-106"></script>
+<script src="app.js?v=20261210-107"></script>
 </body>
 </html>

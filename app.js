@@ -3680,3 +3680,62 @@ document.addEventListener('visibilitychange',()=>{
     });
   },{passive:true});
 })();
+
+/* ===== BUILD 20261210-107: home animation behaviour =====
+   Element hover sounds, bulb on/off toggle, artwork parallax.
+   No duplicate layers: artwork moves as one piece, hotspots inside. */
+(function(){
+  var stage=document.getElementById('homeArtStage');
+  if(!stage)return;
+  var lastNote=0;
+  function note(freq,dur,gain){
+    var now=Date.now();
+    if(now-lastNote<160)return;
+    lastNote=now;
+    if(audioUnlocked&&!muted&&volume>0)beep(freq,dur||.09,'sine',0,gain||.22);
+  }
+  document.querySelectorAll('.el-zone[data-note]').forEach(function(z){
+    z.addEventListener('pointerenter',function(ev){
+      if(ev.pointerType&&ev.pointerType!=='mouse')return;
+      note(+z.dataset.note);
+    });
+    z.addEventListener('pointerdown',function(){note(+z.dataset.note,.12,.3)});
+  });
+  document.querySelectorAll('.hotspot').forEach(function(h){
+    h.addEventListener('pointerenter',function(ev){
+      if(ev.pointerType&&ev.pointerType!=='mouse')return;
+      note(880,.05,.1);
+    });
+  });
+  var bulb=document.getElementById('bulbZone');
+  function toggleBulb(){
+    var off=stage.classList.toggle('bulb-off');
+    bulb.setAttribute('aria-pressed',String(!off));
+    lastNote=0;
+    if(off){note(660,.1,.3);setTimeout(function(){lastNote=0;note(440,.14,.3)},90)}
+    else{note(990,.1,.3);setTimeout(function(){lastNote=0;note(1320,.16,.3)},90)}
+  }
+  bulb.addEventListener('click',toggleBulb);
+  bulb.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggleBulb()}
+  });
+  /* subtle parallax: whole stage (artwork + hotspots) drifts a few px */
+  if(window.matchMedia&&matchMedia('(pointer:fine)').matches&&
+     !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var tx=0,ty=0,cx=0,cy=0,raf=0;
+    function loop(){
+      cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;
+      stage.style.setProperty('--px',cx.toFixed(2)+'px');
+      stage.style.setProperty('--py',cy.toFixed(2)+'px');
+      if(Math.abs(tx-cx)>.05||Math.abs(ty-cy)>.05)raf=requestAnimationFrame(loop);
+      else raf=0;
+    }
+    window.addEventListener('pointermove',function(ev){
+      if(ev.pointerType&&ev.pointerType!=='mouse')return;
+      if(!document.body.classList.contains('on-home'))return;
+      tx=(ev.clientX/window.innerWidth-.5)*-12;
+      ty=(ev.clientY/window.innerHeight-.5)*-9;
+      if(!raf)raf=requestAnimationFrame(loop);
+    },{passive:true});
+  }
+})();
