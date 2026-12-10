@@ -1709,7 +1709,7 @@ canvas#board{background:#fff!important}
   border:1px solid rgba(22,35,58,.18)!important}
 
 
-/* ===== BUILD 20261210-87: journal-exact glass, glass dropdowns,
+/* ===== BUILD 20261210-88: journal-exact glass, glass dropdowns,
    background motion + PC hover parallax, Friends UI removed =====
    Exact MOHIT JOURNAL dark values: glass .46 / strong .72,
    border .16, highlight .10, radius 20, shadow 0 18px 50px,
@@ -1774,7 +1774,7 @@ body:has(.home-popup:not(.hidden))::after{
 /* Moving game background: slow drift + mouse parallax (PC). */
 .bg{
   inset:-34px!important;z-index:-2!important;
-  background-image:linear-gradient(180deg,rgba(8,10,32,.14),rgba(8,10,32,.06) 42%,rgba(8,10,32,.20)),url("assets/bg-game.jpg?v=20261210-87")!important;
+  background-image:linear-gradient(180deg,rgba(8,10,32,.14),rgba(8,10,32,.06) 42%,rgba(8,10,32,.20)),url("assets/bg-game.jpg?v=20261210-88")!important;
   background-size:cover,cover!important;background-repeat:no-repeat,no-repeat!important;
   transform:translate3d(var(--bg-x),var(--bg-y),0) scale(1.055)!important;
   transition:transform .45s cubic-bezier(.2,.8,.2,1)!important;
@@ -1838,7 +1838,7 @@ body:has(.home-popup:not(.hidden))::after{
 .glass-select-option[aria-selected="true"]::after{content:"✓";color:#64d2ff;font-weight:800}
 body.in-lobby .canvas-panel,body.in-lobby .lobby-panel{overflow:visible!important}
 
-/* ===== BUILD 20261210-87: friend-request logic removed + subtitle fix ===== */
+/* ===== BUILD 20261210-88: friend-request logic removed + subtitle fix ===== */
 .game-title::before{display:none!important;content:none!important}
 .game-title::after{
   content:"Draw the word. Guess fast. Win with friends."!important;
@@ -1862,7 +1862,7 @@ body.in-lobby .canvas-panel,body.in-lobby .lobby-panel{overflow:visible!importan
 .menu-btn.play,.big-btn.blue{background:#0a84ff!important;color:#fff!important;border-color:transparent!important}
 
 
-/* ===== BUILD 20261210-87: visible idle bg motion + dropdown no-overlay ===== */
+/* ===== BUILD 20261210-88: visible idle bg motion + dropdown no-overlay ===== */
 .bg{
   animation:bgDrift87 16s ease-in-out infinite alternate!important;
   transition:none!important;
@@ -1887,3 +1887,28 @@ body.in-lobby .canvas-panel,body.in-lobby .lobby-panel{overflow:visible!importan
 @media (prefers-reduced-motion:reduce){
   .bg,.doodle-field{animation:none!important;transform:none!important}
 }
+
+/* ===== BUILD 20261210-88: final PLAY menu flow ===== */
+.menu-buttons>#playBtn{width:100%!important}
+.play-panel-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.play-panel-head .popup-title{flex:1;margin:0!important;text-align:center}
+.play-back-arrow,.play-panel-head .popup-close{
+  position:static!important;flex:0 0 42px;width:42px;height:42px;padding:0!important;
+  display:grid!important;place-items:center;border-radius:999px!important;
+  background:rgba(255,255,255,.08)!important;color:#f4f7fb!important;
+  border:1px solid rgba(255,255,255,.16)!important;font-size:20px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(7px) saturate(160%)!important;
+  backdrop-filter:blur(7px) saturate(160%)!important;
+}
+.play-view{display:flex;flex-direction:column;gap:12px}
+.play-view.hidden{display:none!important}
+.menu-btn.play-option{
+  width:100%!important;min-height:68px!important;height:auto!important;
+  display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;
+  padding:14px 18px!important;text-align:left!important;border-radius:16px!important;
+}
+.menu-btn.play-option span{font-size:19px;font-weight:800;line-height:1.15}
+.menu-btn.play-option small{font-size:13px;font-weight:500;color:rgba(235,242,250,.72)}
+.menu-btn.play-option.quick{background:#0a84ff!important;color:#fff!important;border-color:transparent!important}
+.menu-btn.play-option.quick small{color:rgba(255,255,255,.82)}

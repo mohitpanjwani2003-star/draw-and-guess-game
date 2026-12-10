@@ -666,7 +666,7 @@ $('recentJoinChip').addEventListener('pointerdown',()=>{
 let roomActionBusy=false;
 function setRoomBusy(on,label){
   roomActionBusy=!!on;
-  [['createRoomHomeBtn','＋ Create Room'],['joinRoomBtn','Join']]
+  [['createInviteBtn','＋ Create Invite'],['quickMatchBtn','⚡ Quick Play'],['joinRoomBtn','Join']]
   .forEach(([id,text])=>{const b=$(id);if(!b)return;b.disabled=!!on;
     b.textContent=on?(label||'Please wait…'):text});
 }
@@ -689,6 +689,7 @@ let mqttHostConns={}; // guestId -> conn adapter
 let mqttGuestConn=null,peerGuestConn=null,mqttGuestId='';
 const myInstanceId='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); // per page-load, duplicate-transport pehchan
 let mqttSeenIds=new Set();
+let roomPublic=false;
 let joinDeadlineTimer=null;
 let joinProgressTimer=null;
 function stopJoinProgress(){if(joinProgressTimer){clearInterval(joinProgressTimer);joinProgressTimer=null}}
@@ -753,9 +754,26 @@ function publishHostHeartbeat(){
   mqttPublishAll(mqttHostClients,mqttBase()+'/host',
     {mid:'hb'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
      msg:{type:'host-heartbeat',hostId:myId,instanceId:myInstanceId,epoch:hostEpoch,ts:Date.now(),friendCode:friendCode}},true);
+  if(roomPublic)publishPublicRoom();else clearPublicRoom();
 }
 function clearHostHeartbeat(){
   mqttHostClients.forEach(c=>{try{if(c.connected)c.publish(mqttBase()+'/host','',{qos:1,retain:true})}catch(e){}});
+  clearPublicRoom();
+}
+function publicRoomTopic(code){return 'dg2drawguess/public/'+String(code||roomCode).toLowerCase()}
+function publishPublicRoom(){
+  if(!roomPublic||!isHost||!inRoom||!mqttHostClients.length)return;
+  const players=state?state.players.filter(p=>p.connected!==false).length:1;
+  const maxPlayers=state&&state.settings?state.settings.maxPlayers:8;
+  const phase=state?state.phase:'lobby';
+  if(phase!=='lobby'||players>=maxPlayers){clearPublicRoom();return}
+  mqttPublishAll(mqttHostClients,publicRoomTopic(),{
+    roomCode:roomCode,players:players,maxPlayers:maxPlayers,phase:phase,
+    ts:Date.now(),instanceId:myInstanceId},true);
+}
+function clearPublicRoom(){
+  if(!roomCode||!mqttHostClients.length)return;
+  mqttHostClients.forEach(c=>{try{if(c.connected)c.publish(publicRoomTopic(),' ',{qos:1,retain:true})}catch(e){}});
 }
 function handleHostHeartbeat(msg){
   if(!inRoom||!msg||msg.instanceId===myInstanceId)return;
@@ -930,19 +948,19 @@ function stopMqtt(){
   clearTimeout(joinDeadlineTimer);joinDeadlineTimer=null;
 }
 
-function createRoom(codeOverride){
+function createRoom(codeOverride,opts){
   if(roomActionBusy){toast('Please wait…');return}
-  createIntent=true;
+  createIntent=true;roomPublic=!!(opts&&opts.public);
   if(!ensureName())return;
-  leaveRoom(true);intentionalLeave=false;
+  leaveRoom(true);intentionalLeave=false;roomPublic=!!(opts&&opts.public);
   roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):roomCodeForUid(friendCode);
   isHost=true;inRoom=true;roomConfirmed=false;myId='host-'+roomCode;
-  state=newState();actions=[];redoStack=[];clearCanvasLocal();
+  state=newState();state.publicRoom=roomPublic;actions=[];redoStack=[];clearCanvasLocal();
   enterGameUI();setRoomConfirmed(false);
   /* BUILD 83: host seedha lobby me — koi joining/creating status nahi,
      connection background me confirm hoga. */
   renderState(state);
-  setRoomBusy(true,'＋ Create Room');setConnStatus('');
+  setRoomBusy(true,roomPublic?'⚡ Quick Play':'＋ Create Invite');setConnStatus('');
   /* Host migration: agar ye room pehle se kisi (migrated) host ke paas
      chal raha hai to duplicate host mat bano — guest bankar join karo.
      Lobby UI turant khul gayi hai, probe background me ~1s chalega;
@@ -1048,8 +1066,9 @@ function joinRoom(code){
   if(roomActionBusy){toast('Please wait…');return}
   if(!demotingHost)createIntent=false;
   if(!ensureName())return;
-  code=normalizeShortCode(code);
-  if(!isShortCode(code)){toast('Enter the 5-character room code');return}
+  const roomParam=/[?&]room=([A-Za-z0-9]{5})/.exec(String(code||''));
+  code=normalizeShortCode(roomParam?roomParam[1]:code);
+  if(!isShortCode(code)){toast('Enter the 5-character room code or invite link');return}
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
   roomConfirmed=false;joinStartedAt=Date.now();state=null;peerUnavailableCount=0;
@@ -1239,6 +1258,7 @@ function leaveRoom(silent){
   if(typeof cleanupVoice==='function')cleanupVoice();
   [mqttGuestConn,peerGuestConn].forEach(c=>{if(c)clearInterval(c._joinTimer)});
   guestConns={};hostConn=null;peer=null;peerGuestConn=null;
+  clearPublicRoom();roomPublic=false;
   stopMqtt();
   const _closeOld=()=>{
     _oldGuestConns.forEach(c=>{try{c.close()}catch(e){}});
@@ -1260,23 +1280,42 @@ function closeHomePopups(exceptId){
   ['playPanel','howtoCard'].forEach(id=>{
     if(id!==exceptId)$(id).classList.add('hidden')});
 }
+let playView='main';
+function showPlayView(view){
+  playView=view;
+  $('playMainView').classList.toggle('hidden',view!=='main');
+  $('friendPlayView').classList.toggle('hidden',view!=='friend');
+  $('joinFriendView').classList.toggle('hidden',view!=='join');
+  $('playPanelTitle').textContent=view==='main'?'Play':view==='friend'?'Play with Friend':'Join Friend';
+  if(view==='join'){renderRecentJoinCode();setTimeout(()=>$('joinCodeInput').focus(),50)}
+}
+function closePlayPanel(){
+  $('playPanel').classList.add('hidden');
+  $('playBtn').setAttribute('aria-expanded','false');
+  showPlayView('main');
+}
 function togglePlayPanel(){
   const panel=$('playPanel'),open=panel.classList.toggle('hidden')===false;
-  if(open)closeHomePopups('playPanel');
+  if(open){closeHomePopups('playPanel');showPlayView('main')}
   $('playBtn').setAttribute('aria-expanded',String(open));
-  if(open){$('joinCodeInput').value='';renderRecentJoinCode()} // input opens empty, recent is only a chip
 }
 $('playBtn').onclick=()=>{
-
-  // First-time users set username/avatar once, then the Play menu opens.
-  if(!$('playPanel').classList.contains('hidden')){togglePlayPanel();return}
+  if(!$('playPanel').classList.contains('hidden')){closePlayPanel();return}
   requireIdentity(togglePlayPanel);
 };
-$('playBackBtn').onclick=()=>{$('playPanel').classList.add('hidden');$('playBtn').setAttribute('aria-expanded','false')};
+$('playBackArrow').onclick=()=>{
+  if(playView==='join')showPlayView('friend');
+  else if(playView==='friend')showPlayView('main');
+  else closePlayPanel();
+};
+$('playWithFriendBtn').onclick=()=>showPlayView('friend');
+$('joinFriendBtn').onclick=()=>showPlayView('join');
+$('createInviteBtn').onclick=()=>{
+  requireIdentity(()=>{closePlayPanel();createRoom(null,{public:false});
+    toast('Invite room ban raha hai — lobby se link/code share karo')});
+};
 $('optionsBtn').onclick=()=>{showScreen('settings')};
 $('profileChip').onclick=()=>{openIdentityPopup()};
-$('createRoomHomeBtn').onclick=()=>{
-  requireIdentity(()=>{createRoom()})};
 function toggleHowto(){
   const card=$('howtoCard'),open=card.classList.toggle('hidden')===false;
   if(open)closeHomePopups('howtoCard');
@@ -1285,14 +1324,41 @@ function toggleHowto(){
 $('howtoBtn').onclick=()=>{toggleHowto()};
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
   $('howtoBtn').setAttribute('aria-expanded','false')};
-$('playPanelClose').onclick=()=>{$('playPanel').classList.add('hidden');
-  $('playBtn').setAttribute('aria-expanded','false')};
-$('quickMatchBtn').onclick=()=>{
+$('playPanelClose').onclick=closePlayPanel;
+/* Quick Play: MQTT retained public-lobby announcements se available
+   public room dhoondo; na mile to apna public waiting room banao.
+   Ye fake recent-room join nahi hai. */
+function quickPlay(){
   requireIdentity(()=>{
-    if(recentJoinCode&&recentJoinCode!==roomCodeForUid(friendCode)){toast('Joining recent room '+recentJoinCode+'…');joinRoom(recentJoinCode);return}
-    toast('Quick Match: naya room bana raha hoon…');createRoom();
+    closePlayPanel();
+    toast('⚡ Quick Play: public room dhoondh raha hoon…');
+    let done=false;const found=new Map();let clients=[];
+    const finish=()=>{
+      if(done)return;done=true;
+      clients.forEach(c=>{try{c.end(true)}catch(e){}});
+      const now=Date.now();
+      const rooms=[...found.values()].filter(r=>r&&isShortCode(normalizeShortCode(r.roomCode))&&
+        normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&
+        r.phase==='lobby'&&(r.players||1)<(r.maxPlayers||8)&&now-(r.ts||0)<25000)
+        .sort((a,b)=>(b.players||0)-(a.players||0));
+      if(rooms.length){toast('⚡ Public room mil gaya — join kar raha hoon');joinRoom(rooms[0].roomCode)}
+      else{toast('⚡ Public waiting room bana raha hoon…');createRoom(null,{public:true})}
+    };
+    ensureMqtt(()=>{
+      clients=mqttConnectAll(client=>{
+        client.subscribe('dg2drawguess/public/+',{qos:1});
+        client.on('message',(topic,payload)=>{
+          try{
+            const r=JSON.parse(payload.toString());
+            if(r&&r.roomCode)found.set(normalizeShortCode(r.roomCode),r);
+          }catch(e){}
+        });
+      },finish);
+      setTimeout(finish,2200);
+    },finish);
   });
-};
+}
+$('quickMatchBtn').onclick=quickPlay;
 {const jc=$('joiningCancelBtn');if(jc)jc.onclick=()=>{leaveRoom();showScreen('home',false)}}
 $('menuLeaveBtn').onclick=()=>{leaveRoom();showScreen('home')};
 $('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
@@ -1897,7 +1963,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
     else if(p.host){p.host=false;p.connected=false}
     else p.connected=false; // baaki naye host se reconnect karke true honge
   });
-  isHost=true;roomConfirmed=true;
+  isHost=true;roomConfirmed=true;roomPublic=!!(state&&state.publicRoom);
   /* Guest transports band, host transports chalu (usi room code par,
      isliye purana link/code hi kaam karega). */
   const _oldPeer=peer;peer=null;
