@@ -2918,3 +2918,22 @@ select option{background:#232a62;color:#fff}
 #screen-game .player-row .p-name{flex:1 1 auto!important;font-size:12px!important}
 #screen-game .player-row .p-score{font-size:10px!important}
 #screen-game .player-row .p-badges{font-size:11px!important}
+
+/* BUILD 20261210-216: (1) 15-char naam (You)+crown/pencil/score ke saath
+   phir bhi kat raha tha — desktop players column 248->284 (chat 292->256),
+   avatar/rank aur compact, naam ko poori jagah. (2) Short-height desktop
+   (1365x647) par drawing tools fold ke neeche the — canvas height ke
+   hisaab se chhota/center, tools bina scroll dikhenge. Glass/design wahi. */
+@media (min-width:901px){
+  #screen-game .game-grid{grid-template-columns:284px minmax(0,1fr) 256px!important}
+}
+#screen-game .p-rank{min-width:18px!important}
+#screen-game .p-avatar{flex:0 0 26px!important;width:26px!important;height:26px!important}
+@media (min-width:901px) and (max-height:760px){
+  #screen-game .canvas-wrap{width:min(100%,calc((100dvh - 285px)*4/3))!important;
+    margin-inline:auto!important}
+  #screen-game .toolbar{margin-top:6px!important}
+  #screen-game .swatch{height:20px!important}
+  #screen-game .tools-row{margin-top:6px!important}
+  #screen-game .tool-btn,#screen-game .brush-dot{width:34px!important;height:34px!important}
+}
