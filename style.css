@@ -2659,5 +2659,13 @@ body.on-home #inviteInGameBtn,body.on-home #leaveRoomBtn{display:none!important}
   -webkit-backdrop-filter:blur(11px) saturate(150%)!important;
   backdrop-filter:blur(11px) saturate(150%)!important}
 
-/* BUILD 20261210-141: duplicate Leave (menu wala) hatao, upar wala hi rahega */
+/* BUILD 20261210-142: duplicate Leave (menu wala) hatao, upar wala hi rahega */
 #menuLeaveBtn{display:none!important}
+
+/* BUILD 20261210-142: phone par upar ke 6 button ek line me fit */
+@media(max-width:640px){
+  .topnav{flex-wrap:nowrap!important;overflow:hidden!important}
+  .nav-actions{gap:4px!important;margin-left:auto!important;min-width:0!important}
+  .topnav button{padding:6px 8px!important;font-size:12px!important;white-space:nowrap!important}
+  .topnav #inviteInGameBtn,.topnav #leaveRoomBtn{padding:6px 8px!important;font-size:12px!important}
+}
