@@ -779,22 +779,7 @@ function clearPublicRoom(){
 function handleHostHeartbeat(msg){
   if(!inRoom||!msg||msg.instanceId===myInstanceId)return;
   if(Date.now()-(msg.ts||0)>20000)return;
-  if(isHost){
-    if(msg.friendCode&&msg.friendCode===friendCode){
-      /* Apni hi purani/stale session: nayi session host rahegi.
-         Purani session duplicate guest nahi banegi, chup-chaap band hogi. */
-      if((msg.startedAt||0)>myHostStartedAt){leaveRoom(true);showScreen('home',false)}
-      return;
-    }
-    if((msg.epoch||0)>hostEpoch||((msg.epoch||0)===hostEpoch&&String(msg.instanceId)<myInstanceId)){
-      /* Dusra (naya) host pehle se hai: main duplicate nahi banunga,
-         guest bankar usi room me join karunga. */
-      const code=roomCode;demotingHost=true;
-      try{leaveRoom(true)}finally{demotingHost=false}
-      joinRoom(code);
-    }
-    return;
-  }
+  if(isHost)return; /* Host lobby heartbeat se kabhi eject/demote nahi hoga. */
   if((msg.epoch||0)>knownHostEpoch)startMigrationReconnect(msg.epoch);
 }
 /* Saare broker parallel connect karo. onClient(client) har broker ke
