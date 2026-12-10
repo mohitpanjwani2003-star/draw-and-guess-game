@@ -1128,7 +1128,7 @@ function joinRoom(code){
   probeExistingHost(clean,-seq,found=>{
     if(seq!==joinProbeSeq)return;
     if(found)startJoinRoom(clean);
-    else{toast('This room does not exist — taking you home');showScreen('home',false)}
+    else{clearRoomUrlParam();toast('This room does not exist — taking you home');showScreen('home',false)}
   },1600);
 }
 function startJoinRoom(code){
@@ -1286,7 +1286,18 @@ function scheduleGuestReconnect(){
     if(!mqttGuestActive)startMqttGuest();
     connectToHost(false)},delay);
 }
+/* BUILD 155: invite URL ka ?room= home/leave ke baad address bar me reh
+   jata tha, isliye page reload karte hi init() usi room me dobara join
+   kar deta tha jise user chhod chuka tha (ya jo exist hi nahi karta).
+   Room chhodte hi param hata do; reload-rejoin active session se hota hai. */
+function clearRoomUrlParam(){
+  try{
+    const u=new URL(location.href);
+    if(u.searchParams.has('room')){u.searchParams.delete('room');history.replaceState(null,'',u.pathname+u.search+u.hash)}
+  }catch(e){}
+}
 function leaveRoom(silent){
+  clearRoomUrlParam();
   if(typeof saveBoardStatsFromState==='function')saveBoardStatsFromState();
   /* Explicit leave/room-closed message pehle flush ho, phir connection
      band ho — turant close karne se message drop ho jata tha aur ghost
