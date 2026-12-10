@@ -93,3 +93,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     linear-gradient(180deg,rgba(6,9,26,.30),rgba(6,9,26,.18) 40%,rgba(6,9,26,.38)),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300' fill='none' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='rgba(255,255,255,0.16)'%3E%3Cpath d='M52 22 l7 17 18 2-13 13 3 18-15-9-15 9 3-18-13-13 18-2z'/%3E%3Cpath d='M238 52 q-24-20-36-4 q-11 15 8 32 l28 22 28-22 q19-17 8-32 q-12-16-36 4z'/%3E%3Ccircle cx='70' cy='170' r='26'/%3E%3Cpath d='M196 150 l-16 34 h13 l-8 30 30-40 h-14 l12-24z'/%3E%3Cpath d='M30 262 q18-16 36 0 q18 16 36 0 q18-16 36 0'/%3E%3Cpath d='M222 252 l34-44 12 10-34 44-16 4z'/%3E%3C/g%3E%3C/svg%3E");
   background-size:cover,300px 300px;background-repeat:no-repeat,repeat}
+
+/* BUILD 20261210-81: asal 3D game background photo (assets/bg-game.jpg) */
+body{background:#141b45}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(180deg,rgba(8,10,32,.36),rgba(8,10,32,.22) 42%,rgba(8,10,32,.44)),
+    url("assets/bg-game.jpg?v=20261210-81");
+  background-size:cover,cover;background-position:center,center;
+  background-repeat:no-repeat,no-repeat}

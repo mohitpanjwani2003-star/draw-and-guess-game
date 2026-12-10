@@ -1493,3 +1493,24 @@ body,body.on-home,body.in-lobby,body.in-game-screen{background:#121a3d}
     linear-gradient(180deg,rgba(6,9,26,.30),rgba(6,9,26,.18) 40%,rgba(6,9,26,.38)),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300' fill='none' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='rgba(255,255,255,0.16)'%3E%3Cpath d='M52 22 l7 17 18 2-13 13 3 18-15-9-15 9 3-18-13-13 18-2z'/%3E%3Cpath d='M238 52 q-24-20-36-4 q-11 15 8 32 l28 22 28-22 q19-17 8-32 q-12-16-36 4z'/%3E%3Ccircle cx='70' cy='170' r='26'/%3E%3Cpath d='M70 152 a18 18 0 1 1 0 36 a18 18 0 1 1 0-36'/%3E%3Cpath d='M196 150 l-16 34 h13 l-8 30 30-40 h-14 l12-24z'/%3E%3Cpath d='M30 262 q18-16 36 0 q18 16 36 0 q18-16 36 0'/%3E%3Cpath d='M222 252 l34-44 12 10-34 44-16 4z M256 208 l8-10 12 10-8 10z'/%3E%3C/g%3E%3Cg stroke='rgba(255,210,63,0.20)'%3E%3Cpath d='M150 96 q14-20 30-6 q14 12 2 28 q-12 15-30 6 q-16-8-8-24'/%3E%3C/g%3E%3Cg stroke='rgba(255,143,191,0.20)'%3E%3Cpath d='M128 206 q10 14 26 8 q14-6 10-20'/%3E%3C/g%3E%3C/svg%3E");
   background-size:cover,300px 300px;background-repeat:no-repeat,repeat}
+
+/* ===== BUILD 20261210-81: asal 3D game background photo =====
+   Mohit: journal me Dubai photo hai, game ke liye game se match hoti
+   3D elements wali background photo banao, Discord Sketch Heads jaisi.
+   Photo: assets/bg-game.jpg (2048x1152) — dark indigo center, edges par
+   glossy 3D pencil/marker/brushes/sketchbook/palette/eraser/lightbulb/
+   speech bubbles/hearts/stars. Purana CSS doodle/glow background hata diya.
+   Glass UI journal jaisa hi hai. Canvas solid white, logic unchanged. */
+body,body.on-home,body.in-lobby,body.in-game-screen{background:#141b45}
+.bg{position:fixed;inset:0;z-index:-1;
+  background-image:
+    linear-gradient(180deg,rgba(8,10,32,.34),rgba(8,10,32,.20) 42%,rgba(8,10,32,.42)),
+    url("assets/bg-game.jpg?v=20261210-81");
+  background-size:cover,cover;background-position:center,center;
+  background-repeat:no-repeat,no-repeat}
+.bg::after{content:none;background:none}
+.doodle-field{display:none!important}
+@media(max-width:640px){
+  /* Phone portrait: photo cover crop center se, 3D elements edges par dikhein */
+  .bg{background-position:center,center}
+}
