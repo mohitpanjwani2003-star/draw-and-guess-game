@@ -14,9 +14,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261210-81">
+<link rel="stylesheet" href="style.css?v=20261210-82">
 <script>
-window.BUILD_VERSION='20261210-81';
+window.BUILD_VERSION='20261210-82';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -111,7 +111,6 @@ window.BUILD_VERSION='20261210-81';
             <button id="recentJoinChip" class="recent-chip hidden" type="button"></button>
           </div>
           <button id="quickMatchBtn" class="menu-btn small green" type="button">⚡ Quick Match</button>
-          <button id="playFriendsBtn" class="menu-btn small purple">👥 Play with Friends</button>
           <button id="playBackBtn" class="menu-btn small grey">← Back</button>
           <p id="homeStatus" class="status"></p>
         </div>
@@ -124,7 +123,7 @@ window.BUILD_VERSION='20261210-81';
               <p class="sub my-uid-line">Your UID: <strong id="myFriendCodeHome"></strong>
                 <button id="copyFriendCodeHome" class="small-btn" type="button">Copy</button></p>
               <ul id="homeFriendsList" class="friends-list"></ul>
-              <button class="small-btn" data-nav="friends">👥 Manage Friends / Add by UID</button>
+              <button class="small-btn" data-nav="friends">👥 Manage Friends</button>
             </div>
           </div>
           <button id="howtoBtn" class="dock-btn" type="button" aria-expanded="false">❓<span>How to Play</span></button>
@@ -168,11 +167,6 @@ window.BUILD_VERSION='20261210-81';
       <h2>👥 Friends</h2>
       <p class="sub">Your UID: <strong id="myFriendCode2"></strong>
         <button id="copyFriendCode2" class="small-btn">Copy</button></p>
-      <div class="join-row">
-        <input id="addFriendCode" placeholder="Add friend by UID (48291)" inputmode="numeric" pattern="[0-9]*" maxlength="5">
-        <input id="addFriendName" maxlength="16" placeholder="Name (optional)">
-        <button id="addFriendBtn" class="big-btn blue">Add Friend</button>
-      </div>
       <div class="row-between">
         <span id="friendsCount" class="sub"></span>
         <button id="refreshFriendsBtn" class="small-btn">↻ Refresh online status</button>
@@ -371,7 +365,6 @@ window.BUILD_VERSION='20261210-81';
     <div id="profileAvatar" class="avatar-preview big"></div>
     <h3 id="profileName"></h3>
     <p id="profileMeta" class="sub"></p>
-    <button id="profileAddFriend" class="big-btn green">＋ Add Friend</button>
     <button id="profileMute" class="big-btn blue">🔇 Mute</button>
     <button id="profileKick" class="big-btn danger-btn">🗳️ Vote Kick</button>
   </div>
@@ -380,6 +373,6 @@ window.BUILD_VERSION='20261210-81';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-81"></script>
+<script src="app.js?v=20261210-82"></script>
 </body>
 </html>

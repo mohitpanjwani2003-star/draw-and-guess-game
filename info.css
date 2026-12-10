@@ -102,3 +102,26 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     url("assets/bg-game.jpg?v=20261210-81");
   background-size:cover,cover;background-position:center,center;
   background-repeat:no-repeat,no-repeat}
+
+
+/* BUILD 20261210-82: exact journal glass + 3D photo background */
+:root{--accent:#0a84ff!important;--green:#30d158!important;--red:#ff453a!important;--amber:#ffd60a!important;
+  --glass-bg:rgba(18,24,38,.46)!important;--glass-bg-strong:rgba(14,19,31,.72)!important;
+  --glass-border:rgba(255,255,255,.16)!important;--ink:#f4f7fb!important;
+  --muted:rgba(235,242,255,.72)!important;--radius:20px!important;--shadow:0 18px 50px rgba(2,6,18,.45)!important}
+html{color-scheme:dark!important}
+body{background:#141b45!important;color:#f4f7fb!important;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif!important}
+body::before{content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;pointer-events:none!important;
+  background-image:linear-gradient(180deg,rgba(8,10,32,.30),rgba(8,10,32,.16) 42%,rgba(8,10,32,.36)),url("assets/bg-game.jpg?v=20261210-82")!important;
+  background-size:cover,cover!important;background-position:center,center!important;background-repeat:no-repeat,no-repeat!important}
+header,footer{background:rgba(18,24,38,.46)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;
+  box-shadow:0 18px 50px rgba(2,6,18,.45),inset 0 1px 0 rgba(255,255,255,.18)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important}
+.card{background:rgba(18,24,38,.46)!important;color:#f4f7fb!important;border:1px solid rgba(255,255,255,.16)!important;
+  border-radius:20px!important;box-shadow:0 18px 50px rgba(2,6,18,.45),inset 0 1px 0 rgba(255,255,255,.18)!important;
+  -webkit-backdrop-filter:blur(15px) saturate(160%)!important;backdrop-filter:blur(15px) saturate(160%)!important}
+h1,h2{font-weight:800!important;color:#fff!important}
+.play{background:#0a84ff!important;border-radius:12px!important}
+.play:hover{filter:brightness(1.12)!important}.play:active{transform:scale(.97)!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
