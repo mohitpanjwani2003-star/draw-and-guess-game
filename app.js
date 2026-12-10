@@ -3966,7 +3966,7 @@ document.addEventListener('visibilitychange',()=>{
   btn.id='musicBtn';btn.className='pill-btn';btn.type='button';
   btn.textContent='🎵';btn.title='Relax music on/off';btn.setAttribute('aria-label','Relax music');
   nav.insertBefore(btn,nav.firstChild);
-  var ctx=null,master=null,timer=null,on=false,step=0;
+  var ctx=null,master=null,timer=null,on=false,step=0,prevMusicVolume=null;
   var chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],
               [174.61,220.00,261.63],[196.00,246.94,293.66]];
   function pad(freqs){
@@ -3986,11 +3986,21 @@ document.addEventListener('visibilitychange',()=>{
       master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
     }
     on=!on;
+    btn.setAttribute('aria-pressed',on?'true':'false');
     if(on){if(typeof stopMusic==='function')stopMusic();
-      if(typeof musicVolume!=='undefined'){musicVolume=0;var _mi=document.getElementById('musicInput');if(_mi)_mi.value=0;
+      /* BUILD 157: Options Music volume yaad rakho — relax off par wapas
+         restore karo, warna slider 0% par atka reh jata tha. */
+      if(typeof musicVolume!=='undefined'){prevMusicVolume=musicVolume;musicVolume=0;var _mi=document.getElementById('musicInput');if(_mi)_mi.value=0;
         var _ml=document.getElementById('musicLabel');if(_ml)_ml.textContent='(0%)';}
       ctx.resume();loop();timer=setInterval(loop,4000);btn.textContent='🎶';}
     else{clearInterval(timer);master.gain.linearRampToValueAtTime(0,ctx.currentTime+0.4);
-      setTimeout(function(){if(!on&&master)master.gain.value=0.9;},500);btn.textContent='🎵';}
+      setTimeout(function(){if(!on&&master)master.gain.value=0.9;},500);btn.textContent='🎵';
+      /* BUILD 157: sirf tab restore karo jab user ne relax ke dauraan
+         slider khud na badla ho (musicVolume abhi bhi 0 ho). */
+      if(typeof musicVolume!=='undefined'&&musicVolume===0&&prevMusicVolume!==null){
+        musicVolume=prevMusicVolume;var _mi2=document.getElementById('musicInput');if(_mi2)_mi2.value=musicVolume;
+        var _ml2=document.getElementById('musicLabel');if(_ml2)_ml2.textContent='('+musicVolume+'%)';
+        if(musicVolume>0&&typeof startMusic==='function')startMusic();}
+      prevMusicVolume=null;}
   };
 })();
