@@ -3886,15 +3886,13 @@ document.addEventListener('visibilitychange',()=>{
   }
   document.querySelectorAll('.el-zone[data-note]').forEach(function(z){
     z.addEventListener('pointerenter',function(ev){
-      if(ev.pointerType&&ev.pointerType!=='mouse')return;
-      note(+z.dataset.note);
+      note(+z.dataset.note);z.classList.add('touch-glow');setTimeout(()=>z.classList.remove('touch-glow'),450);
     });
     z.addEventListener('pointerdown',function(){note(+z.dataset.note,.12,.3)});
   });
   document.querySelectorAll('.hotspot').forEach(function(h){
     h.addEventListener('pointerenter',function(ev){
-      if(ev.pointerType&&ev.pointerType!=='mouse')return;
-      note(880,.05,.1);
+      note(880,.05,.1);h.classList.add('touch-glow');setTimeout(()=>h.classList.remove('touch-glow'),450);
     });
   });
   var bulb=document.getElementById('bulbZone');
