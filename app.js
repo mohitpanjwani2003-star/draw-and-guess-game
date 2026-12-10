@@ -3995,3 +3995,104 @@ window.__dgAudioState=()=>({unlocked:audioUnlocked,state:audioCtx?audioCtx.state
 document.addEventListener('visibilitychange',()=>{
   document.body.classList.toggle('perf-paused',document.visibilityState!=='visible');
 });
+
+
+/* ===== BUILD 20261210-85 UI: popups on body, glass dropdowns, parallax =====
+   Presentation only: room/game logic and native select values unchanged. */
+(function(){
+  document.querySelectorAll('.home-popup').forEach(function(el){document.body.appendChild(el)});
+
+  function enhanceSelect(select){
+    if(!select||select.dataset.glassEnhanced)return;
+    select.dataset.glassEnhanced='1';
+    var wrap=document.createElement('span');
+    wrap.className='glass-select';
+    select.parentNode.insertBefore(wrap,select);
+    wrap.appendChild(select);
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='glass-select-btn';
+    btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
+    var label=document.createElement('span');btn.appendChild(label);
+    var menu=document.createElement('div');
+    menu.className='glass-select-menu';menu.setAttribute('role','listbox');menu.hidden=true;
+    wrap.appendChild(btn);wrap.appendChild(menu);
+
+    function sync(){
+      var opt=select.options[select.selectedIndex];
+      label.textContent=opt?opt.textContent:'';
+      btn.disabled=!!select.disabled;
+      Array.prototype.forEach.call(menu.children,function(child){
+        child.setAttribute('aria-selected',String(child.dataset.value===select.value));
+      });
+    }
+    function close(){
+      menu.hidden=true;wrap.classList.remove('open');btn.setAttribute('aria-expanded','false');
+    }
+    function open(){
+      if(select.disabled)return;
+      document.querySelectorAll('.glass-select.open').forEach(function(other){
+        if(other!==wrap){other.classList.remove('open');var m=other.querySelector('.glass-select-menu');if(m)m.hidden=true;
+          var b=other.querySelector('.glass-select-btn');if(b)b.setAttribute('aria-expanded','false')}
+      });
+      sync();menu.hidden=false;wrap.classList.add('open');btn.setAttribute('aria-expanded','true');
+      var selected=menu.querySelector('[aria-selected="true"]');
+      if(selected)selected.scrollIntoView({block:'nearest'});
+    }
+    Array.prototype.forEach.call(select.options,function(opt){
+      var item=document.createElement('button');
+      item.type='button';item.className='glass-select-option';item.dataset.value=opt.value;
+      item.textContent=opt.textContent;item.setAttribute('role','option');
+      item.addEventListener('click',function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        if(select.value!==opt.value){
+          select.value=opt.value;
+          select.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        sync();close();btn.focus();
+      });
+      menu.appendChild(item);
+    });
+    btn.addEventListener('click',function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      if(menu.hidden)open();else close();
+    });
+    btn.addEventListener('keydown',function(ev){
+      if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();open()}
+      if(ev.key==='Escape')close();
+    });
+    select.addEventListener('change',sync);
+    new MutationObserver(sync).observe(select,{attributes:true,attributeFilter:['disabled']});
+    setInterval(sync,700);
+    sync();
+  }
+  document.querySelectorAll('#hostSettings select').forEach(enhanceSelect);
+  document.addEventListener('click',function(ev){
+    if(!ev.target.closest('.glass-select')){
+      document.querySelectorAll('.glass-select.open').forEach(function(wrap){
+        wrap.classList.remove('open');
+        var menu=wrap.querySelector('.glass-select-menu');if(menu)menu.hidden=true;
+        var btn=wrap.querySelector('.glass-select-btn');if(btn)btn.setAttribute('aria-expanded','false');
+      });
+    }
+  });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape')document.querySelectorAll('.glass-select-menu').forEach(function(m){m.hidden=true});
+  });
+
+  var fine=window.matchMedia&&window.matchMedia('(pointer:fine)').matches;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(fine&&!reduced){
+    var raf=0;
+    window.addEventListener('pointermove',function(ev){
+      if(raf)return;
+      raf=requestAnimationFrame(function(){
+        raf=0;
+        var x=(ev.clientX/window.innerWidth-.5),y=(ev.clientY/window.innerHeight-.5);
+        document.documentElement.style.setProperty('--bg-x',(-x*18).toFixed(1)+'px');
+        document.documentElement.style.setProperty('--bg-y',(-y*14).toFixed(1)+'px');
+        document.documentElement.style.setProperty('--doodle-x',(x*26).toFixed(1)+'px');
+        document.documentElement.style.setProperty('--doodle-y',(y*20).toFixed(1)+'px');
+      });
+    },{passive:true});
+  }
+})();
