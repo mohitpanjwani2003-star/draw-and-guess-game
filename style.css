@@ -2991,3 +2991,9 @@ select option{background:#232a62;color:#fff}
   .secret-word-banner{top:12px!important}
 }
 .overlay.victory{overflow-y:auto!important;max-height:100dvh!important}
+
+/* BUILD 20261210-227: 12345 banner fixed top par logo/title dhak raha tha
+   (word-choice par 'Draw &' cover). Ab banner game-top ke neeche in-flow
+   center me hai — kisi title/button par overlap nahi. */
+.secret-word-banner{position:static!important;transform:none!important;display:block;width:fit-content;max-width:calc(100% - 16px);margin:6px auto;text-align:center}
+.secret-word-banner.hidden{display:none!important}
