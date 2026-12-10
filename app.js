@@ -811,7 +811,7 @@ function publishPublicRoom(){
   const players=state?state.players.filter(p=>p.connected!==false).length:1;
   const maxPlayers=state&&state.settings?state.settings.maxPlayers:8;
   const phase=state?state.phase:'lobby';
-  if(phase!=='lobby'||players>=maxPlayers){clearPublicRoom();return}
+  if(phase==='podium'||players>=maxPlayers){clearPublicRoom();return}
   mqttPublishAll(mqttHostClients,publicRoomTopic(),{
     roomCode:roomCode,players:players,maxPlayers:maxPlayers,phase:phase,
     ts:Date.now(),instanceId:myInstanceId},true);
@@ -1499,7 +1499,7 @@ function quickPlay(){
       const now=Date.now();
       const rooms=[...found.values()].filter(r=>r&&isShortCode(normalizeShortCode(r.roomCode))&&
         normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&
-        r.phase==='lobby'&&(r.players||1)<(r.maxPlayers||8)&&now-(r.ts||0)<25000)
+        r.phase!=='podium'&&(r.players||1)<(r.maxPlayers||8)&&now-(r.ts||0)<25000)
         .sort((a,b)=>(b.players||0)-(a.players||0));
       if(rooms.length){toast('⚡ Public room found — joining');joinRoom(rooms[0].roomCode)}
       else{toast('⚡ Creating a public waiting room…');createRoom(null,{public:true})}
@@ -1784,7 +1784,7 @@ function showCustomWordsError(err){
 }
 function readSettingsFromUI(){
   return{maxPlayers:+$('setMaxPlayers').value,language:$('setLanguage').value,drawTime:+$('setDrawTime').value,rounds:+$('setRounds').value,
-    gameMode:$('setGameMode').value,wordCount:+$('setWordCount').value,hints:+$('setHints').value,
+    gameMode:$('setGameMode').value,wordCount:3,hints:+$('setHints').value,
     customWords:$('setCustomWords').value,customOnly:$('setCustomOnly').checked};
 }
 function applySettingsToUI(s){
@@ -1821,11 +1821,11 @@ $('startGameBtn').onclick=()=>{
   const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly);
   showCustomWordsError(customCheck.error);
   if(customCheck.error){toast(customCheck.error);$('lobbyStatus').textContent=customCheck.error;broadcastState();return}
-  if(state.players.length>state.settings.maxPlayers){toast('Players setting is '+state.settings.maxPlayers+' but '+state.players.length+' players are in the room');return}
+  const _connPlayers=state.players.filter(p=>p.connected!==false);if(_connPlayers.length>state.settings.maxPlayers){toast('Players setting is '+state.settings.maxPlayers+' but '+_connPlayers.length+' players are in the room');return}
   state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});
   state.usedWords=[];state.choices=[];state.wordRefreshUsed=false;state.revealed=[];state.rated={};
   state.scoreMemory={}; // naya game: purana score carry nahi hoga
-  state.order=state.players.map(p=>p.id);
+  state.order=state.players.filter(p=>p.connected!==false).map(p=>p.id);
   // shuffle first drawer order, then it repeats each round
   for(let i=state.order.length-1;i>0;i--){const j=ri(i+1);[state.order[i],state.order[j]]=[state.order[j],state.order[i]]}
   state.round=1;state.turnIdx=0;state.winnerCounted=false;state.gameId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
@@ -1841,7 +1841,7 @@ function wordPool(){
   return custom.length>=10?base.concat(custom):base;
 }
 function pickWordChoices(exclude){
-  const count=state.settings.wordCount;
+  const count=3;
   const banned=new Set([...(state.usedWords||[]),...(exclude||[])]);
   let pool=[...new Set(wordPool())].filter(w=>!banned.has(w));
   if(pool.length<count){
@@ -2082,7 +2082,7 @@ setInterval(()=>{
     if(left!==state.timeLeft){
       state.timeLeft=left;
       const revealedBefore=state.revealed.length;
-      if(state.phase==='drawing'){hintSchedule();timerTickSound(left,state.phase)}
+      timerTickSound(left,state.phase);if(state.phase==='drawing')hintSchedule();
       if(state.revealed.length!==revealedBefore)broadcastState();
       else{
         // Lightweight tick instead of full state every second.
@@ -3418,7 +3418,7 @@ function renderState(s){
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><br>
-      <span class="p-score">${p.score} points</span></span>
+      <span class="p-score">${p.score+((s.phase==='drawing'&&s.turnPoints&&s.turnPoints[p.id])||0)} points</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.onclick=()=>openProfile(p);
     ul.appendChild(li);
