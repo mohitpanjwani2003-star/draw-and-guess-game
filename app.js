@@ -2349,7 +2349,14 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
   ensurePeer(()=>startHostPeer(0),()=>{});
   /* Phase repair: mirrored state me word/choices na hon (guesser tha)
      to turn saaf tareeke se aage badhao, game atke nahi. */
-  if(state.phase==='choosing'&&!(state.choices&&state.choices.length)){
+  if(fullState&&oldHost&&state.drawerId===oldHost.id&&
+     (state.phase==='drawing'||state.phase==='choosing')){
+    /* BUILD 220: host drawer khud Leave karke gaya (explicit migrate) —
+       20s grace me blank canvas guess karwana galat tha, turn turant
+       khatam. Net-drop wale promote (fullState nahi) par grace rahega. */
+    addChat({kind:'system',text:'The drawer left the game!'});
+    endTurn();
+  }else if(state.phase==='choosing'&&!(state.choices&&state.choices.length)){
     const di=state.order.indexOf(state.drawerId);
     if(di>=0)state.turnIdx=di;
     addChat({kind:'system',text:'Host changed — the game continues!'});
@@ -3621,6 +3628,12 @@ function renderState(s){
 }
 function renderOverlay(s){
   const ov=$('overlay');
+  /* BUILD 220: victory overlay canvas-panel ke andar tha — panel ka
+     backdrop-filter fixed overlay ko panel tak seemit kar deta tha,
+     short height par Play Again clip ho raha tha. Podium par overlay
+     body me, baaki phases me wapas canvasWrap me. */
+  if(s.phase==='podium'){if(ov.parentElement!==document.body)document.body.appendChild(ov)}
+  else if(ov.parentElement===document.body){const _cw=$('canvasWrap');if(_cw)_cw.appendChild(ov)}
   const osig=s.phase+'|'+(isHost?'H':'G')+'|'+s.drawerId+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score).join(',');
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
