@@ -2050,13 +2050,17 @@ function startChoosing(){
   if(state.turnIdx>=state.order.length){nextRoundOrPodium();return}
   state.drawerId=state.order[state.turnIdx];
   state.phase='choosing';state.word=null;state.guessed=[];state.turnPoints={};state.revealed=[];state.rated={};
-  actions=[];redoStack=[];broadcastActions();
   state.usedWords=state.usedWords||[];
   state.wordRefreshUsed=false;
   state.choices=pickWordChoices([]);
   state.endsAt=Date.now()+15000;state.timeLeft=15;
   const drawer=playerById(state.drawerId);
+  /* BUILD 231: pehle choosing state, phir khaali actions — ulta order me
+     guest abhi pichhle drawing phase me hota tha aur stale-snapshot guard
+     khaali canvas ko ignore kar deta tha, purani drawing naye turn me
+     guesser ko dikhti rehti thi. */
   broadcastState();
+  actions=[];redoStack=[];broadcastActions();
   sendSecretToHolders();
 }
 function chooseWord(p,word){
@@ -3635,6 +3639,16 @@ function hintHTML(s){
 function renderState(s){
   if(!s)return;
   if(renderState._phase!==s.phase){renderState._phase=s.phase;window.scrollTo({top:0})}
+  /* BUILD 231: naye turn ki choosing par purana canvas har client par
+     saaf — khaali actions snapshot der se/ignore ho jaye to bhi pichhle
+     turn ki drawing naye guesser ko nahi dikhegi. */
+  if(s.phase==='choosing'){
+    const _turnKey=(s.gameId||'')+'|'+s.round+'|'+s.turnIdx+'|'+s.drawerId;
+    if(renderState._canvasTurnKey!==_turnKey){
+      renderState._canvasTurnKey=_turnKey;
+      if(actions.length){actions=[];redoStack=[];redrawAll();updateUndoRedoBtns()}
+    }
+  }
   // host must include hint display for guessers who cannot see word
   $('timerText').textContent=s.phase==='lobby'?0:s.timeLeft;
   $('roundText').textContent=s.phase==='lobby'?'Waiting':('Round '+s.round+' of '+s.settings.rounds);
