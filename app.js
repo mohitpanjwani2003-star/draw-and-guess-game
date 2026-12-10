@@ -1718,6 +1718,11 @@ function applySettingsToUI(s){
   $('setGameMode').value=['Easy','Medium','Hard'].includes(s.gameMode)?s.gameMode:'Medium';$('setWordCount').value=String(s.wordCount);
   $('setHints').value=String(s.hints);$('setCustomWords').value=s.customWords||'';
   $('setCustomOnly').checked=!!s.customOnly;
+  /* BUILD 156: programmatic value set par 'change' fire nahi hota, isliye
+     glass dropdown label 700ms interval tak purani/default value (80/3)
+     dikhata tha. Label ko turant sync karo. */
+  document.querySelectorAll('#hostSettings select').forEach(sel=>
+    sel.dispatchEvent(new Event('glass-sync')));
 }
 ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
 .forEach(id=>$(id).addEventListener('change',()=>{
@@ -3794,6 +3799,7 @@ document.addEventListener('visibilitychange',()=>{
       if(ev.key==='Escape')close();
     });
     select.addEventListener('change',sync);
+    select.addEventListener('glass-sync',sync); /* BUILD 156 */
     new MutationObserver(sync).observe(select,{attributes:true,attributeFilter:['disabled']});
     setInterval(sync,700);
     sync();
