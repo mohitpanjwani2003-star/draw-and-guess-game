@@ -1542,6 +1542,10 @@ function hostOnData(conn,data){
   lastSeenAt[conn._playerId||conn.peer]=Date.now();
   if(data.type==='ping'){try{conn.send({type:'pong'})}catch(e){}return}
   if(data.type==='leave'){hostOnLeave(conn.peer,true);return}
+  /* BUILD 207: guest tab band/refresh — player turant list se hide
+     (connected=false) lekin grace/score/rejoin waisa hi. Pehle host
+     ko 30s heartbeat tak pata nahi chalta tha, ghost dikhta tha. */
+  if(data.type==='tab-closing'){hostOnLeave(conn._playerId||conn.peer);return}
   if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
   if(data.type==='join'){
     const code=normalizeShortCode(data.friendCode);
@@ -2071,6 +2075,21 @@ setInterval(()=>{
     if(lastHostPong&&Date.now()-lastHostPong>20000)checkHostLost();
   }
 },5000);
+/* BUILD 207: guest tab band/refresh ho to host ko turant batao taaki
+   ghost player list me na dikhe. Session clear NAHI karte — refresh
+   par wahi room/score rejoin hota rahega. Host ke liye nahi: host
+   refresh par apna room reclaim karta hai, transfer heartbeat se. */
+window.addEventListener('pagehide',()=>{
+  if(!inRoom||isHost||intentionalLeave)return;
+  try{if(hostConn&&hostConn.open)hostConn.send({type:'tab-closing'})}catch(e){}
+});
+/* bfcache se wapas aaye to pagehide wala disconnect undo karo:
+   dobara join bhejo, host wahi row/score reclaim kar dega. */
+window.addEventListener('pageshow',e=>{
+  if(!e.persisted||!inRoom||isHost||intentionalLeave)return;
+  if(hostConn&&hostConn._sendJoin)hostConn._sendJoin(true);
+  else if(hostConn&&hostConn.open){try{hostConn.send({type:'ping'})}catch(_){}}
+});
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible')return;
   if(!inRoom||intentionalLeave)return;
@@ -3509,7 +3528,7 @@ function renderOverlay(s){
       return `<div><span>${esc(p.name)}</span><span class="${pts>0?'plus':'zero'}">${pts>0?'+':''}${pts}</span></div>`;
     }).join('');
     ov.innerHTML='<h2>'+((s.lastWord||s.word)?'The word was <span style="color:#fde68a">'+esc(s.lastWord||s.word)+'</span>':'Host changed — turn ended')+'</h2>'+
-      '<div>'+(s.guessed.length?'🎉 '+s.guessed.length+' player(s) guessed it!':'Nobody guessed it')+'</div>'+
+      '<div>'+(s.guessed.length?'🎉 '+s.guessed.length+(s.guessed.length===1?' player':' players')+' guessed it!':'Nobody guessed it')+'</div>'+
       '<div class="turn-points">'+rows+'</div>';
   }else if(s.phase==='podium'){
     ov.classList.remove('hidden');ov.classList.add('victory');
