@@ -831,7 +831,7 @@ function publishHostHeartbeat(){
   if(!isHost||!inRoom||!mqttHostClients.length)return;
   mqttPublishAll(mqttHostClients,mqttBase()+'/host',
     {mid:'hb'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
-     msg:{type:'host-heartbeat',hostId:myId,instanceId:myInstanceId,epoch:hostEpoch,ts:Date.now(),startedAt:myHostStartedAt,friendCode:friendCode}},true);
+     msg:{type:'host-heartbeat',hostId:myId,instanceId:myInstanceId,epoch:hostEpoch,ts:Date.now(),startedAt:myHostStartedAt,friendCode:effectiveFriendCode()}},true); /* BUILD 225: promoted guest (override UID) ki heartbeat usi UID se — creator wapas aaye to ye tab guest bankar rejoin kare, same-creator samajh kar home kick na ho */
   if(roomPublic)publishPublicRoom();else clearPublicRoom();
 }
 function clearHostHeartbeat(){
@@ -865,7 +865,7 @@ function handleHostHeartbeat(msg){
        join nahi karega, chup-chaap room chhod dega (migration bhi nahi,
        warna guest successor host bankar creator se takrayega). */
     const _sameCreator=msg.friendCode&&
-      normalizeShortCode(msg.friendCode)===normalizeShortCode(friendCode)&&
+      normalizeShortCode(msg.friendCode)===normalizeShortCode(effectiveFriendCode())&&
       roomCode===roomCodeForUid(friendCode);
     if(_sameCreator){
       if((msg.startedAt||0)>myHostStartedAt){
@@ -1622,6 +1622,12 @@ function hostOnData(conn,data){
   if(!state||!data)return;
   lastSeenAt[conn._playerId||conn.peer]=Date.now();
   if(data.type==='ping'){try{conn.send({type:'pong'})}catch(e){}return}
+  /* BUILD 225: mirror tab (host ke same UID wali dusri tab) band/leave
+     kare to host player row kabhi na hate — pehle tab-closing par
+     _playerId=host id hone se host row hi delete ho jati thi aur dono
+     tab 'Players 0/8' khali lobby me atak jate the. */
+  if(conn._mirror&&(data.type==='leave'||data.type==='tab-closing')){
+    mirrorConns=mirrorConns.filter(c=>c!==conn);return}
   if(data.type==='leave'){hostOnLeave(conn.peer,true);return}
   /* BUILD 207: guest tab band/refresh — player turant list se hide
      (connected=false) lekin grace/score/rejoin waisa hi. Pehle host
@@ -1636,7 +1642,7 @@ function hostOnData(conn,data){
        sirf joined/state de do, player list me ek hi creator rahega. */
     const _hostRow=state.players.find(p=>p.host);
     if(validCode&&_hostRow&&normalizeShortCode(_hostRow.friendCode)===validCode){
-      conn._playerId=_hostRow.id;
+      conn._playerId=_hostRow.id;conn._mirror=true;
       try{conn.send({type:'joined'})}catch(e){}
       /* BUILD 204: ye tab asal host nahi, sirf same UID wala join hai.
          Host drawer ho ya word guess kar chuka ho to uski word-visible
@@ -1770,6 +1776,7 @@ function hostOnData(conn,data){
 function hostOnLeave(id,immediate){
   if(!state||!playerById(id))return;
   const p=playerById(id);
+  if(p.host||id===myId)return; /* BUILD 225: host row leave-path se kabhi delete nahi */
   delete guestConns[id];
   if(!immediate&&!p.host){
     // Grace period: keep their score/place while they auto-reconnect.
