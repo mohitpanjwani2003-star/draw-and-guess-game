@@ -2659,10 +2659,10 @@ body.on-home #inviteInGameBtn,body.on-home #leaveRoomBtn{display:none!important}
   -webkit-backdrop-filter:blur(11px) saturate(150%)!important;
   backdrop-filter:blur(11px) saturate(150%)!important}
 
-/* BUILD 20261210-145: duplicate Leave (menu wala) hatao, upar wala hi rahega */
+/* BUILD 20261210-146: duplicate Leave (menu wala) hatao, upar wala hi rahega */
 #menuLeaveBtn{display:none!important}
 
-/* BUILD 20261210-145: phone par upar ke 6 button ek line me fit */
+/* BUILD 20261210-146: phone par upar ke 6 button ek line me fit */
 @media(max-width:640px){
   .topnav{flex-wrap:nowrap!important;overflow:hidden!important}
   .nav-actions{gap:4px!important;margin-left:auto!important;min-width:0!important}
@@ -2670,7 +2670,7 @@ body.on-home #inviteInGameBtn,body.on-home #leaveRoomBtn{display:none!important}
   .topnav #inviteInGameBtn,.topnav #leaveRoomBtn{padding:6px 8px!important;font-size:12px!important}
 }
 
-/* BUILD 20261210-145: phone clip + victory rest scroll + bubble andar */
+/* BUILD 20261210-146: phone clip + victory rest scroll + bubble andar */
 @media(max-width:640px){
   #screen-game .game-grid{padding-bottom:4px!important}
   #screen-game .players-panel,#screen-game .chat-panel{min-height:0!important}
@@ -2679,6 +2679,37 @@ body.on-home #inviteInGameBtn,body.on-home #leaveRoomBtn{display:none!important}
 .victory-rest{max-height:16dvh;overflow-y:auto}
 #screen-game .speech{left:auto!important;right:4px!important;bottom:auto!important;top:2px!important}
 
-/* BUILD 20261210-145: canvas har role me white */
+/* BUILD 20261210-146: canvas har role me white */
 #screen-game .canvas-wrap{background:#ffffff!important;opacity:1!important;filter:none!important}
 #screen-game canvas#board{background:#ffffff!important;opacity:1!important;filter:none!important}
+
+/* BUILD 20261210-146: smooth animations (transform/opacity only, phone-safe) */
+button{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+@media(hover:hover){button:hover{transform:translateY(-1px) scale(1.02);filter:brightness(1.06)}}
+button:active{transform:scale(.96)}
+@keyframes dg-pop-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.home-popup:not(.hidden),.modal-card,.menu-drawer:not(.hidden),
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+#screen-game .game-top,#screen-game .lobby-panel{animation:dg-pop-in .32s ease both}
+@keyframes dg-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+.doodle-field span{animation:dg-float 7s ease-in-out infinite;will-change:transform}
+.doodle-field span:nth-child(2n){animation-duration:9s;animation-delay:-3s}
+.doodle-field span:nth-child(3n){animation-duration:11s;animation-delay:-5s}
+@keyframes dg-row-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.player-row{animation:dg-row-in .28s ease both}
+.player-row.guessed{animation:dg-row-in .28s ease both,dg-guessed-pulse .6s ease}
+@keyframes dg-guessed-pulse{0%{filter:brightness(1.5)}100%{filter:brightness(1)}}
+.chat-box .msg{animation:dg-pop-in .22s ease both}
+@keyframes dg-victory-pop{0%{opacity:0;transform:scale(.85)}60%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+.overlay.victory .victory-trophy,.overlay.victory .victory-winner{animation:dg-victory-pop .55s ease both}
+.overlay.victory .podium-step{animation:dg-pop-in .5s ease both}
+.overlay.victory .rank-2{animation-delay:.12s}
+.overlay.victory .rank-3{animation-delay:.24s}
+.overlay.victory .victory-actions{animation:dg-pop-in .5s ease .3s both}
+.word-choices button{animation:dg-pop-in .3s ease both}
+.word-choices button:nth-child(2){animation-delay:.07s}
+.word-choices button:nth-child(3){animation-delay:.14s}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important}
+}
