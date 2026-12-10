@@ -321,7 +321,7 @@ document.addEventListener('change',e=>{
 let lastTickSecond=null,lastTickPhase='';
 function timerTickSound(left,phase){
   left=Math.ceil(left);
-  if(phase!=='drawing'||left>10||left<=0)return;
+  if(left>10||left<=0)return;
   const key=phase+':'+left+':'+(state&&state.drawerId||'');
   if(lastTickSecond===key)return;
   lastTickSecond=key;sfx.tick();
