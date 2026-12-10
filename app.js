@@ -1487,6 +1487,15 @@ function hostOnData(conn,data){
   else if(data.type==='choose')chooseWord(p,data.word);
   else if(data.type==='refreshWords')refreshWords(p);
   else if(data.type==='action'&&state.drawerId===p.id)applyAction(data.action,true);
+  else if(data.type==='actions-sync'&&state.drawerId===p.id&&state.phase==='drawing'&&Array.isArray(data.actions)){
+    /* Drawer ke individual stroke messages transport par gir jayein to
+       uski periodic full sync canvas wapas le aati hai (blank canvas fix).
+       Sirf current drawer ki sync accept hoti hai. */
+    if(JSON.stringify(data.actions)!==JSON.stringify(actions)){
+      actions=data.actions;redoStack=[];redrawAll();updateUndoRedoBtns();
+      Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions})}catch(e){}}});
+    }
+  }
   else if(data.type==='secret-off')handleSecretOff(p);
   else if(data.type==='mic'){p.mic=!!data.on;if(data.voiceId)p.voiceId=String(data.voiceId);broadcastState()}
   else if(data.type==='rate')handleRate(p,data.up);
@@ -2082,7 +2091,12 @@ function guestOnData(data,conn){
   }
   else if(data.type==='chat')addChat(data.msg);
   else if(data.type==='action'){if(!(state&&state.drawerId===myId))applyAction(data.action,false)}
-  else if(data.type==='actions'){actions=data.actions||[];redoStack=[];redrawAll();updateUndoRedoBtns()}
+  else if(data.type==='actions'){
+    const incoming=data.actions||[];
+    /* Stale snapshot (multi-broker par der se aaya purana actions) chalti
+       drawing ko blank na kare: drawing phase me khaali snapshot ignore. */
+    if(state&&state.phase==='drawing'&&actions.length&&incoming.length===0)return;
+    actions=incoming;redoStack=[];redrawAll();updateUndoRedoBtns()}
   else if(data.type==='sfx'&&sfx[data.name])sfx[data.name]();
   else if(data.type==='rejected'){const r=data.reason||'Could not join';leaveRoom();showScreen('home');toast(r)}
   else if(data.type==='kicked'){leaveRoom();showScreen('home');toast('You were voted out of the room')}
@@ -2220,6 +2234,14 @@ function emitAction(action){
     if(hostConn&&hostConn.open)hostConn.send({type:'action',action:action});
   }
 }
+/* Blank-canvas safety net: guest drawer har 1.5s apni poori drawing
+   host ko sync karta hai. Ek-aadh stroke message gir bhi jaye to host
+   aur baaki players ka canvas 1.5s ke andar theek ho jata hai. */
+setInterval(()=>{
+  if(isHost||!inRoom||intentionalLeave||!actions.length)return;
+  if(typeof canDraw!=='function'||!canDraw())return;
+  if(hostConn&&hostConn.open){try{hostConn.send({type:'actions-sync',actions:actions})}catch(e){}}
+},1500);
 function flushPts(){
   if(!pendingPts.length)return;
   const pts=pendingPts;pendingPts=[];
