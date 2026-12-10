@@ -232,6 +232,9 @@ function unlockAudio(){
 document.addEventListener('pointerdown',unlockAudio,{capture:true});
 document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 document.addEventListener('touchend',unlockAudio,{capture:true,passive:true});
+/* iPhone: HTML audio fallback (WebAudio silent-switch par band ho sakta hai) */
+let clickAudio=null;
+document.addEventListener('pointerdown',()=>{try{clickAudio=clickAudio||new Audio('assets/click.wav');clickAudio.volume=Math.min(1,(volume||80)/100);clickAudio.currentTime=0;clickAudio.play().catch(()=>{})}catch(e){}},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
