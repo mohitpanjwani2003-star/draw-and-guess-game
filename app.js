@@ -690,6 +690,7 @@ let mqttGuestConn=null,peerGuestConn=null,mqttGuestId='';
 const myInstanceId='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); // per page-load, duplicate-transport pehchan
 let mqttSeenIds=new Set();
 let roomPublic=false;
+let myHostStartedAt=0;
 let joinDeadlineTimer=null;
 let joinProgressTimer=null;
 function stopJoinProgress(){if(joinProgressTimer){clearInterval(joinProgressTimer);joinProgressTimer=null}}
@@ -753,7 +754,7 @@ function publishHostHeartbeat(){
   if(!isHost||!inRoom||!mqttHostClients.length)return;
   mqttPublishAll(mqttHostClients,mqttBase()+'/host',
     {mid:'hb'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
-     msg:{type:'host-heartbeat',hostId:myId,instanceId:myInstanceId,epoch:hostEpoch,ts:Date.now(),friendCode:friendCode}},true);
+     msg:{type:'host-heartbeat',hostId:myId,instanceId:myInstanceId,epoch:hostEpoch,ts:Date.now(),startedAt:myHostStartedAt,friendCode:friendCode}},true);
   if(roomPublic)publishPublicRoom();else clearPublicRoom();
 }
 function clearHostHeartbeat(){
@@ -779,6 +780,12 @@ function handleHostHeartbeat(msg){
   if(!inRoom||!msg||msg.instanceId===myInstanceId)return;
   if(Date.now()-(msg.ts||0)>20000)return;
   if(isHost){
+    if(msg.friendCode&&msg.friendCode===friendCode){
+      /* Apni hi purani/stale session: nayi session host rahegi.
+         Purani session duplicate guest nahi banegi, chup-chaap band hogi. */
+      if((msg.startedAt||0)>myHostStartedAt){leaveRoom(true);showScreen('home',false)}
+      return;
+    }
     if((msg.epoch||0)>hostEpoch||((msg.epoch||0)===hostEpoch&&String(msg.instanceId)<myInstanceId)){
       /* Dusra (naya) host pehle se hai: main duplicate nahi banunga,
          guest bankar usi room me join karunga. */
@@ -954,7 +961,7 @@ function createRoom(codeOverride,opts){
   if(!ensureName())return;
   leaveRoom(true);intentionalLeave=false;roomPublic=!!(opts&&opts.public);
   roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):roomCodeForUid(friendCode);
-  isHost=true;inRoom=true;roomConfirmed=false;myId='host-'+roomCode;
+  isHost=true;inRoom=true;roomConfirmed=false;myId='host-'+roomCode;myHostStartedAt=Date.now();
   state=newState();state.publicRoom=roomPublic;actions=[];redoStack=[];clearCanvasLocal();
   enterGameUI();setRoomConfirmed(false);
   /* BUILD 83: host seedha lobby me — koi joining/creating status nahi,
@@ -976,7 +983,7 @@ function createRoom(codeOverride,opts){
     }
     startMqttHost(probeClients); // probe clients reuse, reconnect nahi
     confirmHostRoom(false);
-    if(!mqttHostReady)setConnStatus('🔄 Connect ho raha hai…');
+    setConnStatus('');
     ensurePeer(()=>startHostPeer(0),()=>{
       setRoomBusy(false);setConnStatus('');
       toast('Connection library failed to load — check internet')});
@@ -1007,7 +1014,7 @@ function probeExistingHost(code,token,cb){
         try{
           const env=JSON.parse(payload.toString());
           const m=env&&env.msg;
-          if(m&&m.type==='host-heartbeat'&&m.instanceId!==myInstanceId&&Date.now()-(m.ts||0)<20000)
+          if(m&&m.type==='host-heartbeat'&&m.instanceId!==myInstanceId&&m.friendCode!==friendCode&&Date.now()-(m.ts||0)<20000)
             finish(true);
         }catch(e){}
       });
@@ -1963,7 +1970,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
     else if(p.host){p.host=false;p.connected=false}
     else p.connected=false; // baaki naye host se reconnect karke true honge
   });
-  isHost=true;roomConfirmed=true;roomPublic=!!(state&&state.publicRoom);
+  isHost=true;roomConfirmed=true;roomPublic=!!(state&&state.publicRoom);myHostStartedAt=Date.now();
   /* Guest transports band, host transports chalu (usi room code par,
      isliye purana link/code hi kaam karega). */
   const _oldPeer=peer;peer=null;
