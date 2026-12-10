@@ -114,6 +114,7 @@ const AVATAR_STYLES=[
 function avatarSVG(a,size){
   a=cleanAvatar(a||avatar);
   if(a.photo)return `<img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}>`;
+  return `<img class="avatar-photo" src="assets/avatar-${a.style%16}.jpg" alt="" ${size?`width="${size}" height="${size}"`:''}>`;
   const st=AVATAR_STYLES[a.style%AVATAR_STYLES.length];
   const bg=AVBG[st.bg%AVBG.length],hc=st.hairCol,ec=st.eyeCol,skin=st.skin;
   const female=st.g==='f';

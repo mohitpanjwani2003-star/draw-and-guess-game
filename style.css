@@ -2728,18 +2728,18 @@ button:active{transform:scale(.96)}
 /* BUILD 20261210-172: music button sirf home par */
 body:not(.on-home) #musicBtn{display:none!important}
 
-/* BUILD 20261210-181: player name ellipsis fix — .p-name inline span tha,
+/* BUILD 20261210-182: player name ellipsis fix — .p-name inline span tha,
    isliye overflow/ellipsis kaam nahi karta tha; lamba naam badges (crown)
    ko panel se bahar dhakel kar clip kar deta tha */
 .player-row .p-name{display:block!important;max-width:100%}
 .player-row .p-badges{flex:none}
 
-/* BUILD 20261210-181: username modal title/close overlap fix */
+/* BUILD 20261210-182: username modal title/close overlap fix */
 #identityModal .modal-card{padding-top:54px!important}
 #identityModal #identityTitle{text-align:center;margin:0 0 14px!important}
 #identityModal .modal-x{position:absolute!important;top:12px!important;right:12px!important}
 
-/* BUILD 20261210-181: button polish */
+/* BUILD 20261210-182: button polish */
 button{border-radius:14px!important;transition:transform .15s ease,filter .15s ease,box-shadow .15s ease!important}
 button:hover{filter:brightness(1.08)}
 button:active{transform:scale(.96)!important}
@@ -2750,5 +2750,5 @@ button:active{transform:scale(.96)!important}
 #identityModal .modal-x{width:38px!important;height:38px!important;padding:0!important;
   border-radius:50%!important;font-size:20px!important;line-height:1!important}
 
-/* BUILD 20261210-181: paint visible */
+/* BUILD 20261210-182: paint visible */
 .glass-sparkle{animation:none!important;opacity:.85!important;z-index:9999!important}
