@@ -647,7 +647,10 @@ function clearRecentJoinCode(){
 (function loadRecentJoinCode(){
   try{ // clear any legacy saved room/join codes from older builds
     Object.keys(localStorage).forEach(k=>{
-      if(k!=='dg2_recentJoinCode'&&/room|join/i.test(k))localStorage.removeItem(k);
+      /* BUILD 154: dg2_roomSettings_* bhi 'room' match karta tha, isliye
+         har reload par host ki saved lobby settings (Rounds wagera)
+         delete ho jati thi aur default par wapas aa jati thi. */
+      if(k!=='dg2_recentJoinCode'&&k.indexOf('dg2_roomSettings_')!==0&&/room|join/i.test(k))localStorage.removeItem(k);
     });
   }catch(e){}
   const saved=normalizeShortCode(store.get('recentJoinCode',''));
