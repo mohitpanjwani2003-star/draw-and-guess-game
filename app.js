@@ -497,6 +497,10 @@ window.__peerReady=function(){};
 let createIntent=false; /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
 function setConnStatus(text){
   if((createIntent||(typeof isHost!=='undefined'&&isHost))&&/reconnect|connect ho|joining/i.test(text||''))text='';
+  /* Game chal raha hai (host se haal me pong/state aaya) to backup
+     PeerJS ke disconnect par Reconnecting banner mat dikhao. */
+  if(/reconnect/i.test(text||'')&&typeof roomConfirmed!=='undefined'&&roomConfirmed&&
+     typeof lastHostPong!=='undefined'&&Date.now()-lastHostPong<20000)text='';
   const el=$('connStatus');if(!el)return;
   el.textContent=text||'';el.classList.toggle('hidden',!text);
 }
