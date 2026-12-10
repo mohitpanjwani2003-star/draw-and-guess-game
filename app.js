@@ -427,15 +427,15 @@ function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)'}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
 function startMusic(){
   stopMusic();if(musicVolume<=0)return;
-  const notes=[262,330,392,523,392,330,294,392];
+  const notes=[523,587,659,784,659,587,523,440];
   musicTimer=setInterval(()=>{
     if(musicVolume<=0){stopMusic();return}
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
       if(audioCtx.state==='suspended')audioCtx.resume();
       const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
-      o.type='triangle';o.frequency.value=notes[musicStep++%notes.length];
-      g.gain.setValueAtTime(musicVolume/100*0.28,t);
+      o.type='sine';o.frequency.value=notes[musicStep++%notes.length];
+      g.gain.setValueAtTime(musicVolume/100*0.16,t);
       g.gain.exponentialRampToValueAtTime(0.001,t+0.42);
       o.connect(g);g.connect(masterGain||audioCtx.destination);o.start(t);o.stop(t+0.45);
     }catch(e){}
