@@ -2751,7 +2751,7 @@ button:active{transform:scale(.96)!important}
   border-radius:50%!important;font-size:20px!important;line-height:1!important}
 
 /* BUILD 20261210-182: paint visible */
-.glass-sparkle{animation:none!important;opacity:.85!important;z-index:9999!important}
+.glass-sparkle{z-index:9999!important}
 /* BUILD 191 alignment */
 #screen-game .player-row{display:flex!important;align-items:center!important;gap:8px!important;padding:8px!important}
 #screen-game .p-rank{flex:0 0 28px;text-align:center}

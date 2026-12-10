@@ -251,7 +251,7 @@ document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 document.addEventListener('touchend',unlockAudio,{capture:true,passive:true});
 /* iPhone: HTML audio fallback (WebAudio silent-switch par band ho sakta hai) */
 let clickAudio=null;
-document.addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]')))return;try{clickAudio=clickAudio||new Audio('assets/click.wav');clickAudio.volume=Math.min(1,(volume||80)/100);clickAudio.currentTime=0;clickAudio.play().catch(()=>{})}catch(e){}},{capture:true});
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;if(!(e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]')))return;try{clickAudio=clickAudio||new Audio('assets/click.wav');clickAudio.volume=Math.min(1,(volume||80)/100);clickAudio.currentTime=0;clickAudio.play().catch(()=>{})}catch(e){}},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -1386,7 +1386,7 @@ function leaveRoom(silent){
       _full.players.forEach(p=>{if(p.id===myId){p.host=false;p.connected=false}else if(p.id===_succ.id){p.host=true;p.connected=true}});
       Object.entries(guestConns).forEach(([id,c])=>{
         try{
-          if(id===_succ.id)c.send({type:'host-migrate',state:_full,actions:actions,secretKeys:[...secretRevealKeys],epoch:_epoch});
+          if(id===_succ.id)c.send({type:'host-migrate',state:_full,actions:actions,actionsSeq:actionsSeq,secretKeys:[...secretRevealKeys],epoch:_epoch});
           else c.send({type:'host-changing',epoch:_epoch,successorId:_succ.id});
           _sentLeave=true;
         }catch(e){}
@@ -1652,7 +1652,7 @@ function hostOnData(conn,data){
   if(data.type==='guess')handleGuess(p,data.text);
   else if(data.type==='choose')chooseWord(p,data.word);
   else if(data.type==='refreshWords')refreshWords(p);
-  else if(data.type==='action'&&state.drawerId===p.id)applyAction(data.action,true);
+  else if(data.type==='action'&&state.drawerId===p.id&&state.phase==='drawing')applyAction(data.action,true);
   else if(data.type==='actions-sync'&&state.drawerId===p.id&&state.phase==='drawing'&&Array.isArray(data.actions)){
     /* Drawer ke individual stroke messages transport par gir jayein to
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
@@ -1688,7 +1688,7 @@ function hostOnLeave(id,immediate){
       },20000);
     }
     graceTimers[id]=setTimeout(()=>hostOnLeave(id,true),60000); // grace: phone lock/background se wapas aane ka time
-    if(state.phase==='drawing'&&state.drawerId!==id&&allGuessed())endTurn();
+    if(state.phase==='drawing'&&allGuessed())endTurn();
     return;
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
@@ -1774,7 +1774,7 @@ function validateCustomWords(raw,customOnly){
   if(raw.length>20000)return{words:[],error:'Custom words are too long: 20000 characters maximum.'};
   if(!raw.trim())return customOnly?{words:[],error:'Add at least 10 custom words, or untick "Use custom words only".'}:{words:[],error:''};
   const words=raw.split(',').map(w=>w.trim()).filter(Boolean);
-  const bad=words.find(w=>w.length<1||w.length>32||!/[a-z0-9]/i.test(w));
+  const bad=words.find(w=>w.length<1||w.length>32||!/[a-z0-9]/i.test(w)||/^(12345|6789)$/.test(w.trim()));
   if(bad)return{words:[],error:'Each custom word must be 1-32 characters: "'+bad.slice(0,40)+'" is '+bad.length+' characters.'};
   const _uniq=[...new Set(words.map(w=>w.toLowerCase().replace(/\s+/g,' ')))];
   if(_uniq.length<10)return{words:[],error:'Minimum of 10 different custom words needed (you have '+_uniq.length+'). Separate words by a , (comma).'};
@@ -2257,7 +2257,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
 function guestOnData(data,conn){
   if(!data)return;
   if(isHost&&(data.type==='state'||data.type==='joined'||data.type==='tick'))return; // purane host ka data ignore
-  if(data.type==='host-migrate'){promoteToHost(data.state,data.secretKeys,data.epoch,data.actions);return}
+  if(data.type==='host-migrate'){if(data.actionsSeq)actionsSeq=Math.max(actionsSeq,data.actionsSeq);promoteToHost(data.state,data.secretKeys,data.epoch,data.actions);return}
   if(data.type==='host-changing'){
     addChat({kind:'system',text:'Host is leaving — a new host is coming, the game will continue!'});
     startMigrationReconnect(data.epoch);return;
@@ -3675,7 +3675,10 @@ async function acquireMic(){
   });
   return stream;
 }
+let _micBusy=false;
 $('micBtn').onclick=async()=>{
+  if(_micBusy)return;_micBusy=true;
+  try{
   if(micOn){
     micOn=false;
     Object.keys(voiceOut).forEach(closeVoiceOut); // meri awaaz jaana band
@@ -3692,6 +3695,7 @@ $('micBtn').onclick=async()=>{
   if(isHost&&state){const me=playerById(myId);if(me){me.mic=micOn;me.voiceId=(peer&&peer.id)||me.voiceId||'';broadcastState()}}
   else if(hostConn&&hostConn.open)hostConn.send({type:'mic',on:micOn,voiceId:(peer&&peer.id)||''});
   if(micOn&&state)state.players.forEach(p=>{if(p.id!==myId)callVoice(p)});
+  }finally{_micBusy=false}
 };
 function voiceTargetId(p){
   if(!p)return '';
