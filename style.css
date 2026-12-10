@@ -2856,3 +2856,10 @@ select option{background:#232a62;color:#fff}
 /* Canvas white hi — drawing surface glass nahi */
 #screen-game .canvas-wrap,#screen-game canvas#board{
   background:#fff!important;opacity:1!important;filter:none!important}
+
+/* BUILD 20261210-205: player name clip fix — narrow players panel me
+   'Guest192 (You)' ellipsis se kat jata tha (badges ke saath 'Guest…').
+   Naam ab katne ke bajaye agli line par wrap hoga, poora dikhega.
+   Rank/avatar/points/badges alignment waisa hi. */
+#screen-game .player-row .p-name{white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.15!important}
