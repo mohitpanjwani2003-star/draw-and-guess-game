@@ -1709,7 +1709,7 @@ canvas#board{background:#fff!important}
   border:1px solid rgba(22,35,58,.18)!important}
 
 
-/* ===== BUILD 20261210-86: journal-exact glass, glass dropdowns,
+/* ===== BUILD 20261210-87: journal-exact glass, glass dropdowns,
    background motion + PC hover parallax, Friends UI removed =====
    Exact MOHIT JOURNAL dark values: glass .46 / strong .72,
    border .16, highlight .10, radius 20, shadow 0 18px 50px,
@@ -1774,7 +1774,7 @@ body:has(.home-popup:not(.hidden))::after{
 /* Moving game background: slow drift + mouse parallax (PC). */
 .bg{
   inset:-34px!important;z-index:-2!important;
-  background-image:linear-gradient(180deg,rgba(8,10,32,.14),rgba(8,10,32,.06) 42%,rgba(8,10,32,.20)),url("assets/bg-game.jpg?v=20261210-86")!important;
+  background-image:linear-gradient(180deg,rgba(8,10,32,.14),rgba(8,10,32,.06) 42%,rgba(8,10,32,.20)),url("assets/bg-game.jpg?v=20261210-87")!important;
   background-size:cover,cover!important;background-repeat:no-repeat,no-repeat!important;
   transform:translate3d(var(--bg-x),var(--bg-y),0) scale(1.055)!important;
   transition:transform .45s cubic-bezier(.2,.8,.2,1)!important;
@@ -1838,7 +1838,7 @@ body:has(.home-popup:not(.hidden))::after{
 .glass-select-option[aria-selected="true"]::after{content:"✓";color:#64d2ff;font-weight:800}
 body.in-lobby .canvas-panel,body.in-lobby .lobby-panel{overflow:visible!important}
 
-/* ===== BUILD 20261210-86: friend-request logic removed + subtitle fix ===== */
+/* ===== BUILD 20261210-87: friend-request logic removed + subtitle fix ===== */
 .game-title::before{display:none!important;content:none!important}
 .game-title::after{
   content:"Draw the word. Guess fast. Win with friends."!important;
@@ -1860,3 +1860,30 @@ body.in-lobby .canvas-panel,body.in-lobby .lobby-panel{overflow:visible!importan
   backdrop-filter:blur(7px) saturate(160%)!important;
 }
 .menu-btn.play,.big-btn.blue{background:#0a84ff!important;color:#fff!important;border-color:transparent!important}
+
+
+/* ===== BUILD 20261210-87: visible idle bg motion + dropdown no-overlay ===== */
+.bg{
+  animation:bgDrift87 16s ease-in-out infinite alternate!important;
+  transition:none!important;
+}
+@keyframes bgDrift87{
+  from{transform:translate3d(calc(var(--bg-x) - 10px),calc(var(--bg-y) - 7px),0) scale(1.065);
+       background-position:47% 45%,47% 45%}
+  to{transform:translate3d(calc(var(--bg-x) + 10px),calc(var(--bg-y) + 7px),0) scale(1.065);
+     background-position:53% 55%,53% 55%}
+}
+.doodle-field{animation:doodleFloat87 8s ease-in-out infinite alternate!important}
+@keyframes doodleFloat87{
+  from{margin-top:-7px;margin-left:-5px}
+  to{margin-top:9px;margin-left:6px}
+}
+/* Open dropdown pushes following lobby content down instead of covering
+   Hints / Custom words text. */
+.glass-select.open .glass-select-menu{
+  position:relative!important;left:auto!important;right:auto!important;top:auto!important;
+  margin-top:6px!important;
+}
+@media (prefers-reduced-motion:reduce){
+  .bg,.doodle-field{animation:none!important;transform:none!important}
+}
