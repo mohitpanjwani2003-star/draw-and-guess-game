@@ -1530,10 +1530,15 @@ function hostOnLeave(id,immediate){
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
   if(graceTimers[id+'-drawer']){clearTimeout(graceTimers[id+'-drawer']);delete graceTimers[id+'-drawer']}
+  /* Pending points pehle settle karo, warna leave/rejoin par gayab. */
+  if(state.turnPoints[id])p.score+=state.turnPoints[id];
+  if(state.drawerId===id&&state.guessed.length)p.score+=50*state.guessed.length;
   rememberScore(state,p); // wapas aaye to yahi score milega (usi game me)
+  const _oi=state.order.indexOf(id);
   state.players=state.players.filter(x=>x.id!==id);
   state.order=state.order.filter(x=>x!==id);
-  state.guessed=state.guessed.filter(x=>x!==id);
+  if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby')state.turnIdx--;
+  /* guessed se mat hatao: rejoin karke dobara guess/points na mile. */
   delete state.turnPoints[id];delete lastSeenAt[id];
   broadcastChat({kind:'leave',text:p.name+' left the room!'});
   if(state.phase==='drawing'||state.phase==='choosing'){
@@ -1602,8 +1607,9 @@ function validateCustomWords(raw,customOnly){
   const words=raw.split(',').map(w=>w.trim()).filter(Boolean);
   const bad=words.find(w=>w.length<1||w.length>32);
   if(bad)return{words:[],error:'Each custom word must be 1-32 characters: "'+bad.slice(0,40)+'" is '+bad.length+' characters.'};
-  if(words.length<10)return{words:[],error:'Minimum of 10 custom words needed (you have '+words.length+'). Separate words by a , (comma).'};
-  return{words:words.map(w=>w.toLowerCase()),error:''};
+  const _uniq=[...new Set(words.map(w=>w.toLowerCase().replace(/\s+/g,' ')))];
+  if(_uniq.length<10)return{words:[],error:'Minimum of 10 different custom words needed (you have '+_uniq.length+'). Separate words by a , (comma).'};
+  return{words:_uniq,error:''};
 }
 function showCustomWordsError(err){
   const el=$('customWordsError');if(!el)return;
@@ -1644,7 +1650,8 @@ $('startGameBtn').onclick=()=>{
   showCustomWordsError(customCheck.error);
   if(customCheck.error){toast(customCheck.error);$('lobbyStatus').textContent=customCheck.error;broadcastState();return}
   if(state.players.length>state.settings.maxPlayers){toast('Players setting is '+state.settings.maxPlayers+' but '+state.players.length+' players are in the room');return}
-  state.players.forEach(p=>p.score=0);
+  state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});
+  state.usedWords=[];state.choices=[];state.wordRefreshUsed=false;state.revealed=[];state.rated={};
   state.scoreMemory={}; // naya game: purana score carry nahi hoga
   state.order=state.players.map(p=>p.id);
   // shuffle first drawer order, then it repeats each round
@@ -1700,10 +1707,13 @@ function refreshWords(p){
   oldChoices.forEach(w=>{if(!state.usedWords.includes(w))state.usedWords.push(w)});
   state.choices=fresh;
   state.wordRefreshUsed=true;
+  state.endsAt=Math.max(state.endsAt||0,Date.now()+5000);
+  state.timeLeft=Math.max(state.timeLeft||0,5);
   broadcastState();
   sendSecretToHolders();
 }
 function startChoosing(){
+  if(state.players.filter(p=>p.connected!==false).length<2&&state.round>=1){showPodium();return}
   // skip players who left
   while(state.turnIdx<state.order.length&&(!playerById(state.order[state.turnIdx])||playerById(state.order[state.turnIdx]).connected===false))state.turnIdx++;
   if(state.turnIdx>=state.order.length){nextRoundOrPodium();return}
@@ -1750,8 +1760,12 @@ function editDistance(a,b){
     dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
   return dp[m][n];
 }
+const _guessCooldown={};
 function handleGuess(p,text){
   text=String(text||'').trim().slice(0,60);if(!text)return;
+  const _now=Date.now();
+  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<250)return;
+  _guessCooldown[p.id]=_now;
   /* Secret reveal (Mohit): chat me exact '12345' (ya 'one two three four five')
      likhne wale ko SIRF usi ki screen par current word private dikhega.
      Code wali line chat me broadcast NAHI hoti, word kisi aur ko
@@ -1781,11 +1795,21 @@ function handleGuess(p,text){
   }
   const inGame=state.phase==='drawing';
   const isDrawer=p.id===state.drawerId;
-  if(inGame&&state.word&&(isDrawer||state.guessed.includes(p.id))&&
-     text.toLowerCase().includes(String(state.word).toLowerCase())){
+  const _normGuess=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  const _wordNorm=state.word?String(state.word).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim():'';
+  const _containsWord=_wordNorm&&(' '+_normGuess+' ').includes(' '+_wordNorm+' ');
+  const _exactGuess=_wordNorm&&_normGuess===_wordNorm;
+  if(inGame&&_containsWord&&!_exactGuess){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word chat me mat likho!'}});return;
   }
-  if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&text.toLowerCase().replace(/\s+/g,' ')===String(state.word).toLowerCase().replace(/\s+/g,' ')){
+  if(inGame&&_exactGuess&&(isDrawer||state.guessed.includes(p.id))){
+    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word chat me mat likho!'}});return;
+  }
+  if(state.phase==='choosing'&&isDrawer&&(state.choices||[]).some(w=>
+      (' '+_normGuess+' ').includes(' '+String(w).toLowerCase()+' '))){
+    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word chat me mat likho!'}});return;
+  }
+  if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&_exactGuess){
     state.guessed.push(p.id);
     const pts=100+Math.round(200*Math.max(0,state.timeLeft)/state.settings.drawTime);
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
@@ -1816,7 +1840,7 @@ function endTurn(reason){
   /* secretRevealKeys clear NAHI: 12345 ek baar likhne par har turn ke
      words sirf usi ko pehle se dikhte rahenge (Mohit). */
   state.lastWord=state.word;state.phase='turnEnd';
-  state.endsAt=Date.now()+3500;state.timeLeft=3;
+  state.endsAt=Date.now()+3500;state.timeLeft=4;
   if(timedOut)broadcastChat({kind:'system',text:"⏰ Time up! The word was '"+state.word+"'"});
   else if(state.word)broadcastChat({kind:'system',text:"The word was '"+state.word+"'"});
   if(!timedOut)sfx.end();
@@ -1839,8 +1863,9 @@ function nextRoundOrPodium(){
 function showPodium(){
   state.phase='podium';state.endsAt=Date.now()+15000;state.timeLeft=15;
   const sorted=state.players.slice().sort((a,b)=>b.score-a.score);
-  if(sorted[0]&&!state.winnerCounted){state.winnerCounted=true;sorted[0].wins=(sorted[0].wins||0)+1}
-  if(sorted[0])broadcastChat({kind:'winner',text:sorted[0].name+' won with a score of '+sorted[0].score+'!'});
+  const _tops=sorted.filter(p=>sorted[0]&&p.score===sorted[0].score);
+  if(_tops.length&&!state.winnerCounted){state.winnerCounted=true;_tops.forEach(p=>p.wins=(p.wins||0)+1)}
+  if(_tops.length)broadcastChat({kind:'winner',text:_tops.map(p=>p.name).join(' & ')+' won with a score of '+sorted[0].score+'!'});
   broadcastState();
 }
 function backToLobby(){
@@ -1916,6 +1941,7 @@ function handleVoteKick(voter,targetId){
   const target=playerById(targetId);
   if(!target||target.host||voter.id===targetId)return;
   kickVotes[targetId]=kickVotes[targetId]||new Set();
+  if(kickVotes[targetId].has(voter.id))return;
   kickVotes[targetId].add(voter.id);
   const need=Math.floor(state.players.filter(x=>x.connected!==false).length/2)+1;
   broadcastChat({kind:'system',text:voter.name+' is voting to kick '+target.name+' ('+kickVotes[targetId].size+'/'+need+')'});
@@ -2022,8 +2048,8 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
     addChat({kind:'system',text:'Host badal gaya — ye turn khatam, agla turn!'});
     endTurn();
   }else{
-    if(['choosing','drawing'].includes(state.phase))
-      state.endsAt=Math.max(state.endsAt||0,Date.now()+10000);
+    if(['choosing','drawing','turnEnd','podium'].includes(state.phase))
+      state.endsAt=Math.max(state.endsAt||0,Date.now()+(state.phase==='podium'?8000:5000));
     addChat({kind:'system',text:'Host badal gaya — ab tum host ho, game chal raha hai!'});
     broadcastState();
   }
@@ -3240,7 +3266,7 @@ function renderState(s){
     ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
       .forEach(id=>$(id).disabled=dis);
     $('startGameBtn').disabled=!isHost||!roomConfirmed;
-    $('startGameBtn').textContent=isHost?(s.players.length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
+    $('startGameBtn').textContent=isHost?(s.players.filter(p=>p.connected!==false).length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
     $('lobbyStatus').textContent=s.players.length+' player(s) in room'+(isHost?(s.players.length<2?' — share the room link to start.':' — ready, press Start.'):' — host will start the game.');
   }
   renderOverlay(s);
@@ -3282,12 +3308,12 @@ function renderOverlay(s){
       const pts=(s.turnPoints&&s.turnPoints[p.id])||0;
       return `<div><span>${esc(p.name)}</span><span class="${pts>0?'plus':'zero'}">${pts>0?'+':''}${pts}</span></div>`;
     }).join('');
-    ov.innerHTML='<h2>The word was <span style="color:#fde68a">'+esc(s.lastWord||s.word||'')+'</span></h2>'+
+    ov.innerHTML='<h2>'+((s.lastWord||s.word)?'The word was <span style="color:#fde68a">'+esc(s.lastWord||s.word)+'</span>':'Host changed — turn ended')+'</h2>'+
       '<div>'+(s.guessed.length?'🎉 '+s.guessed.length+' player(s) guessed it!':'Nobody guessed it')+'</div>'+
       '<div class="turn-points">'+rows+'</div>';
   }else if(s.phase==='podium'){
     ov.classList.remove('hidden');ov.classList.add('victory');
-    sfx.win();
+    if(renderOverlay._winFor!==s.gameId+'|'+s.round){renderOverlay._winFor=s.gameId+'|'+s.round;sfx.win()}
     const sorted=s.players.slice().sort((a,b)=>b.score-a.score);
     const top=sorted[0];
     const confettiColors=['#ffd93d','#ff6b6b','#4ecdc4','#5ec8f2','#b388ff','#7ee08a','#ff9f43'];
@@ -3311,7 +3337,7 @@ function renderOverlay(s){
       '<h2 class="victory-title">Victory!</h2>'+
       (top?'<div class="victory-winner"><span class="victory-crown">👑</span>'+
         '<div class="avatar-preview victory-avatar">'+avatarSVG(top.avatar)+'</div></div>'+
-        '<div class="victory-name">'+esc(top.name)+' wins!</div>'+
+        '<div class="victory-name">'+esc(sorted.filter(p=>p.score===top.score).map(p=>p.name).join(' & '))+' wins!</div>'+
         '<div class="victory-points">'+top.score+' points</div>':'')+
       '<div class="podium-stand">'+step(sorted[1],2)+step(sorted[0],1)+step(sorted[2],3)+'</div>'+
       (rest.length?'<div class="turn-points victory-rest">'+
@@ -3320,11 +3346,9 @@ function renderOverlay(s){
         '<button id="victoryAgainBtn" class="menu-btn small green" type="button">▶ Play Again</button>'+
         '<button id="victoryHomeBtn" class="menu-btn small grey" type="button">🏠 Home</button>'+
       '</div>';
-    $('victoryAgainBtn').onclick=()=>{
-
-      if(isHost)backToLobby();
-      else toast('Waiting for the host to start again…');
-    };
+    const _va=$('victoryAgainBtn');
+    if(!isHost){_va.disabled=true;_va.textContent='Waiting for host…'}
+    _va.onclick=()=>{if(isHost)backToLobby()};
     $('victoryHomeBtn').onclick=()=>{
 
       leaveRoom();
@@ -3551,7 +3575,7 @@ updateMicBtn();
 
 /* ===== Leaderboards BAHAR home par (game ke andar nahi) ===== */
 function boardStats(){return store.get('boardStats',{})}
-let boardSnapshot={};
+let boardSnapshot=store.get('boardSnapshot',{});
 function saveBoardStatsFromState(){
   if(!state||!state.players)return;
   const all=boardStats();let changed=false;
@@ -3565,12 +3589,11 @@ function saveBoardStatsFromState(){
       const delta=Math.max(0,cur[k]-(snap[k]||0));
       if(delta){prev[k]=(prev[k]||0)+delta;changed=true}
     });
-    prev.name=String(p.name||'').trim()||prev.name||'Player';all[key]=prev;boardSnapshot[snapKey]=cur;
+    prev.name=String(p.name||'').trim()||prev.name||'Player';all[key]=prev;boardSnapshot[snapKey]=cur;store.set('boardSnapshot',boardSnapshot);
   });
   if(changed)store.set('boardStats',all);
 }
 function renderBoards(){
-  saveBoardStatsFromState();
   const rows=Object.entries(boardStats()).map(([key,r])=>Object.assign({},r,{
     name:(r&&String(r.name||'').trim())||('Player '+String(key).slice(-4))}));
   if(myName&&!rows.some(r=>r.name===myName))rows.push({name:myName,wins:0,likes:0,dislikes:0});
