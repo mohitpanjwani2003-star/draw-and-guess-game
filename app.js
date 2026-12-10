@@ -3800,3 +3800,36 @@ document.addEventListener('visibilitychange',()=>{
   var leave=document.getElementById('leaveRoomBtn');
   if(nav&&inv&&leave){nav.insertBefore(leave,nav.firstChild);nav.insertBefore(inv,nav.firstChild);}
 })();
+
+/* BUILD 20261210-138: relax music (soft ambient pad, toggle) */
+(function(){
+  var nav=document.querySelector('.topnav .nav-actions');if(!nav)return;
+  var btn=document.createElement('button');
+  btn.id='musicBtn';btn.className='pill-btn';btn.type='button';
+  btn.textContent='🎵';btn.title='Relax music on/off';btn.setAttribute('aria-label','Relax music');
+  nav.insertBefore(btn,nav.firstChild);
+  var ctx=null,master=null,timer=null,on=false,step=0;
+  var chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],
+              [174.61,220.00,261.63],[196.00,246.94,293.66]];
+  function pad(freqs){
+    freqs.forEach(function(f){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.05,ctx.currentTime+1.6);
+      g.gain.linearRampToValueAtTime(0,ctx.currentTime+4.4);
+      o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+4.6);
+    });
+  }
+  function loop(){pad(chords[step%chords.length]);step++;}
+  btn.onclick=function(){
+    if(!ctx){
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
+    }
+    on=!on;
+    if(on){ctx.resume();loop();timer=setInterval(loop,4000);btn.textContent='🎶';}
+    else{clearInterval(timer);master.gain.linearRampToValueAtTime(0,ctx.currentTime+0.4);
+      setTimeout(function(){if(!on&&master)master.gain.value=0.9;},500);btn.textContent='🎵';}
+  };
+})();
