@@ -1857,7 +1857,6 @@ function startChoosing(){
   state.choices=pickWordChoices([]);
   state.endsAt=Date.now()+15000;state.timeLeft=15;
   const drawer=playerById(state.drawerId);
-  broadcastChat({kind:'system',text:(drawer?drawer.name:'Someone')+' is choosing a word!'});
   broadcastState();
   sendSecretToHolders();
 }
