@@ -1382,8 +1382,12 @@ $('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 /* ---------- host authoritative logic ---------- */
 function hostOnConnection(conn){
   conn.on('data',data=>hostOnData(conn,data));
-  conn.on('close',()=>hostOnLeave(conn.peer));
-  conn.on('error',()=>hostOnLeave(conn.peer));
+  /* Sirf current connection band ho tabhi disconnect. Purana backup
+     transport (PeerJS/MQTT race ka loser) band hone par player ko
+     disconnected mat karo — yahi baar-baar disconnect/rejoin ki jad thi. */
+  const _gone=()=>{if(guestConns[conn.peer]===conn)hostOnLeave(conn.peer)};
+  conn.on('close',_gone);
+  conn.on('error',_gone);
 }
 function playerById(id){return state?state.players.find(p=>p.id===id):null}
 function hostOnData(conn,data){
@@ -1521,12 +1525,16 @@ function hostOnLeave(id,immediate){
       },20000);
     }
     graceTimers[id]=setTimeout(()=>hostOnLeave(id,true),60000); // grace: phone lock/background se wapas aane ka time
+    if(state.phase==='drawing'&&state.drawerId!==id&&allGuessed())endTurn();
     return;
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
   if(graceTimers[id+'-drawer']){clearTimeout(graceTimers[id+'-drawer']);delete graceTimers[id+'-drawer']}
   rememberScore(state,p); // wapas aaye to yahi score milega (usi game me)
   state.players=state.players.filter(x=>x.id!==id);
+  state.order=state.order.filter(x=>x!==id);
+  state.guessed=state.guessed.filter(x=>x!==id);
+  delete state.turnPoints[id];delete lastSeenAt[id];
   broadcastChat({kind:'leave',text:p.name+' left the room!'});
   if(state.phase==='drawing'||state.phase==='choosing'){
     if(state.drawerId===id){broadcastChat({kind:'system',text:'The drawer left the game!'});endTurn()}
@@ -1629,7 +1637,8 @@ $('startGameBtn').onclick=()=>{
   if(!roomConfirmed){toast(isHost?'Room abhi create ho raha hai…':'Join confirm nahi hua — thoda wait karo');return}
   if(!isHost){toast('Host hi game start karega');return}
   if(!state){toast('Room ready nahi hai');return}
-  if(state.players.length<2){toast('At least 2 players needed — share the link!');return}
+  if(state.phase!=='lobby'&&state.phase!=='podium'){toast('Game already chal raha hai');return}
+  if(state.players.filter(p=>p.connected!==false).length<2){toast('At least 2 players needed — share the link!');return}
   state.settings=readSettingsFromUI();saveRoomSettings();
   const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly);
   showCustomWordsError(customCheck.error);
@@ -1776,7 +1785,7 @@ function handleGuess(p,text){
      text.toLowerCase().includes(String(state.word).toLowerCase())){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Word chat me mat likho!'}});return;
   }
-  if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&text.toLowerCase()===String(state.word).toLowerCase()){
+  if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&text.toLowerCase().replace(/\s+/g,' ')===String(state.word).toLowerCase().replace(/\s+/g,' ')){
     state.guessed.push(p.id);
     const pts=100+Math.round(200*Math.max(0,state.timeLeft)/state.settings.drawTime);
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
@@ -2048,7 +2057,7 @@ function guestOnData(data,conn){
       hostConn=conn;if(conn._myId)myId=conn._myId;if(conn._sendJoin)conn._sendJoin(true);
     }else return;
   }
-  if(data.type==='ping'){if(hostConn&&hostConn.open)try{hostConn.send({type:'pong'})}catch(e){}return}
+  if(data.type==='ping'){const _c=(conn&&conn.open)?conn:hostConn;if(_c&&_c.open)try{_c.send({type:'pong'})}catch(e){}return}
   if(data.type==='pong'){lastHostPong=Date.now();return}
   if(data.type==='tick'){
     if(state){state.timeLeft=data.timeLeft;$('timerText').textContent=data.timeLeft;
@@ -3828,7 +3837,10 @@ document.addEventListener('visibilitychange',()=>{
       master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
     }
     on=!on;
-    if(on){ctx.resume();loop();timer=setInterval(loop,4000);btn.textContent='🎶';}
+    if(on){if(typeof stopMusic==='function')stopMusic();
+      if(typeof musicVolume!=='undefined'){musicVolume=0;var _mi=document.getElementById('musicInput');if(_mi)_mi.value=0;
+        var _ml=document.getElementById('musicLabel');if(_ml)_ml.textContent='(0%)';}
+      ctx.resume();loop();timer=setInterval(loop,4000);btn.textContent='🎶';}
     else{clearInterval(timer);master.gain.linearRampToValueAtTime(0,ctx.currentTime+0.4);
       setTimeout(function(){if(!on&&master)master.gain.value=0.9;},500);btn.textContent='🎵';}
   };
