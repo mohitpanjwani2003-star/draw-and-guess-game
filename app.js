@@ -1562,9 +1562,14 @@ function hostOnLeave(id,immediate){
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
   if(graceTimers[id+'-drawer']){clearTimeout(graceTimers[id+'-drawer']);delete graceTimers[id+'-drawer']}
-  /* Pending points pehle settle karo, warna leave/rejoin par gayab. */
-  if(state.turnPoints[id])p.score+=state.turnPoints[id];
-  if(state.drawerId===id&&state.guessed.length)p.score+=50*state.guessed.length;
+  /* Pending points pehle settle karo, warna leave/rejoin par gayab.
+     Sirf drawing/choosing me pending hote hain: turnEnd/podium par
+     endTurn pehle hi score me jod chuka hota hai (turnPoints sirf
+     overlay display ke liye bacha rehta hai) — wahan dobara jodne
+     se score double ho jata tha. */
+  const _pendingPts=state.phase==='drawing'||state.phase==='choosing';
+  if(_pendingPts&&state.turnPoints[id])p.score+=state.turnPoints[id];
+  if(_pendingPts&&state.drawerId===id&&state.guessed.length)p.score+=50*state.guessed.length;
   rememberScore(state,p); // wapas aaye to yahi score milega (usi game me)
   const _oi=state.order.indexOf(id);
   state.players=state.players.filter(x=>x.id!==id);
@@ -1996,7 +2001,7 @@ function startMigrationReconnect(targetEpoch){
   if(targetEpoch)migrationTargetEpoch=Math.max(migrationTargetEpoch,targetEpoch);
   if(migrationReconnectTimer)return;
   reconnectAttempts=0;
-  setConnStatus('🔄 Naye host se connecting…');
+  setConnStatus('🔄 Connecting to the new host…');
   /* Purana PeerJS conn dead host ki taraf hai: band karke naye host
      (usi room id) se fresh connect karo. MQTT guest bhi dobara chalao,
      join har 2.5s resend hoga jab tak naye epoch ka state na aaye. */
