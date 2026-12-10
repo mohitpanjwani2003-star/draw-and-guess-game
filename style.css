@@ -2761,3 +2761,5 @@ button:active{transform:scale(.96)!important}
 #screen-game .p-name{display:block;line-height:1.15}
 #screen-game .p-score{display:block;line-height:1.15;margin-top:2px}
 #screen-game .overlay{align-items:center!important;justify-content:center!important;text-align:center!important}
+.secret-word-banner{position:fixed!important;top:70px;left:50%;transform:translateX(-50%);z-index:9999!important}
+.secret-word-banner.hidden{display:none!important}
