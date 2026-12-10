@@ -2079,10 +2079,17 @@ setInterval(()=>{
    ghost player list me na dikhe. Session clear NAHI karte — refresh
    par wahi room/score rejoin hota rahega. Host ke liye nahi: host
    refresh par apna room reclaim karta hai, transfer heartbeat se. */
-window.addEventListener('pagehide',()=>{
+const _tabClosing=()=>{
   if(!inRoom||isHost||intentionalLeave)return;
-  try{if(hostConn&&hostConn.open)hostConn.send({type:'tab-closing'})}catch(e){}
-});
+  /* BUILD 208: dono transport par bhejo — ek par pagehide ka message
+     drop ho jaye to dusra pahunche. Live test me sirf hostConn wala
+     message ~15s late/ghost raha tha. */
+  [hostConn,peerGuestConn,mqttGuestConn].forEach((c,i,a)=>{
+    if(c&&c.open&&a.indexOf(c)===i){try{c.send({type:'tab-closing'})}catch(e){}}
+  });
+};
+window.addEventListener('pagehide',_tabClosing);
+window.addEventListener('beforeunload',_tabClosing);
 /* bfcache se wapas aaye to pagehide wala disconnect undo karo:
    dobara join bhejo, host wahi row/score reclaim kar dega. */
 window.addEventListener('pageshow',e=>{
