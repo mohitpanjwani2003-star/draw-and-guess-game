@@ -1917,7 +1917,7 @@ function handleVoteKick(voter,targetId){
   if(!target||target.host||voter.id===targetId)return;
   kickVotes[targetId]=kickVotes[targetId]||new Set();
   kickVotes[targetId].add(voter.id);
-  const need=Math.floor(state.players.length/2)+1;
+  const need=Math.floor(state.players.filter(x=>x.connected!==false).length/2)+1;
   broadcastChat({kind:'system',text:voter.name+' is voting to kick '+target.name+' ('+kickVotes[targetId].size+'/'+need+')'});
   if(kickVotes[targetId].size>=need){
     sendTo(targetId,{type:'kicked'});
@@ -2026,6 +2026,16 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
       state.endsAt=Math.max(state.endsAt||0,Date.now()+10000);
     addChat({kind:'system',text:'Host badal gaya — ab tum host ho, game chal raha hai!'});
     broadcastState();
+  }
+  /* Drawer hi disconnected hai (purana host) to turn hamesha ke liye
+     atka na rahe: 20s grace ke baad turn aage badhega. */
+  const _dr=playerById(state.drawerId);
+  if(_dr&&_dr.connected===false&&(state.phase==='drawing'||state.phase==='choosing')){
+    graceTimers[_dr.id+'-drawer']=setTimeout(()=>{
+      const cur=playerById(_dr.id);
+      if(cur&&cur.connected===false&&state.drawerId===_dr.id&&
+         (state.phase==='drawing'||state.phase==='choosing'))endTurn();
+    },20000);
   }
   publishHostHeartbeat();
   /* Purana host grace me rahega: wapas aaye to guest bankar apni row
