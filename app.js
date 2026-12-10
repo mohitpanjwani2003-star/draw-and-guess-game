@@ -1332,7 +1332,13 @@ function leaveRoom(silent){
   if(!silent){const ji=$('joinCodeInput');if(ji)ji.value=''} /* Recent chip leave/fail par gayab nahi hota */
   intentionalLeave=true;createProbeToken++;
   clearTimeout(migrationTimer);migrationTimer=null;stopMigrationReconnect();hostLostSince=0;
-  if(!silent)clearActiveRoomSession();
+  /* BUILD 158: active-room session hamesha clear karo, silent leave par bhi.
+     Pehle newer-tab kick / room-not-found (silent leave) ke baad session
+     bacha rehta tha, isliye purani tab reload karte hi init() usi room me
+     dobara host bankar ghus jati thi (nayi tab ko kick karke). Create/join
+     room confirm hote hi session dobara save kar dete hain, isliye asli
+     refresh-rejoin par koi asar nahi. */
+  clearActiveRoomSession();
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
   Object.values(graceTimers).forEach(t=>clearTimeout(t));graceTimers={};lastSeenAt={};
   setConnStatus('');
