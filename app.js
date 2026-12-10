@@ -989,7 +989,7 @@ function createRoom(codeOverride,opts){
       toast('Connection library failed to load — check internet')});
   });
 }
-function probeExistingHost(code,token,cb){
+function probeExistingHost(code,token,cb,waitMs){
   let done=false,clients=[];
   /* BUILD 75: probe pehle connect+subscribe ke baad 1s aur rukta tha,
      phir host saare broker dobara connect karta tha. Ab retained
@@ -998,16 +998,16 @@ function probeExistingHost(code,token,cb){
      cap 3s se 1.8s, aur not-found par clients host ko mil jate hain. */
   const finish=found=>{
     if(done)return;done=true;
-    if(found||token!==createProbeToken){
+    if(found||(token>0&&token!==createProbeToken)){
       clients.forEach(c=>{try{c.end(true)}catch(e){}});cb(found);
     }else cb(false,clients);
   };
   ensureMqtt(()=>{
-    if(token!==createProbeToken){finish(false);return}
+    if(token>0&&token!==createProbeToken){finish(false);return}
     const base='dg2drawguess/room/'+String(code).toLowerCase();
     clients=mqttConnectAll(client=>{
       client.subscribe(base+'/host',{qos:1},err=>{
-        if(!err)setTimeout(()=>finish(false),400);
+        if(!err)setTimeout(()=>finish(false),waitMs||400);
       });
       if(client._dgProbeBound)return;client._dgProbeBound=true;
       client.on('message',(topic,payload)=>{
@@ -1019,7 +1019,7 @@ function probeExistingHost(code,token,cb){
         }catch(e){}
       });
     },()=>finish(false));
-    setTimeout(()=>finish(false),1800);
+    setTimeout(()=>finish(false),(waitMs||400)+2200);
   },()=>finish(false));
 }
 function startHostPeer(attempt){
@@ -1069,7 +1069,26 @@ function startHostPeer(attempt){
     }else{setRoomBusy(false);toast('Connection problem: '+((e&&e.type)||'unknown'))}
   });
 }
+let joinProbeSeq=0;
 function joinRoom(code){
+  if(roomActionBusy){toast('Please wait…');return}
+  if(!ensureName())return;
+  const roomParam=/[?&]room=([A-Za-z0-9]{5})/.exec(String(code||''));
+  const clean=normalizeShortCode(roomParam?roomParam[1]:code);
+  if(!isShortCode(clean)){toast('Enter the 5-character room code or invite link');return}
+  if(clean===roomCodeForUid(friendCode)&&!demotingHost){createRoom();return}
+  if(demotingHost){startJoinRoom(clean);return}
+  /* Room exist hi nahi karta to Joining screen nahi dikhayenge:
+     pehle host heartbeat probe, na mile to seedha home. */
+  const seq=++joinProbeSeq;
+  toast('Room check kar raha hoon…');
+  probeExistingHost(clean,-seq,found=>{
+    if(seq!==joinProbeSeq)return;
+    if(found)startJoinRoom(clean);
+    else{toast('Ye room exist nahi karta — home par bhej raha hoon');showScreen('home',false)}
+  },1600);
+}
+function startJoinRoom(code){
   if(roomActionBusy){toast('Please wait…');return}
   if(!demotingHost)createIntent=false;
   if(!ensureName())return;
@@ -1098,7 +1117,7 @@ function joinRoom(code){
       toast('Room join nahi hua — code check karo, ya host room me hai ya nahi dekho.');
       leaveRoom(true);showScreen('home',false);
     }
-  },45000);
+  },15000);
   /* MQTT data transport turant parallel (PeerJS ke saath race, host
      dedupe karta hai) — ek transport atke to dusra join kar dega. */
   startMqttGuest();
@@ -3648,18 +3667,4 @@ document.addEventListener('visibilitychange',()=>{
       });
     },{passive:true});
   }
-})();
-
-/* Floating drawing elements: hover par halki alag sound (audio pehle
-   user interaction se unlock hota hai; mute/volume respect hota hai). */
-(function(){
-  let lastHoverAt=0;
-  document.querySelectorAll('.float-el').forEach(function(el){
-    el.addEventListener('mouseenter',function(){
-      const now=Date.now();
-      if(now-lastHoverAt<180||muted||volume<=0||!audioUnlocked)return;
-      lastHoverAt=now;
-      beep(+(el.dataset.note||660),.09,'triangle',0,.28);
-    });
-  });
 })();
