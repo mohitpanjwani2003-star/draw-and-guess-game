@@ -2873,3 +2873,25 @@ select option{background:#232a62;color:#fff}
    top/z-index wahi, poori pill dikhegi. */
 #screen-game .player-row .p-name{overflow-wrap:normal!important;
   word-break:normal!important}
+
+/* BUILD 20261210-213: (1) player row ek hi line — rank, avatar, naam,
+   points, badges sab aligned; points naam ke neeche nahi, (You) wrap
+   nahi. Naam lamba ho to ellipsis, points hamesha poore dikhenge.
+   (2) glass theme bache hue surfaces par bhi: conn-status pill, secret
+   banner, blueprint buttons — wahi blur/colour, opaque alag nahi. */
+#screen-game .player-row .p-info{display:flex!important;align-items:baseline!important;
+  gap:6px!important;flex:1!important;min-width:0!important}
+#screen-game .player-row .p-name{display:inline!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
+#screen-game .player-row .p-score{display:inline!important;white-space:nowrap!important;
+  flex:none!important;margin-top:0!important}
+#screen-game .player-row .p-badges{flex:none!important;white-space:nowrap!important}
+.conn-status,.secret-word-banner,.blueprint-btn{
+  -webkit-backdrop-filter:var(--dg-glass-blur)!important;
+  backdrop-filter:var(--dg-glass-blur)!important}
+.conn-status{background-color:rgba(180,83,9,.55)!important;color:#fff!important;
+  border:1px solid var(--dg-glass-border)!important}
+.secret-word-banner{background-color:rgba(255,214,10,.55)!important;color:#2b2100!important;
+  border:1px solid var(--dg-glass-border)!important}
+.blueprint-btn{background:var(--dg-inner-bg)!important;color:var(--dg-text)!important;
+  border:1px solid var(--dg-inner-border)!important}

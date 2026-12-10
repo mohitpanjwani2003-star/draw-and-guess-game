@@ -278,8 +278,8 @@ document.addEventListener('pointerdown',unlockAudio,{capture:true});
 document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 document.addEventListener('touchend',unlockAudio,{capture:true,passive:true});
 /* iPhone: HTML audio fallback (WebAudio silent-switch par band ho sakta hai) */
-let clickAudio=null;
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;if(!(e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]')))return;try{clickAudio=clickAudio||new Audio('assets/click.wav');clickAudio.volume=Math.min(1,(volume||80)/100);clickAudio.currentTime=0;clickAudio.play().catch(()=>{})}catch(e){}},{capture:true});
+let clickAudio=null,lastPointerSoundAt=0,lastPointerSoundEl=null;
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]');if(!_t)return;lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;try{clickAudio=clickAudio||new Audio('assets/click.wav');clickAudio.volume=Math.min(1,(volume||80)/100);clickAudio.currentTime=0;clickAudio.play().catch(()=>{})}catch(e){}},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -333,6 +333,9 @@ const sfx={
 /* Sab me sounds: har button/menu click aur settings change par halka sound. */
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('button,a,[role="button"],.menu-btn,.big-btn');
+  /* BUILD 213: pointerdown par click.wav baj chuka ho to click par
+     dusra beep nahi — har button par double sound band. */
+  if(b&&lastPointerSoundEl===b&&Date.now()-lastPointerSoundAt<600)return;
   if(b){const t=(b.textContent||'')+' '+(b.className||'')+' '+(b.id||'');
     if(/close|cancel|modal-x|wood-x|×/i.test(t))sfx.closeBtn();
     else if(/back|leave/i.test(t))sfx.backBtn();
@@ -583,6 +586,7 @@ $('inviteCopyLinkBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 
 /* ---------- game state / networking ---------- */
 let peer=null,hostConn=null,guestConns={}; // host: peerId->conn
+let mirrorConns=[]; // BUILD 213: creator ki dusri tab (same UID) — updates milte rahein, dead lobby nahi
 let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0;
 let graceTimers={},lastSeenAt={};let lastStateSeq=0,lastActionsSeq=0,actionsSeq=0; // host: playerId -> timers / last heartbeat
 let isHost=false,inRoom=false,roomCode='',myId='';
@@ -1481,7 +1485,7 @@ function leaveRoom(silent){
   setConnStatus('');
   if(typeof cleanupVoice==='function')cleanupVoice();
   [mqttGuestConn,peerGuestConn].forEach(c=>{if(c)clearInterval(c._joinTimer)});
-  guestConns={};hostConn=null;peer=null;peerGuestConn=null;
+  guestConns={};mirrorConns=[];hostConn=null;peer=null;peerGuestConn=null;
   clearPublicRoom();roomPublic=false;
   /* Migration/leave message flush hone do, phir MQTT band karo. */
   const _mh=mqttHostClients,_mg=mqttGuestClients;
@@ -1568,7 +1572,7 @@ function quickPlay(){
       clients.forEach(c=>{try{c.end(true)}catch(e){}});
       const now=Date.now();
       const rooms=[...found.values()].filter(r=>r&&isShortCode(normalizeShortCode(r.roomCode))&&
-        normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&
+        normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&r.instanceId!==myInstanceId&&
         r.phase!=='podium'&&(r.players||1)<(r.maxPlayers||8)&&now-(r.ts||0)<25000)
         .sort((a,b)=>(b.players||0)-(a.players||0));
       if(rooms.length){toast('⚡ Public room found — joining');joinRoom(rooms[0].roomCode)}
@@ -1636,6 +1640,13 @@ function hostOnData(conn,data){
          state is tab ko mat bhejo — late joiner ko poora word dikh
          jata tha. Hints wali state hi jayegi. */
       try{conn.send({type:'state',state:sanitizedState(_hostRow.id,true)})}catch(e){}
+      /* BUILD 213: pehle ye tab sirf ek state lekar atak jati thi (koi
+         update nahi — lobby stuck + blank canvas). Ab mirror list me
+         rakho: har state/chat/action/tick milega, word hamesha hidden. */
+      if(!mirrorConns.includes(conn)){mirrorConns.push(conn);
+        const _drop=()=>{mirrorConns=mirrorConns.filter(c=>c!==conn)};
+        conn.on('close',_drop);conn.on('error',_drop)}
+      try{conn.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}
       return;
     }
     /* DEDUPE by UID + session identity: a refresh/rejoin must reclaim the
@@ -1743,7 +1754,7 @@ function hostOnData(conn,data){
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
     if(JSON.stringify(data.actions)!==JSON.stringify(actions)){
-      actions=data.actions;redoStack=[];redrawAll();updateUndoRedoBtns();
+      actions=data.actions;redoStack=[];redrawAll();updateUndoRedoBtns();scheduleHostSnapshot();
       Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:++actionsSeq})}catch(e){}}});
     }
   }
@@ -1825,10 +1836,13 @@ function broadcastState(){
   scheduleHostSnapshot();
   state._seq=(state._seq||0)+1;
   Object.entries(guestConns).forEach(([id,conn])=>{try{conn.send({type:'state',state:sanitizedState(id)})}catch(e){}});
+  mirrorConns=mirrorConns.filter(c=>c&&!c._closed);
+  mirrorConns.forEach(c=>{try{c.send({type:'state',state:sanitizedState(myId,true)})}catch(e){}});
   renderState(sanitizedState(myId));
 }
 function broadcastChat(msg){
   Object.values(guestConns).forEach(c=>{try{c.send({type:'chat',msg:msg})}catch(e){}});
+  mirrorConns.forEach(c=>{try{c.send({type:'chat',msg:msg})}catch(e){}});
   addChat(msg);
 }
 function sendTo(id,msg){const c=guestConns[id];if(c){try{c.send(msg)}catch(e){}}else if(id===myId)guestOnData(msg)}
@@ -2024,7 +2038,12 @@ const _guessCooldown={};
 function handleGuess(p,text){
   text=String(text||'').trim().slice(0,60);if(!text)return;
   const _now=Date.now();
-  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<250&&!/^(12345|6789)$/.test(text))return;
+  /* BUILD 213: sahi guess cooldown me silently drop nahi hoga —
+     points/message hamesha turant. Secret codes bhi bypass. */
+  const _gNorm=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  const _wNorm=state.word?String(state.word).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim():'';
+  const _isExact=_wNorm&&_gNorm.replace(/ /g,'')===_wNorm.replace(/ /g,'');
+  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<250&&!_isExact&&!/^(12345|6789)$/.test(text))return;
   _guessCooldown[p.id]=_now;
   /* Secret reveal (Mohit): chat me exact '12345' (ya 'one two three four five')
      likhne wale ko SIRF usi ki screen par current word private dikhega.
@@ -2187,18 +2206,26 @@ window.addEventListener('online',()=>{
   else if(!isHost&&hostConn&&hostConn._sendJoin)hostConn._sendJoin(true);
 });
 /* host clock */
+let _lastResyncAt=0;
 setInterval(()=>{
   if(!isHost||!state||!inRoom)return;
+  /* BUILD 213: periodic resync — ek state message kho jaye to guest
+     lobby me atka nahi rahega; 12s me fresh state mil jayega. */
+  if(Date.now()-_lastResyncAt>12000){_lastResyncAt=Date.now();broadcastState()}
   if(['choosing','drawing','turnEnd','podium'].includes(state.phase)){
     const left=Math.max(0,Math.ceil((state.endsAt-Date.now())/1000));
     if(left!==state.timeLeft){
       state.timeLeft=left;
       const revealedBefore=state.revealed.length;
       timerTickSound(left,state.phase);if(state.phase==='drawing')hintSchedule();
-      if(state.revealed.length!==revealedBefore)broadcastState();
+      if(state.revealed.length!==revealedBefore){broadcastState();
+        /* BUILD 213: hint wale second guest ka timer tick miss hota tha */
+        Object.values(guestConns).forEach(c=>{try{c.send({type:'tick',timeLeft:left})}catch(e){}});
+        mirrorConns.forEach(c=>{try{c.send({type:'tick',timeLeft:left})}catch(e){}});}
       else{
         // Lightweight tick instead of full state every second.
         Object.values(guestConns).forEach(c=>{try{c.send({type:'tick',timeLeft:left})}catch(e){}});
+        mirrorConns.forEach(c=>{try{c.send({type:'tick',timeLeft:left})}catch(e){}});
         $('timerText').textContent=left;
       }
     }
@@ -2314,7 +2341,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
   hostConn=null;peerGuestConn=null;mqttGuestConn=null;
   mqttGuestClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttGuestClients=[];
   mqttGuestActive=false;mqttGuestTried=false;
-  guestConns={};graceTimers={};lastSeenAt={};
+  guestConns={};mirrorConns=[];graceTimers={};lastSeenAt={};
   if(_oldPeer)try{_oldPeer.destroy()}catch(e){}
   saveActiveRoomSession(true);saveRecentJoinCode(roomCode);
   setRoomConfirmed(true);setConnStatus('');setRoomBusy(false);
@@ -2388,9 +2415,10 @@ function guestOnData(data,conn){
       timerTickSound(data.timeLeft,state.phase)}
     return;
   }
-  if(data.type==='joined'){if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}}
+  if(data.type==='joined'){reconnectAttempts=0;if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}}
   else if(data.type==='state'){
     const _ep=(data.state&&data.state.hostEpoch)||0;
+    const _epochUp=_ep>knownHostEpoch;
     if(_ep<knownHostEpoch)return; // purane host ka stale state
     if(_ep>knownHostEpoch){
       knownHostEpoch=_ep;hostEpoch=_ep;hostLostSince=0;
@@ -2399,7 +2427,13 @@ function guestOnData(data,conn){
       const _nh=data.state.players.find(p=>p.host);
       addChat({kind:'system',text:'New host: '+(_nh?_nh.name:'?')+' — the game continues!'});
     }
+    /* BUILD 213: purana state der se aaye to game se lobby par regress
+       nahi — same epoch me chhota _seq ignore. Naye host (epoch up)
+       par seq reset. */
+    if(_epochUp)lastStateSeq=0;
+    if(data.state._seq&&data.state._seq<lastStateSeq)return;
     if(data.state._seq)lastStateSeq=data.state._seq;
+    reconnectAttempts=0;
     state=data.state;
     if(state&&state.youId)myId=state.youId;
     if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
@@ -2530,6 +2564,7 @@ function broadcastActions(){
   if(isHost)scheduleHostSnapshot();
   actionsSeq++;
   Object.values(guestConns).forEach(c=>{try{c.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}});
+  mirrorConns.forEach(c=>{try{c.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}});
   redrawAll();
 }
 function updateUndoRedoBtns(){
@@ -2563,10 +2598,14 @@ function applyAction(action,fromGuest){
   }
   updateUndoRedoBtns();
   if(isHost){
+    /* BUILD 213: guest-drawer ke strokes par bhi snapshot schedule —
+       pehle host refresh par canvas purana/blank restore hota tha. */
+    scheduleHostSnapshot();
     actionsSeq++;
     Object.entries(guestConns).forEach(([id,c])=>{
       try{c.send({type:'action',action:action,seq:actionsSeq})}catch(e){}
     });
+    mirrorConns.forEach(c=>{try{c.send({type:'action',action:action,seq:actionsSeq})}catch(e){}});
   }
 }
 function emitAction(action){
@@ -3534,8 +3573,7 @@ function renderState(s){
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
-      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><br>
-      <span class="p-score">${effScore(p)} points</span></span>
+      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><span class="p-score">${effScore(p)} points</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.onclick=()=>openProfile(p);
     ul.appendChild(li);
@@ -3583,7 +3621,7 @@ function renderState(s){
 }
 function renderOverlay(s){
   const ov=$('overlay');
-  const osig=s.phase+'|'+s.drawerId+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score).join(',');
+  const osig=s.phase+'|'+(isHost?'H':'G')+'|'+s.drawerId+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score).join(',');
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
