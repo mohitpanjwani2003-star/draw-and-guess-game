@@ -3770,3 +3770,11 @@ document.addEventListener('visibilitychange',()=>{
       c.style.setProperty('--tilt-x','0deg');c.style.setProperty('--tilt-y','0deg')});
   },true);
 })();
+
+/* BUILD 20261210-134: Invite/Leave ko upar wale glass (topnav) me rakho */
+(function(){
+  var nav=document.querySelector('.topnav .nav-actions');
+  var inv=document.getElementById('inviteInGameBtn');
+  var leave=document.getElementById('leaveRoomBtn');
+  if(nav&&inv&&leave){nav.insertBefore(leave,nav.firstChild);nav.insertBefore(inv,nav.firstChild);}
+})();
