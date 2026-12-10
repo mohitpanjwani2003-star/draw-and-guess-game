@@ -587,7 +587,7 @@ $('inviteCopyLinkBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 /* ---------- game state / networking ---------- */
 let peer=null,hostConn=null,guestConns={}; // host: peerId->conn
 let mirrorConns=[]; // BUILD 213: creator ki dusri tab (same UID) — updates milte rahein, dead lobby nahi
-let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0;
+let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0,lastStateAt=0; // BUILD 224: last state/tick (heartbeat se alag)
 let graceTimers={},lastSeenAt={};let lastStateSeq=0,lastActionsSeq=0,actionsSeq=0; // host: playerId -> timers / last heartbeat
 let isHost=false,inRoom=false,roomCode='',myId='';
 let hostEpoch=0,knownHostEpoch=0,hostLostSince=0,migrationTimer=null,migrationReconnectTimer=null,migrationTargetEpoch=0,demotingHost=false,createProbeToken=0;
@@ -2145,7 +2145,9 @@ function nextRoundOrPodium(){
 function showPodium(){
   state.phase='podium';state.endsAt=Date.now()+15000;state.timeLeft=15;
   const sorted=state.players.slice().sort((a,b)=>b.score-a.score);
-  const _tops=sorted.filter(p=>sorted[0]&&p.score===sorted[0].score);
+  const _seenTop=new Set();
+  const _tops=sorted.filter(p=>{if(!sorted[0]||p.score!==sorted[0].score)return false;
+    const k=normalizeShortCode(p.friendCode)||p.id;if(_seenTop.has(k))return false;_seenTop.add(k);return true}); // BUILD 224: duplicate naam winner chat me nahi
   if(_tops.length&&!state.winnerCounted){state.winnerCounted=true;_tops.forEach(p=>p.wins=(p.wins||0)+1)}
   if(_tops.length)broadcastChat({kind:'winner',text:_tops.map(p=>p.name).join(' & ')+' won with a score of '+sorted[0].score+'!'});
   broadcastState();
@@ -2167,9 +2169,17 @@ setInterval(()=>{
     });
   }else if(roomConfirmed){
     if(hostConn&&hostConn.open){try{hostConn.send({type:'ping'})}catch(e){}}
+    /* BUILD 224: host heartbeat aa raha ho par state/tick band ho
+       (rejoin ke baad host ki conn mapping purani tab par atki) to
+       screen freeze ho jati thi — confirm-join resend karke host ko
+       row isi conn par switch + fresh state bhejne par majboor karo. */
+    if(state&&['choosing','drawing','turnEnd','podium'].includes(state.phase)&&
+       lastStateAt&&Date.now()-lastStateAt>9000&&hostConn&&hostConn._sendJoin)
+      hostConn._sendJoin(true);
     /* Host net gaya / leave ho gaya: room band nahi hoga, ownership
-       agle player ke paas jayegi (checkHostLost election karta hai). */
-    if(lastHostPong&&Date.now()-lastHostPong>20000)checkHostLost();
+       agle player ke paas jayegi (checkHostLost election karta hai).
+       BUILD 224: 20s->14s (heartbeat/ping har 5s, 3 miss = gaya). */
+    if(lastHostPong&&Date.now()-lastHostPong>14000)checkHostLost();
   }
 },5000);
 /* BUILD 207: guest tab band/refresh ho to host ko turant batao taaki
@@ -2306,9 +2316,9 @@ function checkHostLost(){
   migrationTimer=setTimeout(()=>{
     migrationTimer=null;
     if(isHost||!inRoom||intentionalLeave)return;
-    if(Date.now()-lastHostPong<=20000){hostLostSince=0;return} // host wapas aa gaya
+    if(Date.now()-lastHostPong<=14000){hostLostSince=0;return} // host wapas aa gaya
     promoteToHost();
-  },3000+rank*8000);
+  },2500+rank*3500); // BUILD 224: rank delay 8s->3.5s, blank-canvas wait kam
 }
 function cancelHostLost(){
   if(!hostLostSince)return;
@@ -2427,12 +2437,12 @@ function guestOnData(data,conn){
   }
   if(data.type==='ping'){const _c=(conn&&conn.open)?conn:hostConn;if(_c&&_c.open)try{_c.send({type:'pong'})}catch(e){}return}
   if(data.type==='pong'){lastHostPong=Date.now();return}
-  if(data.type==='tick'){
+  if(data.type==='tick'){lastStateAt=Date.now();
     if(state){state.timeLeft=data.timeLeft;$('timerText').textContent=data.timeLeft;
       timerTickSound(data.timeLeft,state.phase)}
     return;
   }
-  if(data.type==='joined'){reconnectAttempts=0;if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}}
+  if(data.type==='joined'){lastStateAt=Date.now();reconnectAttempts=0;if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}}
   else if(data.type==='state'){
     const _ep=(data.state&&data.state.hostEpoch)||0;
     const _epochUp=_ep>knownHostEpoch;
@@ -2450,7 +2460,7 @@ function guestOnData(data,conn){
     if(_epochUp)lastStateSeq=0;
     if(data.state._seq&&data.state._seq<lastStateSeq)return;
     if(data.state._seq)lastStateSeq=data.state._seq;
-    reconnectAttempts=0;
+    lastStateAt=Date.now();reconnectAttempts=0;
     state=data.state;
     if(state&&state.youId)myId=state.youId;
     if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
