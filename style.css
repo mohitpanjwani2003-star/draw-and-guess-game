@@ -2204,7 +2204,7 @@ body.on-home .profile-chip{background:rgba(255,255,255,.35)!important;color:#173
   #screen-home .home-dock .dock-btn span{font-size:17px!important}
 }
 
-/* ===== BUILD 20261210-122: home = approved preview artwork 1:1 =====
+/* ===== BUILD 20261210-123: home = approved preview artwork 1:1 =====
    Artwork itself is the home screen; transparent hotspots sit exactly
    over its PLAY / rows and proxy to the existing buttons/handlers. */
 body.on-home{background:#141b45!important}
@@ -2215,7 +2215,7 @@ body.on-home main{padding:0!important;margin:0!important;display:block!important
 .home-art{position:absolute;inset:0;overflow:hidden;background:#141b45}
 .home-art-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:max(100vw,56.5dvh);aspect-ratio:1184/2096;
-  background:url("assets/home-phone.jpg?v=20261210-122") center/100% 100% no-repeat}
+  background:url("assets/home-phone.jpg?v=20261210-123") center/100% 100% no-repeat}
 .hotspot{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;
   border-radius:999px;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .08s}
 .hotspot:active{background:rgba(255,255,255,.18);transform:scale(.97)}
@@ -2227,7 +2227,7 @@ body.on-home main{padding:0!important;margin:0!important;display:block!important
 .hs-options{left:25.7%;top:63.2%;width:49%;height:6.1%}
 @media(min-aspect-ratio:1/1){
   .home-art-stage{width:max(100vw,177dvh);aspect-ratio:2096/1184;
-    background-image:url("assets/home-pc.jpg?v=20261210-122")}
+    background-image:url("assets/home-pc.jpg?v=20261210-123")}
   /* PC artwork button boxes (% of 2096x1184) */
   .hs-play{left:39.3%;top:40.4%;width:21.1%;height:13.8%}
   .hs-how{left:38.8%;top:56.4%;width:21.6%;height:7.8%}
@@ -2235,7 +2235,7 @@ body.on-home main{padding:0!important;margin:0!important;display:block!important
   .hs-options{left:38.7%;top:74.4%;width:21.7%;height:7.9%}
 }
 
-/* ===== BUILD 20261210-122: home animation layer =====
+/* ===== BUILD 20261210-123: home animation layer =====
    Buttons: hover shine/glow/scale, press bounce, PLAY pulse.
    Elements: hover glow + sound zones (NO duplicate cutout layers).
    Bulb: click toggles dim overlay. Whole artwork: subtle parallax,
@@ -2297,7 +2297,7 @@ body.on-home main{padding:0!important;margin:0!important;display:block!important
   .hotspot,.el-zone::after,.bulb-dim{transition:none}
 }
 
-/* BUILD 20261210-122: phone lobby fit, no left/right clipping */
+/* BUILD 20261210-123: phone lobby fit, no left/right clipping */
 html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:640px){
   body.in-game-screen main{width:100%;max-width:100%;padding:0 6px!important}
@@ -2320,7 +2320,7 @@ html,body{max-width:100%;overflow-x:hidden}
   .custom-words textarea{max-width:100%}
 }
 
-/* BUILD 20261210-122: popups/Options = same transparent glass as home */
+/* BUILD 20261210-123: popups/Options = same transparent glass as home */
 .home-popup,.play-panel.home-popup,.modal-card{
   background:rgba(35,42,98,.44)!important;
   border:1px solid rgba(255,255,255,.42)!important;border-radius:26px!important;
@@ -2335,11 +2335,11 @@ body:has(.home-popup:not(.hidden))::after{background:rgba(5,8,35,.30)!important}
   background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.38)!important;color:#fff!important}
 body:has(#screen-settings:not(.hidden)) .topnav{display:none!important}
 body:has(#screen-settings:not(.hidden)) .bg{
-  background-image:url("assets/home-phone.jpg?v=20261210-122")!important;
+  background-image:url("assets/home-phone.jpg?v=20261210-123")!important;
   background-size:cover!important;background-position:center!important;animation:none!important}
 @media(min-aspect-ratio:1/1){
   body:has(#screen-settings:not(.hidden)) .bg{
-    background-image:url("assets/home-pc.jpg?v=20261210-122")!important}}
+    background-image:url("assets/home-pc.jpg?v=20261210-123")!important}}
 #screen-settings{padding:14px 10px calc(18px + env(safe-area-inset-bottom))}
 #screen-settings .card{position:relative;width:min(92vw,440px)!important;max-height:calc(100dvh - 28px);
   overflow-y:auto;padding:20px!important;
@@ -2355,7 +2355,7 @@ body:has(#screen-settings:not(.hidden)) .bg{
 #screen-settings input:not([type=range]):not([type=checkbox]){
   background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.32)!important;color:#fff!important}
 
-/* BUILD 20261210-122: glass popup/Options size chhota, phone-fit */
+/* BUILD 20261210-123: glass popup/Options size chhota, phone-fit */
 .home-popup,.play-panel.home-popup{
   width:min(82vw,360px)!important;max-height:min(76dvh,620px)!important;
   padding:16px!important;border-radius:24px!important}
@@ -2380,7 +2380,7 @@ body:has(#screen-settings:not(.hidden)) .bg{
   #screen-settings .avatar-preview{width:68px!important;height:68px!important}
 }
 
-/* BUILD 20261210-122: glass size = home glass jitna, saaf chhota */
+/* BUILD 20261210-123: glass size = home glass jitna, saaf chhota */
 .home-popup,.play-panel.home-popup{
   width:min(72vw,340px)!important;max-height:min(68dvh,560px)!important;
   padding:14px!important;border-radius:22px!important;font-size:14px!important}
@@ -2411,7 +2411,7 @@ body:has(#screen-settings:not(.hidden)) .bg{
 #screen-settings .check-row{font-size:11px!important}
 #screen-settings .big-btn{min-height:42px!important;font-size:15px!important}
 
-/* BUILD 20261210-122: naya glass khule to peeche ka home glass na dikhe */
+/* BUILD 20261210-123: naya glass khule to peeche ka home glass na dikhe */
 body:has(.home-popup:not(.hidden))::after{
   background:rgba(8,10,42,.78)!important;
   -webkit-backdrop-filter:blur(12px) saturate(130%)!important;
@@ -2422,7 +2422,7 @@ body:has(.home-popup:not(.hidden))::after{
   -webkit-backdrop-filter:blur(10px) saturate(130%);
   backdrop-filter:blur(10px) saturate(130%)}
 
-/* BUILD 20261210-122: Options glass asal compact size */
+/* BUILD 20261210-123: Options glass asal compact size */
 #screen-settings{padding:8px!important}
 #screen-settings .card{
   width:min(72vw,330px)!important;padding:12px!important;border-radius:20px!important}
@@ -2445,11 +2445,11 @@ body:has(.home-popup:not(.hidden))::after{
 #screen-settings .big-btn{min-height:40px!important;padding:8px!important;
   margin:6px 0 0!important;font-size:14px!important;border-radius:13px!important}
 
-/* BUILD 20261210-122: Options glass screen ke center me */
+/* BUILD 20261210-123: Options glass screen ke center me */
 #screen-settings{min-height:100dvh!important;justify-content:center!important;
   align-items:center!important;padding:12px 8px!important}
 
-/* BUILD 20261210-122: sab glass home page jaisa saaf transparent */
+/* BUILD 20261210-123: sab glass home page jaisa saaf transparent */
 .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
 body.in-lobby .lobby-panel,body.in-lobby #screen-game .canvas-panel,
 body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel,
@@ -2468,7 +2468,7 @@ body:has(.home-popup:not(.hidden))::after{
   -webkit-backdrop-filter:blur(7px) saturate(135%)!important;
   backdrop-filter:blur(7px) saturate(135%)!important}
 
-/* BUILD 20261210-122: home jaisa border + edge texture har glass par */
+/* BUILD 20261210-123: home jaisa border + edge texture har glass par */
 .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
 body.in-lobby .lobby-panel{
   border:1.5px solid rgba(255,255,255,.72)!important;
@@ -2479,7 +2479,7 @@ body.in-lobby .lobby-panel{
   background-size:100% 100%,100% 100%!important;
   background-repeat:no-repeat!important;background-position:center!important}
 
-/* BUILD 20261210-122: texture home screen jaisa - pencils, palette, leaves */
+/* BUILD 20261210-123: texture home screen jaisa - pencils, palette, leaves */
 .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
 body.in-lobby .lobby-panel{
   background-image:
@@ -2488,13 +2488,13 @@ body.in-lobby .lobby-panel{
   background-size:100% 100%,100% 100%!important;
   background-repeat:no-repeat!important;background-position:center!important}
 
-/* BUILD 20261210-122: texture corner me, title/button se takraye nahi */
+/* BUILD 20261210-123: texture corner me, title/button se takraye nahi */
 .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
 body.in-lobby .lobby-panel{
   background-size:118% 150%,100% 100%!important;
   background-position:center 42%,center!important}
 
-/* BUILD 20261210-122: fake pencils/palette hatao, sirf home jaisa safed edge texture */
+/* BUILD 20261210-123: fake pencils/palette hatao, sirf home jaisa safed edge texture */
 .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
 body.in-lobby .lobby-panel{
   background-image:
@@ -2503,7 +2503,7 @@ body.in-lobby .lobby-panel{
   background-size:100% 100%,100% 100%!important;
   background-position:center,center!important;background-repeat:no-repeat!important}
 
-/* BUILD 20261210-122: home jaisa bareek border texture, saaf glass */
+/* BUILD 20261210-123: home jaisa bareek border texture, saaf glass */
 .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
 body.in-lobby .lobby-panel{
   border:1px solid rgba(255,255,255,.48)!important;outline:none!important;
@@ -2516,7 +2516,7 @@ body.in-lobby .lobby-panel{
   box-shadow:0 12px 36px rgba(3,6,30,.24),inset 0 1px 0 rgba(255,255,255,.38),
     inset 0 0 22px rgba(255,255,255,.06)!important}
 
-/* BUILD 20261210-122: asli home glass ke border texture strips */
+/* BUILD 20261210-123: asli home glass ke border texture strips */
 .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
 body.in-lobby .lobby-panel{
   background-image:
@@ -2526,3 +2526,12 @@ body.in-lobby .lobby-panel{
   background-size:34px 100%,34px 100%,100% 52px,100% 100%!important;
   background-position:left top,right top,left bottom,center!important;
   background-repeat:no-repeat!important}
+
+/* BUILD 20261210-123: photo strips hatao, bareek safed border texture wapas */
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+body.in-lobby .lobby-panel{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(255,255,255,.055),rgba(160,190,255,.025) 45%,rgba(255,190,230,.03))!important;
+  background-size:100% 100%,100% 100%!important;
+  background-position:center,center!important;background-repeat:no-repeat!important}
