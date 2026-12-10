@@ -2903,3 +2903,18 @@ select option{background:#232a62;color:#fff}
 #screen-game .p-avatar{flex:0 0 34px!important;width:34px!important;height:34px!important}
 #screen-game .player-row .p-name{font-size:13px!important}
 #screen-game .player-row .p-score{font-size:11px!important}
+
+/* BUILD 20261210-215: player naam phir bhi kat raha tha (Tester.../T...)
+   — 220px panel me rank+avatar+badges+score ke baad naam ko jagah hi
+   nahi bachi thi. Desktop par players column thoda chauda (chat se
+   28px), row aur compact, naam ko flex priority. Design/glass wahi. */
+@media (min-width:901px){
+  #screen-game .game-grid{grid-template-columns:248px minmax(0,1fr) 292px!important}
+}
+#screen-game .player-row{gap:4px!important;padding:5px 6px!important}
+#screen-game .p-rank{flex:0 0 auto!important;min-width:20px!important;font-size:11px!important}
+#screen-game .p-avatar{flex:0 0 28px!important;width:28px!important;height:28px!important}
+#screen-game .player-row .p-info{gap:5px!important}
+#screen-game .player-row .p-name{flex:1 1 auto!important;font-size:12px!important}
+#screen-game .player-row .p-score{font-size:10px!important}
+#screen-game .player-row .p-badges{font-size:11px!important}
