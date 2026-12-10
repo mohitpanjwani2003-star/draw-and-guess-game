@@ -975,6 +975,17 @@ function createRoom(codeOverride,opts){
   const _probeToken=++createProbeToken;
   probeExistingHost(roomCode,_probeToken,(found,probeClients)=>{
     if(_probeToken!==createProbeToken||!inRoom||!isHost)return;
+    if(found&&roomCode===roomCodeForUid(friendCode)){
+      /* Apna room, apna server: room banane wala hi owner/host hoga.
+         Purana host zyada epoch dekh kar guest ban jayega. */
+      hostEpoch=Math.max(hostEpoch,knownHostEpoch)+1000+Math.floor(Date.now()/1000)%100000;
+      knownHostEpoch=hostEpoch;
+      startMqttHost(probeClients);
+      confirmHostRoom(false);
+      setConnStatus('');
+      ensurePeer(()=>startHostPeer(0),()=>{setRoomBusy(false);setConnStatus('')});
+      return;
+    }
     if(found){
       toast('Room is already running — joining it');
       setRoomBusy(false);demotingHost=true;
