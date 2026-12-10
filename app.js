@@ -427,19 +427,24 @@ function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)'}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
 function startMusic(){
   stopMusic();if(musicVolume<=0)return;
-  const notes=[523,587,659,784,659,587,523,440];
-  musicTimer=setInterval(()=>{
+  const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
+  const playChord=()=>{
     if(musicVolume<=0||!document.body.classList.contains('on-home')){stopMusic();return}
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
       if(audioCtx.state==='suspended')audioCtx.resume();
-      const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
-      o.type='sine';o.frequency.value=notes[musicStep++%notes.length];
-      g.gain.setValueAtTime(musicVolume/100*0.16,t);
-      g.gain.exponentialRampToValueAtTime(0.001,t+0.42);
-      o.connect(g);g.connect(masterGain||audioCtx.destination);o.start(t);o.stop(t+0.45);
+      const t=audioCtx.currentTime;
+      chords[musicStep++%chords.length].forEach(f=>{
+        const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type='sine';o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t);
+        g.gain.exponentialRampToValueAtTime(musicVolume/100*0.07,t+1.2);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+4.2);
+        o.connect(g);g.connect(masterGain||audioCtx.destination);o.start(t);o.stop(t+4.3);
+      });
     }catch(e){}
-  },460);
+  };
+  playChord();musicTimer=setInterval(playChord,4000);
 }
 $('musicInput').value=musicVolume;musicLabel();
 $('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic()};
