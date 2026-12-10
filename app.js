@@ -786,6 +786,30 @@ function handleHostHeartbeat(msg){
   if(!inRoom||!msg||msg.instanceId===myInstanceId)return;
   if(Date.now()-(msg.ts||0)>20000)return;
   if(isHost){
+    /* BUILD 153: apne hi room ka purana instance (same creator UID, purani
+       tab/session) heartbeat bheje to creator host kabhi na khoye.
+       Pehle purane instance ka zyada epoch dekh kar naya creator guest
+       ban jata tha aur room me same naam/UID ke 2 player dikhte the.
+       Naya instance jeetega: purana instance duplicate guest bankar
+       join nahi karega, chup-chaap room chhod dega (migration bhi nahi,
+       warna guest successor host bankar creator se takrayega). */
+    const _sameCreator=msg.friendCode&&
+      normalizeShortCode(msg.friendCode)===normalizeShortCode(friendCode)&&
+      roomCode===roomCodeForUid(friendCode);
+    if(_sameCreator){
+      if((msg.startedAt||0)>myHostStartedAt){
+        if(!demotingHost){
+          demotingHost=true;
+          try{leaveRoom(true);showScreen('home',false);
+            toast('This room is open in a newer tab')}finally{demotingHost=false}
+        }
+      }else if((msg.epoch||0)>=hostEpoch){
+        hostEpoch=(msg.epoch||0)+1000;knownHostEpoch=hostEpoch;
+        if(state)state.hostEpoch=hostEpoch;
+        publishHostHeartbeat();
+      }
+      return;
+    }
     /* Naya host (zyada epoch) aa gaya hai: purana host duplicate na bane,
        guest bankar usi room me join kare. */
     if((msg.epoch||0)>hostEpoch&&!demotingHost){
@@ -1025,8 +1049,13 @@ function probeExistingHost(code,token,cb,waitMs){
         try{
           const env=JSON.parse(payload.toString());
           const m=env&&env.msg;
-          if(m&&m.type==='host-heartbeat'&&m.instanceId!==myInstanceId&&Date.now()-(m.ts||0)<20000)
+          if(m&&m.type==='host-heartbeat'&&m.instanceId!==myInstanceId&&Date.now()-(m.ts||0)<20000){
+            /* BUILD 153: existing host ka epoch yaad rakho, warna creator
+               ka takeover epoch purane host se kam reh jata tha aur
+               creator khud guest ban jata tha. */
+            if((m.epoch||0)>knownHostEpoch)knownHostEpoch=m.epoch||0;
             finish(true);
+          }
         }catch(e){}
       });
     },()=>finish(false));
@@ -1427,6 +1456,16 @@ function hostOnData(conn,data){
   if(data.type==='join'){
     const code=normalizeShortCode(data.friendCode);
     const validCode=isShortCode(code)?code:'';
+    /* BUILD 153: host ke same UID wala join = creator ki purani tab.
+       Use dusra player mat banao (duplicate row + host confusion);
+       sirf joined/state de do, player list me ek hi creator rahega. */
+    const _hostRow=state.players.find(p=>p.host);
+    if(validCode&&_hostRow&&normalizeShortCode(_hostRow.friendCode)===validCode){
+      conn._playerId=_hostRow.id;
+      try{conn.send({type:'joined'})}catch(e){}
+      try{conn.send({type:'state',state:sanitizedState(_hostRow.id)})}catch(e){}
+      return;
+    }
     /* DEDUPE by UID + session identity: a refresh/rejoin must reclaim the
        ONE existing row — never leave a ghost duplicate behind. */
     const matches=state.players.filter(p=>!p.host&&(
@@ -3320,7 +3359,10 @@ function renderState(s){
       .forEach(id=>$(id).disabled=dis);
     $('startGameBtn').disabled=!isHost||!roomConfirmed;
     $('startGameBtn').textContent=isHost?(s.players.filter(p=>p.connected!==false).length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
-    $('lobbyStatus').textContent=s.players.length+' player(s) in room'+(isHost?(s.players.length<2?' — share the room link to start.':' — ready, press Start.'):' — host will start the game.');
+    /* BUILD 153: status bhi connected count par — disconnected ghost ke
+       saath 'ready' aur button par 'Need 2+ players' ek saath nahi. */
+    const _connCount=s.players.filter(p=>p.connected!==false).length;
+    $('lobbyStatus').textContent=_connCount+' player(s) in room'+(isHost?(_connCount<2?' — share the room link to start.':' — ready, press Start.'):' — host will start the game.');
   }
   if(s.phase==='drawing')$('overlay').classList.add('hidden');
   renderOverlay(s);
