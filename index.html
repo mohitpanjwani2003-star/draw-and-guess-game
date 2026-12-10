@@ -14,9 +14,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261210-172">
+<link rel="stylesheet" href="style.css?v=20261210-173">
 <script>
-window.BUILD_VERSION='20261210-172';
+window.BUILD_VERSION='20261210-173';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -28,8 +28,15 @@ window.BUILD_VERSION='20261210-172';
         /* BUILD 75: room ke andar (lobby bhi) reload kabhi nahi — host
            lobby me reload ho jaye to guest ka join fail ho jaata tha.
            Update home par aane par lagega. */
-        var inGame=document.body&&document.body.classList.contains('in-game-screen');
-        if(inGame)return;
+        /* BUILD 173: sirf khaali home par reload. Room se Options/settings
+           khula ho (in-game-screen hat jata hai) ya PLAY popup khula ho to
+           reload room/modal gira deta tha — update baad me lagega. */
+        var b=document.body;
+        if(!b||!b.classList.contains('on-home'))return;
+        var popupOpen=['playPanel','howtoCard','homeBoardsPanel'].some(function(id){
+          var el=document.getElementById(id);
+          return el&&!el.classList.contains('hidden');});
+        if(popupOpen)return;
         var key='dg-reloaded-for',tries=0;
         try{
           var prev=sessionStorage.getItem(key);
@@ -394,6 +401,6 @@ window.BUILD_VERSION='20261210-172';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-172"></script>
+<script src="app.js?v=20261210-173"></script>
 </body>
 </html>
