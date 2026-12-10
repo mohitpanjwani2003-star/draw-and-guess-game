@@ -63,7 +63,7 @@ if(!isNumericUid(friendCode)){
 /* Friend-request feature removed: clear its old saved data. */
 try{['friends','recentPlayers','removedFriendUids'].forEach(k=>localStorage.removeItem('dg2_'+k))}catch(e){}
 let volume=store.get('volume',80), muted=store.get('muted',false);
-if(!muted&&(+volume||0)<80){volume=90;store.set('volume',volume)}
+muted=false;store.set('muted',false);if((+volume||0)<80){volume=90;store.set('volume',volume)}
 let voiceAnnouncements=store.get('voiceAnnouncements',true);
 let musicVolume=store.get('musicVolume',45);
 let mutedPlayers=new Set(store.get('mutedPlayers',[]));
