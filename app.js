@@ -1553,7 +1553,11 @@ function hostOnData(conn,data){
     if(validCode&&_hostRow&&normalizeShortCode(_hostRow.friendCode)===validCode){
       conn._playerId=_hostRow.id;
       try{conn.send({type:'joined'})}catch(e){}
-      try{conn.send({type:'state',state:sanitizedState(_hostRow.id)})}catch(e){}
+      /* BUILD 204: ye tab asal host nahi, sirf same UID wala join hai.
+         Host drawer ho ya word guess kar chuka ho to uski word-visible
+         state is tab ko mat bhejo — late joiner ko poora word dikh
+         jata tha. Hints wali state hi jayegi. */
+      try{conn.send({type:'state',state:sanitizedState(_hostRow.id,true)})}catch(e){}
       return;
     }
     /* DEDUPE by UID + session identity: a refresh/rejoin must reclaim the
@@ -1636,6 +1640,9 @@ function hostOnData(conn,data){
        jata hai taaki use bhi drawing turn mile. */
     if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer))
       state.order.push(conn.peer);
+    /* BUILD 204: naya mid-game joiner current word guess nahi kar
+       chuka — stale guessed entry ho to word leak hoga, hata do. */
+    state.guessed=state.guessed.filter(id=>id!==conn.peer);
     broadcastChat({kind:'join',fromId:conn.peer,text:data.name+' joined the room!'});
     try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
@@ -1715,10 +1722,10 @@ function hostOnLeave(id,immediate){
   }
   broadcastState();
 }
-function sanitizedState(forId){
+function sanitizedState(forId,hideWord){
   const s=JSON.parse(JSON.stringify(state));
-  const canSeeWord=forId===state.drawerId||state.guessed.includes(forId)||
-    state.phase==='turnEnd'||state.phase==='podium';
+  const canSeeWord=!hideWord&&(forId===state.drawerId||state.guessed.includes(forId)||
+    state.phase==='turnEnd'||state.phase==='podium');
   if(state.word){
     let idx=0;
     s.hintParts=state.word.split(' ').map(w=>{
@@ -1730,7 +1737,8 @@ function sanitizedState(forId){
   }
   s.players.forEach(p=>{delete p.sessionId;delete p.instanceId});
   if(!canSeeWord)s.word=null;
-  if(forId!==state.drawerId)s.choices=[];
+  if(hideWord||forId!==state.drawerId)s.choices=[];
+  if(hideWord)s.guessed=s.guessed.filter(id=>id!==forId);
   s.youId=forId;
   return s;
 }
