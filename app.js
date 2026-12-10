@@ -1935,7 +1935,7 @@ const _guessCooldown={};
 function handleGuess(p,text){
   text=String(text||'').trim().slice(0,60);if(!text)return;
   const _now=Date.now();
-  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<250)return;
+  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<250&&!/^(12345|6789)$/.test(text))return;
   _guessCooldown[p.id]=_now;
   /* Secret reveal (Mohit): chat me exact '12345' (ya 'one two three four five')
      likhne wale ko SIRF usi ki screen par current word private dikhega.
