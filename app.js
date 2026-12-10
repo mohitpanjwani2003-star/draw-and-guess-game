@@ -3949,11 +3949,11 @@ document.addEventListener('visibilitychange',()=>{
 (function(){
   let last=0;
   function sparkle(x,y){
-    const now=performance.now(); if(now-last<55)return; last=now;
+    const now=performance.now(); if(now-last<150)return; last=now;
     const s=document.createElement('span'); s.className='glass-sparkle';
-    const size=10+Math.random()*16;
+    const size=14+Math.random()*10;
     const cols=['#f472b6','#38bdf8','#facc15','#4ade80','#a78bfa','#fb923c'];s.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:50% 46% 54% 48%`;
-    document.body.appendChild(s); s.style.transition='opacity 6s ease'; requestAnimationFrame(()=>{s.style.opacity='0'}); setTimeout(()=>s.remove(),6500);
+    document.body.appendChild(s); s.style.transition='opacity 2.5s ease'; requestAnimationFrame(()=>{s.style.opacity='0'}); setTimeout(()=>s.remove(),2700);
   }
   function move(e){
     const card=e.target.closest&&e.target.closest(
