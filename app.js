@@ -165,7 +165,17 @@ function setUsername(name,announce){
   $('nameInput').value=myName;$('settingsNameInput').value=myName;renderIdentity();
   if(announce){if(myName){toast('Username saved: '+myName);}else{toast('Set your username first 🙂');openIdentityPopup()}}
 }
-function saveProfile(){ store.set('name',myName); store.set('avatar',avatar); store.set('friendCode',friendCode); }
+function saveProfile(){ store.set('name',myName); store.set('avatar',avatar); store.set('friendCode',friendCode); syncProfileToRoom(); }
+/* BUILD 183: lobby/game me naam ya avatar badlo to player list turant
+   update ho — pehle naya naam sirf leave/rejoin par dikhta tha. */
+let _profileSyncTimer=null;
+function syncProfileToRoom(){
+  try{
+    if(!inRoom||!myName)return;
+    clearTimeout(_profileSyncTimer);
+    _profileSyncTimer=setTimeout(()=>{try{sendToHost({type:'profile',name:myName,avatar:cleanAvatar(avatar)})}catch(e){}},400);
+  }catch(e){}
+}
 /* One-time identity popup: opened only when an action needs an identity
    and none is set yet. After Save it never shows again. */
 let pendingIdentityAction=null,identitySnapshot=null;
@@ -1611,6 +1621,7 @@ function hostOnData(conn,data){
   }
   else if(data.type==='secret-off')handleSecretOff(p);
   else if(data.type==='mic'){p.mic=!!data.on;if(data.voiceId)p.voiceId=String(data.voiceId);broadcastState()}
+  else if(data.type==='profile'){const _n=String(data.name||'').trim().slice(0,16);if(_n)p.name=_n;if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()}
   else if(data.type==='rate')handleRate(p,data.up);
   else if(data.type==='votekick')handleVoteKick(p,data.targetId);
 }
@@ -2288,6 +2299,7 @@ function sendToHost(msg){
     else if(msg.type==='rate')handleRate(me,msg.up);
     else if(msg.type==='votekick')handleVoteKick(me,msg.targetId);
     else if(msg.type==='secret-off')handleSecretOff(me);
+    else if(msg.type==='profile'){const _n=String(msg.name||'').trim().slice(0,16);if(_n)me.name=_n;if(msg.avatar)me.avatar=cleanAvatar(msg.avatar);broadcastState()}
   }else if(hostConn&&hostConn.open)hostConn.send(msg);
 }
 /* ---------- canvas ---------- */
@@ -3320,7 +3332,7 @@ function hintHTML(s){
 }
 function renderState(s){
   if(!s)return;
-  if(renderState._phase!==s.phase){renderState._phase=s.phase}
+  if(renderState._phase!==s.phase){renderState._phase=s.phase;window.scrollTo({top:0})}
   // host must include hint display for guessers who cannot see word
   $('timerText').textContent=s.phase==='lobby'?0:s.timeLeft;
   $('roundText').textContent=s.phase==='lobby'?'Waiting':('Round '+s.round+' of '+s.settings.rounds);
@@ -3345,7 +3357,7 @@ function renderState(s){
   hintEl.innerHTML=s.phase==='lobby'?'Waiting for players':hintHTML(s);
   if(s.phase==='lobby'||s.phase==='turnEnd'||s.phase==='podium'){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
   if(typeof bpSyncVisibility==='function')bpSyncVisibility(s);
-  $('playerCount').textContent='('+s.players.length+'/'+s.settings.maxPlayers+')';
+  $('playerCount').textContent='('+s.players.filter(p=>p.connected!==false).length+'/'+s.settings.maxPlayers+')';
   // players: score ke hisaab se order (#1 sabse upar). Points badalne
   // par row FLIP animation se upar/neeche slide hoti hai + ▲/▼ nishan.
   const sorted=rankedPlayers(s.players);
@@ -3405,7 +3417,7 @@ function renderState(s){
     /* BUILD 153: status bhi connected count par — disconnected ghost ke
        saath 'ready' aur button par 'Need 2+ players' ek saath nahi. */
     const _connCount=s.players.filter(p=>p.connected!==false).length;
-    $('lobbyStatus').textContent=_connCount+' player(s) in room'+(isHost?(_connCount<2?' — share the room link to start.':' — ready, press Start.'):' — host will start the game.');
+    $('lobbyStatus').textContent=_connCount+(_connCount===1?' player':' players')+' in room'+(isHost?(_connCount<2?' — share the room link to start.':' — ready, press Start.'):' — host will start the game.');
   }
   if(s.phase==='drawing')$('overlay').classList.add('hidden');
   renderOverlay(s);
@@ -3476,7 +3488,7 @@ function renderOverlay(s){
       '<h2 class="victory-title">Victory!</h2>'+
       (top?'<div class="victory-winner"><span class="victory-crown">👑</span>'+
         '<div class="avatar-preview victory-avatar">'+avatarSVG(top.avatar)+'</div></div>'+
-        '<div class="victory-name">'+esc(sorted.filter(p=>p.score===top.score).map(p=>p.name).join(' & '))+' wins!</div>'+
+        '<div class="victory-name">'+esc(sorted.filter(p=>p.score===top.score).map(p=>p.name).join(' & '))+(sorted.filter(p=>p.score===top.score).length>1?' win!':' wins!')+'</div>'+
         '<div class="victory-points">'+top.score+' points</div>':'')+
       '<div class="podium-stand">'+step(sorted[1],2)+step(sorted[0],1)+step(sorted[2],3)+'</div>'+
       (rest.length?'<div class="turn-points victory-rest">'+
