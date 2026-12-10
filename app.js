@@ -1572,7 +1572,13 @@ function quickPlay(){
         r.phase!=='podium'&&(r.players||1)<(r.maxPlayers||8)&&now-(r.ts||0)<25000)
         .sort((a,b)=>(b.players||0)-(a.players||0));
       if(rooms.length){toast('⚡ Public room found — joining');joinRoom(rooms[0].roomCode)}
-      else{toast('⚡ Creating a public waiting room…');createRoom(null,{public:true})}
+      else{toast('⚡ Creating a public waiting room…');
+        /* BUILD 212: public waiting room ko apna deterministic friend-room
+           code mat do — wahi code pehle se live friend room ka ho to dusra
+           host bankar split-room (1/8 alag lobby) ban jata tha. Public room
+           ko fresh random code do, apne code se alag. */
+        let qc=randCode(5);while(qc===roomCodeForUid(friendCode))qc=randCode(5);
+        createRoom(qc,{public:true})}
     };
     ensureMqtt(()=>{
       clients=mqttConnectAll(client=>{
