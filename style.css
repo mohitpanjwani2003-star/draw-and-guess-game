@@ -2937,3 +2937,16 @@ select option{background:#232a62;color:#fff}
   #screen-game .tools-row{margin-top:6px!important}
   #screen-game .tool-btn,#screen-game .brush-dot{width:34px!important;height:34px!important}
 }
+
+/* BUILD 20261210-217: BUILD 216 short-height fix me tool buttons 34px
+   fixed width se labels overlap ho rahe the aur row bottom par clip thi
+   — button width auto (label jitna), canvas reserve 285->335px taaki
+   poori tool row bina scroll/clip dikhe. */
+@media (min-width:901px) and (max-height:760px){
+  #screen-game .canvas-wrap{width:min(100%,calc((100dvh - 335px)*4/3))!important}
+  #screen-game .tool-btn{width:auto!important;min-width:34px!important;
+    height:34px!important;padding:0 9px!important;font-size:12px!important;
+    white-space:nowrap!important}
+  #screen-game .brush-dot{width:34px!important;height:34px!important}
+  #screen-game .tools-row{gap:5px!important;flex-wrap:wrap!important}
+}
