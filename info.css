@@ -54,3 +54,28 @@ a{color:#7cc4ff}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* BUILD 20261210-79: journal visual match — photo-jaisa bg + bada glass card */
+:root{--glass-bg:rgba(18,24,38,.52);--glass-border:rgba(255,255,255,.18);--radius:28px}
+body{background:
+  radial-gradient(620px 380px at 80% 18%,rgba(255,154,64,.50),rgba(255,120,40,.16) 45%,transparent 70%),
+  radial-gradient(700px 420px at 8% 92%,rgba(20,184,166,.32),transparent 65%),
+  radial-gradient(520px 320px at 16% 6%,rgba(56,130,200,.36),transparent 65%),
+  linear-gradient(180deg,#16324e 0%,#2c5a7c 26%,#8a6a58 44%,#c97b4a 52%,#0d4a5c 66%,#06222e 100%);
+  background-attachment:fixed}
+header,footer{background:var(--glass-bg);border:1px solid var(--glass-border);
+  box-shadow:0 18px 44px rgba(2,6,18,.45),inset 0 1px 0 rgba(255,255,255,.20);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+.card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:28px;
+  padding:34px 36px;box-shadow:0 24px 60px rgba(2,6,18,.52),inset 0 1px 0 rgba(255,255,255,.22);
+  -webkit-backdrop-filter:blur(20px) saturate(165%);backdrop-filter:blur(20px) saturate(165%)}
+h1{font-size:34px;font-weight:800;letter-spacing:-.03em;color:#fff}
+h2{font-weight:800;letter-spacing:-.02em;color:#fff}
+.brand{font-weight:800;letter-spacing:-.02em}
+.play{border-radius:14px;padding:13px 22px;font-weight:700;
+  box-shadow:0 12px 28px rgba(10,132,255,.32),inset 0 1px 0 rgba(255,255,255,.25)}
+@media(max-width:640px){
+  .card{padding:24px 22px;border-radius:24px;
+    -webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
+  h1{font-size:28px}
+}
