@@ -3739,3 +3739,30 @@ document.addEventListener('visibilitychange',()=>{
     },{passive:true});
   }
 })();
+
+/* BUILD 20261210-124: mouse/finger move par glass tilt + sparkle */
+(function(){
+  let last=0;
+  function sparkle(x,y){
+    const now=performance.now(); if(now-last<55)return; last=now;
+    const s=document.createElement('span'); s.className='glass-sparkle';
+    const size=10+Math.random()*16;
+    s.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
+    document.body.appendChild(s); setTimeout(()=>s.remove(),780);
+  }
+  function move(e){
+    const card=e.target.closest&&e.target.closest(
+      '.home-popup,#screen-settings .card,.home-art-stage');
+    sparkle(e.clientX,e.clientY);
+    if(!card||card.classList.contains('home-art-stage'))return;
+    const r=card.getBoundingClientRect();
+    const px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
+    card.style.setProperty('--tilt-x',(px*7).toFixed(2)+'deg');
+    card.style.setProperty('--tilt-y',(-py*7).toFixed(2)+'deg');
+  }
+  document.addEventListener('pointermove',move,{passive:true});
+  document.addEventListener('pointerleave',()=>{
+    document.querySelectorAll('.home-popup,#screen-settings .card').forEach(c=>{
+      c.style.setProperty('--tilt-x','0deg');c.style.setProperty('--tilt-y','0deg')});
+  },true);
+})();
