@@ -62,10 +62,9 @@ if(!isNumericUid(friendCode)){
 }
 /* Friend-request feature removed: clear its old saved data. */
 try{['friends','recentPlayers','removedFriendUids'].forEach(k=>localStorage.removeItem('dg2_'+k))}catch(e){}
-let volume=store.get('volume',80), muted=store.get('muted',false);
-muted=false;store.set('muted',false);if((+volume||0)<80){volume=90;store.set('volume',volume)}
+let volume=store.get('volume',90), muted=!!store.get('muted',false);
 let voiceAnnouncements=store.get('voiceAnnouncements',true);
-let musicVolume=store.get('musicVolume',60);if((+musicVolume||0)<60){musicVolume=60;store.set('musicVolume',musicVolume)}
+let musicVolume=store.get('musicVolume',60);
 let mutedPlayers=new Set(store.get('mutedPlayers',[]));
 let mySessionId='';
 /* BUILD 190: dusri tab se apne hi room code par Join Friend karne par
@@ -404,7 +403,7 @@ async function setAvatarPhoto(file){
 }
 {const inp=$('avatarPhotoInput');
  if(inp)inp.addEventListener('change',()=>{setAvatarPhoto(inp.files&&inp.files[0]);inp.value=''})}
-function randomAvatar(){applyAvatarStyle(ri(AVATAR_STYLES.length));}
+function randomAvatar(){let i=ri(AVATAR_STYLES.length);if(i===(cleanAvatar(avatar).style%AVATAR_STYLES.length))i=(i+1+ri(AVATAR_STYLES.length-1))%AVATAR_STYLES.length;applyAvatarStyle(i)}
 function ri(n){return Math.floor(Math.random()*n)}
 $('avatarRandom').onclick=randomAvatar;$('avatarRandom2').onclick=randomAvatar;
 function bindName(input){
@@ -710,9 +709,11 @@ $('recentJoinChip').addEventListener('pointerdown',()=>{
 let roomActionBusy=false;
 function setRoomBusy(on,label){
   roomActionBusy=!!on;
-  [['createInviteBtn','＋ Create Invite'],['quickMatchBtn','⚡ Quick Play'],['joinRoomBtn','Join']]
-  .forEach(([id,text])=>{const b=$(id);if(!b)return;b.disabled=!!on;
-    b.textContent=on?(label||'Please wait…'):text});
+  [['createInviteBtn','<span>＋ Create Invite</span><small>Create a room and share the link/code</small>'],
+   ['quickMatchBtn','<span>⚡ Quick Play</span><small>Auto-join a public room</small>'],
+   ['joinRoomBtn','Join']]
+  .forEach(([id,html])=>{const b=$(id);if(!b)return;b.disabled=!!on;
+    if(on)b.textContent=label||'Please wait…';else b.innerHTML=html});
 }
 
 /* ---------- MQTT data transport (BUILD 60) ----------
@@ -1437,7 +1438,7 @@ $('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIden
 $('leaveRoomBtn').onclick=()=>{leaveRoom();showScreen('home')};
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
-  ['playPanel','howtoCard'].forEach(id=>{
+  ['playPanel','howtoCard','homeBoardsPanel'].forEach(id=>{
     if(id!==exceptId)$(id).classList.add('hidden')});
 }
 let playView='main';
@@ -1495,6 +1496,7 @@ function quickPlay(){
     let done=false;const found=new Map();let clients=[];
     const finish=()=>{
       if(done)return;done=true;
+      if(inRoom)return;
       clients.forEach(c=>{try{c.end(true)}catch(e){}});
       const now=Date.now();
       const rooms=[...found.values()].filter(r=>r&&isShortCode(normalizeShortCode(r.roomCode))&&
@@ -1510,7 +1512,7 @@ function quickPlay(){
         client.on('message',(topic,payload)=>{
           try{
             const r=JSON.parse(payload.toString());
-            if(r&&r.roomCode)found.set(normalizeShortCode(r.roomCode),r);
+            if(r&&r.roomCode){found.set(normalizeShortCode(r.roomCode),r);setTimeout(finish,600)}
           }catch(e){}
         });
       },finish);
@@ -1772,7 +1774,7 @@ function validateCustomWords(raw,customOnly){
   if(raw.length>20000)return{words:[],error:'Custom words are too long: 20000 characters maximum.'};
   if(!raw.trim())return customOnly?{words:[],error:'Add at least 10 custom words, or untick "Use custom words only".'}:{words:[],error:''};
   const words=raw.split(',').map(w=>w.trim()).filter(Boolean);
-  const bad=words.find(w=>w.length<1||w.length>32);
+  const bad=words.find(w=>w.length<1||w.length>32||!/[a-z0-9]/i.test(w));
   if(bad)return{words:[],error:'Each custom word must be 1-32 characters: "'+bad.slice(0,40)+'" is '+bad.length+' characters.'};
   const _uniq=[...new Set(words.map(w=>w.toLowerCase().replace(/\s+/g,' ')))];
   if(_uniq.length<10)return{words:[],error:'Minimum of 10 different custom words needed (you have '+_uniq.length+'). Separate words by a , (comma).'};
@@ -1823,7 +1825,7 @@ $('startGameBtn').onclick=()=>{
   if(customCheck.error){toast(customCheck.error);$('lobbyStatus').textContent=customCheck.error;broadcastState();return}
   const _connPlayers=state.players.filter(p=>p.connected!==false);if(_connPlayers.length>state.settings.maxPlayers){toast('Players setting is '+state.settings.maxPlayers+' but '+_connPlayers.length+' players are in the room');return}
   state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});
-  state.usedWords=[];state.choices=[];state.wordRefreshUsed=false;state.revealed=[];state.rated={};
+  kickVotes={};state.usedWords=[];state.choices=[];state.wordRefreshUsed=false;state.revealed=[];state.rated={};
   state.scoreMemory={}; // naya game: purana score carry nahi hoga
   state.order=state.players.filter(p=>p.connected!==false).map(p=>p.id);
   // shuffle first drawer order, then it repeats each round
@@ -2041,7 +2043,7 @@ function showPodium(){
 }
 function backToLobby(){
   state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
-  state.players.forEach(p=>p.score=0);state.scoreMemory={};state.gameId=null;actions=[];redoStack=[];broadcastActions();broadcastState();
+  state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={};kickVotes={};state.gameId=null;actions=[];redoStack=[];broadcastActions();broadcastState();
 }
 /* heartbeat: detect drops fast, auto-reconnect instead of kicking */
 setInterval(()=>{
@@ -2114,7 +2116,7 @@ function handleVoteKick(voter,targetId){
   kickVotes[targetId]=kickVotes[targetId]||new Set();
   if(kickVotes[targetId].has(voter.id))return;
   kickVotes[targetId].add(voter.id);
-  const need=Math.floor(state.players.filter(x=>x.connected!==false).length/2)+1;
+  const _n=state.players.filter(x=>x.connected!==false).length;const need=_n<=2?1:Math.floor(_n/2)+1;
   broadcastChat({kind:'system',text:voter.name+' is voting to kick '+target.name+' ('+kickVotes[targetId].size+'/'+need+')'});
   if(kickVotes[targetId].size>=need){
     sendTo(targetId,{type:'kicked'});
@@ -3798,7 +3800,7 @@ function renderBoards(){
 }
 (function(){
   const btn=$('homeBoardsBtn'),panel=$('homeBoardsPanel');
-  if(btn&&panel)btn.onclick=()=>{renderBoards();panel.classList.toggle('hidden')};
+  if(btn&&panel)btn.onclick=()=>{renderBoards();var willOpen=panel.classList.contains('hidden');closeHomePopups('homeBoardsPanel');panel.classList.toggle('hidden',!willOpen)};
   const close=$('homeBoardsClose');
   if(close&&panel)close.onclick=()=>panel.classList.add('hidden');
 })();
@@ -4053,6 +4055,7 @@ document.addEventListener('visibilitychange',()=>{
     });
   }
   function loop(){pad(chords[step%chords.length]);step++;}
+  setInterval(function(){if(on&&!document.body.classList.contains('on-home'))btn.click()},400);
   btn.onclick=function(){
     if(!ctx){
       ctx=new (window.AudioContext||window.webkitAudioContext)();
