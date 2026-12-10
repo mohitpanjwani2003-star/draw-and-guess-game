@@ -429,7 +429,7 @@ function startMusic(){
   stopMusic();if(musicVolume<=0)return;
   const notes=[523,587,659,784,659,587,523,440];
   musicTimer=setInterval(()=>{
-    if(musicVolume<=0){stopMusic();return}
+    if(musicVolume<=0||!document.body.classList.contains('on-home')){stopMusic();return}
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
       if(audioCtx.state==='suspended')audioCtx.resume();
