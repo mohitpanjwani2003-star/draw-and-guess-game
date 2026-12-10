@@ -2659,10 +2659,10 @@ body.on-home #inviteInGameBtn,body.on-home #leaveRoomBtn{display:none!important}
   -webkit-backdrop-filter:blur(11px) saturate(150%)!important;
   backdrop-filter:blur(11px) saturate(150%)!important}
 
-/* BUILD 20261210-143: duplicate Leave (menu wala) hatao, upar wala hi rahega */
+/* BUILD 20261210-144: duplicate Leave (menu wala) hatao, upar wala hi rahega */
 #menuLeaveBtn{display:none!important}
 
-/* BUILD 20261210-143: phone par upar ke 6 button ek line me fit */
+/* BUILD 20261210-144: phone par upar ke 6 button ek line me fit */
 @media(max-width:640px){
   .topnav{flex-wrap:nowrap!important;overflow:hidden!important}
   .nav-actions{gap:4px!important;margin-left:auto!important;min-width:0!important}
@@ -2670,7 +2670,7 @@ body.on-home #inviteInGameBtn,body.on-home #leaveRoomBtn{display:none!important}
   .topnav #inviteInGameBtn,.topnav #leaveRoomBtn{padding:6px 8px!important;font-size:12px!important}
 }
 
-/* BUILD 20261210-143: phone clip + victory rest scroll + bubble andar */
+/* BUILD 20261210-144: phone clip + victory rest scroll + bubble andar */
 @media(max-width:640px){
   #screen-game .game-grid{padding-bottom:4px!important}
   #screen-game .players-panel,#screen-game .chat-panel{min-height:0!important}
@@ -2678,3 +2678,7 @@ body.on-home #inviteInGameBtn,body.on-home #leaveRoomBtn{display:none!important}
 }
 .victory-rest{max-height:16dvh;overflow-y:auto}
 #screen-game .speech{left:auto!important;right:4px!important;bottom:auto!important;top:2px!important}
+
+/* BUILD 20261210-144: canvas har role me white */
+#screen-game .canvas-wrap{background:#ffffff!important;opacity:1!important;filter:none!important}
+#screen-game canvas#board{background:#ffffff!important;opacity:1!important;filter:none!important}
