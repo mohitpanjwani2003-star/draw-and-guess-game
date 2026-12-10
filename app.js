@@ -438,7 +438,7 @@ function startMusic(){
         const o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type='sine';o.frequency.value=f;
         g.gain.setValueAtTime(0.0001,t);
-        g.gain.exponentialRampToValueAtTime(musicVolume/100*0.07,t+1.2);
+        g.gain.exponentialRampToValueAtTime(musicVolume/100*0.07,t+0.4);
         g.gain.exponentialRampToValueAtTime(0.0001,t+4.2);
         o.connect(g);g.connect(masterGain||audioCtx.destination);o.start(t);o.stop(t+4.3);
       });
@@ -448,7 +448,8 @@ function startMusic(){
 }
 $('musicInput').value=musicVolume;musicLabel();
 $('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic()};
-document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()},{once:true});
+document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()});
+try{startMusic()}catch(e){}
 function returnFromSettings(){showScreen(inRoom?'game':'home',false)}
 $('optionsClose').onclick=returnFromSettings;
 {const d=$('optionsDone');if(d)d.onclick=returnFromSettings}
