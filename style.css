@@ -4209,3 +4209,16 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .panel-title{white-space:nowrap!important;font-size:clamp(13px,4vw,17px)!important;text-align:center}
   #screen-game .players-list,#screen-game .chat-messages{width:100%!important;box-sizing:border-box!important}
 }
+
+/* BUILD 364 (phone-view test): drawer/lobby me Guess/Send screen ke
+   neeche. Poora game screen 100dvh flex, panels shrink honge, Send
+   hamesha dikhega — har phone height/ratio par. */
+@media(max-width:1024px){
+  #screen-game{display:flex!important;flex-direction:column!important;
+    height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+  #screen-game .game-grid{flex:1 1 auto!important;min-height:0!important;
+    grid-template-rows:minmax(0,auto) minmax(0,1fr)!important}
+  #screen-game .players-panel,#screen-game .chat-panel{
+    height:auto!important;max-height:none!important;min-height:0!important}
+  #screen-game .chat-messages,#screen-game .players-list{min-height:0!important;flex:1 1 auto!important}
+}
