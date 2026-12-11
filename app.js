@@ -316,20 +316,33 @@ function buttonSound(el){
   const t=((el.textContent||'')+' '+(el.className||'')+' '+(el.id||'')+' '+(el.getAttribute&&el.getAttribute('aria-label')||'')+' '+(el.title||'')).toLowerCase();
   const note=el.dataset&&el.dataset.note?+el.dataset.note:0;
   if(note){beep(note,.12,'sine',0,.55);beep(note*1.5,.14,'sine',.07,.4);return}
-  if(/close|cancel|modal-x|wood-x|×/.test(t)){beep(520,.07,'sine',0,.5);beep(340,.1,'sine',.06,.5)}
-  else if(/back|leave|quit/.test(t)){beep(440,.07,'sine',0,.5);beep(330,.1,'sine',.06,.5)}
-  else if(/hs-play|playbtn|quick|start/.test(t)){beep(523,.09,'triangle',0,.65);beep(784,.13,'triangle',.07,.65)}
-  else if(/create|invite/.test(t)){beep(659,.09,'triangle',0,.6);beep(988,.12,'triangle',.07,.6)}
+  /* BUILD 285: same-sound groups alag kiye (Mohit: har button ka alag sound) */
+  if(/cancel/.test(t)){beep(466,.07,'sine',0,.5);beep(311,.1,'sine',.06,.5)}
+  else if(/close|modal-x|wood-x|×/.test(t)){beep(520,.07,'sine',0,.5);beep(340,.1,'sine',.06,.5)}
+  else if(/quit/.test(t)){beep(392,.07,'sine',0,.5);beep(262,.11,'sine',.06,.5)}
+  else if(/leave/.test(t)){beep(494,.07,'sine',0,.5);beep(370,.1,'sine',.06,.5)}
+  else if(/back/.test(t)){beep(440,.07,'sine',0,.5);beep(330,.1,'sine',.06,.5)}
+  else if(/quick/.test(t)){beep(587,.08,'triangle',0,.65);beep(880,.12,'triangle',.06,.65)}
+  else if(/start/.test(t)){beep(659,.08,'triangle',0,.65);beep(988,.13,'triangle',.07,.65)}
+  else if(/hs-play|playbtn|play/.test(t)){beep(523,.09,'triangle',0,.65);beep(784,.13,'triangle',.07,.65)}
+  else if(/invite/.test(t)){beep(740,.08,'triangle',0,.6);beep(1109,.12,'triangle',.07,.6)}
+  else if(/create/.test(t)){beep(659,.09,'triangle',0,.6);beep(988,.12,'triangle',.07,.6)}
   else if(/join/.test(t)){beep(587,.09,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
   else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
   else if(/mic/.test(t)){beep(740,.08,'sine',0,.55);beep(740,.08,'sine',.11,.45)}
-  else if(/deafen|headphone|sound|music/.test(t)){beep(392,.1,'sine',0,.55);beep(587,.12,'sine',.08,.55)}
-  else if(/menu|pause/.test(t)){beep(494,.08,'triangle',0,.55);beep(659,.1,'triangle',.06,.55)}
-  else if(/option|setting/.test(t)){beep(880,.07,'triangle',0,.55);beep(1175,.09,'triangle',.06,.5)}
+  else if(/deafen|headphone/.test(t)){beep(392,.1,'sine',0,.55);beep(587,.12,'sine',.08,.55)}
+  else if(/music|sound/.test(t)){beep(523,.1,'sine',0,.5);beep(659,.1,'sine',.08,.5);beep(784,.12,'sine',.16,.5)}
+  else if(/pause/.test(t)){beep(554,.08,'triangle',0,.55);beep(415,.1,'triangle',.06,.55)}
+  else if(/menu/.test(t)){beep(494,.08,'triangle',0,.55);beep(659,.1,'triangle',.06,.55)}
+  else if(/setting/.test(t)){beep(988,.07,'triangle',0,.55);beep(1319,.09,'triangle',.06,.5)}
+  else if(/option/.test(t)){beep(880,.07,'triangle',0,.55);beep(1175,.09,'triangle',.06,.5)}
   else if(/record|board/.test(t)){beep(784,.08,'triangle',0,.55);beep(1047,.11,'triangle',.07,.55)}
   else if(/howto|how to|help/.test(t)){beep(698,.09,'sine',0,.55);beep(933,.11,'sine',.07,.5)}
   else if(/save/.test(t)){beep(659,.08,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
-  else if(/random|avatar|photo/.test(t)){beep(831,.07,'sine',0,.5);beep(1109,.1,'sine',.06,.5)}
+  else if(/photo/.test(t)){beep(933,.07,'sine',0,.5);beep(1245,.1,'sine',.06,.5)}
+  else if(/random/.test(t)){beep(831,.07,'sine',0,.5);beep(1109,.1,'sine',.06,.5)}
+  else if(/avatar/.test(t)){beep(698,.07,'sine',0,.5);beep(933,.1,'sine',.06,.5)}
+  else if(/glass-select/.test(t)){beep(831,.07,'triangle',0,.5);beep(1109,.09,'triangle',.06,.45)} /* BUILD 285: dropdown label/value ek hi sound */
   else if(/bulb/.test(t)){beep(1175,.1,'sine',0,.5);beep(1568,.14,'sine',.08,.45)}
   /* BUILD 261: toolbar har tool/colour/size ka alag sound (pehle sab 988Hz) */
   else if(/undo/.test(t)){beep(659,.07,'triangle',0,.5);beep(494,.09,'triangle',.06,.5)}
@@ -1841,7 +1854,7 @@ function hostOnConnection(conn){
   /* Sirf current connection band ho tabhi disconnect. Purana backup
      transport (PeerJS/MQTT race ka loser) band hone par player ko
      disconnected mat karo — yahi baar-baar disconnect/rejoin ki jad thi. */
-  const _gone=()=>{if(guestConns[conn.peer]===conn)hostOnLeave(conn.peer)};
+  const _gone=()=>{const _pid=conn._playerId||conn.peer;if(guestConns[_pid]===conn)hostOnLeave(_pid)}; /* BUILD 285: adopted transport conn ka peer purana hota hai, _playerId hi asal row hai — warna ghost player */
   conn.on('close',_gone);
   conn.on('error',_gone);
 }
@@ -1856,7 +1869,7 @@ function hostOnData(conn,data){
      tab 'Players 0/8' khali lobby me atak jate the. */
   if(conn._mirror&&(data.type==='leave'||data.type==='tab-closing')){
     mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn);return}
-  if(data.type==='leave'){hostOnLeave(conn.peer,true);return}
+  if(data.type==='leave'){hostOnLeave(conn._playerId||conn.peer,true);return} /* BUILD 285 adopted conn leave ghost fix */
   /* BUILD 207: guest tab band/refresh — player turant list se hide
      (connected=false) lekin grace/score/rejoin waisa hi. Pehle host
      ko 30s heartbeat tak pata nahi chalta tha, ghost dikhta tha. */
@@ -1947,6 +1960,11 @@ function hostOnData(conn,data){
       const _wasDisconnected=existing.connected===false;
       existing.mic=!!data.mic;if(data.voiceId)existing.voiceId=String(data.voiceId);existing.connected=true;
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();conn._playerId=conn.peer;
+      /* BUILD 285: grace-reconnect player Round 1 ke order se bahar reh
+         jata tha (order sirf connected ka bana tha) — mid-game wapas aaye
+         to order ke end me daalo, drawing turn mile. */
+      if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer))
+        state.order.push(conn.peer);
       /* Join resend / transport-switch par 'reconnected!' spam nahi:
          sirf jab player asal me disconnected tha tab announce karo. */
       if(_wasDisconnected)
@@ -2091,7 +2109,12 @@ function sanitizedState(forId,hideWord){
     s.hintDisplay=s.hintParts.map(x=>x.chars.join(' ')).join('   ')+'  '+s.hintParts.map(x=>x.count).join(' ');
   }
   s.players.forEach(p=>{delete p.sessionId;delete p.instanceId});
-  if(!canSeeWord){s.word=null;if(state.word&&Array.isArray(s.usedWords))s.usedWords=s.usedWords.filter(w=>w!==state.word)} /* BUILD 284: current word usedWords payload se guesser ko leak na ho */
+  if(!canSeeWord)s.word=null;
+  /* BUILD 285: usedWords history + customWords pool guesser ko bhejne se
+     bache hue words deduce ho jate the (custom-only game me poora pool
+     sabko dikhta tha). Sirf host/drawer ko asli values; baakiyon ko khali. */
+  if(forId!==state.drawerId&&!(state.players.find(x=>x.id===forId)||{}).host){
+    s.usedWords=[];if(s.settings)s.settings.customWords='';}
   if(hideWord||forId!==state.drawerId)s.choices=[];
   if(hideWord&&!_ended)s.guessed=s.guessed.filter(id=>id!==forId);
   s.youId=forId;
@@ -2439,7 +2462,23 @@ function nextTurn(){
   startChoosing();
 }
 function nextRoundOrPodium(){
-  if(state.round>=state.settings.rounds){showPodium();return}
+  if(state.round>=state.settings.rounds){
+    /* BUILD 285: final round me akela bacha player podium/win le leta tha
+       (BUILD 261 solo guard sirf startChoosing me tha). Rows bache hon to
+       reconnect wait, phir lobby — solo winner kabhi nahi. */
+    if(state.players.filter(p=>p.connected!==false).length<2){
+      if(state.players.length>=2&&_choosingWaitTries<5&&!_skipReconnectWait){
+        _choosingWaitTries++;
+        if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
+        state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState();
+        clearTimeout(_choosingWaitTimer);
+        _choosingWaitTimer=setTimeout(()=>{if(isHost&&state&&state.phase!=='lobby'&&state.phase!=='podium')nextRoundOrPodium()},3000);
+        return}
+      _choosingWaitTries=0;_skipReconnectWait=false;
+      broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
+      backToLobby();return}
+    _choosingWaitTries=0;_skipReconnectWait=false;
+    showPodium();return}
   state.round++;state.turnIdx=0;
   state.order=state.order.filter(id=>playerById(id));
   // include anyone who joined mid-game at the end of order
@@ -4284,6 +4323,10 @@ function renderState(s){
   $('toolbar').classList.toggle('hidden',!(!isMirrorTab&&s.phase==='drawing'&&s.drawerId===myId));
   document.querySelector('.rate-box').style.display=(s.phase==='drawing'&&s.drawerId!==myId)?'':'none';
   if(renderState._rateKey!==s.phase+'|'+s.drawerId){renderState._rateKey=s.phase+'|'+s.drawerId;ratedThisTurn=null;paintRateBtns()}
+  /* BUILD 285: rejoin/mirror par apna purana vote state se restore — warna
+     dobara tap par 'Liked!' toast aata tha par host duplicate chup-chaap
+     reject karta tha, chat/count kuch nahi badalta tha (false success). */
+  if(s.phase==='drawing'&&s.rated&&s.rated[myId]&&ratedThisTurn!==s.rated[myId]){ratedThisTurn=s.rated[myId];paintRateBtns()}
   if(inLobby){
     if(!isHost||!$('hostSettings').contains(document.activeElement)&&document.activeElement!==$('setCustomWords'))
       applySettingsToUI(s.settings);
@@ -4900,7 +4943,7 @@ document.addEventListener('visibilitychange',()=>{
     });
   }
   function loop(){pad(chords[step%chords.length]);step++;}
-  setInterval(function(){if(on&&!document.body.classList.contains('on-home'))btn.click()},400);
+  setInterval(function(){if(on&&!document.body.classList.contains('on-home'))btn.onclick()},400); /* BUILD 285: synthetic click se bina tap beep bajta tha; seedha toggle */
   btn.onclick=function(){
     /* BUILD 261: relax music sirf home par start ho, game me tap se
        brief music nahi bajega (band karna hamesha allowed). */

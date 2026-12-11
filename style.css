@@ -3603,3 +3603,13 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
 }
 .player-row{gap:10px!important}
 .player-row .p-name{padding-left:2px}
+
+/* BUILD 285: 320-380px phone par topnav (Invite+Leave+mic+deafen+Menu)
+   overflow:hidden se Invite kat jata tha — chhota padding/gap/font. */
+@media(max-width:400px){
+  .topnav{gap:5px!important;padding:5px 6px!important}
+  .topnav .nav-actions{gap:5px!important}
+  #micBtn,#deafenBtn,#musicBtn,.topnav .icon-btn{width:34px!important;height:34px!important;min-width:34px!important}
+  .topnav button{padding:6px 8px!important;font-size:12.5px!important;min-height:34px!important}
+  #menuBtn,#backBtn{padding:0 10px!important;font-size:12.5px!important}
+}
