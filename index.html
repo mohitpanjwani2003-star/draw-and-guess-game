@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261210-310">
+<link rel="stylesheet" href="style.css?v=20261210-311">
 <script>
-window.BUILD_VERSION='20261210-310';
+window.BUILD_VERSION='20261210-311';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -76,7 +76,7 @@ window.BUILD_VERSION='20261210-310';
   <div class="nav-actions">
     <button id="micBtn" class="pill-btn voice-btn off" title="Mic is off — tap to turn it on" aria-label="Mic off" aria-pressed="false"><svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/><path d="M3.5 3.5l17 17" stroke="#ff5a5a" stroke-width="2.6"/></svg></button>
     <button id="deafenBtn" class="pill-btn voice-btn on" title="Deafen — mute other players" aria-label="Deafen" aria-pressed="false"><svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="2.8" y="14" width="4.4" height="7" rx="2" fill="currentColor" stroke="none"/><rect x="16.8" y="14" width="4.4" height="7" rx="2" fill="currentColor" stroke="none"/><path d="M19 21h-4"/></svg></button>
-    <button id="menuBtn" class="icon-btn" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px"><path d="M4 6h16M4 12h16M4 18h16"/></svg> Menu</button>
+    <button id="menuBtn" aria-haspopup="true" aria-expanded="false" class="icon-btn" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px"><path d="M4 6h16M4 12h16M4 18h16"/></svg> Menu</button>
   </div>
 </header>
 
@@ -328,9 +328,9 @@ window.BUILD_VERSION='20261210-310';
           <div id="palette" class="palette"></div>
           <div class="tools-row">
             <span class="tool-label">Brush size</span><div id="brushSizes" class="brush-sizes"></div>
-            <button class="tool-btn active" data-tool="brush" title="Brush (B)">🖌️ Brush</button>
-            <button class="tool-btn" data-tool="fill" title="Fill (F)">🪣 Fill</button>
-            <button class="tool-btn" data-tool="eraser" title="Eraser (E)">🧽 Eraser</button>
+            <button class="tool-btn active" data-tool="brush" aria-pressed="true" title="Brush (B)">🖌️ Brush</button>
+            <button class="tool-btn" data-tool="fill" aria-pressed="false" title="Fill (F)">🪣 Fill</button>
+            <button class="tool-btn" data-tool="eraser" aria-pressed="false" title="Eraser (E)">🧽 Eraser</button>
             <button id="undoBtn" class="tool-btn undo-redo-btn" title="Undo (U)">↩️ Undo</button>
             <button id="redoBtn" class="tool-btn undo-redo-btn" title="Redo (R)">↪️ Redo</button>
             <button id="clearBtn" class="tool-btn" title="Clear (C)">🗑️ Clear</button>
@@ -410,6 +410,6 @@ window.BUILD_VERSION='20261210-310';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">✕ Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-310"></script>
+<script src="app.js?v=20261210-311"></script>
 </body>
 </html>

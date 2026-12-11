@@ -3767,3 +3767,14 @@ input[type=range]{background:linear-gradient(90deg,#0a84ff,#5ee584 var(--fill,50
 .player-row .p-info{position:relative;z-index:1;min-width:0}
 .guess-form{max-width:100%;box-sizing:border-box}
 #inviteLinkInput{text-overflow:ellipsis}
+
+/* BUILD 311: popup click-through band, photo avatar animation apply, iOS zoom, swatch/slider tap */
+body:has(.home-popup:not(.hidden))::after{pointer-events:auto!important}
+.dg-av-photo{animation:dg-photo-tilt 6s ease-in-out infinite}
+#guessInput{font-size:16px!important}
+input[type=text],input[type=search],textarea{font-size:16px}
+@media(max-width:640px){#screen-game .palette{grid-template-columns:repeat(9,minmax(0,1fr))!important}
+#screen-game .palette .swatch{min-height:0!important}}
+input[type=range]{min-height:44px!important;height:44px!important;background:linear-gradient(90deg,#0a84ff,#5ee584) center/100% 8px no-repeat!important}
+input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
+input[type=range]::-moz-range-thumb{width:28px;height:28px}

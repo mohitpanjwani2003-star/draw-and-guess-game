@@ -349,6 +349,14 @@ function buttonSound(el){
   const t=((el.textContent||'')+' '+(el.className||'')+' '+(el.id||'')+' '+(el.getAttribute&&el.getAttribute('aria-label')||'')+' '+(el.title||'')).toLowerCase();
   const note=el.dataset&&el.dataset.note?+el.dataset.note:0;
   if(note){beep(note,.12,'sine',0,.55);beep(note*1.5,.14,'sine',.07,.4);return}
+  /* BUILD 311: id-first — deafen ke 'players' me play, undo ke class me redo, Play-with-Friend ke subtitle me join-friend ghus jata tha */
+  const _id=(el.id||'').toLowerCase();
+  if(_id==='deafenbtn'){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(587,.1,'sine',0,.55);beep(880,.12,'sine',.08,.55)}else{beep(392,.1,'sine',0,.55);beep(262,.12,'sine',.08,.5)}return}
+  if(_id==='micbtn'){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(880,.08,'sine',0,.55);beep(587,.1,'sine',.08,.5)}else{beep(587,.08,'sine',0,.55);beep(880,.1,'sine',.08,.55)}return}
+  if(_id==='undobtn'){beep(659,.07,'triangle',0,.5);beep(494,.09,'triangle',.06,.5);return}
+  if(_id==='redobtn'){beep(494,.07,'triangle',0,.5);beep(659,.09,'triangle',.06,.5);return}
+  if(_id==='playwithfriendbtn'){beep(622,.09,'triangle',0,.6);beep(933,.12,'triangle',.07,.6);return}
+  if(_id==='joinfriendbtn'){beep(587,.09,'sine',0,.6);beep(933,.12,'sine',.07,.6);return}
   /* BUILD 285: same-sound groups alag kiye (Mohit: har button ka alag sound) */
   /* BUILD 299: class-name collisions — redo par undo sound (undo-redo-btn), dropdown pick=open (glass-select-option), copy-invite=invite, Play Again=PLAY, Options Done=Options */
   if(/play again|playagain/.test(t)){beep(659,.09,'triangle',0,.65);beep(880,.11,'triangle',.07,.65);beep(1175,.13,'triangle',.14,.6)}
@@ -516,7 +524,7 @@ function showScreen(name,push){
   if(name==='home')try{if(musicVolume>0&&!musicTimer)startMusic()}catch(e){} /* TDZ guard */
 }
 $('backBtn').onclick=()=>{if(inRoom){showScreen('game',false);return} /* BUILD 309 room me Back se home gir jata tha, game peeche chalta tha */ const prev=screenStack.pop();showScreen(prev||'home',false)};
-$('menuBtn').onclick=e=>{e.stopPropagation();
+$('menuBtn').onclick=e=>{e.stopPropagation();setTimeout(()=>$('menuBtn').setAttribute('aria-expanded',String(inRoom?!$('pauseModal').classList.contains('hidden'):!$('menuDrawer').classList.contains('hidden'))),0); /* BUILD 311 */
   if(inRoom){$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')}
   else{$('menuDrawer').classList.toggle('hidden');$('menuLeaveBtn').classList.toggle('hidden',!inRoom)}};
 $('pauseClose').onclick=()=>$('pauseModal').classList.add('hidden');
@@ -596,7 +604,7 @@ renderIdentity();
 $('volumeInput').value=volume;$('muteInput').checked=muted;
 function volLabel(){$('volumeLabel').textContent='('+volume+'%)';$('volumeInput').style.setProperty('--fill',volume+'%')}
 volLabel();
-$('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();unlockAudio();try{applyDeafen()}catch(err){} if(volume<=0)stopMusic();else if(musicVolume>0&&!muted)startMusic()}; /* BUILD 310 */
+$('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();unlockAudio();try{applyDeafen()}catch(err){} if(volume<=0)stopMusic();else if(musicVolume>0&&!muted)startMusic(true)}; /* BUILD 310 */
 $('muteInput').onchange=e=>{muted=e.target.checked;store.set('muted',muted);
   try{applyDeafen()}catch(err){} if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}stopMusic()} /* BUILD 301: Mute sounds par music bajta rehta tha */
   else if(document.body.classList.contains('on-home')||(currentScreen==='settings'&&!inRoom))startMusic(); /* BUILD 309 */
@@ -610,7 +618,7 @@ $('voiceAnnounceInput').onchange=e=>{voiceAnnouncements=e.target.checked;
 let musicTimer=null,musicStep=0,musicNodes=[];
 function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)';$('musicInput').style.setProperty('--fill',musicVolume+'%')}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[]}
-function startMusic(){
+function startMusic(keep){if(keep&&musicTimer)return; /* BUILD 311 slider drag par chord restart/stutter band */
   stopMusic();if(musicVolume<=0||muted||volume<=0)return; /* BUILD 310 */
   if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))return; /* BUILD 309 game ke Options me music band */ /* BUILD 306: game me tap par zombie timer ban jata tha, home wapas aane par music silent reh jata tha */
   const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
@@ -618,7 +626,7 @@ function startMusic(){
     if(musicVolume<=0||muted||volume<=0||(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))){stopMusic();return} /* BUILD 309 */ /* BUILD 301: Options me slider preview sunai de, pehle silent tha */
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-      if(audioCtx.state==='suspended')audioCtx.resume();
+      if(audioCtx.state!=='running'){audioCtx.resume();return} /* BUILD 311 suspended me chord stack hokar pehle tap par blast hota tha */
       const t=audioCtx.currentTime;
       chords[musicStep++%chords.length].forEach(f=>{
         const o=audioCtx.createOscillator(),g=audioCtx.createGain();
@@ -633,7 +641,7 @@ function startMusic(){
   playChord();musicTimer=setInterval(playChord,4000);
 }
 $('musicInput').value=musicVolume;musicLabel();
-$('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);musicLabel();startMusic();const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted)?'true':'false') /* BUILD 305 muted par icon jhooth nahi */}}; /* BUILD 301 icon sync */
+$('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);musicLabel();if(musicVolume<=0)stopMusic();else startMusic(true);const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted)?'true':'false') /* BUILD 305 muted par icon jhooth nahi */}}; /* BUILD 301 icon sync */
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()});
 try{startMusic()}catch(e){}
 setInterval(()=>{if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom)&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD 309 */ /* BUILD 301 settings preview */
@@ -792,7 +800,7 @@ function rememberScore(st,pl){
   if(!st||!pl||!st.gameId)return;
   st.scoreMemory=st.scoreMemory||{};
   const code=normalizeShortCode(pl.friendCode);
-  const _tk=st.gameId+'|'+st.round+'|'+st.turnIdx+'|'+(st.drawerId||'');
+  const _tk=st.gameId+'|'+st.round+'|'+st.turnIdx; /* BUILD 311 drawer id badle to double guess/rate */
   const entry={gameId:st.gameId,uid:isShortCode(code)?code:'',name:pl.name||'',
     score:pl.score||0,wins:pl.wins||0,likes:pl.likes||0,dislikes:pl.dislikes||0,
     guessedKey:(st.guessed&&st.guessed.includes(pl.id))?_tk:'',
@@ -1700,6 +1708,7 @@ function leaveRoom(silent){
          saaf likho — id matching (peer/mqtt alag id) par bharosa nahi. */
       _full._drawerLeft=!!(playerById(state.drawerId)&&playerById(state.drawerId).host);
       _full.players.forEach(p=>{if(p.id===myId){p.host=false;p.connected=false}else if(p.id===_succ.id){p.host=true;p.connected=true}});
+      mirrorConns.forEach(c=>{try{c.send({type:'host-changing',epoch:_epoch,successorId:_succ.id})}catch(e){}}); /* BUILD 311 mirror ko bhi batao */
       Object.entries(guestConns).forEach(([id,c])=>{
         try{
           if(id===_succ.id)c.send({type:'host-migrate',state:_full,actions:actions,actionsSeq:actionsSeq,secretKeys:[...secretRevealKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,epoch:_epoch});
@@ -1710,6 +1719,7 @@ function leaveRoom(silent){
     }else{
       clearHostHeartbeat();
       _oldGuestConns.forEach(c=>{try{c.send({type:'room-closed'});_sentLeave=true}catch(e){}});
+      mirrorConns.forEach(c=>{try{c.send({type:'room-closed'})}catch(e){}}); /* BUILD 311 solo host leave par mirror room resurrect karta tha */
     }
   }
   else if(inRoom){/* BUILD 306: leave sirf hostConn par jata tha — stale-open transport par kho jaye to drawer ka turn ~40s freeze (PTH5U jaisa). _tabClosing ki tarah teeno transports par bhejo. */
@@ -1752,7 +1762,7 @@ function leaveRoom(silent){
 }
 $('joinRoomBtn').onclick=()=>{requireIdentity(()=>{joinRoom($('joinCodeInput').value)})};
 $('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIdentity(()=>{joinRoom($('joinCodeInput').value)})});
-$('leaveRoomBtn').onclick=()=>{leaveRoom();showScreen('home')};
+$('leaveRoomBtn').onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home')}; /* BUILD 311 stale QP manual join hijack */
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
   ['playPanel','howtoCard','recordPanel'].forEach(id=>{
@@ -2160,7 +2170,7 @@ function hostOnData(conn,data){
     /* BUILD 204: naya mid-game joiner current word guess nahi kar
        chuka — stale guessed entry ho to word leak hoga, hata do. */
     state.guessed=state.guessed.filter(id=>id!==conn.peer&&state.players.some(x=>x.id===id)); /* BUILD 270 stale guessed id drawer bonus na badhaye */
-    {const _tk=state.gameId+'|'+state.round+'|'+state.turnIdx+'|'+(state.drawerId||'');
+    {const _tk=state.gameId+'|'+state.round+'|'+state.turnIdx; /* BUILD 311 */
      if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!state.guessed.includes(conn.peer))state.guessed.push(conn.peer);
      if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote)state.rated[conn.peer]=_rec.ratedVote;}
     broadcastChat({kind:'join',fromId:conn.peer,text:String(data.name||'Player').slice(0,16)+' joined the room!'}); /* BUILD 287: raw huge name broadcast band */
@@ -2198,7 +2208,11 @@ function hostOnData(conn,data){
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
     const _sy=Date.now();if(p._syncAt&&_sy-p._syncAt<1000)return;p._syncAt=_sy; /* BUILD 299 actions-sync spam throttle (guest 3s me bhejta hai) */
-    if(data.actions.length<=4000&&JSON.stringify(data.actions).length<=1500000&&JSON.stringify(data.actions)!==JSON.stringify(actions)){ /* BUILD 294: unbounded actions-sync relay band */
+    if(data.actions.length<=4000&&JSON.stringify(data.actions).length<=1500000&&JSON.stringify(data.actions)===JSON.stringify(actions)){
+      /* BUILD 311 guest C ka gira segment heal: barabar sync par bhi 6s throttle se snapshot relay */
+      if(!p._relayAt||_sy-p._relayAt>6000){p._relayAt=_sy;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:++actionsSeq})}catch(e){}}})}
+    }
+    else if(data.actions.length<=4000&&JSON.stringify(data.actions).length<=1500000){ /* BUILD 294: unbounded actions-sync relay band */
       /* BUILD 244: redoStack clear mat karo — host ka redo mirror guest
          drawer ke relayed Redo ke liye chahiye; periodic sync (1.5s)
          use mita deta tha, isliye Redo fail hota tha. */
@@ -2600,7 +2614,7 @@ function handleGuess(p,text,replyConn){
   const isDrawer=p.id===state.drawerId;
   const _normGuess=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   const _wordNorm=state.word?String(state.word).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim():'';
-  const _containsWord=_wordNorm&&(' '+_normGuess+' ').includes(' '+_wordNorm+' ');
+  const _containsWord=_wordNorm&&((' '+_normGuess+' ').includes(' '+_wordNorm+' ')||(_wordNorm.replace(/ /g,'').length>=4&&_normGuess.replace(/ /g,'').includes(_wordNorm.replace(/ /g,'')))); /* BUILD 311 icecreamcone leak band */
   const _exactGuess=_wordNorm&&_normGuess.replace(/ /g,'')===_wordNorm.replace(/ /g,'');
   if(inGame&&_containsWord&&!_exactGuess){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
@@ -2610,7 +2624,7 @@ function handleGuess(p,text,replyConn){
   }
   if(state.phase==='choosing'&&(state.choices||[]).some(w=>{ /* BUILD 310 hyphen choice space se leak */
       const _cw=String(w).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-      return _cw&&((' '+_normGuess+' ').includes(' '+_cw+' ')||_normGuess.replace(/ /g,'')===_cw.replace(/ /g,''))})){
+      return _cw&&((' '+_normGuess+' ').includes(' '+_cw+' ')||(_cw.replace(/ /g,'').length>=4&&_normGuess.replace(/ /g,'').includes(_cw.replace(/ /g,''))))})) /* BUILD 311 */{
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
   if(inGame&&_exactGuess&&state.endsAt&&Date.now()>=state.endsAt){ /* BUILD 299: deadline ke baad exact guess chat me broadcast hokar word leak karta tha */
@@ -2907,7 +2921,7 @@ function startMigrationReconnect(targetEpoch){
   migrationReconnectTimer=setInterval(attempt,2500);
 }
 function checkHostLost(){
-  if(isHost||!inRoom||intentionalLeave||hostLostSince)return;
+  if(isHost||!inRoom||intentionalLeave||hostLostSince||isMirrorTab)return; /* BUILD 311 mirror election me nahi */
   hostLostSince=Date.now();
   /* Election: players list me host ke baad pehla connected player
      successor hai — sab guests ek hi hisaab lagate hain. Successor
@@ -3084,6 +3098,7 @@ function guestOnData(data,conn){
   if(data.type==='host-migrate'){if(data.actionsSeq)actionsSeq=Math.max(actionsSeq,data.actionsSeq);promoteToHost(data.state,data.secretKeys,data.epoch,data.actions,data.pendingBlueprintDrawer);return}
   if(data.type==='host-changing'){
     addChat({kind:'system',text:'Host is leaving — a new host is coming, the game will continue!'});
+    if(lastHostPong)lastHostPong=Math.min(lastHostPong,Date.now()-27000); /* BUILD 311 migrate kho jaye to 35s freeze nahi, ~8s me election */
     startMigrationReconnect(data.epoch);return;
   }
   if(data.type==='host-backup'){hostBackup=data.backup||null;return}
@@ -3205,8 +3220,8 @@ function guestOnData(data,conn){
     redrawAll();updateUndoRedoBtns()}
   else if(data.type==='sfx'&&sfx[data.name])sfx[data.name]();
   else if(data.type==='rejected'){const r=data.reason||'Could not join';leaveRoom(true);if(quickPlayFallback())return;showScreen('home');toast(r)} /* BUILD 286 fallback */
-  else if(data.type==='kicked'){leaveRoom();showScreen('home');toast('You were voted out of the room')}
-  else if(data.type==='room-closed'){leaveRoom();showScreen('home',false);toast('Host left — room closed')}
+  else if(data.type==='kicked'){quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home');toast('You were voted out of the room')}
+  else if(data.type==='room-closed'){quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home',false);toast('Host left — room closed')}
 }
 function sendToHost(msg){
   if(isHost){ // host acts locally through same handlers
@@ -3251,7 +3266,7 @@ function buildPalette(){
 buildPalette();
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
   tool=b.dataset.tool;
-  document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('[data-tool]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))}); /* BUILD 311 */
 });
 function canDraw(){return !isMirrorTab&&state&&state.phase==='drawing'&&state.drawerId===myId}
 let boardRect=null;
@@ -4985,7 +5000,7 @@ $('micBtn').onclick=async()=>{
   updateMicBtn();
   if(isHost&&state){const me=playerById(myId);if(me){me.mic=micOn;me.voiceId=(peer&&peer.id)||me.voiceId||'';broadcastState()}}
   else if(hostConn&&hostConn.open)hostConn.send({type:'mic',on:micOn,voiceId:(peer&&peer.id)||''});
-  if(micOn&&state)state.players.forEach(p=>{if(p.id!==myId)callVoice(p)});
+  if(micOn&&state)state.players.forEach(p=>{if(p.id!==myId&&p.connected!==false)callVoice(p)}); /* BUILD 311 ghost call band */
   }finally{_micBusy=false}
 };
 function voiceTargetId(p){
@@ -5054,7 +5069,7 @@ function maybeStartVoiceMesh(s){
   Object.keys(voiceOut).forEach(k=>{if(!_vids.has(k))closeVoiceOut(k)});
   Object.entries(voiceIn).forEach(([k,c])=>{const _f=c.metadata&&c.metadata.from;if(!_vids.has(k)&&!(_f&&_vids.has(_f))){try{c.close()}catch(e){}delete voiceIn[k];removeRemoteAudio(k)}});
   if(!micOn||!localStream||!peer)return;
-  s.players.forEach(p=>{if(p.id!==myId)callVoice(p)});
+  s.players.forEach(p=>{if(p.id!==myId&&p.connected!==false)callVoice(p)}); /* BUILD 311 */
 }
 updateMicBtn();
 
@@ -5204,6 +5219,7 @@ document.addEventListener('visibilitychange',()=>{
       else if(ev.key==='Home'){ev.preventDefault();items[0].focus()}
       else if(ev.key==='End'){ev.preventDefault();items[items.length-1].focus()}
       else if(ev.key==='Escape'){ev.preventDefault();close();btn.focus()}
+      else if(ev.key==='Tab'){close()} /* BUILD 311 Tab par menu open reh jata tha */
     });
     select.addEventListener('change',sync);
     select.addEventListener('glass-sync',sync); /* BUILD 156 */
