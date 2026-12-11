@@ -3972,3 +3972,14 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .players-panel{grid-area:players!important}
   #screen-game .chat-panel{grid-area:chat!important}
 }
+
+/* BUILD 343 (Mohit voice 5 photos): drawing/choose glass screen ke
+   hisaab se chhota ho gaya tha — canvas aur choose glass poori width
+   lein, side ke dark khali margins khatam. */
+@media(max-width:900px){
+  #screen-game .canvas-panel{padding:4px!important}
+  #screen-game .canvas-wrap{width:100%!important;max-width:100%!important;margin-inline:0!important}
+  #screen-game canvas#board{width:100%!important;height:auto!important;aspect-ratio:4/3!important}
+  #screen-game .overlay{inset:0!important;width:100%!important;height:100%!important;
+    max-width:100%!important;max-height:100%!important;margin:0!important}
+}
