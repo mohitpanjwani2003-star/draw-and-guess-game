@@ -3658,3 +3658,11 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
 .rate-box button{min-width:44px;min-height:44px}
 .tool-btn{min-width:44px;min-height:44px}
 .brush-dot{min-width:40px;min-height:40px}
+
+/* BUILD 294: touch targets — BUILD 293 rules earlier !important se haar rahe the */
+.rate-box button{min-width:44px!important;min-height:44px!important}
+.tool-btn{min-height:44px!important}
+.brush-dot{min-width:40px!important;min-height:40px!important}
+.glass-select-option{min-height:44px!important}
+.modal-x,.wood-x{min-width:44px!important;min-height:44px!important}
+@media (max-width:640px){.swatch{min-height:34px!important}}
