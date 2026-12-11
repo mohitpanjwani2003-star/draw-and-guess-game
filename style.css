@@ -4041,3 +4041,12 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .players-panel,#screen-game .chat-panel{
     height:min(20dvh,190px)!important;max-height:min(20dvh,190px)!important}
 }
+
+/* BUILD 350 (Mohit lobby photo): Chat panel lobby ke upar overlap.
+   Lobby me canvas-panel auto height, panels uske neeche saaf. */
+@media(max-width:900px){
+  body.in-lobby #screen-game .canvas-panel{height:auto!important;max-height:none!important;overflow:visible!important}
+  body.in-lobby #screen-game .game-grid{grid-template-rows:auto auto!important;align-content:start!important;height:auto!important}
+  body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel{
+    height:min(32dvh,280px)!important;max-height:min(32dvh,280px)!important;margin-top:4px}
+}
