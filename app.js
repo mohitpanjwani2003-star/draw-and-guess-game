@@ -202,7 +202,7 @@ function avatarSVG(a,size){
      haal me dikhna chahiye: gate hataya, cycle 6s, blink lamba (0.4s),
      tilt window bade. Poori image shake nahi, sirf frames badalte hain. */
   setInterval(()=>{
-    if(document.hidden)return; /* BUILD 287: background tab me battery/CPU waste band */
+    if(document.hidden||!document.querySelector('.dg-av'))return; /* BUILD 287/307 */
     const t=performance.now()/1000;
     document.querySelectorAll('.dg-av').forEach(el=>{
       const c=(t+parseFloat(el.dataset.phase||0))%6;
@@ -356,10 +356,10 @@ function buttonSound(el){
   else if(/glass-select-option/.test(t)){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)}
   else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
   else if(/optionsdone/.test(t)){beep(784,.08,'sine',0,.55);beep(1047,.11,'sine',.07,.55)}
-  else if(/resume/.test(t)){beep(587,.08,'triangle',0,.55);beep(880,.11,'triangle',.06,.55)} /* BUILD 301: Resume = Menu sound tha */
+  else if(/resume/.test(t)){beep(659,.08,'triangle',0,.55);beep(1047,.11,'triangle',.06,.55)} /* BUILD 307 Quick Play/Fill se alag */ /* BUILD 301: Resume = Menu sound tha */
   else if(/cancel/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=400+(_h%16)*28;beep(_f,.07,'sine',0,.5);beep(_f*.67,.1,'sine',.06,.5)} /* BUILD 301: har Cancel alag */
   else if(/close|modal-x|wood-x|×/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=440+(_h%18)*30;beep(_f,.07,'sine',0,.5);beep(_f*.65,.1,'sine',.06,.5)} /* BUILD 301: 8 close button ek hi sound tha (Mohit: har button alag) */
-  else if(/quit/.test(t)){beep(392,.07,'sine',0,.5);beep(262,.11,'sine',.06,.5)}
+  else if(/quit/.test(t)){beep(440,.07,'sine',0,.5);beep(294,.11,'sine',.06,.5)} /* BUILD 307 deafen-on se alag */
   else if(/leave/.test(t)){beep(494,.07,'sine',0,.5);beep(370,.1,'sine',.06,.5)}
   else if(/back/.test(t)){beep(440,.07,'sine',0,.5);beep(330,.1,'sine',.06,.5)}
   else if(/quick/.test(t)){beep(587,.08,'triangle',0,.65);beep(880,.12,'triangle',.06,.65)}
@@ -370,7 +370,7 @@ function buttonSound(el){
   else if(/create/.test(t)){beep(659,.09,'triangle',0,.6);beep(988,.12,'triangle',.07,.6)} /* BUILD 291: Create Invite, Invite se alag */
   else if(/hs-play|playbtn|play/.test(t)){beep(523,.09,'triangle',0,.65);beep(784,.13,'triangle',.07,.65)}
   else if(/invite/.test(t)){beep(740,.08,'triangle',0,.6);beep(1109,.12,'triangle',.07,.6)}
-  else if(/join/.test(t)){beep(587,.09,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
+  else if(/join/.test(t)){beep(622,.09,'sine',0,.6);beep(988,.12,'sine',.07,.6)} /* BUILD 307 mic-on se alag */
   else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
   else if(/mic/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(880,.08,'sine',0,.55);beep(587,.1,'sine',.08,.5)}else{beep(587,.08,'sine',0,.55);beep(880,.1,'sine',.08,.55)}} /* BUILD 301 mic on/off alag */
   else if(/deafen|headphone/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(587,.1,'sine',0,.55);beep(880,.12,'sine',.08,.55)}else{beep(392,.1,'sine',0,.55);beep(262,.12,'sine',.08,.5)}} /* BUILD 301 deafen on/off alag */
@@ -391,10 +391,10 @@ function buttonSound(el){
   else if(/redo/.test(t)){beep(494,.07,'triangle',0,.5);beep(659,.09,'triangle',.06,.5)}
   else if(/clear/.test(t)){beep(880,.06,'sawtooth',0,.35);beep(440,.12,'sawtooth',.06,.35)}
   else if(/eraser/.test(t)){beep(523,.08,'sine',0,.5);beep(392,.1,'sine',.06,.45)}
-  else if(/fill/.test(t)){beep(587,.07,'triangle',0,.55);beep(880,.12,'triangle',.06,.55)}
+  else if(/fill/.test(t)){beep(523,.07,'triangle',0,.55);beep(1047,.12,'triangle',.06,.55)} /* BUILD 307 Quick Play se alag */
   else if(/brush \d/.test(t)){const _sz=parseInt(t.match(/brush (\d+)/)[1],10)||6;beep(500+_sz*28,.07,'triangle',0,.5)}
   else if(/brush/.test(t)){beep(740,.07,'triangle',0,.5);beep(988,.09,'triangle',.06,.5)}
-  else if(/swatch|color|colour|#/.test(t)){const _h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(600+(_h%12)*45,.07,'sine',0,.5)}
+  else if(/swatch|color|colour|#/.test(t)){const _h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(420+(_h%26)*32,.07,'sine',0,.5) /* BUILD 307 26 colours alag note */}
   else if(/tool/.test(t)){beep(988,.06,'triangle',0,.45)}
   else if(/like/.test(t)&&!/dislike/.test(t)){beep(784,.08,'sine',0,.55);beep(988,.1,'sine',.07,.55)}
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
@@ -473,7 +473,7 @@ document.addEventListener('pointerdown',e=>{
 },true);
 document.addEventListener('change',e=>{
   if(e.target.matches&&e.target.matches('select,input[type="checkbox"],input[type="range"]')&&
-     Date.now()-lastPointerSoundAt>=600&&!(lastPointerSoundEl&&lastPointerSoundEl.classList&&lastPointerSoundEl.classList.contains('glass-select-option')))sfx.settings(); /* BUILD 261/299: dropdown pick par double sound nahi */
+     Date.now()-lastPointerSoundAt>=600&&!(lastPointerSoundEl&&lastPointerSoundEl.classList&&lastPointerSoundEl.classList.contains('glass-select-option'))){const _sid=e.target.id||'';const _sf=/mute/i.test(_sid)?392:/voice/i.test(_sid)?523:/custom/i.test(_sid)?659:/music/i.test(_sid)?784:/volume/i.test(_sid)?988:880;beep(_sf,.07,'triangle',0,.58);beep(_sf*1.33,.09,'triangle',.06,.5)} /* BUILD 307 har setting alag sound */
 });
 let lastTickSecond=null,lastTickPhase='';
 function timerTickSound(left,phase){
@@ -598,7 +598,8 @@ volLabel();
 $('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();unlockAudio()};
 $('muteInput').onchange=e=>{muted=e.target.checked;store.set('muted',muted);
   if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}stopMusic()} /* BUILD 301: Mute sounds par music bajta rehta tha */
-  else if(document.body.classList.contains('on-home')||currentScreen==='settings')startMusic()};
+  else if(document.body.classList.contains('on-home')||currentScreen==='settings')startMusic();
+  const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted)?'true':'false')}}; /* BUILD 307 */
 $('voiceAnnounceInput').checked=voiceAnnouncements;
 $('voiceAnnounceInput').onchange=e=>{voiceAnnouncements=e.target.checked;
   store.set('voiceAnnouncements',voiceAnnouncements);
@@ -3277,6 +3278,7 @@ function bpLoadImage(src){
   img.onerror=()=>{img._failed=Date.now()};
   img.src=src;
   _bpImgCache[src]=img;
+  const _bk=Object.keys(_bpImgCache);if(_bk.length>40)_bk.slice(0,_bk.length-40).forEach(k=>delete _bpImgCache[k]); /* BUILD 307 */
   return img;
 }
 function renderAction(a){
@@ -3430,7 +3432,7 @@ board.addEventListener('pointerdown',e=>{
 });
 board.addEventListener('pointermove',e=>{
   if(!drawing||e.pointerId!==_activePointerId||!canDraw())return;
-  const pt=ptFromEvent(e);pendingPts.push(pt);
+  const pt=ptFromEvent(e);if(Math.hypot(pt.x-lastPt.x,pt.y-lastPt.y)<0.0015)return;pendingPts.push(pt); /* BUILD 307 point thinning */
   drawSegment(lastPt,pt,_strokeColour||colour,_strokeSize||brushSize);
   lastPt=pt;
   if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},33); /* BUILD 293: 62->30 seg/sec, dikhne me same */
@@ -4586,6 +4588,7 @@ function renderState(s){
   if(s.phase==='lobby'||renderState._rankGameId!==s.gameId){renderState._prevRankIdx={};renderState._rankGameId=s.gameId}
   const _prevPos={},_prevIdx=renderState._prevRankIdx||{};
   Array.from(ul.children).forEach(li=>{const r=li.getBoundingClientRect();_prevPos[li.dataset.player]={x:r.left,y:r.top}});
+  const _focusId=(document.activeElement&&ul.contains(document.activeElement))?document.activeElement.dataset.player:null; /* BUILD 307 keyboard focus */
   ul.innerHTML='';
   const _newIdx={};
   sorted.forEach((p,i)=>{
@@ -4604,6 +4607,7 @@ function renderState(s){
     ul.appendChild(li);
   });
   renderState._prevRankIdx=_newIdx;
+  if(_focusId){const _fr=ul.querySelector('[data-player="'+CSS.escape(_focusId)+'"]');if(_fr)_fr.focus({preventScroll:true})}
   // FLIP: purani jagah se nayi jagah tak slide
   Array.from(ul.children).forEach(li=>{
     const prev=_prevPos[li.dataset.player];if(!prev)return;
@@ -4778,7 +4782,7 @@ $('profileMute').onclick=()=>{
   if(!profilePlayer)return;
   const _mk=normalizeShortCode(profilePlayer.friendCode)||profilePlayer.id; /* BUILD 301: guest id har join nayi, mute rejoin par gayab tha */
   if(mutedPlayers.has(_mk))mutedPlayers.delete(_mk);
-  else mutedPlayers.add(_mk);
+  else{mutedPlayers.add(_mk);if(mutedPlayers.size>500)mutedPlayers.delete(mutedPlayers.values().next().value)} /* BUILD 307 cap */
   store.set('mutedPlayers',[...mutedPlayers]);
   applyDeafen();
   openProfile(profilePlayer);
@@ -4888,7 +4892,9 @@ $('micBtn').onclick=async()=>{
   }else{
     try{
       Object.keys(voiceOut).forEach(closeVoiceOut);
+      const _micRoom=roomCode,_micIn=inRoom; /* BUILD 307 permission pending me Leave/new room ho to mic wapas zinda na ho */
       localStream=await acquireMic();
+      if(roomCode!==_micRoom||inRoom!==_micIn||!inRoom){stopLocalMic();micOn=false;updateMicBtn();return}
       micOn=true;toast('Mic on — players can hear you');
     }catch(e){toast('Mic permission denied — game still works without voice');micOn=false;stopLocalMic()}
   }
@@ -4956,6 +4962,10 @@ function setupVoiceIn(call){
   call.on('close',done);call.on('error',done);
 }
 function maybeStartVoiceMesh(s){
+  /* BUILD 307 chale gaye player ki voice call/audio prune */
+  const _vids=new Set();s.players.forEach(p=>{if(p.connected!==false){_vids.add(voiceTargetId(p));if(p.voiceId)_vids.add(p.voiceId);_vids.add(p.id);if(p.host)_vids.add(roomPeerId(roomCode))}});
+  Object.keys(voiceOut).forEach(k=>{if(!_vids.has(k))closeVoiceOut(k)});
+  Object.entries(voiceIn).forEach(([k,c])=>{const _f=c.metadata&&c.metadata.from;if(!_vids.has(k)&&!(_f&&_vids.has(_f))){try{c.close()}catch(e){}delete voiceIn[k];removeRemoteAudio(k)}});
   if(!micOn||!localStream||!peer)return;
   s.players.forEach(p=>{if(p.id!==myId)callVoice(p)});
 }
@@ -5281,7 +5291,7 @@ document.addEventListener('visibilitychange',()=>{
   btn.id='musicBtn';btn.className='pill-btn';btn.type='button';
   btn.title='Music on/off';btn.setAttribute('aria-label','Music');
   nav.appendChild(btn);
-  function syncBtn(){var on=(typeof musicVolume!=='undefined'&&musicVolume>0);
+  function syncBtn(){var on=(typeof musicVolume!=='undefined'&&musicVolume>0&&!(typeof muted!=='undefined'&&muted)); /* BUILD 307 muted par icon jhooth nahi */
     btn.textContent=on?'🎶':'🎵';btn.setAttribute('aria-pressed',on?'true':'false')}
   syncBtn();
   btn.onclick=function(){
