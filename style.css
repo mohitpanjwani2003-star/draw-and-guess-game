@@ -4087,3 +4087,20 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .players-panel,#screen-game .chat-panel{height:min(36dvh,320px)!important;max-height:min(36dvh,320px)!important;overflow:hidden!important}
   #screen-game .players-list{overflow-y:auto!important}
 }
+
+/* BUILD 353 (Mohit: duniya ke har phone me ek jaisa dikhe): ek hi
+   responsive layout sab phone ke liye — chhota/bada, Android/iPhone.
+   Canvas hamesha poori width 4:3, panels barabar, naam/points cut nahi,
+   guess/Send hamesha screen me, page scroll, kuch overlap nahi. */
+@media(max-width:900px){
+  html,body{overflow-x:hidden!important}
+  #screen-game{width:100%!important;max-width:100dvw!important;padding:6px!important;box-sizing:border-box!important}
+  #screen-game .game-grid{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:auto auto!important;gap:8px!important;height:auto!important;max-height:none!important;overflow:visible!important;width:100%!important}
+  #screen-game .canvas-panel{grid-column:1/-1!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;position:relative!important;padding:6px!important;box-sizing:border-box!important}
+  #screen-game .canvas-wrap{width:100%!important;max-width:100%!important;aspect-ratio:4/3!important;height:auto!important;position:relative!important;margin:0 auto!important}
+  #screen-game .canvas-wrap canvas{width:100%!important;height:100%!important;display:block!important}
+  #screen-game .players-panel,#screen-game .chat-panel{width:100%!important;height:min(34dvh,300px)!important;max-height:min(34dvh,300px)!important;position:relative!important;overflow:hidden!important;box-sizing:border-box!important}
+  #screen-game .player-row{min-height:50px!important;height:auto!important;overflow:visible!important}
+  #screen-game .chat-msgs{overflow-y:auto!important}
+  #screen-game .guess-row{position:relative!important;width:100%!important}
+}
