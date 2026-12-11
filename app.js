@@ -614,6 +614,7 @@ $('inviteCopyLinkBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 /* ---------- game state / networking ---------- */
 let peer=null,hostConn=null,guestConns={}; // host: peerId->conn
 let mirrorConns=[]; // BUILD 213: creator ki dusri tab (same UID) — updates milte rahein, dead lobby nahi
+let isMirrorTab=false; // BUILD 245: ye tab khud mirror hai (host ki dusri tab) — spectator, drawer nahi
 let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0,lastStateAt=0; // BUILD 224: last state/tick (heartbeat se alag)
 let graceTimers={},lastSeenAt={};let lastStateSeq=0,lastActionsSeq=0,actionsSeq=0; // host: playerId -> timers / last heartbeat
 let isHost=false,inRoom=false,roomCode='',myId='';
@@ -1364,7 +1365,7 @@ function startJoinRoom(code){
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
   roomConfirmed=false;joinStartedAt=Date.now();state=null;peerUnavailableCount=0;
-  myId='';actions=[];redoStack=[];lastHostPong=0;lastStateSeq=0;lastActionsSeq=0;clearCanvasLocal();
+  myId='';isMirrorTab=false;actions=[];redoStack=[];lastHostPong=0;lastStateSeq=0;lastActionsSeq=0;clearCanvasLocal();
   hostEpoch=0;knownHostEpoch=0;hostLostSince=0;migrationTargetEpoch=0;
   saveRecentJoinCode(code);
   enterGameUI();setRoomConfirmed(false);
@@ -1596,7 +1597,7 @@ function leaveRoom(silent){
     if(_oldPeer)try{_oldPeer.destroy()}catch(e){}
   };
   if(_sentLeave)setTimeout(_closeOld,250);else _closeOld();
-  const was=inRoom;inRoom=false;isHost=false;state=null;actions=[];redoStack=[];
+  const was=inRoom;inRoom=false;isHost=false;isMirrorTab=false;state=null;actions=[];redoStack=[];
   secretRevealKeys.clear();{const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
   roomConfirmed=false;clearTimeout(joinStateTimer);clearTimeout(hostOpenTimer);stopJoinProgress();
   const jp=$('joiningPanel');if(jp)jp.classList.add('hidden');
@@ -1985,6 +1986,7 @@ function sanitizedState(forId,hideWord){
   if(hideWord||forId!==state.drawerId)s.choices=[];
   if(hideWord)s.guessed=s.guessed.filter(id=>id!==forId);
   s.youId=forId;
+  s.mirror=!!hideWord; // BUILD 245: mirror tab ko batao wo spectator hai
   return s;
 }
 function broadcastState(){
@@ -2681,6 +2683,7 @@ function guestOnData(data,conn){
     if(data.state._seq)lastStateSeq=data.state._seq;
     lastStateAt=Date.now();reconnectAttempts=0;
     state=data.state;
+    isMirrorTab=!!(state&&state.mirror);
     if(state&&state.youId)myId=state.youId;
     if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
     renderState(state)}
@@ -2707,7 +2710,7 @@ function guestOnData(data,conn){
   else if(data.type==='action'){
     if(data.seq&&data.seq<=lastActionsSeq)return;
     if(data.seq)lastActionsSeq=data.seq;
-    if(!(state&&state.drawerId===myId))applyAction(data.action,false)}
+    if(isMirrorTab||!(state&&state.drawerId===myId))applyAction(data.action,false)}
   else if(data.type==='actions'){
     if(data.seq&&data.seq<=lastActionsSeq)return;
     if(data.seq)lastActionsSeq=data.seq;
@@ -2721,7 +2724,7 @@ function guestOnData(data,conn){
        Undo ke baad Redo 'Nothing to redo' deta tha (2 runs me confirm).
        Drawer snapshot ignore kare; baaki ke liye redo sirf turn-reset
        (khaali actions, drawing phase ke bahar) par clear ho. */
-    if(state&&state.phase==='drawing'&&state.drawerId===myId&&(actions.length||redoStack.length))return;
+    if(!isMirrorTab&&state&&state.phase==='drawing'&&state.drawerId===myId&&(actions.length||redoStack.length))return;
     actions=incoming;
     if(!(state&&state.phase==='drawing'))redoStack=[];
     redrawAll();updateUndoRedoBtns()}
@@ -2770,7 +2773,7 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
   tool=b.dataset.tool;
   document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));
 });
-function canDraw(){return state&&state.phase==='drawing'&&state.drawerId===myId}
+function canDraw(){return !isMirrorTab&&state&&state.phase==='drawing'&&state.drawerId===myId}
 let boardRect=null;
 addEventListener('resize',()=>{boardRect=null});
 addEventListener('scroll',()=>{boardRect=null},{passive:true});
@@ -3760,7 +3763,7 @@ function showBubble(playerId,text){
   row.appendChild(b);setTimeout(()=>b.remove(),3000);
 }
 function hintHTML(s){
-  if(s.phase==='choosing'){const d=s.players.find(p=>p.id===s.drawerId);return esc(s.drawerId===myId?'Choose a word':((d?d.name:'Someone')+' is choosing a word'))}
+  if(s.phase==='choosing'){const d=s.players.find(p=>p.id===s.drawerId);return esc(!isMirrorTab&&s.drawerId===myId?'Choose a word':((d?d.name:'Someone')+' is choosing a word'))}
   const group=(chars,count)=>'<span class="hint-word">'+chars.map(esc).join(' ')+
     '<sup class="hint-count">'+count+'</sup></span>';
   if(s.word){
@@ -3797,7 +3800,7 @@ function renderState(s){
   $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';
   $('inviteLinkInput').value=roomLink();
   const label=$('hintLabel');
-  if(s.phase==='drawing')label.textContent=s.drawerId===myId?'DRAW THIS':'GUESS THIS';
+  if(s.phase==='drawing')label.textContent=!isMirrorTab&&s.drawerId===myId?'DRAW THIS':'GUESS THIS';
   else if(s.phase==='choosing')label.textContent='TURN';
   else if(s.phase==='turnEnd')label.textContent='THE WORD WAS';
   else if(s.phase==='podium')label.textContent='WINNER';
@@ -3863,7 +3866,7 @@ function renderState(s){
   $('lobbyPanel').classList.toggle('hidden',!inLobby);
   $('copyRoomLinkBtn').classList.toggle('hidden',inLobby||!roomConfirmed); /* BUILD 240 duplicate Copy link */
   $('canvasWrap').classList.toggle('hidden',s.phase==='lobby');
-  $('toolbar').classList.toggle('hidden',!(s.phase==='drawing'&&s.drawerId===myId));
+  $('toolbar').classList.toggle('hidden',!(!isMirrorTab&&s.phase==='drawing'&&s.drawerId===myId));
   document.querySelector('.rate-box').style.display=(s.phase==='drawing'&&s.drawerId!==myId)?'':'none';
   if(renderState._rateKey!==s.phase+'|'+s.drawerId){renderState._rateKey=s.phase+'|'+s.drawerId;ratedThisTurn=false}
   if(inLobby){
@@ -3897,7 +3900,7 @@ function renderOverlay(s){
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
-    if(s.drawerId===myId){
+    if(!isMirrorTab&&s.drawerId===myId){
       ov.innerHTML='<h2>Choose a word</h2>'+
         '<button type="button" class="refresh-words-btn">'+
         (s.wordRefreshUsed?'Refresh used':'🔄 Refresh words (1 time)')+'</button>'+
