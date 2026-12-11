@@ -3586,3 +3586,9 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
 #screen-game .overlay .turn-points .zero{color:rgba(255,255,255,.72)!important;font-weight:900;
   font-variant-numeric:tabular-nums}
 #screen-game .overlay:not(.victory)>div{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+
+/* BUILD 282: choose-word panel me avatar gayab tha (bade word buttons
+   ke saath overlay overflow me upar kat jata tha) — chhota fixed
+   avatar hamesha dikhe, panel scroll ho sake. */
+#screen-game .overlay:not(.victory){overflow-y:auto!important;justify-content:flex-start!important}
+#screen-game .overlay .avatar-preview{width:76px!important;height:76px!important;flex:0 0 auto!important;margin:2px auto 6px!important;display:block!important;border-radius:20px!important;overflow:hidden!important}

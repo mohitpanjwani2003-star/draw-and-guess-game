@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261210-281">
+<link rel="stylesheet" href="style.css?v=20261210-282">
 <script>
-window.BUILD_VERSION='20261210-281';
+window.BUILD_VERSION='20261210-282';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -35,6 +35,7 @@ window.BUILD_VERSION='20261210-281';
            khula ho (in-game-screen hat jata hai) ya PLAY popup khula ho to
            reload room/modal gira deta tha — update baad me lagega. */
         var b=document.body;
+        if(/[?&]room=/.test(location.search))return; /* BUILD 282: room link par update-reload kabhi nahi */
         if(!b||!b.classList.contains('on-home'))return;
         var popupOpen=['playPanel','howtoCard','recordPanel'].some(function(id){
           var el=document.getElementById(id);
@@ -408,6 +409,6 @@ window.BUILD_VERSION='20261210-281';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-281"></script>
+<script src="app.js?v=20261210-282"></script>
 </body>
 </html>

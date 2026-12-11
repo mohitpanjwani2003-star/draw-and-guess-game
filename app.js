@@ -2486,7 +2486,7 @@ setInterval(()=>{
     /* Host net gaya / leave ho gaya: room band nahi hoga, ownership
        agle player ke paas jayegi (checkHostLost election karta hai).
        BUILD 224: 20s->14s (heartbeat/ping har 5s, 3 miss = gaya). */
-    if(lastHostPong&&Date.now()-lastHostPong>14000)checkHostLost();
+    if(lastHostPong&&Date.now()-lastHostPong>35000)checkHostLost(); /* BUILD 282: 14s par phone app-switch/screenshot (iOS Safari background timers+socket suspend) par guest khud host bankar room orphan kar deta tha — 35s grace */
   }
 },5000);
 /* BUILD 228: host-lost election har 1s check karo. Upar wala 5s interval
@@ -2496,7 +2496,7 @@ setInterval(()=>{
    rank delay (3.5s) hamesha sahi order deta hai. */
 setInterval(()=>{
   if(!inRoom||intentionalLeave||isHost||!roomConfirmed)return;
-  if(lastHostPong&&Date.now()-lastHostPong>14000)checkHostLost();
+  if(lastHostPong&&Date.now()-lastHostPong>35000)checkHostLost(); /* BUILD 282: 14s par phone app-switch/screenshot (iOS Safari background timers+socket suspend) par guest khud host bankar room orphan kar deta tha — 35s grace */
   /* BUILD 230: stale-state heal tez karo — pehle 9s threshold + 5s
      interval = freeze 14s tak dikhta tha. Active phase me tick har
      second aata hai, 4.5s band matlab conn mapping atki hai:
@@ -2535,6 +2535,11 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible')return;
   if(!inRoom||intentionalLeave)return;
   if(peer&&peer.disconnected)try{peer.reconnect()}catch(e){}
+  /* BUILD 282: background se wapas — host turant heartbeat+state bheje
+     taaki guest election na kare; guest apna background time host-lost
+     me na gine. */
+  if(isHost){publishHostHeartbeat();if(state)broadcastState()}
+  else{lastHostPong=Date.now();lastStateAt=Date.now()}
   if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
   else if(!isHost&&hostConn&&hostConn._sendJoin&&Date.now()-lastHostPong>15000)hostConn._sendJoin(true);
 });
@@ -2655,7 +2660,7 @@ function checkHostLost(){
   migrationTimer=setTimeout(()=>{
     migrationTimer=null;
     if(isHost||!inRoom||intentionalLeave)return;
-    if(Date.now()-lastHostPong<=14000){hostLostSince=0;return} // host wapas aa gaya
+    if(Date.now()-lastHostPong<=35000){hostLostSince=0;return} // host wapas aa gaya
     promoteToHost();
   },2500+rank*3500); // BUILD 224: rank delay 8s->3.5s, blank-canvas wait kam
 }
