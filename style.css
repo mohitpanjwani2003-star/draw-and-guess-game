@@ -4222,3 +4222,12 @@ summary{min-height:44px;display:flex;align-items:center}
     height:auto!important;max-height:none!important;min-height:0!important}
   #screen-game .chat-messages,#screen-game .players-list{min-height:0!important;flex:1 1 auto!important}
 }
+
+/* BUILD 366 (Mohit photo): panels poori height khali. Height screen
+   ratio se — canvas ko jagah, panels chhote barabar. */
+@media(max-width:1024px){
+  #screen-game .players-panel,#screen-game .chat-panel{
+    height:min(34dvh,320px)!important;max-height:min(34dvh,320px)!important;min-height:180px!important}
+  #screen-game .canvas-panel{min-height:0!important}
+  #screen-game .game-grid{align-content:start!important}
+}
