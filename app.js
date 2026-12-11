@@ -201,9 +201,9 @@ function avatarSVG(a,size){
     document.querySelectorAll('.dg-av').forEach(el=>{
       const c=(t+parseFloat(el.dataset.phase||0))%7;
       let f='normal';
-      if((c>1.0&&c<1.18)||(c>6.15&&c<6.33))f='blink';
-      else if(c>=2.2&&c<3.5)f='left';
-      else if(c>=4.5&&c<5.8)f='right';
+      if((c>0.9&&c<1.16)||(c>3.35&&c<3.61)||(c>6.0&&c<6.26))f='blink';
+      else if(c>=1.6&&c<3.0)f='left';
+      else if(c>=4.2&&c<5.6)f='right';
       if(el.dataset.frame!==f)el.dataset.frame=f;
     });
   },90);
@@ -4544,6 +4544,7 @@ document.addEventListener('visibilitychange',()=>{
       if(ev.target.closest&&ev.target.closest('.glass-select-option'))return;
       ev.preventDefault();
       if(ev.target.closest&&ev.target.closest('.glass-select-btn'))return;
+      ev.stopPropagation(); /* BUILD 268: label click document-handler se turant band ho raha tha */
       if(select.disabled)return;
       if(menu.hidden)open();else close();
     },true);
@@ -4563,7 +4564,7 @@ document.addEventListener('visibilitychange',()=>{
   }
   document.querySelectorAll('#hostSettings select').forEach(enhanceSelect);
   document.addEventListener('click',function(ev){
-    if(!ev.target.closest('.glass-select')){
+    if(!ev.target.closest('.glass-select')&&!(ev.target.closest('label')&&ev.target.closest('label').querySelector('.glass-select'))){
       document.querySelectorAll('.glass-select.open').forEach(function(wrap){
         wrap.classList.remove('open');wrap.classList.remove('open-up');
         var menu=wrap.querySelector('.glass-select-menu');if(menu)menu.hidden=true;

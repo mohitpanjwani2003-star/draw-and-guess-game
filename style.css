@@ -3397,3 +3397,6 @@ input::placeholder,textarea::placeholder{font-weight:600;opacity:.65}
   #screen-game .tool-btn{width:100%;min-width:0}
   #screen-game .current-colour{display:none}
 }
+
+/* BUILD 268: invite link uppercase nahi dikhega (join code wala uppercase sirf code input ke liye) */
+.lobby-share-row input{text-transform:none!important;letter-spacing:0!important}
