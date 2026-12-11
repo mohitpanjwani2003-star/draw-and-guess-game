@@ -154,7 +154,7 @@ function avatarSVG(a,size){
   a=cleanAvatar(a||avatar);
   if(a.photo)return `<img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}>`;
   const s=((a.style%16)+16)%16,ph=((s*137+(_avPhase++*61))%700)/100;
-  return `<span class="dg-av" data-frame="normal" data-phase="${ph}">`
+  return `<span class="dg-av" data-frame="normal" data-phase="${ph}" style="--ph:-${ph}s">`
     +`<img class="avatar-photo dg-f-normal" src="assets/avatar-${s}.jpg" alt="">`
     +`<img class="avatar-photo dg-f-left" src="assets/avatar-${s}-left.jpg" alt="" aria-hidden="true">`
     +`<img class="avatar-photo dg-f-right" src="assets/avatar-${s}-right.jpg" alt="" aria-hidden="true">`

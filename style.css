@@ -3445,3 +3445,23 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
   .dg-av[data-frame="left"] .dg-f-normal,.dg-av[data-frame="right"] .dg-f-normal,
   .dg-av[data-frame="blink"] .dg-f-normal{opacity:0!important}
 }
+
+/* BUILD 278: avatar animation ab pure CSS keyframes se (JS interval par
+   nirbhar nahi — live par interval wala animator dikh hi nahi raha tha,
+   8-8 screenshot me avatar static tha). 6s cycle: normal -> blink ->
+   sir left tilt -> normal -> blink -> sir right tilt -> normal.
+   Har avatar ka phase --ph se alag. Shake nahi, asli frames crossfade. */
+.dg-av img{animation-duration:6s!important;animation-iteration-count:infinite!important;
+  animation-timing-function:linear;animation-delay:var(--ph,0s)}
+.dg-av .dg-f-normal{animation-name:dgAvNormal}
+.dg-av .dg-f-blink{animation-name:dgAvBlink}
+.dg-av .dg-f-left{animation-name:dgAvLeft}
+.dg-av .dg-f-right{animation-name:dgAvRight}
+@keyframes dgAvNormal{0%,12%{opacity:1}15%,49%{opacity:0}52%,58%{opacity:1}61%,94%{opacity:0}97%,100%{opacity:1}}
+@keyframes dgAvBlink{0%,12%{opacity:0}15%,20%{opacity:1}23%,58%{opacity:0}61%,66%{opacity:1}69%,100%{opacity:0}}
+@keyframes dgAvLeft{0%,23%{opacity:0}27%,46%{opacity:1}50%,100%{opacity:0}}
+@keyframes dgAvRight{0%,69%{opacity:0}73%,92%{opacity:1}96%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .dg-av .dg-f-left,.dg-av .dg-f-right,.dg-av .dg-f-blink{opacity:0}
+  .dg-av img{animation-duration:6s!important;animation-iteration-count:infinite!important}
+}
