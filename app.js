@@ -799,7 +799,7 @@ function rememberScore(st,pl){
   st.scoreMemory=st.scoreMemory||{};
   const code=normalizeShortCode(pl.friendCode);
   const _tk=st.gameId+'|'+st.round+'|'+(st.turnSeq||0); /* BUILD 312 turnIdx leave/rejoin par repeat hota tha: double points + agle turn word leak */
-  const entry={gameId:st.gameId,uid:isShortCode(code)?code:'',name:pl.name||'',
+  const entry={gameId:st.gameId,uid:isShortCode(code)?code:'',name:pl.name||'',oldId:pl.id||'', /* BUILD 326 rejoin par purani id guessed/turnPoints se id se saaf ho, naam+points se nahi */
     score:pl.score||0,wins:pl.wins||0,likes:pl.likes||0,dislikes:pl.dislikes||0,
     guessedKey:(st.guessed&&st.guessed.includes(pl.id))?_tk:'',
     ratedKey:(st.rated&&st.rated[pl.id])?_tk:'',ratedVote:(st.rated&&st.rated[pl.id])||'',tp:(st.turnPoints&&st.turnPoints[pl.id])||0,tpKey:_tk}; /* BUILD 318 rejoin overlay +0 fix */ /* BUILD 270 leave+rejoin double guess/rate nahi */
@@ -2204,10 +2204,15 @@ function hostOnData(conn,data){
        chuka — stale guessed entry ho to word leak hoga, hata do. */
     state.guessed=state.guessed.filter(id=>id!==conn.peer); /* BUILD 325 leaver-guesser guessed me rahe (drawer bonus), naya joiner apni stale entry saaf */
     {const _tk=state.gameId+'|'+state.round+'|'+(state.turnSeq||0); /* BUILD 312 */
+     /* BUILD 326: explicit-leave+rejoin par purani id guessed me reh jati
+        thi aur nayi id bhi jud jati thi — ek guesser do baar count,
+        drawer bonus double, summary "2 players guessed" galat.
+        Purani id (oldId) se saaf karo; dusre leavers ki entry rehti hai. */
+     if(_rec&&_rec.oldId&&_rec.oldId!==conn.peer){state.guessed=state.guessed.filter(id=>id!==_rec.oldId);if(state.rated)delete state.rated[_rec.oldId]}
      if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!state.guessed.includes(conn.peer))state.guessed.push(conn.peer);
      if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote)state.rated[conn.peer]=_rec.ratedVote;
-     if(_rec&&state.phase==='turnEnd'&&_rec.tpKey===_tk&&_rec.tp)state.turnPoints[conn.peer]=_rec.tp;
-     if(_rec&&state.phase==='drawing'&&_rec.tpKey===_tk&&_rec.tp){state._tpSettled=state._tpSettled||{};state._tpSettled[conn.peer]=_rec.tp;Object.keys(state.turnPoints||{}).forEach(k=>{if(k!==conn.peer&&state.turnPoints[k]===_rec.tp&&state._tpNames&&state._tpNames[k]===String(data.name||'Player').slice(0,16)){delete state.turnPoints[k];delete state._tpNames[k]}})}} /* BUILD 325 drawing-rejoin summary duplicate row band, score double nahi (display-only) */
+     if(_rec&&state.phase==='turnEnd'&&_rec.tpKey===_tk&&_rec.tp){state.turnPoints[conn.peer]=_rec.tp;if(_rec.oldId&&_rec.oldId!==conn.peer){delete state.turnPoints[_rec.oldId];if(state._tpNames)delete state._tpNames[_rec.oldId]}} /* BUILD 326 turnEnd rejoin duplicate extra row band */
+     if(_rec&&state.phase==='drawing'&&_rec.tpKey===_tk&&_rec.tp){state._tpSettled=state._tpSettled||{};state._tpSettled[conn.peer]=_rec.tp;if(_rec.oldId&&_rec.oldId!==conn.peer){delete state.turnPoints[_rec.oldId];if(state._tpNames)delete state._tpNames[_rec.oldId]}else{Object.keys(state.turnPoints||{}).forEach(k=>{if(k!==conn.peer&&state.turnPoints[k]===_rec.tp&&state._tpNames&&state._tpNames[k]===String(data.name||'Player').slice(0,16)){delete state.turnPoints[k];delete state._tpNames[k]}})}}} /* BUILD 325/326 drawing-rejoin summary duplicate row band, score double nahi (display-only) */
     broadcastChat({kind:'join',fromId:conn.peer,text:String(data.name||'Player').slice(0,16)+' joined the room!'}); /* BUILD 287: raw huge name broadcast band */
     try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
@@ -4638,6 +4643,8 @@ function rateDrawing(up){
      lekin client toast+sound+selected dikha deta tha (false success,
      phir selection wapas flip). Client par hi rok do. */
   if(Date.now()-_lastRateAt<850){toast('Please wait a moment…');return}
+  if(state&&state.phase!=='drawing'){toast('Too late — turn ended');return} /* BUILD 326 late like par false Liked toast band */
+  if(state&&state.endsAt&&Date.now()>=state.endsAt){toast('Too late — turn ended');return} /* BUILD 326 host deadline drop karta tha, client Liked dikha deta tha */
   const _vote=up?'up':'down';
   if(ratedThisTurn===_vote){toast(up?'👍 Already liked':'👎 Already disliked');return}
   _lastRateAt=Date.now();ratedThisTurn=_vote;paintRateBtns(); /* BUILD 301 */
@@ -4902,6 +4909,10 @@ function renderOverlay(s){
         refreshBtn.disabled=true;refreshBtn.textContent='Refresh used';
         sfx.click();sendToHost({type:'refreshWords'});
       };
+    }else if(s.drawerId===myId){
+      /* BUILD 326: drawer ki mirror tab par bhi apna avatar na dikhe
+         (Mohit correction) — choose primary tab se hoga. */
+      ov.innerHTML='<h2>Choose a word in your other tab</h2>';
     }else{
       const d=s.players.find(p=>p.id===s.drawerId);
       ov.innerHTML='<h2>'+esc(d?d.name:'Someone')+' is choosing a word!</h2>'+
