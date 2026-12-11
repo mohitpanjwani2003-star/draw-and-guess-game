@@ -3853,3 +3853,14 @@ summary{min-height:44px;display:flex;align-items:center}
 @media(max-width:640px){#screen-game .player-row{gap:6px!important}}
 #screen-settings .card{overflow-y:auto!important;padding-bottom:24px!important;scroll-padding-bottom:24px}
 #screen-settings .check-row{flex:none}
+
+/* BUILD 323: player row ka inner glass sirf 10% white tha — peeche wali
+   bg photo ka gold sparkle naam ke pehle letter ke peeche dikh kar use
+   dhak raha tha. Row ko wahi glass family ka gehra tint + blur do taaki
+   bg element text ke peeche na ghuse; guessed green tint barkarar. */
+#screen-game .player-row{
+  background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(160,190,255,.06) 45%,rgba(255,190,230,.07)),rgba(35,42,98,.55)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%)!important;
+  backdrop-filter:blur(14px) saturate(160%)!important}
+#screen-game .player-row.guessed{
+  background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(94,229,132,.10)),rgba(20,83,45,.55)!important}
