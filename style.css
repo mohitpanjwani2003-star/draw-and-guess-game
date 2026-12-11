@@ -4137,3 +4137,16 @@ summary{min-height:44px;display:flex;align-items:center}
   button{font-size:clamp(13px,3.8vw,17px)!important}
   h1,h2{font-size:clamp(18px,5.5vw,26px)!important}
 }
+
+/* BUILD 356 (Mohit: abhi bhi bahar aa rahe hain): grid hata kar flow
+   layout — canvas/lobby poori width upar, Players/Chat uske NEECHE
+   side-by-side, height content se. Overlap possible hi nahi, har
+   device ki width ke hisaab se apne aap adjust. */
+@media(max-width:900px){
+  #screen-game{height:auto!important;max-height:none!important;overflow:visible!important}
+  #screen-game .game-grid{display:flex!important;flex-wrap:wrap!important;gap:8px!important;height:auto!important;max-height:none!important;overflow:visible!important;align-items:stretch!important}
+  #screen-game .canvas-panel{flex:0 0 100%!important;order:1!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important}
+  #screen-game .players-panel{flex:1 1 44%!important;order:2!important;min-width:0!important;height:auto!important;aspect-ratio:auto!important}
+  #screen-game .chat-panel{flex:1 1 44%!important;order:3!important;min-width:0!important;height:auto!important;aspect-ratio:auto!important}
+  #screen-game .lobby-panel{max-height:none!important;overflow:visible!important;height:auto!important}
+}
