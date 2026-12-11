@@ -4203,9 +4203,17 @@ function saveBoardStatsFromState(){
   if(changed)store.set('boardStats',all);
 }
 function renderBoards(){
-  const rows=Object.entries(boardStats()).map(([key,r])=>Object.assign({},r,{
-    name:(r&&String(r.name||'').trim())||('Player '+String(key).slice(-4))}));
-  if(myName&&!rows.some(r=>r.name===myName))rows.push({name:myName,wins:0,likes:0,dislikes:0});
+  /* BUILD 243: ek hi naam ke alag friendCode wale records merge karo —
+     warna leaderboard me same naam kai baar dikhta tha (QA_C/Guest192 x4) */
+  const byName={};
+  Object.entries(boardStats()).forEach(([key,r])=>{
+    const name=(r&&String(r.name||'').trim())||('Player '+String(key).slice(-4));
+    const k=name.toLowerCase().replace(/\s+/g,' ');
+    const row=byName[k]||(byName[k]={name:name,wins:0,likes:0,dislikes:0});
+    ['wins','likes','dislikes'].forEach(f=>{row[f]+=(r&&r[f])||0});
+  });
+  const rows=Object.values(byName);
+  if(myName&&!rows.some(r=>r.name.toLowerCase()===String(myName).trim().toLowerCase()))rows.push({name:myName,wins:0,likes:0,dislikes:0});
   const fill=(id,key)=>{
     const el=$(id);if(!el)return;
     const sorted=rows.slice().sort((a,b)=>(b[key]||0)-(a[key]||0)).slice(0,10);
