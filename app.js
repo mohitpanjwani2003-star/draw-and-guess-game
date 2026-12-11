@@ -2625,11 +2625,7 @@ function pickWordChoices(exclude){
   }
   const choices=[];
   const customOnly=state.settings.customOnly&&validateCustomWords(state.settings.customWords,true).words.length>=10;
-  if(!customOnly&&state.settings.gameMode==='Medium'&&count>=2&&(!state.settings.language||state.settings.language==='English')){
-    const easyPool=EASY_WORDS.filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
-    const easyCount=count>=3?(Math.random()<0.5?1:2):1;
-    for(let i=0;i<easyCount&&easyPool.length;i++)choices.push(easyPool.splice(ri(easyPool.length),1)[0]);
-  }
+  /* BUILD 360 Medium = sirf medium words, Easy = sirf easy words */
   if(!customOnly&&state.settings.gameMode==='Hard'&&count>=2&&(!state.settings.language||state.settings.language==='English')){
     /* Hard = medium + hard mix: choices me dono pakke aayein. */
     const hardPool=HARD_WORDS.filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));

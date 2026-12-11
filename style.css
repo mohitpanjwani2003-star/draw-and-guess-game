@@ -4171,3 +4171,9 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .players-panel{grid-area:players!important;width:auto!important;min-width:0!important;box-sizing:border-box!important}
   #screen-game .chat-panel{grid-area:chat!important;width:auto!important;min-width:0!important;box-sizing:border-box!important}
 }
+
+/* BUILD 360 (Mohit: Players/Chat side me hi rahein, upar-neeche nahi):
+   dono glass ek line me side-by-side, har phone width ke hisaab se. */
+@media(max-width:900px){
+  #screen-game .players-panel,#screen-game .chat-panel{flex:0 0 calc(50% - 4px)!important;width:calc(50% - 4px)!important;max-width:calc(50% - 4px)!important}
+}
