@@ -1625,14 +1625,23 @@ function quickPlay(){
     closePlayPanel();
     toast('⚡ Quick Play: looking for a public room…');
     let done=false;const found=new Map();let clients=[];
+    /* BUILD 235: Quick Play join-existing fix. Pehle pehla retained
+       message (aksar purana/stale room) milte hi 600ms me finish ho
+       jata tha, aur hard cap sirf 6s tha — broker connect+subscribe
+       me hi kuch second lag jate hain, host ka agla public announce
+       (har 5s heartbeat par) window ke baad aata tha. Live test me
+       waiting public room hote hue bhi dusra player apna alag solo
+       room bana leta tha. Ab: early finish sirf fresh valid room par,
+       warna saare broker subscribe hone ke baad ek poora announce
+       cycle (6.5s) wait, hard cap 14s. */
+    const validRoom=r=>r&&isShortCode(normalizeShortCode(r.roomCode))&&
+      normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&r.instanceId!==myInstanceId&&
+      r.phase!=='podium'&&(r.players||1)<(r.maxPlayers||8)&&Date.now()-(r.ts||0)<25000;
     const finish=()=>{
       if(done)return;done=true;
       if(inRoom)return;
       clients.forEach(c=>{try{c.end(true)}catch(e){}});
-      const now=Date.now();
-      const rooms=[...found.values()].filter(r=>r&&isShortCode(normalizeShortCode(r.roomCode))&&
-        normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&r.instanceId!==myInstanceId&&
-        r.phase!=='podium'&&(r.players||1)<(r.maxPlayers||8)&&now-(r.ts||0)<25000)
+      const rooms=[...found.values()].filter(validRoom)
         .sort((a,b)=>(b.players||0)-(a.players||0));
       if(rooms.length){toast('⚡ Public room found — joining');joinRoom(rooms[0].roomCode)}
       else{toast('⚡ Creating a public waiting room…');
@@ -1644,16 +1653,32 @@ function quickPlay(){
         createRoom(qc,{public:true})}
     };
     ensureMqtt(()=>{
+      const subscribed=new Set();let graceTimer=null;
       clients=mqttConnectAll(client=>{
-        client.subscribe('dg2drawguess/public/+',{qos:1});
+        client.subscribe('dg2drawguess/public/+',{qos:1},err=>{
+          if(err||done)return;
+          subscribed.add(client);
+          /* Saare broker subscribe: host ka agla announce (5s cycle)
+             pakka mile isliye 6.5s aur ruko, phir decide karo. Jo
+             broker kabhi na jude, uske liye hard cap neeche hai. */
+          if(subscribed.size>=clients.length)setTimeout(finish,6500);
+        });
+        if(client._dgQuickBound)return;client._dgQuickBound=true;
         client.on('message',(topic,payload)=>{
           try{
             const r=JSON.parse(payload.toString());
-            if(r&&r.roomCode){found.set(normalizeShortCode(r.roomCode),r);setTimeout(finish,600)}
+            if(r&&r.roomCode){
+              found.set(normalizeShortCode(r.roomCode),r);
+              /* Fresh valid room mila: dusre broker se behtar (zyada
+                 players wala) room aane ke liye chhota grace, phir join.
+                 Stale retained par early finish NAHI. */
+              if(validRoom(r)&&!graceTimer)graceTimer=setTimeout(finish,800);
+            }
           }catch(e){}
         });
-      },finish);
-      setTimeout(finish,6000);
+      },()=>{/* koi broker 5s me na juda to bhi hard cap tak ruko:
+               reconnect par subscribe ho sakta hai */});
+      setTimeout(finish,14000);
     },finish);
   });
 }
