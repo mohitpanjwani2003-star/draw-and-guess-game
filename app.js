@@ -606,7 +606,9 @@ function setRoomConfirmed(v){
   if(roomConfirmed){createIntent=false;clearTimeout(joinDeadlineTimer);joinDeadlineTimer=null;if(typeof stopJoinProgress==='function')stopJoinProgress()}
   const inv=$('inviteInGameBtn'),copy=$('copyRoomLinkBtn'),jp=$('joiningPanel');
   if(inv)inv.classList.toggle('hidden',!roomConfirmed);
-  if(copy)copy.classList.toggle('hidden',!roomConfirmed);
+  /* BUILD 240: lobby me share-row wala Copy link pehle se hai — top bar
+     wala duplicate Copy link lobby me chhupao, game me dikhao. */
+  if(copy)copy.classList.toggle('hidden',!roomConfirmed||(state&&state.phase==='lobby'));
   /* BUILD 83: joining panel sirf guest ko — room banane wale host ko
      turant apna lobby dikhega, joining/creating screen kabhi nahi. */
   if(jp)jp.classList.toggle('hidden',roomConfirmed||!inRoom||isHost||createIntent);
@@ -3820,6 +3822,7 @@ function renderState(s){
   // lobby vs canvas
   const inLobby=s.phase==='lobby'&&(roomConfirmed||isHost); /* BUILD 83: host lobby turant */
   $('lobbyPanel').classList.toggle('hidden',!inLobby);
+  $('copyRoomLinkBtn').classList.toggle('hidden',inLobby||!roomConfirmed); /* BUILD 240 duplicate Copy link */
   $('canvasWrap').classList.toggle('hidden',s.phase==='lobby');
   $('toolbar').classList.toggle('hidden',!(s.phase==='drawing'&&s.drawerId===myId));
   document.querySelector('.rate-box').style.display=(s.phase==='drawing'&&s.drawerId!==myId)?'':'none';
