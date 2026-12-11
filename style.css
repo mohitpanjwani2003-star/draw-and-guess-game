@@ -3275,3 +3275,81 @@ input[type=checkbox]:active{transform:scale(.88)}
 /* BUILD 265: like/dislike selected state */
 #rateUpBtn.rate-sel{background:linear-gradient(180deg,#2fbf71,#1e9e57)!important;border-color:#7be2ae!important;transform:scale(1.08)}
 #rateDownBtn.rate-sel{background:linear-gradient(180deg,#e05252,#c23b3b)!important;border-color:#ff9a9a!important;transform:scale(1.08)}
+
+/* BUILD 266: PREMIUM FONT + MENU (Mohit: font/menu bahut ghatiya).
+   Fredoka = rounded bold display (title/headings/buttons), Nunito =
+   clean premium body/chat. Pehle Baloo 2 naam tha par font load hi
+   nahi hota tha, sab default system font par girta tha — isliye cheap
+   lagta tha. Buttons/inputs ab font inherit karte hain. */
+:root{
+  --dg-font-display:"Fredoka","Baloo 2",ui-rounded,system-ui,sans-serif;
+  --dg-font-body:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+html,body{font-family:var(--dg-font-body)!important;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-size:16px;line-height:1.45}
+button,input,select,textarea{font-family:inherit!important}
+h1,h2,h3,.game-title,.logo,.popup-title,.panel-title,.menu-btn,.big-btn,
+.dock-btn,.hint-text,.word-choices button,.timer-box strong,
+.record-row strong,.overlay h2,.modal-card h2,#screen-settings h2{
+  font-family:var(--dg-font-display)!important}
+.game-title{font-weight:700!important;letter-spacing:.5px!important;
+  line-height:1.05!important}
+.logo{font-weight:700!important;font-size:21px!important;letter-spacing:.4px!important}
+.popup-title,.panel-title,#screen-settings h2,.modal-card h2,.overlay h2{
+  font-size:25px!important;font-weight:600!important;letter-spacing:.3px!important}
+h3,.profile-heading{font-size:16px!important;font-weight:600!important;
+  letter-spacing:.4px!important;text-transform:uppercase}
+label,.join-label{font-weight:800!important;font-size:13px!important;
+  letter-spacing:.6px!important;text-transform:uppercase}
+.menu-btn,.big-btn{font-weight:600!important;letter-spacing:.6px!important}
+.menu-btn.play{font-size:26px!important;letter-spacing:2.5px!important}
+.small-btn,.pill-btn,.icon-btn,.tool-btn,.glass-select-btn,.glass-select-option{
+  font-weight:800!important;letter-spacing:.2px!important}
+.hint-text{font-weight:600!important;letter-spacing:3px!important}
+.hint-label{font-weight:900!important;letter-spacing:2.5px!important;font-size:11px!important}
+.word-choices button{font-weight:600!important;letter-spacing:.5px!important;font-size:19px!important}
+.chat-box,.msg,.guess-form input{font-weight:600!important}
+.msg .msg-name,.p-name,.chip-name,.record-name{font-weight:900!important}
+.p-score,.record-row strong{font-variant-numeric:tabular-nums}
+input::placeholder,textarea::placeholder{font-weight:600;opacity:.65}
+/* ---- Menu premium: PLAY popup rows, dock, hamburger drawer ---- */
+.home-popup{padding:22px!important}
+.play-panel-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.play-panel-head .popup-title{flex:1;margin:0!important;text-align:center!important}
+.home-popup .play-view{gap:12px!important}
+.menu-btn.play-option{min-height:68px!important;padding:14px 18px!important;
+  border-radius:18px!important;justify-content:center!important}
+.menu-btn.play-option>span{font-size:19px!important;line-height:1.15;
+  display:flex;align-items:center;gap:9px}
+.menu-btn.play-option small{font-family:var(--dg-font-body)!important;
+  font-size:13px!important;font-weight:700!important;opacity:.82;
+  margin-top:3px;padding-left:2px}
+.join-box{display:flex;flex-direction:column;gap:10px}
+.join-row{display:flex;gap:10px}
+.join-row input{flex:1;min-width:0;font-size:16px!important;font-weight:800!important;
+  letter-spacing:1px;text-transform:uppercase}
+.join-row input::placeholder{text-transform:none;letter-spacing:0}
+.home-dock{gap:12px!important}
+.dock-btn{display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:3px!important;min-height:64px!important;
+  padding:10px 6px!important;border-radius:18px!important;font-size:21px!important;
+  line-height:1.1!important}
+.dock-btn span{font-family:var(--dg-font-display)!important;font-size:14.5px!important;
+  font-weight:600!important;letter-spacing:.4px;white-space:nowrap}
+.menu-drawer{padding:10px!important;gap:8px!important;min-width:210px!important;
+  border-radius:20px!important}
+.menu-drawer button{display:flex!important;align-items:center;gap:10px;
+  min-height:50px;padding:12px 16px!important;border-radius:14px!important;
+  font-family:var(--dg-font-display)!important;font-size:16.5px!important;
+  font-weight:600!important;letter-spacing:.4px;text-align:left!important;
+  transition:transform .18s var(--dg-ease),filter .18s ease!important}
+.menu-drawer button:hover{transform:translateX(4px)!important;filter:brightness(1.08)}
+.menu-drawer button:active{transform:scale(.97)!important}
+.site-links{font-weight:700;font-size:12.5px;letter-spacing:.2px}
+@media(max-width:480px){
+  .popup-title,.panel-title{font-size:22px!important}
+  .menu-btn.play-option>span{font-size:17.5px!important}
+  .dock-btn span{font-size:13px!important}
+  .home-popup{padding:18px!important}
+}
