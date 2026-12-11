@@ -2687,7 +2687,8 @@ body.on-home #inviteInGameBtn,body.on-home #leaveRoomBtn{display:none!important}
 button{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
 @media(hover:hover){button:hover{transform:translateY(-1px) scale(1.02);filter:brightness(1.06)}}
 button:active{transform:scale(.96)}
-@keyframes dg-pop-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+/* BUILD 242: pop-in me opacity nahi — background tab me animation rukne par panels/word buttons invisible reh jaate the */
+@keyframes dg-pop-in{from{transform:translateY(10px) scale(.97)}to{transform:none}}
 .home-popup:not(.hidden),.modal-card,.menu-drawer:not(.hidden),
 #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
 #screen-game .game-top,#screen-game .lobby-panel{animation:dg-pop-in .32s ease both}
@@ -2695,7 +2696,7 @@ button:active{transform:scale(.96)}
 .doodle-field span{animation:dg-float 7s ease-in-out infinite;will-change:transform}
 .doodle-field span:nth-child(2n){animation-duration:9s;animation-delay:-3s}
 .doodle-field span:nth-child(3n){animation-duration:11s;animation-delay:-5s}
-@keyframes dg-row-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes dg-row-in{from{transform:translateX(-8px)}to{transform:none}}
 .player-row{animation:dg-row-in .28s ease both}
 .player-row.guessed{animation:dg-row-in .28s ease both,dg-guessed-pulse .6s ease}
 @keyframes dg-guessed-pulse{0%{filter:brightness(1.5)}100%{filter:brightness(1)}}

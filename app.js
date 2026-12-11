@@ -2029,7 +2029,7 @@ function validateCustomWords(raw,customOnly){
   if(!raw.trim())return customOnly?{words:[],error:'Add at least 10 custom words, or untick "Use custom words only".'}:{words:[],error:''};
   const words=raw.split(',').map(w=>w.trim()).filter(Boolean);
   const bad=words.find(w=>w.length<1||w.length>32||!/[a-z0-9]/i.test(w)||/^(12345|6789)$/.test(w.trim()));
-  if(bad)return{words:[],error:'Each custom word must be 1-32 characters: "'+bad.slice(0,40)+'" is '+bad.length+' characters.'};
+  if(bad)return{words:[],error:/^(12345|6789)$/.test(bad.trim())?'"'+bad+'" cannot be a custom word — please use a different word.':'Each custom word must be 1-32 characters with letters or numbers: "'+bad.slice(0,40)+'" does not fit.'};
   const _uniq=[...new Set(words.map(w=>w.toLowerCase().replace(/\s+/g,' ')))];
   if(_uniq.length<10)return{words:[],error:'Minimum of 10 different custom words needed (you have '+_uniq.length+'). Separate words by a , (comma).'};
   return{words:_uniq,error:''};
