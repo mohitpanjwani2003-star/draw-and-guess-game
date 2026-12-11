@@ -4255,3 +4255,12 @@ body.on-home #screen-game{display:none!important}
   #screen-game .players-panel,#screen-game .chat-panel{
     height:min(30dvh,280px)!important;max-height:min(30dvh,280px)!important;min-height:160px!important}
 }
+
+/* BUILD 371 (Mohit compare): drawing toolbar aate hi Guess neeche.
+   Canvas ratio se chhota jab toolbar ho, Guess hamesha screen par. */
+@media(max-width:1024px){
+  #screen-game .canvas-wrap{max-height:32dvh!important}
+  #screen-game canvas#drawCanvas{max-height:32dvh!important;width:100%!important;height:auto!important}
+  #screen-game .players-panel,#screen-game .chat-panel{
+    height:min(26dvh,240px)!important;max-height:min(26dvh,240px)!important;min-height:150px!important}
+}
