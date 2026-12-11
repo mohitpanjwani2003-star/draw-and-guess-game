@@ -2439,7 +2439,7 @@ body:has(.home-popup:not(.hidden))::after{
 #screen-settings .avatar-preview{width:52px!important;height:52px!important;border-radius:14px!important}
 #screen-settings .avatar-controls{margin-top:4px!important}
 #screen-settings .avatar-controls button{
-  min-height:32px!important;padding:5px 10px!important;font-size:12px!important}
+  min-height:44px!important;padding:5px 10px!important;font-size:12px!important} /* BUILD 338 Random/Photo tap target 32px bahut chhota tha */
 #screen-settings input[type=range]{height:18px!important;margin:0!important;padding:0!important}
 #screen-settings .check-row{min-height:28px!important;margin:3px 0!important;gap:7px!important}
 #screen-settings .check-row input{width:22px!important;height:22px!important;min-height:22px!important}
@@ -3700,7 +3700,7 @@ body.on-home .toast{top:calc(14px + env(safe-area-inset-top))!important;bottom:a
 #musicBtn{width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:17px!important;background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.4)!important;color:#fff!important;cursor:pointer;flex:none}
 
 /* BUILD 303: music button home artwork ke upar fixed top-left (toast uske right me) */
-#musicBtn{position:fixed!important;top:calc(14px + env(safe-area-inset-top))!important;left:14px!important;z-index:90!important;backdrop-filter:blur(14px) saturate(160%)}
+#musicBtn{position:fixed!important;top:calc(14px + env(safe-area-inset-top))!important;left:14px!important;z-index:70!important; /* BUILD 338 modal/popup (80/90) ke upar na tairre, backdrop ke peeche dim ho */backdrop-filter:blur(14px) saturate(160%)}
 body.on-home .toast{left:66px!important;max-width:min(420px,calc(100vw - 260px))!important}
 
 /* BUILD 304: short-height desktop (1365x647) par Guess/Send row bottom
@@ -3928,7 +3928,7 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .canvas-wrap{width:min(100%,calc((100dvh - 360px)*4/3))!important;margin-inline:auto!important}
 }
 
-/* BUILD 337 (Mohit screenshot): Players/Chat same size lekin itne lambe
+/* BUILD 338 (Mohit screenshot): Players/Chat same size lekin itne lambe
    nahi ki canvas chhota ho jaye — dono barabar, capped height. */
 @media(max-width:900px){
   #screen-game .players-panel,#screen-game .chat-panel{

@@ -19,7 +19,7 @@ const FACE=['#ffd9a0','#f1c27d','#e0ac69','#c68642','#8d5524','#ffe0bd'];
 const AVBG=['#dff1ff','#ffe3ec','#e6ffe3','#fff3c4','#eadcff','#d9f7f2'];
 const store={
   get(k,d){try{const v=localStorage.getItem('dg2_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('dg2_'+k,JSON.stringify(v))}catch(e){}}
+  set(k,v){try{localStorage.setItem('dg2_'+k,JSON.stringify(v));return true}catch(e){return false}} /* BUILD 338 quota fail chup-chaap na ho */
 };
 function randCode(n){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
 /* All user-visible codes are short: 5 characters, no prefix, no dash.
@@ -424,7 +424,7 @@ function buttonSound(el){
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
   else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(480+(h%24)*30,.07,'triangle',0,.52)}
 }
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"],input[type="range"],input[type="checkbox"]') /* BUILD 316 slider/checkbox bhi alag sound */; /* BUILD 309 custom-words summary silent tha */if(!_t||_t.id==='bulbZone'||_t.id==='micBtn')return; /* BUILD 313 mic sound permission result ke baad, pehle nahi */if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"],') /* BUILD 338 slider/checkbox ka sound change handler se — label/direct tap ek jaisa, lamba drag double nahi */; /* BUILD 309 custom-words summary silent tha */if(!_t||_t.id==='bulbZone'||_t.id==='micBtn')return; /* BUILD 313 mic sound permission result ke baad, pehle nahi */if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -489,7 +489,7 @@ document.addEventListener('click',e=>{
   /* BUILD 277: keyboard (Enter/Space) se button chalao to bhi wahi
      distinct buttonSound, sab par ek generic click nahi. */
   if(b&&b.closest&&b.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,#bulbZone,.player-row,#micBtn') /* BUILD 334 mic sound sirf permission result par, double nahi */)return; /* BUILD 306 */ /* BUILD 294: pointerdown exclusion click par bhi — word/refresh/like/bulb double sound tha */
-  if(b)buttonSound(b);
+  if(b){lastPointerSoundAt=Date.now();buttonSound(b)} /* BUILD 338 keyboard hotspot synthetic click double sound */
 },true); // capture: stopPropagation wale buttons (Menu) par bhi sound aaye
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest&&e.target.closest('button');
@@ -587,8 +587,8 @@ async function setAvatarPhoto(file){
     if(url.length>24000)url=render(56,.55);
     if(url.length>24000){toast('Photo could not load — please try another photo');return} /* BUILD 287: warna photo chup-chaap gayab hota tha */
     if(_gen!==_photoGen)return; /* BUILD 335 Cancel/X ke baad photo wapas na aaye */
-    avatar=cleanAvatar(avatar);avatar.photo=url;saveProfile();renderAvatar();
-    toast('Photo avatar saved 📷');
+    avatar=cleanAvatar(avatar);avatar.photo=url;const _saved=store.set('avatar',avatar);saveProfile();renderAvatar();
+    toast(_saved?'Photo avatar saved 📷':'Photo set for now — device storage is full, it may not stay after reload'); /* BUILD 338 */
   }catch(e){toast('Photo could not load — please try another photo')}
 }
 {const inp=$('avatarPhotoInput');
@@ -720,7 +720,7 @@ function ensurePeer(cb,onFail){
     ()=>peerScriptPromise,v=>{peerScriptPromise=v},cb,onFail);
 }
 window.__peerReady=function(){};
-let createIntent=false;let _createReclaim=false; /* BUILD 336 Create dabane wala hi host */ /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
+let createIntent=false;let _createReclaim=false;let _reclaimJoinPending=false; /* BUILD 336 Create dabane wala hi host */ /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
 function setConnStatus(text){
   if((createIntent||(typeof isHost!=='undefined'&&isHost))&&/reconnect|connect ho|joining/i.test(text||''))text='';
   /* Game chal raha hai (host se haal me pong/state aaya) to backup
@@ -1343,7 +1343,7 @@ function createRoom(codeOverride,opts){
          startJoinRoom ka leaveRoom migrated host ki heartbeat clear
          kar deta. */
       toast('Room is already running — joining it');
-      _createReclaim=true; /* BUILD 336: Create dabाया hai to host wapas milega, guest nahi */
+      _createReclaim=true;_reclaimJoinPending=true; /* BUILD 336/337: sirf ye turant wala join reclaim kare, baad ke manual/QP join nahi */
       setRoomBusy(false);
       if(roomCode===roomCodeForUid(friendCode)){isHost=false;joinRoom(roomCode)}
       else{demotingHost=true;try{joinRoom(roomCode)}finally{demotingHost=false}}
@@ -1539,6 +1539,7 @@ function joinRoom(code){
   _probeJoin(1);
 }
 function startJoinRoom(code){
+  if(_reclaimJoinPending)_reclaimJoinPending=false;else _createReclaim=false; /* BUILD 338 purana _createReclaim manual/QP join me host na cheene */
   if(roomActionBusy){toast('Please wait…');return}
   if(!demotingHost)createIntent=false;
   if(!ensureName())return;
@@ -1715,6 +1716,7 @@ function clearRoomUrlParam(){
   }catch(e){}
 }
 function leaveRoom(silent){
+  if(!silent)_createReclaim=false; /* BUILD 338 ek Create ke baad har join host-reclaim na kare (silent internal leave reclaim-join ko na tode) */
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 stale reconnect timer nayi game me na ghuse */
   clearTimeout(pendingHostAnnounceTimer);pendingHostAnnounceTimer=null;pendingHostAnnounceFrom=''; // BUILD 239
   clearRoomUrlParam();
@@ -1799,8 +1801,9 @@ $('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIden
 $('leaveRoomBtn').onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home')}; /* BUILD 311 stale QP manual join hijack */
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
+  const _btn={playPanel:'playBtn',howtoCard:'howtoBtn',recordPanel:'homeRecordBtn'}; /* BUILD 338 dusra popup khulne par aria-expanded stale na rahe */
   ['playPanel','howtoCard','recordPanel'].forEach(id=>{
-    if(id!==exceptId)$(id).classList.add('hidden')});
+    if(id!==exceptId){$(id).classList.add('hidden');const _b=$(_btn[id]);if(_b)_b.setAttribute('aria-expanded','false')}});
 }
 let playView='main';
 function showPlayView(view){
@@ -2072,9 +2075,10 @@ function hostOnData(conn,data){
       if(graceTimers[_pp.id]){clearTimeout(graceTimers[_pp.id]);delete graceTimers[_pp.id]}
       if(graceTimers[_pp.id+'-drawer']){clearTimeout(graceTimers[_pp.id+'-drawer']);delete graceTimers[_pp.id+'-drawer']}
       try{conn.send({type:'state',state:sanitizedState(_pp.id)})}catch(e){}
-      try{conn.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}
+      try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
       broadcastState();
     }
+    if(!_pp&&!conn._mirror){try{conn.send({type:'rejoin'})}catch(e){}} /* BUILD 338 row delete ho gayi (duplicate tab leave/grace) par tab zinda — frozen lobby ki jagah dobara join */
     try{conn.send({type:'pong'})}catch(e){}return}
   /* BUILD 225: mirror tab (host ke same UID wali dusri tab) band/leave
      kare to host player row kabhi na hate — pehle tab-closing par
@@ -2179,7 +2183,7 @@ function hostOnData(conn,data){
       if(!mirrorConns.includes(conn)){mirrorConns.push(conn);
         const _drop=()=>{mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn)};
         conn.on('close',_drop);conn.on('error',_drop)}
-      try{conn.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}
+      try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
       return;
     }
     /* DEDUPE by UID + session identity: a refresh/rejoin must reclaim the
@@ -2273,7 +2277,7 @@ function hostOnData(conn,data){
       if(_wasDisconnected)
         broadcastChat({kind:'join',fromId:conn.peer,text:existing.name+' reconnected!'});
       try{conn.send({type:'joined'})}catch(e){}
-      try{conn.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}
+      try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
       if(secretRevealKeys.has(existing.friendCode||existing.id))sendSecretTo(existing);
       return;
     }
@@ -2310,7 +2314,7 @@ function hostOnData(conn,data){
     broadcastState(); /* BUILD 334 chat se pehle state, warna guests ko join avatar nahi dikhta tha */
     broadcastChat({kind:'join',fromId:conn.peer,text:String(data.name||'Player').slice(0,16)+' joined the room!'}); /* BUILD 287: raw huge name broadcast band */
     try{conn.send({type:'joined'})}catch(e){}
-    conn.send({type:'actions',actions:actions,seq:actionsSeq});
+    conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */);
     {const _np=playerById(conn.peer);
      if(_np&&secretRevealKeys.has(_np.friendCode||_np.id))sendSecretTo(_np);}
     return;
@@ -2332,7 +2336,7 @@ function hostOnData(conn,data){
     if(graceTimers[p.id]){clearTimeout(graceTimers[p.id]);delete graceTimers[p.id]}
     if(graceTimers[p.id+'-drawer']){clearTimeout(graceTimers[p.id+'-drawer']);delete graceTimers[p.id+'-drawer']}
     try{conn.send({type:'state',state:sanitizedState(p.id)})}catch(e){}
-    try{conn.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}
+    try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
   }
   if(data.type==='guess')handleGuess(p,data.text,conn._mirror?conn:null);
   else if(data.type==='choose')chooseWord(p,data.word);
@@ -2391,8 +2395,8 @@ function hostOnLeave(id,immediate){
     }
     graceTimers[id]=setTimeout(()=>hostOnLeave(id,true),60000); // grace: phone lock/background se wapas aane ka time
     /* BUILD 299: akela guesser disconnect (tab close/net) — drawer poora timer/60s akela atka rehta tha; immediate-leave jaisa turn khatam */
-    if((state.phase==='drawing'||state.phase==='choosing')&&state.drawerId!==id&&
-       (allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn();
+    if(state.phase==='drawing'&&state.drawerId!==id&&
+       (allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn(); /* BUILD 338 choosing me guesser disconnect par drawer ka turn waste nahi — choosing clock/grace decide karega */
     return;
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
@@ -2557,7 +2561,7 @@ function applySettingsToUI(s){
     const _connN=state.players.filter(p=>p.connected!==false).length;
     if(state.settings.maxPlayers<_connN){state.settings.maxPlayers=_connN;$('setMaxPlayers').value=String(_connN);
       document.querySelectorAll('#hostSettings select').forEach(sel=>sel.dispatchEvent(new Event('glass-sync')));
-      toast('Players limit cannot be below '+_connN+' — that many players are already in the room')} /* BUILD 335 5/2 lobby na bane */
+      toast('Player limit cannot be below '+_connN+' — that many players are already in the room')} /* BUILD 335 5/2 lobby na bane */
     saveRoomSettings();
     showCustomWordsError(validateCustomWords(state.settings.customWords,state.settings.customOnly).error);
     broadcastState();
@@ -2729,7 +2733,7 @@ function handleGuess(p,text,replyConn){
      points/message hamesha turant. Secret codes bhi bypass. */
   const _gNorm=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   const _wNorm=state.word?String(state.word).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim():'';
-  const _pluralEq=(g,w)=>g===w||g===w+'s'||g===w+'es'||(g.length>=3&&!/(ss|us|is|ws|as|ns|sses)$/.test(w)&&(w===g+'s'||w===g+'es')); /* BUILD 325/330 bu!=bus, new!=news, ga!=gas, len!=lens, glasse!=glasses; cats waisa hi */
+  const _pluralEq=(g,w)=>g===w||g===w+'s'||g===w+'es'||(g.length>=3&&!/(ss|us|is|ws|as|ns)$/.test(w)&&(w===g+'s'||(w===g+'es'&&!/s$/.test(g)))); /* BUILD 338 sunglass->sunglasses sahi, bas->bases galat band */ /* BUILD 325/330 bu!=bus, new!=news, ga!=gas, len!=lens, glasse!=glasses; cats waisa hi */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
   const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gNorm)||['12345','6789'].includes(_gNorm.replace(/ /g,'')); /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
   if(_isSecret){const _sk=p.id+':'+((_gNorm.includes('6789')||_gNorm.includes('six'))?'6789':'12345');if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700)return;_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
@@ -2994,9 +2998,10 @@ document.addEventListener('visibilitychange',()=>{
      taaki guest election na kare; guest apna background time host-lost
      me na gine. */
   if(isHost){publishHostHeartbeat();if(state)broadcastState()}
-  else{lastHostPong=Date.now();lastStateAt=Date.now()}
+  else{const _staleBg=lastHostPong&&Date.now()-lastHostPong>15000;lastHostPong=Date.now();lastStateAt=Date.now();
+    /* BUILD 338 pehle reset karke phir >15000 check dead tha — background se wapas aaya lobby guest freeze rehta tha */
+    if(_staleBg&&hostConn&&hostConn.open&&hostConn._sendJoin)hostConn._sendJoin(true)}
   if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
-  else if(!isHost&&hostConn&&hostConn._sendJoin&&Date.now()-lastHostPong>15000)hostConn._sendJoin(true);
 });
 window.addEventListener('online',()=>{
   if(!inRoom||intentionalLeave)return;
@@ -3320,6 +3325,7 @@ function guestOnData(data,conn){
   }
   if(data.type==='ping'){const _c=(conn&&conn.open)?conn:hostConn;if(_c&&_c.open)try{_c.send({type:'pong'})}catch(e){}return}
   if(data.type==='pong'){lastHostPong=Date.now();return}
+  if(data.type==='rejoin'){const _c=(conn&&conn.open&&conn._sendJoin)?conn:hostConn;if(_c&&_c._sendJoin)_c._sendJoin(true);return} /* BUILD 338 */
   if(data.type==='tick'){ /* BUILD 310 tick lastStateAt fresh rakhta tha, lost-state heal fire nahi hota tha */
     if(state){state.timeLeft=data.timeLeft;$('timerText').textContent=data.timeLeft;
       timerTickSound(data.timeLeft,state.phase);
@@ -4519,7 +4525,7 @@ function bpOptions(word){
   opts.push({label:'mirror chhoti',strokes:bpFixShape(bpTransform(cands[0].strokes,true,0.9,3))});
   return opts;
 }
-let bpOn=false,bpWord='',bpAutoToken=0,bpEls=null,bpVariantIdx=0,bpAutoDrawn=false;
+let bpOn=false,bpWord='',bpAutoToken=0,bpEls=null,bpVariantIdx=0,bpAutoDrawn=false,bpDrawing=false; /* BUILD 338 template loop chal raha hai */
 
 function bpEnsureEls(){
   if(bpEls)return bpEls;
@@ -4675,6 +4681,7 @@ function bpDrawOverlayFallback(word){
 function bpRefresh(){
   if(!bpOn||!canDraw())return;
   bpAutoToken++; /* chalti auto-draw rok do */
+  if(bpDrawing){bpDrawing=false;if(actions.some(x=>x.bp))emitAction({kind:'undo-bp'});bpAutoDrawn=false} /* BUILD 338 aadhi template drawing canvas par junk na bache */
   bpVariantIdx++;
   const els=bpEnsureEls();
   if(token===bpAutoToken&&els&&els.auto){els.auto.disabled=false; /* BUILD 318 purani loop button enable na kare */
@@ -4682,6 +4689,8 @@ function bpRefresh(){
   bpDrawOverlay(bpWord);
 }
 function bpHide(){
+  if(bpDrawing&&canDraw()&&actions.some(x=>x.bp))emitAction({kind:'undo-bp'}); /* BUILD 338 Off par aadhi drawing saaf */
+  bpDrawing=false;
   bpOn=false;bpWord='';bpAutoToken++;bpVariantIdx=0;bpAutoDrawn=false;
   if(bpEls){bpEls.cv.classList.add('hidden');bpEls.bar.classList.add('hidden');
     if(bpEls.auto){bpEls.auto.disabled=false;bpEls.auto.textContent='✨ Auto Draw'}}
@@ -4726,7 +4735,7 @@ async function bpAutoDraw(){
      variant banao, ghich-pich na ho. Drawer ki khud ki pehli drawing
      (auto se pehle wali) kabhi clear nahi hoti. */
   if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')))){emitAction({kind:'undo-bp'});await _bpSleep(90)} /* BUILD 316 */ /* BUILD 312 clear manual drawing bhi mita deta tha */
-  bpAutoDrawn=true;const _bpGroup='bp'+Date.now()+'-'+Math.random().toString(36).slice(2,6); /* BUILD 321 */
+  bpAutoDrawn=true;bpDrawing=true;const _bpGroup='bp'+Date.now()+'-'+Math.random().toString(36).slice(2,6); /* BUILD 321 */
   for(const s of strokes){
     if(token!==bpAutoToken||!canDraw()||bpWord!==word)break;
     const pts=[];
@@ -4758,11 +4767,13 @@ async function bpAutoDraw(){
       await _bpSleep(60);
     }
   }
+  bpDrawing=false;
   if(els&&els.auto){els.auto.disabled=false;
     els.auto.textContent=bpAutoDrawn?'✨ Draw Again':'✨ Auto Draw'}
 }
 
 document.addEventListener('keydown',e=>{
+  if(e.repeat)return; /* BUILD 338 U/C hold par repeat undo/clear spam */
   if(e.ctrlKey||e.metaKey||e.altKey)return; /* BUILD 287: Ctrl+C/F/U browser shortcut hai, canvas clear/fill/undo nahi */
   if(!canDraw()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   if(document.querySelector('[aria-modal="true"]:not(.hidden)'))return; /* BUILD 330 Pause/Profile khula ho to C se canvas peeche clear na ho */
@@ -5000,7 +5011,8 @@ function renderState(s){
   $('canvasWrap').classList.toggle('hidden',s.phase==='lobby');
   $('toolbar').classList.toggle('hidden',!(!isMirrorTab&&s.phase==='drawing'&&s.drawerId===myId));
   document.querySelector('.rate-box').style.display=(s.phase==='drawing'&&s.drawerId!==myId)?'':'none';
-  if(renderState._rateKey!==s.phase+'|'+s.drawerId){renderState._rateKey=s.phase+'|'+s.drawerId;ratedThisTurn=null;paintRateBtns()}
+  {const _tk2=s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0);if((s.phase==='choosing'||s.phase==='drawing')&&s.drawerId===myId&&renderState._toolKey!==_tk2){renderState._toolKey=_tk2;if(typeof tool!=='undefined'&&tool!=='brush'){tool='brush';document.querySelectorAll('[data-tool]').forEach(x=>{const _on=x.dataset.tool==='brush';x.classList.toggle('active',_on);x.setAttribute('aria-pressed',String(_on))})}}} /* BUILD 338 pichhle turn ka fill/eraser naye turn ki pehli tap flood na kare */
+  if(renderState._rateKey!==s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0)){renderState._rateKey=s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0);ratedThisTurn=null;paintRateBtns()} /* BUILD 338 disconnect me turn miss + wahi drawer dobara = purana like atka rehta tha */
   /* BUILD 285: rejoin/mirror par apna purana vote state se restore — warna
      dobara tap par 'Liked!' toast aata tha par host duplicate chup-chaap
      reject karta tha, chat/count kuch nahi badalta tha (false success). */
@@ -5136,7 +5148,7 @@ $('guessForm').addEventListener('submit',e=>{
   e.preventDefault();
   const v=$('guessInput').value.trim();if(!v)return;
   const _nowMs=Date.now(),_isSecretCode=['12345','6789'].includes(v.replace(/[^0-9]/g,''));
-  if(inRoom&&state&&!_isSecretCode&&_nowMs-($('guessForm')._lastSend||0)<650){toast('Please wait a moment…');return} /* BUILD 335 rapid guess chup-chaap drop + input clear hota tha */
+  if(inRoom&&state&&!_isSecretCode&&_nowMs-($('guessForm')._lastSend||0)<750 /* BUILD 338 host 700ms cooldown se align, 650-700 window silent drop tha */){toast('Please wait a moment…');return} /* BUILD 335 rapid guess chup-chaap drop + input clear hota tha */
   $('guessForm')._lastSend=_nowMs;
   if(Date.now()-lastPointerSoundAt>600){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)} /* BUILD 310 Enter guess silent tha */
   if(inRoom&&state){if(!sendToHost({type:'guess',text:v}))return}
