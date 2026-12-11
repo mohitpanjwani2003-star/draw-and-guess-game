@@ -2943,8 +2943,33 @@ function floodFill(pt,col){
   }
   ctx.putImageData(img,0,0);
 }
+/* BUILD 271: 6789 Auto Draw ab asli OpenMoji artwork canvas par lagata
+   hai (polygon nakli lagte the). Image action sirf apne assets/blueprint
+   SVG le sakta hai — bahar ka URL kabhi nahi. */
+const _bpImgCache={};
+function bpLoadImage(src){
+  if(_bpImgCache[src])return _bpImgCache[src];
+  const img=new Image();
+  img.onload=()=>{img._ready=true;redrawAll()};
+  img.src=src;
+  _bpImgCache[src]=img;
+  return img;
+}
 function renderAction(a){
-  if(a.kind==='segs'&&Array.isArray(a.pts)){
+  if(a.kind==='image'&&typeof a.src==='string'&&/^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(a.src)){
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,board.width,board.height);
+    const img=bpLoadImage(a.src);
+    if(img._ready){
+      const sc=Math.min(1.15,Math.max(0.5,Number(a.scale)||1));
+      const size=Math.min(board.width,board.height)*0.92*sc;
+      ctx.save();
+      ctx.translate(board.width/2,board.height/2);
+      if(a.flip)ctx.scale(-1,1);
+      ctx.drawImage(img,-size/2,-size/2,size,size);
+      ctx.restore();
+    }
+  }
+  else if(a.kind==='segs'&&Array.isArray(a.pts)){
     for(let i=1;i<a.pts.length;i++)
       drawSegment({x:a.pts[i-1][0],y:a.pts[i-1][1]},{x:a.pts[i][0],y:a.pts[i][1]},a.colour,a.size);
     if(a.pts.length===1)drawSegment({x:a.pts[0][0],y:a.pts[0][1]},{x:a.pts[0][0],y:a.pts[0][1]},a.colour,a.size);
@@ -3833,7 +3858,48 @@ function bpEnsureEls(){
   bpEls={cv:cv,bar:bar,auto:auto,refresh:refresh};
   return bpEls;
 }
+/* BUILD 271: asli artwork (OpenMoji, CC BY-SA) — map lazy-load hota hai,
+   sirf 6789 par, aur sirf usi word ki ek chhoti SVG aati hai. */
+let _bpArtMapPromise=null;
+function bpArtFor(word){
+  if(!_bpArtMapPromise)_bpArtMapPromise=fetch('assets/blueprint/map.json')
+    .then(r=>r.ok?r.json():{}).catch(()=>({}));
+  return _bpArtMapPromise.then(m=>{
+    const hex=m[String(word||'').toLowerCase().trim()];
+    return hex?'assets/blueprint/'+hex+'.svg':null;
+  });
+}
+const BP_ART_VARIANTS=[{flip:false,scale:1},{flip:true,scale:1},{flip:false,scale:0.78}];
 function bpDrawOverlay(word){
+  const els=bpEnsureEls();if(!els)return;
+  els.cv.classList.remove('hidden');els.bar.classList.remove('hidden');
+  bpArtFor(word).then(src=>{
+    if(!bpOn||bpWord!==word)return;
+    if(!src){bpDrawOverlayFallback(word);return}
+    if(els.auto)els.auto.classList.remove('hidden');
+    if(els.refresh){els.refresh.classList.remove('hidden');
+      els.refresh.textContent='\ud83d\udd04 Refresh '+((bpVariantIdx%BP_ART_VARIANTS.length)+1)+'/'+BP_ART_VARIANTS.length}
+    const v=BP_ART_VARIANTS[bpVariantIdx%BP_ART_VARIANTS.length];
+    const c=els.cv.getContext('2d');
+    const paint=img=>{
+      if(!bpOn||bpWord!==word)return;
+      c.clearRect(0,0,800,600);
+      c.save();
+      c.setLineDash([]);c.strokeStyle='rgba(37,99,235,.10)';c.lineWidth=1;
+      for(let gx=100;gx<800;gx+=100){c.beginPath();c.moveTo(gx,0);c.lineTo(gx,600);c.stroke()}
+      for(let gy=100;gy<600;gy+=100){c.beginPath();c.moveTo(0,gy);c.lineTo(800,gy);c.stroke()}
+      const size=552*v.scale;
+      c.translate(400,300);if(v.flip)c.scale(-1,1);
+      c.globalAlpha=.96;
+      c.drawImage(img,-size/2,-size/2,size,size);
+      c.restore();
+    };
+    const img=bpLoadImage(src);
+    if(img._ready)paint(img);
+    else{const prev=img.onload;img.onload=()=>{img._ready=true;redrawAll();paint(img)}}
+  });
+}
+function bpDrawOverlayFallback(word){
   const els=bpEnsureEls();if(!els)return;
   const c=els.cv.getContext('2d');
   c.clearRect(0,0,800,600);
@@ -3902,6 +3968,16 @@ const _bpSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function bpAutoDraw(){
   if(!bpOn||!canDraw())return;
   const word=bpWord;
+  const artSrc=await bpArtFor(word);
+  if(artSrc){
+    if(!bpOn||!canDraw()||bpWord!==word)return;
+    const v=BP_ART_VARIANTS[bpVariantIdx%BP_ART_VARIANTS.length];
+    bpAutoDrawn=true;
+    emitAction({kind:'image',src:artSrc,flip:v.flip,scale:v.scale});
+    const els=bpEnsureEls();
+    if(els&&els.auto){els.auto.disabled=false;els.auto.textContent='\u2728 Draw Again'}
+    return;
+  }
   const opts=bpOptions(word);
   if(!opts.length)return;
   const strokes=opts[bpVariantIdx%opts.length].strokes;
