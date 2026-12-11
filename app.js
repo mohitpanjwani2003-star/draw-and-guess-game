@@ -145,10 +145,20 @@ const AVATAR_STYLES=[
   {g:'f',hairStyle:5,hairCol:'#dc2626',eyeCol:'#d97706',skin:'#ffe0bd',bg:1,outfit:'#111827',acc:0},
   {g:'f',hairStyle:6,hairCol:'#c0c7d1',eyeCol:'#db2777',skin:'#ffe0bd',bg:0,outfit:'#7c3aed',acc:1},
   {g:'f',hairStyle:7,hairCol:'#5b3a1e',eyeCol:'#92400e',skin:'#e0ac69',bg:3,outfit:'#f97316',acc:2}];
+/* BUILD 256: asli avatar animation (Mohit: sirf shake nahi chahiye).
+   Har anime avatar ke real frames hain: normal, aankh band (blink),
+   sir left tilt, sir right tilt (baal bhi saath hilte hain). Frames
+   crossfade hote hain — poori photo shake nahi hoti. */
+let _avPhase=0;
 function avatarSVG(a,size){
   a=cleanAvatar(a||avatar);
   if(a.photo)return `<img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}>`;
-  return `<img class="avatar-photo" src="assets/avatar-${a.style%16}.jpg" alt="" ${size?`width="${size}" height="${size}"`:''}>`;
+  const s=((a.style%16)+16)%16,ph=((s*137+(_avPhase++*61))%700)/100;
+  return `<span class="dg-av" data-frame="normal" data-phase="${ph}">`
+    +`<img class="avatar-photo dg-f-normal" src="assets/avatar-${s}.jpg" alt="">`
+    +`<img class="avatar-photo dg-f-left" src="assets/avatar-${s}-left.jpg" alt="" aria-hidden="true">`
+    +`<img class="avatar-photo dg-f-right" src="assets/avatar-${s}-right.jpg" alt="" aria-hidden="true">`
+    +`<img class="avatar-photo dg-f-blink" src="assets/avatar-${s}-blink.jpg" alt="" aria-hidden="true"></span>`;
   const st=AVATAR_STYLES[a.style%AVATAR_STYLES.length];
   const bg=AVBG[st.bg%AVBG.length],hc=st.hairCol,ec=st.eyeCol,skin=st.skin;
   const female=st.g==='f';
@@ -181,6 +191,23 @@ function avatarSVG(a,size){
     `<circle cx="74" cy="66" r="3" fill="#facc15"/>`][st.acc];
   return `<svg viewBox="0 0 100 100" ${size?`width="${size}" height="${size}"`:''} aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><circle cx="14" cy="16" r="9" fill="#ffffff" opacity=".5"/><circle cx="88" cy="22" r="6" fill="#ffffff" opacity=".45"/><path d="M86 66l1.6 3.6 3.9.5-2.9 2.7.8 3.8-3.4-1.9-3.4 1.9.8-3.8-2.9-2.7 3.9-.5z" fill="#ffffff" opacity=".7"/>${hairBack}<path d="M16 100q5-19 34-19t34 19z" fill="${st.outfit}"/><path d="M40 82h20l-10 11z" fill="#ffffff" opacity=".9"/><rect x="43" y="70" width="14" height="14" rx="5" fill="${skin}"/><circle cx="25" cy="56" r="5.4" fill="${skin}"/><circle cx="75" cy="56" r="5.4" fill="${skin}"/><path d="M26 38q0-16 24-16t24 16q0 22-8 34-7 10-16 10t-16-10q-8-12-8-34z" fill="${skin}"/>${hairTop}<path d="M29 44q7-3.4 14-.6M57 43.4q7-2.8 14 .6" stroke="${hc}" stroke-width="2.8" fill="none" stroke-linecap="round"/>${eye(37)}${eye(63)}<path d="M50 60q2.4 3.4-.4 5.4" stroke="#c2703d" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M43 72q7 5.6 14 0" stroke="#9a3412" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="67" rx="6" ry="3.6" fill="#fb9a9a" opacity=".65"/><ellipse cx="70" cy="67" rx="6" ry="3.6" fill="#fb9a9a" opacity=".65"/>${acc}</svg>`;
 }
+/* Avatar frame animator: 7s cycle — normal, blink, sir left, normal,
+   sir right, blink. Har avatar ka phase alag. */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  setInterval(()=>{
+    if(document.hidden)return;
+    const t=performance.now()/1000;
+    document.querySelectorAll('.dg-av').forEach(el=>{
+      const c=(t+parseFloat(el.dataset.phase||0))%7;
+      let f='normal';
+      if((c>1.0&&c<1.18)||(c>6.15&&c<6.33))f='blink';
+      else if(c>=2.2&&c<3.5)f='left';
+      else if(c>=4.5&&c<5.8)f='right';
+      if(el.dataset.frame!==f)el.dataset.frame=f;
+    });
+  },90);
+})();
 function renderAvatar(){ const p1=$('avatarPreview'),p2=$('avatarPreview2');
   if(p1)p1.innerHTML=avatarSVG(); if(p2)p2.innerHTML=avatarSVG();
   const chip=$('chipAvatar');if(chip)chip.innerHTML=avatarSVG();
