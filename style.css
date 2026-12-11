@@ -3465,3 +3465,14 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
   .dg-av .dg-f-left,.dg-av .dg-f-right,.dg-av .dg-f-blink{opacity:0}
   .dg-av img{animation-duration:6s!important;animation-iteration-count:infinite!important}
 }
+
+/* BUILD 279: reduced-motion wale global `*{animation:none!important}`
+   rules avatar keyframes ka naam hi uda dete the — isliye BUILD 278 ke
+   baad bhi avatar static tha. Frame animations !important se pakke,
+   perf-paused me bhi avatar chalta rahe (chhota sa blink/tilt hai). */
+.dg-av .dg-f-normal{animation-name:dgAvNormal!important}
+.dg-av .dg-f-blink{animation-name:dgAvBlink!important}
+.dg-av .dg-f-left{animation-name:dgAvLeft!important}
+.dg-av .dg-f-right{animation-name:dgAvRight!important}
+.dg-av img{animation-play-state:running!important;animation-delay:var(--ph,0s)!important;
+  animation-timing-function:linear!important}
