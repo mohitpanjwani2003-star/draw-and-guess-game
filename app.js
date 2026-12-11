@@ -632,6 +632,10 @@ function roomCodeForUid(uid){
 }
 function setRoomConfirmed(v){
   roomConfirmed=!!v;
+  /* BUILD 248: Recent code sirf room confirm hone par save karo — pehle
+     join attempt/?room= link par hi save ho jata tha, isliye nonexistent
+     room (99999) bhi 'Recent' chip me dikhta tha. */
+  if(roomConfirmed&&inRoom&&roomCode&&typeof saveRecentJoinCode==='function')saveRecentJoinCode(roomCode);
   if(roomConfirmed){createIntent=false;clearTimeout(joinDeadlineTimer);joinDeadlineTimer=null;if(typeof stopJoinProgress==='function')stopJoinProgress()}
   const inv=$('inviteInGameBtn'),copy=$('copyRoomLinkBtn'),jp=$('joiningPanel');
   if(inv)inv.classList.toggle('hidden',!roomConfirmed);
@@ -1351,7 +1355,7 @@ function joinRoom(code){
       if(seq!==joinProbeSeq)return;
       if(found)startJoinRoom(clean);
       else if(attempt<2)_probeJoin(attempt+1);
-      else{clearRoomUrlParam();toast('This room does not exist — taking you home');showScreen('home',false)}
+      else{if(recentJoinCode===clean)clearRecentJoinCode();clearRoomUrlParam();toast('This room does not exist — taking you home');showScreen('home',false)}
     },1600);
   };
   _probeJoin(1);
@@ -1368,7 +1372,6 @@ function startJoinRoom(code){
   roomConfirmed=false;joinStartedAt=Date.now();state=null;peerUnavailableCount=0;
   myId='';isMirrorTab=false;actions=[];redoStack=[];lastHostPong=0;lastStateSeq=0;lastActionsSeq=0;clearCanvasLocal();
   hostEpoch=0;knownHostEpoch=0;hostLostSince=0;migrationTargetEpoch=0;
-  saveRecentJoinCode(code);
   enterGameUI();setRoomConfirmed(false);
   $('lobbyPanel').classList.toggle('hidden',!createIntent);
   $('canvasWrap').classList.add('hidden');
@@ -1436,7 +1439,7 @@ function onHostConnOpen(conn,first){
   const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare
-  saveRecentJoinCode(roomCode);saveActiveRoomSession(false);
+  saveActiveRoomSession(false);
   if(first)$('lobbyStatus').textContent='Joining room…';
   /* Join confirm (host state) aane tak har 1.2s dobara bhejo (BUILD 75,
      pehle 3s — pehla join kho jaye to guest 3s khada rehta tha),
@@ -4197,7 +4200,6 @@ updateMicBtn();
   const params=new URLSearchParams(location.search);
   const room=normalizeShortCode(params.get('room')||'');
   if(room){
-    saveRecentJoinCode(room);
     if(identitySet&&myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),0)}
     else{$('homeStatus').textContent='You were invited to room '+room+'.';
       openIdentityPopup(()=>joinRoom(room))}
