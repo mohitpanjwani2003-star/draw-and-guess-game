@@ -4949,7 +4949,9 @@ document.addEventListener('visibilitychange',()=>{
     }
     function close(){
       menu.hidden=true;wrap.classList.remove('open');wrap.classList.remove('open-up');btn.setAttribute('aria-expanded','false');
+      menu.style.position='';menu.style.top='';menu.style.left='';menu.style.width='';menu.style.maxHeight=''; /* BUILD 297 */
     }
+    window.addEventListener('resize',function(){if(!menu.hidden)close()}); /* BUILD 297 fixed menu purani jagah na atke */
     function open(){
       if(select.disabled)return;
       document.querySelectorAll('.glass-select.open').forEach(function(other){
@@ -4957,15 +4959,24 @@ document.addEventListener('visibilitychange',()=>{
           var b=other.querySelector('.glass-select-btn');if(b)b.setAttribute('aria-expanded','false')}
       });
       sync();menu.hidden=false;wrap.classList.add('open');btn.setAttribute('aria-expanded','true');
-      /* BUILD 254: neeche jagah kam ho (Hints jaisa last dropdown, chhoti
-         height/phone) to menu upar khule — viewport se bahar clip nahi. */
-      var _r=btn.getBoundingClientRect(),_mh=Math.min(menu.scrollHeight||340,340)+8; /* BUILD 294: Draw Time 240 viewport bottom par clip hota tha */
-      wrap.classList.toggle('open-up',(window.innerHeight-_r.bottom)<_mh&&_r.top>(window.innerHeight-_r.bottom));
-      /* BUILD 295: estimate par bharosa nahi — asal rect viewport se bahar ho to upar flip + height cap */
-      menu.style.maxHeight='';
-      var _mr=menu.getBoundingClientRect();
-      if(_mr.bottom>window.innerHeight-8){wrap.classList.add('open-up');_mr=menu.getBoundingClientRect();
-        if(_mr.top<8)menu.style.maxHeight=Math.max(160,window.innerHeight-16)+'px'}
+      /* BUILD 297: menu position:fixed — lobby panel ka overflow absolute
+         menu ko clip karta tha, upar ke options (15, Players 2-5) scroll
+         se bhi nahi milte the (live FAIL 295/296). Fixed + viewport ke
+         andar top/left/max-height JS se set. */
+      var _r=btn.getBoundingClientRect();
+      menu.style.position='fixed';menu.style.zIndex='300';menu.style.right='auto';menu.style.bottom='auto';
+      menu.style.width=Math.max(_r.width,150)+'px';
+      menu.style.left=Math.max(8,Math.min(_r.left,window.innerWidth-Math.max(_r.width,150)-8))+'px';
+      menu.style.maxHeight='384px';menu.style.top='0px';menu.style.visibility='hidden';
+      var _content=menu.scrollHeight||200;
+      var _below=window.innerHeight-_r.bottom-14,_above=_r.top-14;
+      var _up=_below<Math.min(_content,384)&&_above>_below;
+      var _space=Math.max(140,_up?_above:_below);
+      var _h=Math.min(_content,384,_space);
+      menu.style.maxHeight=_h+'px';
+      menu.style.top=(_up?Math.max(8,_r.top-6-_h):_r.bottom+6)+'px';
+      menu.style.visibility='';
+      wrap.classList.toggle('open-up',_up);
       var selected=menu.querySelector('[aria-selected="true"]');
       /* BUILD 272: selected (jaise Players 8) par scroll karne se pehla
          option (2) upar clip ho jata tha. Chhoti list upar se khule,
