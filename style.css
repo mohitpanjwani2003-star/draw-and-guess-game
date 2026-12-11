@@ -4236,3 +4236,8 @@ summary{min-height:44px;display:flex;align-items:center}
    baar-baar aa raha tha. Music sirf home, lobby me ek hi Waiting. */
 body:not(.on-home) #musicBtn{display:none!important;visibility:hidden!important}
 body.in-lobby #screen-game .round-box{display:none!important}
+
+/* BUILD 368 (Mohit): homepage par game ke glass aa rahe the — kisi ne
+   nahi bola tha. Home par game screen poori band. */
+.screen.hidden{display:none!important}
+body.on-home #screen-game{display:none!important}
