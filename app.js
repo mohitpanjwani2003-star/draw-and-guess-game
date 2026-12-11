@@ -424,7 +424,7 @@ function buttonSound(el){
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
   else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(480+(h%24)*30,.07,'triangle',0,.52)}
 }
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"],') /* BUILD 338 slider/checkbox ka sound change handler se — label/direct tap ek jaisa, lamba drag double nahi */; /* BUILD 309 custom-words summary silent tha */if(!_t||_t.disabled||_t.id==='bulbZone'||_t.id==='micBtn')return; /* BUILD 362 disabled/guest control par beep nahi */ /* BUILD 313 mic sound permission result ke baad, pehle nahi */if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"]') /* BUILD 364 trailing comma = invalid selector, har pointerdown throw, home element tap sound dead tha */ /* BUILD 338 slider/checkbox ka sound change handler se — label/direct tap ek jaisa, lamba drag double nahi */; /* BUILD 309 custom-words summary silent tha */if(!_t||_t.disabled||_t.id==='bulbZone'||_t.id==='micBtn')return; /* BUILD 362 disabled/guest control par beep nahi */ /* BUILD 313 mic sound permission result ke baad, pehle nahi */if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -865,7 +865,7 @@ function renderRecentJoinCode(){
   const input=$('joinCodeInput');
   const inputCode=input?normalizeShortCode(input.value):'';
   /* Never duplicate: if the input already shows the recent code, hide chip. */
-  if(recentJoinCode){
+  if(recentJoinCode&&inputCode!==recentJoinCode){ /* BUILD 364 input me wahi code ho to chip duplicate dikhta tha */
     chip.textContent='🕐 Recent: '+recentJoinCode;
     chip.title='Tap to fill, long-press/right-click to clear';
     chip.classList.remove('hidden');
@@ -1304,6 +1304,7 @@ function createRoom(codeOverride,opts){
     }
     _me.host=true;_me.connected=true;_me.name=myName||_me.name;_me.avatar=avatar;
     state.players.forEach(p=>{if(p!==_me)p.connected=false});
+    _migrationPendingUntil=Date.now()+20000; /* BUILD 364 refresh-restore par bhi choose turn na mare */
     state.hostId=myId;
     /* BUILD 301: host refresh-restore par disconnected players ke grace
        timer hi nahi the (promoteToHost me the) — jo wapas na aaye wo
@@ -2155,7 +2156,7 @@ function hostOnData(conn,data){
       _full.hostEpoch=_epoch;_full.hostId=conn.peer;
       _full.players.forEach(p=>{
         if(p.id===conn.peer){p.host=true;p.connected=true}
-        else if(p.id===myId){p.host=false;p.connected=false}
+        else if(p.id===myId){p.host=false;p.connected=true} /* BUILD 364 purana host demote-join karke wapas aata hai — connected=false se uska drawer turn reclaim par turant mar jata tha */
       });
       mirrorConns.forEach(c=>{try{c.send({type:'host-changing',epoch:_epoch,successorId:conn.peer})}catch(e){}});
       Object.entries(guestConns).forEach(([id,c])=>{
@@ -2657,8 +2658,8 @@ function refreshWords(p){
   broadcastState();
   sendSecretToHolders();
 }
-let _choosingWaitTries=0,_choosingWaitTimer=null,_skipReconnectWait=false; /* BUILD 284 */
-function startChoosing(){
+let _choosingWaitTries=0,_choosingWaitTimer=null,_skipReconnectWait=false,_migrationPendingUntil=0; /* BUILD 284; 364 migration ke baad guessers reconnect ho rahe hon to drawer ka choose turn na mare */
+function startChoosing(keepRefresh){ /* BUILD 364 choosing-repair me drawer ko dusra free refresh nahi */
   /* BUILD 261: beech game me sirf 1 player bacha (host/drawer leave, room
      PTH5U) to podium/winner NAHI — chala gaya player winner ban jata tha.
      Remaining player lobby me wapas, koi join kare to game phir start. */
@@ -2666,7 +2667,7 @@ function startChoosing(){
     /* BUILD 270: 3+ player host-migration me baaki players reconnect
        hone me 3.5s se zyada lag sakta hai — turant lobby+score wipe
        galat tha. Rows bache hon to thoda wait karo, phir lobby. */
-    if(state.players.length>=2&&_choosingWaitTries<5&&!_skipReconnectWait){
+    if(state.players.length>=2&&_choosingWaitTries<20&&!_skipReconnectWait){ /* BUILD 364 grace 60s hai, wait bhi 60s — 16-60s me wapas aane wale ka score/podium wipe nahi */
       _choosingWaitTries++;state._waitReconnect='choosing'; /* BUILD 301 */
       if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
       state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState(); /* host clock baar-baar nextTurn na kare */
@@ -2685,7 +2686,7 @@ function startChoosing(){
   state.turnSeq=(state.turnSeq||0)+1; /* BUILD 312 har turn ki alag pehchan */
   state.phase='choosing';state.word=null;state.guessed=[];state.turnPoints={};state._tpNames={};state._tpAvatars={};state._tpSettled={};state.revealed=[];state.rated={}; /* BUILD 324 */
   state.usedWords=state.usedWords||[];
-  state.wordRefreshUsed=false;
+  state.wordRefreshUsed=keepRefresh?!!state.wordRefreshUsed:false;
   state.choices=pickWordChoices([]);
   state.endsAt=Date.now()+15000;state.timeLeft=15;
   const drawer=playerById(state.drawerId);
@@ -2704,7 +2705,16 @@ function chooseWord(p,word,force){
   state.word=word;state.phase='drawing';state.usedWords=state.usedWords||[];
   (state.choices||[word]).forEach(w=>{if(!state.usedWords.includes(w))state.usedWords.push(w)}); /* BUILD 335 unchosen options agle turn repeat na hon (refresh jaisa) */
   state.endsAt=Date.now()+state.settings.drawTime*1000;state.timeLeft=state.settings.drawTime;
-  if(!state.players.some(x=>x.id!==p.id&&x.connected!==false)){broadcastState();endTurn();return} /* BUILD 362 choosing me akela guesser gaya to drawer akela na draw kare */
+  if(!state.players.some(x=>x.id!==p.id&&x.connected!==false)){
+    /* BUILD 364 host migration/restore ke turant baad guessers abhi reconnect
+       ho rahe hote hain (sab connected=false) — drawer word choose kare to
+       turn turant marna galat tha. Migration pending ho to drawing chalne do;
+       12s me koi na aaye to turn khatam. */
+    if(Date.now()<_migrationPendingUntil&&state.players.some(x=>x.id!==p.id)){
+      const _ts=state.turnSeq;
+      setTimeout(()=>{if(isHost&&state&&state.phase==='drawing'&&state.turnSeq===_ts&&
+        !state.players.some(x=>x.id!==state.drawerId&&x.connected!==false))endTurn()},12000);
+    }else{broadcastState();endTurn();return}} /* BUILD 362 choosing me akela guesser gaya to drawer akela na draw kare */
   broadcastChat({kind:'system',text:p.name+' is drawing now!'});
   broadcastState();
   sendSecretToHolders();
@@ -2847,11 +2857,12 @@ function allGuessed(){
    Guesser: time bacha + order — pehla guesser max 500, der se guess kam.
    Drawer: guessers ke average points x kitne logo ne guess kiya (fraction),
    cap 400. Sab guess karein to drawer ko bhi achhe points, koi na kare to 0. */
+let _drawerTotalOverride=null; /* BUILD 364 promote par sab disconnected — drawer fraction ka denominator purana connected count */
 function drawerPoints(){
   if(!state||!state.guessed.length)return 0;
   const _sum=state.guessed.reduce((a,id)=>a+((state.turnPoints&&state.turnPoints[id])||0)+((state._tpSettled&&state._tpSettled[id])||0),0); /* BUILD 334 rejoin guesser ke settled points bhi drawer avg me */
   const _avg=_sum/state.guessed.length;
-  const _total=Math.max(state.guessed.length,state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false).length);
+  const _total=Math.max(state.guessed.length,_drawerTotalOverride!=null?_drawerTotalOverride:state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false).length);
   const _minG=Math.min.apply(null,state.guessed.map(id=>((state.turnPoints&&state.turnPoints[id])||0)+((state._tpSettled&&state._tpSettled[id])||0)));
   return Math.max(0,Math.min(200,_minG-1,Math.round(_avg*0.5*(state.guessed.length/_total)))); /* BUILD 362 drawer har guesser se kam (Mohit), late guesser se zyada nahi */
 }
@@ -2864,6 +2875,7 @@ function endTurn(reason){
   const drawer=playerById(state.drawerId);
   if(drawer&&state.guessed.length)
     state.turnPoints[drawer.id]=(state.turnPoints[drawer.id]||0)+drawerPoints(); /* BUILD 332 */
+  _drawerTotalOverride=null; /* BUILD 364 one-shot */
   Object.entries(state.turnPoints).forEach(([id,pts])=>{const p=playerById(id);if(p)p.score+=pts});
   state.players.forEach(p=>rememberScore(state,p));
   /* secretRevealKeys clear NAHI: 12345 ek baar likhne par har turn ke
@@ -2886,7 +2898,7 @@ function nextRoundOrPodium(){
        (BUILD 261 solo guard sirf startChoosing me tha). Rows bache hon to
        reconnect wait, phir lobby — solo winner kabhi nahi. */
     if(state.players.filter(p=>p.connected!==false).length<2){
-      if(state.players.length>=2&&_choosingWaitTries<5&&!_skipReconnectWait){
+      if(state.players.length>=2&&_choosingWaitTries<20&&!_skipReconnectWait){ /* BUILD 364 final-round returnee ka podium/Record credit bache */
         _choosingWaitTries++;state._waitReconnect='podium'; /* BUILD 301 */
         if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
         state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState();
@@ -3211,7 +3223,9 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
      (sabko connected=false) se pehle pakdo — warna zinda drawer ka
      turn bhi election par kat jayega. */
   const _preConnected=state.players.filter(p=>p.connected!==false).length; /* BUILD 291 */
-  const _preNonHostConnected=state.players.filter(p=>p.id!==myId&&!p.host&&p.connected!==false).length; /* BUILD 306: neeche sab connected=false ho jata hai, solo check uske BAAD hamesha true tha — 3+ player me drawer ka turn chhin jata tha */
+  const _preNonHostConnected=state.players.filter(p=>p.id!==myId&&!p.host&&p.connected!==false).length;
+  const _preGuesserTotal=state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false).length; /* BUILD 364 */
+  _migrationPendingUntil=Date.now()+20000; /* BUILD 364 */ /* BUILD 306: neeche sab connected=false ho jata hai, solo check uske BAAD hamesha true tha — 3+ player me drawer ka turn chhin jata tha */
   const _drawerWasGone=!!(state.drawerId&&state.drawerId!==myId&&
     ((playerById(state.drawerId)||{}).connected===false||
      (oldHost&&state.drawerId===oldHost.id)));
@@ -3243,29 +3257,29 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
        20s grace me blank canvas guess karwana galat tha, turn turant
        khatam. Net-drop wale promote (fullState nahi) par grace rahega. */
     addChat({kind:'system',text:'The drawer left the game!'});
-    endTurn();
+    _drawerTotalOverride=_preGuesserTotal;endTurn('drawerLeft'); /* BUILD 364 */
   }else if((state.phase==='drawing'||state.phase==='choosing')&&_drawerWasGone){
     /* BUILD 286: host-drawer net-drop — election tak 35s+ freeze ho
        chuka, uske baad aur 20s grace +5s extension murda turn chalata
        tha (PTH5U freeze/blank). Drawer disconnected hai to turn
        turant khatam, game aage badhe. */
     addChat({kind:'system',text:'The drawer disconnected — next turn!'});
-    endTurn();
+    _drawerTotalOverride=_preGuesserTotal;endTurn('drawerLeft'); /* BUILD 364 */
   }else if((state.phase==='drawing'||state.phase==='choosing')&&state.drawerId===myId&&_preNonHostConnected===0){
     /* BUILD 291+304: host-guesser gaya, drawer akela poora 80s draw karta rehta tha.
        304: net-drop par mirrored state me purana host connected=true rehta hai,
        _preConnected=2 ho jata tha aur solo branch skip — sirf non-host connected
        player ginno (3+ me baaki guests connected dikhenge, game chalega). */
     addChat({kind:'system',text:'You are alone now — back to the lobby!'});
-    endTurn();
+    _drawerTotalOverride=_preGuesserTotal;endTurn(); /* BUILD 364 */
   }else if(state.phase==='choosing'&&!(state.choices&&state.choices.length)){
     const di=state.order.indexOf(state.drawerId);
     if(di>=0)state.turnIdx=di;
     addChat({kind:'system',text:'Host changed — the game continues!'});
-    startChoosing();
+    startChoosing(true); /* BUILD 364 refresh-used preserve */
   }else if(state.phase==='drawing'&&!state.word){
     addChat({kind:'system',text:'Host changed — this turn is over, next turn!'});
-    endTurn();
+    _drawerTotalOverride=_preGuesserTotal;endTurn('hostDrop'); /* BUILD 364 */
   }else if(state.phase==='turnEnd'&&state._waitReconnect){
     /* BUILD 301: wait ke beech host drop — clock nextTurn karke agle
        drawer ko skip kar deta tha. Wait wahi se resume karo. */
@@ -3643,7 +3657,7 @@ function applyAction(action,fromGuest){
   if(action.kind==='image'&&!/^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(String(action.src||'')))return;
   if(Array.isArray(action.pts)&&action.pts.length>1200)action.pts=action.pts.slice(0,1200); /* BUILD 294: stored/relayed copy bhi cap */
   const _mergeable=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId;
-  if(actions.length>4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear')return;
+  if(actions.length>=4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear')return; /* BUILD 364 cap har jagah ek: pehle host 4001 rakh leta, guest snapshot/sync aakhri action kaat deta */
   // host receives drawer actions; guests receive relayed actions.
   // Undo/redo are relayed like any action, so every canvas stays in sync.
   if(action.kind==='undo-bp'){ /* BUILD 312 Draw Again sirf purani auto drawing hataye, manual strokes bachein */
@@ -3691,7 +3705,10 @@ function emitAction(action){
   if(isHost)applyAction(action,false);
   else{ // guest drawer: draw locally now, host relays (host echo would double-draw segments harmlessly; skip echo by stroke id check not needed for lines)
     if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){applyAction(action,false)} /* BUILD 312 */
-    else{redoStack=[];_pushActionMerged(action);if(action.kind!=='segs')renderAction(action);updateUndoRedoBtns()} /* BUILD 318 guest bhi merge, host se same */
+    else{ /* BUILD 364 guest drawer cap ke baad local draw karta tha, baakiyon ko kabhi nahi dikhta tha */
+      const _gm=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId;
+      if(actions.length>=4000&&!_gm&&action.kind!=='clear'){if(!emitAction._capAt||Date.now()-emitAction._capAt>3000){emitAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}return}
+      redoStack=[];_pushActionMerged(action);if(action.kind!=='segs')renderAction(action);updateUndoRedoBtns()} /* BUILD 318 guest bhi merge, host se same */
     sendToHostQuiet({type:'action',action:action}); /* BUILD 317 hostConn dead ho to dusra transport, throw bhi nahi */
   }
 }
@@ -4559,6 +4576,10 @@ function bpEnsureEls(){
   wrap.appendChild(cv);wrap.appendChild(bar);
   bpEls={cv:cv,bar:bar,auto:auto,refresh:refresh};
   bpAlignOverlay();addEventListener('resize',bpAlignOverlay);
+  /* BUILD 364 keyboard/font/panel reflow se board bina window-resize shift
+     ho to blueprint overlay purani jagah atka rehta tha */
+  try{const _b=$('board');if(_b&&window.ResizeObserver)new ResizeObserver(()=>bpAlignOverlay()).observe(_b)}catch(e){}
+  try{if(window.visualViewport)visualViewport.addEventListener('resize',bpAlignOverlay)}catch(e){}
   return bpEls;
 }
 /* BUILD 271: asli artwork (OpenMoji, CC BY-SA) — map lazy-load hota hai,
@@ -5097,7 +5118,7 @@ function renderOverlay(s){
       const pts=((s.turnPoints&&s.turnPoints[p.id])||0)+((s._tpSettled&&s._tpSettled[p.id])||0); /* BUILD 325 */
       return `<div><span class="tp-name"><span class="msg-avatar">${avatarSVG(p.avatar||{style:0})}</span>${esc(p.name)}</span><span class="${pts>0?'plus':'zero'}">${pts>0?'+':''}${pts}</span></div>`; /* BUILD 331 summary me bhi avatar */
     }).join('');
-    ov.innerHTML='<h2>'+((s.lastWord||s.word)?'The word was <span style="color:#fde68a">'+esc(s.lastWord||s.word)+'</span>':(s.turnEndReason==='drawerLeft'?'Drawer left — turn ended':'Turn ended' /* BUILD 316 har word-less turn-end host-change nahi */))+'</h2>'+
+    ov.innerHTML='<h2>'+((s.lastWord||s.word)?'The word was <span style="color:#fde68a">'+esc(s.lastWord||s.word)+'</span>':(s.turnEndReason==='drawerLeft'?'Drawer left — turn ended':s.turnEndReason==='hostDrop'?'Host disconnected — turn ended':'Turn ended' /* BUILD 364 word-less summary sahi wajah dikhaye */ /* BUILD 316 har word-less turn-end host-change nahi */))+'</h2>'+
       '<div>'+(s.guessed.length?'🎉 '+s.guessed.length+(s.guessed.length===1?' player':' players')+' guessed it!':'Nobody guessed it')+'</div>'+
       '<div class="turn-points">'+rows+'</div>';
   }else if(s.phase==='podium'){
