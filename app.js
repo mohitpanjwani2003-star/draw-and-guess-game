@@ -154,7 +154,7 @@ const AVATAR_STYLES=[
 let _avPhase=0;
 function avatarSVG(a,size){
   a=cleanAvatar(a||avatar);
-  if(a.photo)return `<span class="dg-av-photo"><img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}></span>`; /* BUILD 305 photo avatar bhi animated (gentle tilt, shake nahi) */
+  if(a.photo){let _h=0;const _p=String(a.photo);for(let i=0;i<_p.length;i+=97)_h=(_h*31+_p.charCodeAt(i))%600;return `<span class="dg-av-photo" style="animation-delay:-${(_h/100).toFixed(2)}s"><img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}></span>`} /* BUILD 315 har photo avatar ka alag phase, sab ek saath na hilein */
   const s=((a.style%16)+16)%16,ph=((s*137)%700)/100; /* BUILD 314 phase deterministic — list rebuild par blink/tilt jump band */
   return `<span class="dg-av" data-frame="normal" data-phase="${ph}" style="--ph:-${ph}s">`
     +`<img class="avatar-photo dg-f-normal" src="assets/avatar-${s}.jpg" alt="">`
@@ -2454,6 +2454,7 @@ $('startGameBtn').onclick=()=>{
   state.order=state.players.filter(p=>p.connected!==false).map(p=>p.id);
   // shuffle first drawer order, then it repeats each round
   for(let i=state.order.length-1;i>0;i--){const j=ri(i+1);[state.order[i],state.order[j]]=[state.order[j],state.order[i]]}
+  _skipReconnectWait=false;_choosingWaitTries=0; /* BUILD 315 */
   state.round=1;state.turnIdx=0;state.winnerCounted=false;state.podiumSnapshot=null;state.gameId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
   broadcastChat({kind:'system',text:'Game started! Round 1 of '+state.settings.rounds});
   startChoosing();
@@ -2751,6 +2752,7 @@ function showPodium(){
 }
 function backToLobby(){
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 */
+  _skipReconnectWait=false;_choosingWaitTries=0; /* BUILD 315 stale flag agli game me reconnect-wait na kaate */
   state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
   state._waitReconnect=null;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];kickVotes={};state.gameId=null;actions=[];redoStack=[];broadcastActions();broadcastState();
 }
@@ -3018,7 +3020,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
   const _migratedDrawerGone=!!(fullState&&fullState._drawerLeft);
   if(state)delete state._drawerLeft;
   /* BUILD 284: explicit host-leave migrate me baaki koi connected player hi nahi (2-player PTH5U) to reconnect-wait bekaar hai — akela player 15s TURN OVER par atka rehta tha. Net-drop (fullState nahi) par wait rahega. */
-  _skipReconnectWait=!!fullState&&!state.players.some(p=>p.id!==myId&&p.connected!==false);
+  _skipReconnectWait=!!fullState&&state.players.length<=2&&!state.players.some(p=>p.id!==myId&&p.connected!==false); /* BUILD 315 3+ player me grace-disconnected teesra reconnect kar sakta hai, wait skip mat karo */
   /* BUILD 286: drawer asal me disconnected tha ya nahi, ye forEach
      (sabko connected=false) se pehle pakdo — warna zinda drawer ka
      turn bhi election par kat jayega. */
@@ -4310,7 +4312,13 @@ function bpArtFor(word){
   if(!_bpArtMapPromise)_bpArtMapPromise=fetch('assets/blueprint/map.json')
     .then(r=>r.ok?r.json():Promise.reject(0)).catch(()=>{_bpArtMapPromise=null;return{}}); /* BUILD 275: ek fail hamesha ke liye cache ho jata tha */
   return _bpArtMapPromise.then(m=>{
-    let hex=m[String(word||'').toLowerCase().trim()];
+    /* BUILD 315 custom word normalization: ice-cream/cats/a cat bhi asli art paayein */
+    const base=String(word||'').toLowerCase().trim().replace(/[-_]+/g,' ').replace(/\s+/g,' ').replace(/^(a|an|the) /,'');
+    const cands=[base];
+    if(/ies$/.test(base))cands.push(base.slice(0,-3)+'y');
+    if(/es$/.test(base))cands.push(base.slice(0,-2));
+    if(/s$/.test(base)&&!/ss$/.test(base))cands.push(base.slice(0,-1));
+    let hex=null;for(const c of cands){if(m[c]){hex=m[c];break}}
     if(!hex){const en=bpEnglishFor(word);if(en)hex=m[en.toLowerCase()]}
     return hex?'assets/blueprint/'+hex+'.svg':null;
   });
