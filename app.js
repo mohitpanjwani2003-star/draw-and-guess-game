@@ -63,8 +63,10 @@ if(!isNumericUid(friendCode)){
 /* Friend-request feature removed: clear its old saved data. */
 try{['friends','recentPlayers','removedFriendUids'].forEach(k=>localStorage.removeItem('dg2_'+k))}catch(e){}
 let volume=store.get('volume',90), muted=!!store.get('muted',false);
+volume=isFinite(+volume)?Math.max(0,Math.min(100,+volume)):90; /* BUILD 301 corrupt stored volume = NaN gain, saari sound band */
 let voiceAnnouncements=store.get('voiceAnnouncements',true);
 let musicVolume=store.get('musicVolume',60);
+musicVolume=isFinite(+musicVolume)?Math.max(0,Math.min(100,+musicVolume)):60; /* BUILD 301 */
 let mutedPlayers=new Set(Array.isArray(store.get('mutedPlayers',[]))?store.get('mutedPlayers',[]):[]); /* BUILD 287: corrupt type par app dead na ho */
 let mySessionId='';
 /* BUILD 190: dusri tab se apne hi room code par Join Friend karne par
@@ -354,8 +356,9 @@ function buttonSound(el){
   else if(/glass-select-option/.test(t)){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)}
   else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
   else if(/optionsdone/.test(t)){beep(784,.08,'sine',0,.55);beep(1047,.11,'sine',.07,.55)}
-  else if(/cancel/.test(t)){beep(466,.07,'sine',0,.5);beep(311,.1,'sine',.06,.5)}
-  else if(/close|modal-x|wood-x|×/.test(t)){beep(520,.07,'sine',0,.5);beep(340,.1,'sine',.06,.5)}
+  else if(/resume/.test(t)){beep(587,.08,'triangle',0,.55);beep(880,.11,'triangle',.06,.55)} /* BUILD 301: Resume = Menu sound tha */
+  else if(/cancel/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=400+(_h%16)*28;beep(_f,.07,'sine',0,.5);beep(_f*.67,.1,'sine',.06,.5)} /* BUILD 301: har Cancel alag */
+  else if(/close|modal-x|wood-x|×/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=440+(_h%18)*30;beep(_f,.07,'sine',0,.5);beep(_f*.65,.1,'sine',.06,.5)} /* BUILD 301: 8 close button ek hi sound tha (Mohit: har button alag) */
   else if(/quit/.test(t)){beep(392,.07,'sine',0,.5);beep(262,.11,'sine',.06,.5)}
   else if(/leave/.test(t)){beep(494,.07,'sine',0,.5);beep(370,.1,'sine',.06,.5)}
   else if(/back/.test(t)){beep(440,.07,'sine',0,.5);beep(330,.1,'sine',.06,.5)}
@@ -369,8 +372,8 @@ function buttonSound(el){
   else if(/invite/.test(t)){beep(740,.08,'triangle',0,.6);beep(1109,.12,'triangle',.07,.6)}
   else if(/join/.test(t)){beep(587,.09,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
   else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
-  else if(/mic/.test(t)){beep(740,.08,'sine',0,.55);beep(740,.08,'sine',.11,.45)}
-  else if(/deafen|headphone/.test(t)){beep(392,.1,'sine',0,.55);beep(587,.12,'sine',.08,.55)}
+  else if(/mic/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(880,.08,'sine',0,.55);beep(587,.1,'sine',.08,.5)}else{beep(587,.08,'sine',0,.55);beep(880,.1,'sine',.08,.55)}} /* BUILD 301 mic on/off alag */
+  else if(/deafen|headphone/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(587,.1,'sine',0,.55);beep(880,.12,'sine',.08,.55)}else{beep(392,.1,'sine',0,.55);beep(262,.12,'sine',.08,.5)}} /* BUILD 301 deafen on/off alag */
   else if(/music|sound/.test(t)){beep(523,.1,'sine',0,.5);beep(659,.1,'sine',.08,.5);beep(784,.12,'sine',.16,.5)}
   else if(/pause/.test(t)){beep(554,.08,'triangle',0,.55);beep(415,.1,'triangle',.06,.55)}
   else if(/menu/.test(t)){beep(494,.08,'triangle',0,.55);beep(659,.1,'triangle',.06,.55)}
@@ -507,6 +510,9 @@ function showScreen(name,push){
   ['howtoCard','playPanel','recordPanel'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
   $('menuLeaveBtn').classList.toggle('hidden',!inRoom);
   window.scrollTo({top:0});
+  /* BUILD 301: Options/game se home wapas aane par music khud resume
+     ho (pehle agle tap tak silent rehta tha). */
+  if(name==='home')try{if(musicVolume>0&&!musicTimer)startMusic()}catch(e){} /* TDZ guard */
 }
 $('backBtn').onclick=()=>{const prev=screenStack.pop();showScreen(prev||'home',false)};
 $('menuBtn').onclick=e=>{e.stopPropagation();
@@ -591,7 +597,8 @@ function volLabel(){$('volumeLabel').textContent='('+volume+'%)'}
 volLabel();
 $('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();unlockAudio()};
 $('muteInput').onchange=e=>{muted=e.target.checked;store.set('muted',muted);
-  if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}};
+  if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}stopMusic()} /* BUILD 301: Mute sounds par music bajta rehta tha */
+  else if(document.body.classList.contains('on-home')||currentScreen==='settings')startMusic()};
 $('voiceAnnounceInput').checked=voiceAnnouncements;
 $('voiceAnnounceInput').onchange=e=>{voiceAnnouncements=e.target.checked;
   store.set('voiceAnnouncements',voiceAnnouncements);
@@ -602,10 +609,10 @@ let musicTimer=null,musicStep=0,musicNodes=[];
 function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)'}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[]}
 function startMusic(){
-  stopMusic();if(musicVolume<=0)return;
+  stopMusic();if(musicVolume<=0||muted)return; /* BUILD 301 */
   const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
   const playChord=()=>{
-    if(musicVolume<=0||!document.body.classList.contains('on-home')){stopMusic();return}
+    if(musicVolume<=0||muted||(!document.body.classList.contains('on-home')&&currentScreen!=='settings')){stopMusic();return} /* BUILD 301: Options me slider preview sunai de, pehle silent tha */
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
       if(audioCtx.state==='suspended')audioCtx.resume();
@@ -623,10 +630,10 @@ function startMusic(){
   playChord();musicTimer=setInterval(playChord,4000);
 }
 $('musicInput').value=musicVolume;musicLabel();
-$('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic()};
+$('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic();const _mb=$('musicBtn');if(_mb){_mb.textContent=musicVolume>0?'🎶':'🎵';_mb.setAttribute('aria-pressed',musicVolume>0?'true':'false')}}; /* BUILD 301 icon sync */
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()});
 try{startMusic()}catch(e){}
-setInterval(()=>{if(!document.body.classList.contains('on-home')&&(musicTimer||musicNodes.length))stopMusic()},400);
+setInterval(()=>{if(!document.body.classList.contains('on-home')&&currentScreen!=='settings'&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD 301 settings preview */
 function returnFromSettings(){showScreen(inRoom?'game':'home',false)}
 $('optionsClose').onclick=returnFromSettings;
 {const d=$('optionsDone');if(d)d.onclick=returnFromSettings}
@@ -1259,6 +1266,20 @@ function createRoom(codeOverride,opts){
     _me.host=true;_me.connected=true;_me.name=myName||_me.name;_me.avatar=avatar;
     state.players.forEach(p=>{if(p!==_me)p.connected=false});
     state.hostId=myId;
+    /* BUILD 301: host refresh-restore par disconnected players ke grace
+       timer hi nahi the (promoteToHost me the) — jo wapas na aaye wo
+       hamesha ghost row, aur absent drawer ka turn poora timer blank
+       canvas par chalta tha. Wahi 60s removal + 20s drawer grace. */
+    setTimeout(()=>{if(!isHost||!inRoom||!state)return;
+      state.players.forEach(p=>{if(p.id!==myId&&p.connected===false&&!graceTimers[p.id])
+        graceTimers[p.id]=setTimeout(()=>{const cur=playerById(p.id);
+          if(cur&&cur.connected===false)hostOnLeave(p.id,true)},60000)});
+      const _dr=playerById(state.drawerId);
+      if(_dr&&_dr.connected===false&&(state.phase==='drawing'||state.phase==='choosing')&&!graceTimers[_dr.id+'-drawer'])
+        graceTimers[_dr.id+'-drawer']=setTimeout(()=>{const cur=playerById(_dr.id);
+          if(cur&&cur.connected===false&&state.drawerId===_dr.id&&
+             (state.phase==='drawing'||state.phase==='choosing'))endTurn()},20000);
+    },0);
   }
   enterGameUI();setRoomConfirmed(false);
   /* BUILD 83: host seedha lobby me — koi joining/creating status nahi,
@@ -2081,6 +2102,7 @@ function hostOnData(conn,data){
         state.guessed=state.guessed.map(id=>id===oldId?conn.peer:id);
         if(state.turnPoints[oldId]!=null){state.turnPoints[conn.peer]=state.turnPoints[oldId];delete state.turnPoints[oldId]}
         if(state.rated[oldId]){state.rated[conn.peer]=state.rated[oldId];delete state.rated[oldId]}
+        if(typeof kickVotes!=='undefined'&&kickVotes[oldId]){kickVotes[conn.peer]=kickVotes[oldId];delete kickVotes[oldId]} /* BUILD 301: grace-rejoin par kick votes reset ho jate the */
         existing.id=conn.peer;
       }
       existing.name=String(data.name||existing.name).slice(0,16);
@@ -2450,7 +2472,7 @@ function startChoosing(){
        hone me 3.5s se zyada lag sakta hai — turant lobby+score wipe
        galat tha. Rows bache hon to thoda wait karo, phir lobby. */
     if(state.players.length>=2&&_choosingWaitTries<5&&!_skipReconnectWait){
-      _choosingWaitTries++;
+      _choosingWaitTries++;state._waitReconnect='choosing'; /* BUILD 301 */
       if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
       state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState(); /* host clock baar-baar nextTurn na kare */
       clearTimeout(_choosingWaitTimer);
@@ -2459,7 +2481,7 @@ function startChoosing(){
     _choosingWaitTries=0;_skipReconnectWait=false;
     broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
     backToLobby();return}
-  _choosingWaitTries=0;_skipReconnectWait=false;
+  _choosingWaitTries=0;_skipReconnectWait=false;state._waitReconnect=null; /* BUILD 301 */
   // skip players who left
   while(state.turnIdx<state.order.length&&(!playerById(state.order[state.turnIdx])||playerById(state.order[state.turnIdx]).connected===false))state.turnIdx++;
   if(state.turnIdx>=state.order.length){nextRoundOrPodium();return}
@@ -2638,7 +2660,7 @@ function nextRoundOrPodium(){
        reconnect wait, phir lobby — solo winner kabhi nahi. */
     if(state.players.filter(p=>p.connected!==false).length<2){
       if(state.players.length>=2&&_choosingWaitTries<5&&!_skipReconnectWait){
-        _choosingWaitTries++;
+        _choosingWaitTries++;state._waitReconnect='podium'; /* BUILD 301 */
         if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
         state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState();
         clearTimeout(_choosingWaitTimer);
@@ -2647,8 +2669,7 @@ function nextRoundOrPodium(){
       _choosingWaitTries=0;_skipReconnectWait=false;
       broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
       backToLobby();return}
-    _choosingWaitTries=0;_skipReconnectWait=false;
-    showPodium();return}
+    _choosingWaitTries=0;_skipReconnectWait=false;state._waitReconnect=null;showPodium();return} /* BUILD 301 */
   state.round++;state.turnIdx=0;state.drawnKeys=[]; /* BUILD 294 */
   state.order=state.order.filter(id=>playerById(id));
   // include anyone who joined mid-game at the end of order
@@ -2678,7 +2699,7 @@ function showPodium(){
 }
 function backToLobby(){
   state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
-  state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={};state.podiumSnapshot=null;state.drawnKeys=[];kickVotes={};state.gameId=null;actions=[];redoStack=[];broadcastActions();broadcastState();
+  state._waitReconnect=null;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];kickVotes={};state.gameId=null;actions=[];redoStack=[];broadcastActions();broadcastState();
 }
 /* heartbeat: detect drops fast, auto-reconnect instead of kicking */
 setInterval(()=>{
@@ -2793,10 +2814,10 @@ setInterval(()=>{
     if(Date.now()>=state.endsAt){
       if(state.phase==='choosing'){
         const drawer=playerById(state.drawerId);
-        if(drawer&&state.choices.length)chooseWord(drawer,state.choices[0],true);else endTurn(); /* BUILD 299 force auto-pick */
+        if(drawer&&drawer.connected!==false&&state.choices.length)chooseWord(drawer,state.choices[0],true);else endTurn(); /* BUILD 299/301: absent drawer ke liye auto-pick = blank drawing turn */
       }
       else if(state.phase==='drawing')endTurn('timeout');
-      else if(state.phase==='turnEnd')nextTurn();
+      else if(state.phase==='turnEnd'){if(state._waitReconnect==='choosing')startChoosing();else if(state._waitReconnect==='podium')nextRoundOrPodium();else nextTurn()} /* BUILD 301: reconnect-wait me clock nextTurn karke agle drawer ka turn skip karta tha */
       else if(state.phase==='podium')backToLobby();
     }
   }
@@ -2827,6 +2848,11 @@ function handleVoteKick(voter,targetId){
   const target=playerById(targetId);
   if(!target||target.host||voter.id===targetId)return;
   kickVotes[targetId]=kickVotes[targetId]||new Set();
+  /* BUILD 301: chale gaye voters ke vote hamesha gine jate the — 4 vote
+     karke sab leave kar dein to bache hue 4 me 1 naya vote hi kick kar
+     deta tha. Sirf abhi connected players ke vote rakho. */
+  {const _live=new Set(state.players.filter(x=>x.connected!==false).map(x=>normalizeShortCode(x.friendCode)||x.id));
+   kickVotes[targetId]=new Set([...kickVotes[targetId]].filter(k=>_live.has(k)))}
   const _vk=normalizeShortCode(voter.friendCode)||voter.id; /* BUILD 299: leave+rejoin nayi id se dusra vote nahi */
   if(kickVotes[targetId].has(_vk))return;
   kickVotes[targetId].add(_vk);
@@ -2992,6 +3018,11 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
   }else if(state.phase==='drawing'&&!state.word){
     addChat({kind:'system',text:'Host changed — this turn is over, next turn!'});
     endTurn();
+  }else if(state.phase==='turnEnd'&&state._waitReconnect){
+    /* BUILD 301: wait ke beech host drop — clock nextTurn karke agle
+       drawer ko skip kar deta tha. Wait wahi se resume karo. */
+    addChat({kind:'system',text:'Host changed — you are the host now, the game continues!'});
+    if(state._waitReconnect==='podium')nextRoundOrPodium();else startChoosing();
   }else{
     if(['choosing','drawing','turnEnd','podium'].includes(state.phase))
       state.endsAt=Math.max(state.endsAt||0,Date.now()+(state.phase==='podium'?8000:5000));
@@ -4375,10 +4406,15 @@ function paintRateBtns(){
   $('rateUpBtn').setAttribute('aria-pressed',String(ratedThisTurn==='up')); /* BUILD 287 */
   $('rateDownBtn').setAttribute('aria-pressed',String(ratedThisTurn==='down'));
 }
+let _lastRateAt=0; /* BUILD 301 */
 function rateDrawing(up){
+  /* BUILD 301: host 800ms ke andar switch chup-chaap drop karta tha,
+     lekin client toast+sound+selected dikha deta tha (false success,
+     phir selection wapas flip). Client par hi rok do. */
+  if(Date.now()-_lastRateAt<850){toast('Please wait a moment…');return}
   const _vote=up?'up':'down';
   if(ratedThisTurn===_vote){toast(up?'👍 Already liked':'👎 Already disliked');return}
-  ratedThisTurn=_vote;paintRateBtns();
+  _lastRateAt=Date.now();ratedThisTurn=_vote;paintRateBtns(); /* BUILD 301 */
   if(up)sfx.like();else sfx.dislike();
   sendToHost({type:'rate',up:up});
   toast(up?'👍 Liked!':'👎 Disliked');
@@ -4729,12 +4765,11 @@ $('profileClose').onclick=()=>$('profileModal').classList.add('hidden');
 $('profileModal').addEventListener('click',e=>{if(e.target.id==='profileModal')e.target.classList.add('hidden')});
 $('profileMute').onclick=()=>{
   if(!profilePlayer)return;
-  if(mutedPlayers.has(profilePlayer.id))mutedPlayers.delete(profilePlayer.id);
-  else mutedPlayers.add(profilePlayer.id);
+  const _mk=normalizeShortCode(profilePlayer.friendCode)||profilePlayer.id; /* BUILD 301: guest id har join nayi, mute rejoin par gayab tha */
+  if(mutedPlayers.has(_mk))mutedPlayers.delete(_mk);
+  else mutedPlayers.add(_mk);
   store.set('mutedPlayers',[...mutedPlayers]);
-  // mute their voice audio element
-  const el=document.querySelector(`audio[data-peer="${CSS.escape(profilePlayer.voiceId||profilePlayer.id)}"]`);
-  if(el)el.muted=deafened||mutedPlayers.has(profilePlayer.id);
+  applyDeafen();
   openProfile(profilePlayer);
 };
 $('profileKick').onclick=()=>{
@@ -4784,8 +4819,8 @@ function updateDeafenBtn(){
 }
 function applyDeafen(){
   document.querySelectorAll('#voiceAudios audio').forEach(el=>{
-    const owner=state?state.players.find(x=>x.voiceId===el.dataset.peer||x.id===el.dataset.peer):null;
-    el.muted=deafened||mutedPlayers.has(el.dataset.peer)||(owner&&mutedPlayers.has(owner.id));
+    const owner=state?state.players.find(x=>x.voiceId===el.dataset.peer||x.id===el.dataset.peer||x.id===el.dataset.from):null; /* BUILD 301 */
+    el.muted=deafened||mutedPlayers.has(el.dataset.peer)||(owner&&(mutedPlayers.has(owner.id)||mutedPlayers.has(normalizeShortCode(owner.friendCode))));
   });
 }
 $('deafenBtn').onclick=()=>{
@@ -4884,7 +4919,7 @@ function answerVoice(call){
   const _from=call.metadata&&call.metadata.from;
   const _ok=inRoom&&state&&state.players.some(p=>p.connected!==false&&
     (p.voiceId===call.peer||p.id===call.peer||(_from&&p.id===_from)||(p.host&&call.peer===roomPeerId(roomCode))));
-  if(!_ok||Object.keys(voiceIn).length>=7){try{call.close()}catch(e){}return}
+  if(!_ok||Object.keys(voiceIn).filter(k=>k!==call.peer).length>=7){try{call.close()}catch(e){}return} /* BUILD 301: full room me mic re-toggle apni stale entry se reject hota tha */
   /* Bina stream answer: meri awaaz meri apni outgoing call se jayegi. */
   try{call.answer(undefined,{sdpTransform:opusSdp})}catch(e){try{call.answer()}catch(_){}}
   setupVoiceIn(call);
@@ -4898,10 +4933,11 @@ function setupVoiceIn(call){
     if(peer&&call.peer===peer.id)return; // apni awaaz khud ko kabhi nahi
     let el=document.querySelector('audio[data-peer="'+CSS.escape(call.peer)+'"]');
     if(!el){el=document.createElement('audio');el.autoplay=true;el.dataset.peer=call.peer;$('voiceAudios').appendChild(el)}
+    el.dataset.from=(call.metadata&&call.metadata.from)||''; /* BUILD 301: mute lookup ke liye asal player id */
     if(el.srcObject!==stream)el.srcObject=stream;
     el.volume=0.9;
-    const owner=state?state.players.find(x=>x.voiceId===call.peer||x.id===call.peer):null;
-    el.muted=deafened||mutedPlayers.has(call.peer)||(owner&&mutedPlayers.has(owner.id));
+    const owner=state?state.players.find(x=>x.voiceId===call.peer||x.id===call.peer||x.id===el.dataset.from):null; /* BUILD 301 */
+    el.muted=deafened||mutedPlayers.has(call.peer)||(owner&&(mutedPlayers.has(owner.id)||mutedPlayers.has(normalizeShortCode(owner.friendCode))));
     el.play&&el.play().catch(()=>{});
   });
   const done=()=>{if(voiceIn[call.peer]===call){delete voiceIn[call.peer];removeRemoteAudio(call.peer)}};
@@ -5218,52 +5254,34 @@ document.addEventListener('visibilitychange',()=>{
   if(nav&&inv&&leave){nav.insertBefore(leave,nav.firstChild);nav.insertBefore(inv,nav.firstChild);}
 })();
 
-/* BUILD 20261210-138: relax music (soft ambient pad, toggle) */
+/* BUILD 301: ek hi music system. Pehle do alag pad engine the (Options
+   slider wala + relax button wala) — dono ek saath baj sakte the,
+   slider Options me silent tha, mute/volume relax par lagta hi nahi
+   tha, aur tez double-tap par button ON dikhata tha lekin awaaz band.
+   Ab 🎵 button wahi Options music on/off karta hai. Music sirf home
+   (+ Options preview) par, game me auto-off. */
 (function(){
   var nav=document.querySelector('.topnav .nav-actions');if(!nav)return;
   var btn=document.createElement('button');
   btn.id='musicBtn';btn.className='pill-btn';btn.type='button';
-  btn.textContent='🎵';btn.title='Relax music on/off';btn.setAttribute('aria-label','Relax music');
+  btn.title='Music on/off';btn.setAttribute('aria-label','Music');
   nav.insertBefore(btn,nav.firstChild);
-  var ctx=null,master=null,timer=null,on=false,step=0,prevMusicVolume=null;
-  var chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],
-              [174.61,220.00,261.63],[196.00,246.94,293.66]];
-  function pad(freqs){
-    freqs.forEach(function(f){
-      var o=ctx.createOscillator(),g=ctx.createGain();
-      o.type='sine';o.frequency.value=f;
-      g.gain.setValueAtTime(0,ctx.currentTime);
-      g.gain.linearRampToValueAtTime(0.05,ctx.currentTime+1.6);
-      g.gain.linearRampToValueAtTime(0,ctx.currentTime+4.4);
-      o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+4.6);
-    });
-  }
-  function loop(){pad(chords[step%chords.length]);step++;}
-  setInterval(function(){if(on&&!document.body.classList.contains('on-home'))btn.onclick()},400); /* BUILD 285: synthetic click se bina tap beep bajta tha; seedha toggle */
+  function syncBtn(){var on=(typeof musicVolume!=='undefined'&&musicVolume>0);
+    btn.textContent=on?'🎶':'🎵';btn.setAttribute('aria-pressed',on?'true':'false')}
+  syncBtn();
   btn.onclick=function(){
-    /* BUILD 261: relax music sirf home par start ho, game me tap se
-       brief music nahi bajega (band karna hamesha allowed). */
-    if(!on&&!document.body.classList.contains('on-home'))return;
-    if(!ctx){
-      ctx=new (window.AudioContext||window.webkitAudioContext)();
-      master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
+    if(typeof musicVolume==='undefined')return;
+    if(musicVolume>0){
+      store.set('musicPrevVolume',musicVolume);musicVolume=0;
+      store.set('musicVolume',0);stopMusic();
+    }else{
+      if(!document.body.classList.contains('on-home'))return; /* game me start nahi */
+      var prev=+store.get('musicPrevVolume',60);
+      musicVolume=isFinite(prev)&&prev>0?Math.min(100,prev):60;
+      store.set('musicVolume',musicVolume);startMusic();
     }
-    on=!on;
-    btn.setAttribute('aria-pressed',on?'true':'false');
-    if(on){if(typeof stopMusic==='function')stopMusic();
-      /* BUILD 157: Options Music volume yaad rakho — relax off par wapas
-         restore karo, warna slider 0% par atka reh jata tha. */
-      if(typeof musicVolume!=='undefined'){prevMusicVolume=musicVolume;musicVolume=0;var _mi=document.getElementById('musicInput');if(_mi)_mi.value=0;
-        var _ml=document.getElementById('musicLabel');if(_ml)_ml.textContent='(0%)';}
-      ctx.resume();loop();timer=setInterval(loop,4000);btn.textContent='🎶';}
-    else{clearInterval(timer);master.gain.linearRampToValueAtTime(0,ctx.currentTime+0.4);
-      setTimeout(function(){if(!on&&master)master.gain.value=0.9;},500);btn.textContent='🎵';
-      /* BUILD 157: sirf tab restore karo jab user ne relax ke dauraan
-         slider khud na badla ho (musicVolume abhi bhi 0 ho). */
-      if(typeof musicVolume!=='undefined'&&musicVolume===0&&prevMusicVolume!==null){
-        musicVolume=prevMusicVolume;var _mi2=document.getElementById('musicInput');if(_mi2)_mi2.value=musicVolume;
-        var _ml2=document.getElementById('musicLabel');if(_ml2)_ml2.textContent='('+musicVolume+'%)';
-        if(musicVolume>0&&typeof startMusic==='function')startMusic();}
-      prevMusicVolume=null;}
+    var mi=document.getElementById('musicInput');if(mi)mi.value=musicVolume;
+    var ml=document.getElementById('musicLabel');if(ml)ml.textContent='('+musicVolume+'%)';
+    syncBtn();
   };
 })();
