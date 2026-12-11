@@ -4561,3 +4561,14 @@ body.in-lobby #lobbyPanel{max-height:100%!important;overflow-y:auto!important}
   body.in-lobby .lobby-actions{position:sticky!important;bottom:0!important;z-index:5!important}
   body.in-lobby #startBtn{width:100%!important;min-height:48px!important}
 }
+
+/* BUILD 385 (Mohit): Start button dikh nahi raha tha. Lobby
+   settings compact, Start hamesha screen par. */
+@media(max-width:1024px){
+  body.in-lobby .settings-grid{gap:6px!important}
+  body.in-lobby .setting-row,body.in-lobby .settings-grid>*{padding:6px 8px!important;min-height:0!important}
+  body.in-lobby #lobbyPanel{gap:6px!important;padding:10px!important}
+  body.in-lobby .lobby-actions{position:sticky!important;bottom:0!important;z-index:5!important;
+    background:rgba(16,20,58,.9)!important;padding:6px!important;border-radius:14px!important}
+  body.in-lobby #startBtn{width:100%!important;min-height:48px!important}
+}
