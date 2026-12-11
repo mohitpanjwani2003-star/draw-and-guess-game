@@ -300,7 +300,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   if(Array.isArray(st.order))st.order=st.order.slice(0,16).map(x=>String(x).slice(0,64));
   if(Array.isArray(st.choices))st.choices=st.choices.slice(0,3).map(x=>String(x).slice(0,40));
   /* BUILD 294: podiumSnapshot raw innerHTML me jata tha — malicious host XSS; customWords/photo/object caps */
-  if(Array.isArray(st.podiumSnapshot))st.podiumSnapshot=st.podiumSnapshot.slice(0,8).map(x=>({id:String(x&&x.id||'').slice(0,64),name:String(x&&x.name||'Player').slice(0,24),score:n(x&&x.score)}));else st.podiumSnapshot=null;
+  if(Array.isArray(st.podiumSnapshot))st.podiumSnapshot=st.podiumSnapshot.slice(0,8).map(x=>({id:String(x&&x.id||'').slice(0,64),name:String(x&&x.name||'Player').slice(0,24),score:n(x&&x.score),style:Math.min(15,Math.max(0,n(x&&x.style))),friendCode:String(x&&x.friendCode||'').slice(0,16)})); /* BUILD 306 */else st.podiumSnapshot=null;
   if(st.settings)st.settings.customWords=String(st.settings.customWords||'').slice(0,20000);
   st.players.forEach(pl=>{if(pl&&pl.avatar&&typeof pl.avatar==='object'&&typeof pl.avatar.photo==='string')pl.avatar.photo=pl.avatar.photo.slice(0,24000)});
   ['scoreMemory','rated'].forEach(k=>{if(st[k]&&typeof st[k]==='object'){const ks=Object.keys(st[k]);if(ks.length>32)ks.slice(32).forEach(x=>delete st[k][x])}else st[k]={}});
@@ -400,7 +400,7 @@ function buttonSound(el){
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
   else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(480+(h%24)*30,.07,'triangle',0,.52)}
 }
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]');if(!_t||_t.id==='bulbZone')return;if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn'))return; /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]');if(!_t||_t.id==='bulbZone')return;if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -464,7 +464,7 @@ document.addEventListener('click',e=>{
   if(b&&!e.isTrusted&&Date.now()-lastPointerSoundAt<600)return;
   /* BUILD 277: keyboard (Enter/Space) se button chalao to bhi wahi
      distinct buttonSound, sab par ek generic click nahi. */
-  if(b&&b.closest&&b.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,#bulbZone'))return; /* BUILD 294: pointerdown exclusion click par bhi — word/refresh/like/bulb double sound tha */
+  if(b&&b.closest&&b.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,#bulbZone,.player-row'))return; /* BUILD 306 */ /* BUILD 294: pointerdown exclusion click par bhi — word/refresh/like/bulb double sound tha */
   if(b)buttonSound(b);
 },true); // capture: stopPropagation wale buttons (Menu) par bhi sound aaye
 document.addEventListener('pointerdown',e=>{
@@ -610,6 +610,7 @@ function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)'}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[]}
 function startMusic(){
   stopMusic();if(musicVolume<=0||muted)return; /* BUILD 301 */
+  if(!document.body.classList.contains('on-home')&&currentScreen!=='settings')return; /* BUILD 306: game me tap par zombie timer ban jata tha, home wapas aane par music silent reh jata tha */
   const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
   const playChord=()=>{
     if(musicVolume<=0||muted||(!document.body.classList.contains('on-home')&&currentScreen!=='settings')){stopMusic();return} /* BUILD 301: Options me slider preview sunai de, pehle silent tha */
@@ -1294,21 +1295,19 @@ function createRoom(codeOverride,opts){
   const _probeToken=++createProbeToken;
   probeExistingHost(roomCode,_probeToken,(found,probeClients)=>{
     if(_probeToken!==createProbeToken||!inRoom||!isHost)return;
-    if(found&&(roomCode===roomCodeForUid(friendCode)||_snap)){
-      /* Apna room, apna server: room banane wala hi owner/host hoga.
-         Purana host zyada epoch dekh kar guest ban jayega. */
-      hostEpoch=Math.max(hostEpoch,knownHostEpoch)+1000+Math.floor(Date.now()/1000)%100000;
-      knownHostEpoch=hostEpoch;
-      startMqttHost(probeClients);
-      confirmHostRoom(false);
-      setConnStatus('');
-      ensurePeer(()=>startHostPeer(0),()=>{setRoomBusy(false);setConnStatus('')});
-      return;
-    }
     if(found){
+      /* BUILD 306: chal raha room fresh state se takeover karne par
+         poori game/score/canvas wipe ho jati thi (creator migrated
+         game me wapas aaye, dusri tab Create dabaye, ya 5-digit code
+         collision par ajnabi host ban jaye). Ab existing room guest
+         bankar join karo — apne code par asli UID se purani row/score
+         reclaim hoga, game chalti rahegi. isHost pehle false: warna
+         startJoinRoom ka leaveRoom migrated host ki heartbeat clear
+         kar deta. */
       toast('Room is already running — joining it');
-      setRoomBusy(false);demotingHost=true;
-      try{joinRoom(roomCode)}finally{demotingHost=false}
+      setRoomBusy(false);
+      if(roomCode===roomCodeForUid(friendCode)){isHost=false;joinRoom(roomCode)}
+      else{demotingHost=true;try{joinRoom(roomCode)}finally{demotingHost=false}}
       return;
     }
     startMqttHost(probeClients); // probe clients reuse, reconnect nahi
@@ -1711,7 +1710,8 @@ function leaveRoom(silent){
       _oldGuestConns.forEach(c=>{try{c.send({type:'room-closed'});_sentLeave=true}catch(e){}});
     }
   }
-  else if(inRoom&&hostConn&&hostConn.open){try{hostConn.send({type:'leave'});_sentLeave=true}catch(e){}}
+  else if(inRoom){/* BUILD 306: leave sirf hostConn par jata tha — stale-open transport par kho jaye to drawer ka turn ~40s freeze (PTH5U jaisa). _tabClosing ki tarah teeno transports par bhejo. */
+    [...new Set([hostConn,peerGuestConn,mqttGuestConn])].forEach(c=>{if(c&&c.open){try{c.send({type:'leave'});_sentLeave=true}catch(e){}}})}
   setRoomBusy(false);
   if(!silent){const ji=$('joinCodeInput');if(ji)ji.value=''} /* Recent chip leave/fail par gayab nahi hota */
   intentionalLeave=true;createProbeToken++;
@@ -1917,7 +1917,7 @@ function quickPlay(){
       /* BUILD 273: friendCode wala announce hi valid — purane build ki
          stale/own-room announce (M6ZEG mirror-stuck) Quick Play ko
          apni hi room me fasa rahi thi. Apni banayi room bhi exclude. */
-      isShortCode(normalizeShortCode(r.friendCode))&&!_ownRooms.includes(normalizeShortCode(r.roomCode))&&
+      isShortCode(normalizeShortCode(r.friendCode))&& /* BUILD 306 ownRooms permanent blacklist hata diya — host transfer ke baad apni purani public room Quick Play me kabhi join nahi hoti thi; instanceId/friendCode checks pehle se hain */
       normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&r.instanceId!==myInstanceId&&normalizeShortCode(r.friendCode)!==normalizeShortCode(friendCode)&&
       r.phase!=='podium'&&(r.players||1)<(r.maxPlayers||8)&&Date.now()-(r.ts||0)<25000;
     _qpCancel=()=>{if(done)return;done=true;_qpCancel=null;quickPlaySearching=false;quickPlayJoining=false;quickPlayQueue=[];
@@ -2690,7 +2690,7 @@ function showPodium(){
      a score of 0' + wins+1 hota tha, Your Record se inconsistent). */
   /* BUILD 293: podium order freeze — podium ke beech disconnect/rejoin par
      overlay winner flip ho jata tha (chat/wins purane, crown naya). */
-  state.podiumSnapshot=sorted.map(p=>({id:p.id,name:p.name,score:p.score}));
+  state.podiumSnapshot=sorted.map(p=>({id:p.id,name:p.name,score:p.score,style:p.avatar&&typeof p.avatar.style==='number'?p.avatar.style:0,friendCode:p.friendCode||''})); /* BUILD 306 winner rejoin/leave par podium avatar viewer ka apna ban jata tha */
   if(_tops.length&&sorted[0].score>0){
     if(!state.winnerCounted){state.winnerCounted=true;_tops.forEach(p=>p.wins=(p.wins||0)+1)}
     broadcastChat({kind:'winner',text:_tops.map(p=>p.name).join(' & ')+' won with a score of '+sorted[0].score+'!'});
@@ -2967,6 +2967,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
      (sabko connected=false) se pehle pakdo — warna zinda drawer ka
      turn bhi election par kat jayega. */
   const _preConnected=state.players.filter(p=>p.connected!==false).length; /* BUILD 291 */
+  const _preNonHostConnected=state.players.filter(p=>p.id!==myId&&!p.host&&p.connected!==false).length; /* BUILD 306: neeche sab connected=false ho jata hai, solo check uske BAAD hamesha true tha — 3+ player me drawer ka turn chhin jata tha */
   const _drawerWasGone=!!(state.drawerId&&state.drawerId!==myId&&
     ((playerById(state.drawerId)||{}).connected===false||
      (oldHost&&state.drawerId===oldHost.id)));
@@ -3006,7 +3007,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
        turant khatam, game aage badhe. */
     addChat({kind:'system',text:'The drawer disconnected — next turn!'});
     endTurn();
-  }else if((state.phase==='drawing'||state.phase==='choosing')&&state.drawerId===myId&&!state.players.some(p=>p.id!==myId&&!p.host&&p.connected!==false)){
+  }else if((state.phase==='drawing'||state.phase==='choosing')&&state.drawerId===myId&&_preNonHostConnected===0){
     /* BUILD 291+304: host-guesser gaya, drawer akela poora 80s draw karta rehta tha.
        304: net-drop par mirrored state me purana host connected=true rehta hai,
        _preConnected=2 ho jata tha aur solo branch skip — sirf non-host connected
@@ -4578,7 +4579,7 @@ function renderState(s){
   const sorted=s.players.filter(p=>p.connected!==false).slice().sort((a,b)=>effScore(b)-effScore(a));
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=(i>0&&effScore(sorted[i-1])===effScore(p))?rankOf[sorted[i-1].id]:i+1});
   const ul=$('playersList');
-  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length:0,p.avatar&&p.avatar.style]))+s.drawerId+s.guessed.join(',')+s.phase;
+  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style]))+s.drawerId+s.guessed.join(',')+s.phase;
   if(renderState._psig===sig){/* keep bubbles */}
   else{renderState._psig=sig;
   /* BUILD 293: lobby/naya game par purane rank arrows carry hote the */
@@ -4588,8 +4589,8 @@ function renderState(s){
   ul.innerHTML='';
   const _newIdx={};
   sorted.forEach((p,i)=>{
-    _newIdx[p.id]=i;
-    const _delta=(_prevIdx[p.id]==null)?0:(_prevIdx[p.id]-i);
+    _newIdx[p.id]=rankOf[p.id]; /* BUILD 306 arrow rank-change se, index se nahi — tie par #1 ko bhi ▼ dikhta tha */
+    const _delta=(_prevIdx[p.id]==null)?0:(_prevIdx[p.id]-rankOf[p.id]);
     const li=document.createElement('li');
     li.className='player-row'+(p.id===myId?' me':'')+(s.guessed.includes(p.id)?' guessed':'')+(p.connected===false?' disconnected':'');
     li.dataset.player=p.id;
@@ -4659,7 +4660,7 @@ function renderOverlay(s){
      body me, baaki phases me wapas canvasWrap me. */
   if(s.phase==='podium'){if(ov.parentElement!==document.body)document.body.appendChild(ov)}
   else if(ov.parentElement===document.body){const _cw=$('canvasWrap');if(_cw)_cw.appendChild(ov)}
-  const osig=s.phase+'|'+(isHost?'H':'G')+'|'+s.drawerId+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score+':'+(p.connected!==false?1:0)).join(',') /* BUILD 286: connected badle to podium re-render */;
+  const _dr0=s.players.find(p=>p.id===s.drawerId);const osig=s.phase+'|'+(isHost?'H':'G')+'|'+s.drawerId+'|'+(_dr0?_dr0.name+'/'+(_dr0.avatar?_dr0.avatar.style+'/'+(_dr0.avatar.photo?_dr0.avatar.photo.length+_dr0.avatar.photo.slice(-16):''):''):'')+'|' /* BUILD 306 choosing par drawer name/avatar badle to overlay stale rehta tha */+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score+':'+(p.connected!==false?1:0)).join(',') /* BUILD 286: connected badle to podium re-render */;
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
@@ -4688,7 +4689,9 @@ function renderOverlay(s){
     }
   }else if(s.phase==='turnEnd'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
-    const rows=s.players.map(p=>{
+    const rows=s.players.filter(p=>p.connected!==false||((s.turnPoints&&s.turnPoints[p.id])||0)>0) /* BUILD 306 disconnected/just-joined 0-wale turn-end list me dikhte the, player list me nahi */
+      .slice().sort((a,b)=>(((s.turnPoints&&s.turnPoints[b.id])||0)-((s.turnPoints&&s.turnPoints[a.id])||0))||((b.score||0)-(a.score||0)))
+      .map(p=>{
       const pts=(s.turnPoints&&s.turnPoints[p.id])||0;
       return `<div><span>${esc(p.name)}</span><span class="${pts>0?'plus':'zero'}">${pts>0?'+':''}${pts}</span></div>`;
     }).join('');
@@ -4701,7 +4704,7 @@ function renderOverlay(s){
     const _pool=s.players.filter(p=>p.connected!==false);
     /* BUILD 293: frozen snapshot se render (avatar current row se), warna live sort */
     const sorted=(Array.isArray(s.podiumSnapshot)&&s.podiumSnapshot.length)
-      ?s.podiumSnapshot.map(sn=>{const cur=s.players.find(p=>p.id===sn.id);return{id:sn.id,name:sn.name,score:sn.score,avatar:cur?cur.avatar:null}})
+      ?s.podiumSnapshot.map(sn=>{const cur=s.players.find(p=>p.id===sn.id)||(sn.friendCode?s.players.find(p=>normalizeShortCode(p.friendCode)===normalizeShortCode(sn.friendCode)):null);return{id:sn.id,name:sn.name,score:sn.score,avatar:cur?cur.avatar:{style:sn.style||0}}}) /* BUILD 306 */
       :(_pool.length?_pool:s.players).slice().sort((a,b)=>b.score-a.score);
     const top=sorted[0];
     const confettiColors=['#ffd93d','#ff6b6b','#4ecdc4','#5ec8f2','#b388ff','#7ee08a','#ff9f43'];
@@ -4852,6 +4855,7 @@ function cleanupVoice(){
   Object.keys(voiceOut).forEach(closeVoiceOut);
   Object.entries(voiceIn).forEach(([pid,c])=>{try{c.close()}catch(e){}removeRemoteAudio(pid)});
   voiceIn={};micOn=false;stopLocalMic();
+  deafened=false;if(typeof updateDeafenBtn==='function')updateDeafenBtn(); /* BUILD 306 deafen agle room me carry hota tha, voice kharab lagti thi */
   const box=$('voiceAudios');if(box)box.innerHTML='';
   updateMicBtn();
 }
@@ -5042,13 +5046,13 @@ document.addEventListener('visibilitychange',()=>{
       menu.style.position='fixed';menu.style.zIndex='300';menu.style.right='auto';menu.style.bottom='auto';
       menu.style.width=Math.max(_r.width,150)+'px';
       menu.style.left=Math.max(8,Math.min(_r.left,window.innerWidth-Math.max(_r.width,150)-8))+'px';
-      menu.style.maxHeight='384px';menu.style.top='0px';menu.style.visibility='hidden';
+      menu.style.setProperty('max-height','384px','important');menu.style.top='0px'; /* BUILD 306 CSS !important inline ko hara raha tha */menu.style.visibility='hidden';
       var _content=menu.scrollHeight||200;
       var _below=window.innerHeight-_r.bottom-14,_above=_r.top-14;
       var _up=_below<Math.min(_content,384)&&_above>_below;
       var _space=Math.max(140,_up?_above:_below);
       var _h=Math.min(_content,384,_space);
-      menu.style.maxHeight=_h+'px';
+      menu.style.setProperty('max-height',_h+'px','important'); /* BUILD 306 chhoti screen par menu viewport ke bahar nikal jata tha */
       menu.style.top=(_up?Math.max(8,_r.top-6-_h):_r.bottom+6)+'px';
       menu.style.visibility='';
       wrap.classList.toggle('open-up',_up);
