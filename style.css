@@ -4157,3 +4157,17 @@ summary{min-height:44px;display:flex;align-items:center}
    ke baad space kabhi chipka dikhta tha — pakka margin. */
 #screen-game .speech{left:52px!important;right:auto!important;top:2px!important;max-width:calc(100% - 128px)!important;pointer-events:none!important}
 #screen-game .msg-text b{margin-right:4px}
+
+/* BUILD 359 (Mohit): Players/Chat SIDE BY SIDE hi rahenge, upar-neeche
+   kabhi nahi. Har phone width ke hisaab se dono aadhe-aadhe, glass
+   fixed size nahi — screen ke ratio se adjust. */
+@media(max-width:1024px){
+  #screen-game .game-grid{display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    grid-template-areas:"canvas canvas" "players chat"!important;
+    gap:6px!important;width:100%!important;box-sizing:border-box!important}
+  #screen-game .canvas-panel{grid-area:canvas!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+  #screen-game .players-panel{grid-area:players!important;width:auto!important;min-width:0!important;box-sizing:border-box!important}
+  #screen-game .chat-panel{grid-area:chat!important;width:auto!important;min-width:0!important;box-sizing:border-box!important}
+}
