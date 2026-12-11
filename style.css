@@ -3271,3 +3271,7 @@ input[type=checkbox]:active{transform:scale(.88)}
     transition-duration:.01ms!important}
   button:hover,.player-row:hover,.dock-btn:hover{transform:none!important}
 }
+
+/* BUILD 265: like/dislike selected state */
+#rateUpBtn.rate-sel{background:linear-gradient(180deg,#2fbf71,#1e9e57)!important;border-color:#7be2ae!important;transform:scale(1.08)}
+#rateDownBtn.rate-sel{background:linear-gradient(180deg,#e05252,#c23b3b)!important;border-color:#ff9a9a!important;transform:scale(1.08)}

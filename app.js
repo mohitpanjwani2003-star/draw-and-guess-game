@@ -689,7 +689,7 @@ const MIC_SVG_ON_SMALL='<span class="mic-badge" title="Mic on">'+MIC_SVG_ON+'</s
 const HEADPHONE_SVG_ON='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="2.8" y="14" width="4.4" height="7" rx="2" fill="currentColor" stroke="none"/><rect x="16.8" y="14" width="4.4" height="7" rx="2" fill="currentColor" stroke="none"/><path d="M19 21h-4"/></svg>';
 const HEADPHONE_SVG_OFF='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="2.8" y="14" width="4.4" height="7" rx="2"/><rect x="16.8" y="14" width="4.4" height="7" rx="2"/><path d="M3.5 3.5l17 17" stroke="#ff5a5a" stroke-width="2.6"/></svg>';
 let deafened=false;
-let ratedThisTurn=false;
+let ratedThisTurn=null; /* 'up' | 'down' | null — is turn ka mera vote */
 let secretRevealKeys=new Set(); // host: code likhne wale players (friendCode/id), sirf unhi ko word private jayega
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
@@ -2538,10 +2538,23 @@ setInterval(()=>{
   }
 },250);
 function handleRate(p,up){
-  if(state.phase!=='drawing'||p.id===state.drawerId||state.rated[p.id])return;
-  state.rated[p.id]=up?'up':'down';
-  const _drawer=playerById(state.drawerId);if(_drawer){if(up)_drawer.likes=(_drawer.likes||0)+1;else _drawer.dislikes=(_drawer.dislikes||0)+1}
-  sendTo(state.drawerId,{type:'chat',msg:{kind:'system',text:p.name+(up?' liked 👍':' disliked 👎')+' the drawing'}});
+  if(state.phase!=='drawing'||p.id===state.drawerId)return;
+  const _vote=up?'up':'down',_prev=state.rated[p.id];
+  if(_prev===_vote)return; /* ek vote per player per turn, same vote dobara nahi */
+  state.rated[p.id]=_vote;
+  const _drawer=playerById(state.drawerId);
+  if(_drawer){
+    if(_prev==='up')_drawer.likes=Math.max(0,(_drawer.likes||0)-1);
+    if(_prev==='down')_drawer.dislikes=Math.max(0,(_drawer.dislikes||0)-1);
+    if(up)_drawer.likes=(_drawer.likes||0)+1;else _drawer.dislikes=(_drawer.dislikes||0)+1;
+  }
+  /* BUILD 265: pehle message sirf drawer ko sendTo se jata tha, isliye
+     like/dislike karne wale ko aur baaki players ko koi message nahi
+     dikhta tha (Mohit). Ab chat message SAB ko broadcast hota hai aur
+     state bhi broadcast hota hai taaki drawer ke likes/dislikes count
+     har screen par sync ho aur Your Record me jud jaye. */
+  broadcastChat({kind:'system',text:(up?'👍 ':'👎 ')+p.name+(up?' liked':' disliked')+' the drawing'});
+  broadcastState();
 }
 let kickVotes={};
 function handleVoteKick(voter,targetId){
@@ -3920,8 +3933,20 @@ document.addEventListener('keydown',e=>{
   else if(k==='r')$('redoBtn').click();
   else if(k==='c')$('clearBtn').click();
 });
-$('rateUpBtn').onclick=()=>{if(ratedThisTurn){toast('Already rated this turn');return}ratedThisTurn=true;sendToHost({type:'rate',up:true});toast('👍 sent')};
-$('rateDownBtn').onclick=()=>{if(ratedThisTurn){toast('Already rated this turn');return}ratedThisTurn=true;sendToHost({type:'rate',up:false});toast('👎 sent')};
+function paintRateBtns(){
+  $('rateUpBtn').classList.toggle('rate-sel',ratedThisTurn==='up');
+  $('rateDownBtn').classList.toggle('rate-sel',ratedThisTurn==='down');
+}
+function rateDrawing(up){
+  const _vote=up?'up':'down';
+  if(ratedThisTurn===_vote){toast(up?'👍 Already liked':'👎 Already disliked');return}
+  ratedThisTurn=_vote;paintRateBtns();
+  if(up)sfx.like();else sfx.dislike();
+  sendToHost({type:'rate',up:up});
+  toast(up?'👍 Liked!':'👎 Disliked');
+}
+$('rateUpBtn').onclick=()=>rateDrawing(true);
+$('rateDownBtn').onclick=()=>rateDrawing(false);
 
 /* ---------- rendering ---------- */
 function enterGameUI(){
@@ -3981,8 +4006,8 @@ function addChat(msg){
   else if(msg.kind==='winner')sfx.win();
   else if(msg.kind==='system'){
     const t=msg.text||'';
-    if(/liked 👍/.test(t))sfx.like();
-    else if(/disliked 👎/.test(t))sfx.dislike();
+    if(/👍.*liked|liked 👍/.test(t))sfx.like();
+    else if(/👎.*disliked|disliked 👎/.test(t))sfx.dislike();
     else if(/Game started/.test(t))sfx.start();
     else if(/^Round \d+ of/.test(t))sfx.round();
     else if(/is choosing a word|is drawing now|Your turn to draw|^✏️ Draw /.test(t))sfx.turn();
@@ -4110,7 +4135,7 @@ function renderState(s){
   $('canvasWrap').classList.toggle('hidden',s.phase==='lobby');
   $('toolbar').classList.toggle('hidden',!(!isMirrorTab&&s.phase==='drawing'&&s.drawerId===myId));
   document.querySelector('.rate-box').style.display=(s.phase==='drawing'&&s.drawerId!==myId)?'':'none';
-  if(renderState._rateKey!==s.phase+'|'+s.drawerId){renderState._rateKey=s.phase+'|'+s.drawerId;ratedThisTurn=false}
+  if(renderState._rateKey!==s.phase+'|'+s.drawerId){renderState._rateKey=s.phase+'|'+s.drawerId;ratedThisTurn=null;paintRateBtns()}
   if(inLobby){
     if(!isHost||!$('hostSettings').contains(document.activeElement)&&document.activeElement!==$('setCustomWords'))
       applySettingsToUI(s.settings);
