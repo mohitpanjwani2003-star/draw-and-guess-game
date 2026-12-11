@@ -4805,12 +4805,17 @@ $('profileKick').onclick=()=>{
       'host-<code>', guest MQTT id) — ab voiceId (asal peer id) state me
       jaata hai. */
 const MIC_AUDIO={echoCancellation:{ideal:true},noiseSuppression:{ideal:true},
-  autoGainControl:{ideal:true},channelCount:{ideal:1},sampleRate:{ideal:48000}};
+  autoGainControl:{ideal:true},voiceIsolation:{ideal:true},
+  suppressLocalAudioPlayback:{ideal:true},
+  channelCount:{ideal:1},sampleRate:{ideal:48000},
+  advanced:[{googEchoCancellation:true},{googNoiseSuppression:true},
+    {googAutoGainControl:true},{googHighpassFilter:true},
+    {googEchoCancellation2:true},{googNoiseSuppression2:true}]}; /* BUILD 308 */
 function opusSdp(sdp){
   /* Clear voice: Opus 64kbps mono + FEC, taaki awaaz fati hui na jaye. */
   try{
     const m=sdp.match(/a=rtpmap:(\d+) opus\/48000/i);if(!m)return sdp;
-    const pt=m[1],fmtp='a=fmtp:'+pt+' minptime=10;useinbandfec=1;stereo=0;sprop-stereo=0;maxaveragebitrate=64000';
+    const pt=m[1],fmtp='a=fmtp:'+pt+' minptime=10;useinbandfec=1;usedtx=1;stereo=0;sprop-stereo=0;maxaveragebitrate=64000;maxplaybackrate=48000';
     if(new RegExp('a=fmtp:'+pt+' ').test(sdp))return sdp.replace(new RegExp('a=fmtp:'+pt+'[^\\r\\n]*'),fmtp);
     return sdp.replace(m[0],m[0]+'\r\n'+fmtp);
   }catch(e){return sdp}
@@ -4822,6 +4827,7 @@ function updateMicBtn(){
   b.classList.toggle('on',micOn);b.classList.toggle('off',!micOn);
   b.setAttribute('aria-pressed',micOn?'true':'false');
   b.title=micOn?'Mic is on — tap to turn it off':'Mic is off — tap to turn it on';
+  if(typeof applyMicDuck==='function')applyMicDuck(); /* BUILD 308 */
 }
 
 function updateDeafenBtn(){
@@ -4842,7 +4848,58 @@ $('deafenBtn').onclick=()=>{
   deafened=!deafened;applyDeafen();updateDeafenBtn();
   toast(deafened?'Deafen on — other players are muted':'Deafen off — you can hear other players');
 };
+/* BUILD 308 mic noise/echo fix (Mohit): raw mic seedha nahi jata.
+   Chain: high-pass 85Hz (fan/hum/rumble cut) -> low-pass 10kHz (hiss/
+   chee-chee feedback cut) -> adaptive noise gate (bol nahi rahe to
+   background noise -26dB dab jata hai, kamre ka shor dusre ko nahi
+   jata) -> compressor (zor se bolne par awaaz fati/fat-fat nahi hoti).
+   Browser ka apna echoCancellation/noiseSuppression isse pehle chalta
+   hai, ye uske upar dusri safai hai. Chain fail ho to raw stream. */
+let rawMicStream=null,micProc=null;
+function processMicStream(raw){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return raw;
+    /* Game wala audioCtx reuse: pointerdown par unlock ho chuka hota hai,
+       naya ctx iPhone par suspended rehkar mic band kar sakta tha. */
+    const ownCtx=!(audioCtx&&audioCtx.state==='running');
+    const ctx=ownCtx?new AC({sampleRate:48000}):audioCtx;
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    const src=ctx.createMediaStreamSource(raw);
+    const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;hp.Q.value=.7;
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=10000;lp.Q.value=.5;
+    const gate=ctx.createGain();gate.gain.value=.06;
+    const comp=ctx.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=3;
+    comp.attack.value=.003;comp.release.value=.18;
+    const dest=ctx.createMediaStreamDestination();
+    const an=ctx.createAnalyser();an.fftSize=1024;
+    src.connect(hp);hp.connect(lp);lp.connect(gate);gate.connect(comp);comp.connect(dest);
+    lp.connect(an);
+    const buf=new Float32Array(an.fftSize),hist=[];let holdUntil=0,open=false;
+    const timer=setInterval(()=>{
+      an.getFloatTimeDomainData(buf);
+      let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
+      const rms=Math.sqrt(sum/buf.length);
+      hist.push(rms);if(hist.length>120)hist.shift(); /* pichhle ~3s */
+      const floor=Math.min(...hist)*1.2; /* kamre ka asal noise level */
+      const openAt=Math.max(.009,floor*2.5),closeAt=Math.max(.006,floor*1.7);
+      const now=performance.now();
+      if(rms>openAt){open=true;holdUntil=now+300}
+      else if(open&&rms<closeAt&&now>holdUntil)open=false;
+      gate.gain.setTargetAtTime(open?1:.06,ctx.currentTime,open?.008:.12);
+    },25);
+    micProc={ctx,timer,ownCtx,src};
+    return dest.stream;
+  }catch(e){return raw}
+}
+function applyMicDuck(){
+  /* Mic on ho to game ke sounds/music speaker par halke: speaker ki
+     awaaz mic me wapas ghuskar echo/chee-chee nahi banati. */
+  try{if(masterGain)masterGain.gain.setTargetAtTime(micOn?.35:1.15,audioCtx.currentTime,.1)}catch(e){}
+}
 function stopLocalMic(){
+  if(micProc){clearInterval(micProc.timer);try{micProc.src.disconnect()}catch(e){}if(micProc.ownCtx)try{micProc.ctx.close()}catch(e){}micProc=null}
+  if(rawMicStream){try{rawMicStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}catch(e){}rawMicStream=null}
   if(localStream){try{localStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}catch(e){}}
   localStream=null;
 }
@@ -4878,7 +4935,8 @@ async function acquireMic(){
     t.enabled=true;
     if(t.applyConstraints)t.applyConstraints(MIC_AUDIO).catch(()=>{});
   });
-  return stream;
+  rawMicStream=stream;
+  return processMicStream(stream); /* BUILD 308 noise gate chain */
 }
 let _micBusy=false;
 $('micBtn').onclick=async()=>{
@@ -4953,7 +5011,7 @@ function setupVoiceIn(call){
     if(!el){el=document.createElement('audio');el.autoplay=true;el.dataset.peer=call.peer;$('voiceAudios').appendChild(el)}
     el.dataset.from=(call.metadata&&call.metadata.from)||''; /* BUILD 301: mute lookup ke liye asal player id */
     if(el.srcObject!==stream)el.srcObject=stream;
-    el.volume=0.9;
+    el.volume=0.85;el.playsInline=true; /* BUILD 308 */
     const owner=state?state.players.find(x=>x.voiceId===call.peer||x.id===call.peer||x.id===el.dataset.from):null; /* BUILD 301 */
     el.muted=deafened||mutedPlayers.has(call.peer)||(owner&&(mutedPlayers.has(owner.id)||mutedPlayers.has(normalizeShortCode(owner.friendCode))));
     el.play&&el.play().catch(()=>{});
