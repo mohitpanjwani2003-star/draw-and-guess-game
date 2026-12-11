@@ -3415,3 +3415,18 @@ input::placeholder,textarea::placeholder{font-weight:600;opacity:.65}
 
 /* BUILD 274: lobby dropdown me Players ke saare 7 options bina scroll dikhein (220px cap se 8 chhup jata tha) */
 body.in-lobby .glass-select.open .glass-select-menu{max-height:min(340px,62vh)!important}
+
+/* BUILD 276: unchecked checkbox dikhe (appearance:none ke baad bg/border
+   nahi tha, MUTE wala box gayab lagta tha); overlay blur bhi baaki site
+   jaisa 14px; chhoti height par lobby Start button neeche clip na ho. */
+input[type=checkbox]{background:rgba(255,255,255,.14)!important;
+  border:2px solid rgba(255,255,255,.55)!important;flex:none}
+input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
+.overlay{backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}
+@media(max-height:720px) and (min-width:641px){
+  #lobbyPanel{gap:8px!important;padding:12px!important}
+  #lobbyPanel .settings-grid{gap:8px!important}
+  #lobbyPanel .lobby-mode-note{margin:0!important;font-size:11px!important}
+  #lobbyPanel .lobby-actions{position:sticky;bottom:0;z-index:5;
+    padding:8px 0 2px;background:linear-gradient(180deg,transparent,rgba(20,26,70,.88) 35%)}
+}
