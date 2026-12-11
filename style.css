@@ -4241,3 +4241,7 @@ body.in-lobby #screen-game .round-box{display:none!important}
    nahi bola tha. Home par game screen poori band. */
 .screen.hidden{display:none!important}
 body.on-home #screen-game{display:none!important}
+
+/* BUILD 367 (Mohit): game ke Players/Chat glass homepage par aa rahe.
+   Hidden screen hamesha hidden — koi display rule override nahi. */
+.screen.hidden,#screen-game.hidden,#screen-home.hidden{display:none!important;visibility:hidden!important}
