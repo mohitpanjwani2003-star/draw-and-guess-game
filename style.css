@@ -3476,3 +3476,95 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
 .dg-av .dg-f-right{animation-name:dgAvRight!important}
 .dg-av img{animation-play-state:running!important;animation-delay:var(--ph,0s)!important;
   animation-timing-function:linear!important}
+
+/* BUILD 280: Mohit phone screenshots (choosing + drawing screen).
+   (1) Choose-a-word panel pale white tha (overlay tint .34 white canvas
+   ke upar) — ab dark transparent glass, baaki site jaisa, blur 14px.
+   (2) Word button text pill ke bahar neeche tha (fixed height 33px +
+   premium padding 16px) — ab flex-center, height auto, text andar.
+   (3) Player naam 'Mohit (...' kat raha tha — phone par naam poori
+   line, points uske neeche, (You) poora dikhega.
+   (4) Top bar Invite green / Leave red / headphone solid green —
+   sab premium glass, sirf halka colour tint text/icon par.
+   (5) Drawing toolbar phone par bahut bada tha: Colour label orphan,
+   brush-size wide pills, swatches stretched pills. Ab compact:
+   colour circles, brush size chhote square, labels gayab, canvas
+   thoda chhota taaki Players/Chat/Guess ek saath dikhein. */
+#screen-game .overlay:not(.victory){
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(160,190,255,.05) 45%,rgba(255,190,230,.06)),rgba(24,30,86,.90)!important;
+  color:#fff!important;border:1px solid rgba(255,255,255,.48)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%)!important;
+  backdrop-filter:blur(14px) saturate(160%)!important}
+#screen-game .overlay:not(.victory) h2{color:#fff!important}
+#screen-game .overlay:not(.victory) .status{color:rgba(235,242,255,.78)!important}
+#screen-game .word-choices{display:flex;flex-direction:column;gap:8px;
+  width:min(440px,100%)!important}
+#screen-game .word-choices button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:auto!important;min-height:52px!important;
+  box-sizing:border-box!important;padding:12px 16px!important;
+  line-height:1.2!important;text-align:center!important;
+  background:rgba(255,255,255,.12)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.42)!important;border-radius:16px!important}
+#screen-game .word-choices button:hover{background:rgba(10,132,255,.55)!important;color:#fff!important}
+#screen-game .refresh-words-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  height:auto!important;min-height:42px!important;box-sizing:border-box!important;
+  padding:9px 18px!important;line-height:1.2!important;
+  background:rgba(255,255,255,.12)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.42)!important;border-radius:999px!important}
+/* Top bar: sab ek premium glass family, solid rang nahi */
+.topnav #inviteInGameBtn,.topnav #leaveRoomBtn,
+#screen-game .room-box #inviteInGameBtn,#screen-game .room-box #leaveRoomBtn,
+.topnav #micBtn,.topnav #deafenBtn,.topnav #menuBtn{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.06))!important;
+  background-color:rgba(35,42,98,.40)!important;
+  border:1px solid rgba(255,255,255,.42)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(3,6,30,.28)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%)!important;
+  backdrop-filter:blur(14px) saturate(160%)!important}
+.topnav #inviteInGameBtn{color:#a7f3c0!important}
+.topnav #leaveRoomBtn{color:#ffc4c0!important}
+.topnav #micBtn.on,.topnav #deafenBtn.on{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.06))!important;
+  background-color:rgba(35,42,98,.40)!important;color:#5ee584!important;
+  border-color:rgba(94,229,132,.65)!important;
+  box-shadow:inset 0 0 0 1px rgba(94,229,132,.45),0 6px 18px rgba(3,6,30,.28)!important}
+@media(max-width:640px){
+  /* Player naam poora: naam ek line, points neeche */
+  #screen-game .player-row{gap:4px!important;padding:6px!important}
+  #screen-game .p-rank{flex:0 0 auto!important;min-width:17px!important;font-size:11px!important}
+  #screen-game .p-avatar{flex:0 0 26px!important;width:26px!important;height:26px!important}
+  #screen-game .player-row .p-info{display:flex!important;flex-direction:column!important;
+    align-items:flex-start!important;gap:0!important;flex:1!important;min-width:0!important}
+  #screen-game .player-row .p-name{display:block!important;max-width:100%!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+    font-size:12.5px!important;line-height:1.2!important}
+  #screen-game .player-row .p-score{display:block!important;font-size:10.5px!important;
+    line-height:1.2!important;white-space:nowrap!important}
+  #screen-game .p-badges{flex:none!important;font-size:11px!important}
+  /* Compact drawing toolbar */
+  #screen-game canvas#board{height:min(34dvh,340px)!important}
+  #screen-game .toolbar{padding:7px!important;margin-top:6px!important;border-radius:16px!important}
+  #screen-game .palette{display:grid!important;grid-template-columns:repeat(13,minmax(0,1fr))!important;
+    gap:4px!important;margin:0!important}
+  #screen-game .palette .swatch{width:100%!important;height:auto!important;min-height:0!important;
+    aspect-ratio:1!important;padding:0!important;border-radius:50%!important;
+    box-sizing:border-box!important}
+  #screen-game .tools-row{display:flex!important;flex-wrap:wrap!important;
+    align-items:center!important;gap:5px!important;margin-top:6px!important}
+  #screen-game .tool-label{display:none!important}
+  #screen-game #brushSizes{display:flex!important;flex:none!important;gap:4px!important;width:auto!important}
+  #screen-game .brush-dot{flex:none!important;width:30px!important;height:30px!important;
+    min-width:30px!important;padding:0!important;border-radius:10px!important}
+  #screen-game .current-colour{display:block!important;flex:none!important;
+    width:26px!important;height:26px!important;border-radius:50%!important;margin-left:0!important}
+  #screen-game .tool-btn{flex:1 1 15%!important;width:auto!important;min-width:0!important;
+    height:32px!important;min-height:32px!important;padding:4px 2px!important;
+    font-size:11.5px!important;line-height:1.1!important;white-space:nowrap!important;
+    border-radius:11px!important}
+  #screen-game .game-top{padding:6px 8px!important}
+  #screen-game .players-panel,#screen-game .chat-panel{padding:7px!important}
+  .panel-title{font-size:17px!important;margin:0 0 5px!important}
+}
+#screen-game .palette .swatch,#screen-game .current-colour{background-image:none!important}

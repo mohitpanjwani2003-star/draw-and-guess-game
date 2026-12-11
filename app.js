@@ -4153,7 +4153,7 @@ function showBubble(playerId,text){
   row.appendChild(b);setTimeout(()=>b.remove(),3000);
 }
 function hintHTML(s){
-  if(s.phase==='choosing'){const d=s.players.find(p=>p.id===s.drawerId);return esc(!isMirrorTab&&s.drawerId===myId?'Choose a word':((d?d.name:'Someone')+' is choosing a word'))}
+  if(s.phase==='choosing'){const d=s.players.find(p=>p.id===s.drawerId);return esc(!isMirrorTab&&s.drawerId===myId?'Your turn to draw':((d?d.name:'Someone')+' is choosing a word')) /* BUILD 280: header + panel dono 'Choose a word' duplicate tha */}
   const group=(chars,count)=>'<span class="hint-word">'+chars.map(esc).join(' ')+
     '<sup class="hint-count">'+count+'</sup></span>';
   if(s.word){
