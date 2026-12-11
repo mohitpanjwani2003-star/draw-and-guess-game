@@ -3893,3 +3893,10 @@ summary{min-height:44px;display:flex;align-items:center}
 .msg-avatar svg,.msg-avatar img{width:100%;height:100%;display:block;object-fit:cover}
 .msg-text{min-width:0}
 .turn-points .tp-name{display:inline-flex;align-items:center;gap:8px}
+
+/* BUILD 333 (Mohit screenshot): Players aur Chat glass panel ka size
+   same — pehle Players chhota, Chat lamba tha. Dono ek row me barabar
+   height, Players andar scroll. */
+#screen-game .game-grid{align-items:stretch!important}
+#screen-game .players-panel,#screen-game .chat-panel{height:100%!important;align-self:stretch!important}
+#screen-game .players-panel{overflow-y:auto!important}
