@@ -2610,7 +2610,7 @@ function wordPool(){
   const _byLen=_isEn?null:mediumPool.slice().sort((a,b)=>a.length-b.length);
   const base=mode==='Easy'?(_isEn?EASY_WORDS:_byLen.slice(0,Math.ceil(_byLen.length/2)))
     :mode==='Hard'?(_isEn?mediumPool.concat(HARD_WORDS):mediumPool.concat(_byLen.slice(Math.floor(_byLen.length/2))))
-    :mediumPool; /* BUILD 270 language room me English words nahi; BUILD 335 non-English Easy/Hard bhi kaam kare (chhote/lambe words) */
+    :(_isEn?mediumPool.filter(w=>!EASY_WORDS.includes(w)):mediumPool); /* BUILD 360 Medium me sirf medium words, easy wale nahi (Mohit) */ /* BUILD 270 language room me English words nahi; BUILD 335 non-English Easy/Hard bhi kaam kare (chhote/lambe words) */
   return custom.length>=10?base.concat(custom):base;
 }
 function pickWordChoices(exclude){
