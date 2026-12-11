@@ -4580,3 +4580,14 @@ body.in-lobby #lobbyPanel{max-height:100%!important;overflow-y:auto!important}
   #screen-game .chat-panel{overflow:hidden!important}
   #screen-game .guess-form{margin-top:auto!important}
 }
+
+/* BUILD 386 (Mohit): chat/guess neeche gayab, timer box bada.
+   Page scroll chalega, top compact, Guess scroll karke milega. */
+@media(max-width:1024px){
+  #screen-game:not(.hidden){height:auto!important;min-height:100dvh!important;max-height:none!important;overflow-y:auto!important}
+  #screen-game .game-top{padding:6px 10px!important}
+  #screen-game .timer-box{width:52px!important;height:44px!important}
+  #screen-game .game-grid{grid-template-rows:minmax(0,auto) minmax(180px,auto)!important}
+  #screen-game .players-panel,#screen-game .chat-panel{min-height:200px!important}
+  html,body{overflow-y:auto!important}
+}
