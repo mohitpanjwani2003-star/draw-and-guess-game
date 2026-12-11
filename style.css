@@ -3353,3 +3353,47 @@ input::placeholder,textarea::placeholder{font-weight:600;opacity:.65}
   .dock-btn span{font-size:13px!important}
   .home-popup{padding:18px!important}
 }
+
+/* BUILD 267: brush-size toolbar fix (Mohit screenshot: pink heart doodle
+   'Brush size' label ke upar, blue selected button right edge par kata).
+   Toolbar ko apna readable glass panel mila taaki background doodle/
+   artwork label ke peeche se na dikhe; size buttons fixed square premium
+   glass; row wrap hoti hai, kuch bhi viewport/panel se bahar clip nahi. */
+#screen-game .toolbar{
+  position:relative;z-index:2;box-sizing:border-box;max-width:100%;
+  padding:10px 12px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(30,36,84,.92),rgba(20,26,64,.94));
+  border:1px solid rgba(255,255,255,.42);
+  box-shadow:0 14px 34px rgba(3,6,30,.38),inset 0 1px 0 rgba(255,255,255,.45);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%)}
+#screen-game .tools-row{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  box-sizing:border-box;max-width:100%;min-width:0}
+#screen-game .tools-row>*{box-sizing:border-box;min-width:0}
+#screen-game .tool-label{
+  display:inline-flex;align-items:center;flex:none;white-space:nowrap;
+  padding:6px 10px;border-radius:99px;color:#fff;font-weight:800;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.30);
+  text-shadow:0 1px 6px rgba(0,0,0,.45)}
+#screen-game .brush-sizes{
+  display:flex;flex:none;align-items:center;gap:6px;max-width:100%}
+#screen-game .brush-dot{
+  flex:none;width:38px;height:38px;min-width:38px;aspect-ratio:1;
+  padding:0!important;border-radius:12px!important;
+  display:grid;place-items:center}
+#screen-game .brush-dot.sel{transform:none!important}
+#screen-game .tool-btn{flex:0 1 auto;max-width:100%}
+#screen-game .current-colour{flex:none;margin-left:auto}
+@media(max-width:640px){
+  #screen-game .toolbar{padding:8px}
+  #screen-game .tools-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:5px}
+  #screen-game .tool-label{grid-column:1/-1;justify-self:start;
+    font-size:12px;padding:4px 9px}
+  #screen-game #brushSizes{grid-column:1/-1;display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%}
+  #screen-game .brush-dot{width:100%;min-width:0;height:34px}
+  #screen-game .tool-btn{width:100%;min-width:0}
+  #screen-game .current-colour{display:none}
+}
