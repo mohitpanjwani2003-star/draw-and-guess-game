@@ -3841,3 +3841,15 @@ summary{min-height:44px;display:flex;align-items:center}
   .popup-close{min-width:44px!important;min-height:44px!important}
   .victory button,.refresh-words-btn{min-height:44px!important}
 }
+
+/* BUILD 322: lobby player row me avatar ke sparkle naam ke pehle letter
+   ko dhak rahe the (gap 4px + avatar art edge tak) — avatar clip pakka,
+   naam se saaf gap. Options card me Voice announcements row bottom
+   edge par clip lagti thi — card scroll + bottom padding pakka. */
+#screen-game .player-row{gap:8px!important}
+#screen-game .player-row .p-avatar{overflow:hidden!important;position:relative!important;border-radius:50%!important}
+#screen-game .player-row .dg-av{overflow:hidden!important;border-radius:50%!important}
+#screen-game .player-row .p-info{margin-left:2px!important}
+@media(max-width:640px){#screen-game .player-row{gap:6px!important}}
+#screen-settings .card{overflow-y:auto!important;padding-bottom:24px!important;scroll-padding-bottom:24px}
+#screen-settings .check-row{flex:none}
