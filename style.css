@@ -3934,3 +3934,21 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .players-panel,#screen-game .chat-panel{
     height:min(34dvh,300px)!important;max-height:min(34dvh,300px)!important}
 }
+
+/* BUILD 340 (Mohit screenshots room 59583): keyboard khulte hi layout
+   3-column me crush ho jata tha (board/players/chat side-by-side sikude
+   hue), chat ka pehla message upar cut, Good/Bad canvas par bahut bade.
+   Portrait short-height (keyboard) me phone layout hi rakho. */
+@media(orientation:portrait) and (max-height:640px){
+  #screen-game .game-grid{display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+    grid-template-areas:"canvas canvas" "players chat"!important;gap:4px!important}
+  #screen-game .players-panel,#screen-game .chat-panel{
+    height:min(30dvh,220px)!important;max-height:min(30dvh,220px)!important}
+}
+@media(max-width:900px){
+  #screen-game .chat-messages{padding-top:8px!important;scroll-padding-top:8px}
+  #screen-game .rate-btn,#screen-game .good-btn,#screen-game .bad-btn{
+    padding:6px 12px!important;font-size:14px!important;min-height:36px!important}
+}
