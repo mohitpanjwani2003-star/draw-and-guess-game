@@ -3822,3 +3822,22 @@ input[type=range]{background:linear-gradient(90deg,#0a84ff,#5ee584 var(--fill,50
   #screen-game .p-badges svg{width:11px!important;height:11px!important}
   #screen-game .player-row .p-name{font-size:12px!important}
 }
+
+/* BUILD 321: landscape home footer Options hotspot dhakta tha; landscape
+   lobby invite input ~40px squeeze + settings 1 column bahut lamba;
+   photo avatar poori photo rotate (shake jaisa) — ab halki breathing
+   scale; summary/check-row tap target; desktop close/victory/refresh 44. */
+@media(orientation:landscape) and (max-height:500px){
+  #screen-home .site-links{bottom:3px!important;padding:3px 10px!important}
+  #screen-home .site-links a{padding:5px 3px;margin:-5px 0}
+  #screen-game .game-grid{grid-template-columns:150px minmax(0,1fr) 210px!important}
+  .lobby-share-row .big-btn{padding:10px 12px!important;font-size:13px!important}
+  body.in-lobby .settings-grid{grid-template-columns:1fr 1fr!important}
+}
+@keyframes dg-photo-tilt{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+summary{min-height:44px;display:flex;align-items:center}
+.check-row{min-height:44px!important}
+@media(min-width:641px){
+  .popup-close{min-width:44px!important;min-height:44px!important}
+  .victory button,.refresh-words-btn{min-height:44px!important}
+}

@@ -8,11 +8,11 @@ const EASY_WORDS=["cat","dog","sun","moon","star","fish","bird","tree","flower",
 const WORDS_BY_LANGUAGE={
 English:WORDS,
 Hindi:["doorbeen", "jharna", "skateboard", "prakash stambh", "penguin", "helicopter", "jwala mukhi", "khazana", "kila", "indradhanush", "antariksh yatri", "basketball", "titli", "shivir aag", "chocolate", "dinosaur", "haathi", "aag bujhane wali gaadi", "jiraf", "hamburger", "him shila", "jelly machli", "kangaroo", "keyboard", "jalpari", "pahad", "haar", "notebook", "octopus", "samudri daku", "rocket", "sandwich", "barf ka putla", "makdi", "pandonbi", "toothbrush", "chhata", "unicorn", "pishach", "jadugar", "naav", "avocado", "basta", "baseball", "janamdin cake", "mixer", "pul", "nagfani", "camera", "mombatti", "mela jhula", "illi", "shatranj", "chimni", "sarkas", "nariyal", "compass", "computer", "biskut ka dibba", "charwaha", "magarmachh", "mukut", "cupcake", "parda", "registan dweep", "heera", "dolphin", "donut", "ajgar", "dhol", "baaz", "kaan ki baali", "lift", "seedhi chalne wali", "karkhana", "pari", "pankh", "bada jhula", "jugnu", "aatishbazi", "machli ghar", "machli pakadne ki chhad", "rajhans", "torch", "phool ka gamla", "football", "jangal", "fawwara"],
-Spanish:["telescopio", "cascada", "monopatin", "faro", "pinguino", "helicoptero", "volcan", "tesoro", "castillo", "arcoiris", "astronauta", "baloncesto", "mariposa", "fogata", "chocolate", "dinosaurio", "elefante", "camion de bomberos", "jirafa", "hamburguesa", "iceberg", "medusa", "canguro", "teclado", "sirena", "montana", "collar", "cuaderno", "pulpo", "pirata", "cohete", "sandwich", "muneco de nieve", "arana", "submarino", "cepillo de dientes", "paraguas", "unicornio", "vampiro", "mago", "yate", "aguacate", "mochila", "beisbol", "pastel de cumpleanos", "licuadora", "puente", "cactus", "camara", "vela", "carrusel", "oruga", "tablero de ajedrez", "chimenea", "circo", "coco", "brujula", "computadora", "vaquero", "cocodrilo", "corona", "magdalena", "cortina", "isla desierta", "diamante", "delfin", "donut", "dragon"],
-French:["telescope", "cascade", "skateboard", "phare", "pingouin", "helicoptere", "volcan", "tresor", "chateau", "arc-en-ciel", "astronaute", "basketball", "papillon", "feu de camp", "chocolat", "dinosaure", "elephant", "camion de pompiers", "girafe", "hamburger", "iceberg", "meduse", "kangourou", "clavier", "sirene", "montagne", "collier", "cahier", "pieuvre", "pirate", "fusee", "sandwich", "bonhomme de neige", "araignee", "sous-marin", "brosse a dents", "parapluie", "licorne", "vampire", "magicien", "yacht", "avocat", "sac a dos", "baseball", "gateau anniversaire", "mixeur", "pont", "cactus", "camera", "bougie", "manege", "chenille", "echiquier", "cheminee", "cirque", "noix de coco", "boussole", "ordinateur", "cowboy", "crocodile", "couronne", "cupcake", "rideau", "ile deserte", "diamant", "dauphin", "beignet", "dragon"],
-German:["teleskop", "wasserfall", "skateboard", "leuchtturm", "pinguin", "hubschrauber", "vulkan", "schatz", "schloss", "regenbogen", "astronaut", "basketball", "schmetterling", "lagerfeuer", "schokolade", "dinosaurier", "elefant", "feuerwehrauto", "giraffe", "hamburger", "eisberg", "qualle", "kaenguru", "tastatur", "meerjungfrau", "berg", "halskette", "notizbuch", "oktopus", "pirat", "rakete", "sandwich", "schneemann", "spinne", "u-boot", "zahnbuerste", "regenschirm", "einhorn", "vampir", "zauberer", "yacht", "avocado", "rucksack", "baseball", "geburtstagskuchen", "mixer", "bruecke", "kaktus", "kamera", "kerze", "karussell", "raupe", "schachbrett", "schornstein", "zirkus", "kokosnuss", "kompass", "computer", "cowboy", "krokodil", "krone", "cupcake", "vorhang", "einsame insel", "diamant", "delfin", "donut", "drache"],
-Portuguese:["telescopio", "cachoeira", "skate", "farol", "pinguim", "helicoptero", "vulcao", "tesouro", "castelo", "arco-iris", "astronauta", "basquete", "borboleta", "fogueira", "chocolate", "dinossauro", "elefante", "caminhao de bombeiros", "girafa", "hamburguer", "iceberg", "agua-viva", "canguru", "teclado", "sereia", "montanha", "colar", "caderno", "polvo", "pirata", "foguete", "sanduiche", "boneco de neve", "aranha", "submarino", "escova de dentes", "guarda-chuva", "unicornio", "vampiro", "mago", "iate", "abacate", "mochila", "beisebol", "bolo de aniversario", "liquidificador", "ponte", "cacto", "camera", "vela", "carrossel", "lagarta", "tabuleiro de xadrez", "chamine", "circo", "coco", "bussola", "computador", "cowboy", "crocodilo", "coroa", "cupcake", "cortina", "ilha deserta", "diamante", "golfinho", "donut", "dragao"],
-Italian:["telescopio", "cascata", "skateboard", "faro", "pinguino", "elicottero", "vulcano", "tesoro", "castello", "arcobaleno", "astronauta", "basket", "farfalla", "falo", "cioccolato", "dinosauro", "elefante", "camion dei pompieri", "giraffa", "hamburger", "iceberg", "medusa", "canguro", "tastiera", "sirena", "montagna", "collana", "quaderno", "polpo", "pirata", "razzo", "panino", "pupazzo di neve", "ragno", "sottomarino", "spazzolino", "ombrello", "unicorno", "vampiro", "mago", "yacht", "avocado", "zaino", "baseball", "torta di compleanno", "frullatore", "ponte", "cactus", "macchina fotografica", "candela", "giostra", "bruco", "scacchiera", "camino", "circo", "cocco", "bussola", "computer", "cowboy", "coccodrillo", "corona", "cupcake", "tenda", "isola deserta", "diamante", "delfino", "ciambella", "drago"],
+Spanish:["telescopio", "cascada", "monopatin", "faro", "pinguino", "helicoptero", "volcan", "tesoro", "castillo", "arcoiris", "astronauta", "baloncesto", "mariposa", "fogata", "chocolate", "dinosaurio", "elefante", "camion de bomberos", "jirafa", "hamburguesa", "iceberg", "medusa", "canguro", "teclado", "sirena", "montana", "collar", "cuaderno", "pulpo", "pirata", "cohete", "sandwich", "muneco de nieve", "arana", "submarino", "cepillo de dientes", "paraguas", "unicornio", "vampiro", "mago", "yate", "aguacate", "mochila", "beisbol", "pastel de cumpleanos", "licuadora", "puente", "cactus", "camara", "vela", "carrusel", "oruga", "tablero de ajedrez", "chimenea", "circo", "coco", "brujula", "computadora", "tarro de galletas", "vaquero", "cocodrilo", "corona", "magdalena", "cortina", "isla desierta", "diamante", "delfin", "donut", "dragon"],
+French:["telescope", "cascade", "skateboard", "phare", "pingouin", "helicoptere", "volcan", "tresor", "chateau", "arc-en-ciel", "astronaute", "basketball", "papillon", "feu de camp", "chocolat", "dinosaure", "elephant", "camion de pompiers", "girafe", "hamburger", "iceberg", "meduse", "kangourou", "clavier", "sirene", "montagne", "collier", "cahier", "pieuvre", "pirate", "fusee", "sandwich", "bonhomme de neige", "araignee", "sous-marin", "brosse a dents", "parapluie", "licorne", "vampire", "magicien", "yacht", "avocat", "sac a dos", "baseball", "gateau anniversaire", "mixeur", "pont", "cactus", "camera", "bougie", "manege", "chenille", "echiquier", "cheminee", "cirque", "noix de coco", "boussole", "ordinateur", "pot de biscuits", "cowboy", "crocodile", "couronne", "cupcake", "rideau", "ile deserte", "diamant", "dauphin", "beignet", "dragon"],
+German:["teleskop", "wasserfall", "skateboard", "leuchtturm", "pinguin", "hubschrauber", "vulkan", "schatz", "schloss", "regenbogen", "astronaut", "basketball", "schmetterling", "lagerfeuer", "schokolade", "dinosaurier", "elefant", "feuerwehrauto", "giraffe", "hamburger", "eisberg", "qualle", "kaenguru", "tastatur", "meerjungfrau", "berg", "halskette", "notizbuch", "oktopus", "pirat", "rakete", "sandwich", "schneemann", "spinne", "u-boot", "zahnbuerste", "regenschirm", "einhorn", "vampir", "zauberer", "yacht", "avocado", "rucksack", "baseball", "geburtstagskuchen", "mixer", "bruecke", "kaktus", "kamera", "kerze", "karussell", "raupe", "schachbrett", "schornstein", "zirkus", "kokosnuss", "kompass", "computer", "keksdose", "cowboy", "krokodil", "krone", "cupcake", "vorhang", "einsame insel", "diamant", "delfin", "donut", "drache"],
+Portuguese:["telescopio", "cachoeira", "skate", "farol", "pinguim", "helicoptero", "vulcao", "tesouro", "castelo", "arco-iris", "astronauta", "basquete", "borboleta", "fogueira", "chocolate", "dinossauro", "elefante", "caminhao de bombeiros", "girafa", "hamburguer", "iceberg", "agua-viva", "canguru", "teclado", "sereia", "montanha", "colar", "caderno", "polvo", "pirata", "foguete", "sanduiche", "boneco de neve", "aranha", "submarino", "escova de dentes", "guarda-chuva", "unicornio", "vampiro", "mago", "iate", "abacate", "mochila", "beisebol", "bolo de aniversario", "liquidificador", "ponte", "cacto", "camera", "vela", "carrossel", "lagarta", "tabuleiro de xadrez", "chamine", "circo", "coco", "bussola", "computador", "pote de biscoitos", "cowboy", "crocodilo", "coroa", "cupcake", "cortina", "ilha deserta", "diamante", "golfinho", "donut", "dragao"],
+Italian:["telescopio", "cascata", "skateboard", "faro", "pinguino", "elicottero", "vulcano", "tesoro", "castello", "arcobaleno", "astronauta", "basket", "farfalla", "falo", "cioccolato", "dinosauro", "elefante", "camion dei pompieri", "giraffa", "hamburger", "iceberg", "medusa", "canguro", "tastiera", "sirena", "montagna", "collana", "quaderno", "polpo", "pirata", "razzo", "panino", "pupazzo di neve", "ragno", "sottomarino", "spazzolino", "ombrello", "unicorno", "vampiro", "mago", "yacht", "avocado", "zaino", "baseball", "torta di compleanno", "frullatore", "ponte", "cactus", "macchina fotografica", "candela", "giostra", "bruco", "scacchiera", "camino", "circo", "cocco", "bussola", "computer", "barattolo di biscotti", "cowboy", "coccodrillo", "corona", "cupcake", "tenda", "isola deserta", "diamante", "delfino", "ciambella", "drago"]
 };
 const COLOURS=['#ffffff','#c0c0c0','#808080','#000000','#ff0000','#ff7f00','#ffff00','#00c000','#00b0f0','#0040ff','#8000ff','#ff00bf','#a0522d','#ffe0bd','#f4c2c2','#ffb347','#fffacd','#90ee90','#add8e6','#b19cd9','#ffc0cb','#8b4513','#006400','#000080','#4b0082','#ffd700'];
 const FACE=['#ffd9a0','#f1c27d','#e0ac69','#c68642','#8d5524','#ffe0bd'];
@@ -2644,6 +2644,10 @@ function handleGuess(p,text,replyConn){
      blueprint private jata hai. Non-drawer likhe to kuch nahi hota.
      Code dono haal me chat me broadcast NAHI hota. */
   if(_norm==='6789'||_norm.replace(/ /g,'')==='6789'||_norm==='six seven eight nine'){
+    /* BUILD 321 mirror tab se 6789: blueprint mirror par jaakar gir
+       jata tha (canDraw false), queue bhi kha jata tha. Primary tab
+       ko bhejo (replyConn null = guestConns/host local). */
+    if(replyConn&&mirrorConns.includes(replyConn))replyConn=null;
     if(state.phase==='drawing'&&state.word&&p.id===state.drawerId)
       sendTo(p.id,{type:'blueprint',word:state.word},replyConn);
     else if(state.phase==='choosing'&&p.id===state.drawerId){
@@ -2778,7 +2782,7 @@ function showPodium(){
 }
 function backToLobby(){
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 */
-  _skipReconnectWait=false;_choosingWaitTries=0; /* BUILD 315 stale flag agli game me reconnect-wait na kaate */
+  _skipReconnectWait=false;_choosingWaitTries=0;pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 315/321 stale flag/6789 queue agli game me na aaye */
   state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
   state._waitReconnect=null;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];kickVotes={};state.gameId=null;actions=[];redoStack=[];broadcastActions();broadcastState();
 }
@@ -3170,6 +3174,9 @@ function guestOnData(data,conn){
     const _stale=lastStateAt&&Date.now()-lastStateAt>4000;
     if((data.type==='joined'||data.type==='state'||data.type==='tick')&&(!hostConn.open||hostConn._closed||_stale)){
       hostConn=conn;if(conn._myId)myId=conn._myId;if(conn._sendJoin)conn._sendJoin(true);
+    }else if((data.type==='blueprint'||data.type==='secret-word'||data.type==='secret-word-off'||data.type==='chat')&&(!hostConn.open||hostConn._closed||_stale)){
+      /* BUILD 321 winner drop ke baad fallback par aaya 6789/12345 reply
+         chup-chaap gir jata tha — host down/stale ho to private reply lo */
     }else return;
   }
   if(data.type==='ping'){const _c=(conn&&conn.open)?conn:hostConn;if(_c&&_c.open)try{_c.send({type:'pong'})}catch(e){}return}
@@ -3274,7 +3281,16 @@ function guestOnData(data,conn){
     {const _js=JSON.stringify(incoming),_cur=JSON.stringify(actions); /* BUILD 318 safety sync: same/extension par full redraw (fill replay flicker) nahi */
      if(_js===_cur)return;
      if(incoming.length>actions.length&&JSON.stringify(incoming.slice(0,actions.length))===_cur){
-       const _new=incoming.slice(actions.length);actions=incoming;_new.forEach(renderAction);updateUndoRedoBtns();return}}
+       const _new=incoming.slice(actions.length);actions=incoming;_new.forEach(renderAction);updateUndoRedoBtns();return}
+     /* BUILD 321 merged stroke (318) me action count same rehta hai, sirf
+        last pts badhte hain — pehle har safety sync par poora redrawAll
+        (floodFill replay flicker/lag) hota tha. Sirf naya tail render karo. */
+     if(incoming.length===actions.length&&actions.length){const _li=actions.length-1,_old=actions[_li],_nl=incoming[_li];
+       if(_old&&_nl&&_old.kind==='segs'&&_nl.kind==='segs'&&_old.strokeId&&_old.strokeId===_nl.strokeId&&(_nl.pts||[]).length>(_old.pts||[]).length
+         &&JSON.stringify(incoming.slice(0,_li))===JSON.stringify(actions.slice(0,_li))
+         &&JSON.stringify((_nl.pts||[]).slice(0,(_old.pts||[]).length))===JSON.stringify(_old.pts)){
+         const _tail=_nl.pts.slice(Math.max(0,_old.pts.length-1));actions=incoming;
+         renderAction({kind:'segs',pts:_tail,colour:_nl.colour,size:_nl.size});updateUndoRedoBtns();return}}}
     actions=incoming;
     if(!(state&&state.phase==='drawing'))redoStack=[];
     redrawAll();updateUndoRedoBtns()}
@@ -3314,7 +3330,7 @@ function buildPalette(){
   const pal=$('palette');pal.innerHTML='';
   COLOURS.forEach((c,_ci)=>{
     const b=document.createElement('button');b.className='swatch'+(c===colour?' sel':'');
-    b.style.background=c;b.title=c;b.dataset.note=435+_ci*32; /* BUILD 313 dropdown option 420 se takrata tha */ /* BUILD 309 hex-hash se colours ke note takrate the */b.setAttribute('aria-label','Colour '+c);b.setAttribute('aria-pressed',String(c===colour)); /* BUILD 287 */
+    b.style.background=c;b.title=c;b.dataset.note=1240+_ci*23; /* BUILD 321 dropdown option note se takrata tha (563Hz dono) */ /* BUILD 313 dropdown option 420 se takrata tha */ /* BUILD 309 hex-hash se colours ke note takrate the */b.setAttribute('aria-label','Colour '+c);b.setAttribute('aria-pressed',String(c===colour)); /* BUILD 287 */
     b.onclick=()=>{colour=c;$('currentColour').style.background=c;
       if(tool==='eraser'){const _bb=document.querySelector('[data-tool=brush]');if(_bb)_bb.click()} /* BUILD 317 eraser par colour chuna to brush par wapas */
       pal.querySelectorAll('.swatch').forEach(x=>{x.classList.toggle('sel',x.title===c);x.setAttribute('aria-pressed',String(x.title===c))});};
@@ -3349,22 +3365,44 @@ function drawSegment(a,b,col,size){
   ctx.lineTo(b.x*board.width,b.y*board.height);ctx.stroke();
 }
 function floodFill(pt,col){
+  /* BUILD 321 scanline fill: pehle har pixel par 4 naye [x,y] array push
+     hote the (full canvas ~19 lakh pushes, phone par freeze; har
+     Undo/Redo replay me phir wahi). Ab flat Int32 stack + span fill,
+     aur kinare ke anti-aliased pixels par halka fringe blend taaki
+     stroke ke chaaron or safed halo na bache. */
   const sx=Math.min(board.width-1,Math.max(0,Math.floor(pt.x*board.width))),sy=Math.min(board.height-1,Math.max(0,Math.floor(pt.y*board.height)));
   const img=ctx.getImageData(0,0,board.width,board.height),d=img.data,W=board.width,H=board.height;
-  const idx=(x,y)=>(y*W+x)*4,si=idx(sx,sy);
-  const target=[d[si],d[si+1],d[si+2],d[si+3]];
+  const si=(sy*W+sx)*4;
+  const target=[d[si],d[si+1],d[si+2]];
   const tmp=document.createElement('canvas');tmp.width=tmp.height=1;
   const tctx=tmp.getContext('2d');tctx.fillStyle=col;tctx.fillRect(0,0,1,1);
   const fc=tctx.getImageData(0,0,1,1).data;
   if(target[0]===fc[0]&&target[1]===fc[1]&&target[2]===fc[2])return;
   const match=i=>Math.abs(d[i]-target[0])<24&&Math.abs(d[i+1]-target[1])<24&&Math.abs(d[i+2]-target[2])<24;
-  const stack=[[sx,sy]],seen=new Uint8Array(W*H);
-  while(stack.length){
-    const[x,y]=stack.pop();if(x<0||y<0||x>=W||y>=H)continue;
-    const p=y*W+x;if(seen[p])continue;seen[p]=1;
-    const i=idx(x,y);if(!match(i))continue;
-    d[i]=fc[0];d[i+1]=fc[1];d[i+2]=fc[2];d[i+3]=255;
-    stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+  const seen=new Uint8Array(W*H),stack=new Int32Array(W*H);let sp=0;
+  stack[sp++]=sy*W+sx;
+  while(sp>0){
+    const p0=stack[--sp];if(seen[p0])continue;
+    const y=(p0/W)|0;let x=p0%W;
+    if(!match((y*W+x)*4))continue;
+    while(x>0&&!seen[y*W+x-1]&&match((y*W+x-1)*4))x--;
+    let upRun=false,dnRun=false;
+    for(;x<W;x++){
+      const p=y*W+x;if(seen[p]||!match(p*4))break;
+      seen[p]=1;const i=p*4;d[i]=fc[0];d[i+1]=fc[1];d[i+2]=fc[2];d[i+3]=255;
+      if(y>0){const q=p-W;if(!seen[q]&&match(q*4)){if(!upRun){stack[sp++]=q;upRun=true}}else upRun=false}
+      if(y<H-1){const q=p+W;if(!seen[q]&&match(q*4)){if(!dnRun){stack[sp++]=q;dnRun=true}}else dnRun=false}
+    }
+  }
+  /* fringe: bhare hue hisse se lage AA kinare wale pixel (target se
+     24-72 door) aadhe fill rang ki or mila do — safed halo khatam. */
+  const fringe=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const p=y*W+x;if(!seen[p])continue;
+    const nb=[x>0?p-1:-1,x<W-1?p+1:-1,y>0?p-W:-1,y<H-1?p+W:-1];
+    for(const q of nb){if(q<0||seen[q]||fringe[q])continue;fringe[q]=1;const i=q*4;
+      if(Math.abs(d[i]-target[0])<72&&Math.abs(d[i+1]-target[1])<72&&Math.abs(d[i+2]-target[2])<72){
+        d[i]=Math.round(d[i]*.45+fc[0]*.55);d[i+1]=Math.round(d[i+1]*.45+fc[1]*.55);d[i+2]=Math.round(d[i+2]*.45+fc[2]*.55);d[i+3]=255}}
   }
   ctx.putImageData(img,0,0);
 }
@@ -3403,10 +3441,13 @@ function renderAction(a){
     }
   }
   else if(a.kind==='segs'&&Array.isArray(a.pts)){
-    a.pts=a.pts.slice(0,600).filter(pt=>Array.isArray(pt)&&isFinite(pt[0])&&isFinite(pt[1])); /* BUILD 291 cap */
-    for(let i=1;i<a.pts.length;i++)
-      drawSegment({x:a.pts[i-1][0],y:a.pts[i-1][1]},{x:a.pts[i][0],y:a.pts[i][1]},a.colour,a.size);
-    if(a.pts.length===1)drawSegment({x:a.pts[0][0],y:a.pts[0][1]},{x:a.pts[0][0],y:a.pts[0][1]},a.colour,a.size);
+    /* BUILD 321 cap 600 tha, merged stroke 1200 tak jata hai (318) —
+       redraw par dusra aadha stroke hamesha ke liye kat jata tha, aur
+       a.pts mutate hone se stored action bhi kharab. Ab local copy. */
+    const _pts=a.pts.slice(0,1200).filter(pt=>Array.isArray(pt)&&isFinite(pt[0])&&isFinite(pt[1]));
+    for(let i=1;i<_pts.length;i++)
+      drawSegment({x:_pts[i-1][0],y:_pts[i-1][1]},{x:_pts[i][0],y:_pts[i][1]},a.colour,a.size);
+    if(_pts.length===1)drawSegment({x:_pts[0][0],y:_pts[0][1]},{x:_pts[0][0],y:_pts[0][1]},a.colour,a.size);
   }
   else if(a.kind==='seg'&&a.a&&a.b&&isFinite(a.a.x)&&isFinite(a.a.y)&&isFinite(a.b.x)&&isFinite(a.b.y))drawSegment(a.a,a.b,a.colour,a.size); /* BUILD 299 poisoned action canvas crash */
   else if(a.kind==='fill'&&a.pt&&isFinite(a.pt.x)&&isFinite(a.pt.y))floodFill(a.pt,a.colour);
@@ -3457,20 +3498,21 @@ function applyAction(action,fromGuest){
     // remove last stroke group / fill / clear, keep it for redo
     if(actions.length){
       const last=actions[actions.length-1];
-      if(last.bp||(last.strokeId&&String(last.strokeId).startsWith('auto-'))){ /* BUILD 318 template auto-draw ek Undo me poora hate */
-        const removed=actions.filter(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')));
-        actions=actions.filter(x=>!(x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-'))));
+      if(last.bp||(last.strokeId&&String(last.strokeId).startsWith('auto-'))){ /* BUILD 318 template auto-draw ek Undo me poora hate; BUILD 321 sirf aakhri auto-draw group (pehle saare bp hat jate the, manual ke neeche wale bhi) */
+        const _isBp=last.bpGroup?x=>x.bpGroup===last.bpGroup:x=>(x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')));
+        const removed=actions.filter(_isBp);removed._redoIndex=actions.findIndex(_isBp);
+        actions=actions.filter(x=>!_isBp(x));
         redoStack.push(removed);
       }else if((last.kind==='seg'||last.kind==='segs')&&last.strokeId){
-        const removed=actions.filter(x=>x.strokeId===last.strokeId);
+        const removed=actions.filter(x=>x.strokeId===last.strokeId);removed._redoIndex=actions.findIndex(x=>x.strokeId===last.strokeId);
         actions=actions.filter(x=>x.strokeId!==last.strokeId);
         redoStack.push(removed);
-      }else redoStack.push([actions.pop()]);
+      }else{const _one=[actions.pop()];_one._redoIndex=actions.length;redoStack.push(_one)}
     }
     redrawAll();
   }else if(action.kind==='redo'){
     const group=redoStack.pop();
-    if(group&&group.length){actions.push(...group);redrawAll()}
+    if(group&&group.length){actions.splice(Math.min(group._redoIndex==null?actions.length:group._redoIndex,actions.length),0,...group);redrawAll()} /* BUILD 321 redo purani jagah par, manual strokes ke upar nahi */
   }else{
     redoStack=[]; // a new stroke/fill/clear clears the redo stack
     _pushActionMerged(action);
@@ -3547,7 +3589,8 @@ board.addEventListener('pointerdown',e=>{
   const pt=ptFromEvent(e);
   if(tool==='fill'){try{const _px=ctx.getImageData(Math.min(board.width-1,Math.floor(pt.x*board.width)),Math.min(board.height-1,Math.floor(pt.y*board.height)),1,1).data;
       const _hex='#'+[_px[0],_px[1],_px[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
-      if(_hex.toLowerCase()===String(colour).toLowerCase()){toast('That area is already this colour');return}}catch(e){} /* BUILD 318 no-op fill Undo na khaye */
+      const _fc=[1,3,5].map(i=>parseInt(colour.substr(i,2),16));
+      if(Math.abs(_px[0]-_fc[0])<24&&Math.abs(_px[1]-_fc[1])<24&&Math.abs(_px[2]-_fc[2])<24){toast('That area is already this colour');return}}catch(e){} /* BUILD 318/320 no-op/near-colour fill Undo na khaye (flood tolerance bhi 24) */
     emitAction({kind:'fill',pt:pt,colour:colour});return}
   drawing=true;_activePointerId=e.pointerId;strokeEmitted=false;lastPt=pt;curStrokeId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
   _strokeColour=tool==='eraser'?'#ffffff':colour;_strokeSize=tool==='eraser'?brushSize*2:brushSize; /* BUILD 286: mid-stroke tool badle to sync divergence na ho */
@@ -3564,10 +3607,10 @@ board.addEventListener('pointermove',e=>{
 function endStroke(e){if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){if(flushTimer){clearTimeout(flushTimer);flushTimer=null} /* BUILD 316 stale timer agle quick stroke ke segments na khaye */ if(canDraw())flushPts();pendingPts=[];drawing=false;_activePointerId=null}} /* BUILD 305 */
 board.addEventListener('pointerup',endStroke);
 board.addEventListener('pointercancel',endStroke);
-$('undoBtn').onclick=()=>{if(!canDraw())return;if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
-$('redoBtn').onclick=()=>{if(!canDraw())return;if(redoStack.length)emitAction({kind:'redo'});else toast('Nothing to redo')};
+$('undoBtn').onclick=()=>{if(!canDraw()||drawing)return; /* BUILD 321 stroke ke beech dusri ungli/keyboard se undo/clear = stroke clear ke upar wapas */if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
+$('redoBtn').onclick=()=>{if(!canDraw()||drawing)return;if(redoStack.length)emitAction({kind:'redo'});else toast('Nothing to redo')};
 updateUndoRedoBtns();
-$('clearBtn').onclick=()=>{if(!canDraw())return;if(!actions.length){toast('Canvas is already blank');return}emitAction({kind:'clear'})}; /* BUILD 317 blank clear undo step na khaye */
+$('clearBtn').onclick=()=>{if(!canDraw()||drawing)return;if(!actions.length||actions[actions.length-1].kind==='clear'){toast('Canvas is already blank');return}emitAction({kind:'clear'})}; /* BUILD 317/321 blank/double clear undo step na khaye */
 
 /* ---------- Secret 6789: blueprint + auto-draw (sirf drawer) ----------
    Drawer chat me '6789' likhe to host sirf usi ko private message bhejta
@@ -4242,6 +4285,21 @@ sun:[_bpS('#f59e0b',6,_bpC(50,50,24),['#fde68a',50,50]),_bpS('#111827',6,_bpR(28
 moon:[_bpS('#eab308',6,_bpC(50,50,34),['#fef08a',50,50]),_bpS('#ca8a04',5,_bpC(38,40,7)),_bpS('#ca8a04',5,_bpC(62,60,9)),_bpS('#ca8a04',5,_bpC(58,32,5))],
 star:[_bpS('#f59e0b',6,[[62,14],[70,38],[94,38],[75,54],[82,78],[62,63],[42,78],[49,54],[30,38],[54,38],[62,14]],['#fde68a',62,50]),_bpS('#38bdf8',6,[[42,58],[14,84]]),_bpS('#2563eb',5,[[48,68],[24,90]])],
 };
+
+/* BUILD 321: in words par galat-ish template aata tha (starfish->fish,
+   onion rings->diamond ring, zebra crossing->zebra...) — alag drawing. */
+Object.assign(BP_TEMPLATES,{
+starfish:[_bpS('#f97316',6,[[50,12],[59,38],[87,36],[65,54],[74,82],[50,66],[26,82],[35,54],[13,36],[41,38],[50,12]],['#fed7aa',50,52]),_bpS('#ea580c',5,_bpC(50,52,4)),_bpS('#ea580c',4,_bpC(50,30,3)),_bpS('#ea580c',4,_bpC(34,66,3)),_bpS('#ea580c',4,_bpC(66,66,3))],
+swordfish:[_bpS('#2563eb',6,[[22,56],[44,38],[72,40],[84,56],[72,72],[44,74],[22,56]],['#bfdbfe',54,56]),_bpS('#1e40af',6,[[22,56],[4,50]]),_bpS('#2563eb',6,[[84,56],[94,40],[94,72],[84,56]]),_bpS('#111827',5,_bpC(34,52,3)),_bpS('#1d4ed8',5,[[52,40],[58,26],[66,40]])],
+hotairballoon:[_bpS('#dc2626',6,_bpE(50,36,30,28),['#fecaca',50,36]),_bpS('#f59e0b',6,_bpE(50,36,14,28)),_bpS('#2563eb',6,_bpE(50,36,24,28)),_bpS('#92400e',5,[[34,58],[42,74]]),_bpS('#92400e',5,[[66,58],[58,74]]),_bpS('#b45309',6,_bpR(40,74,20,14),['#d6a05a',50,81])],
+onionrings:[_bpS('#d97706',9,_bpC(36,42,18)),_bpS('#f59e0b',9,_bpC(62,36,15)),_bpS('#b45309',9,_bpC(50,64,17)),_bpS('#fbbf24',7,_bpC(72,62,12)),_bpS('#dc2626',5,_bpE(50,88,26,6),['#fecaca',50,88])],
+snowglobe:[_bpS('#38bdf8',6,_bpC(50,42,30),['#e0f2fe',50,42]),_bpS('#16a34a',6,[[50,62],[38,44],[62,44],[50,62]]),_bpS('#92400e',6,[[50,62],[50,70]]),_bpS('#f8fafc',5,_bpC(36,30,2.5)),_bpS('#f8fafc',5,_bpC(60,26,2.5)),_bpS('#f8fafc',5,_bpC(66,48,2.5)),_bpS('#7c2d12',6,[[28,72],[72,72],[78,88],[22,88],[28,72]],['#b45309',50,80])],
+treehouse:[_bpS('#92400e',8,[[46,92],[48,58],[54,58],[56,92]]),_bpS('#16a34a',6,_bpC(50,30,27),['#bbf7d0',50,30]),_bpS('#b45309',6,_bpR(36,40,28,22),['#fde68a',50,51]),_bpS('#dc2626',6,[[33,41],[50,28],[67,41]]),_bpS('#78350f',5,_bpR(46,50,8,12)),_bpS('#92400e',4,[[40,92],[40,64]]),_bpS('#92400e',4,[[36,84],[44,84]]),_bpS('#92400e',4,[[36,74],[44,74]])],
+houseboat:[_bpS('#92400e',6,[[14,70],[86,70],[76,86],[26,86],[14,70]],['#d6a05a',50,78]),_bpS('#fef3c7',6,_bpR(30,42,40,28),['#fef9c3',50,56]),_bpS('#dc2626',6,[[26,43],[50,28],[74,43]]),_bpS('#2563eb',5,_bpR(36,50,9,9)),_bpS('#78350f',5,_bpR(54,50,10,20)),_bpS('#0284c7',5,_bpA(32,94,12,3.4,6)),_bpS('#0284c7',5,_bpA(62,94,12,3.4,6))],
+zebracrossing:[_bpS('#374151',6,_bpR(16,18,68,64),['#4b5563',50,50]),_bpS('#f8fafc',8,[[24,26],[76,26]]),_bpS('#f8fafc',8,[[24,42],[76,42]]),_bpS('#f8fafc',8,[[24,58],[76,58]]),_bpS('#f8fafc',8,[[24,74],[76,74]])],
+goalkeeper:[_bpS('#16a34a',6,_bpC(50,30,13),['#fde68a',50,30]),_bpS('#dc2626',7,[[50,43],[50,66]]),_bpS('#dc2626',7,[[50,50],[24,34]]),_bpS('#dc2626',7,[[50,50],[76,34]]),_bpS('#111827',8,_bpC(22,32,7),['#f8fafc',22,32]),_bpS('#111827',8,_bpC(78,32,7),['#f8fafc',78,32]),_bpS('#1e3a8a',7,[[50,66],[36,90]]),_bpS('#1e3a8a',7,[[50,66],[64,90]]),_bpS('#f8fafc',5,_bpC(50,80,9),['#ffffff',50,80])],
+headband:[_bpS('#ec4899',10,_bpA(50,58,32,3.3,6.1)),_bpS('#f472b6',6,_bpC(50,24,7),['#fbcfe8',50,24]),_bpS('#f59e0b',5,_bpC(28,38,4)),_bpS('#f59e0b',5,_bpC(72,38,4)),_bpS('#92400e',5,_bpA(50,64,26,3.4,6))],
+});
 /* Matching: exact phrase > head word (phrase ka LAST word, jaise
    "school bus" -> bus, "rainbow fish" -> fish) > baaki words.
    Pehle pehla word pakadta tha, isiliye unrelated drawing aati thi. */
@@ -4343,6 +4401,7 @@ function bpEnsureEls(){
   bar.appendChild(auto);bar.appendChild(refresh);bar.appendChild(off);
   wrap.appendChild(cv);wrap.appendChild(bar);
   bpEls={cv:cv,bar:bar,auto:auto,refresh:refresh};
+  bpAlignOverlay();addEventListener('resize',bpAlignOverlay);
   return bpEls;
 }
 /* BUILD 271: asli artwork (OpenMoji, CC BY-SA) — map lazy-load hota hai,
@@ -4378,10 +4437,17 @@ function bpArtFor(word){
   });
 }
 const BP_ART_VARIANTS=[{flip:false,scale:1},{flip:true,scale:1},{flip:false,scale:0.78}];
+function bpAlignOverlay(){ /* BUILD 321 landscape/tablet par board wrap se chhota/centre hota hai, overlay poore wrap par stretch hokar drawing se hat jata tha */
+  if(!bpEls)return;const b=$('board');if(!b||!b.offsetWidth)return;
+  const st=bpEls.cv.style;st.left=b.offsetLeft+'px';st.top=b.offsetTop+'px';
+  st.width=b.offsetWidth+'px';st.height=b.offsetHeight+'px';st.right='auto';st.bottom='auto';
+}
 function bpDrawOverlay(word){
-  const els=bpEnsureEls();if(!els)return;
+  const els=bpEnsureEls();if(!els)return;bpAlignOverlay();
   els.cv.classList.remove('hidden');els.bar.classList.remove('hidden');
+  const _vIdx=bpVariantIdx; /* BUILD 321 load ke beech Refresh = purani variant paint na ho */
   bpArtFor(word).then(src=>{
+    if(bpVariantIdx!==_vIdx)return;
     if(!bpOn||bpWord!==word)return;
     if(!src){bpDrawOverlayFallback(word);return}
     if(els.auto)els.auto.classList.remove('hidden');
@@ -4390,7 +4456,7 @@ function bpDrawOverlay(word){
     const v=BP_ART_VARIANTS[bpVariantIdx%BP_ART_VARIANTS.length];
     const c=els.cv.getContext('2d');
     const paint=img=>{
-      if(!bpOn||bpWord!==word)return;
+      if(!bpOn||bpWord!==word||bpVariantIdx!==_vIdx)return; /* BUILD 321 */
       c.clearRect(0,0,800,600);
       c.save();
       c.setLineDash([]);c.strokeStyle='rgba(37,99,235,.10)';c.lineWidth=1;
@@ -4408,7 +4474,7 @@ function bpDrawOverlay(word){
   });
 }
 function bpDrawOverlayFallback(word){
-  const els=bpEnsureEls();if(!els)return;
+  const els=bpEnsureEls();if(!els)return;bpAlignOverlay();
   const c=els.cv.getContext('2d');
   c.clearRect(0,0,800,600);
   const opts=bpOptions(word);
@@ -4489,7 +4555,7 @@ async function bpAutoDraw(){
     if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-'))))emitAction({kind:'undo-bp'}); /* BUILD 316 Off->On ke baad duplicate auto-draw stack nahi */
     const v=BP_ART_VARIANTS[bpVariantIdx%BP_ART_VARIANTS.length];
     bpAutoDrawn=true;
-    emitAction({kind:'image',src:artSrc,flip:v.flip,scale:v.scale,bp:1}); /* BUILD 312 */
+    emitAction({kind:'image',src:artSrc,flip:v.flip,scale:v.scale,bp:1,bpGroup:'bp'+Date.now()}); /* BUILD 312/321 */
     const els=bpEnsureEls();
     if(els&&els.auto){els.auto.disabled=false;els.auto.textContent='\u2728 Draw Again'}
     return;
@@ -4504,7 +4570,7 @@ async function bpAutoDraw(){
      variant banao, ghich-pich na ho. Drawer ki khud ki pehli drawing
      (auto se pehle wali) kabhi clear nahi hoti. */
   if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')))){emitAction({kind:'undo-bp'});await _bpSleep(90)} /* BUILD 316 */ /* BUILD 312 clear manual drawing bhi mita deta tha */
-  bpAutoDrawn=true;
+  bpAutoDrawn=true;const _bpGroup='bp'+Date.now()+'-'+Math.random().toString(36).slice(2,6); /* BUILD 321 */
   for(const s of strokes){
     if(token!==bpAutoToken||!canDraw()||bpWord!==word)break;
     const pts=[];
@@ -4523,12 +4589,16 @@ async function bpAutoDraw(){
       const batch=pts.slice(i,Math.min(pts.length,i+CH+1));
       for(let j=1;j<batch.length;j++)
         drawSegment({x:batch[j-1][0],y:batch[j-1][1]},{x:batch[j][0],y:batch[j][1]},s.c,s.w);
-      emitAction({kind:'segs',strokeId:strokeId,pts:batch,colour:s.c,size:s.w,bp:1}); /* BUILD 312 */
+      emitAction({kind:'segs',strokeId:strokeId,pts:batch,colour:s.c,size:s.w,bp:1,bpGroup:_bpGroup}); /* BUILD 312/321 */
       await _bpSleep(35);
     }
-    const _openFill=['moon','giraffe','watermelon','nose','foot','muffin','noodle','sink','spaghetti','wineglass','broom','bowl','earthquake','sunrise','valley','carousel','easel','constellation','dog','ice cream','horse','cookie'].includes(String(word).toLowerCase());
+    /* BUILD 321 guard sirf word par tha — custom 'icecream'/'ice-cream'
+       ya alias se wahi template aaye to fill poora canvas flood karta
+       tha. Ab resolved template key par bhi guard. */
+    const _tplKey=String(opts[bpVariantIdx%opts.length].label||'').replace(' dusri','');
+    const _openFill=['moon','giraffe','watermelon','nose','foot','muffin','noodle','sink','spaghetti','wineglass','broom','bowl','earthquake','sunrise','valley','carousel','easel','constellation','dog','ice cream','icecream','horse','cookie'].some(k=>k===String(word).toLowerCase()||k===_tplKey||k.replace(/ /g,'')===String(word).toLowerCase().replace(/[^a-z]/g,''));
     if(s.f&&!_openFill&&token===bpAutoToken&&canDraw()){ /* BUILD 318 open-shape fill poora canvas flood na kare */
-      emitAction({kind:'fill',pt:{x:s.f[1]/100,y:s.f[2]/100},colour:s.f[0],bp:1}); /* BUILD 316 Draw Again par purane template fill blobs na bachein */
+      emitAction({kind:'fill',pt:{x:s.f[1]/100,y:s.f[2]/100},colour:s.f[0],bp:1,bpGroup:_bpGroup}); /* BUILD 316 Draw Again par purane template fill blobs na bachein */
       await _bpSleep(60);
     }
   }
