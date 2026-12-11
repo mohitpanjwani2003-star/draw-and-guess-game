@@ -3801,7 +3801,13 @@ input[type=range]{background:linear-gradient(90deg,#0a84ff,#5ee584 var(--fill,50
    zyada jagah. */
 @media(max-width:640px){
   #screen-game .overlay:not(.victory){gap:5px!important;padding:8px 12px!important;
-    justify-content:center!important;overflow:hidden!important}
+    justify-content:flex-start!important;overflow-y:auto!important;overscroll-behavior:contain}
+  /* BUILD 325: chhoti height par choose-word/turn-end summary clip hota
+     tha (scroll band tha) — fit ho to center (margin auto), na ho to scroll */
+  #screen-game .overlay:not(.victory)>:first-child{margin-top:auto!important}
+  #screen-game .overlay:not(.victory)>:last-child{margin-bottom:auto!important}
+  #screen-game .overlay .turn-points{gap:4px!important}
+  #screen-game .overlay .turn-points>div{padding:6px 12px!important;font-size:14px!important}
   #screen-game .overlay .avatar-preview{width:46px!important;height:46px!important;
     margin:0 auto 2px!important;border-radius:14px!important}
   #screen-game .overlay h2{font-size:21px!important;margin:0!important;line-height:1.1!important}

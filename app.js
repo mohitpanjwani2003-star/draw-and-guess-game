@@ -283,6 +283,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   if(!st.settings||typeof st.settings!=='object')st.settings={};st.settings.maxPlayers=Math.min(8,Math.max(2,n(st.settings.maxPlayers)||8));
   if(!Array.isArray(st.guessed))st.guessed=[];st.guessed=st.guessed.slice(0,16).map(x=>String(x).slice(0,64));
   if(st.turnPoints&&typeof st.turnPoints==='object')Object.keys(st.turnPoints).forEach(k=>st.turnPoints[k]=n(st.turnPoints[k]));else st.turnPoints={};
+  if(st._tpSettled&&typeof st._tpSettled==='object')Object.keys(st._tpSettled).forEach(k=>st._tpSettled[k]=n(st._tpSettled[k]));else st._tpSettled={}; /* BUILD 325 */
   if(st._tpNames&&typeof st._tpNames==='object'){const ks=Object.keys(st._tpNames).slice(0,16);const o={};ks.forEach(k=>o[String(k).slice(0,64)]=String(st._tpNames[k]==null?'Player':st._tpNames[k]).slice(0,24));st._tpNames=o}else st._tpNames={}; /* BUILD 324 */
   if(Array.isArray(st.turnEndPoints))st.turnEndPoints=st.turnEndPoints.slice(0,16).map(x=>x&&typeof x==='object'?Object.assign(x,{points:n(x.points),score:n(x.score)}):x);
   /* BUILD 291: malicious host hintParts.count innerHTML me raw jata tha (XSS) */
@@ -2201,11 +2202,12 @@ function hostOnData(conn,data){
       state.order.push(conn.peer);
     /* BUILD 204: naya mid-game joiner current word guess nahi kar
        chuka — stale guessed entry ho to word leak hoga, hata do. */
-    state.guessed=state.guessed.filter(id=>id!==conn.peer&&state.players.some(x=>x.id===id)); /* BUILD 270 stale guessed id drawer bonus na badhaye */
+    state.guessed=state.guessed.filter(id=>id!==conn.peer); /* BUILD 325 leaver-guesser guessed me rahe (drawer bonus), naya joiner apni stale entry saaf */
     {const _tk=state.gameId+'|'+state.round+'|'+(state.turnSeq||0); /* BUILD 312 */
      if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!state.guessed.includes(conn.peer))state.guessed.push(conn.peer);
      if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote)state.rated[conn.peer]=_rec.ratedVote;
-     if(_rec&&state.phase==='turnEnd'&&_rec.tpKey===_tk&&_rec.tp)state.turnPoints[conn.peer]=_rec.tp;} /* BUILD 318 sirf display, score settle ho chuka */
+     if(_rec&&state.phase==='turnEnd'&&_rec.tpKey===_tk&&_rec.tp)state.turnPoints[conn.peer]=_rec.tp;
+     if(_rec&&state.phase==='drawing'&&_rec.tpKey===_tk&&_rec.tp){state._tpSettled=state._tpSettled||{};state._tpSettled[conn.peer]=_rec.tp;Object.keys(state.turnPoints||{}).forEach(k=>{if(k!==conn.peer&&state.turnPoints[k]===_rec.tp&&state._tpNames&&state._tpNames[k]===String(data.name||'Player').slice(0,16)){delete state.turnPoints[k];delete state._tpNames[k]}})}} /* BUILD 325 drawing-rejoin summary duplicate row band, score double nahi (display-only) */
     broadcastChat({kind:'join',fromId:conn.peer,text:String(data.name||'Player').slice(0,16)+' joined the room!'}); /* BUILD 287: raw huge name broadcast band */
     try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
@@ -2308,6 +2310,7 @@ function hostOnLeave(id,immediate){
      sirf present players ko add karta hai, double-count nahi hoga. */
   if(_pendingPts&&state.drawerId===id&&state.guessed.length)state.turnPoints[id]=(state.turnPoints[id]||0)+50*state.guessed.length;
   if(_pendingPts&&state.turnPoints[id])p.score+=state.turnPoints[id];
+  if(state._tpSettled&&state._tpSettled[id]){state.turnPoints[id]=(state.turnPoints[id]||0)+state._tpSettled[id];delete state._tpSettled[id]} /* BUILD 325 rejoin-phir-leave summary row bache, score upar settle ho chuka */
   if(state.turnPoints[id]>0){state._tpNames=state._tpNames||{};state._tpNames[id]=p.name}
   rememberScore(state,p); // wapas aaye to yahi score milega (usi game me)
   const _oi=state.order.indexOf(id);
@@ -2561,7 +2564,7 @@ function startChoosing(){
   state.drawerId=state.order[state.turnIdx];
   {const _dp=playerById(state.drawerId);const _dk=_dp?(normalizeShortCode(_dp.friendCode)||_dp.id):'';state.drawnKeys=state.drawnKeys||[];if(_dk&&!state.drawnKeys.includes(_dk))state.drawnKeys.push(_dk)} /* BUILD 294: leave+rejoin par dusra turn nahi */
   state.turnSeq=(state.turnSeq||0)+1; /* BUILD 312 har turn ki alag pehchan */
-  state.phase='choosing';state.word=null;state.guessed=[];state.turnPoints={};state._tpNames={};state.revealed=[];state.rated={}; /* BUILD 324 */
+  state.phase='choosing';state.word=null;state.guessed=[];state.turnPoints={};state._tpNames={};state._tpSettled={};state.revealed=[];state.rated={}; /* BUILD 324 */
   state.usedWords=state.usedWords||[];
   state.wordRefreshUsed=false;
   state.choices=pickWordChoices([]);
@@ -2616,7 +2619,7 @@ function handleGuess(p,text,replyConn){
      points/message hamesha turant. Secret codes bhi bypass. */
   const _gNorm=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   const _wNorm=state.word?String(state.word).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim():'';
-  const _pluralEq=(g,w)=>g===w||g===w+'s'||g===w+'es'||w===g+'s'||w===g+'es'; /* BUILD 317 cats=cat, headphone=headphones sahi guess */
+  const _pluralEq=(g,w)=>g===w||g===w+'s'||g===w+'es'||(g.length>=3&&!/(ss|us|is)$/.test(w)&&(w===g+'s'||w===g+'es')); /* BUILD 325 bu!=bus, dres!=dress; cats/headphone waisa hi */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
   const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gNorm)||['12345','6789'].includes(_gNorm.replace(/ /g,'')); /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
   if(_isSecret){if(_secretCooldown[p.id]&&_now-_secretCooldown[p.id]<700)return;_secretCooldown[p.id]=_now} /* BUILD 317 secret spam ka apna cooldown */
@@ -4737,7 +4740,7 @@ function hintHTML(s){
     return s.word.split(' ').map(w=>{
       const chars=[...w].map(ch=>(showAll||s.revealed.includes(idx++))?ch:'_');
       idx++; // skip the space between words
-      return group(chars,w.length);
+      return group(chars,[...w].filter(ch=>/[a-z0-9]/i.test(ch)).length); /* BUILD 325 hyphen count guesser jaisa */
     }).join('<span class="hint-gap"></span>');
   }
   if(s.hintParts&&s.hintParts.length)
@@ -4908,9 +4911,9 @@ function renderOverlay(s){
     ov.classList.remove('hidden');ov.classList.remove('victory');
     const _extraRows=Object.keys(s.turnPoints||{}).filter(id=>s.turnPoints[id]>0&&!s.players.some(p=>p.id===id)&&!s.players.some(p=>p.name===((s._tpNames&&s._tpNames[id])||'')&&((s.turnPoints&&s.turnPoints[p.id])||0)===s.turnPoints[id])) /* BUILD 324 rejoin duplicate row band */.map(id=>({id,name:(s._tpNames&&s._tpNames[id])||'Player',score:0,connected:true})); /* BUILD 324 explicit leaver summary row */
     const rows=s.players.filter(p=>p.connected!==false||((s.turnPoints&&s.turnPoints[p.id])||0)>0).concat(_extraRows) /* BUILD 306 disconnected/just-joined 0-wale turn-end list me dikhte the, player list me nahi */
-      .slice().sort((a,b)=>(((s.turnPoints&&s.turnPoints[b.id])||0)-((s.turnPoints&&s.turnPoints[a.id])||0))||((b.score||0)-(a.score||0)))
+      .slice().sort((a,b)=>((((s.turnPoints&&s.turnPoints[b.id])||0)+((s._tpSettled&&s._tpSettled[b.id])||0))-(((s.turnPoints&&s.turnPoints[a.id])||0)+((s._tpSettled&&s._tpSettled[a.id])||0)))||((b.score||0)-(a.score||0)))
       .map(p=>{
-      const pts=(s.turnPoints&&s.turnPoints[p.id])||0;
+      const pts=((s.turnPoints&&s.turnPoints[p.id])||0)+((s._tpSettled&&s._tpSettled[p.id])||0); /* BUILD 325 */
       return `<div><span>${esc(p.name)}</span><span class="${pts>0?'plus':'zero'}">${pts>0?'+':''}${pts}</span></div>`;
     }).join('');
     ov.innerHTML='<h2>'+((s.lastWord||s.word)?'The word was <span style="color:#fde68a">'+esc(s.lastWord||s.word)+'</span>':(s.turnEndReason==='drawerLeft'?'Drawer left — turn ended':'Turn ended' /* BUILD 316 har word-less turn-end host-change nahi */))+'</h2>'+
