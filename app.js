@@ -744,7 +744,7 @@ $('inviteCopyLinkBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 
 /* ---------- game state / networking ---------- */
 let peer=null,hostConn=null,guestConns={}; // host: peerId->conn
-let mirrorConns=[];let secretMirrorConns=new Set(); // BUILD 246: mirror tab ka 12345 sirf usi tab par
+let _secretOffLocal=false;let mirrorConns=[];let secretMirrorConns=new Set(); // BUILD 246: mirror tab ka 12345 sirf usi tab par
 // BUILD 213: creator ki dusri tab (same UID) — updates milte rahein, dead lobby nahi
 let isMirrorTab=false; // BUILD 245: ye tab khud mirror hai (host ki dusri tab) — spectator, drawer nahi
 let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0,lastStateAt=0; // BUILD 224: last state/tick (heartbeat se alag)
@@ -3043,6 +3043,8 @@ window.addEventListener('online',()=>{
   if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
   else if(!isHost&&hostConn&&hostConn._sendJoin)hostConn._sendJoin(true);
 });
+/* FINAL guest timer: host tick ruk jaye (reconnect) to timer freeze nahi, local countdown chale; tick aate hi sync */
+setInterval(()=>{if(isHost||!inRoom||!state)return;if(!['choosing','drawing','turnEnd','podium'].includes(state.phase))return;const _lt=Math.max(window._lastTickAt||0,lastStateAt||0);if(!_lt||Date.now()-_lt<1500)return;const _el=$('timerText');const _v=parseInt(_el.textContent,10);if(_v>0)_el.textContent=_v-1},1000);
 /* host clock */
 let _lastResyncAt=0;
 setInterval(()=>{
@@ -3374,7 +3376,7 @@ function guestOnData(data,conn){
   if(data.type==='ping'){const _c=(conn&&conn.open)?conn:hostConn;if(_c&&_c.open)try{_c.send({type:'pong'})}catch(e){}return}
   if(data.type==='pong'){lastHostPong=Date.now();return}
   if(data.type==='rejoin'){const _c=(conn&&conn.open&&conn._sendJoin)?conn:hostConn;if(_c&&_c._sendJoin)_c._sendJoin(true);return} /* BUILD 338 */
-  if(data.type==='tick'){ /* BUILD 310 tick lastStateAt fresh rakhta tha, lost-state heal fire nahi hota tha */
+  if(data.type==='tick'){window._lastTickAt=Date.now(); /* BUILD 310 tick lastStateAt fresh rakhta tha, lost-state heal fire nahi hota tha */
     if(state){state.timeLeft=data.timeLeft;$('timerText').textContent=data.timeLeft;
       timerTickSound(data.timeLeft,data.phase||state.phase); /* BUILD 378 guest purani phase ka tick bajata tha */
       if(((data.seq&&data.seq>lastStateSeq)||(data.phase&&data.phase!==state.phase))&&hostConn&&hostConn._sendJoin&&Date.now()-(hostConn._staleJoinAt||0)>3000){hostConn._staleJoinAt=Date.now();hostConn._sendJoin(true)}}
@@ -3433,6 +3435,7 @@ function guestOnData(data,conn){
     if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
     renderState(state)}
   else if(data.type==='secret-word'){
+    if(_secretOffLocal)return; /* FINAL Off ke baad stale resend ignore, 12345 dobara likhne par hi on */
     const b=$('secretWordBanner');
     if(b){
       b.textContent='';
@@ -3442,7 +3445,7 @@ function guestOnData(data,conn){
       const off=document.createElement('button');
       off.type='button';off.className='secret-off-btn';off.textContent='× Off';
       off.title='Turn off word reveal';
-      off.onclick=()=>{b.classList.add('hidden');sendToHost({type:'secret-off'})};
+      off.onclick=()=>{_secretOffLocal=true;b.classList.add('hidden');sendToHost({type:'secret-off'})}; /* FINAL Off local bhi stick: host stale holder-list se dobara bheje to banner wapas nahi */
       b.appendChild(t);b.appendChild(off);
       b.classList.remove('hidden');
     }
@@ -5038,7 +5041,7 @@ function renderState(s){
     li.className='player-row'+(p.id===myId?' me':'')+(s.guessed.includes(p.id)?' guessed':'')+(p.connected===false?' disconnected':'');
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
-      <span class="p-avatar">${(s.phase==='choosing'&&p.id===myId&&s.drawerId===myId)?'':avatarSVG(p.avatar)}</span>
+      <span class="p-avatar">${avatarSVG(p.avatar)}</span>
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
@@ -5209,6 +5212,8 @@ $('guessForm').addEventListener('submit',e=>{
   if(inRoom&&state&&!_isSecretCode&&_nowMs-($('guessForm')._lastSend||0)<750 /* BUILD 338 host 700ms cooldown se align, 650-700 window silent drop tha */){toast('Please wait a moment…');return} /* BUILD 335 rapid guess chup-chaap drop + input clear hota tha */
   $('guessForm')._lastSend=_nowMs;
   if(Date.now()-lastPointerSoundAt>600){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)} /* BUILD 310 Enter guess silent tha */
+  if(v.replace(/[^0-9]/g,'')==='12345')_secretOffLocal=false;
+  if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… guess yahin rakha hai, dobara Send karo');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
   if(inRoom&&state){if(!sendToHost({type:'guess',text:v}))return}
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
   $('guessInput').value='';$('guessCounter').textContent='0/60';

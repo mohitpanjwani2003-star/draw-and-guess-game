@@ -4492,3 +4492,56 @@ html,body{overflow-x:hidden!important;max-width:100vw}
   #screen-game .brush-dot{width:26px!important;height:26px!important}
   #screen-game .game-top{padding:6px 10px!important}
 }
+
+/* ============================================================
+   FINAL BUILD 383 (Mohit final order, 11 Dec 22:06)
+   BUILD 381 final system ke upar aakhri saaf layer:
+   - Canvas container-size se fit (cqw/cqh): har ratio me poora
+     canvas + colours + tools dikhein, dvh-guess calc khatam.
+   - Choosing: teeno word hamesha dikhein (1365x647 clip fix),
+     overlay safe-center, scroll andar.
+   - Lobby/home/popups har size me andar.
+   ============================================================ */
+#screen-game .canvas-wrap{container-type:size}
+#screen-game canvas#board{width:min(100cqw,133.333cqh)!important;max-width:100%!important;max-height:100%!important}
+#screen-game .overlay{justify-content:safe center!important;overflow-y:auto!important}
+#screen-game .word-choices{width:100%;max-width:640px}
+#screen-game .word-choices button{flex:1 1 150px!important;max-width:280px;min-height:48px;white-space:normal;overflow-wrap:anywhere}
+@media(max-height:700px){
+  #screen-game .overlay{gap:8px!important;padding:10px!important}
+  #screen-game .overlay h2{font-size:clamp(18px,4.5dvh,26px)!important}
+  #screen-game .word-choices button{min-height:42px!important;padding:8px 12px!important;font-size:16px!important}
+  #screen-game .refresh-words-btn{min-height:36px!important}
+  #screen-game .overlay .avatar-preview{width:64px!important;height:64px!important}
+}
+@media(max-width:640px){
+  #screen-game .word-choices{flex-direction:column;align-items:stretch}
+  #screen-game .word-choices button{max-width:none;flex:none!important}
+  #screen-game .game-top{flex-wrap:wrap!important}
+  #screen-game .hint-box{flex:1 1 100%;order:3;text-align:center}
+  #screen-game .room-box{margin-left:auto}
+}
+/* Lobby chhoti height par bhi Start/Custom dikhe (scroll andar) */
+#screen-game .lobby-panel{scrollbar-width:thin}
+#screen-game .settings-grid label{min-width:0}
+#screen-game .settings-grid select{width:100%;min-width:0}
+/* Home art har ratio me cover, popup andar */
+#screen-home{overflow:hidden}
+.modal{padding:10px}
+.modal-card{margin:auto}
+/* Players/Chat hamesha side-by-side phone par, naam kata nahi */
+#screen-game .player-row{min-width:0}
+#screen-game .p-info{min-width:0;flex:1 1 auto}
+#screen-game .p-avatar{flex:none}
+#screen-game .chat-box .msg{overflow-wrap:anywhere}
+/* Keyboard khula / bahut chhoti height portrait: sab compact,
+   Guess + tools phir bhi screen par, layout crush nahi. */
+@media(max-height:560px) and (orientation:portrait){
+  #screen-game .game-top{padding:4px 8px!important;flex-wrap:nowrap!important}
+  #screen-game .hint-box{order:0!important;flex:1 1 auto!important}
+  #screen-game .palette .swatch{height:14px!important}
+  #screen-game .tool-btn{height:26px!important;min-height:26px!important;font-size:11px!important;padding:0 6px!important}
+  #screen-game .brush-dot{width:22px!important;height:22px!important}
+  #screen-game .tool-label{display:none!important}
+  #screen-game .panel-title{font-size:12px!important;padding:4px!important}
+}
