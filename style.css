@@ -4125,3 +4125,15 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .players-panel,#screen-game .chat-panel{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important;transform:none!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:34dvh!important;max-height:44dvh!important}
   #screen-game .glass,#screen-game .panel{max-width:100%!important;box-sizing:border-box!important}
 }
+
+/* BUILD 355 (Mohit: glass fixed size mat rakho, har device ke hisaab se
+   apne aap adjust ho): sab glass/panel fluid — width %, height content/
+   ratio se, font clamp screen-width se. Koi fixed size nahi. */
+@media(max-width:900px){
+  #screen-game .players-panel,#screen-game .chat-panel{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1.15!important}
+  #screen-game .canvas-wrap{aspect-ratio:4/3!important}
+  .glass,.panel,.card{width:100%!important;max-width:100%!important}
+  .lobby-settings,.settings-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(44vw,190px),1fr))!important;gap:2vw!important}
+  button{font-size:clamp(13px,3.8vw,17px)!important}
+  h1,h2{font-size:clamp(18px,5.5vw,26px)!important}
+}
