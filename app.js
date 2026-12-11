@@ -2427,8 +2427,8 @@ function endTurn(reason){
      words sirf usi ko pehle se dikhte rahenge (Mohit). */
   state.lastWord=state.word;state.phase='turnEnd';
   state.endsAt=Date.now()+3500;state.timeLeft=4;
-  if(timedOut)broadcastChat({kind:'system',text:"⏰ Time up! The word was '"+state.word+"'"});
-  else if(state.word)broadcastChat({kind:'system',text:"The word was '"+state.word+"'"});
+  if(timedOut)broadcastChat({kind:'system',text:"⏰ Time up!"});
+  else if(state.word)broadcastChat({kind:'system',text:"✅ Turn complete!"});
   if(!timedOut)sfx.end();
   broadcastState();
 }
@@ -4138,7 +4138,7 @@ function addChat(msg){
     else if(/^Round \d+ of/.test(t))sfx.round();
     else if(/is choosing a word|is drawing now|Your turn to draw|^✏️ Draw /.test(t))sfx.turn();
     else if(/^⏰ Time up/.test(t))sfx.timeUp();
-    else if(/^The word was/.test(t))sfx.end();
+    else if(/^The word was|Turn complete/.test(t))sfx.end();
     else sfx.chat();
   }
   if(msg.kind==='correct'){sfx.correct();
@@ -4153,6 +4153,7 @@ function showBubble(playerId,text){
   row.appendChild(b);setTimeout(()=>b.remove(),3000);
 }
 function hintHTML(s){
+  if(s.phase==='turnEnd')return 'Next turn soon…'; /* BUILD 281: word sirf overlay me, header duplicate nahi */
   if(s.phase==='choosing'){const d=s.players.find(p=>p.id===s.drawerId);return esc(!isMirrorTab&&s.drawerId===myId?'Your turn to draw':((d?d.name:'Someone')+' is choosing a word')) /* BUILD 280: header + panel dono 'Choose a word' duplicate tha */}
   const group=(chars,count)=>'<span class="hint-word">'+chars.map(esc).join(' ')+
     '<sup class="hint-count">'+count+'</sup></span>';
@@ -4195,7 +4196,7 @@ function renderState(s){
   const label=$('hintLabel');
   if(s.phase==='drawing')label.textContent=!isMirrorTab&&s.drawerId===myId?'DRAW THIS':'GUESS THIS';
   else if(s.phase==='choosing')label.textContent='TURN';
-  else if(s.phase==='turnEnd')label.textContent='THE WORD WAS';
+  else if(s.phase==='turnEnd')label.textContent='TURN OVER';
   else if(s.phase==='podium')label.textContent='WINNER';
   else label.textContent='WAITING';
   const hintEl=$('hintText');
