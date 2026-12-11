@@ -2071,6 +2071,60 @@ function hostOnData(conn,data){
        Use dusra player mat banao (duplicate row + host confusion);
        sirf joined/state de do, player list me ek hi creator rahega. */
     const _hostRow=state.players.find(p=>p.host);
+    /* BUILD 327 (Mohit): room creator wapas aaye to host WAHI hoga —
+       migrated host (dusra player) ke paas room chal raha ho tab bhi
+       creator guest nahi banega. Poori state/score/canvas ke saath
+       host-migrate creator ko do, purana host guest bankar rejoin
+       karega (demotingHost override UID, apni row/score reclaim). */
+    if(validCode&&roomCodeForUid(validCode)===roomCode&&state._creatorReclaiming){
+      try{conn.send({type:'joined'})}catch(e){}return; /* dusra transport, migrate ja chuka */
+    }
+    if(validCode&&_hostRow&&normalizeShortCode(_hostRow.friendCode)!==validCode&&
+       roomCodeForUid(validCode)===roomCode&&!state._creatorReclaiming){
+      state._creatorReclaiming=true;
+      let _cr=state.players.find(p=>normalizeShortCode(p.friendCode)===validCode);
+      if(_cr){
+        const _oid=_cr.id;
+        if(_oid!==conn.peer){
+          state.order=(state.order||[]).map(id=>id===_oid?conn.peer:id);
+          if(state.drawerId===_oid)state.drawerId=conn.peer;
+          state.guessed=(state.guessed||[]).map(id=>id===_oid?conn.peer:id);
+          if(state.turnPoints&&state.turnPoints[_oid]!=null){state.turnPoints[conn.peer]=state.turnPoints[_oid];delete state.turnPoints[_oid]}
+          if(state.rated&&state.rated[_oid]){state.rated[conn.peer]=state.rated[_oid];delete state.rated[_oid]}
+          _cr.id=conn.peer;
+        }
+        _cr.name=String(data.name||_cr.name).slice(0,16);
+        if(data.avatar)_cr.avatar=cleanAvatar(data.avatar);
+        _cr.connected=true;
+      }else{
+        _cr={id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:cleanAvatar(data.avatar||avatar),
+          friendCode:validCode,score:0,wins:0,likes:0,dislikes:0,host:false,mic:false,voiceId:'',connected:true};
+        state.players.push(_cr);
+        if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer))state.order.push(conn.peer);
+      }
+      const _epoch=hostEpoch+1;
+      const _full=JSON.parse(JSON.stringify(state));
+      delete _full._creatorReclaiming;
+      _full.hostEpoch=_epoch;_full.hostId=conn.peer;
+      _full.players.forEach(p=>{
+        if(p.id===conn.peer){p.host=true;p.connected=true}
+        else if(p.id===myId){p.host=false;p.connected=false}
+      });
+      mirrorConns.forEach(c=>{try{c.send({type:'host-changing',epoch:_epoch,successorId:conn.peer})}catch(e){}});
+      Object.entries(guestConns).forEach(([id,c])=>{
+        if(id!==conn.peer)try{c.send({type:'host-changing',epoch:_epoch,successorId:conn.peer})}catch(e){}
+      });
+      try{conn.send({type:'joined'})}catch(e){}
+      try{conn.send({type:'host-migrate',state:_full,actions:actions,actionsSeq:actionsSeq,secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,epoch:_epoch})}catch(e){}
+      /* Purana host ab guest: creator ke host banne ka time do, phir
+         demote-join (override UID se apni row reclaim hogi). */
+      setTimeout(()=>{
+        if(!inRoom||intentionalLeave)return;
+        demotingHost=true;
+        try{joinRoom(roomCode)}finally{demotingHost=false}
+      },600);
+      return;
+    }
     if(validCode&&_hostRow&&normalizeShortCode(_hostRow.friendCode)===validCode){
       conn._playerId=_hostRow.id;conn._mirror=true;
       try{conn.send({type:'joined'})}catch(e){}
@@ -3026,7 +3080,9 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
   actionsSeq=Math.max(actionsSeq,lastActionsSeq);
   /* BUILD 226: apne hi deterministic code par guest se host bane ho to
      stored guest UID effective identity rakho (heartbeat/demote ke liye). */
-  if(roomCode===roomCodeForUid(friendCode)&&
+  const _creatorReclaim=!!(fullState&&fullState.players&&fullState.players.some(p=>p.host&&normalizeShortCode(p.friendCode)===normalizeShortCode(friendCode)));
+  if(_creatorReclaim)joinFriendCodeOverride=''; /* BUILD 327 creator apni asli UID se host */
+  else if(roomCode===roomCodeForUid(friendCode)&&
      (!isNumericUid(joinFriendCodeOverride)||joinFriendCodeOverride===friendCode)){
     try{const _g=sessionStorage.getItem('dg2_guestUid_'+roomCode)||'';
       if(isNumericUid(_g)&&_g!==friendCode)joinFriendCodeOverride=_g}catch(e){}}
