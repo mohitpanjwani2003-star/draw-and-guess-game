@@ -3900,3 +3900,14 @@ summary{min-height:44px;display:flex;align-items:center}
 #screen-game .game-grid{align-items:stretch!important}
 #screen-game .players-panel,#screen-game .chat-panel{height:100%!important;align-self:stretch!important}
 #screen-game .players-panel{overflow-y:auto!important}
+
+/* BUILD 334: Players panel overflow-y se desktop speech bubble (panel ke
+   bahar) clip ho raha tha — desktop par visible, chhoti height/phone par
+   scroll wapas. Chat box panel ki poori height bhare, blank gap nahi. */
+@media (min-width:901px) and (min-height:761px){
+  #screen-game .players-panel{overflow:visible!important}
+}
+#screen-game .chat-panel{display:flex!important;flex-direction:column!important}
+@media (min-width:901px){
+  #screen-game .chat-box{flex:1 1 auto;min-height:0;height:auto}
+}
