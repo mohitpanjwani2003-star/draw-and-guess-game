@@ -591,6 +591,7 @@ let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=
 let graceTimers={},lastSeenAt={};let lastStateSeq=0,lastActionsSeq=0,actionsSeq=0; // host: playerId -> timers / last heartbeat
 let isHost=false,inRoom=false,roomCode='',myId='';
 let hostEpoch=0,knownHostEpoch=0,hostLostSince=0,migrationTimer=null,migrationReconnectTimer=null,migrationTargetEpoch=0,demotingHost=false,createProbeToken=0;
+let pendingHostAnnounceTimer=null,pendingHostAnnounceFrom=''; // BUILD 239
 let roomConfirmed=false,joinStartedAt=0,joinStateTimer=null,hostOpenTimer=null,peerUnavailableCount=0;
 function roomCodeForUid(uid){
   /* Same creator = same room har baar, lekin room code UID se ALAG. */
@@ -1501,6 +1502,7 @@ function clearRoomUrlParam(){
   }catch(e){}
 }
 function leaveRoom(silent){
+  clearTimeout(pendingHostAnnounceTimer);pendingHostAnnounceTimer=null;pendingHostAnnounceFrom=''; // BUILD 239
   clearRoomUrlParam();
   if(typeof saveBoardStatsFromState==='function')saveBoardStatsFromState();
   /* Explicit leave/room-closed message pehle flush ho, phir connection
@@ -2617,8 +2619,26 @@ function guestOnData(data,conn){
       if(state){
         const _ph=(state.players||[]).find(p=>p.host);
         const _nh=data.state.players.find(p=>p.host);
-        if(_nh&&(!_ph||(_ph.id!==_nh.id&&_ph.name!==_nh.name)))
-          addChat({kind:'system',text:'New host: '+_nh.name+' — the game continues!'});
+        /* BUILD 239: host reload par beech me dusra guest kuch second
+           ke liye promote ho jata hai, phir asal host reclaim kar
+           leta hai — turant announce karne se 'New host: <wahi purana
+           host>' wala galat message aata tha (238 ke baad bhi, 2 baar
+           reproduce). Announce 10s rok kar karo: us beech host wapas
+           purana wala ho jaye to announce cancel. Asal transfer par
+           message 10s der se aayega, par sahi aayega. */
+        if(_nh&&_ph&&_ph.id!==_nh.id&&_ph.name!==_nh.name){
+          if(!pendingHostAnnounceTimer)pendingHostAnnounceFrom=_ph.name;
+          clearTimeout(pendingHostAnnounceTimer);pendingHostAnnounceTimer=null;
+          if(_nh.name!==pendingHostAnnounceFrom){
+            const _toName=_nh.name,_fromName=pendingHostAnnounceFrom;
+            pendingHostAnnounceTimer=setTimeout(()=>{
+              pendingHostAnnounceTimer=null;pendingHostAnnounceFrom='';
+              const _cur=state&&(state.players||[]).find(p=>p.host);
+              if(inRoom&&_cur&&_cur.name===_toName&&_cur.name!==_fromName)
+                addChat({kind:'system',text:'New host: '+_toName+' — the game continues!'});
+            },10000);
+          }else pendingHostAnnounceFrom='';
+        }
       }
     }
     /* BUILD 213: purana state der se aaye to game se lobby par regress
