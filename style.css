@@ -4362,3 +4362,10 @@ body.on-home #screen-game{display:none!important}
 .el-zone{clip-path:ellipse(50% 50% at 50% 50%)}
 #screen-home .site-links{pointer-events:none}
 #screen-home .site-links a{pointer-events:auto;padding:6px 4px!important;margin:0!important}
+
+/* BUILD 378 (Mohit): DRAW THIS word neeche kat raha tha. */
+@media(max-width:1024px){
+  #screen-game .game-top{height:auto!important;min-height:0!important;overflow:visible!important;padding-bottom:10px!important}
+  #screen-game .hint-box{overflow:visible!important;line-height:1.35!important;padding-bottom:4px!important}
+  #screen-game .hint-word,#screen-game .hint-letters{line-height:1.4!important}
+}
