@@ -2854,7 +2854,7 @@ function drawerPoints(){
   const _sum=state.guessed.reduce((a,id)=>a+((state.turnPoints&&state.turnPoints[id])||0)+((state._tpSettled&&state._tpSettled[id])||0),0); /* BUILD 334 rejoin guesser ke settled points bhi drawer avg me */
   const _avg=_sum/state.guessed.length;
   const _total=Math.max(state.guessed.length,state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false).length);
-  return Math.min(400,Math.round(_avg*(state.guessed.length/_total)));
+  return Math.min(200,Math.round(_avg*0.5*(state.guessed.length/_total))); /* BUILD 347 drawer ko guesser ke barabar nahi, aadhe points (Mohit) */
 }
 function endTurn(reason){
   if(state.phase==='turnEnd'||state.phase==='podium')return;

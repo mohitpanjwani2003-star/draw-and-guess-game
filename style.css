@@ -4021,3 +4021,7 @@ summary{min-height:44px;display:flex;align-items:center}
     height:min(26dvh,190px)!important;max-height:min(26dvh,190px)!important;
     background:rgba(18,24,64,.82)!important}
 }
+@media(max-width:900px){
+  #screen-game .game-grid{grid-template-rows:auto auto!important;align-items:start!important}
+  #screen-game .canvas-panel{height:auto!important;overflow:visible!important}
+}
