@@ -433,7 +433,7 @@ function showScreen(name,push){
   document.body.classList.toggle('on-home',name==='home');
   ['home','settings','game'].forEach(s=>$('screen-'+s).classList.toggle('hidden',s!==name));
   $('menuDrawer').classList.add('hidden');
-  ['howtoCard','homeBoardsPanel','playPanel'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
+  ['howtoCard','playPanel'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
   $('menuLeaveBtn').classList.toggle('hidden',!inRoom);
   window.scrollTo({top:0});
 }
@@ -512,11 +512,6 @@ $('identityClose').onclick=closeIdentityPopup;
 $('identityCancel').onclick=closeIdentityPopup;
 $('identityModal').addEventListener('click',e=>{if(e.target.id==='identityModal')closeIdentityPopup()});
 renderIdentity();
-function renderMyUid(){['myFriendCode3'].forEach(id=>{
-  const el=$(id);if(el)el.textContent=friendCode})}
-renderMyUid();
-['copyFriendCode3'].forEach(id=>{
-  const el=$(id);if(el)el.onclick=()=>copyText(friendCode,'Your UID copied!')});
 /* settings */
 $('volumeInput').value=volume;$('muteInput').checked=muted;
 function volLabel(){$('volumeLabel').textContent='('+volume+'%)'}
@@ -1574,7 +1569,6 @@ function clearRoomUrlParam(){
 function leaveRoom(silent){
   clearTimeout(pendingHostAnnounceTimer);pendingHostAnnounceTimer=null;pendingHostAnnounceFrom=''; // BUILD 239
   clearRoomUrlParam();
-  if(typeof saveBoardStatsFromState==='function')saveBoardStatsFromState();
   /* Explicit leave/room-closed message pehle flush ho, phir connection
      band ho — turant close karne se message drop ho jata tha aur ghost
      player 15s grace tak room me atka rehta tha. */
@@ -1648,7 +1642,7 @@ $('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIden
 $('leaveRoomBtn').onclick=()=>{leaveRoom();showScreen('home')};
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
-  ['playPanel','howtoCard','homeBoardsPanel'].forEach(id=>{
+  ['playPanel','howtoCard'].forEach(id=>{
     if(id!==exceptId)$(id).classList.add('hidden')});
 }
 let playView='main';
@@ -4074,7 +4068,6 @@ function renderState(s){
   }
   if(s.phase==='drawing')$('overlay').classList.add('hidden');
   renderOverlay(s);
-  if(s.phase==='podium')saveBoardStatsFromState();
   updateUndoRedoBtns();
   maybeStartVoiceMesh(s);
 }
@@ -4183,7 +4176,7 @@ function openProfile(p){
   profilePlayer=p;
   $('profileAvatar').innerHTML=avatarSVG(p.avatar);
   $('profileName').textContent=p.name+(p.id===myId?' (You)':'');
-  $('profileMeta').textContent=p.score+' points'+(p.host?' · Host 👑':'')+(p.friendCode?' · UID '+normalizeShortCode(p.friendCode):'');
+  $('profileMeta').textContent=p.score+' points'+(p.host?' · Host 👑':'');
   $('profileMute').textContent=mutedPlayers.has(p.id)?'🔊 Unmute':'🔇 Mute';
   $('profileMute').style.display=p.id===myId?'none':'';
   $('profileKick').style.display=(p.id===myId||p.host)?'none':'';
@@ -4387,53 +4380,6 @@ updateMicBtn();
   }
 })();
 
-/* ===== Leaderboards BAHAR home par (game ke andar nahi) ===== */
-function boardStats(){return store.get('boardStats',{})}
-let boardSnapshot=store.get('boardSnapshot',{});
-function saveBoardStatsFromState(){
-  if(!state||!state.players)return;
-  const all=boardStats();let changed=false;
-  state.players.forEach(p=>{
-    const key=(p.friendCode||p.name||'').toString();if(!key)return;
-    const snapKey=(state.gameId||'room')+':'+key;
-    const snap=boardSnapshot[snapKey]||{wins:0,likes:0,dislikes:0};
-    const cur={wins:p.wins||0,likes:p.likes||0,dislikes:p.dislikes||0};
-    const prev=all[key]||{name:p.name,wins:0,likes:0,dislikes:0};
-    ['wins','likes','dislikes'].forEach(k=>{
-      const delta=Math.max(0,cur[k]-(snap[k]||0));
-      if(delta){prev[k]=(prev[k]||0)+delta;changed=true}
-    });
-    prev.name=String(p.name||'').trim()||prev.name||'Player';all[key]=prev;boardSnapshot[snapKey]=cur;store.set('boardSnapshot',boardSnapshot);
-  });
-  if(changed)store.set('boardStats',all);
-}
-function renderBoards(){
-  /* BUILD 243: ek hi naam ke alag friendCode wale records merge karo —
-     warna leaderboard me same naam kai baar dikhta tha (QA_C/Guest192 x4) */
-  const byName={};
-  Object.entries(boardStats()).forEach(([key,r])=>{
-    const name=(r&&String(r.name||'').trim())||('Player '+String(key).slice(-4));
-    const k=name.toLowerCase().replace(/\s+/g,' ');
-    const row=byName[k]||(byName[k]={name:name,wins:0,likes:0,dislikes:0});
-    ['wins','likes','dislikes'].forEach(f=>{row[f]+=(r&&r[f])||0});
-  });
-  const rows=Object.values(byName);
-  if(myName&&!rows.some(r=>r.name.toLowerCase()===String(myName).trim().toLowerCase()))rows.push({name:myName,wins:0,likes:0,dislikes:0});
-  const fill=(id,key)=>{
-    const el=$(id);if(!el)return;
-    const sorted=rows.slice().sort((a,b)=>(b[key]||0)-(a[key]||0)).slice(0,10);
-    el.innerHTML=sorted.length&&sorted.some(r=>(r[key]||0)>0)
-      ?sorted.map(r=>'<li>'+esc(String(r.name||'').trim()||'Player')+' — '+(r[key]||0)+'</li>').join('')
-      :'<li class="board-empty">No data yet — play a game!</li>';
-  };
-  fill('boardWon','wins');fill('boardLiked','likes');fill('boardDisliked','dislikes');
-}
-(function(){
-  const btn=$('homeBoardsBtn'),panel=$('homeBoardsPanel');
-  if(btn&&panel)btn.onclick=()=>{renderBoards();var willOpen=panel.classList.contains('hidden');closeHomePopups('homeBoardsPanel');panel.classList.toggle('hidden',!willOpen)};
-  const close=$('homeBoardsClose');
-  if(close&&panel)close.onclick=()=>panel.classList.add('hidden');
-})();
 window.__dgAudioState=()=>({unlocked:audioUnlocked,state:audioCtx?audioCtx.state:'none',volume:volume,muted:muted,masterGain:masterGain?masterGain.gain.value:0});
 
 /* BUILD 68 perf: tab hidden ho to saari animation pause (CPU/battery) */
