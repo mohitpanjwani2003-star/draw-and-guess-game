@@ -779,7 +779,7 @@ function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:
 function saveRoomSettings(){if(state&&state.settings)store.set('roomSettings_'+friendCode,state.settings)}
 function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,wins:0,likes:0,dislikes:0,host:isHost,mic:micOn,voiceId:(peer&&peer.id)||'',connected:true}}
 function newState(){
-  return{phase:'lobby',players:[mePlayer()],settings:defaultSettings(),round:0,order:[],turnIdx:0,hostEpoch:0,hostId:myId,
+  return{phase:'lobby',players:[mePlayer()],settings:defaultSettings(),round:0,order:[],turnIdx:0,hostEpoch:0,hostId:myId,creatorCode:friendCode,
     drawerId:null,word:null,choices:[],usedWords:[],endsAt:0,timeLeft:0,revealed:[],guessed:[],turnPoints:{},lastWord:null,rated:{},gameId:null,scoreMemory:{}};
 }
 /* SCORE-RESTORE-BEGIN
@@ -1596,7 +1596,7 @@ function startGuestPeer(){
 }
 function onHostConnOpen(conn,first){
   lastHostPong=Date.now();setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})(),legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare
   saveActiveRoomSession(false);
@@ -2077,7 +2077,8 @@ function hostOnData(conn,data){
        creator guest nahi banega. Poori state/score/canvas ke saath
        host-migrate creator ko do, purana host guest bankar rejoin
        karega (demotingHost override UID, apni row/score reclaim). */
-    if(validCode&&roomCodeForUid(validCode)===roomCode&&state._creatorReclaiming){
+    const _isCreator=validCode&&(roomCodeForUid(validCode)===roomCode||data.ownRoom===true||normalizeShortCode(state.creatorCode||'')===validCode); /* BUILD 329 UID badal jaye/room purani UID se bana ho tab bhi creator pehchano: device ki ownRooms list + state.creatorCode */
+    if(_isCreator&&state._creatorReclaiming){
       /* BUILD 328: dusra transport pehle 'joined' laaye to creator winner
          transport band kar deta tha aur host-migrate hamesha ke liye kho
          jata tha (room bina host). Har join/confirm par migrate dobara bhejo. */
@@ -2085,8 +2086,8 @@ function hostOnData(conn,data){
       if(creatorMigratePayload)try{conn.send(creatorMigratePayload)}catch(e){}
       return;
     }
-    if(validCode&&_hostRow&&normalizeShortCode(_hostRow.friendCode)!==validCode&&
-       roomCodeForUid(validCode)===roomCode&&!state._creatorReclaiming){
+    if(_isCreator&&_hostRow&&normalizeShortCode(_hostRow.friendCode)!==validCode&&
+       !state._creatorReclaiming){
       state._creatorReclaiming=true;
       let _cr=state.players.find(p=>normalizeShortCode(p.friendCode)===validCode);
       if(_cr){
