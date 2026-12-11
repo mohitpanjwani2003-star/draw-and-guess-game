@@ -1828,6 +1828,7 @@ body:has(.home-popup:not(.hidden))::after{
 }
 .glass-select-menu[hidden]{display:none!important}
 .glass-select-option{
+  white-space:nowrap; /* BUILD 286: 'Medium' Mediu/m wrap fix */
   width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:10px 11px!important;border:0!important;border-radius:10px!important;
   background:transparent!important;color:#f4f7fb!important;text-align:left;
