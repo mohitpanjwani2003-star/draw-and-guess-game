@@ -342,7 +342,7 @@ function buttonSound(el){
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
   else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(540+(h%8)*55,.07,'triangle',0,.52)}
 }
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]');if(!_t||_t.id==='bulbZone')return; /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]');if(!_t||_t.id==='bulbZone')return;if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn'))return; /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -717,8 +717,11 @@ function rememberScore(st,pl){
   if(!st||!pl||!st.gameId)return;
   st.scoreMemory=st.scoreMemory||{};
   const code=normalizeShortCode(pl.friendCode);
+  const _tk=st.gameId+'|'+st.round+'|'+st.turnIdx+'|'+(st.drawerId||'');
   const entry={gameId:st.gameId,uid:isShortCode(code)?code:'',name:pl.name||'',
-    score:pl.score||0,wins:pl.wins||0,likes:pl.likes||0,dislikes:pl.dislikes||0};
+    score:pl.score||0,wins:pl.wins||0,likes:pl.likes||0,dislikes:pl.dislikes||0,
+    guessedKey:(st.guessed&&st.guessed.includes(pl.id))?_tk:'',
+    ratedKey:(st.rated&&st.rated[pl.id])?_tk:'',ratedVote:(st.rated&&st.rated[pl.id])||''}; /* BUILD 270 leave+rejoin double guess/rate nahi */
   const k1=scoreMemoryKey(pl.friendCode,pl.name);
   const k2=scoreMemoryKey('',pl.name);
   if(k1)st.scoreMemory[k1]=entry;
@@ -1714,7 +1717,7 @@ function trackMyRecord(s){
   }
   if(s.phase==='podium'&&r._counted!==gid){
     r._counted=gid;r.games+=1;
-    const top=Math.max.apply(null,s.players.map(p=>p.score||0));
+    const _cp=s.players.filter(p=>p.connected!==false);const top=Math.max.apply(null,(_cp.length?_cp:s.players).map(p=>p.score||0)); /* BUILD 270 departed winner nahi */
     if((me.score||0)>=top&&top>0)r.wins+=1;
     changed=true;
   }
@@ -1876,7 +1879,7 @@ function hostOnData(conn,data){
       p.id===conn.peer||
       (validCode&&normalizeShortCode(p.friendCode)===validCode)||
       (data.sessionId&&p.sessionId&&p.sessionId===data.sessionId)||
-      (p.connected===false&&data.name&&p.name===String(data.name).slice(0,16))));
+      (p.connected===false&&data.name&&p.name===String(data.name).slice(0,16)&&!validCode&&!normalizeShortCode(p.friendCode)))); /* BUILD 270 same-naam dusra UID row/score nahi le sakta */
     if(matches.length){
       // Keep the best row: same session first, then highest score.
       matches.sort((a,b)=>((b.sessionId===data.sessionId)-(a.sessionId===data.sessionId))||(b.score-a.score));
@@ -1958,7 +1961,10 @@ function hostOnData(conn,data){
       state.order.push(conn.peer);
     /* BUILD 204: naya mid-game joiner current word guess nahi kar
        chuka — stale guessed entry ho to word leak hoga, hata do. */
-    state.guessed=state.guessed.filter(id=>id!==conn.peer);
+    state.guessed=state.guessed.filter(id=>id!==conn.peer&&state.players.some(x=>x.id===id)); /* BUILD 270 stale guessed id drawer bonus na badhaye */
+    {const _tk=state.gameId+'|'+state.round+'|'+state.turnIdx+'|'+(state.drawerId||'');
+     if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!state.guessed.includes(conn.peer))state.guessed.push(conn.peer);
+     if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote)state.rated[conn.peer]=_rec.ratedVote;}
     broadcastChat({kind:'join',fromId:conn.peer,text:data.name+' joined the room!'});
     try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
@@ -2191,7 +2197,8 @@ function wordPool(){
   if(state.settings.customOnly&&custom.length>=10)return custom;
   const mode=['Easy','Medium','Hard'].includes(state.settings.gameMode)?state.settings.gameMode:'Medium';
   const mediumPool=WORDS_BY_LANGUAGE[state.settings.language]||WORDS;
-  const base=mode==='Easy'?EASY_WORDS:mode==='Hard'?mediumPool.concat(HARD_WORDS):mediumPool;
+  const _isEn=!state.settings.language||state.settings.language==='English';
+  const base=mode==='Easy'?(_isEn?EASY_WORDS:mediumPool):mode==='Hard'?(_isEn?mediumPool.concat(HARD_WORDS):mediumPool):mediumPool; /* BUILD 270 language room me English words nahi */
   return custom.length>=10?base.concat(custom):base;
 }
 function pickWordChoices(exclude){
@@ -2206,12 +2213,12 @@ function pickWordChoices(exclude){
   }
   const choices=[];
   const customOnly=state.settings.customOnly&&validateCustomWords(state.settings.customWords,true).words.length>=10;
-  if(!customOnly&&state.settings.gameMode==='Medium'&&count>=2){
+  if(!customOnly&&state.settings.gameMode==='Medium'&&count>=2&&(!state.settings.language||state.settings.language==='English')){
     const easyPool=EASY_WORDS.filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
     const easyCount=count>=3?(Math.random()<0.5?1:2):1;
     for(let i=0;i<easyCount&&easyPool.length;i++)choices.push(easyPool.splice(ri(easyPool.length),1)[0]);
   }
-  if(!customOnly&&state.settings.gameMode==='Hard'&&count>=2){
+  if(!customOnly&&state.settings.gameMode==='Hard'&&count>=2&&(!state.settings.language||state.settings.language==='English')){
     /* Hard = medium + hard mix: choices me dono pakke aayein. */
     const hardPool=HARD_WORDS.filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
     const medPool=(WORDS_BY_LANGUAGE[state.settings.language]||WORDS).filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
@@ -2238,13 +2245,26 @@ function refreshWords(p){
   broadcastState();
   sendSecretToHolders();
 }
+let _choosingWaitTries=0,_choosingWaitTimer=null;
 function startChoosing(){
   /* BUILD 261: beech game me sirf 1 player bacha (host/drawer leave, room
      PTH5U) to podium/winner NAHI — chala gaya player winner ban jata tha.
      Remaining player lobby me wapas, koi join kare to game phir start. */
   if(state.players.filter(p=>p.connected!==false).length<2&&state.round>=1){
+    /* BUILD 270: 3+ player host-migration me baaki players reconnect
+       hone me 3.5s se zyada lag sakta hai — turant lobby+score wipe
+       galat tha. Rows bache hon to thoda wait karo, phir lobby. */
+    if(state.players.length>=2&&_choosingWaitTries<5){
+      _choosingWaitTries++;
+      if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
+      state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState(); /* host clock baar-baar nextTurn na kare */
+      clearTimeout(_choosingWaitTimer);
+      _choosingWaitTimer=setTimeout(()=>{if(isHost&&state&&state.phase!=='lobby'&&state.phase!=='podium')startChoosing()},3000);
+      return}
+    _choosingWaitTries=0;
     broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
     backToLobby();return}
+  _choosingWaitTries=0;
   // skip players who left
   while(state.turnIdx<state.order.length&&(!playerById(state.order[state.turnIdx])||playerById(state.order[state.turnIdx]).connected===false))state.turnIdx++;
   if(state.turnIdx>=state.order.length){nextRoundOrPodium();return}
@@ -4205,7 +4225,7 @@ function renderOverlay(s){
   }else if(s.phase==='podium'){
     ov.classList.remove('hidden');ov.classList.add('victory');
     if(renderOverlay._winFor!==s.gameId+'|'+s.round){renderOverlay._winFor=s.gameId+'|'+s.round;sfx.win()}
-    const sorted=s.players.slice().sort((a,b)=>b.score-a.score);
+    const _pool=s.players.filter(p=>p.connected!==false);const sorted=(_pool.length?_pool:s.players).slice().sort((a,b)=>b.score-a.score); /* BUILD 270 podium sirf present players */
     const top=sorted[0];
     const confettiColors=['#ffd93d','#ff6b6b','#4ecdc4','#5ec8f2','#b388ff','#7ee08a','#ff9f43'];
     let confetti='';
@@ -4645,7 +4665,7 @@ document.addEventListener('visibilitychange',()=>{
   });
   document.querySelectorAll('.hotspot').forEach(function(h){
     h.addEventListener('pointerenter',function(ev){
-      note(880,.05,.1);h.classList.add('touch-glow');setTimeout(()=>h.classList.remove('touch-glow'),450);
+      note(h.classList.contains('hs-play')?784:h.classList.contains('hs-how')?698:h.classList.contains('hs-record')?1047:1175,.05,.1);h.classList.add('touch-glow') /* BUILD 270 har hotspot alag hover note */;setTimeout(()=>h.classList.remove('touch-glow'),450);
     });
   });
   var bulb=document.getElementById('bulbZone');

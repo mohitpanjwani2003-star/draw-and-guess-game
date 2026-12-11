@@ -45,9 +45,9 @@ a{color:#7cc4ff}
 .play:active{transform:scale(.97)}
 @media(max-width:640px){
   header,footer{border-radius:20px;
-    -webkit-backdrop-filter:blur(8px) saturate(145%);backdrop-filter:blur(8px) saturate(145%)}
+    -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
   .card{padding:20px;
-    -webkit-backdrop-filter:blur(8px) saturate(145%);backdrop-filter:blur(8px) saturate(145%)}
+    -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
   header a,footer a{display:inline-block;margin:4px 12px 4px 0}
   main{padding:10px 12px 30px}
 }
@@ -65,10 +65,10 @@ body{background:
   background-attachment:fixed}
 header,footer{background:var(--glass-bg);border:1px solid var(--glass-border);
   box-shadow:0 18px 44px rgba(2,6,18,.45),inset 0 1px 0 rgba(255,255,255,.20);
-  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
 .card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:28px;
   padding:34px 36px;box-shadow:0 24px 60px rgba(2,6,18,.52),inset 0 1px 0 rgba(255,255,255,.22);
-  -webkit-backdrop-filter:blur(20px) saturate(165%);backdrop-filter:blur(20px) saturate(165%)}
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
 h1{font-size:34px;font-weight:800;letter-spacing:-.03em;color:#fff}
 h2{font-weight:800;letter-spacing:-.02em;color:#fff}
 .brand{font-weight:800;letter-spacing:-.02em}
@@ -76,7 +76,7 @@ h2{font-weight:800;letter-spacing:-.02em;color:#fff}
   box-shadow:0 12px 28px rgba(10,132,255,.32),inset 0 1px 0 rgba(255,255,255,.25)}
 @media(max-width:640px){
   .card{padding:24px 22px;border-radius:24px;
-    -webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
+    -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
   h1{font-size:28px}
 }
 
@@ -120,7 +120,7 @@ header,footer{background:rgba(18,24,38,.46)!important;border:1px solid rgba(255,
   -webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important}
 .card{background:rgba(18,24,38,.46)!important;color:#f4f7fb!important;border:1px solid rgba(255,255,255,.16)!important;
   border-radius:20px!important;box-shadow:0 18px 50px rgba(2,6,18,.45),inset 0 1px 0 rgba(255,255,255,.18)!important;
-  -webkit-backdrop-filter:blur(15px) saturate(160%)!important;backdrop-filter:blur(15px) saturate(160%)!important}
+  -webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important}
 h1,h2{font-weight:800!important;color:#fff!important}
 .play{background:#0a84ff!important;border-radius:12px!important}
 .play:hover{filter:brightness(1.12)!important}.play:active{transform:scale(.97)!important}
