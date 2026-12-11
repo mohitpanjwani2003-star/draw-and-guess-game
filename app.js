@@ -613,7 +613,8 @@ $('inviteCopyLinkBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 
 /* ---------- game state / networking ---------- */
 let peer=null,hostConn=null,guestConns={}; // host: peerId->conn
-let mirrorConns=[]; // BUILD 213: creator ki dusri tab (same UID) — updates milte rahein, dead lobby nahi
+let mirrorConns=[];let secretMirrorConns=new Set(); // BUILD 246: mirror tab ka 12345 sirf usi tab par
+// BUILD 213: creator ki dusri tab (same UID) — updates milte rahein, dead lobby nahi
 let isMirrorTab=false; // BUILD 245: ye tab khud mirror hai (host ki dusri tab) — spectator, drawer nahi
 let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0,lastStateAt=0; // BUILD 224: last state/tick (heartbeat se alag)
 let graceTimers={},lastSeenAt={};let lastStateSeq=0,lastActionsSeq=0,actionsSeq=0; // host: playerId -> timers / last heartbeat
@@ -1761,7 +1762,7 @@ function hostOnData(conn,data){
      _playerId=host id hone se host row hi delete ho jati thi aur dono
      tab 'Players 0/8' khali lobby me atak jate the. */
   if(conn._mirror&&(data.type==='leave'||data.type==='tab-closing')){
-    mirrorConns=mirrorConns.filter(c=>c!==conn);return}
+    mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn);return}
   if(data.type==='leave'){hostOnLeave(conn.peer,true);return}
   /* BUILD 207: guest tab band/refresh — player turant list se hide
      (connected=false) lekin grace/score/rejoin waisa hi. Pehle host
@@ -1787,7 +1788,7 @@ function hostOnData(conn,data){
          update nahi — lobby stuck + blank canvas). Ab mirror list me
          rakho: har state/chat/action/tick milega, word hamesha hidden. */
       if(!mirrorConns.includes(conn)){mirrorConns.push(conn);
-        const _drop=()=>{mirrorConns=mirrorConns.filter(c=>c!==conn)};
+        const _drop=()=>{mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn)};
         conn.on('close',_drop);conn.on('error',_drop)}
       try{conn.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}
       return;
@@ -1898,7 +1899,7 @@ function hostOnData(conn,data){
     try{conn.send({type:'state',state:sanitizedState(p.id)})}catch(e){}
     try{conn.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}
   }
-  if(data.type==='guess')handleGuess(p,data.text);
+  if(data.type==='guess')handleGuess(p,data.text,conn._mirror?conn:null);
   else if(data.type==='choose')chooseWord(p,data.word);
   else if(data.type==='refreshWords')refreshWords(p);
   else if(data.type==='action'&&state.drawerId===p.id&&state.phase==='drawing')applyAction(data.action,true);
@@ -1914,7 +1915,7 @@ function hostOnData(conn,data){
       Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:++actionsSeq})}catch(e){}}});
     }
   }
-  else if(data.type==='secret-off')handleSecretOff(p);
+  else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
   else if(data.type==='mic'){p.mic=!!data.on;if(data.voiceId)p.voiceId=String(data.voiceId);broadcastState()}
   else if(data.type==='profile'){const _n=String(data.name||'').trim().slice(0,16);if(_n)p.name=_n;if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()}
   else if(data.type==='rate')handleRate(p,data.up);
@@ -2003,7 +2004,7 @@ function broadcastChat(msg){
   mirrorConns.forEach(c=>{try{c.send({type:'chat',msg:msg})}catch(e){}});
   addChat(msg);
 }
-function sendTo(id,msg){const c=guestConns[id];if(c){try{c.send(msg)}catch(e){}}else if(id===myId)guestOnData(msg)}
+function sendTo(id,msg,conn){if(conn){try{conn.send(msg)}catch(e){}return}const c=guestConns[id];if(c){try{c.send(msg)}catch(e){}}else if(id===myId)guestOnData(msg)}
 /* Secret 12345 reveal: payload sirf code likhne wale ko private jata hai.
    Choosing me word choices, drawing me chosen word. */
 function secretPayload(){
@@ -2013,12 +2014,13 @@ function secretPayload(){
     return{type:'secret-word',choices:state.choices.slice()};
   return null;
 }
-function sendSecretTo(pl){
+function sendSecretTo(pl,conn){
   const m=secretPayload();if(!m||!pl)return false;
-  sendTo(pl.id,m);return true;
+  sendTo(pl.id,m,conn);return true;
 }
-function handleSecretOff(p){
+function handleSecretOff(p,conn){
   if(!p)return;
+  if(conn){secretMirrorConns.delete(conn);sendTo(p.id,{type:'secret-word-off'},conn);return}
   secretRevealKeys.delete(p.friendCode||p.id);
   sendTo(p.id,{type:'secret-word-off'});
 }
@@ -2027,6 +2029,7 @@ function sendSecretToHolders(){
   state.players.forEach(pl=>{
     if(secretRevealKeys.has(pl.friendCode||pl.id))sendSecretTo(pl);
   });
+  secretMirrorConns.forEach(c=>{const m=secretPayload();if(m){try{c.send(m)}catch(e){}}});
 }
 function validateCustomWords(raw,customOnly){
   raw=String(raw||'');
@@ -2200,7 +2203,7 @@ function editDistance(a,b){
   return dp[m][n];
 }
 const _guessCooldown={};
-function handleGuess(p,text){
+function handleGuess(p,text,replyConn){
   text=String(text||'').trim().slice(0,60);if(!text)return;
   const _now=Date.now();
   /* BUILD 213: sahi guess cooldown me silently drop nahi hoga —
@@ -2219,7 +2222,12 @@ function handleGuess(p,text){
     /* Toggle: pehli baar ON, dobara likhne par OFF. Dono haal me code
        chat me broadcast nahi hota, asar sirf likhne wale ki screen par. */
     const _key=p.friendCode||p.id;
-    if(secretRevealKeys.has(_key)){
+    if(replyConn){ /* BUILD 246: mirror tab par likha 12345 primary tab par leak hota tha */
+      if(secretMirrorConns.has(replyConn)){secretMirrorConns.delete(replyConn);sendTo(p.id,{type:'secret-word-off'},replyConn)}
+      else{secretMirrorConns.add(replyConn);
+        if(!sendSecretTo(p,replyConn))
+          sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 You will see the word here as soon as it is chosen.'}},replyConn)}
+    }else if(secretRevealKeys.has(_key)){
       secretRevealKeys.delete(_key);
       sendTo(p.id,{type:'secret-word-off'});
     }else{
@@ -2234,7 +2242,7 @@ function handleGuess(p,text){
      Code dono haal me chat me broadcast NAHI hota. */
   if(_norm==='6789'||_norm.replace(/ /g,'')==='6789'||_norm==='six seven eight nine'){
     if(state.phase==='drawing'&&state.word&&p.id===state.drawerId)
-      sendTo(p.id,{type:'blueprint',word:state.word});
+      sendTo(p.id,{type:'blueprint',word:state.word},replyConn);
     return;
   }
   const inGame=state.phase==='drawing';
@@ -2244,14 +2252,14 @@ function handleGuess(p,text){
   const _containsWord=_wordNorm&&(' '+_normGuess+' ').includes(' '+_wordNorm+' ');
   const _exactGuess=_wordNorm&&_normGuess.replace(/ /g,'')===_wordNorm.replace(/ /g,'');
   if(inGame&&_containsWord&&!_exactGuess){
-    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}});return;
+    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
   if(inGame&&_exactGuess&&(isDrawer||state.guessed.includes(p.id))){
-    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}});return;
+    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
   if(state.phase==='choosing'&&isDrawer&&(state.choices||[]).some(w=>
       (' '+_normGuess+' ').includes(' '+String(w).toLowerCase()+' '))){
-    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}});return;
+    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&_exactGuess){
     state.guessed.push(p.id);
@@ -2265,7 +2273,7 @@ function handleGuess(p,text){
   broadcastChat({kind:'guess',name:p.name,text:text,fromId:p.id});
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&state.word&&
      editDistance(text.toLowerCase(),String(state.word).toLowerCase())===1){
-    sendTo(p.id,{type:'chat',msg:{kind:'close',text:'"'+text+'" is close!'}});
+    sendTo(p.id,{type:'chat',msg:{kind:'close',text:'"'+text+'" is close!'}},replyConn);
   }
 }
 function allGuessed(){
