@@ -1163,9 +1163,19 @@ function probeExistingHost(code,token,cb,waitMs){
   ensureMqtt(()=>{
     if(token>0&&token!==createProbeToken){finish(false);return}
     const base='dg2drawguess/room/'+String(code).toLowerCase();
+    /* BUILD 233: pehle broker ke subscribe hote hi not-found timer
+       chal padta tha — host heartbeat retained sirf dusre broker par
+       ho aur wo broker der se jude to probe false-negative dekar
+       invite join / reload-rejoin ko chup-chaap home bhej deta tha
+       (live test me 3 me se 2 invite join fail). Ab not-found tabhi
+       jab SAARE broker subscribe ho chuke hon + wait; jo broker kabhi
+       na jude uske liye hard cap neeche hai. */
+    let subscribed=0;
     clients=mqttConnectAll(client=>{
       client.subscribe(base+'/host',{qos:1},err=>{
-        if(!err)setTimeout(()=>finish(false),waitMs||400);
+        if(err)return;
+        subscribed++;
+        if(subscribed>=clients.length)setTimeout(()=>finish(false),waitMs||400);
       });
       if(client._dgProbeBound)return;client._dgProbeBound=true;
       client.on('message',(topic,payload)=>{
@@ -1182,7 +1192,7 @@ function probeExistingHost(code,token,cb,waitMs){
         }catch(e){}
       });
     },()=>finish(false));
-    setTimeout(()=>finish(false),(waitMs||400)+2200);
+    setTimeout(()=>finish(false),(waitMs||400)+3000);
   },()=>finish(false));
 }
 function startHostPeer(attempt){
@@ -1293,11 +1303,19 @@ function joinRoom(code){
      pehle host heartbeat probe, na mile to seedha home. */
   const seq=++joinProbeSeq;
   toast('Checking the room…');
-  probeExistingHost(clean,-seq,found=>{
-    if(seq!==joinProbeSeq)return;
-    if(found)startJoinRoom(clean);
-    else{clearRoomUrlParam();toast('This room does not exist — taking you home');showScreen('home',false)}
-  },1600);
+  /* BUILD 233: ek probe miss par seedha home mat bhejo — dusra probe
+     bhi chalao (broker subset/der se connect par pehla miss ho sakta
+     hai). Dono miss hon tabhi room nonexistent mano. */
+  const _probeJoin=attempt=>{
+    probeExistingHost(clean,-seq,(found,probeClients)=>{
+      if(probeClients)probeClients.forEach(c=>{try{c.end(true)}catch(e){}});
+      if(seq!==joinProbeSeq)return;
+      if(found)startJoinRoom(clean);
+      else if(attempt<2)_probeJoin(attempt+1);
+      else{clearRoomUrlParam();toast('This room does not exist — taking you home');showScreen('home',false)}
+    },1600);
+  };
+  _probeJoin(1);
 }
 function startJoinRoom(code){
   if(roomActionBusy){toast('Please wait…');return}
