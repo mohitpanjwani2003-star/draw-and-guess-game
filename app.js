@@ -2060,7 +2060,9 @@ function hostOnLeave(id,immediate){
   broadcastChat({kind:'leave',text:p.name+' left the room!'});
   if(state.phase==='drawing'||state.phase==='choosing'){
     if(state.drawerId===id){broadcastChat({kind:'system',text:'The drawer left the game!'});endTurn()}
-    else if(allGuessed())endTurn();
+    /* BUILD 275: akela guesser chala gaya to drawer akela poora timer
+       atka rehta tha — koi guesser bacha hi nahi to turn khatam. */
+    else if(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false))endTurn();
   }
   broadcastState();
 }
@@ -2650,6 +2652,10 @@ function cancelHostLost(){
 }
 function promoteToHost(fullState,secretKeys,epoch,fullActions){
   if(isHost||!inRoom||intentionalLeave||!state&&!fullState)return;
+  /* BUILD 275: guest ka actionsSeq ~0 rehta hai; promoted host wahi seq
+     bheje to guests purane host ke bade seq ke kaaran strokes/snapshot
+     drop kar dete the — canvas blank/freeze. Seq aage se shuru karo. */
+  actionsSeq=Math.max(actionsSeq,lastActionsSeq);
   /* BUILD 226: apne hi deterministic code par guest se host bane ho to
      stored guest UID effective identity rakho (heartbeat/demote ke liye). */
   if(roomCode===roomCodeForUid(friendCode)&&
@@ -2954,18 +2960,22 @@ function floodFill(pt,col){
    SVG le sakta hai — bahar ka URL kabhi nahi. */
 const _bpImgCache={};
 function bpLoadImage(src){
-  if(_bpImgCache[src])return _bpImgCache[src];
+  const _c=_bpImgCache[src];
+  /* BUILD 275: fail hui image 10s baad retry (turant retry = loop). */
+  if(_c&&!(_c._failed&&Date.now()-_c._failed>10000))return _c;
   const img=new Image();
   img.onload=()=>{img._ready=true;redrawAll()};
+  img.onerror=()=>{img._failed=Date.now()};
   img.src=src;
   _bpImgCache[src]=img;
   return img;
 }
 function renderAction(a){
   if(a.kind==='image'&&typeof a.src==='string'&&/^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(a.src)){
-    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,board.width,board.height);
     const img=bpLoadImage(a.src);
-    if(img._ready){
+    /* BUILD 275: image ready hone se pehle white-fill purani drawing
+       mita deta tha (slow/404 SVG par sabka canvas blank). */
+    if(img._ready){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,board.width,board.height);
       const sc=Math.min(1.15,Math.max(0.5,Number(a.scale)||1));
       const size=Math.min(board.width,board.height)*0.92*sc;
       ctx.save();
@@ -3869,7 +3879,7 @@ function bpEnsureEls(){
 let _bpArtMapPromise=null;
 function bpArtFor(word){
   if(!_bpArtMapPromise)_bpArtMapPromise=fetch('assets/blueprint/map.json')
-    .then(r=>r.ok?r.json():{}).catch(()=>({}));
+    .then(r=>r.ok?r.json():Promise.reject(0)).catch(()=>{_bpArtMapPromise=null;return{}}); /* BUILD 275: ek fail hamesha ke liye cache ho jata tha */
   return _bpArtMapPromise.then(m=>{
     const hex=m[String(word||'').toLowerCase().trim()];
     return hex?'assets/blueprint/'+hex+'.svg':null;
