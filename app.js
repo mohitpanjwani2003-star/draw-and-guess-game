@@ -5586,8 +5586,10 @@ document.addEventListener('visibilitychange',()=>{
       var _content=menu.scrollHeight||200;
       var _below=window.innerHeight-_r.bottom-14,_above=_r.top-14;
       var _up=_below<Math.min(_content,384)&&_above>_below;
-      var _space=Math.max(72,_up?_above:_below); /* BUILD 309 chhoti height par menu viewport ke bahar */
-      var _h=Math.min(_content,384,_space);
+      /* BUILD 391: menu height sirf viewport se cap — neeche jagah kam ho to
+         top clamp menu ko upar shift karke saare options dikhayega (Players
+         ka '8' 1365x647 par bottom edge par kata tha, scroll ke peeche). */
+      var _h=Math.min(_content,384,Math.max(72,window.innerHeight-16));
       menu.style.setProperty('max-height',_h+'px','important'); /* BUILD 306 chhoti screen par menu viewport ke bahar nikal jata tha */
       menu.style.top=Math.max(8,Math.min(_up?_r.top-6-_h:_r.bottom+6,window.innerHeight-_h-8))+'px'; /* BUILD 309 */
       menu.style.visibility='';
