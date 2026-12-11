@@ -38,6 +38,16 @@ function legacySuffix(input){
   return '';
 }
 function isShortCode(c){return /^[A-Z0-9]{5}$/.test(String(c||''))}
+function extractRoomCode(input){ /* BUILD 330 pasted link/text se garbage code (HTTPS/JOINM) join na ho, lamba code truncate hokar galat room na khule */
+  const raw=String(input||'').trim();if(!raw)return '';
+  const m=/room\s*[=:\/]\s*([A-Za-z0-9]{5})(?![A-Za-z0-9])/i.exec(raw)||/room\s+([A-Za-z0-9]{5})(?![A-Za-z0-9])/i.exec(raw);
+  if(m)return m[1].toUpperCase();
+  if(/:\/\//.test(raw)||/[#?]/.test(raw)||/\s/.test(raw.replace(/[\s-]/g,'')))return '';
+  const c=raw.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(isShortCode(c))return c;
+  if(/^DG[A-Z0-9]{5,6}$/.test(c))return normalizeShortCode(c);
+  return '';
+}
 /* UID is NUMBERS ONLY: 5 digits, displayed as digits only.
    (Room code is separate and unchanged.) */
 function isNumericUid(c){return /^[0-9]{5}$/.test(String(c||''))}
@@ -1436,8 +1446,7 @@ let joinProbeSeq=0;
 function joinRoom(code){
   if(roomActionBusy){toast('Please wait…');return}
   if(!ensureName())return;
-  const roomParam=/[?&]room=([A-Za-z0-9]{5})/.exec(String(code||''));
-  const clean=normalizeShortCode(roomParam?roomParam[1]:code);
+  const clean=extractRoomCode(code); /* BUILD 330 */
   if(!isShortCode(clean)){toast('Enter the 5-character room code or invite link');return}
   if(clean===roomCodeForUid(friendCode)&&!demotingHost){
     /* Apna code Join Friend se dala: room pehle se chal raha hai (dusri
@@ -1522,8 +1531,7 @@ function startJoinRoom(code){
   if(roomActionBusy){toast('Please wait…');return}
   if(!demotingHost)createIntent=false;
   if(!ensureName())return;
-  const roomParam=/[?&]room=([A-Za-z0-9]{5})/.exec(String(code||''));
-  code=normalizeShortCode(roomParam?roomParam[1]:code);
+  code=extractRoomCode(code); /* BUILD 330 */
   if(!isShortCode(code)){toast('Enter the 5-character room code or invite link');return}
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
@@ -2033,7 +2041,7 @@ function revivePlayer(p){ /* BUILD 312 ping/adopt revive bhi join wala cap + ord
   if(state.phase!=='lobby'&&state.phase!=='podium'&&state._waitReconnect!=='podium'){ /* BUILD 318 podium-wait joiner/revive ko order/Record credit nahi */
     if(!state.order.includes(p.id)&&!(state.drawnKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id))state.order.push(p.id); /* BUILD 318 drawn player dobara turn nahi */
     const _oi=state.order.indexOf(p.id),_dk=normalizeShortCode(p.friendCode)||p.id;
-    if(_oi>=0&&_oi<state.turnIdx&&!(state.drawnKeys||[]).includes(_dk)){state.order.splice(_oi,1);state.order.push(p.id);state.turnIdx--}
+    if(_oi>=0&&(_oi<state.turnIdx||(_oi===state.turnIdx&&state.phase==='turnEnd'&&p.id!==state.drawerId))&&!(state.drawnKeys||[]).includes(_dk)){state.order.splice(_oi,1);state.order.push(p.id);state.turnIdx--} /* BUILD 330 drawer explicit-leave ke baad summary me revive hue skipped player ka turn na khoye */
   }
   return true;
 }
@@ -2240,8 +2248,8 @@ function hostOnData(conn,data){
       if(state.phase!=='lobby'&&state.phase!=='podium'&&_wasDisconnected){
         const _oi=state.order.indexOf(conn.peer);
         const _dk=normalizeShortCode(existing.friendCode)||existing.id;
-        if(_oi>=0&&_oi<state.turnIdx&&!(state.drawnKeys||[]).includes(_dk)){
-          state.order.splice(_oi,1);state.order.push(conn.peer);state.turnIdx--;}
+        if(_oi>=0&&(_oi<state.turnIdx||(_oi===state.turnIdx&&state.phase==='turnEnd'&&conn.peer!==state.drawerId))&&!(state.drawnKeys||[]).includes(_dk)){
+          state.order.splice(_oi,1);state.order.push(conn.peer);state.turnIdx--;} /* BUILD 330 upar wala revive fix join path par bhi */
       }
       /* Join resend / transport-switch par 'reconnected!' spam nahi:
          sirf jab player asal me disconnected tha tab announce karo. */
@@ -2282,7 +2290,7 @@ function hostOnData(conn,data){
      if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!state.guessed.includes(conn.peer))state.guessed.push(conn.peer);
      if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote)state.rated[conn.peer]=_rec.ratedVote;
      if(_rec&&state.phase==='turnEnd'&&_rec.tpKey===_tk&&_rec.tp){state.turnPoints[conn.peer]=_rec.tp;if(_rec.oldId&&_rec.oldId!==conn.peer){delete state.turnPoints[_rec.oldId];if(state._tpNames)delete state._tpNames[_rec.oldId]}} /* BUILD 326 turnEnd rejoin duplicate extra row band */
-     if(_rec&&state.phase==='drawing'&&_rec.tpKey===_tk&&_rec.tp){state._tpSettled=state._tpSettled||{};state._tpSettled[conn.peer]=_rec.tp;if(_rec.oldId&&_rec.oldId!==conn.peer){delete state.turnPoints[_rec.oldId];if(state._tpNames)delete state._tpNames[_rec.oldId]}else{Object.keys(state.turnPoints||{}).forEach(k=>{if(k!==conn.peer&&state.turnPoints[k]===_rec.tp&&state._tpNames&&state._tpNames[k]===String(data.name||'Player').slice(0,16)){delete state.turnPoints[k];delete state._tpNames[k]}})}}} /* BUILD 325/326 drawing-rejoin summary duplicate row band, score double nahi (display-only) */
+     if(_rec&&state.phase==='drawing'&&_rec.tpKey===_tk&&_rec.tp){state._tpSettled=state._tpSettled||{};state._tpSettled[conn.peer]=_rec.tp;if(_rec.oldId){delete state.turnPoints[_rec.oldId];if(state._tpNames&&_rec.oldId!==conn.peer)delete state._tpNames[_rec.oldId]}else{Object.keys(state.turnPoints||{}).forEach(k=>{if(k!==conn.peer&&state.turnPoints[k]===_rec.tp&&state._tpNames&&state._tpNames[k]===String(data.name||'Player').slice(0,16)){delete state.turnPoints[k];delete state._tpNames[k]}})}}} /* BUILD 325/326 drawing-rejoin summary duplicate row band, score double nahi (display-only) */
     broadcastChat({kind:'join',fromId:conn.peer,text:String(data.name||'Player').slice(0,16)+' joined the room!'}); /* BUILD 287: raw huge name broadcast band */
     try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
@@ -2694,10 +2702,10 @@ function handleGuess(p,text,replyConn){
      points/message hamesha turant. Secret codes bhi bypass. */
   const _gNorm=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   const _wNorm=state.word?String(state.word).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim():'';
-  const _pluralEq=(g,w)=>g===w||g===w+'s'||g===w+'es'||(g.length>=3&&!/(ss|us|is)$/.test(w)&&(w===g+'s'||w===g+'es')); /* BUILD 325 bu!=bus, dres!=dress; cats/headphone waisa hi */
+  const _pluralEq=(g,w)=>g===w||g===w+'s'||g===w+'es'||(g.length>=3&&!/(ss|us|is|ws|as|ns|sses)$/.test(w)&&(w===g+'s'||w===g+'es')); /* BUILD 325/330 bu!=bus, new!=news, ga!=gas, len!=lens, glasse!=glasses; cats waisa hi */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
   const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gNorm)||['12345','6789'].includes(_gNorm.replace(/ /g,'')); /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
-  if(_isSecret){if(_secretCooldown[p.id]&&_now-_secretCooldown[p.id]<700)return;_secretCooldown[p.id]=_now} /* BUILD 317 secret spam ka apna cooldown */
+  if(_isSecret){const _sk=p.id+':'+((_gNorm.includes('6789')||_gNorm.includes('six'))?'6789':'12345');if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700)return;_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
   if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_isExact&&!_isSecret)return; /* BUILD 286: spam 4/sec -> ~1.4/sec, sahi guess/secret bypass waisa hi */
   _guessCooldown[p.id]=_now;
   /* Secret reveal (Mohit): chat me exact '12345' (ya 'one two three four five')
@@ -3681,7 +3689,7 @@ board.addEventListener('pointerdown',e=>{
   if(tool==='fill'){try{const _px=ctx.getImageData(Math.min(board.width-1,Math.floor(pt.x*board.width)),Math.min(board.height-1,Math.floor(pt.y*board.height)),1,1).data;
       const _hex='#'+[_px[0],_px[1],_px[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
       const _fc=[1,3,5].map(i=>parseInt(colour.substr(i,2),16));
-      if(Math.abs(_px[0]-_fc[0])<24&&Math.abs(_px[1]-_fc[1])<24&&Math.abs(_px[2]-_fc[2])<24){toast('That area is already this colour');return}}catch(e){} /* BUILD 318/320 no-op/near-colour fill Undo na khaye (flood tolerance bhi 24) */
+      if(_px[0]===_fc[0]&&_px[1]===_fc[1]&&_px[2]===_fc[2]){toast('That area is already filled with this colour');return} /* BUILD 330 paas wale alag swatch (#f4c2c2 vs #ffc0cb) par fill reject na ho */}catch(e){} /* BUILD 318/320 no-op/near-colour fill Undo na khaye (flood tolerance bhi 24) */
     emitAction({kind:'fill',pt:pt,colour:colour});return}
   drawing=true;_activePointerId=e.pointerId;strokeEmitted=false;lastPt=pt;curStrokeId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
   _strokeColour=tool==='eraser'?'#ffffff':colour;_strokeSize=tool==='eraser'?brushSize*2:brushSize; /* BUILD 286: mid-stroke tool badle to sync divergence na ho */
@@ -4715,6 +4723,7 @@ async function bpAutoDraw(){
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return; /* BUILD 287: Ctrl+C/F/U browser shortcut hai, canvas clear/fill/undo nahi */
   if(!canDraw()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(document.querySelector('[aria-modal="true"]:not(.hidden)'))return; /* BUILD 330 Pause/Profile khula ho to C se canvas peeche clear na ho */
   const k=e.key.toLowerCase();
   if(k==='b')document.querySelector('[data-tool=brush]').click();
   else if(k==='f')document.querySelector('[data-tool=fill]').click();
@@ -4859,7 +4868,7 @@ function renderState(s){
     const _turnKey=(s.gameId||'')+'|'+s.round+'|'+s.turnIdx+'|'+s.drawerId;
     if(renderState._canvasTurnKey!==_turnKey){
       renderState._canvasTurnKey=_turnKey;
-      redoStack=[];if(actions.length){actions=[];redrawAll()}updateUndoRedoBtns() /* BUILD 316 pichhle turn ki drawing Redo se naye turn me nahi */
+      redoStack=[];actions=[];redrawAll();updateUndoRedoBtns() /* BUILD 330 unflushed stroke ka dot agle turn me atka na rahe */ /* BUILD 316 pichhle turn ki drawing Redo se naye turn me nahi */
     }
   }
   // host must include hint display for guessers who cannot see word
@@ -5154,7 +5163,7 @@ function updateMicBtn(){
 function updateDeafenBtn(){
   const b=$('deafenBtn');if(!b)return;
   b.innerHTML=deafened?HEADPHONE_SVG_OFF:HEADPHONE_SVG_ON;
-  b.classList.toggle('on',!deafened);b.classList.toggle('off',deafened);
+  b.classList.toggle('on',deafened);b.classList.toggle('off',!deafened); /* BUILD 330 green=deafen ON, mic convention jaisa */
   b.setAttribute('aria-pressed',deafened?'true':'false');
   b.setAttribute('aria-label',deafened?'Deafened — other players are muted':'Deafen — mute other players');
   b.title=deafened?'Deafen is on — tap to hear other players':'Deafen — mute other players';
@@ -5365,7 +5374,9 @@ updateMicBtn();
 /* ---------- init: invite link ?room=K7P2X ---------- */
 (function init(){
   const params=new URLSearchParams(location.search);
-  const room=normalizeShortCode(params.get('room')||'');
+  const _rawRoom=params.get('room')||(location.hash.match(/room[=:\/]([A-Za-z0-9]{5})(?![A-Za-z0-9])/)||[])[1]||'';
+  const room=extractRoomCode(_rawRoom); /* BUILD 330 ?room=AB/ABC123 har reload par atka na rahe */
+  if(_rawRoom&&!room){try{history.replaceState(null,'',location.pathname)}catch(e){}toast('That invite link is not valid',4500)}
   if(room){
     if(identitySet&&myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),0)}
     else{$('homeStatus').textContent='You were invited to room '+room+'.';
@@ -5611,8 +5622,9 @@ document.addEventListener('visibilitychange',()=>{
     });
   });
   var bulb=document.getElementById('bulbZone');
+  if(store.get('bulbOff',false)){stage.classList.add('bulb-off');bulb.setAttribute('aria-pressed','false')} /* BUILD 330 bulb off reload par bhi rahe */
   function toggleBulb(){
-    var off=stage.classList.toggle('bulb-off');
+    var off=stage.classList.toggle('bulb-off');store.set('bulbOff',off);
     bulb.setAttribute('aria-pressed',String(!off));
     lastNote=0;
     if(off){note(660,.1,.3);setTimeout(function(){lastNote=0;note(440,.14,.3)},90)}
