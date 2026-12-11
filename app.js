@@ -3141,14 +3141,23 @@ function startMigrationReconnect(targetEpoch){
   migrationReconnectTimer=setInterval(attempt,2500);
 }
 function checkHostLost(){
-  if(isHost||!inRoom||intentionalLeave||hostLostSince||isMirrorTab)return; /* BUILD 311 mirror election me nahi */
+  if(isHost||!inRoom||intentionalLeave||hostLostSince)return;
+  /* BUILD 372: mirror tab (host ki dusri tab) pehle election se bahar
+     thi — host tab band hote hi bachi hui tab dead lobby me atak
+     jati thi ('Host controls are in your other tab', sab disabled),
+     phir reconnect attempts khatam hokar home gir jati thi aur room
+     kho jata tha (live test room 15064). Ab mirror election me sabse
+     aakhri rank par hai: asli guests pehle promote honge, koi guest
+     na ho to creator ki bachi tab khud host bankar room sambhalegi.
+     Explicit Leave par room-closed aakar mirror home jati hai, wahan
+     koi badlav nahi. */
   hostLostSince=Date.now();
   /* Election: players list me host ke baad pehla connected player
      successor hai — sab guests ek hi hisaab lagate hain. Successor
      bhi gaya ho to agla rank thodi der baad promote hoga. */
   const eligible=state?state.players.filter(p=>!p.host&&p.connected!==false):[];
   let rank=eligible.findIndex(p=>p.id===myId);
-  if(rank<0)rank=eligible.length;
+  if(rank<0)rank=eligible.length; /* BUILD 372 mirror/unknown = aakhri rank */
   startMigrationReconnect(knownHostEpoch+1);
   clearTimeout(migrationTimer);
   migrationTimer=setTimeout(()=>{
@@ -3185,6 +3194,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
       if(isNumericUid(_g)&&_g!==friendCode)joinFriendCodeOverride=_g}catch(e){}}
   stopMigrationReconnect();clearTimeout(migrationTimer);migrationTimer=null;hostLostSince=0;
   if(fullState)state=fullState;
+  isMirrorTab=false;if(state)delete state.mirror; /* BUILD 372 promoted mirror ab asal host hai, spectator flag na rahe */
   if(fullActions)actions=fullActions;
   if(secretKeys)secretRevealKeys=new Set(secretKeys);
   if(pendingBp)pendingBlueprintDrawer=pendingBp;
