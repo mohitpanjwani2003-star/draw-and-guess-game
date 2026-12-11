@@ -4597,3 +4597,7 @@ body.in-lobby #lobbyPanel{max-height:100%!important;overflow-y:auto!important}
 html,body,body.in-game-screen,body.in-lobby{height:auto!important;min-height:100%!important;
   overflow-y:auto!important;overflow-x:hidden!important;position:static!important}
 #screen-game:not(.hidden){height:auto!important;max-height:none!important;overflow:visible!important}
+
+/* BUILD 388: desktop lobby peeche safed canvas box. */
+body.in-lobby #canvasWrap{display:none!important}
+body.in-lobby #screen-game .canvas-panel{background:transparent!important}
