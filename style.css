@@ -4231,3 +4231,8 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .canvas-panel{min-height:0!important}
   #screen-game .game-grid{align-content:start!important}
 }
+
+/* BUILD 367 (Mohit): game me music button + duplicate Waiting bar
+   baar-baar aa raha tha. Music sirf home, lobby me ek hi Waiting. */
+body:not(.on-home) #musicBtn{display:none!important;visibility:hidden!important}
+body.in-lobby #screen-game .round-box{display:none!important}
