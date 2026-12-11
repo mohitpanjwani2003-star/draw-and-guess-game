@@ -4800,7 +4800,12 @@ function addChat(msg){
     const prefix=/^(\p{Extended_Pictographic}\s*)/u.exec(msg.text||'');
     displayText=(prefix?prefix[1]:'')+(isSelf?'You guessed the word':(msg.announceName||'Player')+' has guessed the word')+(msg.pointsSuffix||'!');
   }
-  if(msg.kind==='guess')div.innerHTML='<b>'+esc(msg.name)+':</b> '+esc(msg.text);
+  /* BUILD 331 (Mohit): guess/chat par bhi avatar dikhe */
+  const _avId=msg.fromId||msg.guesserId;
+  const _avP=_avId&&state&&state.players?state.players.find(x=>x.id===_avId):null;
+  const _avHtml=_avP?'<span class="msg-avatar">'+avatarSVG(_avP.avatar)+'</span>':'';
+  if(msg.kind==='guess')div.innerHTML=_avHtml+'<span class="msg-text"><b>'+esc(msg.name)+':</b> '+esc(msg.text)+'</span>';
+  else if(_avHtml)div.innerHTML=_avHtml+'<span class="msg-text">'+esc(displayText)+'</span>';
   else div.textContent=displayText;
   const wasNearBottom=chatNearBottom(box);
   box.appendChild(div);
@@ -5026,7 +5031,7 @@ function renderOverlay(s){
       .slice().sort((a,b)=>((((s.turnPoints&&s.turnPoints[b.id])||0)+((s._tpSettled&&s._tpSettled[b.id])||0))-(((s.turnPoints&&s.turnPoints[a.id])||0)+((s._tpSettled&&s._tpSettled[a.id])||0)))||((b.score||0)-(a.score||0)))
       .map(p=>{
       const pts=((s.turnPoints&&s.turnPoints[p.id])||0)+((s._tpSettled&&s._tpSettled[p.id])||0); /* BUILD 325 */
-      return `<div><span>${esc(p.name)}</span><span class="${pts>0?'plus':'zero'}">${pts>0?'+':''}${pts}</span></div>`;
+      return `<div><span class="tp-name"><span class="msg-avatar">${p.avatar?avatarSVG(p.avatar):''}</span>${esc(p.name)}</span><span class="${pts>0?'plus':'zero'}">${pts>0?'+':''}${pts}</span></div>`; /* BUILD 331 summary me bhi avatar */
     }).join('');
     ov.innerHTML='<h2>'+((s.lastWord||s.word)?'The word was <span style="color:#fde68a">'+esc(s.lastWord||s.word)+'</span>':(s.turnEndReason==='drawerLeft'?'Drawer left — turn ended':'Turn ended' /* BUILD 316 har word-less turn-end host-change nahi */))+'</h2>'+
       '<div>'+(s.guessed.length?'🎉 '+s.guessed.length+(s.guessed.length===1?' player':' players')+' guessed it!':'Nobody guessed it')+'</div>'+
