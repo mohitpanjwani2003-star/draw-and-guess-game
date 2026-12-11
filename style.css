@@ -3629,3 +3629,10 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
 #screen-home .site-links{position:absolute!important;left:50%;transform:translateX(-50%);
   bottom:calc(6px + env(safe-area-inset-bottom));z-index:5;width:max-content;max-width:96vw}
 #screen-home .menu-content{padding-bottom:46px!important}
+
+/* BUILD 290: footer artwork ke upar low-contrast tha, palette 'H' dhak raha
+   tha — glass pill background + bottom se thoda upar. */
+#screen-home .site-links{bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  background:rgba(16,24,52,.62)!important;backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.28);
+  border-radius:999px;padding:7px 16px!important;box-shadow:0 6px 20px rgba(5,10,30,.35)}
