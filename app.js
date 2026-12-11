@@ -1906,7 +1906,10 @@ function hostOnData(conn,data){
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
     if(JSON.stringify(data.actions)!==JSON.stringify(actions)){
-      actions=data.actions;redoStack=[];redrawAll();updateUndoRedoBtns();scheduleHostSnapshot();
+      /* BUILD 244: redoStack clear mat karo — host ka redo mirror guest
+         drawer ke relayed Redo ke liye chahiye; periodic sync (1.5s)
+         use mita deta tha, isliye Redo fail hota tha. */
+      actions=data.actions;redrawAll();updateUndoRedoBtns();scheduleHostSnapshot();
       Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:++actionsSeq})}catch(e){}}});
     }
   }
@@ -2712,7 +2715,16 @@ function guestOnData(data,conn){
     /* Stale snapshot (multi-broker par der se aaya purana actions) chalti
        drawing ko blank na kare: drawing phase me khaali snapshot ignore. */
     if(state&&state.phase==='drawing'&&actions.length&&incoming.length===0)return;
-    actions=incoming;redoStack=[];redrawAll();updateUndoRedoBtns()}
+    /* BUILD 244: drawer khud canvas ka source hai — host ka periodic
+       snapshot echo/stale ho sakta hai; use lagane se drawer ka naya
+       fill/clear/stroke revert ho jata tha aur redoStack clear hone se
+       Undo ke baad Redo 'Nothing to redo' deta tha (2 runs me confirm).
+       Drawer snapshot ignore kare; baaki ke liye redo sirf turn-reset
+       (khaali actions, drawing phase ke bahar) par clear ho. */
+    if(state&&state.phase==='drawing'&&state.drawerId===myId&&(actions.length||redoStack.length))return;
+    actions=incoming;
+    if(!(state&&state.phase==='drawing'))redoStack=[];
+    redrawAll();updateUndoRedoBtns()}
   else if(data.type==='sfx'&&sfx[data.name])sfx[data.name]();
   else if(data.type==='rejected'){const r=data.reason||'Could not join';leaveRoom();showScreen('home');toast(r)}
   else if(data.type==='kicked'){leaveRoom();showScreen('home');toast('You were voted out of the room')}
