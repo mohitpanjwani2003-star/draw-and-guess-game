@@ -352,6 +352,7 @@ function buttonSound(el){
   if(_id==='pauseoptionsbtn'){beep(831,.07,'sine',0,.55);beep(1109,.1,'sine',.06,.5);return} /* BUILD 312 Photo sound se alag */
   if(_id==='identityphotobtn'){beep(1047,.07,'triangle',0,.55);beep(1319,.1,'triangle',.06,.5);return}
   if(_id==='playbackarrow'){beep(392,.07,'sine',0,.5);beep(294,.1,'sine',.06,.5);return} /* BUILD 312 Back se alag */
+  if(_id==='recentjoinchip'){beep(494,.08,'sine',0,.55);beep(740,.1,'sine',.06,.5);return} /* BUILD 328 Recent chip = Join button sound tha */
   if(_id==='joinfriendbtn'){beep(587,.09,'sine',0,.6);beep(933,.12,'sine',.07,.6);return}
   if(_id==='chatnewbtn'){beep(1109,.07,'sine',0,.5);beep(1479,.09,'sine',.06,.45);return} /* BUILD 313 Vote Kick se hash collision tha */
   if(_id==='profilekick'){beep(466,.08,'triangle',0,.55);beep(311,.11,'triangle',.07,.5);return} /* BUILD 313 */
@@ -730,7 +731,7 @@ let isMirrorTab=false; // BUILD 245: ye tab khud mirror hai (host ki dusri tab) 
 let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0,lastStateAt=0; // BUILD 224: last state/tick (heartbeat se alag)
 let graceTimers={},lastSeenAt={};let lastStateSeq=0,lastActionsSeq=0,actionsSeq=0; // host: playerId -> timers / last heartbeat
 let isHost=false,inRoom=false,roomCode='',myId='';
-let hostEpoch=0,knownHostEpoch=0,hostLostSince=0,migrationTimer=null,migrationReconnectTimer=null,migrationTargetEpoch=0,demotingHost=false,createProbeToken=0;
+let hostEpoch=0,knownHostEpoch=0,hostLostSince=0,migrationTimer=null,migrationReconnectTimer=null,migrationTargetEpoch=0,demotingHost=false,createProbeToken=0,creatorMigratePayload=null; /* BUILD 328 reclaim migrate resend */
 let pendingHostAnnounceTimer=null,pendingHostAnnounceFrom=''; // BUILD 239
 let roomConfirmed=false,joinStartedAt=0,joinStateTimer=null,hostOpenTimer=null,peerUnavailableCount=0;
 function roomCodeForUid(uid){
@@ -2077,7 +2078,12 @@ function hostOnData(conn,data){
        host-migrate creator ko do, purana host guest bankar rejoin
        karega (demotingHost override UID, apni row/score reclaim). */
     if(validCode&&roomCodeForUid(validCode)===roomCode&&state._creatorReclaiming){
-      try{conn.send({type:'joined'})}catch(e){}return; /* dusra transport, migrate ja chuka */
+      /* BUILD 328: dusra transport pehle 'joined' laaye to creator winner
+         transport band kar deta tha aur host-migrate hamesha ke liye kho
+         jata tha (room bina host). Har join/confirm par migrate dobara bhejo. */
+      try{conn.send({type:'joined'})}catch(e){}
+      if(creatorMigratePayload)try{conn.send(creatorMigratePayload)}catch(e){}
+      return;
     }
     if(validCode&&_hostRow&&normalizeShortCode(_hostRow.friendCode)!==validCode&&
        roomCodeForUid(validCode)===roomCode&&!state._creatorReclaiming){
@@ -2097,10 +2103,12 @@ function hostOnData(conn,data){
         if(data.avatar)_cr.avatar=cleanAvatar(data.avatar);
         _cr.connected=true;
       }else{
+        const _rec=recalledScore(state,validCode,data.name); /* BUILD 328 explicit-leave creator ka score 0 ho jata tha */
         _cr={id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:cleanAvatar(data.avatar||avatar),
-          friendCode:validCode,score:0,wins:0,likes:0,dislikes:0,host:false,mic:false,voiceId:'',connected:true};
+          friendCode:validCode,score:_rec?_rec.score:0,wins:_rec?_rec.wins:0,likes:_rec?_rec.likes:0,dislikes:_rec?_rec.dislikes:0,host:false,mic:false,voiceId:'',connected:true};
         state.players.push(_cr);
-        if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer))state.order.push(conn.peer);
+        if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer)&&
+           !(state.drawnKeys||[]).includes(validCode))state.order.push(conn.peer); /* BUILD 328 is round draw kar chuka creator dobara nahi */
       }
       const _epoch=hostEpoch+1;
       const _full=JSON.parse(JSON.stringify(state));
@@ -2114,15 +2122,22 @@ function hostOnData(conn,data){
       Object.entries(guestConns).forEach(([id,c])=>{
         if(id!==conn.peer)try{c.send({type:'host-changing',epoch:_epoch,successorId:conn.peer})}catch(e){}
       });
+      creatorMigratePayload={type:'host-migrate',state:_full,actions:actions,actionsSeq:actionsSeq,secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,epoch:_epoch};
       try{conn.send({type:'joined'})}catch(e){}
-      try{conn.send({type:'host-migrate',state:_full,actions:actions,actionsSeq:actionsSeq,secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,epoch:_epoch})}catch(e){}
+      try{conn.send(creatorMigratePayload)}catch(e){}
+      /* BUILD 328: creator promote hi na ho (tab band) to flag hamesha
+         atka rehta tha — 25s baad saaf, agli koshish phir reclaim karegi. */
+      setTimeout(()=>{if(state&&state._creatorReclaiming){delete state._creatorReclaiming;creatorMigratePayload=null}},25000);
       /* Purana host ab guest: creator ke host banne ka time do, phir
-         demote-join (override UID se apni row reclaim hogi). */
-      setTimeout(()=>{
-        if(!inRoom||intentionalLeave)return;
+         demote-join (override UID se apni row reclaim hogi).
+         BUILD 328: roomActionBusy par demote chup-chaap gir jata tha — retry. */
+      const _demote=attempt=>{
+        if(!inRoom||intentionalLeave||!isHost)return;
+        if(roomActionBusy&&attempt<6){setTimeout(()=>_demote(attempt+1),1500);return}
         demotingHost=true;
         try{joinRoom(roomCode)}finally{demotingHost=false}
-      },600);
+      };
+      setTimeout(()=>_demote(0),600);
       return;
     }
     if(validCode&&_hostRow&&normalizeShortCode(_hostRow.friendCode)===validCode){
@@ -3081,7 +3096,12 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
   /* BUILD 226: apne hi deterministic code par guest se host bane ho to
      stored guest UID effective identity rakho (heartbeat/demote ke liye). */
   const _creatorReclaim=!!(fullState&&fullState.players&&fullState.players.some(p=>p.host&&normalizeShortCode(p.friendCode)===normalizeShortCode(friendCode)));
-  if(_creatorReclaim)joinFriendCodeOverride=''; /* BUILD 327 creator apni asli UID se host */
+  if(_creatorReclaim){joinFriendCodeOverride='';
+    /* BUILD 328: reclaim jis transport se trigger hua wahi row id hai;
+       myId dusre transport ka ho to apni host row connected=false reh
+       jati thi aur drawer hone par word-choice UI hi nahi aata tha. */
+    if(fullState.hostId)myId=fullState.hostId;
+  } /* BUILD 327 creator apni asli UID se host */
   else if(roomCode===roomCodeForUid(friendCode)&&
      (!isNumericUid(joinFriendCodeOverride)||joinFriendCodeOverride===friendCode)){
     try{const _g=sessionStorage.getItem('dg2_guestUid_'+roomCode)||'';
@@ -4503,6 +4523,21 @@ function bpArtFor(word){
     if(/s$/.test(base)&&!/ss$/.test(base))cands.push(base.slice(0,-1));
     let hex=null;for(const c of cands){if(m[c]){hex=m[c];break}}
     if(!hex){const en=bpEnglishFor(word);if(en)hex=m[en.toLowerCase()]}
+    /* BUILD 328: 62 pool words + custom multi-word ('hot air balloon',
+       'red car') polygon fallback par girte the. Synonym/part-word se
+       asli OpenMoji art lao — aakhri meaningful word pehle try karo. */
+    if(!hex){
+      const _syn={fridge:'1F9CA',refrigerator:'1F9CA',fan:'1FAAD',waterfall:'1F30A',
+        ostrich:'1F9A9',postman:'1F4EE',safari:'1F3DC',labyrinth:'1F9ED',table:'1FA91'};
+      if(_syn[base])hex=_syn[base];
+      else{
+        const _parts=base.split(' ').filter(w=>w.length>=3&&!['the','and','with','for'].includes(w));
+        for(let i=_parts.length-1;i>=0&&!hex;i--){
+          const w=_parts[i];
+          hex=m[w]||_syn[w]||(w.endsWith('s')?m[w.slice(0,-1)]:null)||null;
+        }
+      }
+    }
     return hex?'assets/blueprint/'+hex+'.svg':null;
   });
 }
@@ -4878,7 +4913,7 @@ function renderState(s){
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
-      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><span class="p-score">${effScore(p)} pts</span></span>
+      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
     li.onclick=()=>{try{const _h=[...(p.id+'|'+(p.name||''))].reduce((a,c)=>a+c.charCodeAt(0),0),_f=560+(_h%18)*37; /* BUILD 313 rank-based: tied players ek sound, rank badle to sound badle */beep(_f,.07,'sine',0,.45);beep(_f*1.33,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 309 har player row alag */ /* BUILD 277: player-row click sound */
@@ -4943,7 +4978,7 @@ function renderOverlay(s){
      body me, baaki phases me wapas canvasWrap me. */
   if(s.phase==='podium'){if(ov.parentElement!==document.body)document.body.appendChild(ov)}
   else if(ov.parentElement===document.body){const _cw=$('canvasWrap');if(_cw)_cw.appendChild(ov)}
-  const _dr0=s.players.find(p=>p.id===s.drawerId);const osig=s.phase+'|'+(isHost?'H':'G')+'|'+s.drawerId+'|'+(_dr0?_dr0.name+'/'+(_dr0.avatar?_dr0.avatar.style+'/'+(_dr0.avatar.photo?_dr0.avatar.photo.length+_dr0.avatar.photo.slice(-16):''):''):'')+'|' /* BUILD 306 choosing par drawer name/avatar badle to overlay stale rehta tha */+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score+':'+(p.connected!==false?1:0)+':'+p.name+':'+(p.avatar?p.avatar.style:'')).join(',')+'|'+JSON.stringify(s.turnPoints||{}) /* BUILD 318 podium rename/avatar/points stale nahi */ /* BUILD 286: connected badle to podium re-render */;
+  const _dr0=s.players.find(p=>p.id===s.drawerId);const osig=s.phase+'|'+(isHost?'H':'G')+'|'+(isMirrorTab?'M':'')+myId+'|'+s.drawerId+'|' /* BUILD 328 mirror flip par stale choose buttons */+(_dr0?_dr0.name+'/'+(_dr0.avatar?_dr0.avatar.style+'/'+(_dr0.avatar.photo?_dr0.avatar.photo.length+_dr0.avatar.photo.slice(-16):''):''):'')+'|' /* BUILD 306 choosing par drawer name/avatar badle to overlay stale rehta tha */+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score+':'+(p.connected!==false?1:0)+':'+p.name+':'+(p.avatar?p.avatar.style:'')).join(',')+'|'+JSON.stringify(s.turnPoints||{}) /* BUILD 318 podium rename/avatar/points stale nahi */ /* BUILD 286: connected badle to podium re-render */;
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
