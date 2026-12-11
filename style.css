@@ -3997,3 +3997,16 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .players-panel,#screen-game .chat-panel{
     height:min(30dvh,270px)!important;max-height:min(30dvh,270px)!important}
 }
+
+/* BUILD 345 (Mohit voice): typing/keyboard par frame abhi bhi crush.
+   Phone width par hamesha phone grid — landscape/short-height 3-column
+   rule phone par kabhi nahi chalega, keyboard ho ya na ho. */
+@media(max-width:900px){
+  #screen-game .game-grid{display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+    grid-template-areas:"canvas canvas" "players chat"!important;gap:4px!important}
+  #screen-game .canvas-panel{grid-area:canvas!important;width:100%!important}
+  #screen-game .players-panel{grid-area:players!important;width:auto!important}
+  #screen-game .chat-panel{grid-area:chat!important;width:auto!important}
+}
