@@ -1359,7 +1359,12 @@ function joinRoom(code){
       if(seq!==joinProbeSeq)return;
       if(found){setRoomBusy(false);startJoinRoom(clean)}
       else if(attempt<2)_probeJoin(attempt+1);
-      else{setRoomBusy(false);if(recentJoinCode===clean)clearRecentJoinCode();clearRoomUrlParam();toast('This room does not exist — taking you home',4500);showScreen('home',false)}
+      else{setRoomBusy(false);if(recentJoinCode===clean)clearRecentJoinCode();
+        /* BUILD 251: galat/nonexistent code Join input me pre-filled reh
+           jata tha — dobara Join kholo to wahi galat code dikhta tha.
+           Fail par input clear (Recent chip waisa hi rahega). */
+        const _ji=$('joinCodeInput');if(_ji)_ji.value='';renderRecentJoinCode();
+        clearRoomUrlParam();toast('This room does not exist — taking you home',4500);showScreen('home',false)}
     },1600);
   };
   _probeJoin(1);
