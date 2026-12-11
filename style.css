@@ -3400,3 +3400,12 @@ input::placeholder,textarea::placeholder{font-weight:600;opacity:.65}
 
 /* BUILD 268: invite link uppercase nahi dikhega (join code wala uppercase sirf code input ke liye) */
 .lobby-share-row input{text-transform:none!important;letter-spacing:0!important}
+
+/* BUILD 269: avatar sir tilt sach me dikhe (frames ka tilt bahut halka tha,
+   chhote size par dikhai nahi deta tha) — pose frame ke saath halka rotate,
+   shake nahi. Dropdown zyada transparent glass (blur wahi 14px). */
+.dg-av img{transform:scale(1.07);transition:opacity .45s ease,transform .6s ease}
+.dg-av[data-frame="left"] .dg-f-left{transform:scale(1.07) rotate(-4deg) translateX(-1.5%)}
+.dg-av[data-frame="right"] .dg-f-right{transform:scale(1.07) rotate(4deg) translateX(1.5%)}
+.glass-select-menu,body.in-lobby .glass-select.open .glass-select-menu{
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%),rgba(28,36,92,.72)!important}
