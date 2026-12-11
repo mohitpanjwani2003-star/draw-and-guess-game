@@ -96,7 +96,7 @@ let _hostSnapTimer=null;
 function saveHostSnapshotNow(){
   if(!isHost||!state||!roomCode)return;
   const snap={code:roomCode,ts:Date.now(),state:state,actions:actions,
-    secretKeys:[...secretRevealKeys],pendingBlueprintDrawer:pendingBlueprintDrawer};
+    secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer}; /* BUILD 312 kick-ban refresh par bhi */
   try{sessionStorage.setItem('dg2_hostSnap',JSON.stringify(snap))}
   catch(e){try{snap.actions=[];sessionStorage.setItem('dg2_hostSnap',JSON.stringify(snap))}catch(e2){}}
 }
@@ -223,7 +223,7 @@ function guestName(){return 'Player'+String(100+Math.floor(Math.random()*900))}
 if(/^Guest ?\d{4,5}$/.test(myName)){myName=guestName();store.set('name',myName)}
 function renderIdentity(){
   const st=$('usernameStatus');
-  if(st)st.textContent='This is saved on this device — you will not be asked again.';
+  if(st)st.textContent=''; /* BUILD 312 device-saved line hatayi (Mohit) */
   renderAvatar();
 }
 function setUsername(name,announce){
@@ -356,6 +356,9 @@ function buttonSound(el){
   if(_id==='undobtn'){beep(659,.07,'triangle',0,.5);beep(494,.09,'triangle',.06,.5);return}
   if(_id==='redobtn'){beep(494,.07,'triangle',0,.5);beep(659,.09,'triangle',.06,.5);return}
   if(_id==='playwithfriendbtn'){beep(622,.09,'triangle',0,.6);beep(933,.12,'triangle',.07,.6);return}
+  if(_id==='pauseoptionsbtn'){beep(831,.07,'sine',0,.55);beep(1109,.1,'sine',.06,.5);return} /* BUILD 312 Photo sound se alag */
+  if(_id==='identityphotobtn'){beep(1047,.07,'triangle',0,.55);beep(1319,.1,'triangle',.06,.5);return}
+  if(_id==='playbackarrow'){beep(392,.07,'sine',0,.5);beep(294,.1,'sine',.06,.5);return} /* BUILD 312 Back se alag */
   if(_id==='joinfriendbtn'){beep(587,.09,'sine',0,.6);beep(933,.12,'sine',.07,.6);return}
   /* BUILD 285: same-sound groups alag kiye (Mohit: har button ka alag sound) */
   /* BUILD 299: class-name collisions — redo par undo sound (undo-redo-btn), dropdown pick=open (glass-select-option), copy-invite=invite, Play Again=PLAY, Options Done=Options */
@@ -404,7 +407,7 @@ function buttonSound(el){
   else if(/brush/.test(t)){beep(740,.07,'triangle',0,.5);beep(988,.09,'triangle',.06,.5)}
   else if(/swatch|color|colour|#/.test(t)){const _h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(420+(_h%26)*32,.07,'sine',0,.5) /* BUILD 307 26 colours alag note */}
   else if(/tool/.test(t)){beep(988,.06,'triangle',0,.45)}
-  else if(/custom words|summary/.test(t)){beep(740,.07,'triangle',0,.5);beep(988,.1,'triangle',.06,.5)} /* BUILD 309 */
+  else if(/custom words|summary/.test(t)){beep(587,.07,'triangle',0,.5);beep(784,.1,'triangle',.06,.5)} /* BUILD 312 Brush sound se alag */
   else if(/like/.test(t)&&!/dislike/.test(t)){beep(784,.08,'sine',0,.55);beep(988,.1,'sine',.07,.55)}
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
   else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(480+(h%24)*30,.07,'triangle',0,.52)}
@@ -800,7 +803,7 @@ function rememberScore(st,pl){
   if(!st||!pl||!st.gameId)return;
   st.scoreMemory=st.scoreMemory||{};
   const code=normalizeShortCode(pl.friendCode);
-  const _tk=st.gameId+'|'+st.round+'|'+st.turnIdx; /* BUILD 311 drawer id badle to double guess/rate */
+  const _tk=st.gameId+'|'+st.round+'|'+(st.turnSeq||0); /* BUILD 312 turnIdx leave/rejoin par repeat hota tha: double points + agle turn word leak */
   const entry={gameId:st.gameId,uid:isShortCode(code)?code:'',name:pl.name||'',
     score:pl.score||0,wins:pl.wins||0,likes:pl.likes||0,dislikes:pl.dislikes||0,
     guessedKey:(st.guessed&&st.guessed.includes(pl.id))?_tk:'',
@@ -1259,7 +1262,7 @@ function createRoom(codeOverride,opts){
   if(!_snap)clearHostSnapshot();
   if(_snap){
     state=_snap.state;actions=Array.isArray(_snap.actions)?_snap.actions:[];
-    secretRevealKeys=new Set(Array.isArray(_snap.secretKeys)?_snap.secretKeys:[]);
+    secretRevealKeys=new Set(Array.isArray(_snap.secretKeys)?_snap.secretKeys:[]);kickedKeys=new Set(Array.isArray(_snap.kickedKeys)?_snap.kickedKeys:[]); /* BUILD 312 */
     const _age=Math.min(Date.now()-_snap.ts,120000);
     if(['choosing','drawing','turnEnd','podium'].includes(state.phase)&&state.endsAt>_snap.ts)
       state.endsAt+=_age;
@@ -1663,7 +1666,7 @@ function scheduleGuestReconnect(){
     leaveRoom(true);showScreen('home',false);
     return;
   }
-  if(reconnectAttempts>=40&&roomConfirmed){
+  if(reconnectAttempts>=40&&roomConfirmed&&!(lastHostPong&&Date.now()-lastHostPong<20000)){ /* BUILD 312 host zinda hai to lobby guest home nahi */
     setConnStatus('');setRoomBusy(false);
     toast('Room not found — check the code, or host may have left.');
     leaveRoom(true);showScreen('home',false);
@@ -1711,7 +1714,7 @@ function leaveRoom(silent){
       mirrorConns.forEach(c=>{try{c.send({type:'host-changing',epoch:_epoch,successorId:_succ.id})}catch(e){}}); /* BUILD 311 mirror ko bhi batao */
       Object.entries(guestConns).forEach(([id,c])=>{
         try{
-          if(id===_succ.id)c.send({type:'host-migrate',state:_full,actions:actions,actionsSeq:actionsSeq,secretKeys:[...secretRevealKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,epoch:_epoch});
+          if(id===_succ.id)c.send({type:'host-migrate',state:_full,actions:actions,actionsSeq:actionsSeq,secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,epoch:_epoch} /* BUILD 312 */);
           else c.send({type:'host-changing',epoch:_epoch,successorId:_succ.id});
           _sentLeave=true;
         }catch(e){}
@@ -2008,13 +2011,25 @@ function hostOnConnection(conn){
   conn.on('error',_gone);
 }
 function playerById(id){return state?state.players.find(p=>p.id===id):null}
+function revivePlayer(p){ /* BUILD 312 ping/adopt revive bhi join wala cap + order repair follow kare */
+  if(p.connected!==false)return true;
+  if(state.players.filter(x=>x.connected!==false).length>=state.settings.maxPlayers)return false;
+  p.connected=true;
+  if(state.phase!=='lobby'&&state.phase!=='podium'){
+    if(!state.order.includes(p.id))state.order.push(p.id);
+    const _oi=state.order.indexOf(p.id),_dk=normalizeShortCode(p.friendCode)||p.id;
+    if(_oi>=0&&_oi<state.turnIdx&&!(state.drawnKeys||[]).includes(_dk)){state.order.splice(_oi,1);state.order.push(p.id);state.turnIdx--}
+  }
+  return true;
+}
 function hostOnData(conn,data){
   if(!state||!data)return;
   lastSeenAt[conn._playerId||conn.peer]=Date.now();
   if(data.type==='ping'){ /* BUILD 291: wapas aaya player ping karta raha par 60s grace timer use kick kar deta tha, lobby freeze */
     const _pp=playerById(conn._playerId||conn.peer);
     if(_pp&&!_pp.host&&!conn._mirror&&_pp.connected===false){
-      guestConns[_pp.id]=conn;conn._playerId=_pp.id;_pp.connected=true;
+      if(!revivePlayer(_pp)){try{conn.send({type:'rejected',reason:'Room is full'})}catch(e){}return} /* BUILD 312 9th player revive band */
+      guestConns[_pp.id]=conn;conn._playerId=_pp.id;
       if(graceTimers[_pp.id]){clearTimeout(graceTimers[_pp.id]);delete graceTimers[_pp.id]}
       if(graceTimers[_pp.id+'-drawer']){clearTimeout(graceTimers[_pp.id+'-drawer']);delete graceTimers[_pp.id+'-drawer']}
       try{conn.send({type:'state',state:sanitizedState(_pp.id)})}catch(e){}
@@ -2170,7 +2185,7 @@ function hostOnData(conn,data){
     /* BUILD 204: naya mid-game joiner current word guess nahi kar
        chuka — stale guessed entry ho to word leak hoga, hata do. */
     state.guessed=state.guessed.filter(id=>id!==conn.peer&&state.players.some(x=>x.id===id)); /* BUILD 270 stale guessed id drawer bonus na badhaye */
-    {const _tk=state.gameId+'|'+state.round+'|'+state.turnIdx; /* BUILD 311 */
+    {const _tk=state.gameId+'|'+state.round+'|'+(state.turnSeq||0); /* BUILD 312 */
      if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!state.guessed.includes(conn.peer))state.guessed.push(conn.peer);
      if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote)state.rated[conn.peer]=_rec.ratedVote;}
     broadcastChat({kind:'join',fromId:conn.peer,text:String(data.name||'Player').slice(0,16)+' joined the room!'}); /* BUILD 287: raw huge name broadcast band */
@@ -2192,6 +2207,7 @@ function hostOnData(conn,data){
      freeze (timer/canvas/hint stale). Zinda conn ko adopt karke fresh
      state+actions turant bhejo. Mirror/host row kabhi adopt nahi. */
   if(!p.host&&!conn._mirror&&_cur!==conn){
+    if(p.connected===false&&!revivePlayer(p))return; /* BUILD 312 cap/order */
     guestConns[p.id]=conn;conn._playerId=p.id;p.connected=true;
     /* BUILD 291: adopt hue active player ko stale grace timer kick na kare */
     if(graceTimers[p.id]){clearTimeout(graceTimers[p.id]);delete graceTimers[p.id]}
@@ -2222,7 +2238,10 @@ function hostOnData(conn,data){
   }
   else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
   else if(data.type==='mic'){const _mic=!!data.on,_vid=data.voiceId?String(data.voiceId).slice(0,64):p.voiceId; /* BUILD 291: voiceId uncapped + spam par har baar full broadcast */
-    if(p.mic!==_mic||p.voiceId!==_vid){const _mn=Date.now();if(p._micAt&&_mn-p._micAt<800&&p.voiceId===_vid)return;p._micAt=_mn;p.mic=_mic;p.voiceId=_vid;broadcastState()}} /* BUILD 294 mic toggle spam */
+    if(p.mic!==_mic||p.voiceId!==_vid){const _mn=Date.now();
+      if(p._micAt&&_mn-p._micAt<800&&p.voiceId===_vid){ /* BUILD 312 throttle par drop nahi, latest state queue — badge stale rehta tha */
+        clearTimeout(p._micTimer);p._micTimer=setTimeout(()=>{if(state&&playerById(p.id)===p&&p.mic!==_mic){p._micAt=Date.now();p.mic=_mic;broadcastState()}},850);return}
+      p._micAt=_mn;p.mic=_mic;p.voiceId=_vid;broadcastState()}} /* BUILD 294 mic toggle spam */
   else if(data.type==='profile'){const _now2=Date.now();if(p._profAt&&_now2-p._profAt<1000)return;p._profAt=_now2;
     const _n=String(data.name||'').trim().slice(0,16);if(_n)p.name=_n;if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()}
   else if(data.type==='rate')handleRate(p,data.up);
@@ -2326,7 +2345,7 @@ function broadcastState(){
   const _succ=state.players.find(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open);
   if(_succ){
     const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word), /* BUILD 305 successor guesser ko current word backup se leak nahi */
-      secretKeys:[...secretRevealKeys],pendingBlueprintDrawer:pendingBlueprintDrawer};
+      secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer}; /* BUILD 312 */
     const _h=_succ.id+'|'+JSON.stringify(_bk);
     if(_h!==_lastBackupHash){_lastBackupHash=_h;
       try{guestConns[_succ.id].send({type:'host-backup',backup:_bk})}catch(e){}}
@@ -2513,6 +2532,7 @@ function startChoosing(){
   if(state.turnIdx>=state.order.length){nextRoundOrPodium();return}
   state.drawerId=state.order[state.turnIdx];
   {const _dp=playerById(state.drawerId);const _dk=_dp?(normalizeShortCode(_dp.friendCode)||_dp.id):'';state.drawnKeys=state.drawnKeys||[];if(_dk&&!state.drawnKeys.includes(_dk))state.drawnKeys.push(_dk)} /* BUILD 294: leave+rejoin par dusra turn nahi */
+  state.turnSeq=(state.turnSeq||0)+1; /* BUILD 312 har turn ki alag pehchan */
   state.phase='choosing';state.word=null;state.guessed=[];state.turnPoints={};state.revealed=[];state.rated={};
   state.usedWords=state.usedWords||[];
   state.wordRefreshUsed=false;
@@ -2943,7 +2963,7 @@ function cancelHostLost(){
   hostLostSince=0;clearTimeout(migrationTimer);migrationTimer=null;
   stopMigrationReconnect();setConnStatus('');
 }
-function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
+function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
   if(isHost||!inRoom||intentionalLeave)return;
   if(!state&&!fullState){hostLostSince=0;return} /* BUILD 309 state hi nahi aaya to election dobara try ho, guest hamesha atka rehta tha */
   /* BUILD 275: guest ka actionsSeq ~0 rehta hai; promoted host wahi seq
@@ -2961,6 +2981,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
   if(fullActions)actions=fullActions;
   if(secretKeys)secretRevealKeys=new Set(secretKeys);
   if(pendingBp)pendingBlueprintDrawer=pendingBp;
+  if(Array.isArray(kicked))kicked.forEach(k=>kickedKeys.add(k)); /* BUILD 312 vote-kick ban host transfer par bhi */
   /* BUILD 286: net-drop election (fullState nahi) par host-backup se
      customWords/usedWords/12345 keys/6789 queue wapas lao. */
   if(!fullState&&hostBackup){
@@ -2972,6 +2993,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
       hostBackup.secretKeys.forEach(k=>secretRevealKeys.add(k));
     if(hostBackup.pendingBlueprintDrawer&&!pendingBlueprintDrawer)
       pendingBlueprintDrawer=hostBackup.pendingBlueprintDrawer;
+    if(Array.isArray(hostBackup.kickedKeys))hostBackup.kickedKeys.forEach(k=>kickedKeys.add(k)); /* BUILD 312 */
   }
   if(!secretKeys){
     /* Apna 12345 reveal on tha to naye host ke roop me bhi on rakho. */
@@ -3095,7 +3117,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
 function guestOnData(data,conn){
   if(!data)return;
   if(isHost&&(data.type==='state'||data.type==='joined'||data.type==='tick'))return; // purane host ka data ignore
-  if(data.type==='host-migrate'){if(data.actionsSeq)actionsSeq=Math.max(actionsSeq,data.actionsSeq);promoteToHost(data.state,data.secretKeys,data.epoch,data.actions,data.pendingBlueprintDrawer);return}
+  if(data.type==='host-migrate'){if(data.actionsSeq)actionsSeq=Math.max(actionsSeq,data.actionsSeq);promoteToHost(data.state,data.secretKeys,data.epoch,data.actions,data.pendingBlueprintDrawer,data.kickedKeys);return}
   if(data.type==='host-changing'){
     addChat({kind:'system',text:'Host is leaving — a new host is coming, the game will continue!'});
     if(lastHostPong)lastHostPong=Math.min(lastHostPong,Date.now()-27000); /* BUILD 311 migrate kho jaye to 35s freeze nahi, ~8s me election */
@@ -3221,7 +3243,7 @@ function guestOnData(data,conn){
   else if(data.type==='sfx'&&sfx[data.name])sfx[data.name]();
   else if(data.type==='rejected'){const r=data.reason||'Could not join';leaveRoom(true);if(quickPlayFallback())return;showScreen('home');toast(r)} /* BUILD 286 fallback */
   else if(data.type==='kicked'){quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home');toast('You were voted out of the room')}
-  else if(data.type==='room-closed'){quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home',false);toast('Host left — room closed')}
+  else if(data.type==='room-closed'){leaveRoom(true);if(quickPlayFallback())return;quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('Host left — room closed')} /* BUILD 312 QP guest seedha home nahi, agla room try */
 }
 function sendToHost(msg){
   if(isHost){ // host acts locally through same handlers
@@ -3368,7 +3390,7 @@ function applyAction(action,fromGuest){
   if(!action||typeof action!=='object')return;
   /* BUILD 299: kharab action (fill bina pt / seg bina a-b) actions me ghus kar har redrawAll crash karta tha — pehle validate, phir push/relay */
   const _fin=v=>v&&isFinite(v.x)&&isFinite(v.y);
-  if(!['seg','segs','fill','clear','undo','redo','image'].includes(action.kind))return;
+  if(!['seg','segs','fill','clear','undo','redo','image','undo-bp'].includes(action.kind))return; /* BUILD 312 */
   if(action.kind==='seg'&&!(_fin(action.a)&&_fin(action.b)))return;
   if(action.kind==='fill'&&!_fin(action.pt))return;
   if(action.kind==='segs'&&!Array.isArray(action.pts))return;
@@ -3377,7 +3399,10 @@ function applyAction(action,fromGuest){
   if(actions.length>4000&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear')return;
   // host receives drawer actions; guests receive relayed actions.
   // Undo/redo are relayed like any action, so every canvas stays in sync.
-  if(action.kind==='undo'){
+  if(action.kind==='undo-bp'){ /* BUILD 312 Draw Again sirf purani auto drawing hataye, manual strokes bachein */
+    actions=actions.filter(x=>!x.bp&&!(x.strokeId&&String(x.strokeId).startsWith('auto-')));
+    redoStack=[];redrawAll();
+  }else if(action.kind==='undo'){
     // remove last stroke group / fill / clear, keep it for redo
     if(actions.length){
       const last=actions[actions.length-1];
@@ -3413,7 +3438,7 @@ function applyAction(action,fromGuest){
 function emitAction(action){
   if(isHost)applyAction(action,false);
   else{ // guest drawer: draw locally now, host relays (host echo would double-draw segments harmlessly; skip echo by stroke id check not needed for lines)
-    if(action.kind==='undo'||action.kind==='redo'){applyAction(action,false)}
+    if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){applyAction(action,false)} /* BUILD 312 */
     else{redoStack=[];actions.push(action);if(action.kind!=='segs')renderAction(action);updateUndoRedoBtns()}
     if(hostConn&&hostConn.open)hostConn.send({type:'action',action:action});
   }
@@ -4052,6 +4077,7 @@ lemonade:'juice',icecube:'ice',pingpong:'paddle',ferriswheel:'ferriswheel',
 fishingrod:'fishingrod',testtube:'testtube'};
 Object.assign(BP_ALIASES,{birthday:'cake',cheeseburger:'burger',rowboat:'boat',sushiroll:'sushi',swimmingpool:'swimmingpool',vacuumcleaner:'vacuum',washingmachine:'washingmachine',hangglider:'hangglider',jetski:'jetski',spacestation:'spacestation',rollercoaster:'rollercoaster',playgroundslide:'playground',junglegym:'playground',trafficlightpole:'trafficlight',tromboneslide:'trombone',vacuumhose:'vacuum',washingline:'laundry',fruitbasket:'apple',fruitsalad:'apple',gardenhose:'sprinkler',kitchengarden:'garden',vegetablegarden:'garden',rhino:'rhinoceros',rhinohorn:'rhinoceros',sweetcorn:'sweetcorn',corn:'sweetcorn',gemstone:'diamond',emerald:'emerald',alligator:'crocodile',labyrinth:'labyrinth',maze:'maze',supernova:'star',comet:'star',meteor:'star',spaceship:'rocket',sleigh:'sled',caravan:'camel',reef:'coral',oasis:'island',dunes:'desert',volcanoeruption:'volcano',lava:'volcano',crystal:'diamond',pirateship:'ship',ghostship:'ship',treasurechest:'treasure',wizardspellbook:'book',spellbook:'book',potion:'bottle',cauldron:'pot',broom:'broom',wand:'wand',magicwand:'wand',saxophone:'trumpet',flute:'harmonica',accordion:'harmonica',banjo:'guitar',ukulele:'guitar',harp:'guitar',cello:'violin',microphone:'megaphone',speaker:'megaphone',radio:'tv',televisionremote:'tv',remotecontrol:'tv',smartphone:'phone',mobilephone:'phone',telephonebooth:'phone',phonebooth:'phone',laptopcomputer:'laptop',desktop:'computer',printer:'computer',camera2:'camera',videocamera:'camera',moviecamera:'camera',telescopelens:'telescope',microscope:'telescope',binocular:'binoculars',sunglass:'glasses',eyeglass:'glasses',swimminggoggles:'glasses',goggles:'glasses',helmet:'hat',partyhat:'hat',strawhat:'hat',sunhat:'hat',tophat:'hat',cowboyhat:'cowboy',safarihat:'hat',pilothat:'hat',uniform:'shirt',sweater:'shirt',tanktop:'shirt',pajamas:'shirt',rainboots:'shoe',winterboots:'shoe',joggingshoes:'shoe',slippers:'shoe',sneakers:'shoe',sandals:'shoe',highheels:'shoe',necklacechain:'necklace',pearlnecklace:'necklace',earrings:'earring',bracelet:'ring',weddingring:'ring',goldmedal:'medal',trophycup:'trophy',soccergoal:'football',footballgoal:'football',tennisracket:'tennis',pingpong:'tennis',tabletennis:'tennis',baseballbat:'baseball',golfclub:'golf',skateboardramp:'skateboard',surfboardfin:'surfboard',snowboard:'surfboard',skilift:'mountain',iceskating:'snow',figureskating:'snow',swimmingcap:'hat',diving:'scubadiver',scuba:'scubadiver',snorkel:'scubadiver',lifeguard:'swimmingpool',waterpark:'swimmingpool',pool:'swimmingpool',beachumbrella:'umbrella',picnicblanket:'blanket',blanket:'blanket',quilt:'blanket',pillow:'bed',mattress:'bed',sofa:'chair',couch:'chair',armchair:'chair',officechair:'chair',studentdesk:'table',teacherdesk:'table',dinnertable:'table',desk:'table',wardrobe:'cupboard',cabinet:'cupboard',bookshelf:'book',library:'book',bookstore:'book',classroom:'school',chalkboard:'school',whiteboard:'school',homework:'book',notebookpage:'book',newspaper:'book',magazine:'book',photoalbum:'camera',passport:'book',ticket:'book',map:'book',treasuremap:'treasure',compass:'clock',watchstrap:'watch',pocketwatch:'watch',alarmclock:'clock',wallclock:'clock',clocktower:'castle',lighthousebeam:'lighthouse',windmillblades:'windmill',watermill:'windmill',ferris:'ferriswheel',carouselhorse:'carousel',bumpercars:'car',racecar:'car',sportscar:'car',policecar:'car',taxi:'car',yellowtaxi:'car',limousine:'car',ambulance2:'truck',firetruck2:'truck',garbagetruck:'truck',dumptruck:'truck',towtruck:'truck',pickuptruck:'truck',schoolbusstop:'bus',tourbus:'bus',doubledecker:'bus',tramcar2:'train',bullet:'train',locomotive:'train',steamtrain:'train',toytrain:'train',railwaytrack:'train',traintrack:'train',trainstation:'train',subway:'train',monorail:'train',cablecar:'train',motorcycle2:'bicycle',motorbike2:'bicycle',scooter:'bicycle',tricyclewheel:'tricycle',unicycle:'bicycle',wheelchair:'chair',stroller:'chair',shoppingcart:'bag',shoppingbag:'bag',schoolbag:'backpack',suitcase:'bag',luggage:'bag',handbag2:'bag',purse:'bag',wallet:'bag',briefcase:'bag',toolbox:'box',giftbox2:'gift',presentbox2:'gift',cardboardbox:'box',treasurebox:'treasure',jewelrybox:'ring',musicbox:'piano',jackinthebox:'box',piggybankcoin:'pig',coin:'medal',silvercoin:'medal',goldcoin:'medal',bank:'hospital',postoffice:'postman',mailbox:'postman',mailboxflag:'postman',letter:'envelope',envelope:'book',stamp:'book',package:'box',parcel:'box',delivery:'truck'});
 Object.assign(BP_ALIASES,{fairground:'ferriswheel',goalkeeper:'football',halloweenmask:'ghost',hangingplant:'flower',headband:'hat',hikingtrail:'mountain',insectnet:'butterfly',keychain:'key',makeupbrush:'paintbrush',marblerun:'ball',marchband:'drum',measuringtape:'triangleruler',netball:'basketball',oilpainting:'easel',olivebranch:'leaf',orchard:'tree',parkingmeter:'car',peppermill:'bottle',rockclimbing:'climbingwall',rooftiles:'house',sausageroll:'bread',sciencelab:'testtube',seedpacket:'flower',sockpuppet:'socks',sodacan:'bottle',sofacushion:'chair',soldier:'superhero',studentdesk2:'table',thanksgivingdinner:'turkey',theatermask:'cartoon',todaynewspaper:'book',trafficcone:'hat',tugboat:'boat',tulip:'flower',tunnel:'bridge',turkey:'chicken',tvantenna:'tv',typewriter:'keyboard',umbrellastand:'umbrella',underwatercave:'underwater',uniformcap2:'hat',vase:'flower',vaseflowers:'flower',vegetablebasket:'carrot',velvetcurtain:'curtain',ventfan:'fan',violinbow:'violin',volcanoash:'volcano',volleyballnet:'volleyball',votingbooth:'box',waffleiron:'waffle',wagonwheel:'wheel',walkingstick:'cane',wallclock2:'clock',walnuttree:'tree',wardrobe2:'cupboard',warship2:'ship',watchstrap2:'watch',waterbottle:'bottle',waterfallpool:'waterfall',watergun:'gun',wavepool:'swimmingpool',waxcandle:'candle',weathervane:'windmill',weddingdress:'dress',weightlifting:'dumbbell',wheelbarrowwheel:'wheelbarrow',whistle:'megaphone',whiteboard2:'school',wildflower2:'flower',windsock:'windmill',wineglass2:'wineglass',wintergloves:'gloves',wirefence:'fence',wizardhat2:'wizardhat',wolf:'dog',wolfhowl:'dog',woodenchair:'chair',woodenspoon:'spoon',woolscarf:'scarf',workbench:'table',worldglobe:'globe',worm:'snake',wrappingpaper:'gift',wreath:'flower',wrench2:'pliers',yarnball:'ball',yogamat:'blanket',yogurt:'cup',yoyo:'ball',zebracrossing:'zebra',zipperjacket:'jacket',zoogate:'elephant',yardsale:'shop',drumstick:'chicken',flagpole:'flag',ratatouille:'mouse',archaeologist:'detective',metamorphosis:'butterfly',photosynthesis:'leaf',rainforest:'jungle',spacestationmodule:'spacestation',secretpassage:'door',medieval:'castle',tournament:'castle',spygadget:'detective',fingerprint:'hand',bankvault:'treasure',escaperoom:'door',trapeze:'carousel',ventriloquist:'puppet',shadowpuppetry:'puppet',hotspring:'waterfall',bungee:'bridge',skydiving:'skydiver',hanggliding:'hangglider',paragliding:'parachute',rockclimbingwall:'climbingwall',fishingtournament:'fishingrod',figureskating:'snow',gymnastics:'superhero',weightliftingchampion:'dumbbell',marathon:'road',triathlon:'bicycle',archery:'dartboard',fencing:'sword',boxing:'gloves',wrestling:'superhero',karate:'superhero',judo:'superhero',taekwondo:'superhero',sumo:'superhero',bull:'cow',rodeo:'cowboy',horseracing:'horse',camelcaravan2:'camel',slothhanging:'sloth',seahorsereef:'seahorse',cheetahsprint:'cheetah',alligatorbayou:'crocodile',deepocean:'underwater',bioluminescent:'jellyfish',goldrush:'treasure',oilrig:'factory',solarpanelfield:'solarpanel',hydroelectric:'dam',nuclear:'factory',artificialintelligence:'robot',virtualreality:'glasses',hologram:'robot',timemachineportal:'timemachine',alienspaceship:'ufo',ufoabduction:'ufo',phoenixrising:'phoenix',sphinxriddle:'sphinx',ancienttemple:'pyramid',lostcity:'jungle',atlantis:'underwater',eldorado:'treasure',shangrila:'mountain',camelot:'castle',excalibur:'sword',holygrail:'trophy',dragontreasure:'dragon',wizardtower:'castle',enchantedforest:'forest',magiccarpet:'blanket',genie:'lamp',flyingcarpet:'blanket',invisiblecloak:'ghost',shrinkingpotion:'bottle',growingpotion:'bottle',lovepotion:'bottle',crystalball:'ball',tarot:'book',palmreading:'hand',hypnosis:'spinningtop',levitation:'magicwand',sawinglady:'magicwand',cardtrick:'magicwand',coinmagic:'medal',rabbithat:'rabbit',escapeartist:'handcuffs',contortionist:'superhero',juggling:'ball',unicycle:'bicycle',stiltwalker:'superhero',marchingband:'drum',orchestra:'violin',opera:'microphone',ballet:'dress',breakdance:'superhero',salsa:'dress',tango:'dress',flamenco:'dress',bellydancer:'dress',hula:'dress',samba:'dress',masquerade:'cartoon',venetian:'boat',mardigras:'crown',halloweencostume:'ghost',christmassanta:'christmastree',easteregg:'egg',birthdaysurprise:'cake',weddingceremony:'cake',newyear:'fireworks',valentine:'heart',thanksgivingfeast:'turkey',picnicblanket2:'blanket',barbecue:'campfire',farmersmarket:'shop',bakery:'cake',coffeeshop:'cup',sushichef:'sushi',pizzaoven:'pizza',burgerjoint:'burger',icecreamtruck:'icecream',candystore:'candy',chocolatefactory:'chocolate',cheesewheel:'pizza',winevineyard:'grapes',teaplantation:'leaf',riceterrace:'mountain',wheatfield:'cornfield',sunflowerfield:'flower',lavenderfield:'flower',tulipgarden:'flower',cherryblossom:'flower',autumnmaple:'leaf',wintersnow:'snowman',springrain:'rain',summerbeach:'beach',monsoon:'rain',thunderstormlightning:'thunderstorm',rainbowwaterfall:'rainbow',foggymountain:'mountain',desertsand:'desert',oasispalm:'island',canyon:'mountain',clifflighthouse:'lighthouse',harborfishing:'harbor',marina:'yacht',airport:'airplane',trainstationplatform:'train',subwaytunnel:'train',busstop:'bus',taxicity:'car',trafficjam:'car',roadtrip:'car',campingtent:'tent',fishingdock:'fishingrod',huntingcabin:'house',skiresort:'mountain',beachlifeguard:'beach',swimmingpool2:'swimmingpool',waterpark2:'swimmingpool',amusementpark:'ferriswheel',rollercoasterloop:'rollercoaster',arcade:'computer',pinball:'ball',clawmachine:'robot',photobooth:'camera',movietheater:'tv',driveintheater:'tv',concert:'guitar',musicfestival:'guitar',dj:'headphones',karaoke:'microphone',comedy:'microphone',magicshow:'magicwand',puppettheater:'puppet',shadowtheater:'puppet',streetperformer:'guitar',busker:'guitar',graffiti:'paintbrush',mural:'paintbrush',sculpture:'statue',museum:'dinosaur',artgallery:'easel',librarybooks:'book',bookstorereading:'book',classroomchalkboard:'school',sciencelaboratory:'testtube',chemistry:'testtube',physics:'atom',astronomy:'telescope',weatherstation:'cloud',greenhouseplant:'greenhouse',botanical:'flower',zooanimal:'elephant',aquarium:'fish',planetarium:'star',observatory:'telescope',lighthousestorm:'lighthouse',windmilltulip:'windmill',watermill2:'windmill',stonebridge:'bridge',suspensionbridge:'bridge',drawbridge:'castle',tunnelmountain:'bridge',damreservoir:'dam',canallock:'boat',portcargo:'ship',shipyard:'ship',oiltanker:'ship',cargocontainer:'ship',cruiseship:'ship',sailboatregatta:'boat',fishingtrawler:'ship',submarinesonar:'submarine',aircraftcarrier:'ship',fighterjet:'airplane',helicopterrescue:'helicopter',hotairballoonbasket:'balloon',blimp:'balloon',parachutelanding:'parachute',glider:'hangglider',seaplane:'airplane',vintagesteam:'train',bullettrain:'train',cablecarmountain:'train',funicular:'train',monorailcity:'train',tramstreet:'train',rickshaw:'bicycle',cameldesert:'camel',elephantjungle:'elephant',horsecarriage:'horse',dogsled:'dog',reindeersleigh:'reindeer'});
+Object.assign(BP_ALIASES,{sleigh:'reindeer',flagpole:'castle',walkingstick:'broom',watergun:'wateringcan',dunes:'island',desertsand:'island',hydroelectric:'waterfall',damreservoir:'waterfall',physics:'testtube',bioluminescent:'jellyfish'}); /* BUILD 312 dead alias targets (template hi nahi tha) */
 /* BUILD 76: ek product ki multiple drawings — common words ki dusri,
    asal alag drawing. Refresh pehle ye cycle karega, phir transform variants. */
 const BP_ALT={
@@ -4160,7 +4186,7 @@ star:[_bpS('#f59e0b',6,[[62,14],[70,38],[94,38],[75,54],[82,78],[62,63],[42,78],
 function bpKeyFor(token){
   if(!token)return null;
   if(BP_TEMPLATES[token])return token;
-  if(BP_ALIASES[token]&&BP_TEMPLATES[BP_ALIASES[token]])return BP_ALIASES[token];
+  {let _a=token;for(let _i=0;_i<3;_i++){_a=BP_ALIASES[_a];if(!_a)break;if(BP_TEMPLATES[_a])return _a}} /* BUILD 312 alias chain (opera->microphone->megaphone) */
   const tries=[];
   if(token.endsWith('ies')&&token.length>4)tries.push(token.slice(0,-3)+'y');
   if(token.endsWith('es')&&token.length>4)tries.push(token.slice(0,-2));
@@ -4168,7 +4194,7 @@ function bpKeyFor(token){
   tries.push(token+'s');
   for(const t of tries){
     if(BP_TEMPLATES[t])return t;
-    if(BP_ALIASES[t]&&BP_TEMPLATES[BP_ALIASES[t]])return BP_ALIASES[t];
+    {let _a=t;for(let _i=0;_i<3;_i++){_a=BP_ALIASES[_a];if(!_a)break;if(BP_TEMPLATES[_a])return _a}}
   }
   return null;
 }
@@ -4389,10 +4415,10 @@ async function bpAutoDraw(){
   if(artSrc&&bpLoadImage(artSrc)._failed)artSrc=null; /* BUILD 309 fail image emit nahi, template fallback */
   if(artSrc){
     if(!bpOn||!canDraw()||bpWord!==word){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return}
-    if(bpAutoDrawn&&actions.length&&actions[actions.length-1].kind==='image')emitAction({kind:'undo'}); /* BUILD 305 Draw Again purani auto image replace, manual bache */
+    if(bpAutoDrawn)emitAction({kind:'undo-bp'}); /* BUILD 312 manual stroke ke baad bhi purani auto image stack nahi */
     const v=BP_ART_VARIANTS[bpVariantIdx%BP_ART_VARIANTS.length];
     bpAutoDrawn=true;
-    emitAction({kind:'image',src:artSrc,flip:v.flip,scale:v.scale});
+    emitAction({kind:'image',src:artSrc,flip:v.flip,scale:v.scale,bp:1}); /* BUILD 312 */
     const els=bpEnsureEls();
     if(els&&els.auto){els.auto.disabled=false;els.auto.textContent='\u2728 Draw Again'}
     return;
@@ -4406,7 +4432,7 @@ async function bpAutoDraw(){
   /* Pehle auto-draw ho chuka hai to purani auto drawing clear karke nayi
      variant banao, ghich-pich na ho. Drawer ki khud ki pehli drawing
      (auto se pehle wali) kabhi clear nahi hoti. */
-  if(bpAutoDrawn){emitAction({kind:'clear'});await _bpSleep(90)}
+  if(bpAutoDrawn){emitAction({kind:'undo-bp'});await _bpSleep(90)} /* BUILD 312 clear manual drawing bhi mita deta tha */
   bpAutoDrawn=true;
   for(const s of strokes){
     if(token!==bpAutoToken||!canDraw()||bpWord!==word)break;
@@ -4426,7 +4452,7 @@ async function bpAutoDraw(){
       const batch=pts.slice(i,Math.min(pts.length,i+CH+1));
       for(let j=1;j<batch.length;j++)
         drawSegment({x:batch[j-1][0],y:batch[j-1][1]},{x:batch[j][0],y:batch[j][1]},s.c,s.w);
-      emitAction({kind:'segs',strokeId:strokeId,pts:batch,colour:s.c,size:s.w});
+      emitAction({kind:'segs',strokeId:strokeId,pts:batch,colour:s.c,size:s.w,bp:1}); /* BUILD 312 */
       await _bpSleep(35);
     }
     if(s.f&&token===bpAutoToken&&canDraw()){
