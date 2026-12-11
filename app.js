@@ -424,7 +424,7 @@ function buttonSound(el){
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
   else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(480+(h%24)*30,.07,'triangle',0,.52)}
 }
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"],') /* BUILD 338 slider/checkbox ka sound change handler se — label/direct tap ek jaisa, lamba drag double nahi */; /* BUILD 309 custom-words summary silent tha */if(!_t||_t.id==='bulbZone'||_t.id==='micBtn')return; /* BUILD 313 mic sound permission result ke baad, pehle nahi */if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"],') /* BUILD 338 slider/checkbox ka sound change handler se — label/direct tap ek jaisa, lamba drag double nahi */; /* BUILD 309 custom-words summary silent tha */if(!_t||_t.disabled||_t.id==='bulbZone'||_t.id==='micBtn')return; /* BUILD 362 disabled/guest control par beep nahi */ /* BUILD 313 mic sound permission result ke baad, pehle nahi */if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -1725,6 +1725,7 @@ function clearRoomUrlParam(){
   }catch(e){}
 }
 function leaveRoom(silent){
+  try{if(typeof bpHide==='function')bpHide()}catch(e){} /* BUILD 362 purana 6789 blueprint agli room me na aaye */
   if(!silent)_createReclaim=false; /* BUILD 338 ek Create ke baad har join host-reclaim na kare (silent internal leave reclaim-join ko na tode) */
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 stale reconnect timer nayi game me na ghuse */
   clearTimeout(pendingHostAnnounceTimer);pendingHostAnnounceTimer=null;pendingHostAnnounceFrom=''; // BUILD 239
@@ -1859,7 +1860,7 @@ $('howtoBtn').onclick=()=>{toggleHowto()};
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
   $('howtoBtn').setAttribute('aria-expanded','false');try{$('howtoBtn').focus()}catch(e){}};
 /* ===== Your Record: apni detail, isi device par save ===== */
-function myRecord(){let r=store.get('myRecord',{});if(!r||typeof r!=='object'||Array.isArray(r))r={};const n=v=>{v=Number(v);return isFinite(v)?v:0};return{games:n(r.games),wins:n(r.wins),likes:n(r.likes),dislikes:n(r.dislikes),_g:typeof r._g==='string'?r._g:'',_l:n(r._l),_d:n(r._d),_counted:typeof r._counted==='string'?r._counted:''}} /* BUILD 287 */
+function myRecord(){let r=store.get('myRecord',{});if(!r||typeof r!=='object'||Array.isArray(r))r={};const n=v=>{v=Number(v);return isFinite(v)?v:0};return{games:Math.max(n(r.games),n(r.wins)),wins:n(r.wins), /* BUILD 362 purana data: Won 4 Played 0 na dikhe */likes:n(r.likes),dislikes:n(r.dislikes),_g:typeof r._g==='string'?r._g:'',_l:n(r._l),_d:n(r._d),_counted:typeof r._counted==='string'?r._counted:''}} /* BUILD 287 */
 function trackMyRecord(s){
   if(!s||!s.players||!myId)return;
   const me=s.players.find(p=>p.id===myId);if(!me)return;
@@ -2703,6 +2704,7 @@ function chooseWord(p,word,force){
   state.word=word;state.phase='drawing';state.usedWords=state.usedWords||[];
   (state.choices||[word]).forEach(w=>{if(!state.usedWords.includes(w))state.usedWords.push(w)}); /* BUILD 335 unchosen options agle turn repeat na hon (refresh jaisa) */
   state.endsAt=Date.now()+state.settings.drawTime*1000;state.timeLeft=state.settings.drawTime;
+  if(!state.players.some(x=>x.id!==p.id&&x.connected!==false)){broadcastState();endTurn();return} /* BUILD 362 choosing me akela guesser gaya to drawer akela na draw kare */
   broadcastChat({kind:'system',text:p.name+' is drawing now!'});
   broadcastState();
   sendSecretToHolders();
@@ -2850,7 +2852,8 @@ function drawerPoints(){
   const _sum=state.guessed.reduce((a,id)=>a+((state.turnPoints&&state.turnPoints[id])||0)+((state._tpSettled&&state._tpSettled[id])||0),0); /* BUILD 334 rejoin guesser ke settled points bhi drawer avg me */
   const _avg=_sum/state.guessed.length;
   const _total=Math.max(state.guessed.length,state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false).length);
-  return Math.min(200,Math.round(_avg*0.5*(state.guessed.length/_total))); /* BUILD 347 drawer ko guesser ke barabar nahi, aadhe points (Mohit) */
+  const _minG=Math.min.apply(null,state.guessed.map(id=>((state.turnPoints&&state.turnPoints[id])||0)+((state._tpSettled&&state._tpSettled[id])||0)));
+  return Math.max(0,Math.min(200,_minG-1,Math.round(_avg*0.5*(state.guessed.length/_total)))); /* BUILD 362 drawer har guesser se kam (Mohit), late guesser se zyada nahi */
 }
 function endTurn(reason){
   if(state.phase==='turnEnd'||state.phase==='podium')return;
@@ -3071,8 +3074,7 @@ function handleRate(p,up){
      message sabko jaye); 800ms rate-limit spam rokta hai. */
   /* BUILD 345 like/dislike toggle spam: vote count hamesha update,
      chat message pehli baar ya 5s baad hi — 30 flip = 30 chat lines nahi. */
-  if(!_prev||!p._rateChatAt||_rn-p._rateChatAt>5000){p._rateChatAt=_rn;
-    broadcastChat({kind:'system',fromId:p.id,text:(up?'👍 ':'👎 ')+p.name+(up?' liked':' disliked')+' the drawing'});}
+  p._rateChatAt=_rn;broadcastChat({kind:'system',fromId:p.id,text:(up?'👍 ':'👎 ')+p.name+(up?' liked':' disliked')+' the drawing'}); /* BUILD 362 har like/dislike flip par message sabko (Mohit), 800ms limit spam rokta hai */
   broadcastState();
 }
 let kickVotes={};let kickedKeys=new Set(); /* BUILD 299: kick ke baad turant rejoin band */
@@ -3086,7 +3088,7 @@ function handleVoteKick(voter,targetId){
   {const _live=new Set(state.players.filter(x=>x.connected!==false).map(x=>normalizeShortCode(x.friendCode)||x.id));
    kickVotes[targetId]=new Set([...kickVotes[targetId]].filter(k=>_live.has(k)))}
   const _vk=normalizeShortCode(voter.friendCode)||voter.id; /* BUILD 299: leave+rejoin nayi id se dusra vote nahi */
-  if(kickVotes[targetId].has(_vk))return;
+  if(kickVotes[targetId].has(_vk)&&!voter.host)return; /* BUILD 362 vote karne wala host bane to direct kick chalega */
   kickVotes[targetId].add(_vk);
   const _n=state.players.filter(x=>x.connected!==false).length;const need=voter.host?1:(_n<=2?1:Math.floor(_n/2)+1); /* BUILD 348 host direct kick, vote nahi (Mohit) */
   broadcastChat({kind:'system',text:voter.host?('👑 Host kicked '+target.name):(voter.name+' is voting to kick '+target.name+' ('+kickVotes[targetId].size+'/'+need+')')});
@@ -3271,7 +3273,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
     if(state._waitReconnect==='podium')nextRoundOrPodium();else startChoosing();
   }else{
     if(['choosing','drawing','turnEnd','podium'].includes(state.phase))
-      state.endsAt=Math.max(state.endsAt||0,Date.now()+(state.phase==='podium'?8000:5000));
+      state.endsAt=(state.phase==='choosing'||state.phase==='drawing')?Date.now()+Math.max(5000,(state.timeLeft||0)*1000):Math.max(state.endsAt||0,Date.now()+(state.phase==='podium'?8000:5000)); /* BUILD 362 host-drop ke baad bacha time 5s par na kate */
     addChat({kind:'system',text:'Host changed — you are the host now, the game continues!'});
     broadcastState();
   }
@@ -4692,7 +4694,7 @@ function bpRefresh(){
   if(bpDrawing){bpDrawing=false;if(actions.some(x=>x.bp))emitAction({kind:'undo-bp'});bpAutoDrawn=false} /* BUILD 338 aadhi template drawing canvas par junk na bache */
   bpVariantIdx++;
   const els=bpEnsureEls();
-  if(token===bpAutoToken&&els&&els.auto){els.auto.disabled=false; /* BUILD 318 purani loop button enable na kare */
+  if(els&&els.auto) /* BUILD 362 token undefined tha, Refresh har baar crash */{els.auto.disabled=false; /* BUILD 318 purani loop button enable na kare */
     els.auto.textContent=bpAutoDrawn?'\u2728 Draw Again':'\u2728 Auto Draw'}
   bpDrawOverlay(bpWord);
 }
@@ -5188,7 +5190,7 @@ $('profileMute').onclick=()=>{
   openProfile(profilePlayer);
 };
 $('profileKick').onclick=()=>{
-  if(profilePlayer){sendToHost({type:'votekick',targetId:profilePlayer.id});toast(isHost?'Player kicked 🚫':'Vote kick sent 🗳️')}
+  if(profilePlayer){const _ok=sendToHost({type:'votekick',targetId:profilePlayer.id});toast(_ok?(isHost?'Player kicked 🚫':'Vote kick sent 🗳️'):'Could not send — check connection')} /* BUILD 362 jhootha kicked toast nahi */
   $('profileModal').classList.add('hidden');
 };
 /* ---------- voice chat (WebRTC mesh, one-way per direction) ----------
@@ -5204,8 +5206,8 @@ $('profileKick').onclick=()=>{
    4) Voice call player.id par jaati thi jo PeerJS id hai hi nahi (host
       'host-<code>', guest MQTT id) — ab voiceId (asal peer id) state me
       jaata hai. */
-const MIC_AUDIO={echoCancellation:{ideal:true},noiseSuppression:{ideal:true},
-  autoGainControl:{ideal:true},voiceIsolation:{ideal:true},
+const MIC_AUDIO={echoCancellation:{exact:true},noiseSuppression:{exact:true},
+  autoGainControl:{exact:true}, /* BUILD 362 ideal ignore hone par echo/chi-chi; exact fail par fallback hai */voiceIsolation:{ideal:true},
   suppressLocalAudioPlayback:{ideal:true},
   channelCount:{ideal:1},sampleRate:{ideal:48000},
   advanced:[{googEchoCancellation:true},{googNoiseSuppression:true},
@@ -5567,7 +5569,7 @@ document.addEventListener('visibilitychange',()=>{
       ev.stopPropagation(); /* BUILD 268: label click document-handler se turant band ho raha tha */
       if(select.disabled)return;
       /* BUILD 277: label click par bhi sound (value-button par tha, label par nahi) */
-      try{const _n=+btn.dataset.note||831;beep(_n,.07,'triangle',0,.5);beep(_n*1.5,.09,'triangle',.06,.45) /* BUILD 316 label=value ek hi sound */}catch(e){} /* BUILD 309 label sound = usi dropdown ka */
+      try{buttonSound(btn)}catch(e){} /* BUILD 362 label=value bilkul ek hi sound */ /* BUILD 309 label sound = usi dropdown ka */
       if(wrap.classList.contains('open')&&!menu.hidden)close();else open();
     },true);
     btn.addEventListener('click',function(ev){

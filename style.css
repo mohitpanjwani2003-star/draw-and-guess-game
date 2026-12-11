@@ -4178,9 +4178,23 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .players-panel,#screen-game .chat-panel{flex:0 0 calc(50% - 4px)!important;width:calc(50% - 4px)!important;max-width:calc(50% - 4px)!important}
 }
 
-/* BUILD 361 (Mohit photo): neeche dono glass sikude hue beech me gap.
+/* BUILD 362 (Mohit photo): neeche dono glass sikude hue beech me gap.
    Grid column hi aadhi width hai, panel usi ko poora bhare — har phone
    par side-by-side barabar, fixed size nahi. */
 @media(max-width:1024px){
   #screen-game .players-panel,#screen-game .chat-panel{width:100%!important;max-width:none!important;flex:none!important;justify-self:stretch!important;align-self:stretch!important}
 }
+
+/* BUILD 362: keyboard khulne par (chhoti height) canvas dvh-cap — Send/
+   guess screen ke bahar na jaye; landscape phone par bhi canvas height
+   cap taaki Players/Chat side-by-side neeche fit hon. Photo avatar ka
+   poori-image pulse band (Mohit: shake nahi). */
+@media(max-width:900px) and (orientation:portrait) and (max-height:640px){
+  #screen-game .canvas-wrap{width:min(100%,calc(36dvh*4/3))!important;margin-inline:auto!important}
+  #screen-game .players-panel,#screen-game .chat-panel{max-height:38dvh!important;overflow:hidden!important}
+}
+@media(orientation:landscape) and (max-height:500px){
+  #screen-game .canvas-wrap{width:min(100%,calc((100dvh - 190px)*4/3))!important;margin-inline:auto!important}
+  #screen-game .players-panel,#screen-game .chat-panel{max-height:34dvh!important;overflow:hidden!important}
+}
+.dg-av-photo{animation:none!important}
