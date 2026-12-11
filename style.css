@@ -4307,3 +4307,16 @@ body.on-home #screen-game{display:none!important}
   #screen-game .players-panel,#screen-game .chat-panel{
     height:min(36dvh,340px)!important;max-height:min(36dvh,340px)!important}
 }
+
+/* BUILD 375 (Mohit photo): canvas side inset + Guess phir gayab.
+   Canvas poori width, panels chhote, Guess sticky neeche pakka. */
+@media(max-width:1024px){
+  #screen-game .canvas-panel{padding:4px!important}
+  #screen-game .canvas-wrap{width:100%!important;max-width:100%!important;margin:0!important}
+  #screen-game canvas{width:100%!important;max-width:100%!important}
+  #screen-game .players-panel,#screen-game .chat-panel{
+    height:min(24dvh,220px)!important;max-height:min(24dvh,220px)!important;min-height:140px!important}
+  #screen-game .guess-form{position:fixed!important;left:6px!important;right:6px!important;
+    bottom:calc(6px + env(safe-area-inset-bottom))!important;z-index:999!important;
+    background:rgba(18,24,64,.92)!important;border-radius:16px!important;padding:6px!important}
+}
