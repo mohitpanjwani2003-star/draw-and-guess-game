@@ -3622,3 +3622,10 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
   text-shadow:0 1px 6px rgba(10,20,50,.55)}
 #screen-home .site-links,#screen-home .site-links a{color:rgba(255,255,255,.95)!important}
 .lobby-mode-note{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
+
+/* BUILD 288: footer links phir bhi home par nahi dikhe (flex column ke
+   neeche clip ho rahe the) — screen ke bottom par pin karo, dock ke
+   neeche jagah chhodo taaki overlap na ho. */
+#screen-home .site-links{position:absolute!important;left:50%;transform:translateX(-50%);
+  bottom:calc(6px + env(safe-area-inset-bottom));z-index:5;width:max-content;max-width:96vw}
+#screen-home .menu-content{padding-bottom:46px!important}
