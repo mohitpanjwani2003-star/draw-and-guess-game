@@ -154,7 +154,7 @@ const AVATAR_STYLES=[
 let _avPhase=0;
 function avatarSVG(a,size){
   a=cleanAvatar(a||avatar);
-  if(a.photo)return `<img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}>`;
+  if(a.photo)return `<span class="dg-av-photo"><img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}></span>`; /* BUILD 305 photo avatar bhi animated (gentle tilt, shake nahi) */
   const s=((a.style%16)+16)%16,ph=((s*137+(_avPhase++*61))%700)/100;
   return `<span class="dg-av" data-frame="normal" data-phase="${ph}" style="--ph:-${ph}s">`
     +`<img class="avatar-photo dg-f-normal" src="assets/avatar-${s}.jpg" alt="">`
@@ -630,7 +630,7 @@ function startMusic(){
   playChord();musicTimer=setInterval(playChord,4000);
 }
 $('musicInput').value=musicVolume;musicLabel();
-$('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic();const _mb=$('musicBtn');if(_mb){_mb.textContent=musicVolume>0?'🎶':'🎵';_mb.setAttribute('aria-pressed',musicVolume>0?'true':'false')}}; /* BUILD 301 icon sync */
+$('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic();const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted)?'true':'false') /* BUILD 305 muted par icon jhooth nahi */}}; /* BUILD 301 icon sync */
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()});
 try{startMusic()}catch(e){}
 setInterval(()=>{if(!document.body.classList.contains('on-home')&&currentScreen!=='settings'&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD 301 settings preview */
@@ -2299,7 +2299,7 @@ function broadcastState(){
      badlav par bhejo (hash), har broadcast par nahi. */
   const _succ=state.players.find(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open);
   if(_succ){
-    const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:state.usedWords||[],
+    const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word), /* BUILD 305 successor guesser ko current word backup se leak nahi */
       secretKeys:[...secretRevealKeys],pendingBlueprintDrawer:pendingBlueprintDrawer};
     const _h=_succ.id+'|'+JSON.stringify(_bk);
     if(_h!==_lastBackupHash){_lastBackupHash=_h;
@@ -2481,7 +2481,7 @@ function startChoosing(){
     _choosingWaitTries=0;_skipReconnectWait=false;
     broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
     backToLobby();return}
-  _choosingWaitTries=0;_skipReconnectWait=false;state._waitReconnect=null; /* BUILD 301 */
+  _choosingWaitTries=0;_skipReconnectWait=false;state._waitReconnect=null;clearTimeout(_choosingWaitTimer); /* BUILD 305 stale reconnect timer turn reset na kare */
   // skip players who left
   while(state.turnIdx<state.order.length&&(!playerById(state.order[state.turnIdx])||playerById(state.order[state.turnIdx]).connected===false))state.turnIdx++;
   if(state.turnIdx>=state.order.length){nextRoundOrPodium();return}
@@ -2596,7 +2596,7 @@ function handleGuess(p,text,replyConn){
   if(inGame&&_exactGuess&&(isDrawer||state.guessed.includes(p.id))){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
-  if(state.phase==='choosing'&&isDrawer&&(state.choices||[]).some(w=>
+  if(state.phase==='choosing'&&(state.choices||[]).some(w=> /* BUILD 305 12345 holder bhi choices chat me leak na kare */
       (' '+_normGuess+' ').includes(' '+String(w).toLowerCase()+' '))){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
@@ -2669,7 +2669,7 @@ function nextRoundOrPodium(){
       _choosingWaitTries=0;_skipReconnectWait=false;
       broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
       backToLobby();return}
-    _choosingWaitTries=0;_skipReconnectWait=false;state._waitReconnect=null;showPodium();return} /* BUILD 301 */
+    _choosingWaitTries=0;_skipReconnectWait=false;state._waitReconnect=null;clearTimeout(_choosingWaitTimer);showPodium();return} /* BUILD 305 */
   state.round++;state.turnIdx=0;state.drawnKeys=[]; /* BUILD 294 */
   state.order=state.order.filter(id=>playerById(id));
   // include anyone who joined mid-game at the end of order
@@ -3286,7 +3286,7 @@ function renderAction(a){
     const img=bpLoadImage(a.src);
     /* BUILD 275: image ready hone se pehle white-fill purani drawing
        mita deta tha (slow/404 SVG par sabka canvas blank). */
-    if(img._ready){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,board.width,board.height);
+    if(img._ready){ /* BUILD 305 manual drawing wipe nahi (pehle 6789 auto-draw sab mita deta tha) */
       const sc=Math.min(1.15,Math.max(0.5,Number(a.scale)||1));
       const size=Math.min(board.width,board.height)*0.92*sc;
       ctx.save();
@@ -3397,6 +3397,7 @@ setInterval(()=>{
   if(hostConn&&hostConn.open){_syncSig=_sig;_syncAt=_now;try{hostConn.send({type:'actions-sync',actions:actions})}catch(e){}}
 },1500);
 function flushPts(){
+  if(!canDraw()){pendingPts=[];return} /* BUILD 305 turn khatam ke baad held stroke leak nahi */
   if(!pendingPts.length)return;
   const pts=pendingPts;pendingPts=[];
   if(pts.length<2){
@@ -3433,7 +3434,7 @@ board.addEventListener('pointermove',e=>{
   lastPt=pt;
   if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},33); /* BUILD 293: 62->30 seg/sec, dikhne me same */
 });
-function endStroke(e){if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){flushPts();pendingPts=[];drawing=false;_activePointerId=null}}
+function endStroke(e){if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){if(canDraw())flushPts();pendingPts=[];drawing=false;_activePointerId=null}} /* BUILD 305 */
 board.addEventListener('pointerup',endStroke);
 board.addEventListener('pointercancel',endStroke);
 $('undoBtn').onclick=()=>{if(!canDraw())return;if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
@@ -4341,9 +4342,13 @@ const _bpSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function bpAutoDraw(){
   if(!bpOn||!canDraw())return;
   const word=bpWord;
+  const _tok=++bpAutoToken; /* BUILD 305 double-tap/refresh race: purani pending auto-draw cancel */
+  const _els0=bpEnsureEls();if(_els0&&_els0.auto)_els0.auto.disabled=true;
   const artSrc=await bpArtFor(word);
+  if(_tok!==bpAutoToken){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return}
   if(artSrc){
-    if(!bpOn||!canDraw()||bpWord!==word)return;
+    if(!bpOn||!canDraw()||bpWord!==word){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return}
+    if(bpAutoDrawn&&actions.length&&actions[actions.length-1].kind==='image')emitAction({kind:'undo'}); /* BUILD 305 Draw Again purani auto image replace, manual bache */
     const v=BP_ART_VARIANTS[bpVariantIdx%BP_ART_VARIANTS.length];
     bpAutoDrawn=true;
     emitAction({kind:'image',src:artSrc,flip:v.flip,scale:v.scale});
@@ -4352,7 +4357,7 @@ async function bpAutoDraw(){
     return;
   }
   const opts=bpOptions(word);
-  if(!opts.length)return;
+  if(!opts.length){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD 305 button stuck disabled nahi */
   const strokes=opts[bpVariantIdx%opts.length].strokes;
   const token=++bpAutoToken;
   const els=bpEnsureEls();
@@ -4460,7 +4465,7 @@ $('chatNewBtn').onclick=scrollChatToBottom;
 function addChat(msg){
   if(!msg||typeof msg!=='object')return; /* BUILD 287: huge peer chat DOM/broadcast DoS cap */
   msg.text=String(msg.text==null?'':msg.text).slice(0,500);msg.name=String(msg.name==null?'':msg.name).slice(0,24);
-  if(msg.fromId&&mutedPlayers.has(msg.fromId)&&msg.kind==='guess')return;
+  if(msg.fromId&&msg.kind==='guess'){const _mp=state&&state.players?state.players.find(x=>x.id===msg.fromId):null;const _mk=_mp?(normalizeShortCode(_mp.friendCode)||_mp.id):msg.fromId;if(mutedPlayers.has(msg.fromId)||mutedPlayers.has(_mk))return} /* BUILD 305 chat mute friendCode key se bhi */
   const box=$('chatBox'),div=document.createElement('div');
   div.className='msg '+(msg.kind==='guess'?'':msg.kind);
   let displayText=msg.text;
@@ -4758,7 +4763,7 @@ function openProfile(p){
   $('profileAvatar').innerHTML=avatarSVG(p.avatar);
   $('profileName').textContent=p.name+(p.id===myId?' (You)':'');
   $('profileMeta').textContent=p.score+' points'+(p.host?' · Host 👑':'');
-  $('profileMute').textContent=mutedPlayers.has(p.id)?'🔊 Unmute':'🔇 Mute';
+  $('profileMute').textContent=(mutedPlayers.has(p.id)||mutedPlayers.has(normalizeShortCode(p.friendCode)||p.id))?'🔊 Unmute':'🔇 Mute'; /* BUILD 305 */
   $('profileMute').style.display=p.id===myId?'none':'';
   $('profileKick').style.display=(p.id===myId||p.host)?'none':'';
   $('profileModal').classList.remove('hidden');
