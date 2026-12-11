@@ -194,19 +194,22 @@ function avatarSVG(a,size){
 /* Avatar frame animator: 7s cycle — normal, blink, sir left, normal,
    sir right, blink. Har avatar ka phase alag. */
 (function(){
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  /* BUILD 277: avatar live par static dikh raha tha (10s me ek bhi
+     blink/tilt nahi) — reduced-motion gate aur document.hidden check
+     animator ko band kar dete the. Mohit ko asli blink + sir tilt har
+     haal me dikhna chahiye: gate hataya, cycle 6s, blink lamba (0.4s),
+     tilt window bade. Poori image shake nahi, sirf frames badalte hain. */
   setInterval(()=>{
-    if(document.hidden)return;
     const t=performance.now()/1000;
     document.querySelectorAll('.dg-av').forEach(el=>{
-      const c=(t+parseFloat(el.dataset.phase||0))%7;
+      const c=(t+parseFloat(el.dataset.phase||0))%6;
       let f='normal';
-      if((c>0.9&&c<1.16)||(c>3.35&&c<3.61)||(c>6.0&&c<6.26))f='blink';
-      else if(c>=1.6&&c<3.0)f='left';
-      else if(c>=4.2&&c<5.6)f='right';
+      if((c>0.8&&c<1.2)||(c>3.4&&c<3.8))f='blink';
+      else if(c>=1.5&&c<3.1)f='left';
+      else if(c>=4.1&&c<5.7)f='right';
       if(el.dataset.frame!==f)el.dataset.frame=f;
     });
-  },90);
+  },60);
 })();
 function renderAvatar(){ const p1=$('avatarPreview'),p2=$('avatarPreview2');
   if(p1)p1.innerHTML=avatarSVG(); if(p2)p2.innerHTML=avatarSVG();
@@ -399,10 +402,14 @@ document.addEventListener('click',e=>{
   /* BUILD 213: pointerdown par click.wav baj chuka ho to click par
      dusra beep nahi — har button par double sound band. */
   if(b&&lastPointerSoundEl===b&&Date.now()-lastPointerSoundAt<600)return;
-  if(b){const t=(b.textContent||'')+' '+(b.className||'')+' '+(b.id||'');
-    if(/close|cancel|modal-x|wood-x|×/i.test(t))sfx.closeBtn();
-    else if(/back|leave/i.test(t))sfx.backBtn();
-    else sfx.click();}
+  /* BUILD 277: home hotspot apne pointerdown par sound baja kar dusre
+     button ko synthetic .click() bhejta tha — dedupe element match na
+     hone se dusra generic sound bhi bajta tha (double sound). Synthetic
+     click par pointer sound ke turant baad dusra sound nahi. */
+  if(b&&!e.isTrusted&&Date.now()-lastPointerSoundAt<600)return;
+  /* BUILD 277: keyboard (Enter/Space) se button chalao to bhi wahi
+     distinct buttonSound, sab par ek generic click nahi. */
+  if(b)buttonSound(b);
 },true); // capture: stopPropagation wale buttons (Menu) par bhi sound aaye
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest&&e.target.closest('button');
@@ -690,7 +697,7 @@ const HEADPHONE_SVG_ON='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" str
 const HEADPHONE_SVG_OFF='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="2.8" y="14" width="4.4" height="7" rx="2"/><rect x="16.8" y="14" width="4.4" height="7" rx="2"/><path d="M3.5 3.5l17 17" stroke="#ff5a5a" stroke-width="2.6"/></svg>';
 let deafened=false;
 let ratedThisTurn=null; /* 'up' | 'down' | null — is turn ka mera vote */
-let secretRevealKeys=new Set(); // host: code likhne wale players (friendCode/id), sirf unhi ko word private jayega
+let secretRevealKeys=new Set();let pendingBlueprintDrawer=null; /* BUILD 277: choosing me 6789 queue */ // host: code likhne wale players (friendCode/id), sirf unhi ko word private jayega
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
 function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const out=saved?Object.assign(base,saved):base;if(!['Easy','Medium','Hard'].includes(out.gameMode))out.gameMode='Medium';out.wordCount=3;out.maxPlayers=Math.min(8,Math.max(2,+out.maxPlayers||8));return out}
@@ -2299,6 +2306,7 @@ function chooseWord(p,word){
   broadcastChat({kind:'system',text:p.name+' is drawing now!'});
   broadcastState();
   sendSecretToHolders();
+  if(pendingBlueprintDrawer===p.id){pendingBlueprintDrawer=null;sendTo(p.id,{type:'blueprint',word:state.word})}
 }
 function hintSchedule(){
   // Reveal up to Hints letters at even fractions of draw time (all modes).
@@ -2363,6 +2371,12 @@ function handleGuess(p,text,replyConn){
   if(_norm==='6789'||_norm.replace(/ /g,'')==='6789'||_norm==='six seven eight nine'){
     if(state.phase==='drawing'&&state.word&&p.id===state.drawerId)
       sendTo(p.id,{type:'blueprint',word:state.word},replyConn);
+    else if(state.phase==='choosing'&&p.id===state.drawerId){
+      /* BUILD 277: word choose karne se pehle 6789 likha to pehle chup-chaap
+         swallow ho jata tha; ab queue — word choose hote hi blueprint jayega. */
+      pendingBlueprintDrawer=p.id;
+      sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🎨 Drawing suggestion will appear as soon as you pick a word.'}},replyConn);
+    }
     return;
   }
   const inGame=state.phase==='drawing';
@@ -4222,7 +4236,7 @@ function renderState(s){
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><span class="p-score">${effScore(p)} pts</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
-    li.onclick=()=>openProfile(p);
+    li.onclick=()=>{try{beep(698,.07,'sine',0,.45);beep(933,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 277: player-row click sound */
     ul.appendChild(li);
   });
   renderState._prevRankIdx=_newIdx;
@@ -4663,6 +4677,8 @@ document.addEventListener('visibilitychange',()=>{
       if(ev.target.closest&&ev.target.closest('.glass-select-btn'))return;
       ev.stopPropagation(); /* BUILD 268: label click document-handler se turant band ho raha tha */
       if(select.disabled)return;
+      /* BUILD 277: label click par bhi sound (value-button par tha, label par nahi) */
+      try{beep(831,.07,'triangle',0,.5);beep(1109,.09,'triangle',.06,.45)}catch(e){}
       if(wrap.classList.contains('open')&&!menu.hidden)close();else open();
     },true);
     btn.addEventListener('click',function(ev){

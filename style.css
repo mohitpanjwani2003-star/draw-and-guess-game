@@ -3430,3 +3430,18 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
   #lobbyPanel .lobby-actions{position:sticky;bottom:0;z-index:5;
     padding:8px 0 2px;background:linear-gradient(180deg,transparent,rgba(20,26,70,.88) 35%)}
 }
+
+/* BUILD 277: avatar blink/tilt reduced-motion par bhi dikhe (upar wale
+   reduced-motion rules frames ko normal par freeze kar dete the);
+   tilt zyada saaf (7deg) taaki chhote size par bhi dikhe, shake nahi. */
+.dg-av[data-frame="left"] .dg-f-left{transform:scale(1.1) rotate(-7deg) translateX(-2.5%)}
+.dg-av[data-frame="right"] .dg-f-right{transform:scale(1.1) rotate(7deg) translateX(2.5%)}
+@media(prefers-reduced-motion:reduce){
+  .dg-av img{transition:opacity .3s ease,transform .5s ease!important}
+  .dg-av[data-frame="normal"] .dg-f-normal,
+  .dg-av[data-frame="left"] .dg-f-left,
+  .dg-av[data-frame="right"] .dg-f-right,
+  .dg-av[data-frame="blink"] .dg-f-blink{opacity:1!important}
+  .dg-av[data-frame="left"] .dg-f-normal,.dg-av[data-frame="right"] .dg-f-normal,
+  .dg-av[data-frame="blink"] .dg-f-normal{opacity:0!important}
+}
