@@ -251,7 +251,7 @@ function saveIdentityFromPopup(){
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let toastTimer=null;
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3200)}
+function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),ms||3200)}
 async function copyText(text,msg){
   /* Toast FIRST: clipboard can hang/reject when the tab is not focused,
      and the user must always get instant feedback on the click. */
@@ -1345,7 +1345,11 @@ function joinRoom(code){
   /* Room exist hi nahi karta to Joining screen nahi dikhayenge:
      pehle host heartbeat probe, na mile to seedha home. */
   const seq=++joinProbeSeq;
-  toast('Checking the room…');
+  /* BUILD 249: probe ~6-7s leta hai, 'Checking' toast 3.2s me gayab
+     hokar dialog khaali/idle lagta tha — user dobara Join dabata tha.
+     Probe ke dauran button busy + toast poori der dikhe. */
+  setRoomBusy(true,'Checking…');
+  toast('Checking the room…',9000);
   /* BUILD 233: ek probe miss par seedha home mat bhejo — dusra probe
      bhi chalao (broker subset/der se connect par pehla miss ho sakta
      hai). Dono miss hon tabhi room nonexistent mano. */
@@ -1353,9 +1357,9 @@ function joinRoom(code){
     probeExistingHost(clean,-seq,(found,probeClients)=>{
       if(probeClients)probeClients.forEach(c=>{try{c.end(true)}catch(e){}});
       if(seq!==joinProbeSeq)return;
-      if(found)startJoinRoom(clean);
+      if(found){setRoomBusy(false);startJoinRoom(clean)}
       else if(attempt<2)_probeJoin(attempt+1);
-      else{if(recentJoinCode===clean)clearRecentJoinCode();clearRoomUrlParam();toast('This room does not exist — taking you home');showScreen('home',false)}
+      else{setRoomBusy(false);if(recentJoinCode===clean)clearRecentJoinCode();clearRoomUrlParam();toast('This room does not exist — taking you home',4500);showScreen('home',false)}
     },1600);
   };
   _probeJoin(1);
@@ -1675,7 +1679,7 @@ function quickPlay(){
     quickPlaySearching=true;
     closePlayPanel();
     setRoomBusy(true,'⚡ Finding a game…');
-    toast('⚡ Quick Play: looking for a public room…');
+    toast('⚡ Quick Play: looking for a public room…',15000); /* BUILD 249: search ~14s tak, toast pehle gayab hokar home khaali lagta tha */
     let done=false;const found=new Map();let clients=[];
     /* BUILD 235: Quick Play join-existing fix. Pehle pehla retained
        message (aksar purana/stale room) milte hi 600ms me finish ho
