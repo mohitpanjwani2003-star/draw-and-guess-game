@@ -4104,3 +4104,14 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .chat-msgs{overflow-y:auto!important}
   #screen-game .guess-row{position:relative!important;width:100%!important}
 }
+
+/* BUILD 353 (Mohit dusra Android phone): har phone par ek jaisa —
+   canvas poori width, player naam/points cut nahi, chat cut nahi. */
+@media(max-width:1024px){
+  #screen-game .canvas-wrap{width:100%!important;max-width:100%!important;margin-inline:0!important}
+  #screen-game .player-row{height:auto!important;min-height:44px!important;overflow:visible!important;align-items:center!important}
+  #screen-game .p-name,#screen-game .player-name{line-height:1.25!important;overflow:visible!important;white-space:nowrap}
+  #screen-game .p-points,#screen-game .player-points{line-height:1.25!important;overflow:visible!important}
+  #screen-game .chat-messages{overflow-y:auto!important}
+  #screen-game .players-panel,#screen-game .chat-panel{overflow:hidden!important}
+}
