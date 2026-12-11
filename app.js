@@ -4431,6 +4431,11 @@ document.addEventListener('visibilitychange',()=>{
   function enhanceSelect(select){
     if(!select||select.dataset.glassEnhanced)return;
     select.dataset.glassEnhanced='1';
+    /* BUILD 260: native select popup kabhi na khule — label/field par
+       click bhi wahi custom glass dropdown kholega. */
+    select.tabIndex=-1;select.setAttribute('aria-hidden','true');
+    select.addEventListener('mousedown',function(ev){ev.preventDefault()});
+    select.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation()});
     var wrap=document.createElement('span');
     wrap.className='glass-select';
     select.parentNode.insertBefore(wrap,select);
@@ -4482,6 +4487,14 @@ document.addEventListener('visibilitychange',()=>{
       });
       menu.appendChild(item);
     });
+    var _lab=select.closest?select.closest('label'):null;
+    if(_lab)_lab.addEventListener('click',function(ev){
+      if(ev.target.closest&&ev.target.closest('.glass-select-option'))return;
+      ev.preventDefault();
+      if(ev.target.closest&&ev.target.closest('.glass-select-btn'))return;
+      if(select.disabled)return;
+      if(menu.hidden)open();else close();
+    },true);
     btn.addEventListener('click',function(ev){
       ev.preventDefault();ev.stopPropagation();
       if(menu.hidden)open();else close();
