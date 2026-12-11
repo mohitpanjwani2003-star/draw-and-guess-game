@@ -405,7 +405,7 @@ function buttonSound(el){
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
   else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(480+(h%24)*30,.07,'triangle',0,.52)}
 }
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"]'); /* BUILD 309 custom-words summary silent tha */if(!_t||_t.id==='bulbZone'||_t.id==='micBtn')return; /* BUILD 313 mic sound permission result ke baad, pehle nahi */if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"],input[type="range"],input[type="checkbox"]') /* BUILD 316 slider/checkbox bhi alag sound */; /* BUILD 309 custom-words summary silent tha */if(!_t||_t.id==='bulbZone'||_t.id==='micBtn')return; /* BUILD 313 mic sound permission result ke baad, pehle nahi */if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -611,10 +611,10 @@ $('voiceAnnounceInput').onchange=e=>{voiceAnnouncements=e.target.checked;
   if(!voiceAnnouncements){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(err){}}
 };
 /* background music: original WebAudio loop, off by default */
-let musicTimer=null,musicStep=0,musicNodes=[];
+let musicTimer=null,musicStep=0,musicNodes=[],musicGain=null;function applyMusicGain(){try{if(musicGain&&audioCtx)musicGain.gain.setTargetAtTime(musicVolume/100*volume/100,audioCtx.currentTime,0.05)}catch(e){}} /* BUILD 316 slider turant asar, 4s chord wait nahi */
 function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)';$('musicInput').style.setProperty('--fill',musicVolume+'%')}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[]}
-function startMusic(keep){if(keep&&musicTimer)return; /* BUILD 311 slider drag par chord restart/stutter band */
+function startMusic(keep){if(keep&&musicTimer){applyMusicGain();return} /* BUILD 311 slider drag par chord restart/stutter band */
   stopMusic();if(musicVolume<=0||muted||volume<=0)return; /* BUILD 310 */
   if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))return; /* BUILD 309 game ke Options me music band */ /* BUILD 306: game me tap par zombie timer ban jata tha, home wapas aane par music silent reh jata tha */
   const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
@@ -628,9 +628,9 @@ function startMusic(keep){if(keep&&musicTimer)return; /* BUILD 311 slider drag p
         const o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type='sine';o.frequency.value=f;
         g.gain.setValueAtTime(0.0001,t);
-        g.gain.exponentialRampToValueAtTime(musicVolume/100*volume/100*0.07,t+0.4);
+        g.gain.exponentialRampToValueAtTime(0.07,t+0.4);
         g.gain.exponentialRampToValueAtTime(0.0001,t+4.2);
-        o.connect(g);g.connect(masterGain||audioCtx.destination);o.start(t);o.stop(t+4.3);musicNodes.push(o);o.onended=()=>{musicNodes=musicNodes.filter(n=>n!==o)}; /* BUILD 293: nodes leak band */
+        if(!musicGain){musicGain=audioCtx.createGain();musicGain.connect(masterGain||audioCtx.destination)}applyMusicGain();o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+4.3);musicNodes.push(o);o.onended=()=>{musicNodes=musicNodes.filter(n=>n!==o)}; /* BUILD 293: nodes leak band */
       });
     }catch(e){}
   };
@@ -976,7 +976,7 @@ function mqttPublishAll(clients,topic,obj,retain){
      4 broker x har segment = host phone par hazaaron publish+ack/sec.
      Control messages (join/state/chat) QoS1 hi rahenge. */
   const _t=(obj&&obj.msg&&obj.msg.type)||(obj&&obj.type)||'';
-  const _qos=['action','actions-sync','tick','ping','pong'].includes(_t)?0:1;
+  const _qos=['action','actions','actions-sync','tick','ping','pong'] /* BUILD 316 full-canvas resync QoS0, agla resync heal kare */.includes(_t)?0:1;
   clients.forEach(c=>{try{if(c.connected)c.publish(topic,payload,{qos:_qos,retain:!!retain})}catch(e){}});
 }
 /* Host migration (Mohit): host leave/net-drop par room band nahi hoga,
@@ -2397,7 +2397,7 @@ function validateCustomWords(raw,customOnly){
   const _secretNorm=w=>w.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   const bad=words.find(w=>w.length<1||w.length>32||!/[a-z0-9]/i.test(w)||['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(w))||['12345','6789'].includes(_secretNorm(w).replace(/ /g,''))); /* BUILD 293: '12 345'/'one two...' custom word kabhi guess hi nahi hota tha (secret intercept) */
   if(bad)return{words:[],error:['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(bad))||['12345','6789'].includes(_secretNorm(bad).replace(/ /g,''))?'"'+bad+'" cannot be a custom word — please use a different word.':'Each custom word must be 1-32 characters with letters or numbers: "'+bad.slice(0,40)+'" does not fit.'};
-  const _uniq=[...new Set(words.map(w=>w.toLowerCase().replace(/\s+/g,' ')))];
+  const _seenN=new Set();const _uniq=words.map(w=>w.toLowerCase().replace(/\s+/g,' ')).filter(w=>{const k=w.replace(/[^a-z0-9]/g,'');if(_seenN.has(k))return false;_seenN.add(k);return true}); /* BUILD 316 ice-cream/ice cream/icecream ek hi word */
   if(_uniq.length<10)return{words:[],error:'Minimum of 10 different custom words needed (you have '+_uniq.length+'). Separate words with commas.'};
   return{words:_uniq,error:''};
 }
@@ -2471,7 +2471,7 @@ function wordPool(){
 function pickWordChoices(exclude){
   const count=3;
   const banned=new Set([...(state.usedWords||[]),...(exclude||[])]);
-  let pool=[...new Set(wordPool())].filter(w=>!banned.has(w));
+  let pool=[...new Set(wordPool())].filter(w=>!banned.has(w));{const _sn=new Set();pool=pool.filter(w=>{const k=String(w).toLowerCase().replace(/[^a-z0-9]/g,'');if(_sn.has(k))return false;_sn.add(k);return true})} /* BUILD 316 choices me normalized duplicate nahi */
   if(pool.length<count){
     // Pool exhausted: allow words from earlier turns again, but never
     // repeat the options currently being replaced.
@@ -2657,9 +2657,9 @@ function handleGuess(p,text,replyConn){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏰ Time is up!'}},replyConn);return}
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&_exactGuess&&!(state.endsAt&&Date.now()>=state.endsAt)){ /* BUILD 294: deadline ke baad guess par points nahi */
     state.guessed.push(p.id);
-    const pts=100+Math.round(200*Math.min(1,Math.max(0,state.timeLeft)/state.settings.drawTime)); /* BUILD 314 host-transfer/restore par 300 se zyada points band */
+    const _rem=state.endsAt?Math.max(0,(state.endsAt-Date.now())/1000):Math.max(0,state.timeLeft);const pts=100+Math.round(200*Math.min(1,_rem/state.settings.drawTime)); /* BUILD 316 stale timeLeft (background host) par near-max points band, cap 300 */
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
-    broadcastChat({kind:'correct',text:p.name+' has guessed the word!',announceName:p.name,guesserId:p.id});
+    broadcastChat({kind:'correct',text:p.name+' has guessed the word!',pointsSuffix:' +'+pts+' pts!',announceName:p.name,guesserId:p.id}); /* BUILD 316 guessed message me points dikhein */
     broadcastState();
     if(allGuessed())endTurn();
     return;
@@ -3507,7 +3507,7 @@ board.addEventListener('pointermove',e=>{
   lastPt=pt;
   if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},33); /* BUILD 293: 62->30 seg/sec, dikhne me same */
 });
-function endStroke(e){if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){if(canDraw())flushPts();pendingPts=[];drawing=false;_activePointerId=null}} /* BUILD 305 */
+function endStroke(e){if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){if(flushTimer){clearTimeout(flushTimer);flushTimer=null} /* BUILD 316 stale timer agle quick stroke ke segments na khaye */ if(canDraw())flushPts();pendingPts=[];drawing=false;_activePointerId=null}} /* BUILD 305 */
 board.addEventListener('pointerup',endStroke);
 board.addEventListener('pointercancel',endStroke);
 $('undoBtn').onclick=()=>{if(!canDraw())return;if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
@@ -4429,7 +4429,7 @@ async function bpAutoDraw(){
   if(artSrc&&bpLoadImage(artSrc)._failed)artSrc=null; /* BUILD 309 fail image emit nahi, template fallback */
   if(artSrc){
     if(!bpOn||!canDraw()||bpWord!==word){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return}
-    if(bpAutoDrawn)emitAction({kind:'undo-bp'}); /* BUILD 312 manual stroke ke baad bhi purani auto image stack nahi */
+    if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-'))))emitAction({kind:'undo-bp'}); /* BUILD 316 Off->On ke baad duplicate auto-draw stack nahi */
     const v=BP_ART_VARIANTS[bpVariantIdx%BP_ART_VARIANTS.length];
     bpAutoDrawn=true;
     emitAction({kind:'image',src:artSrc,flip:v.flip,scale:v.scale,bp:1}); /* BUILD 312 */
@@ -4446,7 +4446,7 @@ async function bpAutoDraw(){
   /* Pehle auto-draw ho chuka hai to purani auto drawing clear karke nayi
      variant banao, ghich-pich na ho. Drawer ki khud ki pehli drawing
      (auto se pehle wali) kabhi clear nahi hoti. */
-  if(bpAutoDrawn){emitAction({kind:'undo-bp'});await _bpSleep(90)} /* BUILD 312 clear manual drawing bhi mita deta tha */
+  if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')))){emitAction({kind:'undo-bp'});await _bpSleep(90)} /* BUILD 316 */ /* BUILD 312 clear manual drawing bhi mita deta tha */
   bpAutoDrawn=true;
   for(const s of strokes){
     if(token!==bpAutoToken||!canDraw()||bpWord!==word)break;
@@ -4470,7 +4470,7 @@ async function bpAutoDraw(){
       await _bpSleep(35);
     }
     if(s.f&&token===bpAutoToken&&canDraw()){
-      emitAction({kind:'fill',pt:{x:s.f[1]/100,y:s.f[2]/100},colour:s.f[0]});
+      emitAction({kind:'fill',pt:{x:s.f[1]/100,y:s.f[2]/100},colour:s.f[0],bp:1}); /* BUILD 316 Draw Again par purane template fill blobs na bachein */
       await _bpSleep(60);
     }
   }
@@ -4623,7 +4623,7 @@ function renderState(s){
     const _turnKey=(s.gameId||'')+'|'+s.round+'|'+s.turnIdx+'|'+s.drawerId;
     if(renderState._canvasTurnKey!==_turnKey){
       renderState._canvasTurnKey=_turnKey;
-      if(actions.length){actions=[];redoStack=[];redrawAll();updateUndoRedoBtns()}
+      redoStack=[];if(actions.length){actions=[];redrawAll()}updateUndoRedoBtns() /* BUILD 316 pichhle turn ki drawing Redo se naye turn me nahi */
     }
   }
   // host must include hint display for guessers who cannot see word
@@ -4778,7 +4778,7 @@ function renderOverlay(s){
       const pts=(s.turnPoints&&s.turnPoints[p.id])||0;
       return `<div><span>${esc(p.name)}</span><span class="${pts>0?'plus':'zero'}">${pts>0?'+':''}${pts}</span></div>`;
     }).join('');
-    ov.innerHTML='<h2>'+((s.lastWord||s.word)?'The word was <span style="color:#fde68a">'+esc(s.lastWord||s.word)+'</span>':(s.turnEndReason==='drawerLeft'?'Drawer left — turn ended':'Host changed — turn ended'))+'</h2>'+
+    ov.innerHTML='<h2>'+((s.lastWord||s.word)?'The word was <span style="color:#fde68a">'+esc(s.lastWord||s.word)+'</span>':(s.turnEndReason==='drawerLeft'?'Drawer left — turn ended':'Turn ended' /* BUILD 316 har word-less turn-end host-change nahi */))+'</h2>'+
       '<div>'+(s.guessed.length?'🎉 '+s.guessed.length+(s.guessed.length===1?' player':' players')+' guessed it!':'Nobody guessed it')+'</div>'+
       '<div class="turn-points">'+rows+'</div>';
   }else if(s.phase==='podium'){
@@ -5240,7 +5240,7 @@ document.addEventListener('visibilitychange',()=>{
       ev.stopPropagation(); /* BUILD 268: label click document-handler se turant band ho raha tha */
       if(select.disabled)return;
       /* BUILD 277: label click par bhi sound (value-button par tha, label par nahi) */
-      try{const _n=+btn.dataset.note||831;beep(_n,.07,'triangle',0,.5);beep(_n*1.33,.09,'triangle',.06,.45)}catch(e){} /* BUILD 309 label sound = usi dropdown ka */
+      try{const _n=+btn.dataset.note||831;beep(_n,.07,'triangle',0,.5);beep(_n*1.5,.09,'triangle',.06,.45) /* BUILD 316 label=value ek hi sound */}catch(e){} /* BUILD 309 label sound = usi dropdown ka */
       if(wrap.classList.contains('open')&&!menu.hidden)close();else open();
     },true);
     btn.addEventListener('click',function(ev){
@@ -5261,7 +5261,7 @@ document.addEventListener('visibilitychange',()=>{
       else if(ev.key==='Home'){ev.preventDefault();items[0].focus()}
       else if(ev.key==='End'){ev.preventDefault();items[items.length-1].focus()}
       else if(ev.key==='Escape'){ev.preventDefault();close();btn.focus()}
-      else if(ev.key==='Tab'){close()} /* BUILD 311 Tab par menu open reh jata tha */
+      else if(ev.key==='Tab'){ev.preventDefault();close();btn.focus()} /* BUILD 316 Tab par focus gum nahi */ /* BUILD 311 Tab par menu open reh jata tha */
     });
     select.addEventListener('change',sync);
     select.addEventListener('glass-sync',sync); /* BUILD 156 */
