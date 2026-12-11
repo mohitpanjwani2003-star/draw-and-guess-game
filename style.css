@@ -3783,3 +3783,6 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px}
 /* BUILD 314: slider fill wapas (311 ne --fill uda diya tha), phone tap targets */
 input[type=range]{background:linear-gradient(90deg,#0a84ff,#5ee584 var(--fill,50%),rgba(255,255,255,.18) var(--fill,50%)) center/100% 8px no-repeat!important}
 @media(max-width:640px){#screen-game .palette .swatch{min-height:36px!important}#screen-game .brush-dot{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}}
+
+/* BUILD 317: lobby Game Mode note panel ke right edge par kat raha tha — poori width me wrap */
+.lobby-mode-note{width:100%!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:break-word!important;text-align:left}
