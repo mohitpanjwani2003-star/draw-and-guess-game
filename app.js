@@ -544,6 +544,7 @@ $('pauseClose').onclick=()=>$('pauseModal').classList.add('hidden');
 $('pauseResumeBtn').onclick=()=>{$('pauseModal').classList.add('hidden')};
 $('pauseOptionsBtn').onclick=()=>{$('pauseModal').classList.add('hidden');showScreen('settings')};
 $('pauseQuitBtn').onclick=()=>{$('pauseModal').classList.add('hidden');
+  quickPlayJoining=false;quickPlayQueue=[]; /* BUILD 382 pause-quit par stale QP fallback manual join hijack / quit ke baad room resurrect karta tha */
   leaveRoom();showScreen('home',false)};
 $('pauseModal').addEventListener('click',e=>{if(e.target.id==='pauseModal')e.target.classList.add('hidden')});
 document.addEventListener('click',e=>{if(!$('menuDrawer').contains(e.target))$('menuDrawer').classList.add('hidden')});
@@ -1056,7 +1057,7 @@ function handleHostHeartbeat(msg){
       if((msg.startedAt||0)>myHostStartedAt){
         if(!demotingHost){
           demotingHost=true;
-          try{leaveRoom(true);showScreen('home',false);
+          try{quickPlayJoining=false;quickPlayQueue=[];leaveRoom(true);showScreen('home',false); /* BUILD 382 newer-tab kick par stale QP */
             toast('This room is open in a newer tab')}finally{demotingHost=false}
         }
       }else if((msg.epoch||0)>=hostEpoch){
@@ -1702,12 +1703,14 @@ function scheduleGuestReconnect(){
   if(!roomConfirmed&&joinStartedAt&&(Date.now()-joinStartedAt>45000)){
     setConnStatus('');setRoomBusy(false);
     toast('Room not found — check the code, or host may have left.');
+    quickPlayJoining=false;quickPlayQueue=[]; /* BUILD 382 home exit par stale QP flag agla manual join hijack karta tha */
     leaveRoom(true);showScreen('home',false);
     return;
   }
   if(reconnectAttempts>=40&&roomConfirmed&&!(lastHostPong&&Date.now()-lastHostPong<20000)){ /* BUILD 312 host zinda hai to lobby guest home nahi */
     setConnStatus('');setRoomBusy(false);
     toast('Room not found — check the code, or host may have left.');
+    quickPlayJoining=false;quickPlayQueue=[]; /* BUILD 382 home exit par stale QP flag agla manual join hijack karta tha */
     leaveRoom(true);showScreen('home',false);
     return;
   }
