@@ -3983,3 +3983,17 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .overlay{inset:0!important;width:100%!important;height:100%!important;
     max-width:100%!important;max-height:100%!important;margin:0!important}
 }
+
+/* BUILD 344 (Mohit voice, 5 photos): drawing/choose glass frame screen
+   ke hisaab se bahut chhota ho gaya tha — canvas beech me sikuda hua,
+   dono side khali glass. Canvas panel ki poori width le, choose overlay
+   bhi poora frame bhare. Panels thode chhote taaki sab fit rahe. */
+@media(max-width:900px){
+  #screen-game .canvas-wrap{width:100%!important;max-width:100%!important;margin-inline:0!important}
+  #screen-game canvas#board{width:100%!important;height:auto!important;aspect-ratio:4/3!important}
+  #screen-game .canvas-panel{padding:6px!important}
+  #screen-game .overlay{inset:0!important;width:100%!important;height:100%!important;
+    max-width:none!important;max-height:none!important;border-radius:inherit}
+  #screen-game .players-panel,#screen-game .chat-panel{
+    height:min(30dvh,270px)!important;max-height:min(30dvh,270px)!important}
+}
