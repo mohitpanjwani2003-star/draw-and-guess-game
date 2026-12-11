@@ -4601,3 +4601,14 @@ html,body,body.in-game-screen,body.in-lobby{height:auto!important;min-height:100
 /* BUILD 388: desktop lobby peeche safed canvas box. */
 body.in-lobby #canvasWrap{display:none!important}
 body.in-lobby #screen-game .canvas-panel{background:transparent!important}
+
+/* BUILD 389 (Mohit typing photo): keyboard khulte hi layout 3
+   column crush, naam vertical. Chhoti height par bhi wahi 2-panel
+   layout, canvas chhota, naam ek line. */
+@media(max-width:1024px) and (max-height:700px){
+  #screen-game .game-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-areas:"canvas canvas" "players chat"!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1.1fr)!important}
+  #screen-game .player-name{white-space:nowrap!important;word-break:normal!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #screen-game .toolbar .palette{grid-template-columns:repeat(13,1fr)!important}
+}
