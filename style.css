@@ -3701,3 +3701,14 @@ body.on-home .toast{top:calc(14px + env(safe-area-inset-top))!important;bottom:a
 /* BUILD 303: music button home artwork ke upar fixed top-left (toast uske right me) */
 #musicBtn{position:fixed!important;top:calc(14px + env(safe-area-inset-top))!important;left:14px!important;z-index:90!important;backdrop-filter:blur(14px) saturate(160%)}
 body.on-home .toast{left:66px!important;max-width:min(420px,calc(100vw - 260px))!important}
+
+/* BUILD 304: short-height desktop (1365x647) par Guess/Send row bottom
+   edge par clip hoti thi — chat/players panel viewport ke andar cap,
+   chat andar scroll, guess row hamesha poori dikhe. */
+@media (min-width:901px) and (max-height:760px){
+  #screen-game .chat-panel,#screen-game .players-panel{
+    max-height:calc(100dvh - 142px)!important;min-height:0!important}
+  #screen-game .players-panel{overflow-y:auto!important}
+  #screen-game .chat-wrap{flex:1 1 auto!important;min-height:0!important}
+  #guessForm{flex:none!important}
+}

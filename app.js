@@ -376,15 +376,15 @@ function buttonSound(el){
   else if(/deafen|headphone/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(587,.1,'sine',0,.55);beep(880,.12,'sine',.08,.55)}else{beep(392,.1,'sine',0,.55);beep(262,.12,'sine',.08,.5)}} /* BUILD 301 deafen on/off alag */
   else if(/music|sound/.test(t)){beep(523,.1,'sine',0,.5);beep(659,.1,'sine',.08,.5);beep(784,.12,'sine',.16,.5)}
   else if(/pause/.test(t)){beep(554,.08,'triangle',0,.55);beep(415,.1,'triangle',.06,.55)}
-  else if(/menu/.test(t)){beep(494,.08,'triangle',0,.55);beep(659,.1,'triangle',.06,.55)}
-  else if(/setting/.test(t)){beep(988,.07,'triangle',0,.55);beep(1319,.09,'triangle',.06,.5)}
+  else if(/menu/.test(t)){beep(554,.08,'triangle',0,.55);beep(740,.1,'triangle',.06,.55)} /* BUILD 304: Redo sound tha */
+  else if(/setting/.test(t)){beep(1047,.07,'triangle',0,.55);beep(1397,.09,'triangle',.06,.5)} /* BUILD 304: dropdown-option sound tha */
   else if(/glass-select/.test(t)){beep(831,.07,'triangle',0,.5);beep(1109,.09,'triangle',.06,.45)} /* BUILD 294: option se pehle, warna har dropdown pick = Options sound */
   else if(/option/.test(t)){beep(880,.07,'triangle',0,.55);beep(1175,.09,'triangle',.06,.5)}
   else if(/record|board/.test(t)){beep(784,.08,'triangle',0,.55);beep(1047,.11,'triangle',.07,.55)}
   else if(/save/.test(t)){beep(659,.08,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
   else if(/photo/.test(t)){beep(933,.07,'sine',0,.5);beep(1245,.1,'sine',.06,.5)}
   else if(/random/.test(t)){beep(831,.07,'sine',0,.5);beep(1109,.1,'sine',.06,.5)}
-  else if(/avatar/.test(t)){beep(698,.07,'sine',0,.5);beep(933,.1,'sine',.06,.5)}
+  else if(/avatar/.test(t)){beep(740,.07,'sine',0,.5);beep(988,.1,'sine',.06,.5)} /* BUILD 304: How-to-Play sound tha */
   else if(/bulb/.test(t)){beep(1175,.1,'sine',0,.5);beep(1568,.14,'sine',.08,.45)}
   /* BUILD 261: toolbar har tool/colour/size ka alag sound (pehle sab 988Hz) */
   else if(/undo/.test(t)){beep(659,.07,'triangle',0,.5);beep(494,.09,'triangle',.06,.5)}
@@ -3006,8 +3006,11 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
        turant khatam, game aage badhe. */
     addChat({kind:'system',text:'The drawer disconnected — next turn!'});
     endTurn();
-  }else if((state.phase==='drawing'||state.phase==='choosing')&&state.drawerId===myId&&_preConnected<2){
-    /* BUILD 291: host-guesser gaya, drawer akela poora 80s draw karta rehta tha */
+  }else if((state.phase==='drawing'||state.phase==='choosing')&&state.drawerId===myId&&!state.players.some(p=>p.id!==myId&&!p.host&&p.connected!==false)){
+    /* BUILD 291+304: host-guesser gaya, drawer akela poora 80s draw karta rehta tha.
+       304: net-drop par mirrored state me purana host connected=true rehta hai,
+       _preConnected=2 ho jata tha aur solo branch skip — sirf non-host connected
+       player ginno (3+ me baaki guests connected dikhenge, game chalega). */
     addChat({kind:'system',text:'You are alone now — back to the lobby!'});
     endTurn();
   }else if(state.phase==='choosing'&&!(state.choices&&state.choices.length)){
