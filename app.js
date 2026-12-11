@@ -1141,7 +1141,7 @@ function confirmHostRoom(viaMqtt){
       state.order=(state.order||[]).map(id=>id===_oid?myId:id);
       if(state.drawerId===_oid)state.drawerId=myId;
       state.guessed=(state.guessed||[]).map(id=>id===_oid?myId:id);
-      if(state.turnPoints&&state.turnPoints[_oid]!=null){state.turnPoints[myId]=state.turnPoints[_oid];delete state.turnPoints[_oid]}
+      if(state.turnPoints&&state.turnPoints[_oid]!=null){state.turnPoints[myId]=state.turnPoints[_oid];delete state.turnPoints[_oid]}if(state._tpSettled&&state._tpSettled[_oid]!=null){state._tpSettled[myId]=(state._tpSettled[myId]||0)+state._tpSettled[_oid];delete state._tpSettled[_oid]} /* BUILD 369 _tpSettled remap */
       if(state.rated&&state.rated[_oid]){state.rated[myId]=state.rated[_oid];delete state.rated[_oid]}
       if(pendingBlueprintDrawer===_oid)pendingBlueprintDrawer=myId}} /* BUILD 309 */
   saveActiveRoomSession(true);saveRecentJoinCode(roomCode);
@@ -1299,6 +1299,7 @@ function createRoom(codeOverride,opts){
       state.guessed=(state.guessed||[]).map(id=>id===_oldId?myId:id);
       if(state.turnPoints&&state.turnPoints[_oldId]!=null){
         state.turnPoints[myId]=state.turnPoints[_oldId];delete state.turnPoints[_oldId];}
+      if(state._tpSettled&&state._tpSettled[_oldId]!=null){state._tpSettled[myId]=(state._tpSettled[myId]||0)+state._tpSettled[_oldId];delete state._tpSettled[_oldId]} /* BUILD 369 */
       if(state.rated&&state.rated[_oldId]){state.rated[myId]=state.rated[_oldId];delete state.rated[_oldId];}
       _me.id=myId;
     }
@@ -2135,7 +2136,7 @@ function hostOnData(conn,data){
           state.order=(state.order||[]).map(id=>id===_oid?conn.peer:id);
           if(state.drawerId===_oid)state.drawerId=conn.peer;
           state.guessed=(state.guessed||[]).map(id=>id===_oid?conn.peer:id);
-          if(state.turnPoints&&state.turnPoints[_oid]!=null){state.turnPoints[conn.peer]=state.turnPoints[_oid];delete state.turnPoints[_oid]}
+          if(state.turnPoints&&state.turnPoints[_oid]!=null){state.turnPoints[conn.peer]=state.turnPoints[_oid];delete state.turnPoints[_oid]}if(state._tpSettled&&state._tpSettled[_oid]!=null){state._tpSettled[conn.peer]=(state._tpSettled[conn.peer]||0)+state._tpSettled[_oid];delete state._tpSettled[_oid]} /* BUILD 369 */
           if(state.rated&&state.rated[_oid]){state.rated[conn.peer]=state.rated[_oid];delete state.rated[_oid]}
           _cr.id=conn.peer;
         }
@@ -2235,7 +2236,7 @@ function hostOnData(conn,data){
            warna agla drawer skip ho jata tha; ghost ke turnPoints bhi merge. */
         const _gi=state.order.indexOf(ghost.id);
         if(_gi>=0&&_gi<=state.turnIdx&&state.turnIdx>0)state.turnIdx--;
-        if(state.turnPoints&&state.turnPoints[ghost.id]){state.turnPoints[existing.id]=(state.turnPoints[existing.id]||0)+state.turnPoints[ghost.id];delete state.turnPoints[ghost.id]}
+        if(state.turnPoints&&state.turnPoints[ghost.id]){state.turnPoints[existing.id]=(state.turnPoints[existing.id]||0)+state.turnPoints[ghost.id];delete state.turnPoints[ghost.id]}if(state._tpSettled&&state._tpSettled[ghost.id]){state._tpSettled[existing.id]=(state._tpSettled[existing.id]||0)+state._tpSettled[ghost.id];delete state._tpSettled[ghost.id]} /* BUILD 369 */
         state.players=state.players.filter(x=>x.id!==ghost.id);
         state.order=state.order.filter(id=>id!==ghost.id);
         if(state.guessed.includes(ghost.id)&&!state.guessed.includes(existing.id))state.guessed.push(existing.id); /* BUILD 318 ghost guessed transfer, double guess nahi */
@@ -2253,7 +2254,7 @@ function hostOnData(conn,data){
         if(state.drawerId===oldId)state.drawerId=conn.peer;
         if(pendingBlueprintDrawer===oldId)pendingBlueprintDrawer=conn.peer; /* BUILD 286: rejoin nayi id par 6789 queue atki rehti thi */
         state.guessed=state.guessed.map(id=>id===oldId?conn.peer:id);
-        if(state.turnPoints[oldId]!=null){state.turnPoints[conn.peer]=state.turnPoints[oldId];delete state.turnPoints[oldId]}
+        if(state.turnPoints[oldId]!=null){state.turnPoints[conn.peer]=state.turnPoints[oldId];delete state.turnPoints[oldId]}if(state._tpSettled&&state._tpSettled[oldId]!=null){state._tpSettled[conn.peer]=(state._tpSettled[conn.peer]||0)+state._tpSettled[oldId];delete state._tpSettled[oldId]} /* BUILD 369 */
         if(state.rated[oldId]){state.rated[conn.peer]=state.rated[oldId];delete state.rated[oldId]}
         if(typeof kickVotes!=='undefined'&&kickVotes[oldId]){kickVotes[conn.peer]=kickVotes[oldId];delete kickVotes[oldId]} /* BUILD 301: grace-rejoin par kick votes reset ho jate the */
         existing.id=conn.peer;
@@ -3257,14 +3258,14 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
        20s grace me blank canvas guess karwana galat tha, turn turant
        khatam. Net-drop wale promote (fullState nahi) par grace rahega. */
     addChat({kind:'system',text:'The drawer left the game!'});
-    _drawerTotalOverride=_preGuesserTotal;endTurn('drawerLeft'); /* BUILD 364 */
+    _drawerTotalOverride=_preGuesserTotal;endTurn('drawerLeft');if(state.phase==='turnEnd')state.endsAt=Math.max(state.endsAt||0,Date.now()+8000); /* BUILD 369 reconnecting guests ko summary dikhe, 3.5s me expire na ho */
   }else if((state.phase==='drawing'||state.phase==='choosing')&&_drawerWasGone){
     /* BUILD 286: host-drawer net-drop — election tak 35s+ freeze ho
        chuka, uske baad aur 20s grace +5s extension murda turn chalata
        tha (PTH5U freeze/blank). Drawer disconnected hai to turn
        turant khatam, game aage badhe. */
     addChat({kind:'system',text:'The drawer disconnected — next turn!'});
-    _drawerTotalOverride=_preGuesserTotal;endTurn('drawerLeft'); /* BUILD 364 */
+    _drawerTotalOverride=_preGuesserTotal;endTurn('drawerLeft');if(state.phase==='turnEnd')state.endsAt=Math.max(state.endsAt||0,Date.now()+8000); /* BUILD 369 reconnecting guests ko summary dikhe, 3.5s me expire na ho */
   }else if((state.phase==='drawing'||state.phase==='choosing')&&state.drawerId===myId&&_preNonHostConnected===0){
     /* BUILD 291+304: host-guesser gaya, drawer akela poora 80s draw karta rehta tha.
        304: net-drop par mirrored state me purana host connected=true rehta hai,
@@ -4827,7 +4828,7 @@ function rateDrawing(up){
   /* BUILD 301: host 800ms ke andar switch chup-chaap drop karta tha,
      lekin client toast+sound+selected dikha deta tha (false success,
      phir selection wapas flip). Client par hi rok do. */
-  if(Date.now()-_lastRateAt<850){toast('Please wait a moment…');return}
+  if(Date.now()-_lastRateAt<1250) /* BUILD 369 host 800ms drop+jitter par false Liked toast */{toast('Please wait a moment…');return}
   if(state&&state.phase!=='drawing'){toast('Too late — turn ended');return} /* BUILD 326 late like par false Liked toast band */
   if(state&&state.endsAt&&Date.now()>=state.endsAt){toast('Too late — turn ended');return} /* BUILD 326 host deadline drop karta tha, client Liked dikha deta tha */
   const _vote=up?'up':'down';
@@ -5808,7 +5809,7 @@ document.addEventListener('visibilitychange',()=>{
       if(typeof muted!=='undefined'&&muted){muted=false;try{store.set('muted',false);var _mc=document.getElementById('muteInput');if(_mc)_mc.checked=false}catch(e){}try{applyDeafen()}catch(e){}}
       if(typeof volume!=='undefined'&&volume<=0){volume=70;try{store.set('volume',70);var _vi=document.getElementById('volumeInput');if(_vi)_vi.value=70}catch(e){}try{volLabel()}catch(e){}}
       if(document.body.classList.contains('on-home'))startMusic();
-      var _mi=document.getElementById('musicInput');if(_mi)_mi.value=musicVolume;
+      var _mi=document.getElementById('musicInput');if(_mi){_mi.value=musicVolume;_mi.style.setProperty('--fill',musicVolume+'%')} /* BUILD 369 */
       syncBtn();return;
     }
     if(musicVolume>0){
@@ -5820,7 +5821,7 @@ document.addEventListener('visibilitychange',()=>{
       musicVolume=isFinite(prev)&&prev>0?Math.min(100,prev):60;
       store.set('musicVolume',musicVolume);startMusic();
     }
-    var mi=document.getElementById('musicInput');if(mi)mi.value=musicVolume;
+    var mi=document.getElementById('musicInput');if(mi){mi.value=musicVolume;mi.style.setProperty('--fill',musicVolume+'%')} /* BUILD 369 music toggle par slider fill purana (0% par aadha bhara) */
     var ml=document.getElementById('musicLabel');if(ml)ml.textContent='('+musicVolume+'%)';
     syncBtn();
   };
