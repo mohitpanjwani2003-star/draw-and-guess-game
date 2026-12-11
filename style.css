@@ -4150,3 +4150,10 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .chat-panel{flex:1 1 44%!important;order:3!important;min-width:0!important;height:auto!important;aspect-ratio:auto!important}
   #screen-game .lobby-panel{max-height:none!important;overflow:visible!important;height:auto!important}
 }
+
+/* BUILD 358 (live 2-player test): guess speech bubble player ke points
+   dhak raha tha (right-top par tha) — bubble ab avatar ke right se
+   shuru, points/badges wali right side khuli. Chat me naam ke colon
+   ke baad space kabhi chipka dikhta tha — pakka margin. */
+#screen-game .speech{left:52px!important;right:auto!important;top:2px!important;max-width:calc(100% - 128px)!important;pointer-events:none!important}
+#screen-game .msg-text b{margin-right:4px}
