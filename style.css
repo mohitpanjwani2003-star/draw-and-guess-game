@@ -4198,3 +4198,14 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .players-panel,#screen-game .chat-panel{max-height:34dvh!important;overflow:hidden!important}
 }
 .dg-av-photo{animation:none!important}
+
+/* BUILD 363 (Mohit photo): neeche dono glass patle column ban gaye.
+   Dono apni aadhi jagah poori bharein, har phone ratio par. */
+@media(max-width:1024px){
+  #screen-game .game-grid{justify-items:stretch!important;align-items:stretch!important}
+  #screen-game .players-panel,#screen-game .chat-panel{
+    width:100%!important;max-width:none!important;min-width:0!important;
+    margin:0!important;justify-self:stretch!important;align-self:stretch!important}
+  #screen-game .panel-title{white-space:nowrap!important;font-size:clamp(13px,4vw,17px)!important;text-align:center}
+  #screen-game .players-list,#screen-game .chat-messages{width:100%!important;box-sizing:border-box!important}
+}
