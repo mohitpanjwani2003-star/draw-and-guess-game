@@ -4331,3 +4331,24 @@ body.on-home #screen-game{display:none!important}
   body.in-lobby .custom-words{position:static!important;margin-top:4px!important}
   body.in-lobby #screen-game .canvas-panel{height:auto!important;overflow:visible!important}
 }
+
+/* BUILD 377 FINAL responsive (Mohit): ek hi saaf layout — poori
+   screen height ke hisaab se sab bandha, koi fixed size/position
+   nahi, overlap/gayab kuch nahi. Har phone/desktop ratio. */
+@media(max-width:1024px){
+  #screen-game:not(.hidden){display:flex!important;flex-direction:column!important;
+    height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+  #screen-game .game-grid{flex:1 1 auto!important;min-height:0!important;height:auto!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)!important;
+    grid-template-areas:"canvas canvas" "players chat"!important;gap:6px!important;padding-bottom:6px!important}
+  #screen-game .canvas-panel{grid-area:canvas!important;min-height:0!important;overflow:auto!important}
+  #screen-game .players-panel{grid-area:players!important;height:auto!important;max-height:none!important;min-height:0!important}
+  #screen-game .chat-panel{grid-area:chat!important;height:auto!important;max-height:none!important;min-height:0!important;
+    display:flex!important;flex-direction:column!important}
+  #screen-game .chat-wrap{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+  #screen-game .chat-messages{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+  #screen-game .guess-form{position:static!important;flex:none!important;width:100%!important}
+  body.in-lobby #screen-game .game-grid{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)!important}
+  body.in-lobby #lobbyPanel{overflow-y:auto!important;max-height:100%!important}
+}
