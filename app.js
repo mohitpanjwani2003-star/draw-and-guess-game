@@ -96,7 +96,7 @@ let _hostSnapTimer=null;
 function saveHostSnapshotNow(){
   if(!isHost||!state||!roomCode)return;
   const snap={code:roomCode,ts:Date.now(),state:state,actions:actions,
-    secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer}; /* BUILD 312 kick-ban refresh par bhi */
+    secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,actionsSeq:actionsSeq}; /* BUILD 313 actionsSeq bina guest purane seq se naye stroke drop karte the */
   try{sessionStorage.setItem('dg2_hostSnap',JSON.stringify(snap))}
   catch(e){try{snap.actions=[];sessionStorage.setItem('dg2_hostSnap',JSON.stringify(snap))}catch(e2){}}
 }
@@ -158,9 +158,9 @@ function avatarSVG(a,size){
   const s=((a.style%16)+16)%16,ph=((s*137+(_avPhase++*61))%700)/100;
   return `<span class="dg-av" data-frame="normal" data-phase="${ph}" style="--ph:-${ph}s">`
     +`<img class="avatar-photo dg-f-normal" src="assets/avatar-${s}.jpg" alt="">`
-    +`<img class="avatar-photo dg-f-left" src="assets/avatar-${s}-left.jpg" alt="" aria-hidden="true">`
-    +`<img class="avatar-photo dg-f-right" src="assets/avatar-${s}-right.jpg" alt="" aria-hidden="true">`
-    +`<img class="avatar-photo dg-f-blink" src="assets/avatar-${s}-blink.jpg" alt="" aria-hidden="true"></span>`;
+    +`<img class="avatar-photo dg-f-left" loading="lazy" decoding="async" src="assets/avatar-${s}-left.jpg" alt="" aria-hidden="true">`
+    +`<img class="avatar-photo dg-f-right" loading="lazy" decoding="async" src="assets/avatar-${s}-right.jpg" alt="" aria-hidden="true">`
+    +`<img class="avatar-photo dg-f-blink" loading="lazy" decoding="async" src="assets/avatar-${s}-blink.jpg" alt="" aria-hidden="true"></span>`; /* BUILD 313 hidden frames lazy */
   const st=AVATAR_STYLES[a.style%AVATAR_STYLES.length];
   const bg=AVBG[st.bg%AVBG.length],hc=st.hairCol,ec=st.eyeCol,skin=st.skin;
   const female=st.g==='f';
@@ -201,18 +201,9 @@ function avatarSVG(a,size){
      animator ko band kar dete the. Mohit ko asli blink + sir tilt har
      haal me dikhna chahiye: gate hataya, cycle 6s, blink lamba (0.4s),
      tilt window bade. Poori image shake nahi, sirf frames badalte hain. */
-  setInterval(()=>{
-    if(document.hidden||!document.querySelector('.dg-av'))return; /* BUILD 287/307 */
-    const t=performance.now()/1000;
-    document.querySelectorAll('.dg-av').forEach(el=>{
-      const c=(t+parseFloat(el.dataset.phase||0))%6;
-      let f='normal';
-      if((c>0.8&&c<1.2)||(c>3.4&&c<3.8))f='blink';
-      else if(c>=1.5&&c<3.1)f='left';
-      else if(c>=4.1&&c<5.7)f='right';
-      if(el.dataset.frame!==f)el.dataset.frame=f;
-    });
-  },150); /* BUILD 293: frame windows 0.4s ke hain, 60ms polling CPU waste tha */
+  /* BUILD 313: JS 150ms polling hata di — CSS keyframes (BUILD 278/279,
+     !important) hi frames chalate hain, JS data-frame sirf reduced-motion
+     fallback ke liye tha aur CPU khata tha. */
 })();
 function renderAvatar(){ const p1=$('avatarPreview'),p2=$('avatarPreview2');
   if(p1)p1.innerHTML=avatarSVG(); if(p2)p2.innerHTML=avatarSVG();
@@ -360,6 +351,8 @@ function buttonSound(el){
   if(_id==='identityphotobtn'){beep(1047,.07,'triangle',0,.55);beep(1319,.1,'triangle',.06,.5);return}
   if(_id==='playbackarrow'){beep(392,.07,'sine',0,.5);beep(294,.1,'sine',.06,.5);return} /* BUILD 312 Back se alag */
   if(_id==='joinfriendbtn'){beep(587,.09,'sine',0,.6);beep(933,.12,'sine',.07,.6);return}
+  if(_id==='chatnewbtn'){beep(1109,.07,'sine',0,.5);beep(1479,.09,'sine',.06,.45);return} /* BUILD 313 Vote Kick se hash collision tha */
+  if(_id==='profilekick'){beep(466,.08,'triangle',0,.55);beep(311,.11,'triangle',.07,.5);return} /* BUILD 313 */
   /* BUILD 285: same-sound groups alag kiye (Mohit: har button ka alag sound) */
   /* BUILD 299: class-name collisions — redo par undo sound (undo-redo-btn), dropdown pick=open (glass-select-option), copy-invite=invite, Play Again=PLAY, Options Done=Options */
   if(/play again|playagain/.test(t)){beep(659,.09,'triangle',0,.65);beep(880,.11,'triangle',.07,.65);beep(1175,.13,'triangle',.14,.6)}
@@ -412,7 +405,7 @@ function buttonSound(el){
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
   else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(480+(h%24)*30,.07,'triangle',0,.52)}
 }
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"]'); /* BUILD 309 custom-words summary silent tha */if(!_t||_t.id==='bulbZone')return;if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"]'); /* BUILD 309 custom-words summary silent tha */if(!_t||_t.id==='bulbZone'||_t.id==='micBtn')return; /* BUILD 313 mic sound permission result ke baad, pehle nahi */if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -645,7 +638,7 @@ function startMusic(keep){if(keep&&musicTimer)return; /* BUILD 311 slider drag p
 }
 $('musicInput').value=musicVolume;musicLabel();
 $('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);musicLabel();if(musicVolume<=0)stopMusic();else startMusic(true);const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted)?'true':'false') /* BUILD 305 muted par icon jhooth nahi */}}; /* BUILD 301 icon sync */
-document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()});
+document.addEventListener('pointerdown',()=>{if(musicVolume>0&&(!musicTimer||(audioCtx&&audioCtx.state!=='running')))startMusic()}); /* BUILD 313 suspended ctx par pehla chord 4s late aata tha */
 try{startMusic()}catch(e){}
 setInterval(()=>{if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom)&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD 309 */ /* BUILD 301 settings preview */
 function returnFromSettings(){showScreen(inRoom?'game':'home',false)}
@@ -1120,7 +1113,14 @@ function confirmHostRoom(viaMqtt){
   setRoomConfirmed(true);
   if(state){state.hostEpoch=hostEpoch;state.hostId=myId}
   publishHostHeartbeat();
-  if(state){const _hp=state.players.find(p=>p.host)||state.players[0];if(_hp)_hp.id=myId} /* BUILD 309 promoted host index0 na ho to duplicate id ban jata tha */
+  if(state){const _hp=state.players.find(p=>p.host)||state.players[0];
+    if(_hp&&_hp.id!==myId){const _oid=_hp.id;_hp.id=myId; /* BUILD 313 peer-id confirm par order/drawer/guessed purani id par atke rehte the */
+      state.order=(state.order||[]).map(id=>id===_oid?myId:id);
+      if(state.drawerId===_oid)state.drawerId=myId;
+      state.guessed=(state.guessed||[]).map(id=>id===_oid?myId:id);
+      if(state.turnPoints&&state.turnPoints[_oid]!=null){state.turnPoints[myId]=state.turnPoints[_oid];delete state.turnPoints[_oid]}
+      if(state.rated&&state.rated[_oid]){state.rated[myId]=state.rated[_oid];delete state.rated[_oid]}
+      if(pendingBlueprintDrawer===_oid)pendingBlueprintDrawer=myId}} /* BUILD 309 */
   saveActiveRoomSession(true);saveRecentJoinCode(roomCode);
   setRoomBusy(false);setConnStatus('');renderState(state);
   sysMsg('Room created! Share the room link.','join');
@@ -1263,6 +1263,8 @@ function createRoom(codeOverride,opts){
   if(_snap){
     state=_snap.state;actions=Array.isArray(_snap.actions)?_snap.actions:[];
     secretRevealKeys=new Set(Array.isArray(_snap.secretKeys)?_snap.secretKeys:[]);kickedKeys=new Set(Array.isArray(_snap.kickedKeys)?_snap.kickedKeys:[]); /* BUILD 312 */
+    actionsSeq=Math.max(actionsSeq,_snap.actionsSeq||0);pendingBlueprintDrawer=_snap.pendingBlueprintDrawer||null; /* BUILD 313 */
+    hostEpoch=knownHostEpoch=(state.hostEpoch||0)+1;roomPublic=!!state.publicRoom;state.publicRoom=roomPublic; /* BUILD 313 epoch 0 par guests restore host ignore karte the, public room QP se gayab */
     const _age=Math.min(Date.now()-_snap.ts,120000);
     if(['choosing','drawing','turnEnd','podium'].includes(state.phase)&&state.endsAt>_snap.ts)
       state.endsAt+=_age;
@@ -1329,9 +1331,9 @@ function createRoom(codeOverride,opts){
     ensurePeer(()=>startHostPeer(0),()=>{
       setRoomBusy(false);setConnStatus('');
       toast('Connection library failed to load — check your internet connection')});
-  });
+  },undefined,_snap?hostEpoch:null); /* BUILD 313 */
 }
-function probeExistingHost(code,token,cb,waitMs){
+function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 restoreEpoch: apni purani retained heartbeat ignore */
   let done=false,clients=[];
   /* BUILD 75: probe pehle connect+subscribe ke baad 1s aur rukta tha,
      phir host saare broker dobara connect karta tha. Ab retained
@@ -1366,7 +1368,8 @@ function probeExistingHost(code,token,cb,waitMs){
         try{
           const env=JSON.parse(payload.toString());
           const m=env&&env.msg;
-          if(m&&m.type==='host-heartbeat'&&m.instanceId!==myInstanceId&&Date.now()-(m.ts||0)<20000){
+          if(m&&m.type==='host-heartbeat'&&m.instanceId!==myInstanceId&&Date.now()-(m.ts||0)<20000&&
+             !(restoreEpoch!=null&&(m.epoch||0)<restoreEpoch&&normalizeShortCode(m.friendCode||'')===normalizeShortCode(friendCode))){ /* BUILD 313 apni heartbeat par 20s guest detour; migrated host (epoch zyada) phir bhi found */
             /* BUILD 153: existing host ka epoch yaad rakho, warna creator
                ka takeover epoch purane host se kam reh jata tha aur
                creator khud guest ban jata tha. */
@@ -3271,7 +3274,7 @@ function buildPalette(){
   const pal=$('palette');pal.innerHTML='';
   COLOURS.forEach((c,_ci)=>{
     const b=document.createElement('button');b.className='swatch'+(c===colour?' sel':'');
-    b.style.background=c;b.title=c;b.dataset.note=420+_ci*32; /* BUILD 309 hex-hash se colours ke note takrate the */b.setAttribute('aria-label','Colour '+c);b.setAttribute('aria-pressed',String(c===colour)); /* BUILD 287 */
+    b.style.background=c;b.title=c;b.dataset.note=435+_ci*32; /* BUILD 313 dropdown option 420 se takrata tha */ /* BUILD 309 hex-hash se colours ke note takrate the */b.setAttribute('aria-label','Colour '+c);b.setAttribute('aria-pressed',String(c===colour)); /* BUILD 287 */
     b.onclick=()=>{colour=c;$('currentColour').style.background=c;
       pal.querySelectorAll('.swatch').forEach(x=>{x.classList.toggle('sel',x.title===c);x.setAttribute('aria-pressed',String(x.title===c))});};
     pal.appendChild(b);
@@ -4667,7 +4670,7 @@ function renderState(s){
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><span class="p-score">${effScore(p)} pts</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
-    li.onclick=()=>{try{const _f=620+(rankOf[p.id]||1)*45;beep(_f,.07,'sine',0,.45);beep(_f*1.33,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 309 har player row alag */ /* BUILD 277: player-row click sound */
+    li.onclick=()=>{try{const _h=[...(p.id+'|'+(p.name||''))].reduce((a,c)=>a+c.charCodeAt(0),0),_f=560+(_h%18)*37; /* BUILD 313 rank-based: tied players ek sound, rank badle to sound badle */beep(_f,.07,'sine',0,.45);beep(_f*1.33,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 309 har player row alag */ /* BUILD 277: player-row click sound */
     li.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();li.onclick()}};
     ul.appendChild(li);
   });
@@ -5013,6 +5016,7 @@ $('micBtn').onclick=async()=>{
     micOn=false;
     Object.keys(voiceOut).forEach(closeVoiceOut); // meri awaaz jaana band
     stopLocalMic(); // tracks asal me band, sirf enabled=false nahi
+    try{beep(880,.08,'sine',0,.55);beep(587,.1,'sine',.08,.5)}catch(e){} /* BUILD 313 */
     toast('Mic off');
   }else{
     try{
@@ -5020,8 +5024,9 @@ $('micBtn').onclick=async()=>{
       const _micRoom=roomCode,_micIn=inRoom; /* BUILD 307 permission pending me Leave/new room ho to mic wapas zinda na ho */
       localStream=await acquireMic();
       if(roomCode!==_micRoom||inRoom!==_micIn||!inRoom){stopLocalMic();micOn=false;updateMicBtn();return}
-      micOn=true;toast('Mic on — players can hear you');
-    }catch(e){toast('Mic permission denied — game still works without voice');micOn=false;stopLocalMic()}
+      micOn=true;try{beep(587,.08,'sine',0,.55);beep(880,.1,'sine',.08,.55)}catch(e){} /* BUILD 313 on-sound sirf success par */
+      toast('Mic on — players can hear you');
+    }catch(e){try{beep(392,.09,'triangle',0,.5);beep(262,.12,'triangle',.08,.45)}catch(_){}toast('Mic permission denied — game still works without voice');micOn=false;stopLocalMic()}
   }
   updateMicBtn();
   if(isHost&&state){const me=playerById(myId);if(me){me.mic=micOn;me.voiceId=(peer&&peer.id)||me.voiceId||'';broadcastState()}}
@@ -5306,9 +5311,10 @@ document.addEventListener('visibilitychange',()=>{
   var lastSound=0;
   window.addEventListener('pointermove',function(ev){
     if(ev.pointerType&&ev.pointerType!=='mouse')return;
+    if(!document.body.classList.contains('on-home'))return; /* BUILD 313 game me khali jagah par element sound bajta tha */
     var px=ev.clientX/window.innerWidth,py=ev.clientY/window.innerHeight;
     zones.forEach(function(z){
-      var el=document.querySelector(z.sel);if(!el)return;
+      var el=z.el||(z.el=document.querySelector(z.sel));if(!el)return; /* BUILD 313 har pointermove par querySelector nahi */
       var d=Math.hypot(px-z.x,(py-z.y)*.75);
       var active=d<z.r;
       if(active&&!el.classList.contains('cut-hover')){
@@ -5430,11 +5436,19 @@ document.addEventListener('visibilitychange',()=>{
   btn.id='musicBtn';btn.className='pill-btn';btn.type='button';
   btn.title='Music on/off';btn.setAttribute('aria-label','Music');
   nav.appendChild(btn);
-  function syncBtn(){var on=(typeof musicVolume!=='undefined'&&musicVolume>0&&!(typeof muted!=='undefined'&&muted)); /* BUILD 307 muted par icon jhooth nahi */
+  function syncBtn(){var on=(typeof musicVolume!=='undefined'&&musicVolume>0&&!(typeof muted!=='undefined'&&muted)&&!(typeof volume!=='undefined'&&volume<=0)); /* BUILD 313 */ /* BUILD 307 muted par icon jhooth nahi */
     btn.textContent=on?'🎶':'🎵';btn.setAttribute('aria-pressed',on?'true':'false')}
   syncBtn();
   btn.onclick=function(){
     if(typeof musicVolume==='undefined')return;
+    var _on=musicVolume>0&&!(typeof muted!=='undefined'&&muted)&&!(typeof volume!=='undefined'&&volume<=0);
+    if(!_on&&musicVolume>0){ /* BUILD 313 muted/volume-0 par pehla click music band kar deta tha, on nahi */
+      if(typeof muted!=='undefined'&&muted){muted=false;try{store.set('muted',false);var _mc=document.getElementById('muteInput');if(_mc)_mc.checked=false}catch(e){}try{applyDeafen()}catch(e){}}
+      if(typeof volume!=='undefined'&&volume<=0){volume=70;try{store.set('volume',70);var _vi=document.getElementById('volumeInput');if(_vi)_vi.value=70}catch(e){}try{volLabel()}catch(e){}}
+      if(document.body.classList.contains('on-home'))startMusic();
+      var _mi=document.getElementById('musicInput');if(_mi)_mi.value=musicVolume;
+      syncBtn();return;
+    }
     if(musicVolume>0){
       store.set('musicPrevVolume',musicVolume);musicVolume=0;
       store.set('musicVolume',0);stopMusic();
