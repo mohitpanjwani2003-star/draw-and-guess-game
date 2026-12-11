@@ -3928,7 +3928,8 @@ function renderOverlay(s){
   if(s.phase==='choosing'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
     if(!isMirrorTab&&s.drawerId===myId){
-      ov.innerHTML='<h2>Choose a word</h2>'+
+      const _me=s.players.find(p=>p.id===myId);
+      ov.innerHTML=(_me?'<div class="avatar-preview">'+avatarSVG(_me.avatar)+'</div>':'')+'<h2>Choose a word</h2>'+
         '<button type="button" class="refresh-words-btn">'+
         (s.wordRefreshUsed?'Refresh used':'🔄 Refresh words (1 time)')+'</button>'+
         '<div class="word-choices"></div>';
