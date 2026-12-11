@@ -328,12 +328,21 @@ function buttonSound(el){
   else if(/save/.test(t)){beep(659,.08,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
   else if(/random|avatar|photo/.test(t)){beep(831,.07,'sine',0,.5);beep(1109,.1,'sine',.06,.5)}
   else if(/bulb/.test(t)){beep(1175,.1,'sine',0,.5);beep(1568,.14,'sine',.08,.45)}
-  else if(/color|swatch|tool|brush|eraser|fill|undo|redo|clear/.test(t)){beep(988,.06,'triangle',0,.45)}
+  /* BUILD 261: toolbar har tool/colour/size ka alag sound (pehle sab 988Hz) */
+  else if(/undo/.test(t)){beep(659,.07,'triangle',0,.5);beep(494,.09,'triangle',.06,.5)}
+  else if(/redo/.test(t)){beep(494,.07,'triangle',0,.5);beep(659,.09,'triangle',.06,.5)}
+  else if(/clear/.test(t)){beep(880,.06,'sawtooth',0,.35);beep(440,.12,'sawtooth',.06,.35)}
+  else if(/eraser/.test(t)){beep(523,.08,'sine',0,.5);beep(392,.1,'sine',.06,.45)}
+  else if(/fill/.test(t)){beep(587,.07,'triangle',0,.55);beep(880,.12,'triangle',.06,.55)}
+  else if(/brush \d/.test(t)){const _sz=parseInt(t.match(/brush (\d+)/)[1],10)||6;beep(500+_sz*28,.07,'triangle',0,.5)}
+  else if(/brush/.test(t)){beep(740,.07,'triangle',0,.5);beep(988,.09,'triangle',.06,.5)}
+  else if(/swatch|color|colour|#/.test(t)){const _h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(600+(_h%12)*45,.07,'sine',0,.5)}
+  else if(/tool/.test(t)){beep(988,.06,'triangle',0,.45)}
   else if(/like/.test(t)&&!/dislike/.test(t)){beep(784,.08,'sine',0,.55);beep(988,.1,'sine',.07,.55)}
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
   else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(540+(h%8)*55,.07,'triangle',0,.52)}
 }
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]');if(!_t)return;lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]');if(!_t||_t.id==='bulbZone')return; /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -400,7 +409,8 @@ document.addEventListener('pointerdown',e=>{
   if(b&&b.disabled&&!(lastPointerSoundEl===b&&Date.now()-lastPointerSoundAt<600))buttonSound(b); // disabled button par bhi turant sound/feedback
 },true);
 document.addEventListener('change',e=>{
-  if(e.target.matches&&e.target.matches('select,input[type="checkbox"],input[type="range"]'))sfx.settings();
+  if(e.target.matches&&e.target.matches('select,input[type="checkbox"],input[type="range"]')&&
+     Date.now()-lastPointerSoundAt>=600)sfx.settings(); /* BUILD 261: dropdown pick par double sound nahi */
 });
 let lastTickSecond=null,lastTickPhase='';
 function timerTickSound(left,phase){
@@ -1871,6 +1881,12 @@ function hostOnData(conn,data){
       // Keep the best row: same session first, then highest score.
       matches.sort((a,b)=>((b.sessionId===data.sessionId)-(a.sessionId===data.sessionId))||(b.score-a.score));
       const existing=matches[0];
+      /* BUILD 261: grace-disconnected player full room (8 connected) me
+         rejoin karke 9th connected na bane — cap sab par lagega. */
+      if(existing.connected===false&&
+         state.players.filter(x=>x.connected!==false).length>=state.settings.maxPlayers){
+        try{conn.send({type:'rejected',reason:'Room is full'})}catch(e){}
+        setTimeout(()=>{try{conn.close()}catch(e){}},300);return}
       /* Same page-load ka dusra transport (MQTT+PeerJS race): pehli
          connection hi rakho, dusri ko sirf joined/state do. Winner ka
          confirm-join ya refresh (naya instance) aaye tab switch hoga. */
@@ -2223,7 +2239,12 @@ function refreshWords(p){
   sendSecretToHolders();
 }
 function startChoosing(){
-  if(state.players.filter(p=>p.connected!==false).length<2&&state.round>=1){showPodium();return}
+  /* BUILD 261: beech game me sirf 1 player bacha (host/drawer leave, room
+     PTH5U) to podium/winner NAHI — chala gaya player winner ban jata tha.
+     Remaining player lobby me wapas, koi join kare to game phir start. */
+  if(state.players.filter(p=>p.connected!==false).length<2&&state.round>=1){
+    broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
+    backToLobby();return}
   // skip players who left
   while(state.turnIdx<state.order.length&&(!playerById(state.order[state.turnIdx])||playerById(state.order[state.turnIdx]).connected===false))state.turnIdx++;
   if(state.turnIdx>=state.order.length){nextRoundOrPodium();return}
@@ -2385,7 +2406,10 @@ function nextRoundOrPodium(){
 }
 function showPodium(){
   state.phase='podium';state.endsAt=Date.now()+15000;state.timeLeft=15;
-  const sorted=state.players.slice().sort((a,b)=>b.score-a.score);
+  /* BUILD 261: winner sirf present (connected) players me se — departed/
+     disconnected player kabhi winner nahi, chahe score sabse zyada ho. */
+  const _pool=state.players.filter(p=>p.connected!==false);
+  const sorted=(_pool.length?_pool:state.players).slice().sort((a,b)=>b.score-a.score);
   const _seenTop=new Set();
   const _tops=sorted.filter(p=>{if(!sorted[0]||p.score!==sorted[0].score)return false;
     const k=normalizeShortCode(p.friendCode)||p.id;if(_seenTop.has(k))return false;_seenTop.add(k);return true}); // BUILD 224: duplicate naam winner chat me nahi
@@ -2614,7 +2638,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
   const _migratedDrawerGone=!!(fullState&&fullState._drawerLeft);
   if(state)delete state._drawerLeft;
   state.players.forEach(p=>{
-    if(p.id===myId){p.host=true;p.connected=true}
+    if(p.id===myId){p.host=true;p.connected=true;p.mic=false} /* BUILD 261: cleanupVoice ke baad stale mic badge nahi */
     else if(p.host){p.host=false;p.connected=false}
     else p.connected=false; // baaki naye host se reconnect karke true honge
   });
@@ -3996,7 +4020,10 @@ function hintHTML(s){
 }
 function renderState(s){
   if(!s)return;
-  if(renderState._phase!==s.phase){renderState._phase=s.phase;window.scrollTo({top:0})}
+  if(renderState._phase!==s.phase){const _prevPhase=renderState._phase;renderState._phase=s.phase;window.scrollTo({top:0});
+    /* BUILD 261: lobby me Settings khula ho aur host game start kar de to
+       player settings par atka rehta tha, game peeche chalta tha. */
+    if(_prevPhase==='lobby'&&s.phase!=='lobby'&&inRoom&&currentScreen==='settings')showScreen('game',false)}
   /* BUILD 231: naye turn ki choosing par purana canvas har client par
      saaf — khaali actions snapshot der se/ignore ho jaye to bhi pichhle
      turn ki drawing naye guesser ko nahi dikhegi. */
@@ -4587,7 +4614,8 @@ document.addEventListener('visibilitychange',()=>{
     z.addEventListener('pointerenter',function(ev){
       note(+z.dataset.note);z.classList.add('touch-glow');setTimeout(()=>z.classList.remove('touch-glow'),450);
     });
-    z.addEventListener('pointerdown',function(){note(+z.dataset.note,.12,.3)});
+    /* BUILD 261: pointerdown note yahan nahi — global handler data-note
+       already bajata hai, dono se double sound hota tha. Hover note rahega. */
   });
   document.querySelectorAll('.hotspot').forEach(function(h){
     h.addEventListener('pointerenter',function(ev){
@@ -4685,6 +4713,9 @@ document.addEventListener('visibilitychange',()=>{
   function loop(){pad(chords[step%chords.length]);step++;}
   setInterval(function(){if(on&&!document.body.classList.contains('on-home'))btn.click()},400);
   btn.onclick=function(){
+    /* BUILD 261: relax music sirf home par start ho, game me tap se
+       brief music nahi bajega (band karna hamesha allowed). */
+    if(!on&&!document.body.classList.contains('on-home'))return;
     if(!ctx){
       ctx=new (window.AudioContext||window.webkitAudioContext)();
       master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
