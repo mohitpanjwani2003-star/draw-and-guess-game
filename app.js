@@ -2359,11 +2359,11 @@ function hostOnData(conn,data){
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
     const _sy=Date.now();if(p._syncAt&&_sy-p._syncAt<1000)return;p._syncAt=_sy; /* BUILD 299 actions-sync spam throttle (guest 3s me bhejta hai) */
-    if(data.actions.length<=4000&&JSON.stringify(data.actions).length<=1500000&&JSON.stringify(data.actions)===JSON.stringify(actions)){
+    if(data.actions.length<=4001&&JSON.stringify(data.actions).length<=1500000&&JSON.stringify(data.actions)===JSON.stringify(actions)){
       /* BUILD 311 guest C ka gira segment heal: barabar sync par bhi 6s throttle se snapshot relay */
       if(!p._relayAt||_sy-p._relayAt>6000){p._relayAt=_sy;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:++actionsSeq})}catch(e){}}})}
     }
-    else if(data.actions.length<=4000&&JSON.stringify(data.actions).length<=1500000){ /* BUILD 294: unbounded actions-sync relay band */
+    else if(data.actions.length<=4001&&JSON.stringify(data.actions).length<=1500000){ /* BUILD 294: unbounded actions-sync relay band */
       /* BUILD 244: redoStack clear mat karo — host ka redo mirror guest
          drawer ke relayed Redo ke liye chahiye; periodic sync (1.5s)
          use mita deta tha, isliye Redo fail hota tha. */
@@ -2401,7 +2401,7 @@ function hostOnLeave(id,immediate){
         const cur=playerById(id);
         if(cur&&cur.connected===false&&state.drawerId===id&&
            (state.phase==='drawing'||state.phase==='choosing')){
-          broadcastChat({kind:'system',text:'The drawer disconnected!'});endTurn();
+          broadcastChat({kind:'system',text:'The drawer disconnected!'});endTurn('drawerLeft'); /* BUILD 374 summary me sahi wajah */
         }
       },10000); /* BUILD 286: 20s murda turn -> 10s grace */
     }
@@ -2719,7 +2719,7 @@ function chooseWord(p,word,force){
   broadcastChat({kind:'system',text:p.name+' is drawing now!'});
   broadcastState();
   sendSecretToHolders();
-  if(pendingBlueprintDrawer===p.id){const _bc=pendingBlueprintConn;pendingBlueprintDrawer=null;pendingBlueprintConn=null;sendTo(p.id,{type:'blueprint',word:state.word},_bc)}
+  if(pendingBlueprintDrawer===p.id){const _bc=pendingBlueprintConn;pendingBlueprintDrawer=null;pendingBlueprintConn=null;sendTo(p.id,{type:'blueprint',word:state.word},(_bc&&_bc.open!==false)?_bc:guestConns[p.id]) /* BUILD 374 reconnect par purana conn dead, blueprint gayab hota tha */}
 }
 function hintSchedule(){
   // Reveal up to Hints letters at even fractions of draw time (all modes).
@@ -3057,7 +3057,7 @@ setInterval(()=>{
     if(Date.now()>=state.endsAt){
       if(state.phase==='choosing'){
         const drawer=playerById(state.drawerId);
-        if(drawer&&drawer.connected!==false&&state.choices.length)chooseWord(drawer,state.choices[0],true);else endTurn(); /* BUILD 299/301: absent drawer ke liye auto-pick = blank drawing turn */
+        if(drawer&&drawer.connected!==false&&state.choices.length)chooseWord(drawer,state.choices[0],true);else endTurn(drawer&&drawer.connected===false?'drawerLeft':undefined); /* BUILD 299/301: absent drawer ke liye auto-pick = blank drawing turn */
       }
       else if(state.phase==='drawing')endTurn('timeout');
       else if(state.phase==='turnEnd'){if(state._waitReconnect==='choosing')startChoosing();else if(state._waitReconnect==='podium')nextRoundOrPodium();else nextTurn()} /* BUILD 301: reconnect-wait me clock nextTurn karke agle drawer ka turn skip karta tha */
@@ -3446,7 +3446,7 @@ function guestOnData(data,conn){
   else if(data.type==='actions'){
     if(data.seq&&data.seq<=lastActionsSeq)return;
     if(data.seq)lastActionsSeq=data.seq;
-    const incoming=(Array.isArray(data.actions)?data.actions:[]).slice(0,4000); /* BUILD 299 guest-side cap (host par tha, guest par nahi) */
+    const incoming=(Array.isArray(data.actions)?data.actions:[]).slice(0,4001); /* BUILD 374 clear-exempt se max 4001, aakhri Clear katna band */ /* BUILD 299 guest-side cap (host par tha, guest par nahi) */
     /* Stale snapshot (multi-broker par der se aaya purana actions) chalti
        drawing ko blank na kare: drawing phase me khaali snapshot ignore. */
     if(state&&state.phase==='drawing'&&actions.length&&incoming.length===0&&!data.heal)return; /* BUILD 317 heal flag wala khaali snapshot = drawer ne sach me undo/clear kiya */
@@ -3558,8 +3558,8 @@ function floodFill(pt,col){
   const tctx=tmp.getContext('2d');tctx.fillStyle=col;tctx.fillRect(0,0,1,1);
   const fc=tctx.getImageData(0,0,1,1).data;
   if(target[0]===fc[0]&&target[1]===fc[1]&&target[2]===fc[2])return;
-  const match=i=>Math.abs(d[i]-target[0])<24&&Math.abs(d[i+1]-target[1])<24&&Math.abs(d[i+2]-target[2])<24;
-  const seen=new Uint8Array(W*H),stack=new Int32Array(W*H);let sp=0;
+  const match=i=>Math.abs(d[i]-target[0])<10&&Math.abs(d[i+1]-target[1])<10&&Math.abs(d[i+2]-target[2])<10; /* BUILD 374 tolerance 24 par do pink swatch (#f4c2c2/#ffc0cb diff 11) ek dusre me leak hote the */
+  const seen=new Uint8Array(W*H),stack=new Int32Array(W*H);let sp=0;let _fx0=W,_fx1=-1,_fy0=H,_fy1=-1; /* BUILD 374 fringe sirf bhare hisse ke bbox par, poora canvas scan nahi (undo replay freeze) */
   stack[sp++]=sy*W+sx;
   while(sp>0){
     const p0=stack[--sp];if(seen[p0])continue;
@@ -3569,7 +3569,7 @@ function floodFill(pt,col){
     let upRun=false,dnRun=false;
     for(;x<W;x++){
       const p=y*W+x;if(seen[p]||!match(p*4))break;
-      seen[p]=1;const i=p*4;d[i]=fc[0];d[i+1]=fc[1];d[i+2]=fc[2];d[i+3]=255;
+      seen[p]=1;if(x<_fx0)_fx0=x;if(x>_fx1)_fx1=x;if(y<_fy0)_fy0=y;if(y>_fy1)_fy1=y;const i=p*4;d[i]=fc[0];d[i+1]=fc[1];d[i+2]=fc[2];d[i+3]=255;
       if(y>0){const q=p-W;if(!seen[q]&&match(q*4)){if(!upRun){stack[sp++]=q;upRun=true}}else upRun=false}
       if(y<H-1){const q=p+W;if(!seen[q]&&match(q*4)){if(!dnRun){stack[sp++]=q;dnRun=true}}else dnRun=false}
     }
@@ -3577,12 +3577,12 @@ function floodFill(pt,col){
   /* fringe: bhare hue hisse se lage AA kinare wale pixel (target se
      24-72 door) aadhe fill rang ki or mila do — safed halo khatam. */
   const fringe=new Uint8Array(W*H);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  for(let y=Math.max(0,_fy0-1);y<=Math.min(H-1,_fy1+1);y++)for(let x=Math.max(0,_fx0-1);x<=Math.min(W-1,_fx1+1);x++){
     const p=y*W+x;if(!seen[p])continue;
-    const nb=[x>0?p-1:-1,x<W-1?p+1:-1,y>0?p-W:-1,y<H-1?p+W:-1];
-    for(const q of nb){if(q<0||seen[q]||fringe[q])continue;fringe[q]=1;const i=q*4;
-      if(Math.abs(d[i]-target[0])<72&&Math.abs(d[i+1]-target[1])<72&&Math.abs(d[i+2]-target[2])<72){
-        d[i]=Math.round(d[i]*.45+fc[0]*.55);d[i+1]=Math.round(d[i+1]*.45+fc[1]*.55);d[i+2]=Math.round(d[i+2]*.45+fc[2]*.55);d[i+3]=255}}
+    const _try=q=>{if(q<0||seen[q]||fringe[q])return;fringe[q]=1;const i=q*4;
+      if(Math.abs(d[i]-target[0])<40&&Math.abs(d[i+1]-target[1])<40&&Math.abs(d[i+2]-target[2])<40){
+        d[i]=Math.round(d[i]*.6+fc[0]*.4);d[i+1]=Math.round(d[i+1]*.6+fc[1]*.4);d[i+2]=Math.round(d[i+2]*.6+fc[2]*.4);d[i+3]=255}};
+    _try(x>0?p-1:-1);_try(x<W-1?p+1:-1);_try(y>0?p-W:-1);_try(y<H-1?p+W:-1);
   }
   ctx.putImageData(img,0,0);
 }
@@ -3667,8 +3667,8 @@ function applyAction(action,fromGuest){
   if(action.kind==='segs'&&!Array.isArray(action.pts))return;
   if(action.kind==='image'&&!/^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(String(action.src||'')))return;
   if(Array.isArray(action.pts)&&action.pts.length>1200)action.pts=action.pts.slice(0,1200); /* BUILD 294: stored/relayed copy bhi cap */
-  const _mergeable=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId;
-  if(actions.length>=4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear')return; /* BUILD 364 cap har jagah ek: pehle host 4001 rakh leta, guest snapshot/sync aakhri action kaat deta */
+  const _mergeable=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200; /* BUILD 374 merge 1200 cross karke 4001st action banata tha */
+  if(actions.length>=4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear'&&action.kind!=='undo-bp')return; /* BUILD 374 undo-bp actions ghataata hai, cap par block nahi */ /* BUILD 364 cap har jagah ek: pehle host 4001 rakh leta, guest snapshot/sync aakhri action kaat deta */
   // host receives drawer actions; guests receive relayed actions.
   // Undo/redo are relayed like any action, so every canvas stays in sync.
   if(action.kind==='undo-bp'){ /* BUILD 312 Draw Again sirf purani auto drawing hataye, manual strokes bachein */
@@ -3691,8 +3691,9 @@ function applyAction(action,fromGuest){
     }
     redrawAll();
   }else if(action.kind==='redo'){
-    const group=redoStack.pop();
-    if(group&&group.length){actions.splice(Math.min(group._redoIndex==null?actions.length:group._redoIndex,actions.length),0,...group);redrawAll()} /* BUILD 321 redo purani jagah par, manual strokes ke upar nahi */
+    const _local=redoStack.pop(); /* BUILD 374 group action ke saath aaye to wahi use karo — undo ke baad join karne wale ke paas redoStack khaali hota tha, canvas desync rehta tha */
+    const group=(Array.isArray(action.group)&&action.group.length)?action.group:_local;
+    if(group&&group.length){actions.splice(Math.min((group._redoIndex==null?action.idx:group._redoIndex)==null?actions.length:(group._redoIndex==null?action.idx:group._redoIndex),actions.length),0,...group);redrawAll()} /* BUILD 321 redo purani jagah par, manual strokes ke upar nahi */
   }else{
     redoStack=[]; // a new stroke/fill/clear clears the redo stack
     _pushActionMerged(action);
@@ -3717,7 +3718,7 @@ function emitAction(action){
   else{ // guest drawer: draw locally now, host relays (host echo would double-draw segments harmlessly; skip echo by stroke id check not needed for lines)
     if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){applyAction(action,false)} /* BUILD 312 */
     else{ /* BUILD 364 guest drawer cap ke baad local draw karta tha, baakiyon ko kabhi nahi dikhta tha */
-      const _gm=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId;
+      const _gm=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200;
       if(actions.length>=4000&&!_gm&&action.kind!=='clear'){if(!emitAction._capAt||Date.now()-emitAction._capAt>3000){emitAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}return}
       redoStack=[];_pushActionMerged(action);if(action.kind!=='segs')renderAction(action);updateUndoRedoBtns()} /* BUILD 318 guest bhi merge, host se same */
     sendToHostQuiet({type:'action',action:action}); /* BUILD 317 hostConn dead ho to dusra transport, throw bhi nahi */
@@ -3793,7 +3794,7 @@ function endStroke(e){if(e&&_activePointerId!=null&&e.pointerId!==_activePointer
 board.addEventListener('pointerup',endStroke);
 board.addEventListener('pointercancel',endStroke);
 $('undoBtn').onclick=()=>{if(!canDraw()||drawing)return; /* BUILD 321 stroke ke beech dusri ungli/keyboard se undo/clear = stroke clear ke upar wapas */if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
-$('redoBtn').onclick=()=>{if(!canDraw()||drawing)return;if(redoStack.length)emitAction({kind:'redo'});else toast('Nothing to redo')};
+$('redoBtn').onclick=()=>{if(!canDraw()||drawing)return;if(redoStack.length)emitAction({kind:'redo',group:redoStack[redoStack.length-1],idx:redoStack[redoStack.length-1]._redoIndex});else toast('Nothing to redo')};
 updateUndoRedoBtns();
 $('clearBtn').onclick=()=>{if(!canDraw()||drawing)return;if(!actions.length||actions[actions.length-1].kind==='clear'){toast('Canvas is already blank');return}emitAction({kind:'clear'})}; /* BUILD 317/321 blank/double clear undo step na khaye */
 
@@ -4625,6 +4626,7 @@ function bpArtFor(word){
     /* BUILD 328: 62 pool words + custom multi-word ('hot air balloon',
        'red car') polygon fallback par girte the. Synonym/part-word se
        asli OpenMoji art lao — aakhri meaningful word pehle try karo. */
+    if(!hex&&BP_TEMPLATES[base.replace(/[^a-z]/g,'')])return null; /* BUILD 374 exact template hai to galat part-word art nahi (onion rings->ring, snow globe->earth, hot air balloon->party balloon) */
     if(!hex){
       const _syn={fridge:'1F9CA',refrigerator:'1F9CA',fan:'1FAAD',waterfall:'1F30A',
         ostrich:'1F9A9',postman:'1F4EE',safari:'1F3DC',labyrinth:'1F9ED',table:'1FA91'};
@@ -5022,7 +5024,7 @@ function renderState(s){
     li.className='player-row'+(p.id===myId?' me':'')+(s.guessed.includes(p.id)?' guessed':'')+(p.connected===false?' disconnected':'');
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
-      <span class="p-avatar">${avatarSVG(p.avatar)}</span>
+      <span class="p-avatar">${(s.phase==='choosing'&&p.id===myId&&s.drawerId===myId)?'':avatarSVG(p.avatar)}</span>
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
