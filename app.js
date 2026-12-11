@@ -5264,7 +5264,7 @@ document.addEventListener('visibilitychange',()=>{
   /* BUILD 302: button topnav me tha lekin topnav home par hidden hai
      aur button home ke bahar hidden tha — kahin dikhta hi nahi tha.
      Ab home topbar (profile chip ke saamne) me hai. */
-  var nav=document.querySelector('#screen-home .home-topbar')||document.querySelector('.topnav .nav-actions');if(!nav)return;
+  var nav=document.body; /* BUILD 303: home asal me artwork hai, card.hero/home-topbar display:none hai */
   var btn=document.createElement('button');
   btn.id='musicBtn';btn.className='pill-btn';btn.type='button';
   btn.title='Music on/off';btn.setAttribute('aria-label','Music');

@@ -3697,3 +3697,7 @@ body.on-home .toast{top:calc(14px + env(safe-area-inset-top))!important;bottom:a
 /* BUILD 302: music button home topbar me dikhe (pehle kahin nahi dikhta tha) */
 #screen-home .home-topbar{justify-content:space-between!important}
 #musicBtn{width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:17px!important;background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.4)!important;color:#fff!important;cursor:pointer;flex:none}
+
+/* BUILD 303: music button home artwork ke upar fixed top-left (toast uske right me) */
+#musicBtn{position:fixed!important;top:calc(14px + env(safe-area-inset-top))!important;left:14px!important;z-index:90!important;backdrop-filter:blur(14px) saturate(160%)}
+body.on-home .toast{left:66px!important;max-width:min(420px,calc(100vw - 260px))!important}
