@@ -155,7 +155,7 @@ let _avPhase=0;
 function avatarSVG(a,size){
   a=cleanAvatar(a||avatar);
   if(a.photo)return `<span class="dg-av-photo"><img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}></span>`; /* BUILD 305 photo avatar bhi animated (gentle tilt, shake nahi) */
-  const s=((a.style%16)+16)%16,ph=((s*137+(_avPhase++*61))%700)/100;
+  const s=((a.style%16)+16)%16,ph=((s*137)%700)/100; /* BUILD 314 phase deterministic — list rebuild par blink/tilt jump band */
   return `<span class="dg-av" data-frame="normal" data-phase="${ph}" style="--ph:-${ph}s">`
     +`<img class="avatar-photo dg-f-normal" src="assets/avatar-${s}.jpg" alt="">`
     +`<img class="avatar-photo dg-f-left" loading="lazy" decoding="async" src="assets/avatar-${s}-left.jpg" alt="" aria-hidden="true">`
@@ -600,11 +600,11 @@ renderIdentity();
 $('volumeInput').value=volume;$('muteInput').checked=muted;
 function volLabel(){$('volumeLabel').textContent='('+volume+'%)';$('volumeInput').style.setProperty('--fill',volume+'%')}
 volLabel();
-$('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();unlockAudio();try{applyDeafen()}catch(err){} if(volume<=0)stopMusic();else if(musicVolume>0&&!muted)startMusic(true)}; /* BUILD 310 */
+$('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();unlockAudio();try{applyDeafen()}catch(err){} if(volume<=0)stopMusic();else if(musicVolume>0&&!muted)startMusic(true);const _mb=$('musicBtn');if(_mb){const _on=musicVolume>0&&!muted&&volume>0;_mb.textContent=_on?'🎶':'🎵';_mb.setAttribute('aria-pressed',_on?'true':'false')}}; /* BUILD 314 volume 0 par icon sync */
 $('muteInput').onchange=e=>{muted=e.target.checked;store.set('muted',muted);
   try{applyDeafen()}catch(err){} if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}stopMusic()} /* BUILD 301: Mute sounds par music bajta rehta tha */
   else if(document.body.classList.contains('on-home')||(currentScreen==='settings'&&!inRoom))startMusic(); /* BUILD 309 */
-  const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted)?'true':'false')}}; /* BUILD 307 */
+  const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted&&volume>0)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted&&volume>0)?'true':'false') /* BUILD 314 */}}; /* BUILD 307 */
 $('voiceAnnounceInput').checked=voiceAnnouncements;
 $('voiceAnnounceInput').onchange=e=>{voiceAnnouncements=e.target.checked;
   store.set('voiceAnnouncements',voiceAnnouncements);
@@ -637,7 +637,7 @@ function startMusic(keep){if(keep&&musicTimer)return; /* BUILD 311 slider drag p
   playChord();musicTimer=setInterval(playChord,4000);
 }
 $('musicInput').value=musicVolume;musicLabel();
-$('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);musicLabel();if(musicVolume<=0)stopMusic();else startMusic(true);const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted)?'true':'false') /* BUILD 305 muted par icon jhooth nahi */}}; /* BUILD 301 icon sync */
+$('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);musicLabel();if(musicVolume<=0)stopMusic();else startMusic(true);const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted&&volume>0)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted&&volume>0)?'true':'false') /* BUILD 314 */ /* BUILD 305 muted par icon jhooth nahi */}}; /* BUILD 301 icon sync */
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&(!musicTimer||(audioCtx&&audioCtx.state!=='running')))startMusic()}); /* BUILD 313 suspended ctx par pehla chord 4s late aata tha */
 try{startMusic()}catch(e){}
 setInterval(()=>{if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom)&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD 309 */ /* BUILD 301 settings preview */
@@ -1693,6 +1693,7 @@ function clearRoomUrlParam(){
   }catch(e){}
 }
 function leaveRoom(silent){
+  try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 stale reconnect timer nayi game me na ghuse */
   clearTimeout(pendingHostAnnounceTimer);pendingHostAnnounceTimer=null;pendingHostAnnounceFrom=''; // BUILD 239
   clearRoomUrlParam();
   /* Explicit leave/room-closed message pehle flush ho, phir connection
@@ -2325,8 +2326,9 @@ function sanitizedState(forId,hideWord){
   /* BUILD 285: usedWords history + customWords pool guesser ko bhejne se
      bache hue words deduce ho jate the (custom-only game me poora pool
      sabko dikhta tha). Sirf host/drawer ko asli values; baakiyon ko khali. */
-  if(forId!==state.drawerId&&!(state.players.find(x=>x.id===forId)||{}).host){
-    s.usedWords=[];if(s.settings)s.settings.customWords='';}
+  if(hideWord||(forId!==state.drawerId&&!(state.players.find(x=>x.id===forId)||{}).host)){
+    s.usedWords=[];if(s.settings)s.settings.customWords='';} /* BUILD 314 mirror tab ko usedWords/custom pool leak band */
+  if(hideWord&&!_ended)s.lastWord=null; /* BUILD 314 */
   if(hideWord||forId!==state.drawerId)s.choices=[];
   if(hideWord&&!_ended)s.guessed=s.guessed.filter(id=>id!==forId);
   s.youId=forId;
@@ -2654,7 +2656,7 @@ function handleGuess(p,text,replyConn){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏰ Time is up!'}},replyConn);return}
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&_exactGuess&&!(state.endsAt&&Date.now()>=state.endsAt)){ /* BUILD 294: deadline ke baad guess par points nahi */
     state.guessed.push(p.id);
-    const pts=100+Math.round(200*Math.max(0,state.timeLeft)/state.settings.drawTime);
+    const pts=100+Math.round(200*Math.min(1,Math.max(0,state.timeLeft)/state.settings.drawTime)); /* BUILD 314 host-transfer/restore par 300 se zyada points band */
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
     broadcastChat({kind:'correct',text:p.name+' has guessed the word!',announceName:p.name,guesserId:p.id});
     broadcastState();
@@ -2748,6 +2750,7 @@ function showPodium(){
   broadcastState();
 }
 function backToLobby(){
+  try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 */
   state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
   state._waitReconnect=null;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];kickVotes={};state.gameId=null;actions=[];redoStack=[];broadcastActions();broadcastState();
 }
@@ -3244,9 +3247,9 @@ function guestOnData(data,conn){
     if(!(state&&state.phase==='drawing'))redoStack=[];
     redrawAll();updateUndoRedoBtns()}
   else if(data.type==='sfx'&&sfx[data.name])sfx[data.name]();
-  else if(data.type==='rejected'){const r=data.reason||'Could not join';leaveRoom(true);if(quickPlayFallback())return;showScreen('home');toast(r)} /* BUILD 286 fallback */
+  else if(data.type==='rejected'){if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();const r=data.reason||'Could not join';leaveRoom(true);if(quickPlayFallback())return;showScreen('home');toast(r)} /* BUILD 314 dual-transport duplicate rejected fallback room ko na mare */
   else if(data.type==='kicked'){quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home');toast('You were voted out of the room')}
-  else if(data.type==='room-closed'){leaveRoom(true);if(quickPlayFallback())return;quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('Host left — room closed')} /* BUILD 312 QP guest seedha home nahi, agla room try */
+  else if(data.type==='room-closed'){if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();leaveRoom(true);if(quickPlayFallback())return; /* BUILD 314 duplicate guard */quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('Host left — room closed')} /* BUILD 312 QP guest seedha home nahi, agla room try */
 }
 function sendToHost(msg){
   if(isHost){ // host acts locally through same handlers

@@ -3779,3 +3779,7 @@ input[type=text],input[type=search],textarea{font-size:16px}
 input[type=range]{min-height:44px!important;height:44px!important;background:linear-gradient(90deg,#0a84ff,#5ee584) center/100% 8px no-repeat!important}
 input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
 input[type=range]::-moz-range-thumb{width:28px;height:28px}
+
+/* BUILD 314: slider fill wapas (311 ne --fill uda diya tha), phone tap targets */
+input[type=range]{background:linear-gradient(90deg,#0a84ff,#5ee584 var(--fill,50%),rgba(255,255,255,.18) var(--fill,50%)) center/100% 8px no-repeat!important}
+@media(max-width:640px){#screen-game .palette .swatch{min-height:36px!important}#screen-game .brush-dot{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}}
