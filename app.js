@@ -291,6 +291,12 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   if(!Array.isArray(st.guessed))st.guessed=[];st.guessed=st.guessed.slice(0,16).map(x=>String(x).slice(0,64));
   if(st.turnPoints&&typeof st.turnPoints==='object')Object.keys(st.turnPoints).forEach(k=>st.turnPoints[k]=n(st.turnPoints[k]));else st.turnPoints={};
   if(Array.isArray(st.turnEndPoints))st.turnEndPoints=st.turnEndPoints.slice(0,16).map(x=>x&&typeof x==='object'?Object.assign(x,{points:n(x.points),score:n(x.score)}):x);
+  /* BUILD 291: malicious host hintParts.count innerHTML me raw jata tha (XSS) */
+  if(Array.isArray(st.hintParts))st.hintParts=st.hintParts.slice(0,6).map(x=>({count:Math.min(24,Math.max(0,n(x&&x.count))),
+    chars:Array.isArray(x&&x.chars)?x.chars.slice(0,24).map(ch=>String(ch).slice(0,1)):[]}));
+  if(Array.isArray(st.revealed))st.revealed=st.revealed.slice(0,64).map(n);
+  if(Array.isArray(st.order))st.order=st.order.slice(0,16).map(x=>String(x).slice(0,64));
+  if(Array.isArray(st.choices))st.choices=st.choices.slice(0,3).map(x=>String(x).slice(0,40));
   st.round=n(st.round);st.totalRounds=n(st.totalRounds);return st}
 let toastTimer=null;
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),ms||3200)}
@@ -335,10 +341,12 @@ function buttonSound(el){
   else if(/leave/.test(t)){beep(494,.07,'sine',0,.5);beep(370,.1,'sine',.06,.5)}
   else if(/back/.test(t)){beep(440,.07,'sine',0,.5);beep(330,.1,'sine',.06,.5)}
   else if(/quick/.test(t)){beep(587,.08,'triangle',0,.65);beep(880,.12,'triangle',.06,.65)}
-  else if(/start/.test(t)){beep(659,.08,'triangle',0,.65);beep(988,.13,'triangle',.07,.65)}
+  else if(/howto|how to|help/.test(t)){beep(698,.09,'sine',0,.55);beep(933,.11,'sine',.07,.5)} /* BUILD 291: 'how to PLAY' PLAY sound se takrata tha */
+  else if(/friend/.test(t)){beep(622,.09,'triangle',0,.6);beep(933,.12,'triangle',.07,.6)}
+  else if(/start/.test(t)){beep(784,.08,'triangle',0,.65);beep(1175,.13,'triangle',.07,.65)} /* BUILD 291: Create se alag */
+  else if(/create/.test(t)){beep(659,.09,'triangle',0,.6);beep(988,.12,'triangle',.07,.6)} /* BUILD 291: Create Invite, Invite se alag */
   else if(/hs-play|playbtn|play/.test(t)){beep(523,.09,'triangle',0,.65);beep(784,.13,'triangle',.07,.65)}
   else if(/invite/.test(t)){beep(740,.08,'triangle',0,.6);beep(1109,.12,'triangle',.07,.6)}
-  else if(/create/.test(t)){beep(659,.09,'triangle',0,.6);beep(988,.12,'triangle',.07,.6)}
   else if(/join/.test(t)){beep(587,.09,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
   else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
   else if(/mic/.test(t)){beep(740,.08,'sine',0,.55);beep(740,.08,'sine',.11,.45)}
@@ -349,7 +357,6 @@ function buttonSound(el){
   else if(/setting/.test(t)){beep(988,.07,'triangle',0,.55);beep(1319,.09,'triangle',.06,.5)}
   else if(/option/.test(t)){beep(880,.07,'triangle',0,.55);beep(1175,.09,'triangle',.06,.5)}
   else if(/record|board/.test(t)){beep(784,.08,'triangle',0,.55);beep(1047,.11,'triangle',.07,.55)}
-  else if(/howto|how to|help/.test(t)){beep(698,.09,'sine',0,.55);beep(933,.11,'sine',.07,.5)}
   else if(/save/.test(t)){beep(659,.08,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
   else if(/photo/.test(t)){beep(933,.07,'sine',0,.5);beep(1245,.1,'sine',.06,.5)}
   else if(/random/.test(t)){beep(831,.07,'sine',0,.5);beep(1109,.1,'sine',.06,.5)}
@@ -1785,9 +1792,11 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(document.querySelector('.glass-select.open'))return; /* dropdown apna Escape khud sambhalta hai */
   let closed=false;
+  const _im=$('identityModal'); /* BUILD 291: identity popup Escape se band hi nahi hota tha */
+  if(_im&&!_im.classList.contains('hidden')){closeIdentityPopup();closed=true}
   ['playPanel','howtoCard','recordPanel','pauseModal','inviteModal','profileModal'].forEach(id=>{
     const el=$(id);if(el&&!el.classList.contains('hidden')){el.classList.add('hidden');closed=true}});
-  if(closed){const pb=$('playBtn');if(pb)pb.setAttribute('aria-expanded','false')}
+  if(closed)['playBtn','howtoBtn','homeRecordBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')})
 });
 /* Quick Play: MQTT retained public-lobby announcements se available
    public room dhoondo; na mile to apna public waiting room banao.
@@ -1893,8 +1902,8 @@ function quickPlay(){
   });
 }
 $('quickMatchBtn').onclick=quickPlay;
-{const jc=$('joiningCancelBtn');if(jc)jc.onclick=()=>{leaveRoom();showScreen('home',false)}}
-$('menuLeaveBtn').onclick=()=>{leaveRoom();showScreen('home')};
+{const jc=$('joiningCancelBtn');if(jc)jc.onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home',false)}} /* BUILD 291: cancel ke baad stale fallback manual join ko hijack karta tha */
+$('menuLeaveBtn').onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home')};
 $('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
 $('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 
@@ -1912,7 +1921,17 @@ function playerById(id){return state?state.players.find(p=>p.id===id):null}
 function hostOnData(conn,data){
   if(!state||!data)return;
   lastSeenAt[conn._playerId||conn.peer]=Date.now();
-  if(data.type==='ping'){try{conn.send({type:'pong'})}catch(e){}return}
+  if(data.type==='ping'){ /* BUILD 291: wapas aaya player ping karta raha par 60s grace timer use kick kar deta tha, lobby freeze */
+    const _pp=playerById(conn._playerId||conn.peer);
+    if(_pp&&!_pp.host&&!conn._mirror&&_pp.connected===false){
+      guestConns[_pp.id]=conn;conn._playerId=_pp.id;_pp.connected=true;
+      if(graceTimers[_pp.id]){clearTimeout(graceTimers[_pp.id]);delete graceTimers[_pp.id]}
+      if(graceTimers[_pp.id+'-drawer']){clearTimeout(graceTimers[_pp.id+'-drawer']);delete graceTimers[_pp.id+'-drawer']}
+      try{conn.send({type:'state',state:sanitizedState(_pp.id)})}catch(e){}
+      try{conn.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}
+      broadcastState();
+    }
+    try{conn.send({type:'pong'})}catch(e){}return}
   /* BUILD 225: mirror tab (host ke same UID wali dusri tab) band/leave
      kare to host player row kabhi na hate — pehle tab-closing par
      _playerId=host id hone se host row hi delete ho jati thi aur dono
@@ -2067,6 +2086,9 @@ function hostOnData(conn,data){
      state+actions turant bhejo. Mirror/host row kabhi adopt nahi. */
   if(!p.host&&!conn._mirror&&_cur!==conn){
     guestConns[p.id]=conn;conn._playerId=p.id;p.connected=true;
+    /* BUILD 291: adopt hue active player ko stale grace timer kick na kare */
+    if(graceTimers[p.id]){clearTimeout(graceTimers[p.id]);delete graceTimers[p.id]}
+    if(graceTimers[p.id+'-drawer']){clearTimeout(graceTimers[p.id+'-drawer']);delete graceTimers[p.id+'-drawer']}
     try{conn.send({type:'state',state:sanitizedState(p.id)})}catch(e){}
     try{conn.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}
   }
@@ -2087,8 +2109,10 @@ function hostOnData(conn,data){
     }
   }
   else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
-  else if(data.type==='mic'){p.mic=!!data.on;if(data.voiceId)p.voiceId=String(data.voiceId);broadcastState()}
-  else if(data.type==='profile'){const _n=String(data.name||'').trim().slice(0,16);if(_n)p.name=_n;if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()}
+  else if(data.type==='mic'){const _mic=!!data.on,_vid=data.voiceId?String(data.voiceId).slice(0,64):p.voiceId; /* BUILD 291: voiceId uncapped + spam par har baar full broadcast */
+    if(p.mic!==_mic||p.voiceId!==_vid){p.mic=_mic;p.voiceId=_vid;broadcastState()}}
+  else if(data.type==='profile'){const _now2=Date.now();if(p._profAt&&_now2-p._profAt<1000)return;p._profAt=_now2;
+    const _n=String(data.name||'').trim().slice(0,16);if(_n)p.name=_n;if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()}
   else if(data.type==='rate')handleRate(p,data.up);
   else if(data.type==='votekick')handleVoteKick(p,data.targetId);
 }
@@ -2426,7 +2450,8 @@ function handleGuess(p,text,replyConn){
   const _gNorm=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   const _wNorm=state.word?String(state.word).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim():'';
   const _isExact=_wNorm&&_gNorm.replace(/ /g,'')===_wNorm.replace(/ /g,'');
-  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_isExact&&!/^(12345|6789)$/.test(text))return; /* BUILD 286: spam 4/sec -> ~1.4/sec, sahi guess/secret bypass waisa hi */
+  const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gNorm)||['12345','6789'].includes(_gNorm.replace(/ /g,'')); /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
+  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_isExact&&!_isSecret)return; /* BUILD 286: spam 4/sec -> ~1.4/sec, sahi guess/secret bypass waisa hi */
   _guessCooldown[p.id]=_now;
   /* Secret reveal (Mohit): chat me exact '12345' (ya 'one two three four five')
      likhne wale ko SIRF usi ki screen par current word private dikhega.
@@ -2835,6 +2860,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
   /* BUILD 286: drawer asal me disconnected tha ya nahi, ye forEach
      (sabko connected=false) se pehle pakdo — warna zinda drawer ka
      turn bhi election par kat jayega. */
+  const _preConnected=state.players.filter(p=>p.connected!==false).length; /* BUILD 291 */
   const _drawerWasGone=!!(state.drawerId&&state.drawerId!==myId&&
     ((playerById(state.drawerId)||{}).connected===false||
      (oldHost&&state.drawerId===oldHost.id)));
@@ -2873,6 +2899,10 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
        tha (PTH5U freeze/blank). Drawer disconnected hai to turn
        turant khatam, game aage badhe. */
     addChat({kind:'system',text:'The drawer disconnected — next turn!'});
+    endTurn();
+  }else if((state.phase==='drawing'||state.phase==='choosing')&&state.drawerId===myId&&_preConnected<2){
+    /* BUILD 291: host-guesser gaya, drawer akela poora 80s draw karta rehta tha */
+    addChat({kind:'system',text:'You are alone now — back to the lobby!'});
     endTurn();
   }else if(state.phase==='choosing'&&!(state.choices&&state.choices.length)){
     const di=state.order.indexOf(state.drawerId);
@@ -3135,6 +3165,9 @@ function bpLoadImage(src){
   return img;
 }
 function renderAction(a){
+  if(!a||typeof a!=='object')return; /* BUILD 291: peer action unvalidated — 1M points wala stroke sabke phone freeze karta tha */
+  if(a.colour&&!/^#[0-9a-f]{6}$/i.test(String(a.colour)))a=Object.assign({},a,{colour:'#000000'});
+  if(a.size!=null)a=Object.assign({},a,{size:Math.min(48,Math.max(1,Number(a.size)||6))});
   if(a.kind==='image'&&typeof a.src==='string'&&/^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(a.src)){
     const img=bpLoadImage(a.src);
     /* BUILD 275: image ready hone se pehle white-fill purani drawing
@@ -3150,6 +3183,7 @@ function renderAction(a){
     }
   }
   else if(a.kind==='segs'&&Array.isArray(a.pts)){
+    a.pts=a.pts.slice(0,600).filter(pt=>Array.isArray(pt)&&isFinite(pt[0])&&isFinite(pt[1])); /* BUILD 291 cap */
     for(let i=1;i<a.pts.length;i++)
       drawSegment({x:a.pts[i-1][0],y:a.pts[i-1][1]},{x:a.pts[i][0],y:a.pts[i][1]},a.colour,a.size);
     if(a.pts.length===1)drawSegment({x:a.pts[0][0],y:a.pts[0][1]},{x:a.pts[0][0],y:a.pts[0][1]},a.colour,a.size);
@@ -4545,10 +4579,11 @@ function renderOverlay(s){
         '<div class="podium-block">'+rank+'</div></div>';
     };
     const rest=sorted.slice(3);
-    ov.innerHTML='<div class="confetti" aria-hidden="true">'+confetti+'</div>'+
-      '<div class="victory-trophy">🏆</div>'+
-      '<h2 class="victory-title">Victory!</h2>'+
-      (top?'<div class="victory-winner"><span class="victory-crown">👑</span>'+
+    const _noScore=!top||top.score<=0; /* BUILD 291: sab 0 points par bhi 'Victory! X wins! 0 points' aata tha */
+    ov.innerHTML=(_noScore?'':'<div class="confetti" aria-hidden="true">'+confetti+'</div>')+
+      '<div class="victory-trophy">'+(_noScore?'🎮':'🏆')+'</div>'+
+      '<h2 class="victory-title">'+(_noScore?'Game over — nobody scored':'Victory!')+'</h2>'+
+      (!_noScore&&top?'<div class="victory-winner"><span class="victory-crown">👑</span>'+
         '<div class="avatar-preview victory-avatar">'+avatarSVG(top.avatar)+'</div></div>'+
         '<div class="victory-name">'+esc(sorted.filter(p=>p.score===top.score).map(p=>p.name).join(' & '))+(sorted.filter(p=>p.score===top.score).length>1?' win!':' wins!')+'</div>'+
         '<div class="victory-points">'+top.score+' points</div>':'')+

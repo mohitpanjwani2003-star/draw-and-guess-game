@@ -3636,3 +3636,8 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
   background:rgba(16,24,52,.62)!important;backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.28);
   border-radius:999px;padding:7px 16px!important;box-shadow:0 6px 20px rgba(5,10,30,.35)}
+
+/* BUILD 291: profile modal chhoti height par clip, scroll nahi hota tha */
+.modal-card{max-height:calc(100dvh - 32px);overflow-y:auto}
+#screen-home .site-links{backdrop-filter:blur(14px) saturate(160%)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important}
+#screen-home .site-links a{display:inline-block;padding:10px 4px;margin:-10px 0}
