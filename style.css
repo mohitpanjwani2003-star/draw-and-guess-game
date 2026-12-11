@@ -3034,3 +3034,7 @@ select option{background:#232a62;color:#fff}
   .p-avatar img,.chip-avatar img,.podium-avatar img,.friend-avatar img,
   .avatar-preview img{animation:none!important;transform:none!important}
 }
+
+/* BUILD 254: dropdown neeche clip ho to upar khule (glass waisa hi) */
+.glass-select.open.open-up .glass-select-menu{top:auto!important;bottom:calc(100% + 6px)!important}
+#joinRoomBtn{white-space:nowrap}

@@ -4308,15 +4308,19 @@ document.addEventListener('visibilitychange',()=>{
       });
     }
     function close(){
-      menu.hidden=true;wrap.classList.remove('open');btn.setAttribute('aria-expanded','false');
+      menu.hidden=true;wrap.classList.remove('open');wrap.classList.remove('open-up');btn.setAttribute('aria-expanded','false');
     }
     function open(){
       if(select.disabled)return;
       document.querySelectorAll('.glass-select.open').forEach(function(other){
-        if(other!==wrap){other.classList.remove('open');var m=other.querySelector('.glass-select-menu');if(m)m.hidden=true;
+        if(other!==wrap){other.classList.remove('open');other.classList.remove('open-up');var m=other.querySelector('.glass-select-menu');if(m)m.hidden=true;
           var b=other.querySelector('.glass-select-btn');if(b)b.setAttribute('aria-expanded','false')}
       });
       sync();menu.hidden=false;wrap.classList.add('open');btn.setAttribute('aria-expanded','true');
+      /* BUILD 254: neeche jagah kam ho (Hints jaisa last dropdown, chhoti
+         height/phone) to menu upar khule — viewport se bahar clip nahi. */
+      var _r=btn.getBoundingClientRect(),_mh=Math.min(menu.scrollHeight||248,248)+8;
+      wrap.classList.toggle('open-up',(window.innerHeight-_r.bottom)<_mh&&_r.top>(window.innerHeight-_r.bottom));
       var selected=menu.querySelector('[aria-selected="true"]');
       if(selected)selected.scrollIntoView({block:'nearest'});
     }
@@ -4352,7 +4356,7 @@ document.addEventListener('visibilitychange',()=>{
   document.addEventListener('click',function(ev){
     if(!ev.target.closest('.glass-select')){
       document.querySelectorAll('.glass-select.open').forEach(function(wrap){
-        wrap.classList.remove('open');
+        wrap.classList.remove('open');wrap.classList.remove('open-up');
         var menu=wrap.querySelector('.glass-select-menu');if(menu)menu.hidden=true;
         var btn=wrap.querySelector('.glass-select-btn');if(btn)btn.setAttribute('aria-expanded','false');
       });
