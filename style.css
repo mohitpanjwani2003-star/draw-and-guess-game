@@ -3673,3 +3673,7 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
   background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06)),rgba(28,36,92,.72);
   backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}
 .qp-cancel.hidden{display:none!important}
+
+/* BUILD 296: Draw Time 8 options x44px = 352px, 340 cap me 15-80 scroll se bhi nahi dikhte the */
+.glass-select-menu{max-height:min(384px,78vh)!important;overscroll-behavior:contain}
+body.in-lobby .glass-select.open .glass-select-menu{max-height:min(384px,78vh)!important}
