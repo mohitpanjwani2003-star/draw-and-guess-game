@@ -3895,11 +3895,14 @@ function renderState(s){
     ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
       .forEach(id=>$(id).disabled=dis);
     $('startGameBtn').disabled=!isHost||!roomConfirmed;
-    $('startGameBtn').textContent=isHost?(s.players.filter(p=>p.connected!==false).length<2?'Need 2+ players':'▶ Start Game'):'Waiting for host…';
+    /* BUILD 250: mirror tab (host ki dusri tab) par crown/(You) dikhta hai
+       lekin button 'Waiting for host…' bolta tha — host khud user hai,
+       controls pehli tab me hain, wahi sach batao. */
+    $('startGameBtn').textContent=isHost?(s.players.filter(p=>p.connected!==false).length<2?'Need 2+ players':'▶ Start Game'):(isMirrorTab?'Host controls are in your other tab':'Waiting for host…');
     /* BUILD 153: status bhi connected count par — disconnected ghost ke
        saath 'ready' aur button par 'Need 2+ players' ek saath nahi. */
     const _connCount=s.players.filter(p=>p.connected!==false).length;
-    $('lobbyStatus').textContent=_connCount+(_connCount===1?' player':' players')+' in room'+(isHost?(_connCount<2?' — share the room link to start.':' — ready, press Start.'):' — host will start the game.');
+    $('lobbyStatus').textContent=_connCount+(_connCount===1?' player':' players')+' in room'+(isHost?(_connCount<2?' — share the room link to start.':' — ready, press Start.'):(isMirrorTab?' — you are the host in your other tab.':' — host will start the game.'));
   }
   if(s.phase==='drawing')$('overlay').classList.add('hidden');
   renderOverlay(s);
@@ -3986,7 +3989,7 @@ function renderOverlay(s){
         '<button id="victoryHomeBtn" class="menu-btn small grey" type="button">🏠 Home</button>'+
       '</div>';
     const _va=$('victoryAgainBtn');
-    if(!isHost){_va.disabled=true;_va.textContent='Waiting for host…'}
+    if(!isHost){_va.disabled=true;_va.textContent=isMirrorTab?'Host controls are in your other tab':'Waiting for host…'}
     _va.onclick=()=>{if(isHost)backToLobby()};
     $('victoryHomeBtn').onclick=()=>{
 
