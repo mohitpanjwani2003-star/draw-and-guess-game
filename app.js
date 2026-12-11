@@ -354,13 +354,13 @@ function buttonSound(el){
   if(/play again|playagain/.test(t)){beep(659,.09,'triangle',0,.65);beep(880,.11,'triangle',.07,.65);beep(1175,.13,'triangle',.14,.6)}
   else if(/redo/.test(t)){beep(494,.07,'triangle',0,.5);beep(659,.09,'triangle',.06,.5)}
   else if(/glass-select-option/.test(t)){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)}
-  else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
+  else if(/copy/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=1000+(_h%12)*30;beep(_f,.07,'sine',0,.55);beep(_f*1.33,.1,'sine',.06,.5)} /* BUILD 309 duplicate buttons alag */
   else if(/optionsdone/.test(t)){beep(784,.08,'sine',0,.55);beep(1047,.11,'sine',.07,.55)}
   else if(/resume/.test(t)){beep(659,.08,'triangle',0,.55);beep(1047,.11,'triangle',.06,.55)} /* BUILD 307 Quick Play/Fill se alag */ /* BUILD 301: Resume = Menu sound tha */
   else if(/cancel/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=400+(_h%16)*28;beep(_f,.07,'sine',0,.5);beep(_f*.67,.1,'sine',.06,.5)} /* BUILD 301: har Cancel alag */
   else if(/close|modal-x|wood-x|×/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=440+(_h%18)*30;beep(_f,.07,'sine',0,.5);beep(_f*.65,.1,'sine',.06,.5)} /* BUILD 301: 8 close button ek hi sound tha (Mohit: har button alag) */
   else if(/quit/.test(t)){beep(440,.07,'sine',0,.5);beep(294,.11,'sine',.06,.5)} /* BUILD 307 deafen-on se alag */
-  else if(/leave/.test(t)){beep(494,.07,'sine',0,.5);beep(370,.1,'sine',.06,.5)}
+  else if(/leave/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=470+(_h%12)*30;beep(_f,.07,'sine',0,.55);beep(_f*1.33,.1,'sine',.06,.5)} /* BUILD 309 duplicate buttons alag */
   else if(/back/.test(t)){beep(440,.07,'sine',0,.5);beep(330,.1,'sine',.06,.5)}
   else if(/quick/.test(t)){beep(587,.08,'triangle',0,.65);beep(880,.12,'triangle',.06,.65)}
   else if(/howto|how to|help/.test(t)){beep(698,.09,'sine',0,.55);beep(933,.11,'sine',.07,.5)} /* BUILD 291: 'how to PLAY' PLAY sound se takrata tha */
@@ -377,13 +377,13 @@ function buttonSound(el){
   else if(/music|sound/.test(t)){beep(523,.1,'sine',0,.5);beep(659,.1,'sine',.08,.5);beep(784,.12,'sine',.16,.5)}
   else if(/pause/.test(t)){beep(554,.08,'triangle',0,.55);beep(415,.1,'triangle',.06,.55)}
   else if(/menu/.test(t)){beep(554,.08,'triangle',0,.55);beep(740,.1,'triangle',.06,.55)} /* BUILD 304: Redo sound tha */
-  else if(/setting/.test(t)){beep(1047,.07,'triangle',0,.55);beep(1397,.09,'triangle',.06,.5)} /* BUILD 304: dropdown-option sound tha */
+  else if(/setting/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=1010+(_h%12)*30;beep(_f,.07,'sine',0,.55);beep(_f*1.33,.1,'sine',.06,.5)} /* BUILD 309 duplicate buttons alag */ /* BUILD 304: dropdown-option sound tha */
   else if(/glass-select/.test(t)){beep(831,.07,'triangle',0,.5);beep(1109,.09,'triangle',.06,.45)} /* BUILD 294: option se pehle, warna har dropdown pick = Options sound */
-  else if(/option/.test(t)){beep(880,.07,'triangle',0,.55);beep(1175,.09,'triangle',.06,.5)}
+  else if(/option/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=840+(_h%12)*30;beep(_f,.07,'sine',0,.55);beep(_f*1.33,.1,'sine',.06,.5)} /* BUILD 309 duplicate buttons alag */
   else if(/record|board/.test(t)){beep(784,.08,'triangle',0,.55);beep(1047,.11,'triangle',.07,.55)}
   else if(/save/.test(t)){beep(659,.08,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
-  else if(/photo/.test(t)){beep(933,.07,'sine',0,.5);beep(1245,.1,'sine',.06,.5)}
-  else if(/random/.test(t)){beep(831,.07,'sine',0,.5);beep(1109,.1,'sine',.06,.5)}
+  else if(/photo/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=900+(_h%12)*30;beep(_f,.07,'sine',0,.55);beep(_f*1.33,.1,'sine',.06,.5)} /* BUILD 309 duplicate buttons alag */
+  else if(/random/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=800+(_h%12)*30;beep(_f,.07,'sine',0,.55);beep(_f*1.33,.1,'sine',.06,.5)} /* BUILD 309 duplicate buttons alag */
   else if(/avatar/.test(t)){beep(740,.07,'sine',0,.5);beep(988,.1,'sine',.06,.5)} /* BUILD 304: How-to-Play sound tha */
   else if(/bulb/.test(t)){beep(1175,.1,'sine',0,.5);beep(1568,.14,'sine',.08,.45)}
   /* BUILD 261: toolbar har tool/colour/size ka alag sound (pehle sab 988Hz) */
@@ -396,11 +396,12 @@ function buttonSound(el){
   else if(/brush/.test(t)){beep(740,.07,'triangle',0,.5);beep(988,.09,'triangle',.06,.5)}
   else if(/swatch|color|colour|#/.test(t)){const _h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(420+(_h%26)*32,.07,'sine',0,.5) /* BUILD 307 26 colours alag note */}
   else if(/tool/.test(t)){beep(988,.06,'triangle',0,.45)}
+  else if(/custom words|summary/.test(t)){beep(740,.07,'triangle',0,.5);beep(988,.1,'triangle',.06,.5)} /* BUILD 309 */
   else if(/like/.test(t)&&!/dislike/.test(t)){beep(784,.08,'sine',0,.55);beep(988,.1,'sine',.07,.55)}
   else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
   else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(480+(h%24)*30,.07,'triangle',0,.52)}
 }
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]');if(!_t||_t.id==='bulbZone')return;if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"]'); /* BUILD 309 custom-words summary silent tha */if(!_t||_t.id==='bulbZone')return;if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -514,7 +515,7 @@ function showScreen(name,push){
      ho (pehle agle tap tak silent rehta tha). */
   if(name==='home')try{if(musicVolume>0&&!musicTimer)startMusic()}catch(e){} /* TDZ guard */
 }
-$('backBtn').onclick=()=>{const prev=screenStack.pop();showScreen(prev||'home',false)};
+$('backBtn').onclick=()=>{if(inRoom){showScreen('game',false);return} /* BUILD 309 room me Back se home gir jata tha, game peeche chalta tha */ const prev=screenStack.pop();showScreen(prev||'home',false)};
 $('menuBtn').onclick=e=>{e.stopPropagation();
   if(inRoom){$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')}
   else{$('menuDrawer').classList.toggle('hidden');$('menuLeaveBtn').classList.toggle('hidden',!inRoom)}};
@@ -598,7 +599,7 @@ volLabel();
 $('volumeInput').oninput=e=>{volume=+e.target.value;store.set('volume',volume);volLabel();unlockAudio()};
 $('muteInput').onchange=e=>{muted=e.target.checked;store.set('muted',muted);
   if(muted){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}stopMusic()} /* BUILD 301: Mute sounds par music bajta rehta tha */
-  else if(document.body.classList.contains('on-home')||currentScreen==='settings')startMusic();
+  else if(document.body.classList.contains('on-home')||(currentScreen==='settings'&&!inRoom))startMusic(); /* BUILD 309 */
   const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted)?'true':'false')}}; /* BUILD 307 */
 $('voiceAnnounceInput').checked=voiceAnnouncements;
 $('voiceAnnounceInput').onchange=e=>{voiceAnnouncements=e.target.checked;
@@ -611,10 +612,10 @@ function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)'}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[]}
 function startMusic(){
   stopMusic();if(musicVolume<=0||muted)return; /* BUILD 301 */
-  if(!document.body.classList.contains('on-home')&&currentScreen!=='settings')return; /* BUILD 306: game me tap par zombie timer ban jata tha, home wapas aane par music silent reh jata tha */
+  if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))return; /* BUILD 309 game ke Options me music band */ /* BUILD 306: game me tap par zombie timer ban jata tha, home wapas aane par music silent reh jata tha */
   const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
   const playChord=()=>{
-    if(musicVolume<=0||muted||(!document.body.classList.contains('on-home')&&currentScreen!=='settings')){stopMusic();return} /* BUILD 301: Options me slider preview sunai de, pehle silent tha */
+    if(musicVolume<=0||muted||(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))){stopMusic();return} /* BUILD 309 */ /* BUILD 301: Options me slider preview sunai de, pehle silent tha */
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
       if(audioCtx.state==='suspended')audioCtx.resume();
@@ -635,7 +636,7 @@ $('musicInput').value=musicVolume;musicLabel();
 $('musicInput').oninput=e=>{musicVolume=+e.target.value;store.set('musicVolume',musicVolume);musicLabel();startMusic();const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted)?'true':'false') /* BUILD 305 muted par icon jhooth nahi */}}; /* BUILD 301 icon sync */
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&!musicTimer)startMusic()});
 try{startMusic()}catch(e){}
-setInterval(()=>{if(!document.body.classList.contains('on-home')&&currentScreen!=='settings'&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD 301 settings preview */
+setInterval(()=>{if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom)&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD 309 */ /* BUILD 301 settings preview */
 function returnFromSettings(){showScreen(inRoom?'game':'home',false)}
 $('optionsClose').onclick=returnFromSettings;
 {const d=$('optionsDone');if(d)d.onclick=returnFromSettings}
@@ -1108,7 +1109,7 @@ function confirmHostRoom(viaMqtt){
   setRoomConfirmed(true);
   if(state){state.hostEpoch=hostEpoch;state.hostId=myId}
   publishHostHeartbeat();
-  if(state&&state.players[0])state.players[0].id=myId;
+  if(state){const _hp=state.players.find(p=>p.host)||state.players[0];if(_hp)_hp.id=myId} /* BUILD 309 promoted host index0 na ho to duplicate id ban jata tha */
   saveActiveRoomSession(true);saveRecentJoinCode(roomCode);
   setRoomBusy(false);setConnStatus('');renderState(state);
   sysMsg('Room created! Share the room link.','join');
@@ -1316,7 +1317,7 @@ function createRoom(codeOverride,opts){
     setConnStatus('');
     ensurePeer(()=>startHostPeer(0),()=>{
       setRoomBusy(false);setConnStatus('');
-      toast('Connection library failed to load — check internet')});
+      toast('Connection library failed to load — check your internet connection')});
   });
 }
 function probeExistingHost(code,token,cb,waitMs){
@@ -1450,7 +1451,7 @@ function joinRoom(code){
         if(probeClients)probeClients.forEach(c=>{try{c.end(true)}catch(e){}});
         if(!inRoom||isHost||roomConfirmed||intentionalLeave||roomCode!==clean)return;
         if(found){setTimeout(_ownCodeFallback,8000);return}
-        setRoomBusy(false);createRoom();
+        setRoomBusy(false);createRoom(roomCode,{restore:true}); /* BUILD 309 refresh-restore snapshot wipe ho jata tha */
       },1600);
     };
     setTimeout(_ownCodeFallback,8000);
@@ -1548,7 +1549,7 @@ function startJoinRoom(code){
   startMqttGuest();
   ensurePeer(()=>startGuestPeer(),()=>{
     setRoomBusy(false);setConnStatus('');
-    toast('Connection library failed to load — check internet')});
+    toast('Connection library failed to load — check your internet connection')});
 }
 function startGuestPeer(){
   if(!inRoom||intentionalLeave||isHost)return;
@@ -2120,6 +2121,15 @@ function hostOnData(conn,data){
          to order ke end me daalo, drawing turn mile. */
       if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer))
         state.order.push(conn.peer);
+      /* BUILD 309: disconnected hone par turn skip ho gaya tha aur order
+         me peeche reh gaya — rejoin par end me daalo taaki is round ka
+         drawing turn mile (drawnKeys se dobara turn nahi milega). */
+      if(state.phase!=='lobby'&&state.phase!=='podium'&&_wasDisconnected){
+        const _oi=state.order.indexOf(conn.peer);
+        const _dk=normalizeShortCode(existing.friendCode)||existing.id;
+        if(_oi>=0&&_oi<state.turnIdx&&!(state.drawnKeys||[]).includes(_dk)){
+          state.order.splice(_oi,1);state.order.push(conn.peer);state.turnIdx--;}
+      }
       /* Join resend / transport-switch par 'reconnected!' spam nahi:
          sirf jab player asal me disconnected tha tab announce karo. */
       if(_wasDisconnected)
@@ -2349,7 +2359,7 @@ function validateCustomWords(raw,customOnly){
   const bad=words.find(w=>w.length<1||w.length>32||!/[a-z0-9]/i.test(w)||['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(w))||['12345','6789'].includes(_secretNorm(w).replace(/ /g,''))); /* BUILD 293: '12 345'/'one two...' custom word kabhi guess hi nahi hota tha (secret intercept) */
   if(bad)return{words:[],error:['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(bad))||['12345','6789'].includes(_secretNorm(bad).replace(/ /g,''))?'"'+bad+'" cannot be a custom word — please use a different word.':'Each custom word must be 1-32 characters with letters or numbers: "'+bad.slice(0,40)+'" does not fit.'};
   const _uniq=[...new Set(words.map(w=>w.toLowerCase().replace(/\s+/g,' ')))];
-  if(_uniq.length<10)return{words:[],error:'Minimum of 10 different custom words needed (you have '+_uniq.length+'). Separate words by a , (comma).'};
+  if(_uniq.length<10)return{words:[],error:'Minimum of 10 different custom words needed (you have '+_uniq.length+'). Separate words with commas.'};
   return{words:_uniq,error:''};
 }
 function showCustomWordsError(err){
@@ -2398,7 +2408,7 @@ $('startGameBtn').onclick=()=>{
   const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly);
   showCustomWordsError(customCheck.error);
   if(customCheck.error){toast(customCheck.error);$('lobbyStatus').textContent=customCheck.error;broadcastState();return}
-  const _connPlayers=state.players.filter(p=>p.connected!==false);if(_connPlayers.length>state.settings.maxPlayers){toast('Players setting is '+state.settings.maxPlayers+' but '+_connPlayers.length+' players are in the room');return}
+  const _connPlayers=state.players.filter(p=>p.connected!==false);if(_connPlayers.length>state.settings.maxPlayers){toast('Player limit is '+state.settings.maxPlayers+' but '+_connPlayers.length+' players are in the room');return}
   state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});
   kickVotes={};state.usedWords=[];state.choices=[];state.wordRefreshUsed=false;state.revealed=[];state.rated={};
   state.scoreMemory={}; // naya game: purana score carry nahi hoga
@@ -2918,7 +2928,8 @@ function cancelHostLost(){
   stopMigrationReconnect();setConnStatus('');
 }
 function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp){
-  if(isHost||!inRoom||intentionalLeave||!state&&!fullState)return;
+  if(isHost||!inRoom||intentionalLeave)return;
+  if(!state&&!fullState){hostLostSince=0;return} /* BUILD 309 state hi nahi aaya to election dobara try ho, guest hamesha atka rehta tha */
   /* BUILD 275: guest ka actionsSeq ~0 rehta hai; promoted host wahi seq
      bheje to guests purane host ke bade seq ke kaaran strokes/snapshot
      drop kar dete the — canvas blank/freeze. Seq aage se shuru karo. */
@@ -3210,9 +3221,9 @@ function clearCanvasLocal(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,board.width
 clearCanvasLocal();
 function buildPalette(){
   const pal=$('palette');pal.innerHTML='';
-  COLOURS.forEach(c=>{
+  COLOURS.forEach((c,_ci)=>{
     const b=document.createElement('button');b.className='swatch'+(c===colour?' sel':'');
-    b.style.background=c;b.title=c;b.setAttribute('aria-label','Colour '+c);b.setAttribute('aria-pressed',String(c===colour)); /* BUILD 287 */
+    b.style.background=c;b.title=c;b.dataset.note=420+_ci*32; /* BUILD 309 hex-hash se colours ke note takrate the */b.setAttribute('aria-label','Colour '+c);b.setAttribute('aria-pressed',String(c===colour)); /* BUILD 287 */
     b.onclick=()=>{colour=c;$('currentColour').style.background=c;
       pal.querySelectorAll('.swatch').forEach(x=>{x.classList.toggle('sel',x.title===c);x.setAttribute('aria-pressed',String(x.title===c))});};
     pal.appendChild(b);
@@ -4273,7 +4284,7 @@ function bpDrawOverlay(word){
     };
     const img=bpLoadImage(src);
     if(img._ready)paint(img);
-    else{const prev=img.onload;img.onload=()=>{img._ready=true;redrawAll();paint(img)}}
+    else{const prev=img.onload;img.onload=()=>{img._ready=true;redrawAll();paint(img)};img.onerror=()=>{img._failed=Date.now();bpDrawOverlayFallback(word)} /* BUILD 309 SVG fail = blank blueprint tha */}
   });
 }
 function bpDrawOverlayFallback(word){
@@ -4347,8 +4358,9 @@ async function bpAutoDraw(){
   const word=bpWord;
   const _tok=++bpAutoToken; /* BUILD 305 double-tap/refresh race: purani pending auto-draw cancel */
   const _els0=bpEnsureEls();if(_els0&&_els0.auto)_els0.auto.disabled=true;
-  const artSrc=await bpArtFor(word);
+  let artSrc=await bpArtFor(word);
   if(_tok!==bpAutoToken){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return}
+  if(artSrc&&bpLoadImage(artSrc)._failed)artSrc=null; /* BUILD 309 fail image emit nahi, template fallback */
   if(artSrc){
     if(!bpOn||!canDraw()||bpWord!==word){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return}
     if(bpAutoDrawn&&actions.length&&actions[actions.length-1].kind==='image')emitAction({kind:'undo'}); /* BUILD 305 Draw Again purani auto image replace, manual bache */
@@ -4536,7 +4548,7 @@ function renderState(s){
   if(renderState._phase!==s.phase){const _prevPhase=renderState._phase;renderState._phase=s.phase;window.scrollTo({top:0});
     /* BUILD 261: lobby me Settings khula ho aur host game start kar de to
        player settings par atka rehta tha, game peeche chalta tha. */
-    if(_prevPhase==='lobby'&&s.phase!=='lobby'&&inRoom&&currentScreen==='settings')showScreen('game',false)}
+    if(_prevPhase==='lobby'&&s.phase!=='lobby'&&inRoom&&currentScreen!=='game')showScreen('game',false)} /* BUILD 309 home/settings dono se rescue */
   /* BUILD 231: naye turn ki choosing par purana canvas har client par
      saaf — khaali actions snapshot der se/ignore ho jaye to bhi pichhle
      turn ki drawing naye guesser ko nahi dikhegi. */
@@ -4602,7 +4614,7 @@ function renderState(s){
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><span class="p-score">${effScore(p)} pts</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
-    li.onclick=()=>{try{beep(698,.07,'sine',0,.45);beep(933,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 277: player-row click sound */
+    li.onclick=()=>{try{const _f=620+(rankOf[p.id]||1)*45;beep(_f,.07,'sine',0,.45);beep(_f*1.33,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 309 har player row alag */ /* BUILD 277: player-row click sound */
     li.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();li.onclick()}};
     ul.appendChild(li);
   });
@@ -4675,9 +4687,9 @@ function renderOverlay(s){
         (s.wordRefreshUsed?'Refresh used':'🔄 Refresh words (1 time)')+'</button>'+
         '<div class="word-choices"></div>';
       const box=ov.querySelector('.word-choices');
-      (s.choices||[]).forEach(w=>{
+      (s.choices||[]).forEach((w,_wi)=>{
         const b=document.createElement('button');b.textContent=w;
-        b.onclick=()=>{sfx.choose();sendToHost({type:'choose',word:w})};
+        b.onclick=()=>{try{beep(659+_wi*165,.09,'triangle',0,.6);beep(988+_wi*165,.11,'triangle',.06,.55)}catch(e){} /* BUILD 309 teeno word alag sound */ sendToHost({type:'choose',word:w})};
         box.appendChild(b);
       });
       const refreshBtn=ov.querySelector('.refresh-words-btn');
@@ -5072,7 +5084,7 @@ document.addEventListener('visibilitychange',()=>{
     select.parentNode.insertBefore(wrap,select);
     wrap.appendChild(select);
     var btn=document.createElement('button');
-    btn.type='button';btn.className='glass-select-btn';
+    btn.type='button';btn.className='glass-select-btn';btn.dataset.note=700+(([...(select.id||'x')].reduce((a,c)=>a+c.charCodeAt(0),0))%14)*36; /* BUILD 309 har dropdown alag sound */
     btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
     var label=document.createElement('span');btn.appendChild(label);
     var menu=document.createElement('div');
@@ -5118,10 +5130,10 @@ document.addEventListener('visibilitychange',()=>{
       var _content=menu.scrollHeight||200;
       var _below=window.innerHeight-_r.bottom-14,_above=_r.top-14;
       var _up=_below<Math.min(_content,384)&&_above>_below;
-      var _space=Math.max(140,_up?_above:_below);
+      var _space=Math.max(72,_up?_above:_below); /* BUILD 309 chhoti height par menu viewport ke bahar */
       var _h=Math.min(_content,384,_space);
       menu.style.setProperty('max-height',_h+'px','important'); /* BUILD 306 chhoti screen par menu viewport ke bahar nikal jata tha */
-      menu.style.top=(_up?Math.max(8,_r.top-6-_h):_r.bottom+6)+'px';
+      menu.style.top=Math.max(8,Math.min(_up?_r.top-6-_h:_r.bottom+6,window.innerHeight-_h-8))+'px'; /* BUILD 309 */
       menu.style.visibility='';
       wrap.classList.toggle('open-up',_up);
       var selected=menu.querySelector('[aria-selected="true"]');
@@ -5132,9 +5144,9 @@ document.addEventListener('visibilitychange',()=>{
          menu ke andar hi scroll, selected ko beech me rakho. */
       if(selected)menu.scrollTop=Math.max(0,Math.min(menu.scrollHeight-menu.clientHeight,selected.offsetTop-(menu.clientHeight-selected.offsetHeight)/2));
     }
-    Array.prototype.forEach.call(select.options,function(opt){
+    Array.prototype.forEach.call(select.options,function(opt,_oi){
       var item=document.createElement('button');
-      item.type='button';item.className='glass-select-option';item.dataset.value=opt.value;
+      item.type='button';item.className='glass-select-option';item.dataset.value=opt.value;item.dataset.note=(+btn.dataset.note||700)+120+_oi*45; /* BUILD 309 har option alag */
       item.textContent=opt.textContent;item.setAttribute('role','option');
       item.addEventListener('click',function(ev){
         ev.preventDefault();ev.stopPropagation();
@@ -5154,7 +5166,7 @@ document.addEventListener('visibilitychange',()=>{
       ev.stopPropagation(); /* BUILD 268: label click document-handler se turant band ho raha tha */
       if(select.disabled)return;
       /* BUILD 277: label click par bhi sound (value-button par tha, label par nahi) */
-      try{beep(831,.07,'triangle',0,.5);beep(1109,.09,'triangle',.06,.45)}catch(e){}
+      try{const _n=+btn.dataset.note||831;beep(_n,.07,'triangle',0,.5);beep(_n*1.33,.09,'triangle',.06,.45)}catch(e){} /* BUILD 309 label sound = usi dropdown ka */
       if(wrap.classList.contains('open')&&!menu.hidden)close();else open();
     },true);
     btn.addEventListener('click',function(ev){
