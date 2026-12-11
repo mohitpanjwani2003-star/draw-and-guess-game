@@ -4076,3 +4076,14 @@ summary{min-height:44px;display:flex;align-items:center}
   .lobby-mode-note{white-space:normal!important;overflow:visible!important;
     text-overflow:clip!important;max-width:100%!important}
 }
+
+/* BUILD 352 (Mohit dusra Android phone): canvas chhota inset, player
+   naam upar-neeche cut, chat cut. Canvas poori width, player row poori
+   height, naam/points dono line saaf, panels barabar lambe. */
+@media(max-width:900px){
+  #screen-game .canvas-wrap{width:100%!important;max-width:100%!important}
+  #screen-game .player-row{min-height:52px!important;height:auto!important;overflow:visible!important;align-items:center!important}
+  #screen-game .player-row .p-name,#screen-game .player-row .p-pts{line-height:1.25!important;overflow:visible!important}
+  #screen-game .players-panel,#screen-game .chat-panel{height:min(36dvh,320px)!important;max-height:min(36dvh,320px)!important;overflow:hidden!important}
+  #screen-game .players-list{overflow-y:auto!important}
+}
