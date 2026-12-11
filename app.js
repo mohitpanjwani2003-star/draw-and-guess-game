@@ -283,6 +283,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   if(!st.settings||typeof st.settings!=='object')st.settings={};st.settings.maxPlayers=Math.min(8,Math.max(2,n(st.settings.maxPlayers)||8));
   if(!Array.isArray(st.guessed))st.guessed=[];st.guessed=st.guessed.slice(0,16).map(x=>String(x).slice(0,64));
   if(st.turnPoints&&typeof st.turnPoints==='object')Object.keys(st.turnPoints).forEach(k=>st.turnPoints[k]=n(st.turnPoints[k]));else st.turnPoints={};
+  if(st._tpNames&&typeof st._tpNames==='object'){const ks=Object.keys(st._tpNames).slice(0,16);const o={};ks.forEach(k=>o[String(k).slice(0,64)]=String(st._tpNames[k]==null?'Player':st._tpNames[k]).slice(0,24));st._tpNames=o}else st._tpNames={}; /* BUILD 324 */
   if(Array.isArray(st.turnEndPoints))st.turnEndPoints=st.turnEndPoints.slice(0,16).map(x=>x&&typeof x==='object'?Object.assign(x,{points:n(x.points),score:n(x.score)}):x);
   /* BUILD 291: malicious host hintParts.count innerHTML me raw jata tha (XSS) */
   if(Array.isArray(st.hintParts))st.hintParts=st.hintParts.slice(0,6).map(x=>({count:Math.min(24,Math.max(0,n(x&&x.count))),
@@ -2301,15 +2302,20 @@ function hostOnLeave(id,immediate){
      overlay display ke liye bacha rehta hai) — wahan dobara jodne
      se score double ho jata tha. */
   const _pendingPts=state.phase==='drawing'||state.phase==='choosing';
+  /* BUILD 324: leaver ke turn points summary me dikhein — drawer bonus
+     turnPoints me likho (score me pre-settle ke saath), naam bhi rakho
+     taaki row delete hone ke baad overlay extra row bana sake. endTurn
+     sirf present players ko add karta hai, double-count nahi hoga. */
+  if(_pendingPts&&state.drawerId===id&&state.guessed.length)state.turnPoints[id]=(state.turnPoints[id]||0)+50*state.guessed.length;
   if(_pendingPts&&state.turnPoints[id])p.score+=state.turnPoints[id];
-  if(_pendingPts&&state.drawerId===id&&state.guessed.length)p.score+=50*state.guessed.length;
+  if(state.turnPoints[id]>0){state._tpNames=state._tpNames||{};state._tpNames[id]=p.name}
   rememberScore(state,p); // wapas aaye to yahi score milega (usi game me)
   const _oi=state.order.indexOf(id);
   state.players=state.players.filter(x=>x.id!==id);
   state.order=state.order.filter(x=>x!==id);
   if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 318 wait me upcoming drawer hate to previous repeat nahi */
   /* guessed se mat hatao: rejoin karke dobara guess/points na mile. */
-  delete state.turnPoints[id];delete lastSeenAt[id];delete kickVotes[id]; /* BUILD 299 */
+  /* BUILD 324 turnPoints[id] summary ke liye rakho, agle turn reset hoga */ delete lastSeenAt[id];delete kickVotes[id]; /* BUILD 299 */
   broadcastChat({kind:'leave',text:p.name+' left the room!'});
   if(state.phase==='drawing'||state.phase==='choosing'){
     if(state.drawerId===id){broadcastChat({kind:'system',text:'The drawer left the game!'});endTurn('drawerLeft')}
@@ -2555,7 +2561,7 @@ function startChoosing(){
   state.drawerId=state.order[state.turnIdx];
   {const _dp=playerById(state.drawerId);const _dk=_dp?(normalizeShortCode(_dp.friendCode)||_dp.id):'';state.drawnKeys=state.drawnKeys||[];if(_dk&&!state.drawnKeys.includes(_dk))state.drawnKeys.push(_dk)} /* BUILD 294: leave+rejoin par dusra turn nahi */
   state.turnSeq=(state.turnSeq||0)+1; /* BUILD 312 har turn ki alag pehchan */
-  state.phase='choosing';state.word=null;state.guessed=[];state.turnPoints={};state.revealed=[];state.rated={};
+  state.phase='choosing';state.word=null;state.guessed=[];state.turnPoints={};state._tpNames={};state.revealed=[];state.rated={}; /* BUILD 324 */
   state.usedWords=state.usedWords||[];
   state.wordRefreshUsed=false;
   state.choices=pickWordChoices([]);
@@ -2925,9 +2931,9 @@ function handleRate(p,up){
      dikhta tha (Mohit). Ab chat message SAB ko broadcast hota hai aur
      state bhi broadcast hota hai taaki drawer ke likes/dislikes count
      har screen par sync ho aur Your Record me jud jaye. */
-  /* BUILD 317 flip par chat broadcast nahi (👍👎👍 spam + hint-code) —
-     pehla vote message sabko, flip par sirf count sync. */
-  if(!_prev)broadcastChat({kind:'system',fromId:p.id,text:(up?'👍 ':'👎 ')+p.name+(up?' liked':' disliked')+' the drawing'});
+  /* BUILD 324 flip par bhi message sabko (Mohit rule: like/dislike
+     message sabko jaye); 800ms rate-limit spam rokta hai. */
+  broadcastChat({kind:'system',fromId:p.id,text:(up?'👍 ':'👎 ')+p.name+(up?' liked':' disliked')+' the drawing'});
   broadcastState();
 }
 let kickVotes={};let kickedKeys=new Set(); /* BUILD 299: kick ke baad turant rejoin band */
@@ -4673,7 +4679,7 @@ $('chatBox').addEventListener('scroll',()=>{
 $('chatNewBtn').onclick=scrollChatToBottom;
 function addChat(msg){
   if(!msg||typeof msg!=='object')return; /* BUILD 287: huge peer chat DOM/broadcast DoS cap */
-  msg.text=String(msg.text==null?'':msg.text).slice(0,500);msg.name=String(msg.name==null?'':msg.name).slice(0,24);
+  msg.text=String(msg.text==null?'':msg.text).slice(0,500);msg.name=String(msg.name==null?'':msg.name).slice(0,24);msg.announceName=String(msg.announceName==null?'':msg.announceName).slice(0,24);msg.pointsSuffix=String(msg.pointsSuffix==null?'':msg.pointsSuffix).slice(0,24); /* BUILD 324 correct-msg caps */
   if(msg.fromId&&msg.kind==='guess'){const _mp=state&&state.players?state.players.find(x=>x.id===msg.fromId):null;const _mk=_mp?(normalizeShortCode(_mp.friendCode)||_mp.id):msg.fromId;if(mutedPlayers.has(msg.fromId)||mutedPlayers.has(_mk))return} /* BUILD 305 chat mute friendCode key se bhi */
   const box=$('chatBox'),div=document.createElement('div');
   div.className='msg '+(msg.kind==='guess'?'':msg.kind);
@@ -4900,7 +4906,8 @@ function renderOverlay(s){
     }
   }else if(s.phase==='turnEnd'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
-    const rows=s.players.filter(p=>p.connected!==false||((s.turnPoints&&s.turnPoints[p.id])||0)>0) /* BUILD 306 disconnected/just-joined 0-wale turn-end list me dikhte the, player list me nahi */
+    const _extraRows=Object.keys(s.turnPoints||{}).filter(id=>s.turnPoints[id]>0&&!s.players.some(p=>p.id===id)&&!s.players.some(p=>p.name===((s._tpNames&&s._tpNames[id])||'')&&((s.turnPoints&&s.turnPoints[p.id])||0)===s.turnPoints[id])) /* BUILD 324 rejoin duplicate row band */.map(id=>({id,name:(s._tpNames&&s._tpNames[id])||'Player',score:0,connected:true})); /* BUILD 324 explicit leaver summary row */
+    const rows=s.players.filter(p=>p.connected!==false||((s.turnPoints&&s.turnPoints[p.id])||0)>0).concat(_extraRows) /* BUILD 306 disconnected/just-joined 0-wale turn-end list me dikhte the, player list me nahi */
       .slice().sort((a,b)=>(((s.turnPoints&&s.turnPoints[b.id])||0)-((s.turnPoints&&s.turnPoints[a.id])||0))||((b.score||0)-(a.score||0)))
       .map(p=>{
       const pts=(s.turnPoints&&s.turnPoints[p.id])||0;
