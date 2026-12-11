@@ -3073,7 +3073,10 @@ function handleRate(p,up){
      har screen par sync ho aur Your Record me jud jaye. */
   /* BUILD 324 flip par bhi message sabko (Mohit rule: like/dislike
      message sabko jaye); 800ms rate-limit spam rokta hai. */
-  broadcastChat({kind:'system',fromId:p.id,text:(up?'👍 ':'👎 ')+p.name+(up?' liked':' disliked')+' the drawing'});
+  /* BUILD 345 like/dislike toggle spam: vote count hamesha update,
+     chat message pehli baar ya 5s baad hi — 30 flip = 30 chat lines nahi. */
+  if(!_prev||!p._rateChatAt||_rn-p._rateChatAt>5000){p._rateChatAt=_rn;
+    broadcastChat({kind:'system',fromId:p.id,text:(up?'👍 ':'👎 ')+p.name+(up?' liked':' disliked')+' the drawing'});}
   broadcastState();
 }
 let kickVotes={};let kickedKeys=new Set(); /* BUILD 299: kick ke baad turant rejoin band */
