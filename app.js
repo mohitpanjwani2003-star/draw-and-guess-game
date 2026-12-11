@@ -4628,8 +4628,9 @@ document.addEventListener('visibilitychange',()=>{
       /* BUILD 272: selected (jaise Players 8) par scroll karne se pehla
          option (2) upar clip ho jata tha. Chhoti list upar se khule,
          lambi list me sirf menu ke andar scroll (page nahi hilega). */
-      if(menu.scrollHeight<=340)menu.scrollTop=0;
-      else if(selected)menu.scrollTop=Math.max(0,selected.offsetTop-menu.clientHeight+selected.offsetHeight+6);
+      /* BUILD 274: selected option hamesha dikhe (Players 8 neeche chhupa tha);
+         menu ke andar hi scroll, selected ko beech me rakho. */
+      if(selected)menu.scrollTop=Math.max(0,Math.min(menu.scrollHeight-menu.clientHeight,selected.offsetTop-(menu.clientHeight-selected.offsetHeight)/2));
     }
     Array.prototype.forEach.call(select.options,function(opt){
       var item=document.createElement('button');
@@ -4652,11 +4653,12 @@ document.addEventListener('visibilitychange',()=>{
       if(ev.target.closest&&ev.target.closest('.glass-select-btn'))return;
       ev.stopPropagation(); /* BUILD 268: label click document-handler se turant band ho raha tha */
       if(select.disabled)return;
-      if(menu.hidden)open();else close();
+      if(wrap.classList.contains('open')&&!menu.hidden)close();else open();
     },true);
     btn.addEventListener('click',function(ev){
       ev.preventDefault();ev.stopPropagation();
-      if(menu.hidden)open();else close();
+      /* BUILD 274: toggle open-class se (Escape ke baad hidden/open mismatch se band nahi hota tha) */
+      if(wrap.classList.contains('open')&&!menu.hidden)close();else open();
     });
     btn.addEventListener('keydown',function(ev){
       if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();open()}
@@ -4679,8 +4681,13 @@ document.addEventListener('visibilitychange',()=>{
     }
   });
   document.addEventListener('keydown',function(ev){
-    if(ev.key==='Escape')document.querySelectorAll('.glass-select-menu').forEach(function(m){m.hidden=true});
-  });
+    /* BUILD 274: Escape par poora close (open class + aria bhi), sirf hidden nahi */
+    if(ev.key==='Escape')document.querySelectorAll('.glass-select.open').forEach(function(wrap){
+      wrap.classList.remove('open');wrap.classList.remove('open-up');
+      var m=wrap.querySelector('.glass-select-menu');if(m)m.hidden=true;
+      var b=wrap.querySelector('.glass-select-btn');if(b)b.setAttribute('aria-expanded','false');
+    });
+  },true);
 
   var fine=window.matchMedia&&window.matchMedia('(pointer:fine)').matches;
   var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;

@@ -3412,3 +3412,6 @@ input::placeholder,textarea::placeholder{font-weight:600;opacity:.65}
 
 /* BUILD 272: dropdown saare options dikhein, pehla clip na ho */
 .glass-select-menu{max-height:min(330px,62vh)!important}
+
+/* BUILD 274: lobby dropdown me Players ke saare 7 options bina scroll dikhein (220px cap se 8 chhup jata tha) */
+body.in-lobby .glass-select.open .glass-select-menu{max-height:min(340px,62vh)!important}
