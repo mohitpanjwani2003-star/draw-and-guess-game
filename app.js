@@ -1797,6 +1797,8 @@ document.addEventListener('keydown',e=>{
   ['playPanel','howtoCard','recordPanel','pauseModal','inviteModal','profileModal'].forEach(id=>{
     const el=$(id);if(el&&!el.classList.contains('hidden')){el.classList.add('hidden');closed=true}});
   if(closed)['playBtn','howtoBtn','homeRecordBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')})
+  /* BUILD 292: Options screen par Escape kuch nahi karta tha (live test fail) */
+  if(!closed){const _ss=$('screen-settings');if(_ss&&!_ss.classList.contains('hidden'))returnFromSettings()}
 });
 /* Quick Play: MQTT retained public-lobby announcements se available
    public room dhoondo; na mile to apna public waiting room banao.
