@@ -3677,3 +3677,15 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
 /* BUILD 296: Draw Time 8 options x44px = 352px, 340 cap me 15-80 scroll se bhi nahi dikhte the */
 .glass-select-menu{max-height:min(384px,78vh)!important;overscroll-behavior:contain}
 body.in-lobby .glass-select.open .glass-select-menu{max-height:min(384px,78vh)!important}
+
+/* BUILD 299: toast footer/Privacy-Terms dhakta tha (live), Quick Play cancel Options button par chadhta tha */
+.toast{bottom:calc(64px + env(safe-area-inset-bottom))!important;z-index:120!important}
+.qp-cancel{bottom:calc(150px + env(safe-area-inset-bottom))!important}
+/* BUILD 299: phone tool/swatch touch target specificity se 32/21px reh gaye the */
+@media (max-width:900px){
+  #screen-game .tool-btn{height:40px!important;min-height:40px!important}
+  #screen-game .palette .swatch{min-height:30px!important}
+  .popup-close{min-width:44px!important;min-height:44px!important}
+}
+/* BUILD 299: Word Count label do line me toot-ta tha, baaki labels ek line */
+.lobby-panel .settings-grid label{white-space:nowrap}

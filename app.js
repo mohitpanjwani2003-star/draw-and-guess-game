@@ -303,7 +303,14 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   st.players.forEach(pl=>{if(pl&&pl.avatar&&typeof pl.avatar==='object'&&typeof pl.avatar.photo==='string')pl.avatar.photo=pl.avatar.photo.slice(0,24000)});
   ['scoreMemory','rated'].forEach(k=>{if(st[k]&&typeof st[k]==='object'){const ks=Object.keys(st[k]);if(ks.length>32)ks.slice(32).forEach(x=>delete st[k][x])}else st[k]={}});
   if(Array.isArray(st.drawnKeys))st.drawnKeys=st.drawnKeys.slice(0,16).map(x=>String(x).slice(0,64));else st.drawnKeys=[];
-  st.round=n(st.round);st.totalRounds=n(st.totalRounds);return st}
+  st.round=n(st.round);st.totalRounds=n(st.totalRounds);
+  /* BUILD 299: word/hint/settings caps — 1MB word hint DOM freeze karta tha */
+  st.word=String(st.word||'').slice(0,40);st.lastWord=String(st.lastWord||'').slice(0,40);
+  if(st.hintDisplay!=null)st.hintDisplay=String(st.hintDisplay).slice(0,80);
+  st.settings.drawTime=Math.min(240,Math.max(15,n(st.settings.drawTime)||80));
+  st.settings.rounds=Math.min(10,Math.max(1,n(st.settings.rounds)||1));
+  st.settings.hints=Math.min(5,Math.max(0,n(st.settings.hints)));
+  return st}
 let toastTimer=null;
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),ms||3200)}
 async function copyText(text,msg){
@@ -341,7 +348,13 @@ function buttonSound(el){
   const note=el.dataset&&el.dataset.note?+el.dataset.note:0;
   if(note){beep(note,.12,'sine',0,.55);beep(note*1.5,.14,'sine',.07,.4);return}
   /* BUILD 285: same-sound groups alag kiye (Mohit: har button ka alag sound) */
-  if(/cancel/.test(t)){beep(466,.07,'sine',0,.5);beep(311,.1,'sine',.06,.5)}
+  /* BUILD 299: class-name collisions — redo par undo sound (undo-redo-btn), dropdown pick=open (glass-select-option), copy-invite=invite, Play Again=PLAY, Options Done=Options */
+  if(/play again|playagain/.test(t)){beep(659,.09,'triangle',0,.65);beep(880,.11,'triangle',.07,.65);beep(1175,.13,'triangle',.14,.6)}
+  else if(/redo/.test(t)){beep(494,.07,'triangle',0,.5);beep(659,.09,'triangle',.06,.5)}
+  else if(/glass-select-option/.test(t)){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)}
+  else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
+  else if(/optionsdone/.test(t)){beep(784,.08,'sine',0,.55);beep(1047,.11,'sine',.07,.55)}
+  else if(/cancel/.test(t)){beep(466,.07,'sine',0,.5);beep(311,.1,'sine',.06,.5)}
   else if(/close|modal-x|wood-x|×/.test(t)){beep(520,.07,'sine',0,.5);beep(340,.1,'sine',.06,.5)}
   else if(/quit/.test(t)){beep(392,.07,'sine',0,.5);beep(262,.11,'sine',.06,.5)}
   else if(/leave/.test(t)){beep(494,.07,'sine',0,.5);beep(370,.1,'sine',.06,.5)}
@@ -440,7 +453,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('button,a,[role="button"],.menu-btn,.big-btn');
   /* BUILD 213: pointerdown par click.wav baj chuka ho to click par
      dusra beep nahi — har button par double sound band. */
-  if(b&&lastPointerSoundEl===b&&Date.now()-lastPointerSoundAt<600)return;
+  if(b&&lastPointerSoundEl===b&&Date.now()-lastPointerSoundAt<10000){lastPointerSoundEl=null;return} /* BUILD 299 long-press >600ms double sound */
   /* BUILD 277: home hotspot apne pointerdown par sound baja kar dusre
      button ko synthetic .click() bhejta tha — dedupe element match na
      hone se dusra generic sound bhi bajta tha (double sound). Synthetic
@@ -457,7 +470,7 @@ document.addEventListener('pointerdown',e=>{
 },true);
 document.addEventListener('change',e=>{
   if(e.target.matches&&e.target.matches('select,input[type="checkbox"],input[type="range"]')&&
-     Date.now()-lastPointerSoundAt>=600)sfx.settings(); /* BUILD 261: dropdown pick par double sound nahi */
+     Date.now()-lastPointerSoundAt>=600&&!(lastPointerSoundEl&&lastPointerSoundEl.classList&&lastPointerSoundEl.classList.contains('glass-select-option')))sfx.settings(); /* BUILD 261/299: dropdown pick par double sound nahi */
 });
 let lastTickSecond=null,lastTickPhase='';
 function timerTickSound(left,phase){
@@ -1989,6 +2002,7 @@ function hostOnData(conn,data){
   if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
   if(data.type==='join'){
     const code=normalizeShortCode(data.friendCode);
+    if(kickedKeys.has(code)||kickedKeys.has(conn.peer)){try{conn.send({type:'rejected',reason:'You were voted out of this room'})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return} /* BUILD 299 */
     const validCode=isShortCode(code)?code:'';
     /* BUILD 153: host ke same UID wala join = creator ki purani tab.
        Use dusra player mat banao (duplicate row + host confusion);
@@ -2149,6 +2163,7 @@ function hostOnData(conn,data){
     /* Drawer ke individual stroke messages transport par gir jayein to
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
+    const _sy=Date.now();if(p._syncAt&&_sy-p._syncAt<1000)return;p._syncAt=_sy; /* BUILD 299 actions-sync spam throttle (guest 3s me bhejta hai) */
     if(data.actions.length<=4000&&JSON.stringify(data.actions).length<=1500000&&JSON.stringify(data.actions)!==JSON.stringify(actions)){ /* BUILD 294: unbounded actions-sync relay band */
       /* BUILD 244: redoStack clear mat karo — host ka redo mirror guest
          drawer ke relayed Redo ke liye chahiye; periodic sync (1.5s)
@@ -2186,7 +2201,9 @@ function hostOnLeave(id,immediate){
       },10000); /* BUILD 286: 20s murda turn -> 10s grace */
     }
     graceTimers[id]=setTimeout(()=>hostOnLeave(id,true),60000); // grace: phone lock/background se wapas aane ka time
-    if(state.phase==='drawing'&&allGuessed())endTurn();
+    /* BUILD 299: akela guesser disconnect (tab close/net) — drawer poora timer/60s akela atka rehta tha; immediate-leave jaisa turn khatam */
+    if((state.phase==='drawing'||state.phase==='choosing')&&state.drawerId!==id&&
+       (allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn();
     return;
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
@@ -2205,7 +2222,7 @@ function hostOnLeave(id,immediate){
   state.order=state.order.filter(x=>x!==id);
   if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby')state.turnIdx--;
   /* guessed se mat hatao: rejoin karke dobara guess/points na mile. */
-  delete state.turnPoints[id];delete lastSeenAt[id];
+  delete state.turnPoints[id];delete lastSeenAt[id];delete kickVotes[id]; /* BUILD 299 */
   broadcastChat({kind:'leave',text:p.name+' left the room!'});
   if(state.phase==='drawing'||state.phase==='choosing'){
     if(state.drawerId===id){broadcastChat({kind:'system',text:'The drawer left the game!'});endTurn('drawerLeft')}
@@ -2462,9 +2479,9 @@ function startChoosing(){
   actions=[];redoStack=[];broadcastActions();
   sendSecretToHolders();
 }
-function chooseWord(p,word){
+function chooseWord(p,word,force){
   if(!isHost||state.phase!=='choosing'||state.drawerId!==p.id)return;
-  if(state.endsAt&&Date.now()>=state.endsAt)return; /* BUILD 294 late choose */
+  if(!force&&state.endsAt&&Date.now()>=state.endsAt)return; /* BUILD 294 late choose; BUILD 299 host auto-pick force — warna choosing hamesha atki rehti thi (soft-lock) */
   if(!state.choices.includes(word))return;
   state.word=word;state.phase='drawing';state.usedWords=state.usedWords||[];if(!state.usedWords.includes(word))state.usedWords.push(word);
   state.endsAt=Date.now()+state.settings.drawTime*1000;state.timeLeft=state.settings.drawTime;
@@ -2561,6 +2578,8 @@ function handleGuess(p,text,replyConn){
       (' '+_normGuess+' ').includes(' '+String(w).toLowerCase()+' '))){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
+  if(inGame&&_exactGuess&&state.endsAt&&Date.now()>=state.endsAt){ /* BUILD 299: deadline ke baad exact guess chat me broadcast hokar word leak karta tha */
+    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏰ Time is up!'}},replyConn);return}
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&_exactGuess&&!(state.endsAt&&Date.now()>=state.endsAt)){ /* BUILD 294: deadline ke baad guess par points nahi */
     state.guessed.push(p.id);
     const pts=100+Math.round(200*Math.max(0,state.timeLeft)/state.settings.drawTime);
@@ -2774,7 +2793,7 @@ setInterval(()=>{
     if(Date.now()>=state.endsAt){
       if(state.phase==='choosing'){
         const drawer=playerById(state.drawerId);
-        if(drawer&&state.choices.length)chooseWord(drawer,state.choices[0]);else endTurn();
+        if(drawer&&state.choices.length)chooseWord(drawer,state.choices[0],true);else endTurn(); /* BUILD 299 force auto-pick */
       }
       else if(state.phase==='drawing')endTurn('timeout');
       else if(state.phase==='turnEnd')nextTurn();
@@ -2803,16 +2822,18 @@ function handleRate(p,up){
   broadcastChat({kind:'system',text:(up?'👍 ':'👎 ')+p.name+(up?' liked':' disliked')+' the drawing'});
   broadcastState();
 }
-let kickVotes={};
+let kickVotes={};let kickedKeys=new Set(); /* BUILD 299: kick ke baad turant rejoin band */
 function handleVoteKick(voter,targetId){
   const target=playerById(targetId);
   if(!target||target.host||voter.id===targetId)return;
   kickVotes[targetId]=kickVotes[targetId]||new Set();
-  if(kickVotes[targetId].has(voter.id))return;
-  kickVotes[targetId].add(voter.id);
+  const _vk=normalizeShortCode(voter.friendCode)||voter.id; /* BUILD 299: leave+rejoin nayi id se dusra vote nahi */
+  if(kickVotes[targetId].has(_vk))return;
+  kickVotes[targetId].add(_vk);
   const _n=state.players.filter(x=>x.connected!==false).length;const need=_n<=2?1:Math.floor(_n/2)+1;
   broadcastChat({kind:'system',text:voter.name+' is voting to kick '+target.name+' ('+kickVotes[targetId].size+'/'+need+')'});
   if(kickVotes[targetId].size>=need){
+    kickedKeys.add(normalizeShortCode(target.friendCode)||targetId);kickedKeys.add(targetId);
     sendTo(targetId,{type:'kicked'});
     const conn=guestConns[targetId];
     setTimeout(()=>{if(conn)try{conn.close()}catch(e){}hostOnLeave(targetId,true);forgetScore(state,target);broadcastState()},300);
@@ -3115,7 +3136,7 @@ function guestOnData(data,conn){
   else if(data.type==='actions'){
     if(data.seq&&data.seq<=lastActionsSeq)return;
     if(data.seq)lastActionsSeq=data.seq;
-    const incoming=data.actions||[];
+    const incoming=(Array.isArray(data.actions)?data.actions:[]).slice(0,4000); /* BUILD 299 guest-side cap (host par tha, guest par nahi) */
     /* Stale snapshot (multi-broker par der se aaya purana actions) chalti
        drawing ko blank na kare: drawing phase me khaali snapshot ignore. */
     if(state&&state.phase==='drawing'&&actions.length&&incoming.length===0)return;
@@ -3247,8 +3268,8 @@ function renderAction(a){
       drawSegment({x:a.pts[i-1][0],y:a.pts[i-1][1]},{x:a.pts[i][0],y:a.pts[i][1]},a.colour,a.size);
     if(a.pts.length===1)drawSegment({x:a.pts[0][0],y:a.pts[0][1]},{x:a.pts[0][0],y:a.pts[0][1]},a.colour,a.size);
   }
-  else if(a.kind==='seg')drawSegment(a.a,a.b,a.colour,a.size);
-  else if(a.kind==='fill')floodFill(a.pt,a.colour);
+  else if(a.kind==='seg'&&a.a&&a.b&&isFinite(a.a.x)&&isFinite(a.a.y)&&isFinite(a.b.x)&&isFinite(a.b.y))drawSegment(a.a,a.b,a.colour,a.size); /* BUILD 299 poisoned action canvas crash */
+  else if(a.kind==='fill'&&a.pt&&isFinite(a.pt.x)&&isFinite(a.pt.y))floodFill(a.pt,a.colour);
   else if(a.kind==='clear')clearCanvasLocal();
 }
 function redrawAll(){clearCanvasLocal();actions.forEach(renderAction)}
@@ -3271,6 +3292,13 @@ function updateUndoRedoBtns(){
 }
 function applyAction(action,fromGuest){
   if(!action||typeof action!=='object')return;
+  /* BUILD 299: kharab action (fill bina pt / seg bina a-b) actions me ghus kar har redrawAll crash karta tha — pehle validate, phir push/relay */
+  const _fin=v=>v&&isFinite(v.x)&&isFinite(v.y);
+  if(!['seg','segs','fill','clear','undo','redo','image'].includes(action.kind))return;
+  if(action.kind==='seg'&&!(_fin(action.a)&&_fin(action.b)))return;
+  if(action.kind==='fill'&&!_fin(action.pt))return;
+  if(action.kind==='segs'&&!Array.isArray(action.pts))return;
+  if(action.kind==='image'&&!/^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(String(action.src||'')))return;
   if(Array.isArray(action.pts)&&action.pts.length>1200)action.pts=action.pts.slice(0,1200); /* BUILD 294: stored/relayed copy bhi cap */
   if(actions.length>4000&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear')return;
   // host receives drawer actions; guests receive relayed actions.
@@ -4953,6 +4981,7 @@ document.addEventListener('visibilitychange',()=>{
       if(menu.parentNode!==wrap)wrap.appendChild(menu); /* BUILD 298 wapas */
     }
     window.addEventListener('resize',function(){if(!menu.hidden)close()}); /* BUILD 297 fixed menu purani jagah na atke */
+    window.addEventListener('scroll',function(ev){if(!menu.hidden&&ev.target!==menu&&!(menu.contains&&menu.contains(ev.target)))close()},true); /* BUILD 299: portalled menu scroll par button se alag tairta tha */
     function open(){
       if(select.disabled)return;
       document.querySelectorAll('.glass-select.open').forEach(function(other){
@@ -5043,7 +5072,7 @@ document.addEventListener('visibilitychange',()=>{
       wrap.classList.remove('open');wrap.classList.remove('open-up');
       var m=wrap.querySelector('.glass-select-menu')||document.querySelector('body>.glass-select-menu');if(m){m.hidden=true;if(m.parentNode!==wrap)wrap.appendChild(m)} /* BUILD 298 */
       var b=wrap.querySelector('.glass-select-btn');if(b){b.setAttribute('aria-expanded','false');
-        if(wrap.contains(document.activeElement))b.focus()} /* BUILD 287: focus body par na gire */
+        if(wrap.contains(document.activeElement)||(m&&m.contains(document.activeElement)))b.focus()} /* BUILD 287/299: focus body par na gire (portalled menu) */
     });
   },true);
 
