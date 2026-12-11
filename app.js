@@ -722,7 +722,7 @@ function ensurePeer(cb,onFail){
 window.__peerReady=function(){};
 let createIntent=false;let _createReclaim=false;let _reclaimJoinPending=false; /* BUILD 336 Create dabane wala hi host */ /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
 function setConnStatus(text){
-  if((createIntent||(typeof isHost!=='undefined'&&isHost))&&/reconnect|connect ho|joining/i.test(text||''))text='';
+  if((createIntent||_createReclaim||(typeof isHost!=='undefined'&&isHost))&&/reconnect|connect ho|joining|checking/i.test(text||''))text=''; /* BUILD 357 host/creator ko reconnect-joining kabhi nahi */
   /* Game chal raha hai (host se haal me pong/state aaya) to backup
      PeerJS ke disconnect par Reconnecting banner mat dikhao. */
   if(/reconnect/i.test(text||'')&&typeof roomConfirmed!=='undefined'&&roomConfirmed&&
@@ -1342,7 +1342,7 @@ function createRoom(codeOverride,opts){
          reclaim hoga, game chalti rahegi. isHost pehle false: warna
          startJoinRoom ka leaveRoom migrated host ki heartbeat clear
          kar deta. */
-      toast('Room is already running — joining it');
+      /* BUILD 357 creator ko joining toast nahi */
       _createReclaim=true;_reclaimJoinPending=true; /* BUILD 336/337: sirf ye turant wala join reclaim kare, baad ke manual/QP join nahi */
       setRoomBusy(false);
       if(roomCode===roomCodeForUid(friendCode)){isHost=false;joinRoom(roomCode)}
@@ -1525,7 +1525,7 @@ function joinRoom(code){
      hokar dialog khaali/idle lagta tha — user dobara Join dabata tha.
      Probe ke dauran button busy + toast poori der dikhe. */
   setRoomBusy(true,'Checking…');
-  toast('Checking the room…',9000);
+  if(!_createReclaim&&!createIntent)toast('Checking the room…',9000); /* BUILD 357 */
   /* BUILD 233: ek probe miss par seedha home mat bhejo — dusra probe
      bhi chalao (broker subset/der se connect par pehla miss ho sakta
      hai). Dono miss hon tabhi room nonexistent mano. */
