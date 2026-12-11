@@ -4297,3 +4297,13 @@ body.on-home #screen-game{display:none!important}
   #screen-game .players-panel,#screen-game .chat-panel{
     height:min(36dvh,240px)!important;max-height:min(36dvh,240px)!important;min-height:0!important}
 }
+
+/* BUILD 374 (Mohit skribbl photo): Guess box poori width neeche
+   chipka hamesha dikhe, panels bachi height bharein, canvas full. */
+@media(max-width:1024px){
+  #screen-game .guess-form{position:fixed!important;left:6px!important;right:6px!important;
+    bottom:6px!important;z-index:60!important;width:auto!important}
+  #screen-game .game-grid{padding-bottom:64px!important}
+  #screen-game .players-panel,#screen-game .chat-panel{
+    height:min(36dvh,340px)!important;max-height:min(36dvh,340px)!important}
+}
