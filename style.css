@@ -4369,3 +4369,12 @@ body.on-home #screen-game{display:none!important}
   #screen-game .hint-box{overflow:visible!important;line-height:1.35!important;padding-bottom:4px!important}
   #screen-game .hint-word,#screen-game .hint-letters{line-height:1.4!important}
 }
+
+/* BUILD 379 (Mohit): tools row nahi dikh raha tha. Canvas panel
+   flex column, canvas sikude, toolbar/tools hamesha dikhein. */
+@media(max-width:1024px){
+  #screen-game .canvas-panel{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+  #screen-game .canvas-wrap{flex:1 1 auto!important;min-height:0!important;display:flex!important;align-items:center!important}
+  #screen-game canvas{max-height:100%!important}
+  #screen-game .toolbar,#screen-game .tools-row{flex:none!important}
+}
