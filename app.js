@@ -258,6 +258,7 @@ function openIdentityPopup(action){
   setTimeout(()=>{try{$('nameInput').focus()}catch(e){}},60);
 }
 function closeIdentityPopup(){
+  try{_photoGen++}catch(e){} /* BUILD 335 pending photo cancel */
   /* Cancel/X/backdrop: avatar/name changes revert, kuch save nahi rehta. */
   if(identitySnapshot){
     avatar=cleanAvatar(identitySnapshot.avatar);
@@ -290,7 +291,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   if(!Array.isArray(st.players))st.players=[];st.players=st.players.slice(0,16);
   st.players.forEach(pl=>{if(!pl||typeof pl!=='object')return;pl.score=n(pl.score);pl.likes=n(pl.likes);pl.dislikes=n(pl.dislikes);
     pl.name=String(pl.name==null?'Player':pl.name).slice(0,24);pl.id=String(pl.id==null?'':pl.id).slice(0,64)});
-  if(!st.settings||typeof st.settings!=='object')st.settings={};st.settings.maxPlayers=Math.min(8,Math.max(2,n(st.settings.maxPlayers)||8));
+  if(!st.settings||typeof st.settings!=='object')st.settings={};st.settings.maxPlayers=Math.min(8,Math.max(2,Math.round(n(st.settings.maxPlayers))||8)); /* BUILD 335 fractional settings dropdown blank/2.5 dikhate the */
   if(!Array.isArray(st.guessed))st.guessed=[];st.guessed=st.guessed.slice(0,16).map(x=>String(x).slice(0,64));
   if(st.turnPoints&&typeof st.turnPoints==='object')Object.keys(st.turnPoints).forEach(k=>st.turnPoints[k]=n(st.turnPoints[k]));else st.turnPoints={};
   if(st._tpSettled&&typeof st._tpSettled==='object')Object.keys(st._tpSettled).forEach(k=>st._tpSettled[k]=n(st._tpSettled[k]));else st._tpSettled={}; /* BUILD 325 */
@@ -313,20 +314,24 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   /* BUILD 299: word/hint/settings caps — 1MB word hint DOM freeze karta tha */
   st.word=String(st.word||'').slice(0,40);st.lastWord=String(st.lastWord||'').slice(0,40);
   if(st.hintDisplay!=null)st.hintDisplay=String(st.hintDisplay).slice(0,80);
-  st.settings.drawTime=Math.min(240,Math.max(15,n(st.settings.drawTime)||80));
-  st.settings.rounds=Math.min(10,Math.max(1,n(st.settings.rounds)||1));
-  st.settings.hints=Math.min(5,Math.max(0,n(st.settings.hints)));
+  st.settings.drawTime=[15,30,45,60,80,90,120,150,180,240].includes(Math.round(n(st.settings.drawTime)))?Math.round(n(st.settings.drawTime)):80; /* BUILD 335 */
+  st.settings.rounds=Math.min(10,Math.max(1,Math.round(n(st.settings.rounds))||1));
+  st.settings.hints=Math.min(5,Math.max(0,Math.round(n(st.settings.hints))));
+  if(!['English','Hindi','Spanish','French','German','Portuguese','Italian'].includes(st.settings.language))st.settings.language='English';
+  if(!['Easy','Medium','Hard'].includes(st.settings.gameMode))st.settings.gameMode='Medium';
   return st}
 let toastTimer=null;
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),ms||3200)}
 async function copyText(text,msg){
-  /* Toast FIRST: clipboard can hang/reject when the tab is not focused,
-     and the user must always get instant feedback on the click. */
-  toast(msg||'Copied!');
+  /* BUILD 335: pehle toast pehle aa jata tha, copy fail ho tab bhi
+     'copied' dikhta tha. Ab success par hi success toast. */
   try{
     await Promise.race([navigator.clipboard.writeText(text),
       new Promise((_,rej)=>setTimeout(rej,800))]);
-  }catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}
+    toast(msg||'Copied!');return true;
+  }catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+    let _ok=false;try{_ok=document.execCommand('copy')}catch(_){}ta.remove();
+    toast(_ok?(msg||'Copied!'):'Copy failed — please copy the link manually');return _ok}
 }
 /* sounds — original WebAudio beeps */
 let audioCtx=null,audioUnlocked=false,masterGain=null;
@@ -558,8 +563,9 @@ document.querySelectorAll('[data-avatar-photo]').forEach(b=>b.onclick=()=>{
   const inp=$('avatarPhotoInput');if(inp)inp.click()});
 /* Custom photo: centre-crop to a tiny square JPEG before saving/sending,
    so other players see it without any joining delay. */
+let _photoGen=0; /* BUILD 335 cancel ke baad async photo apply na ho */
 async function setAvatarPhoto(file){
-  if(!file)return;
+  if(!file)return;const _gen=++_photoGen;
   if(!/^image\//.test(file.type||'')){toast('Please choose a photo file');return}
   if(file.size>10*1024*1024){toast('Photo too large — please choose a smaller photo');return} /* BUILD 287 */
   try{
@@ -580,6 +586,7 @@ async function setAvatarPhoto(file){
     if(url.length>18000)url=render(72,.6);
     if(url.length>24000)url=render(56,.55);
     if(url.length>24000){toast('Photo could not load — please try another photo');return} /* BUILD 287: warna photo chup-chaap gayab hota tha */
+    if(_gen!==_photoGen)return; /* BUILD 335 Cancel/X ke baad photo wapas na aaye */
     avatar=cleanAvatar(avatar);avatar.photo=url;saveProfile();renderAvatar();
     toast('Photo avatar saved 📷');
   }catch(e){toast('Photo could not load — please try another photo')}
@@ -593,11 +600,13 @@ function bindName(input){
   input.value=myName;
   input.addEventListener('input',()=>{
     if(input===$('nameInput'))return; // popup name is only saved on Save
+    if(!input.value.trim())return; /* BUILD 335 khaali naam save hokar profile sync band ho jata tha; purana naam rakho */
     myName=input.value.trim().slice(0,16);
     identitySet=!!myName;store.set('identitySet',identitySet);
     saveProfile();renderIdentity();
     $('nameInput').value=myName;
   });
+  input.addEventListener('blur',()=>{if(input!==$('nameInput')&&!input.value.trim())input.value=myName}); /* BUILD 335 */
   input.addEventListener('keydown',e=>{
     if(e.key!=='Enter')return;
     if(input===$('nameInput'))saveIdentityFromPopup();
@@ -1776,6 +1785,11 @@ function leaveRoom(silent){
   const was=inRoom;inRoom=false;isHost=false;isMirrorTab=false;state=null;actions=[];redoStack=[];
   secretRevealKeys.clear();kickedKeys.clear();kickVotes={};hostBackup=null;_lastBackupHash='';pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 310 kick-ban/host-backup/6789 queue dusri room me leak */{const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
   roomConfirmed=false;clearTimeout(joinStateTimer);clearTimeout(hostOpenTimer);stopJoinProgress();
+  /* BUILD 335 podium overlay body me fixed tha — Leave/Quit/kick par
+     home ke upar atka rehta tha. Overlay + modals band karo. */
+  try{const _ov=$('overlay');_ov.classList.add('hidden');_ov.classList.remove('victory');
+    const _cw=$('canvasWrap');if(_cw&&_ov.parentElement===document.body)_cw.appendChild(_ov);
+    renderOverlay._sig='';['pauseModal','inviteModal','profileModal'].forEach(id=>{const m=$(id);if(m)m.classList.add('hidden')})}catch(e){}
   const jp=$('joiningPanel');if(jp)jp.classList.add('hidden');
   if(was&&!silent)toast('Left the room');
 }
@@ -2504,7 +2518,7 @@ function validateCustomWords(raw,customOnly){
   if(!raw.trim())return customOnly?{words:[],error:'Add at least 10 custom words, or untick "Use custom words only".'}:{words:[],error:''};
   const words=raw.split(',').map(w=>w.trim()).filter(Boolean);
   const _secretNorm=w=>w.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-  const bad=words.find(w=>w.length<1||w.length>32||!/[a-z0-9]/i.test(w)||['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(w))||['12345','6789'].includes(_secretNorm(w).replace(/ /g,''))); /* BUILD 293: '12 345'/'one two...' custom word kabhi guess hi nahi hota tha (secret intercept) */
+  const bad=words.find(w=>w.length<1||w.length>32||/[^\x00-\x7F]/.test(w)||!/[a-z0-9]/i.test(w)|| /* BUILD 335 non-ASCII letter hint me pehle se dikh jata tha */['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(w))||['12345','6789'].includes(_secretNorm(w).replace(/ /g,''))); /* BUILD 293: '12 345'/'one two...' custom word kabhi guess hi nahi hota tha (secret intercept) */
   if(bad)return{words:[],error:['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(bad))||['12345','6789'].includes(_secretNorm(bad).replace(/ /g,''))?'"'+bad+'" cannot be a custom word — please use a different word.':'Each custom word must be 1-32 characters with letters or numbers: "'+bad.slice(0,40)+'" does not fit.'};
   const _seenN=new Set();const _uniq=words.map(w=>w.toLowerCase().replace(/\s+/g,' ')).filter(w=>{const k=w.replace(/[^a-z0-9]/g,'');if(_seenN.has(k))return false;_seenN.add(k);return true}); /* BUILD 316 ice-cream/ice cream/icecream ek hi word */
   if(_uniq.length<10)return{words:[],error:'Minimum of 10 different custom words needed (you have '+_uniq.length+'). Separate words with commas.'};
@@ -2538,7 +2552,12 @@ function applySettingsToUI(s){
 ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
 .forEach(id=>$(id).addEventListener('change',()=>{
   if(isHost&&state&&state.phase==='lobby'){
-    state.settings=readSettingsFromUI();saveRoomSettings();
+    state.settings=readSettingsFromUI();
+    const _connN=state.players.filter(p=>p.connected!==false).length;
+    if(state.settings.maxPlayers<_connN){state.settings.maxPlayers=_connN;$('setMaxPlayers').value=String(_connN);
+      document.querySelectorAll('#hostSettings select').forEach(sel=>sel.dispatchEvent(new Event('glass-sync')));
+      toast('Players limit cannot be below '+_connN+' — that many players are already in the room')} /* BUILD 335 5/2 lobby na bane */
+    saveRoomSettings();
     showCustomWordsError(validateCustomWords(state.settings.customWords,state.settings.customOnly).error);
     broadcastState();
   }
@@ -2574,7 +2593,10 @@ function wordPool(){
   const mode=['Easy','Medium','Hard'].includes(state.settings.gameMode)?state.settings.gameMode:'Medium';
   const mediumPool=WORDS_BY_LANGUAGE[state.settings.language]||WORDS;
   const _isEn=!state.settings.language||state.settings.language==='English';
-  const base=mode==='Easy'?(_isEn?EASY_WORDS:mediumPool):mode==='Hard'?(_isEn?mediumPool.concat(HARD_WORDS):mediumPool):mediumPool; /* BUILD 270 language room me English words nahi */
+  const _byLen=_isEn?null:mediumPool.slice().sort((a,b)=>a.length-b.length);
+  const base=mode==='Easy'?(_isEn?EASY_WORDS:_byLen.slice(0,Math.ceil(_byLen.length/2)))
+    :mode==='Hard'?(_isEn?mediumPool.concat(HARD_WORDS):mediumPool.concat(_byLen.slice(Math.floor(_byLen.length/2))))
+    :mediumPool; /* BUILD 270 language room me English words nahi; BUILD 335 non-English Easy/Hard bhi kaam kare (chhote/lambe words) */
   return custom.length>=10?base.concat(custom):base;
 }
 function pickWordChoices(exclude){
@@ -2602,7 +2624,9 @@ function pickWordChoices(exclude){
     for(let i=0;i<hardCount&&hardPool.length;i++)choices.push(hardPool.splice(ri(hardPool.length),1)[0]);
     if(medPool.length&&choices.length<count)choices.push(medPool[ri(medPool.length)]);
   }
-  while(choices.length<count&&pool.length){const w=pool.splice(ri(pool.length),1)[0];if(!choices.includes(w))choices.push(w)}
+  const _nk=w=>String(w).toLowerCase().replace(/[^a-z0-9]/g,'');
+  while(choices.length<count&&pool.length){const w=pool.splice(ri(pool.length),1)[0];
+    if(!choices.some(c=>_nk(c)===_nk(w)))choices.push(w)} /* BUILD 335 ice cream + ice-cream dono choices me na aayein */
   for(let i=choices.length-1;i>0;i--){const j=ri(i+1);[choices[i],choices[j]]=[choices[j],choices[i]]}
   return choices;
 }
@@ -2666,7 +2690,8 @@ function chooseWord(p,word,force){
   if(!isHost||state.phase!=='choosing'||state.drawerId!==p.id)return;
   if(!force&&state.endsAt&&Date.now()>=state.endsAt)return; /* BUILD 294 late choose; BUILD 299 host auto-pick force — warna choosing hamesha atki rehti thi (soft-lock) */
   if(!state.choices.includes(word))return;
-  state.word=word;state.phase='drawing';state.usedWords=state.usedWords||[];if(!state.usedWords.includes(word))state.usedWords.push(word);
+  state.word=word;state.phase='drawing';state.usedWords=state.usedWords||[];
+  (state.choices||[word]).forEach(w=>{if(!state.usedWords.includes(w))state.usedWords.push(w)}); /* BUILD 335 unchosen options agle turn repeat na hon (refresh jaisa) */
   state.endsAt=Date.now()+state.settings.drawTime*1000;state.timeLeft=state.settings.drawTime;
   broadcastChat({kind:'system',text:p.name+' is drawing now!'});
   broadcastState();
@@ -2761,7 +2786,7 @@ function handleGuess(p,text,replyConn){
   /* BUILD 317 chhota word (cat/egg) 'cats'/'catx' likh kar chat me leak
      hota tha — token word se shuru + <=2 extra letters bhi block. */
   const _tokLeak=_wFlat&&_normGuess.split(' ').some(t=>t===_wFlat||t===_wFlat+'s'||t===_wFlat+'es'||(_wFlat.length<=3&&t.startsWith(_wFlat)&&t.length<=_wFlat.length+2));
-  const _containsWord=_wordNorm&&((' '+_normGuess+' ').includes(' '+_wordNorm+' ')||_tokLeak||(_wFlat.length>=4&&_normGuess.replace(/ /g,'').includes(_wFlat))); /* BUILD 311 icecreamcone leak band */
+  const _containsWord=_wordNorm&&((' '+_normGuess+' ').includes(' '+_wordNorm+' ')||_tokLeak||(_wFlat.length>=4&&_normGuess.replace(/ /g,'').includes(_wFlat))||(_normGuess.includes(' ')&&_normGuess.replace(/ /g,'').includes(_wFlat))); /* BUILD 311 icecreamcone; BUILD 335 'c a t s' spaced leak */
   const _exactGuess=_wordNorm&&_pluralEq(_normGuess.replace(/ /g,''),_wFlat);
   if(inGame&&_containsWord&&!_exactGuess){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
@@ -2772,7 +2797,7 @@ function handleGuess(p,text,replyConn){
   if(state.phase==='choosing'&&(state.choices||[]).some(w=>{ /* BUILD 310 hyphen choice space se leak */
       const _cw=String(w).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
       const _cf=_cw.replace(/ /g,'');
-      return _cw&&((' '+_normGuess+' ').includes(' '+_cw+' ')||_normGuess.split(' ').some(t=>t===_cf||t===_cf+'s'||t===_cf+'es'||(_cf.length<=3&&t.startsWith(_cf)&&t.length<=_cf.length+2))||(_cf.length>=4&&_normGuess.replace(/ /g,'').includes(_cf)))})) /* BUILD 311/317 */{
+      return _cw&&((' '+_normGuess+' ').includes(' '+_cw+' ')||_normGuess.split(' ').some(t=>t===_cf||t===_cf+'s'||t===_cf+'es'||(_cf.length<=3&&t.startsWith(_cf)&&t.length<=_cf.length+2))||(_cf.length>=4&&_normGuess.replace(/ /g,'').includes(_cf))||(_normGuess.includes(' ')&&_normGuess.replace(/ /g,'').includes(_cf)))})) /* BUILD 311/317/335 spaced choice leak */{
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
   if(inGame&&_exactGuess&&state.endsAt&&Date.now()>=state.endsAt){ /* BUILD 299: deadline ke baad exact guess chat me broadcast hokar word leak karta tha */
@@ -3682,6 +3707,7 @@ function flushPts(){
     strokeEmitted=true;
     emitAction({kind:'segs',strokeId:curStrokeId,pts:[[pts[0].x,pts[0].y],[pts[0].x,pts[0].y]],
       colour:_strokeColour||colour,size:_strokeSize||brushSize}); /* BUILD 286 snapshot */
+    pendingPts=[pts[0]]; /* BUILD 335 dot ke baad pehla move segment gap/drop na ho */
     return;
   }
   strokeEmitted=true;
@@ -3709,6 +3735,7 @@ board.addEventListener('pointerdown',e=>{
   _strokeColour=tool==='eraser'?'#ffffff':colour;_strokeSize=tool==='eraser'?brushSize*2:brushSize; /* BUILD 286: mid-stroke tool badle to sync divergence na ho */
   pendingPts=[pt];
   drawSegment(pt,pt,_strokeColour,_strokeSize);
+  if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},33); /* BUILD 335 tap-hold dot guessers ko turant dikhe, release ka wait nahi */
 });
 board.addEventListener('pointermove',e=>{
   if(!drawing||e.pointerId!==_activePointerId||!canDraw())return;
@@ -5107,6 +5134,9 @@ $('guessInput').addEventListener('input',e=>$('guessCounter').textContent=e.targ
 $('guessForm').addEventListener('submit',e=>{
   e.preventDefault();
   const v=$('guessInput').value.trim();if(!v)return;
+  const _nowMs=Date.now(),_isSecretCode=['12345','6789'].includes(v.replace(/[^0-9]/g,''));
+  if(inRoom&&state&&!_isSecretCode&&_nowMs-($('guessForm')._lastSend||0)<650){toast('Please wait a moment…');return} /* BUILD 335 rapid guess chup-chaap drop + input clear hota tha */
+  $('guessForm')._lastSend=_nowMs;
   if(Date.now()-lastPointerSoundAt>600){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)} /* BUILD 310 Enter guess silent tha */
   if(inRoom&&state){if(!sendToHost({type:'guess',text:v}))return}
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
