@@ -1347,6 +1347,15 @@ function createRoom(codeOverride,opts){
       setRoomBusy(false);
       if(roomCode===roomCodeForUid(friendCode)){isHost=false;joinRoom(roomCode)}
       else{demotingHost=true;try{joinRoom(roomCode)}finally{demotingHost=false}}
+      /* BUILD 339 (Mohit room 46006): purana host tab old build par ho
+         to createIntent/ownRoom reclaim ignore ho jata tha aur Create
+         dabane wala hamesha guest reh jata tha. 5s me host na mile to
+         creator khud force-takeover kare (state/score preserve, epoch+1)
+         — Create dabane wala hi host, har haal me. */
+      const _rc=roomCode;
+      setTimeout(()=>{if(inRoom&&!isHost&&roomCode===_rc&&state&&
+        state.players&&state.players.some(p=>p.id===myId)){
+        promoteToHost();toast('You are the host 👑')}},5000);
       return;
     }
     startMqttHost(probeClients); // probe clients reuse, reconnect nahi
