@@ -1968,6 +1968,9 @@ function readSettingsFromUI(){
 }
 function applySettingsToUI(s){
   s=Object.assign(defaultSettings(),s||{});
+  /* BUILD 234: word count hamesha 3 (Mohit) — purani saved/broadcast
+     value 4/5 ho to bhi UI 3 hi dikhaye, host ko galat count na dikhe. */
+  s.wordCount=3;
   $('setMaxPlayers').value=String(s.maxPlayers);$('setLanguage').value=s.language;
   $('setDrawTime').value=String(s.drawTime);$('setRounds').value=String(s.rounds);
   $('setGameMode').value=['Easy','Medium','Hard'].includes(s.gameMode)?s.gameMode:'Medium';$('setWordCount').value=String(s.wordCount);
