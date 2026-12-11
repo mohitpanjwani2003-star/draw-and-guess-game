@@ -4320,3 +4320,14 @@ body.on-home #screen-game{display:none!important}
     bottom:calc(6px + env(safe-area-inset-bottom))!important;z-index:999!important;
     background:rgba(18,24,64,.92)!important;border-radius:16px!important;padding:6px!important}
 }
+
+/* BUILD 376 (Mohit lobby photo): Hints/Start/Custom overlap.
+   Lobby auto height, sab apni jagah, koi overlap nahi. */
+@media(max-width:1024px){
+  body.in-lobby #lobbyPanel{height:auto!important;max-height:none!important;overflow:visible!important;
+    display:flex!important;flex-direction:column!important;gap:8px!important}
+  body.in-lobby #lobbyPanel .settings-grid{height:auto!important}
+  body.in-lobby #lobbyPanel .lobby-actions,body.in-lobby #startBtn{position:static!important;margin-top:4px!important}
+  body.in-lobby .custom-words{position:static!important;margin-top:4px!important}
+  body.in-lobby #screen-game .canvas-panel{height:auto!important;overflow:visible!important}
+}
