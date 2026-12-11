@@ -2391,7 +2391,7 @@ function hostOnLeave(id,immediate){
      turnPoints me likho (score me pre-settle ke saath), naam bhi rakho
      taaki row delete hone ke baad overlay extra row bana sake. endTurn
      sirf present players ko add karta hai, double-count nahi hoga. */
-  if(_pendingPts&&state.drawerId===id&&state.guessed.length)state.turnPoints[id]=(state.turnPoints[id]||0)+50*state.guessed.length;
+  if(_pendingPts&&state.drawerId===id&&state.guessed.length)state.turnPoints[id]=(state.turnPoints[id]||0)+drawerPoints(); /* BUILD 332 */
   if(_pendingPts&&state.turnPoints[id])p.score+=state.turnPoints[id];
   if(state._tpSettled&&state._tpSettled[id]){state.turnPoints[id]=(state.turnPoints[id]||0)+state._tpSettled[id];delete state._tpSettled[id]} /* BUILD 325 rejoin-phir-leave summary row bache, score upar settle ho chuka */
   if(state.turnPoints[id]>0){state._tpNames=state._tpNames||{};state._tpNames[id]=p.name}
@@ -2778,7 +2778,9 @@ function handleGuess(p,text,replyConn){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏰ Time is up!'}},replyConn);return}
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&_exactGuess&&!(state.endsAt&&Date.now()>=state.endsAt)){ /* BUILD 294: deadline ke baad guess par points nahi */
     state.guessed.push(p.id);
-    const _rem=state.endsAt?Math.max(0,(state.endsAt-Date.now())/1000):Math.max(0,state.timeLeft);const pts=100+Math.round(200*Math.min(1,_rem/state.settings.drawTime)); /* BUILD 316 stale timeLeft (background host) par near-max points band, cap 300 */
+    const _rem=state.endsAt?Math.max(0,(state.endsAt-Date.now())/1000):Math.max(0,state.timeLeft);
+    const _orderBonus=state.guessed.length===1?100:(state.guessed.length===2?50:0); /* pehla guesser sabse zyada */
+    const pts=50+Math.round(350*Math.min(1,_rem/state.settings.drawTime))+_orderBonus; /* BUILD 332 Skribbl: 50-500, jaldi+pehle = zyada */
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
     broadcastChat({kind:'correct',text:p.name+' has guessed the word!',pointsSuffix:' +'+pts+' pts!',announceName:p.name,guesserId:p.id}); /* BUILD 316 guessed message me points dikhein */
     broadcastState();
@@ -2803,6 +2805,17 @@ function allGuessed(){
   const guessers=state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false);
   return guessers.length>0&&guessers.every(p=>state.guessed.includes(p.id));
 }
+/* BUILD 332 Skribbl jaisa point system (Mohit):
+   Guesser: time bacha + order — pehla guesser max 500, der se guess kam.
+   Drawer: guessers ke average points x kitne logo ne guess kiya (fraction),
+   cap 400. Sab guess karein to drawer ko bhi achhe points, koi na kare to 0. */
+function drawerPoints(){
+  if(!state||!state.guessed.length)return 0;
+  const _sum=state.guessed.reduce((a,id)=>a+((state.turnPoints&&state.turnPoints[id])||0),0);
+  const _avg=_sum/state.guessed.length;
+  const _total=Math.max(state.guessed.length,state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false).length);
+  return Math.min(400,Math.round(_avg*(state.guessed.length/_total)));
+}
 function endTurn(reason){
   if(state.phase==='turnEnd'||state.phase==='podium')return;
   state.players.forEach(p=>{if(p._pendingProfile){const _n=String(p._pendingProfile.name||'').trim().slice(0,16);if(_n)p.name=_n;if(p._pendingProfile.avatar)p.avatar=cleanAvatar(p._pendingProfile.avatar);delete p._pendingProfile}}); /* BUILD 317 deferred rename turn ke baad lage */
@@ -2811,7 +2824,7 @@ function endTurn(reason){
   // drawer bonus
   const drawer=playerById(state.drawerId);
   if(drawer&&state.guessed.length)
-    state.turnPoints[drawer.id]=(state.turnPoints[drawer.id]||0)+50*state.guessed.length;
+    state.turnPoints[drawer.id]=(state.turnPoints[drawer.id]||0)+drawerPoints(); /* BUILD 332 */
   Object.entries(state.turnPoints).forEach(([id,pts])=>{const p=playerById(id);if(p)p.score+=pts});
   state.players.forEach(p=>rememberScore(state,p));
   /* secretRevealKeys clear NAHI: 12345 ek baar likhne par har turn ke
