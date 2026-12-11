@@ -3693,3 +3693,7 @@ body.in-lobby .glass-select.open .glass-select-menu{max-height:min(384px,78vh)!i
 /* BUILD 300: home par toast/cancel bottom dock (Your Record/Options) par chadhte the (live FAIL 299) — home par top corners, game me pehle jaisa */
 body.on-home .toast{top:calc(14px + env(safe-area-inset-top))!important;bottom:auto!important;left:14px!important;transform:none!important;max-width:min(420px,calc(100vw - 196px))!important;text-align:left!important}
 .qp-cancel{top:calc(14px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;right:14px!important;transform:none!important}
+
+/* BUILD 302: music button home topbar me dikhe (pehle kahin nahi dikhta tha) */
+#screen-home .home-topbar{justify-content:space-between!important}
+#musicBtn{width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:17px!important;background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.4)!important;color:#fff!important;cursor:pointer;flex:none}

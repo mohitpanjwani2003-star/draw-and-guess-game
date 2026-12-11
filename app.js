@@ -5261,11 +5261,14 @@ document.addEventListener('visibilitychange',()=>{
    Ab 🎵 button wahi Options music on/off karta hai. Music sirf home
    (+ Options preview) par, game me auto-off. */
 (function(){
-  var nav=document.querySelector('.topnav .nav-actions');if(!nav)return;
+  /* BUILD 302: button topnav me tha lekin topnav home par hidden hai
+     aur button home ke bahar hidden tha — kahin dikhta hi nahi tha.
+     Ab home topbar (profile chip ke saamne) me hai. */
+  var nav=document.querySelector('#screen-home .home-topbar')||document.querySelector('.topnav .nav-actions');if(!nav)return;
   var btn=document.createElement('button');
   btn.id='musicBtn';btn.className='pill-btn';btn.type='button';
   btn.title='Music on/off';btn.setAttribute('aria-label','Music');
-  nav.insertBefore(btn,nav.firstChild);
+  nav.appendChild(btn);
   function syncBtn(){var on=(typeof musicVolume!=='undefined'&&musicVolume>0);
     btn.textContent=on?'🎶':'🎵';btn.setAttribute('aria-pressed',on?'true':'false')}
   syncBtn();
