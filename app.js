@@ -800,7 +800,7 @@ function rememberScore(st,pl){
   const entry={gameId:st.gameId,uid:isShortCode(code)?code:'',name:pl.name||'',
     score:pl.score||0,wins:pl.wins||0,likes:pl.likes||0,dislikes:pl.dislikes||0,
     guessedKey:(st.guessed&&st.guessed.includes(pl.id))?_tk:'',
-    ratedKey:(st.rated&&st.rated[pl.id])?_tk:'',ratedVote:(st.rated&&st.rated[pl.id])||''}; /* BUILD 270 leave+rejoin double guess/rate nahi */
+    ratedKey:(st.rated&&st.rated[pl.id])?_tk:'',ratedVote:(st.rated&&st.rated[pl.id])||'',tp:(st.turnPoints&&st.turnPoints[pl.id])||0,tpKey:_tk}; /* BUILD 318 rejoin overlay +0 fix */ /* BUILD 270 leave+rejoin double guess/rate nahi */
   const k1=scoreMemoryKey(pl.friendCode,pl.name);
   const k2=scoreMemoryKey('',pl.name);
   if(k1)st.scoreMemory[k1]=entry;
@@ -1813,12 +1813,12 @@ $('optionsBtn').onclick=()=>{showScreen('settings')};
 $('profileChip').onclick=()=>{openIdentityPopup()};
 function toggleHowto(){
   const card=$('howtoCard'),open=card.classList.toggle('hidden')===false;
-  if(open)closeHomePopups('howtoCard');
+  if(open){closeHomePopups('howtoCard');setTimeout(()=>{try{$('howtoClose').focus()}catch(e){}},30)} /* BUILD 318 keyboard focus popup me */
   $('howtoBtn').setAttribute('aria-expanded',String(open));
 }
 $('howtoBtn').onclick=()=>{toggleHowto()};
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
-  $('howtoBtn').setAttribute('aria-expanded','false')};
+  $('howtoBtn').setAttribute('aria-expanded','false');try{$('howtoBtn').focus()}catch(e){}};
 /* ===== Your Record: apni detail, isi device par save ===== */
 function myRecord(){let r=store.get('myRecord',{});if(!r||typeof r!=='object'||Array.isArray(r))r={};const n=v=>{v=Number(v);return isFinite(v)?v:0};return{games:n(r.games),wins:n(r.wins),likes:n(r.likes),dislikes:n(r.dislikes),_g:typeof r._g==='string'?r._g:'',_l:n(r._l),_d:n(r._d),_counted:typeof r._counted==='string'?r._counted:''}} /* BUILD 287 */
 function trackMyRecord(s){
@@ -1857,11 +1857,11 @@ function renderRecord(){
 }
 $('homeRecordBtn').onclick=()=>{
   const panel=$('recordPanel'),open=panel.classList.toggle('hidden')===false;
-  if(open){closeHomePopups('recordPanel');renderRecord()}
+  if(open){closeHomePopups('recordPanel');renderRecord();setTimeout(()=>{try{$('recordClose').focus()}catch(e){}},30)}
   $('homeRecordBtn').setAttribute('aria-expanded',String(open));
 };
 $('recordClose').onclick=()=>{$('recordPanel').classList.add('hidden');
-  $('homeRecordBtn').setAttribute('aria-expanded','false')};
+  $('homeRecordBtn').setAttribute('aria-expanded','false');try{$('homeRecordBtn').focus()}catch(e){}};
 $('playPanelClose').onclick=closePlayPanel;
 /* BUILD 287: Escape se popup/modal band (pehle sirf dropdown band hota tha) */
 document.addEventListener('keydown',e=>{
@@ -2027,8 +2027,8 @@ function revivePlayer(p){ /* BUILD 312 ping/adopt revive bhi join wala cap + ord
   if(p.connected!==false)return true;
   if(state.players.filter(x=>x.connected!==false).length>=state.settings.maxPlayers)return false;
   p.connected=true;
-  if(state.phase!=='lobby'&&state.phase!=='podium'){
-    if(!state.order.includes(p.id))state.order.push(p.id);
+  if(state.phase!=='lobby'&&state.phase!=='podium'&&state._waitReconnect!=='podium'){ /* BUILD 318 podium-wait joiner/revive ko order/Record credit nahi */
+    if(!state.order.includes(p.id)&&!(state.drawnKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id))state.order.push(p.id); /* BUILD 318 drawn player dobara turn nahi */
     const _oi=state.order.indexOf(p.id),_dk=normalizeShortCode(p.friendCode)||p.id;
     if(_oi>=0&&_oi<state.turnIdx&&!(state.drawnKeys||[]).includes(_dk)){state.order.splice(_oi,1);state.order.push(p.id);state.turnIdx--}
   }
@@ -2127,6 +2127,8 @@ function hostOnData(conn,data){
         if(state.turnPoints&&state.turnPoints[ghost.id]){state.turnPoints[existing.id]=(state.turnPoints[existing.id]||0)+state.turnPoints[ghost.id];delete state.turnPoints[ghost.id]}
         state.players=state.players.filter(x=>x.id!==ghost.id);
         state.order=state.order.filter(id=>id!==ghost.id);
+        if(state.guessed.includes(ghost.id)&&!state.guessed.includes(existing.id))state.guessed.push(existing.id); /* BUILD 318 ghost guessed transfer, double guess nahi */
+        if(state.rated&&state.rated[ghost.id]&&!state.rated[existing.id])state.rated[existing.id]=state.rated[ghost.id];
         state.guessed=state.guessed.filter(id=>id!==ghost.id);
         if(state.drawerId===ghost.id)state.drawerId=conn.peer;
       });
@@ -2157,7 +2159,8 @@ function hostOnData(conn,data){
       /* BUILD 285: grace-reconnect player Round 1 ke order se bahar reh
          jata tha (order sirf connected ka bana tha) — mid-game wapas aaye
          to order ke end me daalo, drawing turn mile. */
-      if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer))
+      if(state.phase!=='lobby'&&state.phase!=='podium'&&state._waitReconnect!=='podium'&&!state.order.includes(conn.peer)&&
+         !(state.drawnKeys||[]).includes(normalizeShortCode(existing.friendCode)||conn.peer)) /* BUILD 318 */
         state.order.push(conn.peer);
       /* BUILD 309: disconnected hone par turn skip ho gaya tha aur order
          me peeche reh gaya — rejoin par end me daalo taaki is round ka
@@ -2192,7 +2195,7 @@ function hostOnData(conn,data){
        out nahi. Mid-game joiner isi round ke order ke end me aa
        jata hai taaki use bhi drawing turn mile. */
     if(state.phase==='podium'&&_rec&&!state.order.includes(conn.peer))state.order.push(conn.peer); /* BUILD 317 0-score player leave+podium rejoin par games-played count na hota tha */
-    if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer)&&
+    if(state.phase!=='lobby'&&state.phase!=='podium'&&state._waitReconnect!=='podium'&&!state.order.includes(conn.peer)&& /* BUILD 318 */
        !(state.drawnKeys||[]).includes(normalizeShortCode(validCode)||conn.peer)) /* BUILD 294: is round draw kar chuka rejoiner dobara order me nahi */
       state.order.push(conn.peer);
     /* BUILD 204: naya mid-game joiner current word guess nahi kar
@@ -2200,7 +2203,8 @@ function hostOnData(conn,data){
     state.guessed=state.guessed.filter(id=>id!==conn.peer&&state.players.some(x=>x.id===id)); /* BUILD 270 stale guessed id drawer bonus na badhaye */
     {const _tk=state.gameId+'|'+state.round+'|'+(state.turnSeq||0); /* BUILD 312 */
      if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!state.guessed.includes(conn.peer))state.guessed.push(conn.peer);
-     if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote)state.rated[conn.peer]=_rec.ratedVote;}
+     if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote)state.rated[conn.peer]=_rec.ratedVote;
+     if(_rec&&state.phase==='turnEnd'&&_rec.tpKey===_tk&&_rec.tp)state.turnPoints[conn.peer]=_rec.tp;} /* BUILD 318 sirf display, score settle ho chuka */
     broadcastChat({kind:'join',fromId:conn.peer,text:String(data.name||'Player').slice(0,16)+' joined the room!'}); /* BUILD 287: raw huge name broadcast band */
     try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
@@ -2303,7 +2307,7 @@ function hostOnLeave(id,immediate){
   const _oi=state.order.indexOf(id);
   state.players=state.players.filter(x=>x.id!==id);
   state.order=state.order.filter(x=>x!==id);
-  if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby')state.turnIdx--;
+  if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 318 wait me upcoming drawer hate to previous repeat nahi */
   /* guessed se mat hatao: rejoin karke dobara guess/points na mile. */
   delete state.turnPoints[id];delete lastSeenAt[id];delete kickVotes[id]; /* BUILD 299 */
   broadcastChat({kind:'leave',text:p.name+' left the room!'});
@@ -2645,8 +2649,10 @@ function handleGuess(p,text,replyConn){
     else if(state.phase==='choosing'&&p.id===state.drawerId){
       /* BUILD 277: word choose karne se pehle 6789 likha to pehle chup-chaap
          swallow ho jata tha; ab queue — word choose hote hi blueprint jayega. */
-      pendingBlueprintDrawer=p.id;pendingBlueprintConn=replyConn||null; /* BUILD 286: mirror tab ki queue usi tab ko jaye */
-      sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🎨 Drawing suggestion will appear as soon as you pick a word.'}},replyConn);
+      if(pendingBlueprintDrawer===p.id){pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 318 choosing me dobara 6789 = cancel */
+        sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🎨 Drawing suggestion cancelled.'}},replyConn)}
+      else{pendingBlueprintDrawer=p.id;pendingBlueprintConn=replyConn||null;
+      sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🎨 Drawing suggestion will appear as soon as you pick a word.'}},replyConn)}
     }
     return;
   }
@@ -3265,8 +3271,10 @@ function guestOnData(data,conn){
        (khaali actions, drawing phase ke bahar) par clear ho. */
     if(!isMirrorTab&&state&&state.phase==='drawing'&&state.drawerId===myId&&(actions.length||redoStack.length))return;
     /* BUILD 310 safety sync same snapshot par poora redraw (floodFill) skip — 8 player lag */
-    {const _js=JSON.stringify(incoming);let _h=incoming.length;for(let i=0;i<_js.length;i++)_h=((_h*31)+_js.charCodeAt(i))|0;
-     if(_h===window._lastActionsHash&&incoming.length===actions.length)return;window._lastActionsHash=_h}
+    {const _js=JSON.stringify(incoming),_cur=JSON.stringify(actions); /* BUILD 318 safety sync: same/extension par full redraw (fill replay flicker) nahi */
+     if(_js===_cur)return;
+     if(incoming.length>actions.length&&JSON.stringify(incoming.slice(0,actions.length))===_cur){
+       const _new=incoming.slice(actions.length);actions=incoming;_new.forEach(renderAction);updateUndoRedoBtns();return}}
     actions=incoming;
     if(!(state&&state.phase==='drawing'))redoStack=[];
     redrawAll();updateUndoRedoBtns()}
@@ -3423,6 +3431,11 @@ function updateUndoRedoBtns(){
   u.disabled=!can;r.disabled=!can;
   u.style.opacity=actions.length?'1':'.55';r.style.opacity=redoStack.length?'1':'.55';
 }
+function _pushActionMerged(a){ /* BUILD 318 ek stroke ke batches ek action me merge — 4000 cap par desync nahi, snapshot chhota */
+  const last=actions[actions.length-1];
+  if(a.kind==='segs'&&last&&last.kind==='segs'&&last.strokeId&&last.strokeId===a.strokeId&&last.colour===a.colour&&last.size===a.size&&(last.pts||[]).length+(a.pts||[]).length<=1200){
+    last.pts=(last.pts||[]).concat(a.pts||[]);return}
+  actions.push(a)}
 function applyAction(action,fromGuest){
   if(!action||typeof action!=='object')return;
   /* BUILD 299: kharab action (fill bina pt / seg bina a-b) actions me ghus kar har redrawAll crash karta tha — pehle validate, phir push/relay */
@@ -3433,7 +3446,8 @@ function applyAction(action,fromGuest){
   if(action.kind==='segs'&&!Array.isArray(action.pts))return;
   if(action.kind==='image'&&!/^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(String(action.src||'')))return;
   if(Array.isArray(action.pts)&&action.pts.length>1200)action.pts=action.pts.slice(0,1200); /* BUILD 294: stored/relayed copy bhi cap */
-  if(actions.length>4000&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear')return;
+  const _mergeable=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId;
+  if(actions.length>4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear')return;
   // host receives drawer actions; guests receive relayed actions.
   // Undo/redo are relayed like any action, so every canvas stays in sync.
   if(action.kind==='undo-bp'){ /* BUILD 312 Draw Again sirf purani auto drawing hataye, manual strokes bachein */
@@ -3443,7 +3457,11 @@ function applyAction(action,fromGuest){
     // remove last stroke group / fill / clear, keep it for redo
     if(actions.length){
       const last=actions[actions.length-1];
-      if((last.kind==='seg'||last.kind==='segs')&&last.strokeId){
+      if(last.bp||(last.strokeId&&String(last.strokeId).startsWith('auto-'))){ /* BUILD 318 template auto-draw ek Undo me poora hate */
+        const removed=actions.filter(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')));
+        actions=actions.filter(x=>!(x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-'))));
+        redoStack.push(removed);
+      }else if((last.kind==='seg'||last.kind==='segs')&&last.strokeId){
         const removed=actions.filter(x=>x.strokeId===last.strokeId);
         actions=actions.filter(x=>x.strokeId!==last.strokeId);
         redoStack.push(removed);
@@ -3455,7 +3473,7 @@ function applyAction(action,fromGuest){
     if(group&&group.length){actions.push(...group);redrawAll()}
   }else{
     redoStack=[]; // a new stroke/fill/clear clears the redo stack
-    actions.push(action);
+    _pushActionMerged(action);
     // Drawer already drew these points locally — don't draw twice.
     if(!(action.kind==='segs'&&state&&state.drawerId===myId))renderAction(action);
   }
@@ -3476,7 +3494,7 @@ function emitAction(action){
   if(isHost)applyAction(action,false);
   else{ // guest drawer: draw locally now, host relays (host echo would double-draw segments harmlessly; skip echo by stroke id check not needed for lines)
     if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){applyAction(action,false)} /* BUILD 312 */
-    else{redoStack=[];actions.push(action);if(action.kind!=='segs')renderAction(action);updateUndoRedoBtns()}
+    else{redoStack=[];_pushActionMerged(action);if(action.kind!=='segs')renderAction(action);updateUndoRedoBtns()} /* BUILD 318 guest bhi merge, host se same */
     sendToHostQuiet({type:'action',action:action}); /* BUILD 317 hostConn dead ho to dusra transport, throw bhi nahi */
   }
 }
@@ -3527,7 +3545,10 @@ board.addEventListener('pointerdown',e=>{
   if(!canDraw())return;
   e.preventDefault();board.setPointerCapture(e.pointerId);
   const pt=ptFromEvent(e);
-  if(tool==='fill'){emitAction({kind:'fill',pt:pt,colour:colour});return}
+  if(tool==='fill'){try{const _px=ctx.getImageData(Math.min(board.width-1,Math.floor(pt.x*board.width)),Math.min(board.height-1,Math.floor(pt.y*board.height)),1,1).data;
+      const _hex='#'+[_px[0],_px[1],_px[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+      if(_hex.toLowerCase()===String(colour).toLowerCase()){toast('That area is already this colour');return}}catch(e){} /* BUILD 318 no-op fill Undo na khaye */
+    emitAction({kind:'fill',pt:pt,colour:colour});return}
   drawing=true;_activePointerId=e.pointerId;strokeEmitted=false;lastPt=pt;curStrokeId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
   _strokeColour=tool==='eraser'?'#ffffff':colour;_strokeSize=tool==='eraser'?brushSize*2:brushSize; /* BUILD 286: mid-stroke tool badle to sync divergence na ho */
   pendingPts=[pt];
@@ -4434,7 +4455,7 @@ function bpRefresh(){
   bpAutoToken++; /* chalti auto-draw rok do */
   bpVariantIdx++;
   const els=bpEnsureEls();
-  if(els&&els.auto){els.auto.disabled=false;
+  if(token===bpAutoToken&&els&&els.auto){els.auto.disabled=false; /* BUILD 318 purani loop button enable na kare */
     els.auto.textContent=bpAutoDrawn?'\u2728 Draw Again':'\u2728 Auto Draw'}
   bpDrawOverlay(bpWord);
 }
@@ -4459,7 +4480,10 @@ async function bpAutoDraw(){
   const _els0=bpEnsureEls();if(_els0&&_els0.auto)_els0.auto.disabled=true;
   let artSrc=await bpArtFor(word);
   if(_tok!==bpAutoToken){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return}
-  if(artSrc&&bpLoadImage(artSrc)._failed)artSrc=null; /* BUILD 309 fail image emit nahi, template fallback */
+  if(artSrc){const _img=bpLoadImage(artSrc); /* BUILD 318 load fail/slow par blank nahi, template fallback */
+    if(!_img._ready&&!_img._failed)await Promise.race([new Promise(r=>{_img.addEventListener('load',r,{once:true});_img.addEventListener('error',r,{once:true})}),_bpSleep(4000)]);
+    if(_tok!==bpAutoToken)return;
+    if(_img._failed||!_img._ready)artSrc=null}
   if(artSrc){
     if(!bpOn||!canDraw()||bpWord!==word){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return}
     if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-'))))emitAction({kind:'undo-bp'}); /* BUILD 316 Off->On ke baad duplicate auto-draw stack nahi */
@@ -4502,7 +4526,8 @@ async function bpAutoDraw(){
       emitAction({kind:'segs',strokeId:strokeId,pts:batch,colour:s.c,size:s.w,bp:1}); /* BUILD 312 */
       await _bpSleep(35);
     }
-    if(s.f&&token===bpAutoToken&&canDraw()){
+    const _openFill=['moon','giraffe','watermelon','nose','foot','muffin','noodle','sink','spaghetti','wineglass','broom','bowl','earthquake','sunrise','valley','carousel','easel','constellation','dog','ice cream','horse','cookie'].includes(String(word).toLowerCase());
+    if(s.f&&!_openFill&&token===bpAutoToken&&canDraw()){ /* BUILD 318 open-shape fill poora canvas flood na kare */
       emitAction({kind:'fill',pt:{x:s.f[1]/100,y:s.f[2]/100},colour:s.f[0],bp:1}); /* BUILD 316 Draw Again par purane template fill blobs na bachein */
       await _bpSleep(60);
     }
@@ -4776,7 +4801,7 @@ function renderOverlay(s){
      body me, baaki phases me wapas canvasWrap me. */
   if(s.phase==='podium'){if(ov.parentElement!==document.body)document.body.appendChild(ov)}
   else if(ov.parentElement===document.body){const _cw=$('canvasWrap');if(_cw)_cw.appendChild(ov)}
-  const _dr0=s.players.find(p=>p.id===s.drawerId);const osig=s.phase+'|'+(isHost?'H':'G')+'|'+s.drawerId+'|'+(_dr0?_dr0.name+'/'+(_dr0.avatar?_dr0.avatar.style+'/'+(_dr0.avatar.photo?_dr0.avatar.photo.length+_dr0.avatar.photo.slice(-16):''):''):'')+'|' /* BUILD 306 choosing par drawer name/avatar badle to overlay stale rehta tha */+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score+':'+(p.connected!==false?1:0)).join(',') /* BUILD 286: connected badle to podium re-render */;
+  const _dr0=s.players.find(p=>p.id===s.drawerId);const osig=s.phase+'|'+(isHost?'H':'G')+'|'+s.drawerId+'|'+(_dr0?_dr0.name+'/'+(_dr0.avatar?_dr0.avatar.style+'/'+(_dr0.avatar.photo?_dr0.avatar.photo.length+_dr0.avatar.photo.slice(-16):''):''):'')+'|' /* BUILD 306 choosing par drawer name/avatar badle to overlay stale rehta tha */+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score+':'+(p.connected!==false?1:0)+':'+p.name+':'+(p.avatar?p.avatar.style:'')).join(',')+'|'+JSON.stringify(s.turnPoints||{}) /* BUILD 318 podium rename/avatar/points stale nahi */ /* BUILD 286: connected badle to podium re-render */;
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
     ov.classList.remove('hidden');ov.classList.remove('victory');

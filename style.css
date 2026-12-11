@@ -3786,3 +3786,6 @@ input[type=range]{background:linear-gradient(90deg,#0a84ff,#5ee584 var(--fill,50
 
 /* BUILD 317: lobby Game Mode note panel ke right edge par kat raha tha — poori width me wrap */
 .lobby-mode-note{width:100%!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:break-word!important;text-align:left}
+
+/* BUILD 318: Options username 14px par iOS auto-zoom hota tha */
+#screen-settings input:not([type=range]):not([type=checkbox]){font-size:16px!important}
