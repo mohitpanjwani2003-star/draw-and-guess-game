@@ -323,7 +323,7 @@ function buttonSound(el){
   else if(/deafen|headphone|sound|music/.test(t)){beep(392,.1,'sine',0,.55);beep(587,.12,'sine',.08,.55)}
   else if(/menu|pause/.test(t)){beep(494,.08,'triangle',0,.55);beep(659,.1,'triangle',.06,.55)}
   else if(/option|setting/.test(t)){beep(880,.07,'triangle',0,.55);beep(1175,.09,'triangle',.06,.5)}
-  else if(/leaderboard|board/.test(t)){beep(784,.08,'triangle',0,.55);beep(1047,.11,'triangle',.07,.55)}
+  else if(/record|board/.test(t)){beep(784,.08,'triangle',0,.55);beep(1047,.11,'triangle',.07,.55)}
   else if(/howto|how to|help/.test(t)){beep(698,.09,'sine',0,.55);beep(933,.11,'sine',.07,.5)}
   else if(/save/.test(t)){beep(659,.08,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
   else if(/random|avatar|photo/.test(t)){beep(831,.07,'sine',0,.5);beep(1109,.1,'sine',.06,.5)}
@@ -433,7 +433,7 @@ function showScreen(name,push){
   document.body.classList.toggle('on-home',name==='home');
   ['home','settings','game'].forEach(s=>$('screen-'+s).classList.toggle('hidden',s!==name));
   $('menuDrawer').classList.add('hidden');
-  ['howtoCard','playPanel'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
+  ['howtoCard','playPanel','recordPanel'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
   $('menuLeaveBtn').classList.toggle('hidden',!inRoom);
   window.scrollTo({top:0});
 }
@@ -683,7 +683,7 @@ let ratedThisTurn=false;
 let secretRevealKeys=new Set(); // host: code likhne wale players (friendCode/id), sirf unhi ko word private jayega
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
-function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const out=saved?Object.assign(base,saved):base;if(!['Easy','Medium','Hard'].includes(out.gameMode))out.gameMode='Medium';out.wordCount=3;return out}
+function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const out=saved?Object.assign(base,saved):base;if(!['Easy','Medium','Hard'].includes(out.gameMode))out.gameMode='Medium';out.wordCount=3;out.maxPlayers=Math.min(8,Math.max(2,+out.maxPlayers||8));return out}
 function saveRoomSettings(){if(state&&state.settings)store.set('roomSettings_'+friendCode,state.settings)}
 function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,wins:0,likes:0,dislikes:0,host:isHost,mic:micOn,voiceId:(peer&&peer.id)||'',connected:true}}
 function newState(){
@@ -1642,7 +1642,7 @@ $('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIden
 $('leaveRoomBtn').onclick=()=>{leaveRoom();showScreen('home')};
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
-  ['playPanel','howtoCard'].forEach(id=>{
+  ['playPanel','howtoCard','recordPanel'].forEach(id=>{
     if(id!==exceptId)$(id).classList.add('hidden')});
 }
 let playView='main';
@@ -1689,6 +1689,40 @@ function toggleHowto(){
 $('howtoBtn').onclick=()=>{toggleHowto()};
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
   $('howtoBtn').setAttribute('aria-expanded','false')};
+/* ===== Your Record: apni detail, isi device par save ===== */
+function myRecord(){const r=store.get('myRecord',{});return{games:r.games||0,wins:r.wins||0,likes:r.likes||0,dislikes:r.dislikes||0,_g:r._g||'',_l:r._l||0,_d:r._d||0,_counted:r._counted||''}}
+function trackMyRecord(s){
+  if(!s||!s.players||!myId)return;
+  const me=s.players.find(p=>p.id===myId);if(!me)return;
+  const gid=String(s.gameId||'');if(!gid)return;
+  const r=myRecord();let changed=false;
+  if(r._g!==gid){r._g=gid;r._l=me.likes||0;r._d=me.dislikes||0;changed=true}
+  else{
+    const dl=(me.likes||0)-r._l,dd=(me.dislikes||0)-r._d;
+    if(dl>0){r.likes+=dl;changed=true} if(dd>0){r.dislikes+=dd;changed=true}
+    if(dl!==0){r._l=me.likes||0;changed=true} if(dd!==0){r._d=me.dislikes||0;changed=true}
+  }
+  if(s.phase==='podium'&&r._counted!==gid){
+    r._counted=gid;r.games+=1;
+    const top=Math.max.apply(null,s.players.map(p=>p.score||0));
+    if((me.score||0)>=top&&top>0)r.wins+=1;
+    changed=true;
+  }
+  if(changed)store.set('myRecord',r);
+}
+function renderRecord(){
+  const r=myRecord();
+  $('recordName').textContent=myName||'Player';
+  $('recGames').textContent=r.games;$('recWins').textContent=r.wins;
+  $('recLikes').textContent=r.likes;$('recDislikes').textContent=r.dislikes;
+}
+$('homeRecordBtn').onclick=()=>{
+  const panel=$('recordPanel'),open=panel.classList.toggle('hidden')===false;
+  if(open){closeHomePopups('recordPanel');renderRecord()}
+  $('homeRecordBtn').setAttribute('aria-expanded',String(open));
+};
+$('recordClose').onclick=()=>{$('recordPanel').classList.add('hidden');
+  $('homeRecordBtn').setAttribute('aria-expanded','false')};
 $('playPanelClose').onclick=closePlayPanel;
 /* Quick Play: MQTT retained public-lobby announcements se available
    public room dhoondo; na mile to apna public waiting room banao.
@@ -2084,7 +2118,7 @@ function showCustomWordsError(err){
   el.textContent=err||'';el.classList.toggle('hidden',!err);
 }
 function readSettingsFromUI(){
-  return{maxPlayers:+$('setMaxPlayers').value,language:$('setLanguage').value,drawTime:+$('setDrawTime').value,rounds:+$('setRounds').value,
+  return{maxPlayers:Math.min(8,Math.max(2,+$('setMaxPlayers').value||8)),language:$('setLanguage').value,drawTime:+$('setDrawTime').value,rounds:+$('setRounds').value,
     gameMode:$('setGameMode').value,wordCount:3,hints:+$('setHints').value,
     customWords:$('setCustomWords').value,customOnly:$('setCustomOnly').checked};
 }
@@ -4067,6 +4101,7 @@ function renderState(s){
     $('lobbyStatus').textContent=_connCount+(_connCount===1?' player':' players')+' in room'+(isHost?(_connCount<2?' — share the room link to start.':' — ready, press Start.'):(isMirrorTab?' — you are the host in your other tab.':' — host will start the game.'));
   }
   if(s.phase==='drawing')$('overlay').classList.add('hidden');
+  trackMyRecord(s);
   renderOverlay(s);
   updateUndoRedoBtns();
   maybeStartVoiceMesh(s);

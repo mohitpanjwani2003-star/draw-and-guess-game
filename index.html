@@ -14,9 +14,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261210-258">
+<link rel="stylesheet" href="style.css?v=20261210-259">
 <script>
-window.BUILD_VERSION='20261210-258';
+window.BUILD_VERSION='20261210-259';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -33,7 +33,7 @@ window.BUILD_VERSION='20261210-258';
            reload room/modal gira deta tha — update baad me lagega. */
         var b=document.body;
         if(!b||!b.classList.contains('on-home'))return;
-        var popupOpen=['playPanel','howtoCard'].some(function(id){
+        var popupOpen=['playPanel','howtoCard','recordPanel'].some(function(id){
           var el=document.getElementById(id);
           return el&&!el.classList.contains('hidden');});
         if(popupOpen)return;
@@ -96,6 +96,7 @@ window.BUILD_VERSION='20261210-258';
         <div class="el-zone zone-bulb" id="bulbZone" role="button" tabindex="0" aria-pressed="true" aria-label="Toggle bulb light" title="Bulb on/off"></div>
         <button class="hotspot hs-play" type="button" aria-label="Play" onclick="document.getElementById('playBtn').click()"></button>
         <button class="hotspot hs-how" type="button" aria-label="How to Play" onclick="document.getElementById('howtoBtn').click()"></button>
+        <button class="hotspot hs-record" type="button" aria-label="Your Record" onclick="document.getElementById('homeRecordBtn').click()"></button>
         <button class="hotspot hs-options" type="button" aria-label="Options" onclick="document.getElementById('optionsBtn').click()"></button>
       </div>
     </div>
@@ -179,6 +180,7 @@ window.BUILD_VERSION='20261210-258';
         </div>
         <div class="home-dock">
           <button id="howtoBtn" class="dock-btn" type="button" aria-expanded="false">❓<span>How to Play</span></button>
+          <button id="homeRecordBtn" class="dock-btn" type="button" aria-expanded="false">📊<span>Your Record</span></button>
           <button id="optionsBtn" class="dock-btn" type="button">⚙️<span>Options</span></button>
         </div>
         <footer class="site-links" aria-label="Site information">
@@ -201,6 +203,18 @@ window.BUILD_VERSION='20261210-258';
         <li>Turns rotate automatically. Highest score at the podium wins.</li>
       </ol>
       <button class="small-btn" data-nav="settings">⚙️ Settings</button>
+    </div>
+    <div class="card glass home-popup hidden" id="recordPanel">
+      <button id="recordClose" class="popup-close" type="button" aria-label="Close">×</button>
+      <h2 class="popup-title">📊 Your Record</h2>
+      <p class="record-name" id="recordName"></p>
+      <div class="record-rows">
+        <div class="record-row"><span>🎮 Games played</span><strong id="recGames">0</strong></div>
+        <div class="record-row"><span>🏆 Games won</span><strong id="recWins">0</strong></div>
+        <div class="record-row"><span>👍 Likes received</span><strong id="recLikes">0</strong></div>
+        <div class="record-row"><span>👎 Dislikes received</span><strong id="recDislikes">0</strong></div>
+      </div>
+      <p class="record-note">Saved on this device only.</p>
     </div>
   </section>
 
@@ -271,7 +285,7 @@ window.BUILD_VERSION='20261210-258';
           </div>
           <div class="settings-grid" id="hostSettings">
             <label>Players
-              <select id="setMaxPlayers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select></label>
+              <select id="setMaxPlayers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option></select></label>
             <label>Language
               <select id="setLanguage"><option selected>English</option><option>Hindi</option><option>Spanish</option><option>French</option><option>German</option><option>Portuguese</option><option>Italian</option></select></label>
             <label>Draw Time
@@ -392,6 +406,6 @@ window.BUILD_VERSION='20261210-258';
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
 <div id="toast" class="toast hidden"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-258"></script>
+<script src="app.js?v=20261210-259"></script>
 </body>
 </html>
