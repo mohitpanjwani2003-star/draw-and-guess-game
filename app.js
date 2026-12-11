@@ -4950,14 +4950,16 @@ document.addEventListener('visibilitychange',()=>{
     function close(){
       menu.hidden=true;wrap.classList.remove('open');wrap.classList.remove('open-up');btn.setAttribute('aria-expanded','false');
       menu.style.position='';menu.style.top='';menu.style.left='';menu.style.width='';menu.style.maxHeight=''; /* BUILD 297 */
+      if(menu.parentNode!==wrap)wrap.appendChild(menu); /* BUILD 298 wapas */
     }
     window.addEventListener('resize',function(){if(!menu.hidden)close()}); /* BUILD 297 fixed menu purani jagah na atke */
     function open(){
       if(select.disabled)return;
       document.querySelectorAll('.glass-select.open').forEach(function(other){
-        if(other!==wrap){other.classList.remove('open');other.classList.remove('open-up');var m=other.querySelector('.glass-select-menu');if(m)m.hidden=true;
+        if(other!==wrap){other.classList.remove('open');other.classList.remove('open-up');var m=other.querySelector('.glass-select-menu')||document.querySelector('body>.glass-select-menu');if(m){m.hidden=true;if(m.parentNode!==other)other.appendChild(m)} /* BUILD 298 */
           var b=other.querySelector('.glass-select-btn');if(b)b.setAttribute('aria-expanded','false')}
       });
+      document.body.appendChild(menu); /* BUILD 298: panel backdrop-filter/overflow fixed menu ko bhi clip karta tha */
       sync();menu.hidden=false;wrap.classList.add('open');btn.setAttribute('aria-expanded','true');
       /* BUILD 297: menu position:fixed — lobby panel ka overflow absolute
          menu ko clip karta tha, upar ke options (15, Players 2-5) scroll
@@ -5027,10 +5029,10 @@ document.addEventListener('visibilitychange',()=>{
   }
   document.querySelectorAll('#hostSettings select').forEach(enhanceSelect);
   document.addEventListener('click',function(ev){
-    if(!ev.target.closest('.glass-select')&&!(ev.target.closest('label')&&ev.target.closest('label').querySelector('.glass-select'))){
+    if(!ev.target.closest('.glass-select')&&!ev.target.closest('.glass-select-menu')&&!(ev.target.closest('label')&&ev.target.closest('label').querySelector('.glass-select'))){
       document.querySelectorAll('.glass-select.open').forEach(function(wrap){
         wrap.classList.remove('open');wrap.classList.remove('open-up');
-        var menu=wrap.querySelector('.glass-select-menu');if(menu)menu.hidden=true;
+        var menu=wrap.querySelector('.glass-select-menu')||document.querySelector('body>.glass-select-menu');if(menu){menu.hidden=true;if(menu.parentNode!==wrap)wrap.appendChild(menu)} /* BUILD 298 */
         var btn=wrap.querySelector('.glass-select-btn');if(btn)btn.setAttribute('aria-expanded','false');
       });
     }
@@ -5039,7 +5041,7 @@ document.addEventListener('visibilitychange',()=>{
     /* BUILD 274: Escape par poora close (open class + aria bhi), sirf hidden nahi */
     if(ev.key==='Escape')document.querySelectorAll('.glass-select.open').forEach(function(wrap){
       wrap.classList.remove('open');wrap.classList.remove('open-up');
-      var m=wrap.querySelector('.glass-select-menu');if(m)m.hidden=true;
+      var m=wrap.querySelector('.glass-select-menu')||document.querySelector('body>.glass-select-menu');if(m){m.hidden=true;if(m.parentNode!==wrap)wrap.appendChild(m)} /* BUILD 298 */
       var b=wrap.querySelector('.glass-select-btn');if(b){b.setAttribute('aria-expanded','false');
         if(wrap.contains(document.activeElement))b.focus()} /* BUILD 287: focus body par na gire */
     });
