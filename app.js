@@ -2608,8 +2608,14 @@ function guestOnData(data,conn){
       knownHostEpoch=_ep;hostEpoch=_ep;hostLostSince=0;
       clearTimeout(migrationTimer);migrationTimer=null;stopMigrationReconnect();
       setConnStatus('');
-      const _nh=data.state.players.find(p=>p.host);
-      addChat({kind:'system',text:'New host: '+(_nh?_nh.name:'?')+' — the game continues!'});
+      /* BUILD 237: join/rejoin par pehla state hi epoch-up hota hai
+         (knownHostEpoch 0 se reset) — wahan 'New host' galat tha.
+         Sirf tab announce karo jab pehle se state tha, matlab asal
+         me host badla hai. */
+      if(state){
+        const _nh=data.state.players.find(p=>p.host);
+        addChat({kind:'system',text:'New host: '+(_nh?_nh.name:'?')+' — the game continues!'});
+      }
     }
     /* BUILD 213: purana state der se aaye to game se lobby par regress
        nahi — same epoch me chhota _seq ignore. Naye host (epoch up)
