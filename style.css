@@ -4378,3 +4378,8 @@ body.on-home #screen-game{display:none!important}
   #screen-game canvas{max-height:100%!important}
   #screen-game .toolbar,#screen-game .tools-row{flex:none!important}
 }
+
+/* BUILD 380 (Mohit auto draw photo): purani drawing choosing
+   screen par dikh rahi thi. Overlay poora opaque. */
+#screen-game .canvas-overlay,#screen-game .choose-overlay,#screen-game .turn-overlay{
+  background:rgba(16,20,58,.97)!important;backdrop-filter:blur(14px)!important;z-index:20!important}
