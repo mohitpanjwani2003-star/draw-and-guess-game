@@ -917,7 +917,7 @@ function publishPublicRoom(){
   const phase=state?state.phase:'lobby';
   if(phase==='podium'||players>=maxPlayers){clearPublicRoom();return}
   const _ann={roomCode:roomCode,players:players,maxPlayers:maxPlayers,phase:phase,
-    ts:Date.now(),instanceId:myInstanceId};
+    ts:Date.now(),instanceId:myInstanceId,friendCode:effectiveFriendCode()}; /* BUILD 272 apni hi public room Quick Play me wapas na mile */
   mqttPublishAll(mqttHostClients,publicRoomTopic(),_ann,true);
   /* BUILD 236: kuch broker wildcard (public/+) subscribe ya retained
      announce rok dete hain — live test me waiting public room hote
@@ -1764,7 +1764,7 @@ function quickPlay(){
        warna saare broker subscribe hone ke baad ek poora announce
        cycle (6.5s) wait, hard cap 14s. */
     const validRoom=r=>r&&isShortCode(normalizeShortCode(r.roomCode))&&
-      normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&r.instanceId!==myInstanceId&&
+      normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&r.instanceId!==myInstanceId&&normalizeShortCode(r.friendCode)!==normalizeShortCode(friendCode)&&
       r.phase!=='podium'&&(r.players||1)<(r.maxPlayers||8)&&Date.now()-(r.ts||0)<25000;
     const finish=()=>{
       if(done)return;done=true;
@@ -4619,7 +4619,11 @@ document.addEventListener('visibilitychange',()=>{
       var _r=btn.getBoundingClientRect(),_mh=Math.min(menu.scrollHeight||248,248)+8;
       wrap.classList.toggle('open-up',(window.innerHeight-_r.bottom)<_mh&&_r.top>(window.innerHeight-_r.bottom));
       var selected=menu.querySelector('[aria-selected="true"]');
-      if(selected)selected.scrollIntoView({block:'nearest'});
+      /* BUILD 272: selected (jaise Players 8) par scroll karne se pehla
+         option (2) upar clip ho jata tha. Chhoti list upar se khule,
+         lambi list me sirf menu ke andar scroll (page nahi hilega). */
+      if(menu.scrollHeight<=340)menu.scrollTop=0;
+      else if(selected)menu.scrollTop=Math.max(0,selected.offsetTop-menu.clientHeight+selected.offsetHeight+6);
     }
     Array.prototype.forEach.call(select.options,function(opt){
       var item=document.createElement('button');

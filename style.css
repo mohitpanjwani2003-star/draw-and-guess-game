@@ -3409,3 +3409,6 @@ input::placeholder,textarea::placeholder{font-weight:600;opacity:.65}
 .dg-av[data-frame="right"] .dg-f-right{transform:scale(1.07) rotate(4deg) translateX(1.5%)}
 .glass-select-menu,body.in-lobby .glass-select.open .glass-select-menu{
   background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%),rgba(28,36,92,.72)!important}
+
+/* BUILD 272: dropdown saare options dikhein, pehla clip na ho */
+.glass-select-menu{max-height:min(330px,62vh)!important}
