@@ -1158,6 +1158,7 @@ function createRoom(codeOverride,opts){
   if(!ensureName())return;
   leaveRoom(true);intentionalLeave=false;roomPublic=!!(opts&&opts.public);
   roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):roomCodeForUid(friendCode);
+  try{const _own=store.get('ownRooms',[]);if(!_own.includes(roomCode)){_own.push(roomCode);store.set('ownRooms',_own.slice(-12))}}catch(e){} /* BUILD 273 apni rooms yaad rakho */
   isHost=true;inRoom=true;roomConfirmed=false;myId='host-'+roomCode;myHostStartedAt=Date.now();
   state=newState();state.publicRoom=roomPublic;actions=[];redoStack=[];clearCanvasLocal();
   /* BUILD 211: refresh-rejoin par purani game state restore karo —
@@ -1763,7 +1764,12 @@ function quickPlay(){
        room bana leta tha. Ab: early finish sirf fresh valid room par,
        warna saare broker subscribe hone ke baad ek poora announce
        cycle (6.5s) wait, hard cap 14s. */
+    const _ownRooms=(()=>{try{return store.get('ownRooms',[])}catch(e){return[]}})();
     const validRoom=r=>r&&isShortCode(normalizeShortCode(r.roomCode))&&
+      /* BUILD 273: friendCode wala announce hi valid — purane build ki
+         stale/own-room announce (M6ZEG mirror-stuck) Quick Play ko
+         apni hi room me fasa rahi thi. Apni banayi room bhi exclude. */
+      isShortCode(normalizeShortCode(r.friendCode))&&!_ownRooms.includes(normalizeShortCode(r.roomCode))&&
       normalizeShortCode(r.roomCode)!==roomCodeForUid(friendCode)&&r.instanceId!==myInstanceId&&normalizeShortCode(r.friendCode)!==normalizeShortCode(friendCode)&&
       r.phase!=='podium'&&(r.players||1)<(r.maxPlayers||8)&&Date.now()-(r.ts||0)<25000;
     const finish=()=>{
