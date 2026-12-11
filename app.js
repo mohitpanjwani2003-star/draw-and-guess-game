@@ -845,9 +845,16 @@ function publishPublicRoom(){
   const maxPlayers=state&&state.settings?state.settings.maxPlayers:8;
   const phase=state?state.phase:'lobby';
   if(phase==='podium'||players>=maxPlayers){clearPublicRoom();return}
-  mqttPublishAll(mqttHostClients,publicRoomTopic(),{
-    roomCode:roomCode,players:players,maxPlayers:maxPlayers,phase:phase,
-    ts:Date.now(),instanceId:myInstanceId},true);
+  const _ann={roomCode:roomCode,players:players,maxPlayers:maxPlayers,phase:phase,
+    ts:Date.now(),instanceId:myInstanceId};
+  mqttPublishAll(mqttHostClients,publicRoomTopic(),_ann,true);
+  /* BUILD 236: kuch broker wildcard (public/+) subscribe ya retained
+     announce rok dete hain — live test me waiting public room hote
+     hue bhi dusra player alag solo room bana leta tha. Wahi announce
+     ek exact common topic par bhi bhejo (retain NAHI: shared topic
+     par ek host ka clear dusre host ka announce mita deta; heartbeat
+     har 5s aata hai isliye waiting subscriber ko mil jayega). */
+  mqttPublishAll(mqttHostClients,'dg2drawguess/public',_ann,false);
 }
 function clearPublicRoom(){
   if(!roomCode||!mqttHostClients.length)return;
@@ -1620,9 +1627,18 @@ $('playPanelClose').onclick=closePlayPanel;
 /* Quick Play: MQTT retained public-lobby announcements se available
    public room dhoondo; na mile to apna public waiting room banao.
    Ye fake recent-room join nahi hai. */
+let quickPlaySearching=false;
 function quickPlay(){
+  /* BUILD 236: search ke dauran dobara Quick Play click par dusri
+     parallel search chal padti thi — dono race karke alag solo room /
+     home-bounce bana deti thi (live 235 fail). Ek time par ek search,
+     button busy state me rahega taaki user ko searching dikhe. */
+  if(quickPlaySearching){toast('⚡ Quick Play: already looking for a public room…');return}
   requireIdentity(()=>{
+    if(quickPlaySearching)return;
+    quickPlaySearching=true;
     closePlayPanel();
+    setRoomBusy(true,'⚡ Finding a game…');
     toast('⚡ Quick Play: looking for a public room…');
     let done=false;const found=new Map();let clients=[];
     /* BUILD 235: Quick Play join-existing fix. Pehle pehla retained
@@ -1639,8 +1655,9 @@ function quickPlay(){
       r.phase!=='podium'&&(r.players||1)<(r.maxPlayers||8)&&Date.now()-(r.ts||0)<25000;
     const finish=()=>{
       if(done)return;done=true;
-      if(inRoom)return;
+      quickPlaySearching=false;setRoomBusy(false);
       clients.forEach(c=>{try{c.end(true)}catch(e){}});
+      if(inRoom)return;
       const rooms=[...found.values()].filter(validRoom)
         .sort((a,b)=>(b.players||0)-(a.players||0));
       if(rooms.length){toast('⚡ Public room found — joining');joinRoom(rooms[0].roomCode)}
@@ -1655,13 +1672,17 @@ function quickPlay(){
     ensureMqtt(()=>{
       const subscribed=new Set();let graceTimer=null;
       clients=mqttConnectAll(client=>{
-        client.subscribe('dg2drawguess/public/+',{qos:1},err=>{
+        client.subscribe(['dg2drawguess/public/+','dg2drawguess/public'],{qos:1},err=>{
           if(err||done)return;
+          /* BUILD 236: pehle subscribe par hi announce-cycle timer.
+             Pehle SAARE broker subscribe hone ka wait tha — ek broker
+             (8084) kabhi na jude to timer kabhi chalta hi nahi tha,
+             14s hard cap tak home par atka lagta tha aur user dobara
+             click karke parallel search chala deta tha. Retained
+             announce subscribe par turant, warna host heartbeat 5s
+             cycle me — pehle subscribe se 6.5s kaafi hai. */
+          if(!subscribed.size)setTimeout(finish,6500);
           subscribed.add(client);
-          /* Saare broker subscribe: host ka agla announce (5s cycle)
-             pakka mile isliye 6.5s aur ruko, phir decide karo. Jo
-             broker kabhi na jude, uske liye hard cap neeche hai. */
-          if(subscribed.size>=clients.length)setTimeout(finish,6500);
         });
         if(client._dgQuickBound)return;client._dgQuickBound=true;
         client.on('message',(topic,payload)=>{
