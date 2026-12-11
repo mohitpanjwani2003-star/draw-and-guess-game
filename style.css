@@ -3732,3 +3732,38 @@ body.on-home .toast{left:66px!important;max-width:min(420px,calc(100vw - 260px))
 .overlay.victory{justify-content:safe center!important}
 #screen-game .p-rank{flex:0 0 32px!important;min-width:32px!important;text-align:left!important}
 @media(max-width:560px){#screen-game .p-rank{flex-basis:30px!important;min-width:30px!important}}
+
+/* BUILD 310: avatar blink->tilt beech me blank flash (keyframe windows
+   overlap nahi the, 23%/69% par chaaro frame opacity 0) */
+@keyframes dgAvNormal{0%,12%{opacity:1}15%,49%{opacity:0}52%,58%{opacity:1}61%,94%{opacity:0}97%,100%{opacity:1}}
+@keyframes dgAvBlink{0%,12%{opacity:0}15%,20%{opacity:1}24%,58%{opacity:0}61%,66%{opacity:1}70%,100%{opacity:0}}
+@keyframes dgAvLeft{0%,20%{opacity:0}24%,46%{opacity:1}50%,100%{opacity:0}}
+@keyframes dgAvRight{0%,66%{opacity:0}70%,92%{opacity:1}96%,100%{opacity:0}}
+/* BUILD 310: 320-380px lobby me Language/Game Mode label+value clip —
+   label upar, dropdown poori width */
+@media(max-width:380px){
+  body.in-lobby .lobby-panel .settings-grid label{flex-direction:column!important;
+    align-items:stretch!important;height:auto!important;max-height:none!important;gap:5px!important}
+  body.in-lobby .glass-select{flex:none!important;width:100%!important;max-width:100%!important}
+}
+/* BUILD 310: tablet 641-900 canvas uncapped tha, guess/chat fold ke neeche */
+@media(min-width:641px) and (max-width:900px){
+  #screen-game canvas#board{width:min(100%,calc(min(46dvh,460px)*4/3))!important;
+    height:auto!important;margin-inline:auto!important}
+}
+/* BUILD 310: custom-words error light pink solid (glass theme se bahar) */
+.error-text{background:rgba(255,69,58,.16)!important;color:#ffc4c0!important;
+  border:1px solid rgba(255,105,97,.45)!important;border-radius:12px;padding:8px 10px}
+/* BUILD 310: checked checkbox ka blue fill baad wale shorthand se ud gaya tha */
+input[type=checkbox]:checked{background-image:var(--dg-primary-bg)!important;
+  background-color:rgba(10,132,255,.55)!important}
+/* BUILD 310: slider track volume 0 par bhi full coloured dikhta tha */
+input[type=range]{background:linear-gradient(90deg,#0a84ff,#5ee584 var(--fill,50%),
+  rgba(255,255,255,.18) var(--fill,50%))!important}
+/* BUILD 310: lobby player row avatar naam ke pehle letter ko overlap;
+   guess row chat panel border se bahar */
+#screen-game .player-row{gap:7px!important}
+.player-row .p-avatar{flex:none!important}
+.player-row .p-info{position:relative;z-index:1;min-width:0}
+.guess-form{max-width:100%;box-sizing:border-box}
+#inviteLinkInput{text-overflow:ellipsis}
