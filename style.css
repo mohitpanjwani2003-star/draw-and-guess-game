@@ -3592,3 +3592,14 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
    avatar hamesha dikhe, panel scroll ho sake. */
 #screen-game .overlay:not(.victory){overflow-y:auto!important;justify-content:flex-start!important}
 #screen-game .overlay .avatar-preview{width:76px!important;height:76px!important;flex:0 0 auto!important;margin:2px auto 6px!important;display:block!important;border-radius:20px!important;overflow:hidden!important}
+
+/* BUILD 284: chhoti height (1365x647) par lobby bottom Start/hint clip hota
+   tha — panel khud scroll ho, sticky actions ke saath. Player row me
+   avatar-naam gap pakka (naam ka pehla letter avatar se na chipke). */
+@media(max-height:760px){
+  #screen-game{min-height:0!important}
+  body.in-lobby #lobbyPanel{max-height:100%!important;min-height:0!important;
+    overflow-y:auto!important;overscroll-behavior:contain}
+}
+.player-row{gap:10px!important}
+.player-row .p-name{padding-left:2px}

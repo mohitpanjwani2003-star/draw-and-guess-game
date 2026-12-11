@@ -1720,12 +1720,12 @@ function trackMyRecord(s){
   if(r._g!==gid){r._g=gid;r._l=me.likes||0;r._d=me.dislikes||0;changed=true}
   else{
     const dl=(me.likes||0)-r._l,dd=(me.dislikes||0)-r._d;
-    if(dl>0){r.likes+=dl;changed=true} if(dd>0){r.dislikes+=dd;changed=true}
+    if(dl!==0){r.likes=Math.max(0,r.likes+dl);changed=true} if(dd!==0){r.dislikes=Math.max(0,r.dislikes+dd);changed=true} /* BUILD 284: like->dislike switch par purana count bhi ghate, record inflate na ho */
     if(dl!==0){r._l=me.likes||0;changed=true} if(dd!==0){r._d=me.dislikes||0;changed=true}
   }
   if(s.phase==='podium'&&r._counted!==gid){
     r._counted=gid;r.games+=1;
-    const _cp=s.players.filter(p=>p.connected!==false);const top=Math.max.apply(null,(_cp.length?_cp:s.players).map(p=>p.score||0)); /* BUILD 270 departed winner nahi */
+    const top=Math.max.apply(null,s.players.map(p=>p.score||0)); /* BUILD 284: top SAB players me — host podium par chala jaye to successor akela connected hone par galat win record na kare; departed ka score top ho to koi win nahi */
     if((me.score||0)>=top&&top>0)r.wins+=1;
     changed=true;
   }
@@ -2091,7 +2091,7 @@ function sanitizedState(forId,hideWord){
     s.hintDisplay=s.hintParts.map(x=>x.chars.join(' ')).join('   ')+'  '+s.hintParts.map(x=>x.count).join(' ');
   }
   s.players.forEach(p=>{delete p.sessionId;delete p.instanceId});
-  if(!canSeeWord)s.word=null;
+  if(!canSeeWord){s.word=null;if(state.word&&Array.isArray(s.usedWords))s.usedWords=s.usedWords.filter(w=>w!==state.word)} /* BUILD 284: current word usedWords payload se guesser ko leak na ho */
   if(hideWord||forId!==state.drawerId)s.choices=[];
   if(hideWord&&!_ended)s.guessed=s.guessed.filter(id=>id!==forId);
   s.youId=forId;
@@ -2260,7 +2260,7 @@ function refreshWords(p){
   broadcastState();
   sendSecretToHolders();
 }
-let _choosingWaitTries=0,_choosingWaitTimer=null;
+let _choosingWaitTries=0,_choosingWaitTimer=null,_skipReconnectWait=false; /* BUILD 284 */
 function startChoosing(){
   /* BUILD 261: beech game me sirf 1 player bacha (host/drawer leave, room
      PTH5U) to podium/winner NAHI — chala gaya player winner ban jata tha.
@@ -2269,17 +2269,17 @@ function startChoosing(){
     /* BUILD 270: 3+ player host-migration me baaki players reconnect
        hone me 3.5s se zyada lag sakta hai — turant lobby+score wipe
        galat tha. Rows bache hon to thoda wait karo, phir lobby. */
-    if(state.players.length>=2&&_choosingWaitTries<5){
+    if(state.players.length>=2&&_choosingWaitTries<5&&!_skipReconnectWait){
       _choosingWaitTries++;
       if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
       state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState(); /* host clock baar-baar nextTurn na kare */
       clearTimeout(_choosingWaitTimer);
       _choosingWaitTimer=setTimeout(()=>{if(isHost&&state&&state.phase!=='lobby'&&state.phase!=='podium')startChoosing()},3000);
       return}
-    _choosingWaitTries=0;
+    _choosingWaitTries=0;_skipReconnectWait=false;
     broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
     backToLobby();return}
-  _choosingWaitTries=0;
+  _choosingWaitTries=0;_skipReconnectWait=false;
   // skip players who left
   while(state.turnIdx<state.order.length&&(!playerById(state.order[state.turnIdx])||playerById(state.order[state.turnIdx]).connected===false))state.turnIdx++;
   if(state.turnIdx>=state.order.length){nextRoundOrPodium();return}
@@ -2416,6 +2416,7 @@ function allGuessed(){
 }
 function endTurn(reason){
   if(state.phase==='turnEnd'||state.phase==='podium')return;
+  pendingBlueprintDrawer=null; /* BUILD 284: bina word choose kiye turn khatam ho to stale 6789 queue agle turn par auto-blueprint na de */
   const timedOut=reason==='timeout'&&state.phase==='drawing';
   // drawer bonus
   const drawer=playerById(state.drawerId);
@@ -2701,6 +2702,8 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions){
      migrate state me drawer disconnected = drawer hi chhod ke gaya. */
   const _migratedDrawerGone=!!(fullState&&fullState._drawerLeft);
   if(state)delete state._drawerLeft;
+  /* BUILD 284: explicit host-leave migrate me baaki koi connected player hi nahi (2-player PTH5U) to reconnect-wait bekaar hai — akela player 15s TURN OVER par atka rehta tha. Net-drop (fullState nahi) par wait rahega. */
+  _skipReconnectWait=!!fullState&&!state.players.some(p=>p.id!==myId&&p.connected!==false);
   state.players.forEach(p=>{
     if(p.id===myId){p.host=true;p.connected=true;p.mic=false} /* BUILD 261: cleanupVoice ke baad stale mic badge nahi */
     else if(p.host){p.host=false;p.connected=false}
@@ -4796,6 +4799,7 @@ document.addEventListener('visibilitychange',()=>{
   }
   document.querySelectorAll('.el-zone[data-note]').forEach(function(z){
     z.addEventListener('pointerenter',function(ev){
+      if(ev.pointerType&&ev.pointerType!=='mouse')return; /* BUILD 284: phone tap par hover+click double sound na ho */
       note(+z.dataset.note);z.classList.add('touch-glow');setTimeout(()=>z.classList.remove('touch-glow'),450);
     });
     /* BUILD 261: pointerdown note yahan nahi — global handler data-note
@@ -4803,6 +4807,7 @@ document.addEventListener('visibilitychange',()=>{
   });
   document.querySelectorAll('.hotspot').forEach(function(h){
     h.addEventListener('pointerenter',function(ev){
+      if(ev.pointerType&&ev.pointerType!=='mouse')return; /* BUILD 284 touch double sound */
       note(h.classList.contains('hs-play')?784:h.classList.contains('hs-how')?698:h.classList.contains('hs-record')?1047:1175,.05,.1);h.classList.add('touch-glow') /* BUILD 270 har hotspot alag hover note */;setTimeout(()=>h.classList.remove('touch-glow'),450);
     });
   });
