@@ -3065,3 +3065,209 @@ input,select,textarea,.popup-close,.wood-x,.profile-chip,
 body:has(.home-popup:not(.hidden))::after,#screen-settings::before{
   -webkit-backdrop-filter:blur(14px) saturate(160%)!important;
   backdrop-filter:blur(14px) saturate(160%)!important}
+
+/* BUILD 263: PREMIUM UI polish (Mohit: saare UI/button premium, sab animated).
+   Approved identity wahi: dark purple, transparent glass, ek blur
+   blur(14px) saturate(160%), blue primary, white rows. Sirf finish premium:
+   gradient+inner highlight+soft shadow buttons, hover lift/shine, press
+   squash, focus ring, premium disabled, har screen/popup/row entrance
+   animation. Transform/opacity only = 60fps. */
+:root{
+  --dg-radius:16px; --dg-radius-lg:22px;
+  --dg-btn-bg:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07) 55%,rgba(255,255,255,.03));
+  --dg-btn-border:rgba(255,255,255,.42);
+  --dg-btn-shadow:0 6px 18px rgba(3,6,30,.28),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.12);
+  --dg-btn-shadow-hover:0 10px 26px rgba(3,6,30,.36),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(0,0,0,.10);
+  --dg-primary-bg:linear-gradient(180deg,#4da3ff,#0a84ff 55%,#0066d6);
+  --dg-primary-shadow:0 10px 28px rgba(10,132,255,.45),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,40,110,.35);
+  --dg-green-bg:linear-gradient(180deg,#5ee584,#30d158 55%,#1db954);
+  --dg-danger-bg:linear-gradient(180deg,rgba(255,105,97,.30),rgba(255,69,58,.16));
+  --dg-ease:cubic-bezier(.22,1,.36,1);
+}
+/* ---- Buttons: ek premium family ---- */
+button,.menu-btn,.big-btn,.small-btn,.icon-btn,.pill-btn,.dock-btn,
+.tool-btn,.glass-select-btn,.recent-chip,.chat-new-btn,.popup-close,
+.wood-x,.play-back-arrow,.avatar-controls button,.menu-drawer button,
+.rate-box button,.word-choices button,.refresh-words-btn,.blueprint-btn{
+  border-radius:var(--dg-radius)!important;
+  background-image:var(--dg-btn-bg)!important;
+  border:1px solid var(--dg-btn-border)!important;
+  box-shadow:var(--dg-btn-shadow)!important;
+  font-weight:700!important;letter-spacing:.2px;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .18s var(--dg-ease),box-shadow .18s var(--dg-ease),
+    filter .18s var(--dg-ease),background-color .18s var(--dg-ease)!important}
+button:hover,.menu-btn:hover,.big-btn:hover,.small-btn:hover,.dock-btn:hover,
+.tool-btn:hover,.glass-select-btn:hover{
+  transform:translateY(-2px)!important;filter:brightness(1.10)!important;
+  box-shadow:var(--dg-btn-shadow-hover)!important}
+button:active,.menu-btn:active,.big-btn:active,.small-btn:active,
+.dock-btn:active,.tool-btn:active{transform:translateY(0) scale(.96)!important;
+  filter:brightness(1.04)!important;transition-duration:.07s!important}
+button:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,.glass-select-btn:focus-visible{
+  outline:none!important;
+  box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 0 6px rgba(10,132,255,.65),
+    var(--dg-btn-shadow)!important}
+button:disabled,.menu-btn:disabled,.big-btn:disabled,.small-btn:disabled{
+  opacity:.62!important;filter:saturate(.55) brightness(.96)!important;
+  transform:none!important;cursor:not-allowed!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px rgba(3,6,30,.20)!important}
+/* Primary / green / danger — distinct, same family, shine sweep */
+.menu-btn.play,.menu-btn.play-option.quick,.big-btn.blue,
+.guess-form button[type=submit],body.in-lobby #startGameBtn,
+#joinRoomBtn,#copyInviteBtn{
+  background-image:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%),var(--dg-primary-bg)!important;
+  background-size:220% 100%,100% 100%!important;background-position:130% 0,0 0!important;
+  color:#fff!important;border-color:rgba(255,255,255,.50)!important;
+  box-shadow:var(--dg-primary-shadow)!important}
+.menu-btn.play:hover,.big-btn.blue:hover,body.in-lobby #startGameBtn:hover{
+  background-position:-30% 0,0 0!important;
+  transition:transform .18s var(--dg-ease),box-shadow .18s var(--dg-ease),
+    filter .18s var(--dg-ease),background-position .55s var(--dg-ease)!important}
+.big-btn.green,.menu-btn.green,#saveUsernameBtn{
+  background-image:var(--dg-green-bg)!important;color:#04300f!important;
+  border-color:rgba(255,255,255,.50)!important;
+  box-shadow:0 10px 26px rgba(48,209,88,.40),inset 0 1px 0 rgba(255,255,255,.60),inset 0 -2px 0 rgba(0,80,30,.30)!important}
+.small-btn.danger,.menu-btn.small.danger,.big-btn.danger-btn,#leaveRoomBtn{
+  background-image:var(--dg-danger-bg)!important;color:#ffd9d6!important;
+  border-color:rgba(255,120,110,.55)!important}
+.tool-btn.active,.brush-dot.sel{
+  background-image:var(--dg-primary-bg)!important;color:#fff!important;
+  box-shadow:var(--dg-primary-shadow)!important;transform:translateY(-1px)!important}
+.big-btn,.menu-btn.play{padding:14px 22px!important;font-size:16px!important;
+  border-radius:18px!important}
+.menu-btn{padding:13px 18px!important}
+.small-btn{padding:8px 14px!important;font-size:13.5px!important;border-radius:13px!important}
+/* ---- Top bar: sab icon button ek size, glass circle, theme match ---- */
+.topnav{align-items:center!important;gap:8px!important}
+.topnav .nav-actions{display:flex!important;align-items:center!important;gap:8px!important}
+#micBtn,#deafenBtn,#musicBtn,.topnav .icon-btn{
+  width:40px!important;height:40px!important;min-width:40px!important;
+  padding:0!important;border-radius:50%!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  background-color:rgba(255,255,255,.10)!important;color:#fff!important}
+#menuBtn,#backBtn{width:auto!important;min-width:0!important;padding:0 14px!important;
+  border-radius:99px!important;font-size:13.5px!important}
+#micBtn svg,#deafenBtn svg,#musicBtn svg{width:19px!important;height:19px!important}
+#micBtn.on,#deafenBtn.on{
+  background-image:var(--dg-green-bg)!important;color:#04300f!important;
+  box-shadow:0 6px 18px rgba(48,209,88,.45),inset 0 1px 0 rgba(255,255,255,.6)!important}
+#micBtn.off,#deafenBtn.off{color:rgba(235,242,255,.85)!important}
+.invite-btn{background-image:linear-gradient(180deg,rgba(94,229,132,.35),rgba(48,209,88,.18))!important;
+  color:#c9ffd9!important;border-color:rgba(94,229,132,.55)!important}
+/* Close × : premium glass circle, hover rotate */
+.popup-close,.wood-x,.modal-x,.play-back-arrow{
+  width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  font-size:19px!important;line-height:1!important;color:#fff!important;
+  background-color:rgba(255,255,255,.12)!important}
+.popup-close:hover,.wood-x:hover,.modal-x:hover{transform:rotate(90deg) scale(1.06)!important}
+.play-back-arrow:hover{transform:translateX(-2px) scale(1.05)!important}
+/* Duplicate controls hatao: Options me × hi kaafi (Done duplicate),
+   How to Play me stray Settings button duplicate */
+#optionsDone{display:none!important}
+#howtoCard [data-nav="settings"]{display:none!important}
+/* ---- Cards / popups: ek radius, depth, spacing ---- */
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,#screen-game .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,
+#screen-game .canvas-panel,#screen-game .game-top{
+  border-radius:var(--dg-radius-lg)!important;
+  box-shadow:0 22px 55px rgba(3,6,30,.42),inset 0 1px 0 rgba(255,255,255,.50),
+    inset 0 0 30px rgba(255,255,255,.07)!important}
+.popup-title,.panel-title,#screen-settings h2,.modal-card h2{
+  font-weight:850!important;letter-spacing:.2px;text-align:center!important;
+  text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.home-popup .play-view{display:flex;flex-direction:column;gap:10px}
+.menu-btn.play-option{width:100%!important;text-align:left!important;
+  display:flex!important;flex-direction:column;gap:2px;align-items:flex-start!important}
+.menu-btn.play-option small{font-weight:550!important;opacity:.85}
+/* ---- Inputs / dropdowns ---- */
+input,select,textarea,.glass-select-btn{
+  min-height:44px!important;border-radius:14px!important;padding:10px 14px!important;
+  background-image:linear-gradient(180deg,rgba(0,0,20,.14),rgba(255,255,255,.06))!important;
+  border:1px solid var(--dg-btn-border)!important;color:#fff!important;
+  box-shadow:inset 0 2px 8px rgba(3,6,30,.25),inset 0 1px 0 rgba(255,255,255,.25)!important;
+  font-weight:600!important;transition:box-shadow .18s var(--dg-ease),transform .18s var(--dg-ease)!important}
+input:focus,textarea:focus{transform:translateY(-1px)}
+.glass-select-menu{border-radius:16px!important;padding:6px!important;
+  box-shadow:0 20px 50px rgba(3,6,30,.50),inset 0 1px 0 rgba(255,255,255,.45)!important}
+.glass-select-option{border-radius:11px!important;padding:10px 12px!important;
+  transition:background-color .15s ease,transform .15s var(--dg-ease)!important}
+.glass-select-option:hover{transform:translateX(3px)}
+/* ---- Rows / chat / record / word cards ---- */
+.player-row,.record-row,.msg{border-radius:14px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 14px rgba(3,6,30,.16)!important;
+  transition:transform .2s var(--dg-ease),background-color .2s ease!important}
+.player-row:hover{transform:translateX(3px)}
+.record-row{padding:13px 16px!important}
+.record-row strong{font-size:21px!important;font-variant-numeric:tabular-nums}
+.word-choices button{padding:16px 14px!important;font-size:17px!important;
+  border-radius:18px!important}
+.word-choices button:hover{transform:translateY(-3px) scale(1.02)!important}
+.guess-form{gap:8px!important;padding:8px!important;border-radius:18px!important}
+.guess-form input{flex:1;min-width:0}
+.guess-form button[type=submit]{border-radius:14px!important;padding:0 18px!important}
+.tool-btn{border-radius:13px!important;padding:8px 11px!important;font-size:13px!important}
+.swatch{border-radius:10px!important;border:1px solid rgba(255,255,255,.45)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 9px rgba(3,6,30,.25)!important;
+  transition:transform .16s var(--dg-ease)!important}
+.swatch:hover{transform:translateY(-2px) scale(1.08)}
+/* Options sliders / toggles premium */
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px!important;
+  min-height:8px!important;padding:0!important;border-radius:99px!important;
+  background:linear-gradient(90deg,#0a84ff,#5ee584)!important;border:none!important}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;
+  border-radius:50%;background:linear-gradient(180deg,#fff,#dbe7ff);
+  border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 4px 14px rgba(3,6,30,.4),inset 0 1px 0 #fff;cursor:pointer;
+  transition:transform .16s var(--dg-ease)}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(180deg,#fff,#dbe7ff);border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 4px 14px rgba(3,6,30,.4);cursor:pointer}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:26px!important;
+  height:26px!important;min-height:26px!important;padding:0!important;border-radius:9px!important;
+  display:inline-grid;place-content:center;cursor:pointer;vertical-align:-7px;
+  transition:transform .16s var(--dg-ease),background-color .16s ease!important}
+input[type=checkbox]:checked{background-image:var(--dg-primary-bg)!important}
+input[type=checkbox]:checked::after{content:"✓";color:#fff;font-weight:900;font-size:16px;line-height:1}
+input[type=checkbox]:active{transform:scale(.88)}
+/* ---- SAB animated: entrance har screen/popup/row par ---- */
+@keyframes dg-prem-in{from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dg-prem-pop{0%{opacity:0;transform:translateY(16px) scale(.94)}
+  60%{opacity:1;transform:translateY(-3px) scale(1.012)}
+  100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dg-prem-row{from{opacity:0;transform:translateX(-12px)}
+  to{opacity:1;transform:translateX(0)}}
+@keyframes dg-prem-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.screen:not(.hidden){animation:dg-prem-in .38s var(--dg-ease) both}
+.home-popup:not(.hidden),.modal:not(.hidden) .modal-card,
+.menu-drawer:not(.hidden){animation:dg-prem-pop .36s var(--dg-ease) both}
+#screen-settings:not(.hidden) .card{animation:dg-prem-pop .38s var(--dg-ease) both}
+.player-row{animation:dg-prem-row .32s var(--dg-ease) both}
+.player-row:nth-child(2){animation-delay:.04s}.player-row:nth-child(3){animation-delay:.08s}
+.player-row:nth-child(4){animation-delay:.12s}.player-row:nth-child(5){animation-delay:.16s}
+.player-row:nth-child(6){animation-delay:.20s}.player-row:nth-child(7){animation-delay:.24s}
+.player-row:nth-child(8){animation-delay:.28s}
+.record-row{animation:dg-prem-row .34s var(--dg-ease) both}
+.record-row:nth-child(2){animation-delay:.06s}.record-row:nth-child(3){animation-delay:.12s}
+.record-row:nth-child(4){animation-delay:.18s}.record-row:nth-child(5){animation-delay:.24s}
+.msg{animation:dg-prem-in .26s var(--dg-ease) both}
+.toast:not(.hidden){animation:dg-prem-pop .3s var(--dg-ease) both;border-radius:16px!important}
+.dock-btn{transition:transform .18s var(--dg-ease),filter .18s ease,box-shadow .18s ease!important}
+.dock-btn:hover{transform:translateY(-3px)!important}
+.profile-chip{border-radius:99px!important;padding:5px 14px 5px 5px!important;
+  transition:transform .18s var(--dg-ease),filter .18s ease!important}
+.profile-chip:hover{transform:translateY(-2px) scale(1.02)}
+.chip-avatar,.p-avatar{border-radius:50%!important;overflow:hidden;
+  border:2px solid rgba(255,255,255,.65)!important;
+  box-shadow:0 5px 16px rgba(3,6,30,.35),inset 0 1px 0 rgba(255,255,255,.6)!important}
+.overlay .avatar-preview,.avatar-preview{animation:dg-prem-float 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important}
+  button:hover,.player-row:hover,.dock-btn:hover{transform:none!important}
+}
