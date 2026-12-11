@@ -279,7 +279,34 @@ document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 document.addEventListener('touchend',unlockAudio,{capture:true,passive:true});
 /* iPhone: HTML audio fallback (WebAudio silent-switch par band ho sakta hai) */
 let clickAudio=null,lastPointerSoundAt=0,lastPointerSoundEl=null;
-document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]');if(!_t)return;lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;try{clickAudio=clickAudio||new Audio('assets/click.wav');clickAudio.volume=Math.min(1,(volume||80)/100);clickAudio.currentTime=0;clickAudio.play().catch(()=>{})}catch(e){}},{capture:true});
+/* BUILD 241: har button/element ka ALAG sound. Pehle pointerdown par
+   sab par ek hi click.wav bajta tha aur click wala distinct beep
+   dab jata tha — isliye har jagah ek hi sound sunai deta tha. */
+function buttonSound(el){
+  const t=((el.textContent||'')+' '+(el.className||'')+' '+(el.id||'')+' '+(el.getAttribute&&el.getAttribute('aria-label')||'')+' '+(el.title||'')).toLowerCase();
+  const note=el.dataset&&el.dataset.note?+el.dataset.note:0;
+  if(note){beep(note,.12,'sine',0,.55);beep(note*1.5,.14,'sine',.07,.4);return}
+  if(/close|cancel|modal-x|wood-x|×/.test(t)){beep(520,.07,'sine',0,.5);beep(340,.1,'sine',.06,.5)}
+  else if(/back|leave|quit/.test(t)){beep(440,.07,'sine',0,.5);beep(330,.1,'sine',.06,.5)}
+  else if(/hs-play|playbtn|quick|start/.test(t)){beep(523,.09,'triangle',0,.65);beep(784,.13,'triangle',.07,.65)}
+  else if(/create|invite/.test(t)){beep(659,.09,'triangle',0,.6);beep(988,.12,'triangle',.07,.6)}
+  else if(/join/.test(t)){beep(587,.09,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
+  else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
+  else if(/mic/.test(t)){beep(740,.08,'sine',0,.55);beep(740,.08,'sine',.11,.45)}
+  else if(/deafen|headphone|sound|music/.test(t)){beep(392,.1,'sine',0,.55);beep(587,.12,'sine',.08,.55)}
+  else if(/menu|pause/.test(t)){beep(494,.08,'triangle',0,.55);beep(659,.1,'triangle',.06,.55)}
+  else if(/option|setting/.test(t)){beep(880,.07,'triangle',0,.55);beep(1175,.09,'triangle',.06,.5)}
+  else if(/leaderboard|board/.test(t)){beep(784,.08,'triangle',0,.55);beep(1047,.11,'triangle',.07,.55)}
+  else if(/howto|how to|help/.test(t)){beep(698,.09,'sine',0,.55);beep(933,.11,'sine',.07,.5)}
+  else if(/save/.test(t)){beep(659,.08,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
+  else if(/random|avatar|photo/.test(t)){beep(831,.07,'sine',0,.5);beep(1109,.1,'sine',.06,.5)}
+  else if(/bulb/.test(t)){beep(1175,.1,'sine',0,.5);beep(1568,.14,'sine',.08,.45)}
+  else if(/color|swatch|tool|brush|eraser|fill|undo|redo|clear/.test(t)){beep(988,.06,'triangle',0,.45)}
+  else if(/like/.test(t)&&!/dislike/.test(t)){beep(784,.08,'sine',0,.55);beep(988,.1,'sine',.07,.55)}
+  else if(/dislike/.test(t)){beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}
+  else{const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);beep(540+(h%8)*55,.07,'triangle',0,.52)}
+}
+document.addEventListener('pointerdown',e=>{if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,[role="button"]');if(!_t)return;lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;buttonSound(_t)},{capture:true});
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
 function beep(freq,dur,type,delay,gainScale){
@@ -343,7 +370,7 @@ document.addEventListener('click',e=>{
 },true); // capture: stopPropagation wale buttons (Menu) par bhi sound aaye
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest&&e.target.closest('button');
-  if(b&&b.disabled)sfx.click(); // disabled button par bhi turant sound/feedback
+  if(b&&b.disabled&&!(lastPointerSoundEl===b&&Date.now()-lastPointerSoundAt<600))buttonSound(b); // disabled button par bhi turant sound/feedback
 },true);
 document.addEventListener('change',e=>{
   if(e.target.matches&&e.target.matches('select,input[type="checkbox"],input[type="range"]'))sfx.settings();
