@@ -3614,3 +3614,11 @@ input[type=checkbox]:checked{border-color:rgba(255,255,255,.85)!important}
   .topnav button{padding:6px 8px!important;font-size:12.5px!important;min-height:34px!important}
   #menuBtn,#backBtn{padding:0 10px!important;font-size:12.5px!important}
 }
+
+/* BUILD 287: footer links home par dikhai hi nahi de rahe the (opacity .72,
+   halka rang) — AdSense pages ke links saaf dikhne chahiye. Lobby Game Mode
+   note ek line me kat raha tha, ab wrap hoga. */
+#screen-home .site-links{opacity:1!important;flex:none;position:relative;z-index:3;
+  text-shadow:0 1px 6px rgba(10,20,50,.55)}
+#screen-home .site-links,#screen-home .site-links a{color:rgba(255,255,255,.95)!important}
+.lobby-mode-note{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}

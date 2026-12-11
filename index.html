@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261210-286">
+<link rel="stylesheet" href="style.css?v=20261210-287">
 <script>
-window.BUILD_VERSION='20261210-286';
+window.BUILD_VERSION='20261210-287';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -305,7 +305,7 @@ window.BUILD_VERSION='20261210-286';
           <p class="tiny sub lobby-mode-note">Game Mode: Easy = normal easy words. Medium = easy + medium words mix. Hard = medium + hard words mix.</p>
           <details class="custom-words">
             <summary>Custom words</summary>
-            <textarea id="setCustomWords" rows="2" maxlength="20000" placeholder="Minimum 10 words, separated by a , (comma)"></textarea>
+            <textarea id="setCustomWords" aria-label="Custom words, comma separated" rows="2" maxlength="20000" placeholder="Minimum 10 words, separated by a , (comma)"></textarea>
             <p id="customWordsError" class="error-text hidden" role="alert"></p>
             <label class="check-row"><input id="setCustomOnly" type="checkbox"> Use custom words only</label>
           </details>
@@ -316,7 +316,7 @@ window.BUILD_VERSION='20261210-286';
         </div>
 
         <div id="canvasWrap" class="canvas-wrap hidden">
-          <canvas id="board" width="800" height="600"></canvas>
+          <canvas id="board" width="800" height="600" role="img" aria-label="Drawing canvas"></canvas>
           <div class="rate-box">
             <button id="rateUpBtn" title="Good drawing">👍 Good</button>
             <button id="rateDownBtn" title="Bad drawing">👎 Bad</button>
@@ -342,11 +342,11 @@ window.BUILD_VERSION='20261210-286';
       <aside class="chat-panel glass">
         <div class="panel-title">Chat &amp; Guesses</div>
         <div class="chat-wrap">
-          <div id="chatBox" class="chat-box"></div>
+          <div id="chatBox" class="chat-box" role="log" aria-live="polite" aria-label="Chat"></div>
           <button id="chatNewBtn" class="chat-new-btn hidden" type="button">↓ New messages</button>
         </div>
         <form id="guessForm" class="guess-form">
-          <input id="guessInput" maxlength="60" placeholder="Guess…" autocomplete="off">
+          <input id="guessInput" aria-label="Type your guess" maxlength="60" placeholder="Guess…" autocomplete="off">
           <span id="guessCounter" class="counter">0/60</span>
           <button type="submit" class="small-btn">Send</button>
         </form>
@@ -376,7 +376,7 @@ window.BUILD_VERSION='20261210-286';
   </div>
 </div>
 
-<div id="pauseModal" class="modal hidden">
+<div id="pauseModal" role="dialog" aria-modal="true" class="modal hidden">
   <div class="modal-card glass wood-panel pause-card">
     <button id="pauseClose" class="wood-x" aria-label="Close menu">×</button>
     <h3>⏸️ Paused</h3>
@@ -386,7 +386,7 @@ window.BUILD_VERSION='20261210-286';
   </div>
 </div>
 
-<div id="inviteModal" class="modal hidden">
+<div id="inviteModal" role="dialog" aria-modal="true" class="modal hidden">
   <div class="modal-card glass invite-card">
     <button id="inviteClose" class="icon-btn modal-x" aria-label="Close">×</button>
     <h3>🎮 Invite to this room</h3>
@@ -395,7 +395,7 @@ window.BUILD_VERSION='20261210-286';
   </div>
 </div>
 
-<div id="profileModal" class="modal hidden">
+<div id="profileModal" role="dialog" aria-modal="true" class="modal hidden">
   <div class="modal-card glass">
     <button id="profileClose" class="icon-btn modal-x" aria-label="Close">×</button>
     <div id="profileAvatar" class="avatar-preview big"></div>
@@ -407,8 +407,8 @@ window.BUILD_VERSION='20261210-286';
 </div>
 
 <input id="avatarPhotoInput" type="file" accept="image/*" hidden>
-<div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-286"></script>
+<script src="app.js?v=20261210-287"></script>
 </body>
 </html>

@@ -65,7 +65,7 @@ try{['friends','recentPlayers','removedFriendUids'].forEach(k=>localStorage.remo
 let volume=store.get('volume',90), muted=!!store.get('muted',false);
 let voiceAnnouncements=store.get('voiceAnnouncements',true);
 let musicVolume=store.get('musicVolume',60);
-let mutedPlayers=new Set(store.get('mutedPlayers',[]));
+let mutedPlayers=new Set(Array.isArray(store.get('mutedPlayers',[]))?store.get('mutedPlayers',[]):[]); /* BUILD 287: corrupt type par app dead na ho */
 let mySessionId='';
 /* BUILD 190: dusri tab se apne hi room code par Join Friend karne par
    guest identity alag (per-tab) hogi, warna same UID dekh kar naya
@@ -100,7 +100,7 @@ function saveHostSnapshotNow(){
 }
 function scheduleHostSnapshot(){
   if(_hostSnapTimer)return;
-  _hostSnapTimer=setTimeout(()=>{_hostSnapTimer=null;saveHostSnapshotNow()},800);
+  _hostSnapTimer=setTimeout(()=>{_hostSnapTimer=null;saveHostSnapshotNow()},2500); /* BUILD 287: poora state+actions stringify har 800ms host ko lag karta tha */
 }
 function loadHostSnapshot(code){
   try{const v=JSON.parse(sessionStorage.getItem('dg2_hostSnap')||'null');
@@ -200,6 +200,7 @@ function avatarSVG(a,size){
      haal me dikhna chahiye: gate hataya, cycle 6s, blink lamba (0.4s),
      tilt window bade. Poori image shake nahi, sirf frames badalte hain. */
   setInterval(()=>{
+    if(document.hidden)return; /* BUILD 287: background tab me battery/CPU waste band */
     const t=performance.now()/1000;
     document.querySelectorAll('.dg-av').forEach(el=>{
       const c=(t+parseFloat(el.dataset.phase||0))%6;
@@ -280,6 +281,17 @@ function saveIdentityFromPopup(){
   if(action)action();
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* BUILD 287: peer/host state par bharosa nahi — numeric fields innerHTML me jate hain,
+   string score se XSS/crash hota tha. Numbers coerce, players/name cap, defaults. */
+function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=Number(v);return isFinite(v)?v:0};
+  if(!Array.isArray(st.players))st.players=[];st.players=st.players.slice(0,16);
+  st.players.forEach(pl=>{if(!pl||typeof pl!=='object')return;pl.score=n(pl.score);pl.likes=n(pl.likes);pl.dislikes=n(pl.dislikes);
+    pl.name=String(pl.name==null?'Player':pl.name).slice(0,24);pl.id=String(pl.id==null?'':pl.id).slice(0,64)});
+  if(!st.settings||typeof st.settings!=='object')st.settings={};st.settings.maxPlayers=Math.min(8,Math.max(2,n(st.settings.maxPlayers)||8));
+  if(!Array.isArray(st.guessed))st.guessed=[];st.guessed=st.guessed.slice(0,16).map(x=>String(x).slice(0,64));
+  if(st.turnPoints&&typeof st.turnPoints==='object')Object.keys(st.turnPoints).forEach(k=>st.turnPoints[k]=n(st.turnPoints[k]));else st.turnPoints={};
+  if(Array.isArray(st.turnEndPoints))st.turnEndPoints=st.turnEndPoints.slice(0,16).map(x=>x&&typeof x==='object'?Object.assign(x,{points:n(x.points),score:n(x.score)}):x);
+  st.round=n(st.round);st.totalRounds=n(st.totalRounds);return st}
 let toastTimer=null;
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),ms||3200)}
 async function copyText(text,msg){
@@ -496,6 +508,7 @@ document.querySelectorAll('[data-avatar-photo]').forEach(b=>b.onclick=()=>{
 async function setAvatarPhoto(file){
   if(!file)return;
   if(!/^image\//.test(file.type||'')){toast('Please choose a photo file');return}
+  if(file.size>10*1024*1024){toast('Photo too large — please choose a smaller photo');return} /* BUILD 287 */
   try{
     let bmp=null;
     if(window.createImageBitmap){try{bmp=await createImageBitmap(file)}catch(e){}}
@@ -513,6 +526,7 @@ async function setAvatarPhoto(file){
     let url=render(96,.72);
     if(url.length>18000)url=render(72,.6);
     if(url.length>24000)url=render(56,.55);
+    if(url.length>24000){toast('Photo could not load — please try another photo');return} /* BUILD 287: warna photo chup-chaap gayab hota tha */
     avatar=cleanAvatar(avatar);avatar.photo=url;saveProfile();renderAvatar();
     toast('Photo avatar saved 📷');
   }catch(e){toast('Photo could not load — please try another photo')}
@@ -1731,7 +1745,7 @@ $('howtoBtn').onclick=()=>{toggleHowto()};
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
   $('howtoBtn').setAttribute('aria-expanded','false')};
 /* ===== Your Record: apni detail, isi device par save ===== */
-function myRecord(){const r=store.get('myRecord',{});return{games:r.games||0,wins:r.wins||0,likes:r.likes||0,dislikes:r.dislikes||0,_g:r._g||'',_l:r._l||0,_d:r._d||0,_counted:r._counted||''}}
+function myRecord(){let r=store.get('myRecord',{});if(!r||typeof r!=='object'||Array.isArray(r))r={};const n=v=>{v=Number(v);return isFinite(v)?v:0};return{games:n(r.games),wins:n(r.wins),likes:n(r.likes),dislikes:n(r.dislikes),_g:typeof r._g==='string'?r._g:'',_l:n(r._l),_d:n(r._d),_counted:typeof r._counted==='string'?r._counted:''}} /* BUILD 287 */
 function trackMyRecord(s){
   if(!s||!s.players||!myId)return;
   const me=s.players.find(p=>p.id===myId);if(!me)return;
@@ -1766,6 +1780,15 @@ $('homeRecordBtn').onclick=()=>{
 $('recordClose').onclick=()=>{$('recordPanel').classList.add('hidden');
   $('homeRecordBtn').setAttribute('aria-expanded','false')};
 $('playPanelClose').onclick=closePlayPanel;
+/* BUILD 287: Escape se popup/modal band (pehle sirf dropdown band hota tha) */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(document.querySelector('.glass-select.open'))return; /* dropdown apna Escape khud sambhalta hai */
+  let closed=false;
+  ['playPanel','howtoCard','recordPanel','pauseModal','inviteModal','profileModal'].forEach(id=>{
+    const el=$(id);if(el&&!el.classList.contains('hidden')){el.classList.add('hidden');closed=true}});
+  if(closed){const pb=$('playBtn');if(pb)pb.setAttribute('aria-expanded','false')}
+});
 /* Quick Play: MQTT retained public-lobby announcements se available
    public room dhoondo; na mile to apna public waiting room banao.
    Ye fake recent-room join nahi hai. */
@@ -1983,10 +2006,10 @@ function hostOnData(conn,data){
       if(data.avatar)existing.avatar=cleanAvatar(data.avatar);
       if(validCode)existing.friendCode=validCode;
       if(data.legacyCode)existing.legacyCode=normalizeShortCode(data.legacyCode);
-      if(data.sessionId)existing.sessionId=data.sessionId;
-      if(data.instanceId)existing.instanceId=data.instanceId;
+      if(data.sessionId)existing.sessionId=String(data.sessionId).slice(0,64);
+      if(data.instanceId)existing.instanceId=String(data.instanceId).slice(0,64); /* BUILD 287 */
       const _wasDisconnected=existing.connected===false;
-      existing.mic=!!data.mic;if(data.voiceId)existing.voiceId=String(data.voiceId);existing.connected=true;
+      existing.mic=!!data.mic;if(data.voiceId)existing.voiceId=String(data.voiceId).slice(0,64);existing.connected=true;
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();conn._playerId=conn.peer;
       /* BUILD 285: grace-reconnect player Round 1 ke order se bahar reh
          jata tha (order sirf connected ka bana tha) — mid-game wapas aaye
@@ -2010,9 +2033,9 @@ function hostOnData(conn,data){
     const _rec=recalledScore(state,validCode,data.name);
     state.players.push({id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:cleanAvatar(data.avatar||avatar),
       friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
-      sessionId:data.sessionId||'',instanceId:data.instanceId||'',
+      sessionId:String(data.sessionId||'').slice(0,64),instanceId:String(data.instanceId||'').slice(0,64), /* BUILD 287 */
       score:_rec?_rec.score:0,wins:_rec?_rec.wins:0,likes:_rec?_rec.likes:0,dislikes:_rec?_rec.dislikes:0,
-      host:false,mic:!!data.mic,voiceId:data.voiceId?String(data.voiceId):'',connected:true});
+      host:false,mic:!!data.mic,voiceId:data.voiceId?String(data.voiceId).slice(0,64):'',connected:true});
     /* Mohit ka rule: game start hone ke BAAD bhi join ho sake, lock
        out nahi. Mid-game joiner isi round ke order ke end me aa
        jata hai taaki use bhi drawing turn mile. */
@@ -2024,7 +2047,7 @@ function hostOnData(conn,data){
     {const _tk=state.gameId+'|'+state.round+'|'+state.turnIdx+'|'+(state.drawerId||'');
      if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!state.guessed.includes(conn.peer))state.guessed.push(conn.peer);
      if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote)state.rated[conn.peer]=_rec.ratedVote;}
-    broadcastChat({kind:'join',fromId:conn.peer,text:data.name+' joined the room!'});
+    broadcastChat({kind:'join',fromId:conn.peer,text:String(data.name||'Player').slice(0,16)+' joined the room!'}); /* BUILD 287: raw huge name broadcast band */
     try{conn.send({type:'joined'})}catch(e){}
     broadcastState();
     conn.send({type:'actions',actions:actions,seq:actionsSeq});
@@ -2971,7 +2994,7 @@ function guestOnData(data,conn){
     if(data.state._seq&&data.state._seq<lastStateSeq)return;
     if(data.state._seq)lastStateSeq=data.state._seq;
     lastStateAt=Date.now();reconnectAttempts=0;
-    state=data.state;
+    state=sanitizeState(data.state); /* BUILD 287 */
     isMirrorTab=!!(state&&state.mirror);
     if(state&&state.youId)myId=state.youId;
     if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
@@ -3043,17 +3066,17 @@ function buildPalette(){
   const pal=$('palette');pal.innerHTML='';
   COLOURS.forEach(c=>{
     const b=document.createElement('button');b.className='swatch'+(c===colour?' sel':'');
-    b.style.background=c;b.title=c;
+    b.style.background=c;b.title=c;b.setAttribute('aria-label','Colour '+c);b.setAttribute('aria-pressed',String(c===colour)); /* BUILD 287 */
     b.onclick=()=>{colour=c;$('currentColour').style.background=c;
-      pal.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('sel',x.title===c));};
+      pal.querySelectorAll('.swatch').forEach(x=>{x.classList.toggle('sel',x.title===c);x.setAttribute('aria-pressed',String(x.title===c))});};
     pal.appendChild(b);
   });
   $('currentColour').style.background=colour;
   const sizes=[2,4,6,12,24],box=$('brushSizes');box.innerHTML='';
   sizes.forEach(s=>{
     const b=document.createElement('button');b.className='brush-dot'+(s===brushSize?' sel':'');
-    b.innerHTML=`<i style="width:${Math.min(24,s+3)}px;height:${Math.min(24,s+3)}px"></i>`;b.title='Brush '+s;
-    b.onclick=()=>{brushSize=s;box.querySelectorAll('.brush-dot').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};
+    b.innerHTML=`<i style="width:${Math.min(24,s+3)}px;height:${Math.min(24,s+3)}px"></i>`;b.title='Brush '+s;b.setAttribute('aria-label','Brush size '+s);b.setAttribute('aria-pressed',String(s===brushSize)); /* BUILD 287 */
+    b.onclick=()=>{brushSize=s;box.querySelectorAll('.brush-dot').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed','false')});b.classList.add('sel');b.setAttribute('aria-pressed','true');};
     box.appendChild(b);
   });
 }
@@ -4211,6 +4234,7 @@ async function bpAutoDraw(){
 }
 
 document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return; /* BUILD 287: Ctrl+C/F/U browser shortcut hai, canvas clear/fill/undo nahi */
   if(!canDraw()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   const k=e.key.toLowerCase();
   if(k==='b')document.querySelector('[data-tool=brush]').click();
@@ -4223,6 +4247,8 @@ document.addEventListener('keydown',e=>{
 function paintRateBtns(){
   $('rateUpBtn').classList.toggle('rate-sel',ratedThisTurn==='up');
   $('rateDownBtn').classList.toggle('rate-sel',ratedThisTurn==='down');
+  $('rateUpBtn').setAttribute('aria-pressed',String(ratedThisTurn==='up')); /* BUILD 287 */
+  $('rateDownBtn').setAttribute('aria-pressed',String(ratedThisTurn==='down'));
 }
 function rateDrawing(up){
   const _vote=up?'up':'down';
@@ -4268,6 +4294,8 @@ $('chatBox').addEventListener('scroll',()=>{
 });
 $('chatNewBtn').onclick=scrollChatToBottom;
 function addChat(msg){
+  if(!msg||typeof msg!=='object')return; /* BUILD 287: huge peer chat DOM/broadcast DoS cap */
+  msg.text=String(msg.text==null?'':msg.text).slice(0,500);msg.name=String(msg.name==null?'':msg.name).slice(0,24);
   if(msg.fromId&&mutedPlayers.has(msg.fromId)&&msg.kind==='guess')return;
   const box=$('chatBox'),div=document.createElement('div');
   div.className='msg '+(msg.kind==='guess'?'':msg.kind);
@@ -4398,7 +4426,9 @@ function renderState(s){
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
       <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' (You)':''}</span><span class="p-score">${effScore(p)} pts</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
+    li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
     li.onclick=()=>{try{beep(698,.07,'sine',0,.45);beep(933,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 277: player-row click sound */
+    li.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();li.onclick()}};
     ul.appendChild(li);
   });
   renderState._prevRankIdx=_newIdx;
@@ -4795,6 +4825,10 @@ document.addEventListener('visibilitychange',()=>{
     function sync(){
       var opt=select.options[select.selectedIndex];
       label.textContent=opt?opt.textContent:'';
+      /* BUILD 287: screen reader ko field naam + value dono */
+      var _fl=select.closest?select.closest('label'):null;
+      var _fn=_fl?(_fl.childNodes[0]&&_fl.childNodes[0].textContent||'').trim():'';
+      btn.setAttribute('aria-label',(_fn?_fn+': ':'')+(opt?opt.textContent:''));
       btn.disabled=!!select.disabled;
       Array.prototype.forEach.call(menu.children,function(child){
         child.setAttribute('aria-selected',String(child.dataset.value===select.value));
@@ -4859,7 +4893,7 @@ document.addEventListener('visibilitychange',()=>{
     select.addEventListener('change',sync);
     select.addEventListener('glass-sync',sync); /* BUILD 156 */
     new MutationObserver(sync).observe(select,{attributes:true,attributeFilter:['disabled']});
-    setInterval(sync,700);
+    /* BUILD 287: 700ms polling hata — change/glass-sync/MutationObserver kaafi hai */
     sync();
   }
   document.querySelectorAll('#hostSettings select').forEach(enhanceSelect);
@@ -4877,7 +4911,8 @@ document.addEventListener('visibilitychange',()=>{
     if(ev.key==='Escape')document.querySelectorAll('.glass-select.open').forEach(function(wrap){
       wrap.classList.remove('open');wrap.classList.remove('open-up');
       var m=wrap.querySelector('.glass-select-menu');if(m)m.hidden=true;
-      var b=wrap.querySelector('.glass-select-btn');if(b)b.setAttribute('aria-expanded','false');
+      var b=wrap.querySelector('.glass-select-btn');if(b){b.setAttribute('aria-expanded','false');
+        if(wrap.contains(document.activeElement))b.focus()} /* BUILD 287: focus body par na gire */
     });
   },true);
 
