@@ -4352,3 +4352,13 @@ body.on-home #screen-game{display:none!important}
   body.in-lobby #screen-game .game-grid{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)!important}
   body.in-lobby #lobbyPanel{overflow-y:auto!important;max-height:100%!important}
 }
+
+/* BUILD 378 (loop audit): naam kata na dikhe (specificity fix —
+   purana wrap rule kamzor selector se haar raha tha), home element
+   tap-zone ke kone khali jagah par sound na dein (ellipse hit-area,
+   artwork/glass same), footer pill ke non-link hisse ke neeche wala
+   element tap dead na ho aur link hit-area pill se bahar na nikle. */
+#screen-game .player-row .p-name{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important}
+.el-zone{clip-path:ellipse(50% 50% at 50% 50%)}
+#screen-home .site-links{pointer-events:none}
+#screen-home .site-links a{pointer-events:auto;padding:6px 4px!important;margin:0!important}
