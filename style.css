@@ -4010,3 +4010,14 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .players-panel{grid-area:players!important;width:auto!important}
   #screen-game .chat-panel{grid-area:chat!important;width:auto!important}
 }
+
+/* BUILD 346 (Mohit photo keyboard): canvas bada hua lekin keyboard par
+   Players ke upar overlap + Chat panel safed/grey. Keyboard height me
+   canvas fit-size, panels neeche saaf, chat dark glass hi rahe. */
+@media(orientation:portrait) and (max-height:640px){
+  #screen-game .canvas-wrap{width:min(100%,calc(40dvh*4/3))!important;margin-inline:auto!important}
+  #screen-game .game-grid{grid-template-rows:auto auto!important;align-content:start!important}
+  #screen-game .players-panel,#screen-game .chat-panel{
+    height:min(26dvh,190px)!important;max-height:min(26dvh,190px)!important;
+    background:rgba(18,24,64,.82)!important}
+}
