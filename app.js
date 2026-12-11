@@ -3014,12 +3014,16 @@ function renderAction(a){
   else if(a.kind==='clear')clearCanvasLocal();
 }
 function redrawAll(){clearCanvasLocal();actions.forEach(renderAction)}
-function broadcastActions(){
+function broadcastActions(skipRedraw){
   if(isHost)scheduleHostSnapshot();
   actionsSeq++;
   Object.values(guestConns).forEach(c=>{try{c.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}});
   mirrorConns.forEach(c=>{try{c.send({type:'actions',actions:actions,seq:actionsSeq})}catch(e){}});
-  redrawAll();
+  /* BUILD 283 load fix: periodic safety sync par poora canvas redraw
+     (clear + saare strokes/fills replay) har 1.5s hota tha — 8 player
+     room me host phone par lag/flicker. Canvas pehle se drawn hai,
+     sync ke liye redraw zaroori nahi. */
+  if(!skipRedraw)redrawAll();
 }
 function updateUndoRedoBtns(){
   const u=$('undoBtn'),r=$('redoBtn');if(!u||!r)return;
@@ -3073,11 +3077,20 @@ function emitAction(action){
 /* Blank-canvas safety net: guest drawer har 1.5s apni poori drawing
    host ko sync karta hai. Ek-aadh stroke message gir bhi jaye to host
    aur baaki players ka canvas 1.5s ke andar theek ho jata hai. */
+let _syncSig='',_syncAt=0;
 setInterval(()=>{
-  if(isHost){if(inRoom&&!intentionalLeave&&actions.length&&typeof canDraw==='function'&&canDraw())broadcastActions();return}
+  /* BUILD 283 load fix: drawing badli ho to 1.5s sync, na badli ho to
+     full-actions resend sirf har 6s (dropped message heal bhi rahe,
+     aur 8-player room me host har 1.5s poori drawing 7 guests ko
+     dobara na bheje). */
+  const _last=actions[actions.length-1];
+  const _sig=actions.length+'|'+(_last?(_last.strokeId||_last.kind||'')+'|'+((_last.pts||[]).length):'');
+  const _now=Date.now();
+  if(_sig===_syncSig&&_now-_syncAt<6000)return;
+  if(isHost){if(inRoom&&!intentionalLeave&&actions.length&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;broadcastActions(true)}return}
   if(!inRoom||intentionalLeave||!actions.length)return;
   if(typeof canDraw!=='function'||!canDraw())return;
-  if(hostConn&&hostConn.open){try{hostConn.send({type:'actions-sync',actions:actions})}catch(e){}}
+  if(hostConn&&hostConn.open){_syncSig=_sig;_syncAt=_now;try{hostConn.send({type:'actions-sync',actions:actions})}catch(e){}}
 },1500);
 function flushPts(){
   if(!pendingPts.length)return;
