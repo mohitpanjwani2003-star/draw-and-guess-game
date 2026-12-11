@@ -4060,3 +4060,19 @@ summary{min-height:44px;display:flex;align-items:center}
   #screen-game .canvas-panel{height:auto!important;max-height:none!important;overflow:visible!important}
   #screen-game .players-panel,#screen-game .chat-panel{position:relative!important;z-index:1}
 }
+
+/* BUILD 352 (live 2-player test 1365x647): short-height desktop par
+   guess/chat input row bottom edge par clip ho rahi thi aur lobby
+   Game Mode note right edge par kat raha tha. Panels viewport ke andar
+   bandhe, guess form hamesha panel ke bottom par poora dikhe, note wrap. */
+@media (min-width:901px) and (max-height:800px){
+  #screen-game .players-panel{max-height:calc(100dvh - 190px)!important;overflow-y:auto!important}
+  #screen-game .chat-panel{height:calc(100dvh - 190px)!important;max-height:calc(100dvh - 190px)!important;
+    display:flex!important;flex-direction:column!important;overflow:hidden!important}
+  #screen-game .chat-wrap{flex:1 1 auto!important;min-height:0!important}
+  #screen-game .chat-box{height:100%!important;min-height:0!important}
+  #screen-game .guess-form{flex:0 0 auto!important;margin-top:8px!important}
+  body.in-lobby #screen-game .lobby-panel{max-height:none!important;overflow:visible!important}
+  .lobby-mode-note{white-space:normal!important;overflow:visible!important;
+    text-overflow:clip!important;max-width:100%!important}
+}
