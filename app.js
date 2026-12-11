@@ -1971,8 +1971,12 @@ function hostOnLeave(id,immediate){
 }
 function sanitizedState(forId,hideWord){
   const s=JSON.parse(JSON.stringify(state));
-  const canSeeWord=!hideWord&&(forId===state.drawerId||state.guessed.includes(forId)||
-    state.phase==='turnEnd'||state.phase==='podium');
+  /* BUILD 247: turnEnd/podium par mirror tab ko bhi word + poori guessed
+     list dikhe — pehle mirror par 'Nobody guessed it' aata tha jabki
+     points mil chuke hote the. Drawing ke dauran mirror se word/guessed
+     chhupa hi rehta hai taaki wo alag se guess kar sake. */
+  const _ended=state.phase==='turnEnd'||state.phase==='podium';
+  const canSeeWord=_ended||(!hideWord&&(forId===state.drawerId||state.guessed.includes(forId)));
   if(state.word){
     let idx=0;
     s.hintParts=state.word.split(' ').map(w=>{
@@ -1985,7 +1989,7 @@ function sanitizedState(forId,hideWord){
   s.players.forEach(p=>{delete p.sessionId;delete p.instanceId});
   if(!canSeeWord)s.word=null;
   if(hideWord||forId!==state.drawerId)s.choices=[];
-  if(hideWord)s.guessed=s.guessed.filter(id=>id!==forId);
+  if(hideWord&&!_ended)s.guessed=s.guessed.filter(id=>id!==forId);
   s.youId=forId;
   s.mirror=!!hideWord; // BUILD 245: mirror tab ko batao wo spectator hai
   return s;
