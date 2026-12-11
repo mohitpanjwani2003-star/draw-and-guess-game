@@ -2610,11 +2610,15 @@ function guestOnData(data,conn){
       setConnStatus('');
       /* BUILD 237: join/rejoin par pehla state hi epoch-up hota hai
          (knownHostEpoch 0 se reset) — wahan 'New host' galat tha.
-         Sirf tab announce karo jab pehle se state tha, matlab asal
-         me host badla hai. */
+         BUILD 238: host khud reload/reclaim kare to bhi epoch badhta
+         hai (probe par +1000) par host wahi rehta hai — tab bhi
+         announce galat hai. Sirf tab announce karo jab pehle se
+         state tha AUR host asal me badla ho (id aur naam dono alag). */
       if(state){
+        const _ph=(state.players||[]).find(p=>p.host);
         const _nh=data.state.players.find(p=>p.host);
-        addChat({kind:'system',text:'New host: '+(_nh?_nh.name:'?')+' — the game continues!'});
+        if(_nh&&(!_ph||(_ph.id!==_nh.id&&_ph.name!==_nh.name)))
+          addChat({kind:'system',text:'New host: '+_nh.name+' — the game continues!'});
       }
     }
     /* BUILD 213: purana state der se aaye to game se lobby par regress
