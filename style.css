@@ -4245,3 +4245,13 @@ body.on-home #screen-game{display:none!important}
 /* BUILD 367 (Mohit): game ke Players/Chat glass homepage par aa rahe.
    Hidden screen hamesha hidden — koi display rule override nahi. */
 .screen.hidden,#screen-game.hidden,#screen-home.hidden{display:none!important;visibility:hidden!important}
+
+/* BUILD 370 (Mohit): Guess box screen ke neeche gaya. Guess form
+   hamesha dikhe — chat panel ke neeche chipka, panels ratio height. */
+@media(max-width:1024px){
+  #screen-game .chat-panel{display:flex!important;flex-direction:column!important}
+  #screen-game .chat-messages{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+  #screen-game .guess-form{flex:none!important;position:sticky!important;bottom:0!important;z-index:3}
+  #screen-game .players-panel,#screen-game .chat-panel{
+    height:min(30dvh,280px)!important;max-height:min(30dvh,280px)!important;min-height:160px!important}
+}
