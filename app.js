@@ -720,7 +720,7 @@ function ensurePeer(cb,onFail){
     ()=>peerScriptPromise,v=>{peerScriptPromise=v},cb,onFail);
 }
 window.__peerReady=function(){};
-let createIntent=false; /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
+let createIntent=false;let _createReclaim=false; /* BUILD 336 Create dabane wala hi host */ /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
 function setConnStatus(text){
   if((createIntent||(typeof isHost!=='undefined'&&isHost))&&/reconnect|connect ho|joining/i.test(text||''))text='';
   /* Game chal raha hai (host se haal me pong/state aaya) to backup
@@ -1343,6 +1343,7 @@ function createRoom(codeOverride,opts){
          startJoinRoom ka leaveRoom migrated host ki heartbeat clear
          kar deta. */
       toast('Room is already running — joining it');
+      _createReclaim=true; /* BUILD 336: Create dabाया hai to host wapas milega, guest nahi */
       setRoomBusy(false);
       if(roomCode===roomCodeForUid(friendCode)){isHost=false;joinRoom(roomCode)}
       else{demotingHost=true;try{joinRoom(roomCode)}finally{demotingHost=false}}
@@ -1614,7 +1615,7 @@ function startGuestPeer(){
 }
 function onHostConnOpen(conn,first){
   lastHostPong=Date.now();setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})(),legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})(),createIntent:!!_createReclaim,legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare
   saveActiveRoomSession(false);
@@ -2100,7 +2101,7 @@ function hostOnData(conn,data){
        creator guest nahi banega. Poori state/score/canvas ke saath
        host-migrate creator ko do, purana host guest bankar rejoin
        karega (demotingHost override UID, apni row/score reclaim). */
-    const _isCreator=validCode&&(roomCodeForUid(validCode)===roomCode||data.ownRoom===true||normalizeShortCode(state.creatorCode||'')===validCode); /* BUILD 329 UID badal jaye/room purani UID se bana ho tab bhi creator pehchano: device ki ownRooms list + state.creatorCode */
+    const _isCreator=validCode&&(roomCodeForUid(validCode)===roomCode||data.ownRoom===true||data.createIntent===true||normalizeShortCode(state.creatorCode||'')===validCode); /* BUILD 329 UID badal jaye/room purani UID se bana ho tab bhi creator pehchano: device ki ownRooms list + state.creatorCode */
     if(_isCreator&&state._creatorReclaiming){
       /* BUILD 328: dusra transport pehle 'joined' laaye to creator winner
          transport band kar deta tha aur host-migrate hamesha ke liye kho
