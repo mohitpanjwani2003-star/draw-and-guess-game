@@ -1838,6 +1838,7 @@ document.addEventListener('keydown',e=>{
    public room dhoondo; na mile to apna public waiting room banao.
    Ye fake recent-room join nahi hai. */
 let quickPlaySearching=false;let _qpCancel=null; /* BUILD 294 */
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&_qpCancel){e.preventDefault();e.stopPropagation();_qpCancel()}},true); /* BUILD 295 */
 /* BUILD 286: Quick Play join fail (full/stale/timeout) par agla public
    room try karo; queue khatam ho to apna public waiting room banao —
    user home par wapas nahi jayega. Sirf Quick Play join par chalta hai. */
@@ -1865,7 +1866,7 @@ function quickPlay(){
     closePlayPanel();
     setRoomBusy(true,'⚡ Finding a game…');
     /* BUILD 294: search ke dauran cancel hi nahi tha (live FAIL) — button + Escape dono se cancel */
-    {const _qb=$('quickMatchBtn');if(_qb){_qb.disabled=false;_qb.textContent='✕ Cancel search';_qb.onclick=()=>{if(_qpCancel)_qpCancel()}}}
+    {const _cb=$('qpCancelBtn');if(_cb){_cb.classList.remove('hidden');_cb.onclick=()=>{if(_qpCancel)_qpCancel()}}} /* BUILD 295: cancel button panel ke bahar, dikhega */
     toast('⚡ Quick Play: looking for a public room…',15000); /* BUILD 249: search ~14s tak, toast pehle gayab hokar home khaali lagta tha */
     let done=false;const found=new Map();let clients=[];
     /* BUILD 235: Quick Play join-existing fix. Pehle pehla retained
@@ -1887,11 +1888,11 @@ function quickPlay(){
       r.phase!=='podium'&&(r.players||1)<(r.maxPlayers||8)&&Date.now()-(r.ts||0)<25000;
     _qpCancel=()=>{if(done)return;done=true;_qpCancel=null;quickPlaySearching=false;quickPlayJoining=false;quickPlayQueue=[];
       clients.forEach(c=>{try{c.end(true)}catch(e){}});setRoomBusy(false);
-      const _qb=$('quickMatchBtn');if(_qb)_qb.onclick=quickPlay;toast('Quick Play search cancelled')};
+      const _cb=$('qpCancelBtn');if(_cb)_cb.classList.add('hidden');toast('Quick Play search cancelled')};
     const finish=()=>{
       if(done)return;done=true;_qpCancel=null;
       quickPlaySearching=false;setRoomBusy(false);
-      {const _qb=$('quickMatchBtn');if(_qb)_qb.onclick=quickPlay}
+      {const _cb=$('qpCancelBtn');if(_cb)_cb.classList.add('hidden')}
       clients.forEach(c=>{try{c.end(true)}catch(e){}});
       if(inRoom)return;
       const rooms=[...found.values()].filter(validRoom)
@@ -4960,6 +4961,11 @@ document.addEventListener('visibilitychange',()=>{
          height/phone) to menu upar khule — viewport se bahar clip nahi. */
       var _r=btn.getBoundingClientRect(),_mh=Math.min(menu.scrollHeight||340,340)+8; /* BUILD 294: Draw Time 240 viewport bottom par clip hota tha */
       wrap.classList.toggle('open-up',(window.innerHeight-_r.bottom)<_mh&&_r.top>(window.innerHeight-_r.bottom));
+      /* BUILD 295: estimate par bharosa nahi — asal rect viewport se bahar ho to upar flip + height cap */
+      menu.style.maxHeight='';
+      var _mr=menu.getBoundingClientRect();
+      if(_mr.bottom>window.innerHeight-8){wrap.classList.add('open-up');_mr=menu.getBoundingClientRect();
+        if(_mr.top<8)menu.style.maxHeight=Math.max(160,window.innerHeight-16)+'px'}
       var selected=menu.querySelector('[aria-selected="true"]');
       /* BUILD 272: selected (jaise Players 8) par scroll karne se pehla
          option (2) upar clip ho jata tha. Chhoti list upar se khule,
