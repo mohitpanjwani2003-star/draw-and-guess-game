@@ -3092,8 +3092,8 @@ function handleVoteKick(voter,targetId){
   const _vk=normalizeShortCode(voter.friendCode)||voter.id; /* BUILD 299: leave+rejoin nayi id se dusra vote nahi */
   if(kickVotes[targetId].has(_vk))return;
   kickVotes[targetId].add(_vk);
-  const _n=state.players.filter(x=>x.connected!==false).length;const need=_n<=2?1:Math.floor(_n/2)+1;
-  broadcastChat({kind:'system',text:voter.name+' is voting to kick '+target.name+' ('+kickVotes[targetId].size+'/'+need+')'});
+  const _n=state.players.filter(x=>x.connected!==false).length;const need=voter.host?1:(_n<=2?1:Math.floor(_n/2)+1); /* BUILD 348 host direct kick, vote nahi (Mohit) */
+  broadcastChat({kind:'system',text:voter.host?('👑 Host kicked '+target.name):(voter.name+' is voting to kick '+target.name+' ('+kickVotes[targetId].size+'/'+need+')')});
   if(kickVotes[targetId].size>=need){
     kickedKeys.add(normalizeShortCode(target.friendCode)||targetId);kickedKeys.add(targetId);
     sendTo(targetId,{type:'kicked'});
@@ -5176,7 +5176,7 @@ function openProfile(p){
   $('profileMeta').textContent=p.score+' points'+(p.host?' · Host 👑':'');
   $('profileMute').textContent=(mutedPlayers.has(p.id)||mutedPlayers.has(normalizeShortCode(p.friendCode)||p.id))?'🔊 Unmute':'🔇 Mute'; /* BUILD 305 */
   $('profileMute').style.display=p.id===myId?'none':'';
-  $('profileKick').style.display=(p.id===myId||p.host)?'none':'';
+  $('profileKick').style.display=(p.id===myId||p.host)?'none':'';$('profileKick').textContent=isHost?'🚫 Kick':'🗳️ Vote Kick';
   $('profileModal').classList.remove('hidden');
 
 }
@@ -5192,7 +5192,7 @@ $('profileMute').onclick=()=>{
   openProfile(profilePlayer);
 };
 $('profileKick').onclick=()=>{
-  if(profilePlayer){sendToHost({type:'votekick',targetId:profilePlayer.id});toast('Vote kick sent 🗳️')}
+  if(profilePlayer){sendToHost({type:'votekick',targetId:profilePlayer.id});toast(isHost?'Player kicked 🚫':'Vote kick sent 🗳️')}
   $('profileModal').classList.add('hidden');
 };
 /* ---------- voice chat (WebRTC mesh, one-way per direction) ----------
