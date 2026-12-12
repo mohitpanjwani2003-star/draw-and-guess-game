@@ -2218,6 +2218,7 @@ function revivePlayer(p){ /* BUILD 312 ping/adopt revive bhi join wala cap + ord
 }
 function hostOnData(conn,data){
   if(!state||!data)return;
+  if(data.type!=='join'&&(kickedKeys.has(conn._playerId)||kickedKeys.has(conn.peer)))return; /* BUILD 476 kick ke 300ms me guess/draw/chat band */
   lastSeenAt[conn._playerId||conn.peer]=Date.now();
   if(data.type==='ping'){ /* BUILD 291: wapas aaya player ping karta raha par 60s grace timer use kick kar deta tha, lobby freeze */
     const _pp=playerById(conn._playerId||conn.peer);
@@ -2540,6 +2541,7 @@ function hostOnData(conn,data){
   else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
   else if(data.type==='deafen'){if(conn._mirror)return;const _df=!!data.on;if(p.deafened!==_df){p.deafened=_df;broadcastState()}} /* BUILD 423 deafen badge sabko sync */
   else if(data.type==='mic'){if(conn._mirror)return; /* BUILD 406 mirror tab host mic badge hijack band */ const _mic=!!data.on,_vid=data.voiceId?String(data.voiceId).slice(0,64):p.voiceId; /* BUILD 291: voiceId uncapped + spam par har baar full broadcast */
+    if(p.mic===_mic&&p.voiceId===_vid)clearTimeout(p._micTimer); /* BUILD 476 on-off-on queued off badge/voice dead band */
     if(p.mic!==_mic||p.voiceId!==_vid){const _mn=Date.now();
       if(p._micAt&&_mn-p._micAt<800&&p.voiceId===_vid){ /* BUILD 312 throttle par drop nahi, latest state queue — badge stale rehta tha */
         clearTimeout(p._micTimer);p._micTimer=setTimeout(()=>{if(state&&playerById(p.id)===p&&p.mic!==_mic){p._micAt=Date.now();p.mic=_mic;broadcastState()}},850);return}
@@ -3049,7 +3051,7 @@ function handleGuess(p,text,replyConn){
   if(inGame&&_exactGuess&&(isDrawer||state.guessed.includes(p.id))){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
-  if(state.phase==='choosing'&&(state.choices||[]).some(w=>{ /* BUILD 310 hyphen choice space se leak */
+  if(state.phase==='choosing'&&(isDrawer||secretRevealKeys.has(normalizeShortCode(p.friendCode)||p.id))&&(state.choices||[]).some(w=>{ /* BUILD 310 hyphen choice space se leak */
       const _cw=String(w).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:a|an|the) (?=.)/,''); /* BUILD 412 choosing me 'the lion' ka 'lion' chat leak */
       const _cf=_cw.replace(/ /g,'');
       return _cw&&((' '+_normGuess+' ').includes(' '+_cw+' ')||_normGuess.split(' ').some(t=>t===_cf||t===_cf+'s'||t===_cf+'es'||(_cf.length<=3&&t.startsWith(_cf)&&t.length<=_cf.length+2))||(_cf.length>=4&&_normGuess.replace(/ /g,'').includes(_cf))||(_normGuess.split(' ').length>1&&_normGuess.split(' ').every(t=>t.length<=2)&&_normGuess.replace(/ /g,'').startsWith(_cf)))})) /* BUILD 414 choosing innocent chat */ /* BUILD 311/317/335 spaced choice leak */{
@@ -3625,7 +3627,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
       if(cur&&cur.connected===false)hostOnLeave(oldHost.id,true);
     },60000);
   }
-  sendSecretToHolders();
+  sendSecretToHolders();recheckKickVotes(); /* BUILD 476 promote par pending vote-kick fire */
 }
 
 /* ---------- guest ---------- */

@@ -2342,3 +2342,13 @@ right:calc(6px + env(safe-area-inset-right))!important}
 body.in-game-screen:not(.in-lobby) .guess-form{
 right:calc(6px + env(safe-area-inset-right))!important;
 width:calc(clamp(190px,32vw,250px) - 12px)!important}}
+
+/* BUILD 476 layout: settings cut, landscape fold, footer overlap, iOS keyboard popup, custom words guess, safe-area */
+@media(max-width:700px){#screen-settings .card{width:min(100%,440px)}}
+@media(max-width:900px) and (orientation:landscape){#screen-game{height:calc(100svh - 68px)}body.test-mode #screen-game{height:calc(100svh - 104px)}}
+@media(max-width:700px) and (orientation:landscape){.site-links{left:auto;right:calc(8px + env(safe-area-inset-right));transform:none;bottom:calc(10px + env(safe-area-inset-bottom))}.profile-chip{max-width:32vw}}
+.home-popup:has(input:focus),.play-panel:has(input:focus){top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);max-height:calc(100dvh - 24px)}
+.modal:has(input:focus){place-items:start center}
+@media(max-width:700px){body.in-lobby:has(#setCustomWords:focus) .guess-form{display:none!important}}
+#menuBtn{right:calc(10px + env(safe-area-inset-right))}
+.topnav{margin-top:calc(8px + env(safe-area-inset-top))}
