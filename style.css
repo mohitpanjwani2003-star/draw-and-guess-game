@@ -4581,3 +4581,46 @@ font-size:11px;line-height:1.2}
 padding:4px 10px;font-size:14px;white-space:nowrap}}
 @media(orientation:landscape) and (max-height:560px) and (max-width:430px){
 #lobbyPanel .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* BUILD547 layout audit asli fix (cascade resolver se verify).
+   Landscape lobby: asli culprit .glass-select wrapper min-height44
+   tha jo koi compact rule override nahi karta tha — tile 60px,
+   settings 125px. Aur <=700 landscape ko -152 reserve tha jabki
+   >=701 ko -80 (double count). BUILD546 ka -140 reserve galat tha,
+   wapas -80 sab landscape. Tile ab ~40px, content ~172px, 360-430
+   height par bina scroll fit, Start first load visible.
+   Saath: Players/Chat lobby max44svh empty band hata (row height
+   auto stretch), lobby-actions double blur band (specificity),
+   secret banner par canvas shrink/space-shift band, landscape
+   in-game Players/Chat fixed-px height hata auto barabar, rate/
+   blueprint >=701 double glass band, hint-box 701-765 reserve,
+   short-portrait canvas floor 220 (page scroll hoga, crush nahi).
+   Glass20 blur40 same, Guess bar bilkul untouched. */
+@media(orientation:landscape) and (max-height:560px){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)){
+height:calc(100dvh - 80px - env(safe-area-inset-top)
+ - env(safe-area-inset-bottom))!important}
+#lobbyPanel .settings-grid .glass-select,
+#lobbyPanel .settings-grid select{min-height:24px!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#lobbyPanel #startGameBtn{flex:1 1 auto!important;width:auto!important}
+#lobbyPanel .lobby-actions .status{flex:0 1 84px!important;margin:0!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{height:auto!important;
+max-height:100%!important;align-self:stretch!important}
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{height:auto!important;
+max-height:100%!important;align-self:stretch!important}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:749px){
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)) .canvas-wrap,
+body:not(.in-lobby) #screen-game .canvas-wrap{
+width:min(100%,max(220px,calc((100svh - 300px - 28svh
+ - env(safe-area-inset-top) - env(safe-area-inset-bottom))*4/3)))!important}}
+@media(min-width:701px){
+.rate-box button,.blueprint-btn{backdrop-filter:none!important;
+-webkit-backdrop-filter:none!important;
+background-color:rgba(88,60,180,.20)!important}}
+@media(min-width:701px) and (max-width:765px){
+#screen-game .hint-box{min-height:48px;display:flex;
+flex-direction:column;justify-content:center}}
