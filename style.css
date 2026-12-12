@@ -1918,89 +1918,16 @@ body:has(.home-popup:not(.hidden))::after{background:transparent!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
-/* BUILD 463 (Mohit lobby photo 4:08): colour sahi + blur sahi.
-   Bright purple/blue solid zyada tha: inner tiles .78 opaque gradient
-   aur primary #0a84ff solid. Ab glass halka transparent purple,
-   settings tiles halke, Copy/Need/Send soft glass blue-purple.
-   Blur: baked image layer hata kar har outer panel par EK hi
-   backdrop blur(28px) saturate(180%) — soft strong, peeche ka
-   artwork readable nahi, sab panel same. Inner controls nested
-   backdrop band (texture/double blur nahi).
-   Overlaps: LANGUAGE label English par, Room Lobby left cut,
-   Guess par Mohit chip. */
-:root{--dg-glass-tint:rgba(120,95,220,.20);--dg-glass-blur:blur(28px) saturate(180%);
---dg-blue:rgba(80,130,235,.55)}
-body.on-home .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
-.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
-#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
-#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
-body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
-body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
-#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
-.toolbar,.overlay,.overlay.victory,.site-links{
-  background-color:rgba(120,95,220,.20)!important;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(145deg,rgba(170,145,245,.20),rgba(110,130,240,.14) 55%,rgba(200,150,245,.16))!important;
-  background-size:100% 100%,100% 100%!important;
-  background-position:center,center!important;background-repeat:no-repeat!important;
-  border:1px solid rgba(255,255,255,.42)!important;color:#fff!important;
-  box-shadow:0 18px 60px rgba(20,8,60,.40),inset 0 1px 0 rgba(255,255,255,.42),
-    inset 0 0 40px rgba(110,150,255,.20),inset 0 0 26px rgba(255,255,255,.08)!important;
-  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
-  backdrop-filter:blur(28px) saturate(180%)!important}
-/* andar ke controls: halka transparent purple glass, solid nahi */
-.home-popup .menu-btn,.home-popup .big-btn,.modal-card .menu-btn,
-.menu-drawer button,.icon-btn,.pill-btn,.small-btn,.tool-btn,
-.rate-box button,.menu-btn,.big-btn,.glass-select-btn,
-input,select,textarea,.player-row,.msg,.timer-box,.profile-chip,
-body.in-lobby .lobby-panel .settings-grid label,.custom-words,
-#screen-game .word-choices button,#screen-game .refresh-words-btn{
-  background:linear-gradient(145deg,rgba(165,140,240,.30),rgba(105,125,235,.24))!important;
-  background-image:linear-gradient(145deg,rgba(165,140,240,.30),rgba(105,125,235,.24))!important;
-  border:1px solid rgba(255,255,255,.34)!important;color:#fff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.20)!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.player-row:nth-child(even),.msg:nth-child(even){
-  background:linear-gradient(145deg,rgba(175,150,245,.36),rgba(115,135,240,.28))!important}
-/* settings tiles aur halke, select usse halka */
-#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
-  background:linear-gradient(145deg,rgba(170,145,245,.24),rgba(110,130,240,.18))!important;
-  background-image:linear-gradient(145deg,rgba(170,145,245,.24),rgba(110,130,240,.18))!important}
-#lobbyPanel .glass-select-btn,#lobbyPanel .lobby-share-row input{
-  background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(170,160,255,.12))!important;
-  background-image:linear-gradient(145deg,rgba(255,255,255,.14),rgba(170,160,255,.12))!important}
-/* primary: Copy / Need-Start / Send soft glass blue-purple, solid bright nahi */
-#copyInviteBtn,.big-btn.blue,body.in-lobby #startGameBtn,#startGameBtn,
-.guess-form button[type=submit],.menu-btn.play,.menu-btn.play-option.quick,
-.tool-btn.active,.brush-dot.sel{
-  background:linear-gradient(145deg,rgba(80,140,240,.52),rgba(130,95,225,.48))!important;
-  background-image:linear-gradient(145deg,rgba(80,140,240,.52),rgba(130,95,225,.48))!important;
-  border:1px solid rgba(255,255,255,.44)!important;color:#fff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 8px 24px rgba(40,60,180,.28)!important}
-.big-btn.green,.menu-btn.green{
-  background:linear-gradient(145deg,rgba(60,200,140,.48),rgba(80,150,230,.42))!important;
-  background-image:linear-gradient(145deg,rgba(60,200,140,.48),rgba(80,150,230,.42))!important;
-  color:#fff!important;border:1px solid rgba(255,255,255,.44)!important}
-/* lobby-actions dark solid band halka glass */
-#lobbyPanel .lobby-actions{
-  background:linear-gradient(145deg,rgba(150,125,235,.22),rgba(95,115,230,.16))!important;
-  border:1px solid rgba(255,255,255,.30)!important;border-radius:18px;padding:8px}
-/* Room Lobby left cut band: panel andar padding pakki */
+/* BUILD 464: 463 nested boxes revert (462 glass), sirf 3 fix */
 #screen-game .canvas-panel{padding:10px!important}
 #lobbyPanel{padding:4px 6px 8px!important;box-sizing:border-box;min-width:0}
 #lobbyPanel .lobby-head{padding:2px 4px 0;min-width:0}
 #lobbyPanel .lobby-head h2{margin:0;padding-left:2px;white-space:nowrap;overflow:visible}
-/* LANGUAGE overlap band: phone par label upar, value neeche full width */
 @media(max-width:700px){
-#lobbyPanel .settings-grid>label{flex-direction:column!important;align-items:stretch!important;
-  justify-content:center;gap:4px;padding:7px 8px!important;min-height:64px}
-#lobbyPanel .settings-grid .set-label{flex:none!important;width:100%;min-width:0;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+#lobbyPanel .settings-grid>label{flex-direction:column!important;align-items:stretch!important;justify-content:center;gap:4px;padding:7px 8px!important;min-height:64px}
+#lobbyPanel .settings-grid .set-label{flex:none!important;width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
 #lobbyPanel .settings-grid .glass-select{flex:none;width:100%;min-width:0}
 #lobbyPanel .glass-select-btn{width:100%;min-height:38px}
 #lobbyPanel .settings-grid>.custom-words{min-height:64px;justify-content:center}
 }
-/* Guess par Mohit chip overlap band: chip sirf home par */
 body.in-game-screen .profile-chip,body.in-lobby .profile-chip{display:none!important}
-/* canvas white hi */
-#screen-game .canvas-wrap,#screen-game canvas#board{background:#fff!important}
