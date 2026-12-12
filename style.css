@@ -1684,3 +1684,31 @@ body:has(.home-popup:not(.hidden))::after{
     inset 0 0 26px rgba(255,255,255,.10)!important}
 .modal{background:rgba(10,8,40,.25)!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* BUILD 456 (Mohit: blur match nahi kar raha koi browser): EK hi blur
+   poori site, har browser same — -webkit- prefix (Safari/iPhone) +
+   standard, dono same value. Sirf bahari glass surface par blur;
+   andar ke button/input/row par backdrop BAND (nested blur Safari me
+   alag dikhta tha). Purple glass strong soft blur photo jaisa. */
+:root{--dg-glass-blur:blur(20px) saturate(160%)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.topnav,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  -webkit-backdrop-filter:blur(20px) saturate(160%)!important;
+  backdrop-filter:blur(20px) saturate(160%)!important}
+/* andar wale controls: nested backdrop band, sirf halka white glass */
+.icon-btn,.pill-btn,.small-btn,.tool-btn,.rate-box button,.menu-btn,.big-btn,
+.glass-select-btn,input,select,textarea,.player-row,.msg,.timer-box,
+.avatar-controls button,.brush-dot,.recent-chip,.chat-new-btn,.popup-close,
+.wood-x,.profile-chip,.custom-words,
+body.in-lobby .lobby-panel .settings-grid label,
+#screen-game .word-choices button,#screen-game .refresh-words-btn,
+.modal-card .menu-btn,.pause-card button,
+.modal,body:has(.home-popup:not(.hidden))::after,#screen-settings::before{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important}
