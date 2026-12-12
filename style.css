@@ -3617,3 +3617,18 @@ body:not(.in-game-screen) .chat-new-btn{display:none!important}
 body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)){
 height:calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
 min-height:0!important;padding-bottom:0!important}}
+
+/* BUILD515 layout audit: canvas crush cliff 431-560 landscape rescue,
+   toast topnav overlap, profile chip name space, fold tile chevron.
+   Glass20 blur40, Guess untouched. */
+@media(max-height:560px) and (orientation:landscape){
+body:not(.in-lobby):not(.test-mode) #screen-game{height:auto!important}
+body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:auto auto!important}
+body:not(.in-lobby) #screen-game .canvas-wrap{flex:none!important;aspect-ratio:4/3!important;width:100%!important}
+body:not(.in-lobby) #screen-game canvas#board{width:100%!important;height:100%!important;max-height:none!important}
+body:not(.in-lobby) #screen-game .chat-panel{min-height:220px!important}}
+body:has(#guessInput:focus) .toast{top:calc(72px + env(safe-area-inset-top))!important;bottom:auto!important}
+.profile-chip .chip-name{max-width:48vw!important}
+@media(max-width:340px) and (orientation:portrait){
+#lobbyPanel .glass-select-btn{font-size:10px!important;padding:3px 2px!important}
+#lobbyPanel .glass-select-btn::after{font-size:9px!important;margin-left:1px!important}}
