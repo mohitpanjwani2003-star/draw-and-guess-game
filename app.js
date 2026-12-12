@@ -1266,7 +1266,7 @@ function confirmHostRoom(viaMqtt){
       if(state.rated&&state.rated[_oid]){state.rated[myId]=state.rated[_oid];delete state.rated[_oid]}
       if(pendingBlueprintDrawer===_oid)pendingBlueprintDrawer=myId}} /* BUILD 309 */
   saveActiveRoomSession(true);saveRecentJoinCode(roomCode);
-  setRoomBusy(false);setConnStatus('');renderState(state);
+  setRoomBusy(false);setConnStatus('');renderState(sanitizedState(myId)); /* audit: confirm par raw state render host-guesser ko word-naam/hint leak karta tha, broadcast wala mask bypass */
   sysMsg('Room created! Share the room link.','join');
 }
 function bindMqttHostClient(client){
@@ -1472,7 +1472,7 @@ function createRoom(codeOverride,opts){
   enterGameUI();setRoomConfirmed(false);
   /* BUILD 83: host seedha lobby me — koi joining/creating status nahi,
      connection background me confirm hoga. */
-  renderState(state);
+  renderState(sanitizedState(myId)); /* audit: restore par raw state render host-guesser ko word-naam/hint leak karta tha, broadcast wala mask bypass */
   if(_snap)sendSecretToHolders(); /* BUILD512 host refresh par apna 12345 banner wapas */
   if(_snap&&actions.length)redrawAll();
   setRoomBusy(true,roomPublic?'⚡ Quick Play':'＋ Create Invite');setConnStatus('');
@@ -2680,7 +2680,8 @@ function hostOnData(conn,data){
   else if(data.type==='refreshWords'){if(!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0))))refreshWords(p)} /* audit: delayed refresh agle turn ka refresh na jalaye */ /* BUILD482 */
   else if(data.type==='action'&&!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt)){ /* BUILD513 drawer action flood budget: human/6789 se bahut upar, script flood phone freeze karta tha */
     const _an=Date.now();if(!p._actWin||_an-p._actWin>=1000){p._actWin=_an;p._actMsgs=0;p._actPts=0}
-    const _ak=data.action&&data.action.kind;const _ap=data.action&&Array.isArray(data.action.pts)?data.action.pts.length:((_ak==='fill'||_ak==='clear'||_ak==='undo'||_ak==='redo'||_ak==='undo-bp'||_ak==='image')?3000:2); /* BUILD546 fill/clear/undo/redo full-canvas redraw flood: 300/s ki jagah ~10/s bucket; audit: undo-bp/image bhi full redraw/drawImage+relay hai, bucket se bahar 300/s flood chalta tha */
+    const _ak=data.action&&data.action.kind;if((_ak==='undo'||_ak==='redo'||_ak==='undo-bp')&&typeof data.action.afterSig==='string'&&data.action.afterSig===_actionsSig(actions))return; /* audit: guest undo/redo turant relay, par actions-sync pehle pahunch jaye to delayed undo dusra stroke na kaate */
+    const _ap=data.action&&Array.isArray(data.action.pts)?data.action.pts.length:((_ak==='fill'||_ak==='clear'||_ak==='undo'||_ak==='redo'||_ak==='undo-bp'||_ak==='image')?3000:2); /* BUILD546 fill/clear/undo/redo full-canvas redraw flood: 300/s ki jagah ~10/s bucket; audit: undo-bp/image bhi full redraw/drawImage+relay hai, bucket se bahar 300/s flood chalta tha */
     if(++p._actMsgs>300||(p._actPts+=_ap)>30000)return;
     applyAction(data.action,true)} /* BUILD488 expiry ke baad canvas change band */ /* BUILD482 mirror canvas hijack band */
   else if(data.type==='request-actions'){const _ra=Date.now();if(p._reqActAt&&_ra-p._reqActAt<2000)return;p._reqActAt=_ra; /* BUILD 415 full-canvas resend spam throttle */ try{conn.send({type:'actions',actions:actions,seq:++actionsSeq, /* BUILD 413 same seq = guest dedupe heal drop kar deta tha, canvas hamesha desync */heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
@@ -4385,7 +4386,7 @@ function emitAction(action){
   if(action.kind==='fill'&&_countSinceClear('fill')>=250){toast('Fill limit reached — undo or clear to fill more');return false} /* BUILD 418 */ /* BUILD 407 251st fill sync par guessers se gayab ho jata tha */
   if(isHost)return applyAction(action,false,!!(state&&state._creatorReclaiming&&state.drawerId===myId)); /* BUILD518/563 */
   else{ // guest drawer: draw locally now, host relays (host echo would double-draw segments harmlessly; skip echo by stroke id check not needed for lines)
-    if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){return applyAction(action,false)} /* BUILD 312/563 */
+    if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){const _ok=applyAction(action,false);if(_ok)sendToHostQuiet({type:'action',action:Object.assign({},action,{afterSig:_actionsSig(actions)}),gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0});return _ok} /* audit: guest undo/redo/undo-bp sirf local tha, host/guessers ko 1.5-3s baad sync se pata chalta tha (Draw Again par purani+nayi drawing overlap) */ /* BUILD 312/563 */
     else{ /* BUILD 364 guest drawer cap ke baad local draw karta tha, baakiyon ko kabhi nahi dikhta tha */
       const _gm=action.kind==='segs'&&action.strokeId&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId /* audit: bina strokeId merge band, host jaisa */&&actions[actions.length-1].colour===action.colour&&actions[actions.length-1].size===action.size&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200;
       if(_countSinceClear()>=4000&&!_gm&&action.kind!=='clear'){redrawAll();if(!emitAction._capAt||Date.now()-emitAction._capAt>3000){emitAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}return false}
@@ -5658,7 +5659,7 @@ function hintHTML(s){
     let idx=0;
     const showAll=s.guessed.includes(myId)||s.drawerId===myId||s.phase==='turnEnd'||s.phase==='podium';
     return s.word.split(' ').map(w=>{
-      const chars=[...w].map(ch=>(showAll||s.revealed.includes(idx++))?ch:'_');
+      const chars=[...w].map(ch=>{const _i=idx++;return (showAll||!/[a-z0-9]/i.test(ch)||s.revealed.includes(_i))?ch:'_'}); /* audit: host guesser ko hyphen/punctuation bhi '_' dikhta tha, guest hintParts me literal tha (arc-en-ciel) */
       idx++; // skip the space between words
       return group(chars,[...w].filter(ch=>/[a-z0-9]/i.test(ch)).length); /* BUILD 325 hyphen count guesser jaisa */
     }).join('<span class="hint-gap"></span>');
