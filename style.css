@@ -1591,3 +1591,11 @@ overflow:visible}
 #screen-game .chat-box{overflow:visible;max-height:none}
 body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel{height:auto!important;min-height:190px}
 }
+
+/* BUILD 452: pehle wala glass — dark blue transparent, bright purple nahi.
+   Purani lobby photo jaisa: gehra neela tint, background halka dikhta,
+   border texture hearts/leaves waisa hi, blur 14. */
+:root{--dg-glass-tint:rgba(18,24,38,.42);--dg-inner-bg:rgba(255,255,255,.06);
+--dg-glass-border:rgba(255,255,255,.34);--dg-inner-border:rgba(255,255,255,.22)}
+body.in-lobby .lobby-panel{background-color:rgba(18,24,38,.38)!important}
+.modal-card{background-color:rgba(18,24,38,.55)!important}
