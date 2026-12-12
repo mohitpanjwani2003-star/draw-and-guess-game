@@ -1341,6 +1341,7 @@ function createRoom(codeOverride,opts){
         state.turnPoints[myId]=state.turnPoints[_oldId];delete state.turnPoints[_oldId];}
       if(state._tpSettled&&state._tpSettled[_oldId]!=null){state._tpSettled[myId]=(state._tpSettled[myId]||0)+state._tpSettled[_oldId];delete state._tpSettled[_oldId]} /* BUILD 369 */
       if(state.rated&&state.rated[_oldId]){state.rated[myId]=state.rated[_oldId];delete state.rated[_oldId];}
+      if(pendingBlueprintDrawer===_oldId)pendingBlueprintDrawer=myId;pendingBlueprintConn=null; /* BUILD 472 */
       _me.id=myId;
     }
     _me.host=true;_me.connected=true;if(myName&&_nameLeaksWord(myName))_me._pendingProfile={name:myName,avatar:avatar};else{_me.name=myName||_me.name;_me.avatar=avatar} /* BUILD 412 restore naam leak */_me.mic=false;_me.deafened=false;_me.voiceId=''; /* BUILD 406 refresh-restore stale mic badge band */
@@ -1505,7 +1506,7 @@ function startHostPeer(attempt){
          session ke ID chhodne ke baad bhi PeerJS guest/voice kabhi
          wapas nahi aata tha. Ab 20s slow retry (churn nahi). */
       const delay=attempt>=8?20000:Math.min(8000,1000+attempt*1000);
-      setTimeout(()=>{try{p.destroy()}catch(_){}if(inRoom&&isHost&&!intentionalLeave)startHostPeer(Math.min(attempt+1,8))},delay);
+      {const _rc=roomCode;setTimeout(()=>{if(peer!==p||roomCode!==_rc)return;try{p.destroy()}catch(_){}if(inRoom&&isHost&&!intentionalLeave)startHostPeer(Math.min(attempt+1,8))},delay);} /* BUILD 472 stale retry nayi room me duplicate peer nahi */
     }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       setConnStatus('🔄 Reconnecting…');
       setTimeout(()=>{try{if(p.disconnected)p.reconnect()}catch(_){}},1000);
@@ -2454,7 +2455,8 @@ function hostOnData(conn,data){
     if(graceTimers[p.id+'-drawer']){clearTimeout(graceTimers[p.id+'-drawer']);delete graceTimers[p.id+'-drawer']}
     try{conn.send({type:'state',state:sanitizedState(p.id)})}catch(e){}
     try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
-    if(secretRevealKeys.has(p.friendCode||p.id)&&!sendSecretTo(p,conn))sendTo(p.id,{type:'secret-word-off'},conn); /* BUILD 411 transport-adopt par bhi 12345 secret fresh */
+    if(secretRevealKeys.has(p.friendCode||p.id)&&!sendSecretTo(p,conn))sendTo(p.id,{type:'secret-word-off'},conn); /* BUILD 411 */
+    broadcastState();recheckKickVotes(); /* BUILD 472 adopt revive sabko dikhe, kick recheck */
   }
   if(data.type==='guess')handleGuess(p,data.text,conn._mirror?conn:null);
   else if(data.type==='choose')chooseWord(p,data.word);
@@ -2462,7 +2464,7 @@ function hostOnData(conn,data){
   else if(data.type==='action'&&state.drawerId===p.id&&state.phase==='drawing')applyAction(data.action,true);
   else if(data.type==='request-actions'){const _ra=Date.now();if(p._reqActAt&&_ra-p._reqActAt<2000)return;p._reqActAt=_ra; /* BUILD 415 full-canvas resend spam throttle */ try{conn.send({type:'actions',actions:actions,seq:++actionsSeq, /* BUILD 413 same seq = guest dedupe heal drop kar deta tha, canvas hamesha desync */heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
   else if(data.type==='actions-sig-sync'&&state.drawerId===p.id&&state.phase==='drawing'){if(data.sig!==_actionsSig(actions)){try{conn.send({type:'request-actions-sync'})}catch(e){}}} /* BUILD 411 guest drawer unchanged sig match = relay band */
-  else if(data.type==='actions-sync'&&state.drawerId===p.id&&state.phase==='drawing'&&Array.isArray(data.actions)){
+  else if(data.type==='actions-sync'&&!(state&&state._creatorReclaiming)&&state.drawerId===p.id&&state.phase==='drawing'&&Array.isArray(data.actions)){
     /* Drawer ke individual stroke messages transport par gir jayein to
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
@@ -2574,7 +2576,7 @@ function sanitizedState(forId,hideWord){
     });
     s.hintDisplay=s.hintParts.map(x=>x.chars.join(' ')).join('   ')+'  '+s.hintParts.map(x=>x.count).join(' ');
   }
-  s.players.forEach(p=>{delete p.sessionId;delete p.instanceId;delete p._pendingProfile;if(!canSeeWord&&p.id!==forId&&_nameLeaksWord(p.name))p.name='Player'}); /* BUILD 414 pehle se rakha naam hi word ho to player-list se leak */ /* BUILD 317 deferred naam state me leak na ho */
+  s.players.forEach(p=>{delete p.sessionId;delete p.instanceId;delete p._pendingProfile;if(!canSeeWord&&_nameLeaksWord(p.name))p.name='Player' /* BUILD 472 apna naam bhi mask */}); /* BUILD 414 pehle se rakha naam hi word ho to player-list se leak */ /* BUILD 317 deferred naam state me leak na ho */
   if(!canSeeWord){s.word=null; /* BUILD 416 scoreMemory/_tpNames se naam=word leak */
     if(s._tpNames)Object.keys(s._tpNames).forEach(k=>{if(_nameLeaksWord(s._tpNames[k]))s._tpNames[k]='Player'});
     if(s.scoreMemory)Object.keys(s.scoreMemory).forEach(k=>{const e=s.scoreMemory[k];if(k.startsWith('name:')&&_nameLeaksWord(k.slice(5)))delete s.scoreMemory[k];else if(e&&_nameLeaksWord(e.name))e.name='Player'})}
@@ -2639,7 +2641,7 @@ function handleSecretOff(p,conn){
   if(!p)return;
   if(conn){secretMirrorConns.delete(conn);sendTo(p.id,{type:'secret-word-off'},conn);return}
   secretRevealKeys.delete(p.friendCode||p.id);
-  sendTo(p.id,{type:'secret-word-off'});
+  sendTo(p.id,{type:'secret-word-off'});if(isHost&&state)broadcastState(); /* BUILD 472 successor backup fresh */
 }
 function sendSecretToHolders(){
   if(!state)return;
@@ -2701,7 +2703,7 @@ function applySettingsToUI(s){
 }));
 $('setCustomWords').addEventListener('input',e=>{
   showCustomWordsError(validateCustomWords(e.target.value,$('setCustomOnly').checked).error);
-  if(isHost&&state&&state.phase==='lobby'){state.settings.customWords=e.target.value;saveRoomSettings()} /* BUILD 467 blur se pehle refresh par custom words gayab nahi */
+  if(isHost&&state&&state.phase==='lobby'){state.settings.customWords=e.target.value;saveRoomSettings();clearTimeout(window._cwBc);window._cwBc=setTimeout(()=>{if(isHost&&state)broadcastState()},800)} /* BUILD 467/472 */
 });
 $('startGameBtn').onclick=()=>{
   if(state&&state._creatorReclaiming){toast('Host transfer in progress — one moment…');return} /* BUILD 427 snapshot rollback band */
@@ -2783,6 +2785,7 @@ function pickWordChoices(exclude){
   return choices;
 }
 function refreshWords(p){
+  if(state&&state._creatorReclaiming)return; /* BUILD 472 reclaim freeze */
   if(!isHost||!state||state.phase!=='choosing'||state.drawerId!==p.id||state.wordRefreshUsed)return;
   if(state.endsAt&&Date.now()>=state.endsAt)return; /* BUILD 294: expiry ke baad refresh choosing resurrect karta tha */
   const oldChoices=state.choices||[];
@@ -3306,6 +3309,7 @@ function handleVoteKick(voter,targetId){
     {const _ks=state;setTimeout(()=>{if(conn)try{conn.close()}catch(e){}if(state===_ks&&playerById(targetId)===target){hostOnLeave(targetId,true);forgetScore(state,target);broadcastState()}},300)} /* BUILD 469 kick ke 300ms me room badal jaye to nayi room ka score/row na ude */
     delete kickVotes[targetId];
   }
+  if(isHost&&state)broadcastState(); /* BUILD 472 vote backup fresh */
   return true; /* BUILD 405 */
 }
 
@@ -3316,7 +3320,7 @@ function recheckKickVotes(){ /* BUILD 418 player leave/disconnect par threshold 
   Object.keys(kickVotes).forEach(targetId=>{
     const target=playerById(targetId);
     if(!target||target.host){delete kickVotes[targetId];return}
-    if(target.connected===false)return; /* BUILD 467 grace target ke votes rakho, reconnect par recheck */
+    /* BUILD 472 grace target vote threshold pura ho to kick ban, evade nahi */
     kickVotes[targetId]=new Set([...kickVotes[targetId]].filter(k=>_live.has(k)));
     if(!kickVotes[targetId].size){delete kickVotes[targetId];return}
     const _elig=state.players.filter(x=>x.connected!==false&&!x.host&&x.id!==targetId).length;
