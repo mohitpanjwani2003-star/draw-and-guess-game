@@ -2504,3 +2504,11 @@ max-width:calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-rig
 html{scroll-padding-top:calc(64px + env(safe-area-inset-top));
 scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .modal-card,.home-popup,.play-panel,.overlay{scroll-padding-bottom:16px}
+
+/* BUILD484 glass audit: nested double glass band, qp/secret/music glass, guessed highlight, settings dim */
+.chat-new-btn,#lobbyPanel .lobby-actions,.victory-actions{background-color:rgba(255,255,255,.10)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.rate-box button,.blueprint-btn,.qp-cancel{background-color:rgba(88,60,180,.20)!important;background-image:none!important;-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
+.secret-off-btn{background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#musicBtn{background-color:rgba(88,60,180,.20)!important;background-image:none!important;-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
+.player-row.guessed,.msg.correct{background:rgba(48,209,88,.35)!important}.msg.close{background:rgba(255,214,10,.3)!important}
+#screen-settings::before{background:rgba(10,8,40,.22)!important}

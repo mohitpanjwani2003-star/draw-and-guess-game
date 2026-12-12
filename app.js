@@ -814,7 +814,7 @@ let isMirrorTab=false; // BUILD 245: ye tab khud mirror hai (host ki dusri tab) 
 let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0,lastStateAt=0; // BUILD 224: last state/tick (heartbeat se alag)
 let graceTimers={},lastSeenAt={};let lastStateSeq=0,lastActionsSeq=0,actionsSeq=0; // host: playerId -> timers / last heartbeat
 let isHost=false,inRoom=false,roomCode='',myId='';
-let hostEpoch=0,knownHostEpoch=0,hostLostSince=0,migrationTimer=null,migrationReconnectTimer=null,migrationTargetEpoch=0,demotingHost=false,createProbeToken=0,creatorMigratePayload=null; /* BUILD 328 reclaim migrate resend */
+let _joinGen=0,_seenChangingEpoch=0;let hostEpoch=0,knownHostEpoch=0,hostLostSince=0,migrationTimer=null,migrationReconnectTimer=null,migrationTargetEpoch=0,demotingHost=false,createProbeToken=0,creatorMigratePayload=null; /* BUILD 328 reclaim migrate resend */
 let pendingHostAnnounceTimer=null,pendingHostAnnounceFrom=''; // BUILD 239
 let roomConfirmed=false,joinStartedAt=0,joinStateTimer=null,hostOpenTimer=null,peerUnavailableCount=0;
 let _aoRetry=null,_aoRetrying=false; /* BUILD 474 already-open refresh retry */
@@ -1290,8 +1290,7 @@ function startMqttGuest(force){
       clearInterval(conn._joinTimer);
       const wasCurrent=hostConn===conn;
       if(wasCurrent)hostConn=(peerGuestConn&&peerGuestConn.open&&!peerGuestConn._closed)?peerGuestConn:null;
-      mqttGuestClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttGuestClients=[];
-      mqttGuestActive=false;mqttGuestTried=false;
+      if(mqttGuestConn===conn){mqttGuestClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttGuestClients=[];mqttGuestActive=false;mqttGuestTried=false} /* BUILD484 purani conn nayi room ke MQTT clients na mare */
       if(inRoom&&!intentionalLeave&&wasCurrent){
         setConnStatus('🔄 Reconnecting…');scheduleGuestReconnect()}
     });
@@ -1422,8 +1421,8 @@ function createRoom(codeOverride,opts){
          dabane wala hamesha guest reh jata tha. 5s me host na mile to
          creator khud force-takeover kare (state/score preserve, epoch+1)
          — Create dabane wala hi host, har haal me. */
-      const _rc=roomCode;
-      setTimeout(()=>{if(inRoom&&!isHost&&!isMirrorTab&&roomCode===_rc&&state&&
+      const _rc=roomCode,_jg=_joinGen;
+      setTimeout(()=>{if(_jg===_joinGen&&inRoom&&!isHost&&!isMirrorTab&&roomCode===_rc&&state&&
         state.players&&state.players.some(p=>p.id===myId)){
         /* BUILD 392: mirror tab (same person, dusri tab) force-takeover
            karke chalti turn maar deti thi — host apna hi ho to ruk jao,
@@ -1841,7 +1840,7 @@ function clearRoomUrlParam(){
     if(_changed)history.replaceState(null,'',u.pathname+u.search+u.hash)
   }catch(e){}
 }
-function leaveRoom(silent){
+function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */
   if(!_aoRetrying)_clearAoRetry(); /* BUILD 474 manual leave/cancel = retry band */
   try{Object.keys(_guessCooldown).forEach(k=>delete _guessCooldown[k]);Object.keys(_secretCooldown).forEach(k=>delete _secretCooldown[k])}catch(e){} /* BUILD 404 cooldown map hamesha badhta rehta tha */
   _secretOffLocal=false;try{secretMirrorConns.clear()}catch(e){} /* BUILD 477 purani room ka secret mirror nayi room me word leak karta tha */ try{_choosingWaitTries=0;_skipReconnectWait=false;_migrationPendingUntil=0;ratedThisTurn=null;_lastRateAt=0;_lastBackupSeq=0;hostBackup=null;creatorMigratePayload=null;clearTimeout(_kickRecheckTimer)}catch(e){} /* BUILD 477 per-room state agli room me na ghuse */ /* BUILD 392 nayi room me purana Off chipka na rahe */
@@ -2199,6 +2198,7 @@ $('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 
 /* ---------- host authoritative logic ---------- */
 function hostOnConnection(conn){
+  if(!/^[A-Za-z0-9_-]{1,64}$/.test(String(conn.peer||''))){try{conn.close()}catch(e){}return} /* BUILD484 proto peer id host maps pollute na kare */
   conn.on('data',data=>hostOnData(conn,data));
   /* Sirf current connection band ho tabhi disconnect. Purana backup
      transport (PeerJS/MQTT race ka loser) band hone par player ko
@@ -2673,7 +2673,7 @@ function broadcastState(){
     const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word&&!(state.choices||[]).includes(w)), /* BUILD 417 unchosen choices bhi leak the */
       secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]]))};
     const _lite={customWords:'',usedWords:[],secretKeys:[],kickedKeys:_bk.kickedKeys,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
-    const _h=_succs.map(p=>p.id).join(',')+'|'+JSON.stringify(_bk);
+    const _h=_succs.map(p=>p.id).join(',')+'|m'+mirrorConns.length+'|'+JSON.stringify(_bk); /* BUILD484 naya mirror backup miss na kare */
     if(_h!==_lastBackupHash){_lastBackupHash=_h;_bk.seq=state._seq||0;_lite.seq=state._seq||0; /* seq hash ke baad — warna har broadcast backup bhejta */
       _succs.forEach((p,_i)=>{try{guestConns[p.id].send({type:'host-backup',backup:_i===0?_bk:_lite})}catch(e){}});mirrorConns.forEach(c=>{try{c.send({type:'host-backup',backup:_bk})}catch(e){}})}
   }
@@ -3487,14 +3487,13 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
      (!isNumericUid(joinFriendCodeOverride)||joinFriendCodeOverride===friendCode)){
     try{const _g=sessionStorage.getItem('dg2_guestUid_'+roomCode)||'';
       if(isNumericUid(_g)&&_g!==friendCode)joinFriendCodeOverride=_g}catch(e){}}
-  stopMigrationReconnect();clearTimeout(migrationTimer);migrationTimer=null;hostLostSince=0;
+  stopMigrationReconnect();clearTimeout(migrationTimer);migrationTimer=null;hostLostSince=0;_lastBackupHash=''; /* BUILD484 re-promote par backup resend */
   if(fullState)state=fullState;if(state)delete state._creatorReclaiming;creatorMigratePayload=null; /* BUILD 417 */
   isMirrorTab=false;if(state)delete state.mirror; /* BUILD 372 promoted mirror ab asal host hai, spectator flag na rahe */
   if(fullActions)actions=fullActions;
   if(secretKeys)secretRevealKeys=new Set(secretKeys);
-  if(pendingBp)pendingBlueprintDrawer=pendingBp;
-  if(Array.isArray(kicked))kicked.forEach(k=>kickedKeys.add(k)); /* BUILD 312 vote-kick ban host transfer par bhi */
-  if(kv&&typeof kv==='object')Object.entries(kv).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v))kickVotes[String(k).slice(0,64)]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* BUILD 412 */
+  if(fullState){pendingBlueprintDrawer=pendingBp||null;kickedKeys=new Set(Array.isArray(kicked)?kicked.filter(k=>typeof k==='string').slice(0,64):[]);kickVotes={}}else{if(pendingBp)pendingBlueprintDrawer=pendingBp;if(Array.isArray(kicked))kicked.forEach(k=>kickedKeys.add(k))} /* BUILD484 cancelled 6789/ban stale na rahe */
+  if(kv&&typeof kv==='object')Object.entries(kv).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v)&&/^[A-Za-z0-9_-]{1,64}$/.test(k))kickVotes[k]=new Set(v.filter(x=>typeof x==='string').slice(0,8))});
   /* BUILD 286: net-drop election (fullState nahi) par host-backup se
      customWords/usedWords/12345 keys/6789 queue wapas lao. */
   if(!fullState&&hostBackup){
@@ -3507,7 +3506,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
     if(typeof hostBackup.pendingBlueprintDrawer==='string'&&hostBackup.pendingBlueprintDrawer&&!pendingBlueprintDrawer)
       pendingBlueprintDrawer=hostBackup.pendingBlueprintDrawer.slice(0,64);
     if(Array.isArray(hostBackup.kickedKeys))hostBackup.kickedKeys.filter(k=>typeof k==='string').slice(0,64).forEach(k=>kickedKeys.add(k)); /* BUILD 312 */
-    if(hostBackup.kickVotes&&typeof hostBackup.kickVotes==='object')Object.entries(hostBackup.kickVotes).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v))kickVotes[String(k).slice(0,64)]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* BUILD 412 */
+    if(hostBackup.kickVotes&&typeof hostBackup.kickVotes==='object')Object.entries(hostBackup.kickVotes).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v)&&/^[A-Za-z0-9_-]{1,64}$/.test(k))kickVotes[k]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* BUILD 412 */
   }
   if(!secretKeys){
     /* Apna 12345 reveal on tha to naye host ke roop me bhi on rakho. */
@@ -3626,12 +3625,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
   [1000,2000,4000].forEach(d=>setTimeout(()=>{if(isHost&&inRoom&&!intentionalLeave)publishHostHeartbeat()},d));
   /* Purana host grace me rahega: wapas aaye to guest bankar apni row
      (score ke saath) reclaim karega, duplicate host nahi banega. */
-  if(oldHost){
-    graceTimers[oldHost.id]=setTimeout(()=>{
-      const cur=playerById(oldHost.id);
-      if(cur&&cur.connected===false)hostOnLeave(oldHost.id,true);
-    },60000);
-  }
+  /* BUILD484 old host grace timer loop me already hai, duplicate orphan timer band */
   sendSecretToHolders();recheckKickVotes(); /* BUILD 476 promote par pending vote-kick fire */
 }
 
@@ -3641,7 +3635,7 @@ function guestOnData(data,conn){
   if(isHost&&(data.type==='state'||data.type==='joined'||data.type==='tick'))return; // purane host ka data ignore
   if(data.type==='host-migrate'){if(!data.state||!Array.isArray(data.state.players))return; /* malformed migrate promote crash/freeze na kare */ if((data.epoch||0)&&data.epoch<=knownHostEpoch)return; /* stale/duplicate migrate split-brain na banaye */ if(isHost&&(data.epoch||0)<=hostEpoch)return; /* BUILD 427 resend duplicate promote na kare */ if(data.actionsSeq)actionsSeq=Math.max(actionsSeq,data.actionsSeq);promoteToHost(data.state,data.secretKeys,data.epoch,data.actions,data.pendingBlueprintDrawer,data.kickedKeys,data.kickVotes);return} /* BUILD 412 */
   if(data.type==='host-changing'){
-    if((data.epoch||0)&&data.epoch<=knownHostEpoch)return; /* leave-resend (600/1300ms) naye host ke state ke baad aaye to migration-join spam hamesha chalta rehta tha */
+    if((data.epoch||0)&&data.epoch<=knownHostEpoch)return; if(data.epoch&&data.epoch===_seenChangingEpoch)return;_seenChangingEpoch=data.epoch||0; /* BUILD484 resend duplicate chat band */ /* leave-resend (600/1300ms) naye host ke state ke baad aaye to migration-join spam hamesha chalta rehta tha */
     addChat({kind:'system',text:'Host is leaving — a new host is coming, the game will continue!'});
     if(lastHostPong)lastHostPong=Math.min(lastHostPong,Date.now()-27000); /* BUILD 311 migrate kho jaye to 35s freeze nahi, ~8s me election */
     startMigrationReconnect(data.epoch);return;
@@ -5890,7 +5884,7 @@ function maybeStartVoiceMesh(s){
   /* BUILD 307 chale gaye player ki voice call/audio prune */
   const _vids=new Set();s.players.forEach(p=>{if(p.connected!==false){_vids.add(voiceTargetId(p));if(p.voiceId)_vids.add(p.voiceId);_vids.add(p.id);if(p.host)_vids.add(roomPeerId(roomCode))}});
   Object.keys(voiceOut).forEach(k=>{if(!_vids.has(k))closeVoiceOut(k)});
-  Object.entries(voiceIn).forEach(([k,c])=>{const _f=c.metadata&&c.metadata.from;if(!_vids.has(k)&&!(_f&&_vids.has(_f))){try{c.close()}catch(e){}delete voiceIn[k];removeRemoteAudio(k)}});
+  Object.entries(voiceIn).forEach(([k,c])=>{const _f=c.metadata&&c.metadata.from;const _o=s.players.find(x=>x.id===k||x.voiceId===k||x.id===_f||x.voiceId===_f);if(!_o||_o.connected===false||_o.mic!==true||(!_vids.has(k)&&!(_f&&_vids.has(_f)))){try{c.close()}catch(e){}delete voiceIn[k];removeRemoteAudio(k)}}); /* BUILD484 mic off ke baad voice audible na rahe */
   if(!micOn||!localStream||!peer)return;
   s.players.forEach(p=>{if(p.id!==myId&&p.connected!==false)callVoice(p)}); /* BUILD 311 */
 }
