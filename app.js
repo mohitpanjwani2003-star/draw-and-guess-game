@@ -2201,7 +2201,8 @@ function hostOnData(conn,data){
         _pruneGraceRows();_cr={id:conn.peer,name:_safeJoinName(data.name),avatar:cleanAvatar(data.avatar||avatar),
           friendCode:validCode,score:_rec?_rec.score:0,wins:_rec?_rec.wins:0,likes:_rec?_rec.likes:0,dislikes:_rec?_rec.dislikes:0,host:false,mic:false,voiceId:'',connected:true};
         state.players.push(_cr);
-        if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer)&&
+        if(state._waitReconnect==='podium'&&_rec&&!state.order.includes(conn.peer))state.order.push(conn.peer); /* BUILD 413 creator returnee bhi podium-wait khatam kare */
+        if(state.phase!=='lobby'&&state.phase!=='podium'&&state._waitReconnect!=='podium'&&!state.order.includes(conn.peer)&&
            !(state.drawnKeys||[]).includes(validCode))state.order.push(conn.peer); /* BUILD 328 is round draw kar chuka creator dobara nahi */
         {const _tk=state.gameId+'|'+state.round+'|'+(state.turnSeq||0); /* BUILD 399 reclaim rejoin par double-guess/double-points band (normal join jaisa restore) */
          if(_rec&&_rec.oldId&&_rec.oldId!==conn.peer){state.guessed=(state.guessed||[]).filter(id=>id!==_rec.oldId);if(state.rated)delete state.rated[_rec.oldId]}
@@ -2375,6 +2376,7 @@ function hostOnData(conn,data){
        out nahi. Mid-game joiner isi round ke order ke end me aa
        jata hai taaki use bhi drawing turn mile. */
     if(state.phase==='podium'&&_rec&&!state.order.includes(conn.peer))state.order.push(conn.peer); /* BUILD 317 0-score player leave+podium rejoin par games-played count na hota tha */
+    if(state._waitReconnect==='podium'&&_rec&&!state.order.includes(conn.peer))state.order.push(conn.peer); /* BUILD 413 0-score returnee podium-wait khatam kar sake, fresh joiner nahi */
     if(state.phase!=='lobby'&&state.phase!=='podium'&&state._waitReconnect!=='podium'&&!state.order.includes(conn.peer)&& /* BUILD 318 */
        !(state.drawnKeys||[]).includes(normalizeShortCode(validCode)||conn.peer)) /* BUILD 294: is round draw kar chuka rejoiner dobara order me nahi */
       state.order.push(conn.peer);
@@ -2423,7 +2425,7 @@ function hostOnData(conn,data){
   else if(data.type==='choose')chooseWord(p,data.word);
   else if(data.type==='refreshWords')refreshWords(p);
   else if(data.type==='action'&&state.drawerId===p.id&&state.phase==='drawing')applyAction(data.action,true);
-  else if(data.type==='request-actions'){try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
+  else if(data.type==='request-actions'){try{conn.send({type:'actions',actions:actions,seq:++actionsSeq, /* BUILD 413 same seq = guest dedupe heal drop kar deta tha, canvas hamesha desync */heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
   else if(data.type==='actions-sig-sync'&&state.drawerId===p.id&&state.phase==='drawing'){if(data.sig!==_actionsSig(actions)){try{conn.send({type:'request-actions-sync'})}catch(e){}}} /* BUILD 411 guest drawer unchanged sig match = relay band */
   else if(data.type==='actions-sync'&&state.drawerId===p.id&&state.phase==='drawing'&&Array.isArray(data.actions)){
     /* Drawer ke individual stroke messages transport par gir jayein to
@@ -2433,14 +2435,14 @@ function hostOnData(conn,data){
     const _syncJson=data.actions.length<=4001?JSON.stringify(data.actions):''; /* BUILD 410 ek hi stringify, pehle 2-3 baar hota tha */
     if(_syncJson&&_syncJson.length<=1500000&&_syncJson===JSON.stringify(actions)){
       /* BUILD 311 guest C ka gira segment heal: barabar sync par bhi 6s throttle se snapshot relay */
-      if(!p._relayAt||_sy-p._relayAt>6000){p._relayAt=_sy;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:++actionsSeq})}catch(e){}}})}
+      if(!p._relayAt||_sy-p._relayAt>6000){p._relayAt=_sy;const _rs=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs})}catch(e){}}})} /* BUILD 413 per-guest seq se sabke lastActionsSeq alag ho jate the */
     }
     else if(_syncJson&&_syncJson.length<=1500000){ /* BUILD 294: unbounded actions-sync relay band */
       /* BUILD 244: redoStack clear mat karo — host ka redo mirror guest
          drawer ke relayed Redo ke liye chahiye; periodic sync (1.5s)
          use mita deta tha, isliye Redo fail hota tha. */
       actions=_cleanActionList(data.actions,250);redrawAll();updateUndoRedoBtns();scheduleHostSnapshot(); /* BUILD 404 unvalidated sync relay band */
-      Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:++actionsSeq,heal:!actions.length})}catch(e){}}}); /* BUILD 317 undo-to-empty heal guessers tak jaye */
+      {const _rs2=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs2,heal:!actions.length})}catch(e){}}})} /* BUILD 413 ek seq sabko */ /* BUILD 317 undo-to-empty heal guessers tak jaye */
     }
   }
   else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
@@ -3538,7 +3540,7 @@ function guestOnData(data,conn){
     /* BUILD 213: purana state der se aaye to game se lobby par regress
        nahi — same epoch me chhota _seq ignore. Naye host (epoch up)
        par seq reset. */
-    if(_epochUp)lastStateSeq=0;
+    if(_epochUp){lastStateSeq=0;lastActionsSeq=0} /* BUILD 413 naya host ka seq purane se chhota ho to strokes/snapshot drop ho jate the */
     if(data.state._seq&&data.state._seq<lastStateSeq)return;
     if(data.state._seq)lastStateSeq=data.state._seq;
     lastStateAt=Date.now();reconnectAttempts=0;
@@ -5901,7 +5903,7 @@ document.addEventListener('visibilitychange',()=>{
   document.querySelectorAll('.el-zone[data-note]').forEach(function(z){
     z.addEventListener('pointerenter',function(ev){
       if(ev.pointerType&&ev.pointerType!=='mouse')return; /* BUILD 284: phone tap par hover+click double sound na ho */
-      if(z.classList.contains('zone-eraser'))note(+z.dataset.note); /* BUILD 401 cut-element hover se double sound */ z.classList.add('touch-glow');setTimeout(()=>z.classList.remove('touch-glow'),450);
+      note(+z.dataset.note); /* BUILD 413 cut-* zones DOM me hain hi nahi, pens/brush/book/palette hover silent the */ z.classList.add('touch-glow');setTimeout(()=>z.classList.remove('touch-glow'),450);
     });
     /* BUILD 261: pointerdown note yahan nahi — global handler data-note
        already bajata hai, dono se double sound hota tha. Hover note rahega. */
