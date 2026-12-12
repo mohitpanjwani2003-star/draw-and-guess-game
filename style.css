@@ -3994,3 +3994,29 @@ body.in-lobby #screen-game .players-panel,
 body.in-lobby #screen-game .chat-panel{
 height:100%!important;min-height:0!important;max-height:52svh!important;
 align-self:stretch;overflow:hidden!important}}
+
+/* BUILD530 dusri phone par player glass square, sirf 2 naam dikhe:
+   grid row chat ke chhote content se chhoti ho gayi thi. Ab in-game
+   Players/Chat ko phone height ke hisaab se auto min-height (svh,
+   fixed px nahi) — bada phone bada panel, chhota phone chhota;
+   sab player andar scroll. Lobby leftover-height waisa hi.
+   Glass20 blur40 same, Guess bar untouched. */
+@media(max-width:700px) and (orientation:portrait){
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{
+min-height:34svh!important;max-height:44svh!important}
+body:not(.in-lobby) #screen-game .players-list{
+flex:1 1 auto;min-height:0;overflow-y:auto!important;
+overscroll-behavior:contain;scrollbar-width:thin}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:749px){
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{
+min-height:30svh!important;max-height:38svh!important}
+body:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 300px - 30svh)*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100svh - 200px - 30svh)*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 348px - 30svh)*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100svh - 248px - 30svh)*4/3))!important}}
