@@ -3879,3 +3879,22 @@ display:flex;align-items:center;overflow:hidden}
 .overlay,.modal-card,.home-popup,.play-panel,
 #screen-settings .card,.glass-select-menu,.toast{
 scrollbar-gutter:stable}
+
+/* BUILD523 checker: top safe-area padding + winner header saaf.
+   Glass purple 20% + blur40 same, Guess bar bilkul untouched.
+   - Body par top safe padding (notch/status-bar ke neeche header
+     nahi ghusega); topnav margin se safe hissa hata diya taaki
+     double-count na ho — total jagah pehle jitni hi (8px + safe).
+     Home fixed topnav/music/menu-drawer apna safe offset rakhte hain.
+   - Winner (podium) par header ka timer, Round aur WINNER/word
+     hint hata diya; sirf Invite/Copy/Leave right side bacha. */
+body{padding-top:env(safe-area-inset-top)}
+.topnav{margin-top:8px}
+body.in-podium #screen-game .game-top .timer-box,
+body.in-podium #screen-game .game-top .round-box,
+body.in-podium #screen-game .game-top .hint-box{display:none!important}
+body.in-podium #screen-game .game-top{
+grid-template-columns:minmax(0,1fr) auto!important;
+grid-template-rows:auto!important}
+body.in-podium #screen-game .game-top .room-box{
+grid-column:2;justify-self:end;margin-left:auto}

@@ -601,7 +601,7 @@ function showScreen(name,push){
   if(push!==false&&name!==currentScreen)screenStack.push(currentScreen);
   currentScreen=name;
   document.body.classList.toggle('in-game-screen',name==='game');
-  if(name!=='game')document.body.classList.remove('in-lobby');else document.body.classList.toggle('in-lobby',!!(typeof state!=='undefined'&&state&&state.phase==='lobby')); /* BUILD 411 Options se lobby wapas aane par in-lobby class 12s gayab na rahe */
+  if(name!=='game'){document.body.classList.remove('in-lobby');document.body.classList.remove('in-podium')} /* BUILD523 */else document.body.classList.toggle('in-lobby',!!(typeof state!=='undefined'&&state&&state.phase==='lobby')); /* BUILD 411 Options se lobby wapas aane par in-lobby class 12s gayab na rahe */
   document.body.classList.toggle('on-home',name==='home');
   ['home','settings','game'].forEach(s=>$('screen-'+s).classList.toggle('hidden',s!==name));
   $('menuDrawer').classList.add('hidden');
@@ -5577,6 +5577,7 @@ function renderState(s){
   $('timerText').textContent=s.phase==='lobby'?0:s.timeLeft;
   $('roundText').textContent=s.phase==='lobby'?'Waiting':('Round '+s.round+' of '+s.settings.rounds);
   document.body.classList.toggle('in-lobby',s.phase==='lobby');
+  document.body.classList.toggle('in-podium',s.phase==='podium'); /* BUILD523 winner header word/timer hatao */
   $('roomCodeText').textContent='Room '+roomCode;
   $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';
   {const _il=$('inviteLinkInput'),_rl=roomLink();
