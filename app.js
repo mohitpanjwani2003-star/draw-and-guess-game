@@ -498,7 +498,6 @@ function buttonSound(el){
   else if(/hs-play|playbtn|play/.test(t)){beep(523,.09,'triangle',0,.65);beep(784,.13,'triangle',.07,.65)}
   else if(/invite/.test(t)){beep(740,.08,'triangle',0,.6);beep(1109,.12,'triangle',.07,.6)}
   else if(/join/.test(t)){beep(622,.09,'sine',0,.6);beep(988,.12,'sine',.07,.6)} /* BUILD 307 mic-on se alag */
-  else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
   else if(/mic/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(880,.08,'sine',0,.55);beep(587,.1,'sine',.08,.5)}else{beep(587,.08,'sine',0,.55);beep(880,.1,'sine',.08,.55)}} /* BUILD 301 mic on/off alag */
   else if(/deafen|headphone/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(392,.1,'sine',0,.55);beep(262,.12,'sine',.08,.5)}else{beep(587,.1,'sine',0,.55);beep(880,.12,'sine',.08,.55)} /* BUILD 399 pointerdown toggle se pehle: off->on ascending */} /* BUILD 301 deafen on/off alag */
   else if(/music|sound/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(784,.1,'sine',0,.5);beep(659,.1,'sine',.08,.5);beep(523,.12,'sine',.16,.5)}else{beep(523,.1,'sine',0,.5);beep(659,.1,'sine',.08,.5);beep(784,.12,'sine',.16,.5)}} /* BUILD 310 music on/off alag */
@@ -518,7 +517,6 @@ function buttonSound(el){
   else if(/bulb/.test(t)){beep(1175,.1,'sine',0,.5);beep(1568,.14,'sine',.08,.45)}
   /* BUILD 261: toolbar har tool/colour/size ka alag sound (pehle sab 988Hz) */
   else if(/undo/.test(t)){beep(659,.07,'triangle',0,.5);beep(494,.09,'triangle',.06,.5)}
-  else if(/redo/.test(t)){beep(494,.07,'triangle',0,.5);beep(659,.09,'triangle',.06,.5)}
   else if(/clear/.test(t)){beep(880,.06,'sawtooth',0,.35);beep(440,.12,'sawtooth',.06,.35)}
   else if(/eraser/.test(t)){beep(523,.08,'sine',0,.5);beep(392,.1,'sine',.06,.45)}
   else if(/fill/.test(t)){beep(523,.07,'triangle',0,.55);beep(1047,.12,'triangle',.06,.55)} /* BUILD 307 Quick Play se alag */
@@ -1548,12 +1546,12 @@ function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 rest
        (live test me 3 me se 2 invite join fail). Ab not-found tabhi
        jab SAARE broker subscribe ho chuke hon + wait; jo broker kabhi
        na jude uske liye hard cap neeche hai. */
-    let subscribed=0;
+    const subscribed=new Set();let _nfTimer=null; /* BUILD534 ek broker ke reconnect subscribe gin kar baaki broker check hue bina no-host bol deta tha */
     clients=mqttConnectAll(client=>{
       client.subscribe(base+'/host',{qos:1},err=>{
-        if(err)return;
-        subscribed++;
-        if(subscribed>=clients.length)setTimeout(()=>finish(false),waitMs||400);
+        if(err||done)return;
+        subscribed.add(client);
+        if(subscribed.size>=clients.length&&!_nfTimer)_nfTimer=setTimeout(()=>finish(false),waitMs||400);
       });
       if(client._dgProbeBound)return;client._dgProbeBound=true;
       client.on('message',(topic,payload)=>{
@@ -2356,7 +2354,7 @@ function hostOnData(conn,data){
   if(data.type==='tab-closing'){if(conn._playerId&&!_staleConn)hostOnLeave(conn._playerId);return}
   if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
   if(data.type==='join'){
-    const _jn=Date.now();if(data.confirm!==true&&conn._lastJoinAt&&_jn-conn._lastJoinAt<900&&conn._playerId)return;conn._lastJoinAt=_jn; /* BUILD533 confirm-join throttle se drop hokar lobby freeze hota tha */ /* BUILD513 join-resend flood: har join full broadcast+canvas bhejta tha */
+    const _jn=Date.now();if(conn._playerId&&conn._lastJoinAt&&_jn-conn._lastJoinAt<900&&!(data.confirm===true&&conn._lastConfirmAt!==conn._lastJoinAt))return;conn._lastJoinAt=_jn;if(data.confirm===true)conn._lastConfirmAt=_jn; /* BUILD534 confirm flag se join flood bypass band, asli confirm-join ek baar throttle paar */ /* BUILD513 join-resend flood */
     const code=normalizeShortCode(data.friendCode);
     const _legacyKick=normalizeShortCode(data.legacyCode);
     if(kickedKeys.has(code)||(_legacyKick&&kickedKeys.has(_legacyKick))||kickedKeys.has(conn.peer)){try{conn.send({type:'rejected',reasonCode:'removed',reason:'You were removed from this room'}) /* BUILD 405 */}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return} /* BUILD 299; audit: purane letter-UID par kick hua player naye numeric UID+legacyCode se ban evade kar leta tha */
@@ -5617,7 +5615,7 @@ function renderState(s){
   $('roundText').textContent=s.phase==='lobby'?'Waiting':('Round '+s.round+' of '+s.settings.rounds);
   document.body.classList.toggle('in-lobby',s.phase==='lobby');
   document.body.classList.toggle('in-podium',s.phase==='podium'); /* BUILD523 winner header word/timer hatao */
-  if(s.creatorCode&&normalizeShortCode(s.creatorCode)===normalizeShortCode(friendCode)&&roomCode&&renderState._ownSavedFor!==roomCode){renderState._ownSavedFor=roomCode;try{const _o=store.get('ownRooms',[]);const _arr=Array.isArray(_o)?_o:[];if(!_arr.includes(roomCode)){_arr.push(roomCode);store.set('ownRooms',_arr.slice(-12))}}catch(e){}} /* BUILD526 creator room ownRooms me wapas save (evict/clear recovery), dead hone par recreate hoga */
+  if(s.creatorCode&&normalizeShortCode(s.creatorCode)===normalizeShortCode(friendCode)&&roomCode&&renderState._ownSavedFor!==roomCode){try{const _o=store.get('ownRooms',[]);const _arr=Array.isArray(_o)?_o:[];if(_arr.includes(roomCode))renderState._ownSavedFor=roomCode;else{_arr.push(roomCode);const _derived=roomCodeForUid(friendCode);const _others=_arr.filter(c=>c!==_derived);const _next=(_arr.includes(_derived)?[_derived]:[]).concat(_others.slice(-11));if(store.set('ownRooms',_next))renderState._ownSavedFor=roomCode}}catch(e){}} /* BUILD526 creator room recovery; BUILD534 derived room evict nahi, save fail par retry */
   $('roomCodeText').textContent='Room '+roomCode;
   $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';
   {const _il=$('inviteLinkInput'),_rl=roomLink();
