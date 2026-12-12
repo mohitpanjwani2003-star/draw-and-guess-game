@@ -961,7 +961,7 @@ function clearRecentJoinCode(){
       /* BUILD 154: dg2_roomSettings_* bhi 'room' match karta tha, isliye
          har reload par host ki saved lobby settings (Rounds wagera)
          delete ho jati thi aur default par wapas aa jati thi. */
-      if(k!=='dg2_recentJoinCode'&&k.indexOf('dg2_roomSettings_')!==0&&/room|join/i.test(k))localStorage.removeItem(k);
+      if(k!=='dg2_recentJoinCode'&&k!=='dg2_ownRooms'&&k.indexOf('dg2_roomSettings_')!==0&&/room|join/i.test(k))localStorage.removeItem(k);
     });
   }catch(e){}
   const saved=normalizeShortCode(store.get('recentJoinCode',''));
@@ -1747,7 +1747,7 @@ function onHostConnOpen(conn,first){
      Asli host hoga to pong/state se lastHostPong khud fresh hoga. */
   if(!hostLostSince)lastHostPong=Date.now();
   setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})(),createIntent:!!_createReclaim,legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!_createReclaim,legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare
   saveActiveRoomSession(false);
@@ -3537,7 +3537,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
     const sb=$('secretWordBanner');
     if(!_secretOffLocal&&sb&&!sb.classList.contains('hidden'))secretRevealKeys.add(effectiveFriendCode()||myId); /* BUILD481 override UID */
   }
-  hostEpoch=epoch||((state.hostEpoch||knownHostEpoch||0)+1);
+  hostEpoch=Math.max(epoch||0,Math.max(state.hostEpoch||0,knownHostEpoch||0,migrationTargetEpoch||0)+1); /* BUILD497 epoch regress band */
   knownHostEpoch=hostEpoch;
   state.hostEpoch=hostEpoch;state.hostId=myId;
   const oldHost=state.players.find(p=>p.host&&p.id!==myId);
@@ -4046,7 +4046,7 @@ function applyAction(action,fromGuest){
   if(action.kind==='seg'||action.kind==='segs')action.size=Math.min(48,Math.max(1,Number(action.size)||6)); /* BUILD 470 size clamp */
   if(action.strokeId!=null)action.strokeId=String(action.strokeId).slice(0,64); /* BUILD 470 */
   if(action.bpGroup!=null)action.bpGroup=String(action.bpGroup).slice(0,64); /* BUILD 470 */
-  const _mergeable=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200; /* BUILD 374 merge 1200 cross karke 4001st action banata tha */
+  const _mergeable=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId&&actions[actions.length-1].colour===action.colour&&actions[actions.length-1].size===action.size&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200; /* BUILD497 colour/size merge cap */ /* BUILD 374 merge 1200 cross karke 4001st action banata tha */
   if(action.kind==='fill'&&_countSinceClear('fill')>=250)return; /* BUILD 418 clear ke baad fill khule */
   if(_countSinceClear()>=4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear'&&action.kind!=='undo-bp'){if(state&&state.drawerId===myId){redrawAll();if(!applyAction._capAt||Date.now()-applyAction._capAt>3000){applyAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}}return} /* BUILD 407 cap par local-only stroke canvas par atka rehta tha */ /* BUILD 374 undo-bp actions ghataata hai, cap par block nahi */ /* BUILD 364 cap har jagah ek: pehle host 4001 rakh leta, guest snapshot/sync aakhri action kaat deta */
   // host receives drawer actions; guests receive relayed actions.
@@ -4073,7 +4073,9 @@ function applyAction(action,fromGuest){
   }else if(action.kind==='redo'){
     const _local=redoStack.pop(); /* BUILD 374 group action ke saath aaye to wahi use karo — undo ke baad join karne wale ke paas redoStack khaali hota tha, canvas desync rehta tha */
     /* BUILD 404 group cap+validate: asli group (stroke/clear/bp) chhota hota hai; 500 fill wala nakli group replay freeze karta tha */
-    let group=(Array.isArray(action.group)&&action.group.length&&action.group.length<=600)?_cleanActionList(action.group,20):_local;if(group){let _rp=0;group=group.filter(a=>{_rp+=(a.pts?a.pts.length:1);return _rp<=6000})} /* BUILD478 redo points cap */
+    let group=_local||((Array.isArray(action.group)&&action.group.length&&action.group.length<=600)?_cleanActionList(action.group,20):null); /* BUILD497 local redo pehle, nakli group sirf khaali stack par */
+    if(group&&group!==_local){const _ids=new Set(actions.map(a=>a.strokeId).filter(Boolean));let _fa=Math.max(0,250-_countSinceClear('fill'));group=group.filter(a=>{if(a.kind==='clear'){_fa=250;return true}if(a.strokeId&&_ids.has(a.strokeId))return false;if(a.kind==='fill')return _fa-->0;return true})} /* BUILD497 redo fill cap + duplicate band */
+    if(group){let _rp=0;group=group.filter(a=>{_rp+=(a.pts?a.pts.length:1);return _rp<=6000})} /* BUILD478 redo points cap */
     if(group&&_countSinceClear()+group.length>4001)group.length=Math.max(0,4001-_countSinceClear()); /* BUILD 418 */
     if(group&&group.length){actions.splice(Math.max(0,Math.min((group._redoIndex==null?action.idx:group._redoIndex)==null?actions.length:(group._redoIndex==null?action.idx:group._redoIndex),actions.length)),0,...group);redrawAll()} /* BUILD 321 redo purani jagah par, manual strokes ke upar nahi */
   }else{
@@ -4101,7 +4103,7 @@ function emitAction(action){
   else{ // guest drawer: draw locally now, host relays (host echo would double-draw segments harmlessly; skip echo by stroke id check not needed for lines)
     if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){applyAction(action,false)} /* BUILD 312 */
     else{ /* BUILD 364 guest drawer cap ke baad local draw karta tha, baakiyon ko kabhi nahi dikhta tha */
-      const _gm=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200;
+      const _gm=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId&&actions[actions.length-1].colour===action.colour&&actions[actions.length-1].size===action.size&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200;
       if(_countSinceClear()>=4000&&!_gm&&action.kind!=='clear'){redrawAll();if(!emitAction._capAt||Date.now()-emitAction._capAt>3000){emitAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}return}
       redoStack=[];_pushActionMerged(action);if(action.kind==='clear')_compactActions();if(action.kind!=='segs')renderAction(action);updateUndoRedoBtns()} /* BUILD 418 */ /* BUILD 318 guest bhi merge, host se same */
     sendToHostQuiet({type:'action',action:action}); /* BUILD 317 hostConn dead ho to dusra transport, throw bhi nahi */
@@ -5646,7 +5648,7 @@ function openProfile(p){
   profilePlayer=p;
   $('profileAvatar').innerHTML=avatarSVG(p.avatar);
   $('profileName').textContent=p.name+(p.id===myId?' (You)':'');
-  $('profileMeta').textContent=p.score+' points'+(p.host?' · Host 👑':'');
+  $('profileMeta').textContent=((p.score||0)+((state&&state.phase==='drawing'&&state.turnPoints&&state.turnPoints[p.id])||0))+' points' /* BUILD497 list jaisa score */+(p.host?' · Host 👑':'');
   $('profileMute').textContent=(mutedPlayers.has(p.id)||mutedPlayers.has(normalizeShortCode(p.friendCode)||p.id))?'🔊 Unmute':'🔇 Mute'; /* BUILD 305 */
   $('profileMute').style.display=p.id===myId?'none':'';
   $('profileKick').style.display=(isMirrorTab||p.id===myId||p.host)?'none':''; /* BUILD481 mirror kick false-success */$('profileKick').textContent=isHost?'🚫 Kick':'🗳️ Vote Kick';

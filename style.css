@@ -2844,3 +2844,34 @@ body.test-mode .menu-drawer{max-height:calc(100dvh - 118px
 .qp-cancel{z-index:64}
 body.test-mode .overlay{top:calc(50% + 18px
   + (env(safe-area-inset-top) - env(safe-area-inset-bottom))/2)}
+
+/* BUILD497 phone-frame check (home/lobby/choose/drawing/guessing/winner
+   320/360/390/430 + short + landscape): landscape canvas crush band,
+   sticky winner/settings bar see-through band, chat-new jagah sahi,
+   lobby Language 320/360 cut band. Glass20 blur40, Guess untouched. */
+.victory-actions,#optionsDone{
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game canvas#board{
+width:min(100cqw,calc(100cqh*4/3))!important;max-height:100%!important}
+body:not(.in-lobby) #screen-game .players-panel{flex-direction:row;
+align-items:center;gap:6px;padding:5px 7px;min-height:0!important;
+height:auto!important;overflow:hidden}
+body:not(.in-lobby) #screen-game .players-panel .panel-title{
+margin:0;flex:none;font-size:12px}
+body:not(.in-lobby) #screen-game .players-list{flex:1 1 auto;
+flex-direction:row;overflow-x:auto!important;overflow-y:hidden!important;
+min-height:0}
+body:not(.in-lobby) #screen-game .player-row{flex:none;min-width:132px;
+min-height:38px}
+#screen-game .canvas-panel .toolbar{padding:6px 8px!important}
+#screen-game .toolbar .swatch{height:16px!important;min-height:16px!important}
+#screen-game .toolbar .tool-btn{min-height:32px!important}}
+@media(max-width:700px) and (orientation:landscape){
+.chat-new-btn{bottom:calc(70px + env(safe-area-inset-bottom))!important;
+left:calc(100% - clamp(190px,32vw,250px)/2)!important}
+body:not(.in-lobby):has(#guessInput:focus) .chat-new-btn{
+top:6px!important;bottom:auto!important}}
+@media(max-width:360px){
+#lobbyPanel .settings-grid>label:first-child{grid-column:1/-1}}

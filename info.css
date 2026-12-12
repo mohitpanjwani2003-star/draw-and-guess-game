@@ -174,3 +174,9 @@ background-position:center!important;background-repeat:no-repeat!important}
 header{margin-top:max(12px,env(safe-area-inset-top))}
 footer{margin-bottom:max(12px,env(safe-area-inset-bottom))}
 header,footer,.card{overflow-wrap:anywhere}
+
+/* BUILD497: one-sided notch par header/footer neeche na jaye */
+header,footer{width:auto;
+margin-left:max(12px,env(safe-area-inset-left));
+margin-right:max(12px,env(safe-area-inset-right))}
+@media(min-width:885px){header,footer{margin-left:auto;margin-right:auto}}
