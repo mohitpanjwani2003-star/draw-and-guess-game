@@ -2606,17 +2606,17 @@ function hostOnData(conn,data){
     if(revivePlayer(p)){if(graceTimers[p.id]){clearTimeout(graceTimers[p.id]);delete graceTimers[p.id]}
       if(graceTimers[p.id+'-drawer']){clearTimeout(graceTimers[p.id+'-drawer']);delete graceTimers[p.id+'-drawer']}
       broadcastState();recheckKickVotes()}}
-  if(data.type==='guess')handleGuess(p,data.text,conn._mirror?conn:null);
+  if(data.type==='guess'){if(data.turnSeq==null||!state||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))handleGuess(p,data.text,conn._mirror?conn:null)} /* BUILD517 delayed guess agle turn points na de, purana client accept */
   else if(data.type==='choose'){if(!conn._mirror)chooseWord(p,data.word)} /* BUILD482 mirror spectator host drawer ka word choose na kare */
   else if(data.type==='refreshWords'){if(!conn._mirror)refreshWords(p)} /* BUILD482 */
-  else if(data.type==='action'&&!conn._mirror&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000)){ /* BUILD513 drawer action flood budget: human/6789 se bahut upar, script flood phone freeze karta tha */
+  else if(data.type==='action'&&!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000)){ /* BUILD513 drawer action flood budget: human/6789 se bahut upar, script flood phone freeze karta tha */
     const _an=Date.now();if(!p._actWin||_an-p._actWin>=1000){p._actWin=_an;p._actMsgs=0;p._actPts=0}
     const _ap=data.action&&Array.isArray(data.action.pts)?data.action.pts.length:2;
     if(++p._actMsgs>300||(p._actPts+=_ap)>30000)return;
     applyAction(data.action,true)} /* BUILD488 expiry ke baad canvas change band */ /* BUILD482 mirror canvas hijack band */
   else if(data.type==='request-actions'){const _ra=Date.now();if(p._reqActAt&&_ra-p._reqActAt<2000)return;p._reqActAt=_ra; /* BUILD 415 full-canvas resend spam throttle */ try{conn.send({type:'actions',actions:actions,seq:++actionsSeq, /* BUILD 413 same seq = guest dedupe heal drop kar deta tha, canvas hamesha desync */heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
-  else if(data.type==='actions-sig-sync'&&!conn._mirror&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000)) /* BUILD491 */{if(data.sig!==_actionsSig(actions)){try{conn.send({type:'request-actions-sync'})}catch(e){}}} /* BUILD 411 guest drawer unchanged sig match = relay band */
-  else if(data.type==='actions-sync'&&!conn._mirror&&!(state&&state._creatorReclaiming)&&state.drawerId===p.id&&(state.phase==='drawing'||state.phase==='turnEnd')&&(!state.endsAt||Date.now()<=state.endsAt+1000)&&Array.isArray(data.actions)) /* BUILD491 */{ /* BUILD482 mirror full-canvas replace band */
+  else if(data.type==='actions-sig-sync'&&!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000)) /* BUILD491 */{if(data.sig!==_actionsSig(actions)){try{conn.send({type:'request-actions-sync'})}catch(e){}}} /* BUILD 411 guest drawer unchanged sig match = relay band */
+  else if(data.type==='actions-sync'&&!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))&&!(state&&state._creatorReclaiming)&&state.drawerId===p.id&&(state.phase==='drawing'||state.phase==='turnEnd')&&(!state.endsAt||Date.now()<=state.endsAt+1000)&&Array.isArray(data.actions)) /* BUILD491 */{ /* BUILD482 mirror full-canvas replace band */
     /* Drawer ke individual stroke messages transport par gir jayein to
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
@@ -2763,7 +2763,7 @@ function broadcastState(){
      badlav par bhejo (hash), har broadcast par nahi. */
   /* BUILD 378 backup pehle 3 successors ko — rank-0 bhi gaya ho to
      rank-1 custom words/12345/6789/kicked kho deta tha */
-  const _succAll=state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open);const _succs=[..._succAll].sort((a,b)=>(lastSeenAt[b.id]||0)-(lastSeenAt[a.id]||0));const _fullBkIds=new Set(_succAll.slice(0,1).map(p=>p.id)); /* BUILD513 word/choices/custom pool 4 guessers ko plaintext nahi, sirf election rank-0 successor + mirror */ /* BUILD510 full backup election rank0/1 + sabse recent, sirf recency nahi */ /* BUILD509 full backup zinda successor ko, stale rank-0/1 ko nahi */ /* BUILD 409 backup sab successors ko, 5th promote par custom words na khoyein */
+  const _succAll=state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open);const _succs=[..._succAll].sort((a,b)=>(lastSeenAt[b.id]||0)-(lastSeenAt[a.id]||0));const _fullBkIds=new Set(_succAll.slice(0,1).map(p=>p.id));if(_succAll[0]&&_succs[0]&&_succs[0].id!==_succAll[0].id&&Date.now()-(lastSeenAt[_succAll[0].id]||0)>8000)_fullBkIds.add(_succs[0].id); /* BUILD517 rank-0 stale-dead ho to recent successor ko bhi full backup, warna sirf rank-0 (privacy) */ /* BUILD513 word/choices/custom pool 4 guessers ko plaintext nahi, sirf election rank-0 successor + mirror */ /* BUILD510 full backup election rank0/1 + sabse recent, sirf recency nahi */ /* BUILD509 full backup zinda successor ko, stale rank-0/1 ko nahi */ /* BUILD 409 backup sab successors ko, 5th promote par custom words na khoyein */
   if(_succs.length||mirrorConns.length){ /* BUILD481 mirror successor ko full backup */
     const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word&&!(state.choices||[]).includes(w)), /* BUILD 417 unchosen choices bhi leak the */
       secretKeys:[...secretRevealKeys],secretEverKeys:[...secretEverKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]])),turnWord: /* BUILD513 */(state.phase==='drawing'||state.phase==='choosing')?{word:state.word||null,choices:(state.choices||[]).slice(0,3),gameId:state.gameId||null,turnSeq:state.turnSeq||0,drawerId:state.drawerId||null}:null}; /* BUILD507 host drop par successor ke paas word/choices nahi the, turn kat jata tha — sirf full backup (rank-0/mirror), lite me nahi */
@@ -2805,7 +2805,7 @@ function sendSecretToHolders(){
   state.players.forEach(pl=>{
     if(pl.id!==state.drawerId&&secretRevealKeys.has(pl.friendCode||pl.id))sendSecretTo(pl); /* BUILD 415 drawer ko apna secret banner nahi */
   });
-  secretMirrorConns.forEach(c=>{const m=secretPayload();if(m){try{c.send(m)}catch(e){}}});
+  secretMirrorConns.forEach(c=>{const m=secretPayload();if(m){const _h=state.players.find(x=>x.host);if(_h)secretEverKeys.add(_h.friendCode||_h.id);try{c.send(m)}catch(e){}}}); /* BUILD517 mirror holder ever-secret har turn refresh, primary tab leak band */
 }
 function validateCustomWords(raw,customOnly){
   raw=String(raw||'');
@@ -3913,7 +3913,7 @@ function guestOnData(data,conn){
     if(_asq)lastActionsSeq=_asq; /* audit: string seq lastActionsSeq poison, stale stroke hamesha accept */
     if(isMirrorTab||!(state&&state.drawerId===myId))applyAction(data.action,false)}
   else if(data.type==='actions-sig'){if(state&&state.phase==='drawing'&&state.drawerId!==myId&&data.sig!==_actionsSig(actions))sendToHostQuiet({type:'request-actions'})} /* BUILD 411 mismatch par hi full canvas */
-  else if(data.type==='request-actions-sync'){if(typeof canDraw==='function'&&canDraw()&&sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_syncSigOf(actions);_syncAt=Date.now()}} /* BUILD 470 ek hi sig helper */
+  else if(data.type==='request-actions-sync'){if(typeof canDraw==='function'&&canDraw()&&sendToHostQuiet({type:'actions-sync',actions:actions,gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0})){_syncSig=_syncSigOf(actions);_syncAt=Date.now()}} /* BUILD 470 ek hi sig helper */
   else if(data.type==='actions'){
     const _asq=isFinite(Number(data.seq))?Math.max(0,Number(data.seq)):0;if(_asq&&(_asq<=lastActionsSeq||_asq>lastActionsSeq+1000000))return; /* audit: huge canvas seq jump ke baad asal strokes drop */ lastHostPong=Date.now();if(hostLostSince)cancelHostLost();
     if(_asq)lastActionsSeq=_asq; /* audit: string seq lastActionsSeq poison, stale stroke hamesha accept */
@@ -4267,7 +4267,7 @@ function emitAction(action){
       const _gm=action.kind==='segs'&&action.strokeId&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId /* audit: bina strokeId merge band, host jaisa */&&actions[actions.length-1].colour===action.colour&&actions[actions.length-1].size===action.size&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200;
       if(_countSinceClear()>=4000&&!_gm&&action.kind!=='clear'){redrawAll();if(!emitAction._capAt||Date.now()-emitAction._capAt>3000){emitAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}return}
       redoStack=[];_pushActionMerged(action);if(action.kind==='clear')_compactActions();if(action.kind!=='segs')renderAction(action);updateUndoRedoBtns()} /* BUILD 418 */ /* BUILD 318 guest bhi merge, host se same */
-    sendToHostQuiet({type:'action',action:action}); /* BUILD 317 hostConn dead ho to dusra transport, throw bhi nahi */
+    sendToHostQuiet({type:'action',action:action,gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0}); /* BUILD517 */ /* BUILD 317 hostConn dead ho to dusra transport, throw bhi nahi */
   }
 }
 /* Blank-canvas safety net: guest drawer har 1.5s apni poori drawing
@@ -4292,9 +4292,9 @@ setInterval(()=>{
   if(isHost){if(_finalSync){_syncSig=_sig;_syncAt=_now;broadcastActions(true,true);return}if(inRoom&&!intentionalLeave&&state&&state.phase==='drawing'&&typeof canDraw==='function'&&!canDraw()){_syncAt=_now;const _m={type:'actions-sig',sig:_actionsSig(actions)};Object.values(guestConns).forEach(c=>{try{c.send(_m)}catch(e){}});mirrorConns.forEach(c=>{try{c.send(_m)}catch(e){}});return} /* BUILD512 guest-drawer par bhi host sig-check, dropped relay guesser heal */ if(inRoom&&!intentionalLeave&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;if(_unchanged){const _m={type:'actions-sig',sig:_actionsSig(actions)};Object.values(guestConns).forEach(c=>{try{c.send(_m)}catch(e){}});mirrorConns.forEach(c=>{try{c.send(_m)}catch(e){}})}else broadcastActions(true)}return} /* BUILD 411 unchanged par 7 guests ko poori drawing na bhejo, sirf sig */
   if(!inRoom||intentionalLeave)return;
   if((typeof canDraw!=='function'||!canDraw())&&!_finalSync)return;
-  if(_finalSync){if(sendToHostQuiet({type:'actions-sync',actions:actions,final:true})) /* BUILD509 final sync QoS1 + summary bhar resend, dropped packet stale canvas na chhode */{_syncSig=_sig;_syncAt=_now}return} /* BUILD493/494 guest drawer final canvas heal, ek baar per turn/sig */
-  if(_unchanged){if(sendToHostQuiet({type:'actions-sig-sync',sig:_actionsSig(actions)})){_syncAt=_now}return}
-  if(sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_sig;_syncAt=_now}
+  if(_finalSync){if(sendToHostQuiet({type:'actions-sync',actions:actions,final:true,gameId:state.gameId||null,turnSeq:state.turnSeq||0})) /* BUILD509 final sync QoS1 + summary bhar resend, dropped packet stale canvas na chhode */{_syncSig=_sig;_syncAt=_now}return} /* BUILD493/494 guest drawer final canvas heal, ek baar per turn/sig */
+  if(_unchanged){if(sendToHostQuiet({type:'actions-sig-sync',sig:_actionsSig(actions),gameId:state.gameId||null,turnSeq:state.turnSeq||0})){_syncAt=_now}return}
+  if(sendToHostQuiet({type:'actions-sync',actions:actions,gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0})){_syncSig=_sig;_syncAt=_now}
 },1500);
 function flushPts(){
   if(!canDraw()){pendingPts=[];return} /* BUILD 305 turn khatam ke baad held stroke leak nahi */
@@ -5801,7 +5801,7 @@ $('guessForm').addEventListener('submit',e=>{
   if(Date.now()-lastPointerSoundAt>600){beep(1047,.07,'sine',0,.5);beep(1568,.09,'sine',.06,.45)} /* BUILD 415 dropdown-pick sound se alag (Mohit: har action alag sound) */
   if(inRoom&&state&&state._creatorReclaiming){toast('Host transfer in progress — your guess is saved, send it again in a moment');return} /* BUILD510 input clear nahi */
   if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… your guess is saved, please send it again');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
-  if(inRoom&&state){const _vArt=_vNorm.replace(/^(the|a|an) /,'');const _is12345=_vArt.replace(/ /g,'')==='12345'||_vArt==='one two three four five' /* BUILD481 article form host jaisa */;const _prevOff=_secretOffLocal;if(_is12345){window._secretPendingPrev=_prevOff;_secretOffLocal=false} /* BUILD502 cooldown reject par Off restore */ /* BUILD 470 host par banner synchronous aata hai — Off-flag pehle clear, warna re-enable banner dab jata tha */if(!sendToHost({type:'guess',text:v})){_secretOffLocal=_prevOff;return}if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */
+  if(inRoom&&state){const _vArt=_vNorm.replace(/^(the|a|an) /,'');const _is12345=_vArt.replace(/ /g,'')==='12345'||_vArt==='one two three four five' /* BUILD481 article form host jaisa */;const _prevOff=_secretOffLocal;if(_is12345){window._secretPendingPrev=_prevOff;_secretOffLocal=false} /* BUILD502 cooldown reject par Off restore */ /* BUILD 470 host par banner synchronous aata hai — Off-flag pehle clear, warna re-enable banner dab jata tha */if(!sendToHost({type:'guess',text:v,gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0})){_secretOffLocal=_prevOff;return}if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
   $('guessInput').value='';$('guessCounter').textContent='0/60';
 });

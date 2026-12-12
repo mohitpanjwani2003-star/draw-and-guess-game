@@ -3632,3 +3632,33 @@ body:has(#guessInput:focus) .toast{top:calc(72px + env(safe-area-inset-top))!imp
 @media(max-width:340px) and (orientation:portrait){
 #lobbyPanel .glass-select-btn{font-size:10px!important;padding:3px 2px!important}
 #lobbyPanel .glass-select-btn::after{font-size:9px!important;margin-left:1px!important}}
+
+/* BUILD517 layout: 320 truncate + SE label clip, custom-words open
+   overlap, winner bar glass20. Glass20 blur40, Guess untouched. */
+@media(max-width:700px) and (orientation:portrait) and (max-height:700px){
+#lobbyPanel .settings-grid{gap:4px}
+#lobbyPanel .settings-grid>label,
+#lobbyPanel .settings-grid>.custom-words{padding-inline:3px!important}
+#lobbyPanel .settings-grid .set-label{white-space:normal!important;
+overflow:visible!important;text-overflow:clip!important;line-height:1.05}
+#lobbyPanel .glass-select-btn{gap:2px}}
+@media(max-width:340px) and (orientation:portrait){
+#lobbyPanel .glass-select-btn{font-size:9px!important;padding:3px 1px!important}
+#lobbyPanel .glass-select-btn::after{font-size:8px!important;margin-left:0!important}
+#lobbyPanel .settings-grid .custom-words summary{font-size:10px!important}}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)):has(.custom-words[open]),
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)):has(#setCustomWords:focus){
+height:auto!important;min-height:calc(100dvh - 148px
+ - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+body.in-lobby #screen-game:has(.custom-words[open]) .game-grid,
+body.in-lobby #screen-game:has(#setCustomWords:focus) .game-grid{
+grid-template-rows:auto auto!important}
+body.in-lobby #screen-game:has(.custom-words[open]) .players-panel,
+body.in-lobby #screen-game:has(.custom-words[open]) .chat-panel,
+body.in-lobby #screen-game:has(#setCustomWords:focus) .players-panel,
+body.in-lobby #screen-game:has(#setCustomWords:focus) .chat-panel{
+height:clamp(190px,34svh,300px)!important}}
+.victory-actions{background-color:rgba(88,60,180,.20)!important;
+background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
