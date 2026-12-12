@@ -6,7 +6,7 @@
 --field:rgba(255,255,255,.08);--border:rgba(255,255,255,.18);--radius:20px}
 html{color-scheme:dark}
 html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
-body{min-height:100dvh;color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;
+body{min-height:100svh;color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;
 background:#141b45;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 h1,h2,h3,.logo,.panel-title,.big-btn,.menu-btn,.word-choices button{font-family:Fredoka,Nunito,system-ui,sans-serif}
 button{font:inherit;cursor:pointer;border:0;color:inherit;transition:transform .15s,filter .15s}
@@ -111,7 +111,7 @@ background:var(--glass-strong);border:1px solid var(--border);font-weight:900;ma
 .chip-avatar img,.chip-avatar .dg-av,.chip-avatar .dg-av-photo{width:100%;height:100%;display:block;object-fit:cover}
 .chip-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-popup,.play-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;
-width:min(92vw,430px);max-height:calc(100dvh - 24px);overflow-y:auto;padding:20px;border-radius:26px}
+width:min(92vw,430px);max-height:calc(100svh - 24px);overflow-y:auto;padding:20px;border-radius:26px}
 .popup-title,.play-panel-head{font-size:24px;font-weight:900;margin:0 48px 12px 0}
 .popup-close,.wood-x{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;
 background:var(--field);border:1px solid var(--border);color:#fff;font-size:18px}
@@ -130,7 +130,7 @@ display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;max-width:94vw;pa
 background:rgba(20,16,58,.55);font-size:12px;font-weight:800}
 .site-links a{color:rgba(255,255,255,.85);text-decoration:none;white-space:nowrap}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(5,8,35,.5);display:grid;place-items:center;padding:14px}
-.modal-card{position:relative;width:min(94vw,400px);max-height:calc(100dvh - 28px);overflow-y:auto;padding:22px;text-align:center;border-radius:26px}
+.modal-card{position:relative;width:min(94vw,400px);max-height:calc(100svh - 28px);overflow-y:auto;padding:22px;text-align:center;border-radius:26px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;
 background:var(--glass-strong);border:1px solid var(--border);color:#fff;padding:12px 18px;border-radius:999px;
 font-weight:800;max-width:92vw;text-align:center}
@@ -154,7 +154,7 @@ font-weight:800;max-width:92vw;text-align:center}
 @keyframes avRight{0%,58%,100%{opacity:0}64%,80%{opacity:1}86%{opacity:0}}
 /* settings screen */
 #screen-settings{padding:14px 10px calc(18px + env(safe-area-inset-bottom))}
-#screen-settings .card{position:relative;width:min(92vw,440px);max-height:calc(100dvh - 28px);overflow-y:auto;padding:20px;border-radius:26px}
+#screen-settings .card{position:relative;width:min(92vw,440px);max-height:calc(100svh - 28px);overflow-y:auto;padding:20px;border-radius:26px}
 #screen-settings h2{margin:0 52px 10px 0;font-size:30px}
 #screen-settings label{margin:12px 0}
 .username-label{font-size:17px}
@@ -197,7 +197,7 @@ max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .canvas-panel{display:flex;flex-direction:column;overflow:hidden;position:relative}
 .canvas-wrap{position:relative;flex:1 1 auto;min-height:0;width:100%;display:grid;place-items:center}
 canvas#board{display:block;background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.35);
-width:min(100%,calc((100dvh - 320px)*4/3));aspect-ratio:4/3;touch-action:none;cursor:crosshair}
+width:min(100%,calc((100svh - 320px)*4/3));aspect-ratio:4/3;touch-action:none;cursor:crosshair}
 .blueprint-canvas{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;pointer-events:none}
 .blueprint-bar{position:absolute;top:8px;left:8px;z-index:6;display:flex;gap:6px}
 .blueprint-btn{min-height:38px;padding:7px 13px;border-radius:999px;background:var(--glass-strong);
@@ -302,25 +302,25 @@ display:grid;place-items:center;font-size:26px;font-weight:900;padding:10px 0}
 .qp-cancel{min-height:44px}
 /* ============ WIDTH BREAKPOINTS (sirf width) ============ */
 @media(min-width:1101px){
-#screen-game{height:calc(100dvh - 86px)}
+#screen-game{height:calc(100svh - 86px)}
 .game-grid{grid-template-columns:clamp(210px,19vw,260px) minmax(0,1fr) clamp(290px,24vw,340px);
 grid-template-rows:minmax(0,1fr);grid-template-areas:"players canvas chat"}
 .players-panel{grid-area:players}.canvas-panel{grid-area:canvas}.chat-panel{grid-area:chat}}
 @media(min-width:701px) and (max-width:1100px){
-#screen-game{height:calc(100dvh - 86px)}
+#screen-game{height:calc(100svh - 86px)}
 .game-grid{grid-template-columns:clamp(190px,26vw,240px) minmax(0,1fr);
 grid-template-rows:minmax(0,1fr) minmax(180px,32dvh);
 grid-template-areas:"players canvas" "chat chat"}
 .players-panel{grid-area:players}.canvas-panel{grid-area:canvas}.chat-panel{grid-area:chat}
-canvas#board{width:min(100%,calc((100dvh - 430px)*4/3))}}
+canvas#board{width:min(100%,calc((100svh - 430px)*4/3))}}
 @media(max-width:700px){
 main{padding:6px}
-#screen-game{height:calc(100dvh - 74px)}
+#screen-game{height:calc(100svh - 74px)}
 .game-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);
 grid-template-rows:auto minmax(0,1fr);grid-template-areas:"canvas canvas" "players chat"}
 .canvas-panel{grid-area:canvas}.players-panel{grid-area:players}.chat-panel{grid-area:chat}
 .canvas-wrap{flex:none}
-canvas#board{width:min(100%,calc((100dvh - 430px)*4/3))}
+canvas#board{width:min(100%,calc((100svh - 430px)*4/3))}
 .players-panel,.chat-panel{min-height:0}
 .p-avatar{width:32px;height:32px}.player-row{gap:5px;padding:4px 6px;min-height:44px}
 .p-rank{min-width:20px;font-size:12px}.p-name{font-size:13px}
@@ -337,11 +337,11 @@ input,select,textarea{font-size:16px}
 .game-top{gap:6px;padding:7px 9px}.hint-text{letter-spacing:1px}}
 /* phone landscape / fold: width chhota par height kam — canvas side, chat side */
 @media(max-width:900px) and (orientation:landscape){
-#screen-game{height:calc(100dvh - 70px)}
+#screen-game{height:calc(100svh - 70px)}
 .game-grid{grid-template-columns:minmax(0,1fr) clamp(220px,34vw,300px);
 grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"canvas chat" "players chat"}
 .canvas-panel{grid-area:canvas}.players-panel{grid-area:players}.chat-panel{grid-area:chat}
-canvas#board{width:min(100%,calc((100dvh - 185px)*4/3))}
+canvas#board{width:min(100%,calc((100svh - 185px)*4/3))}
 .players-list{flex-direction:row;overflow-x:auto;overflow-y:hidden}
 .player-row{flex:none;min-width:150px}
 .toolbar{margin-top:5px}.swatch{height:20px}}
@@ -450,13 +450,13 @@ background:rgba(18,14,52,.96);line-height:1.4}
 .rate-box button{width:auto;min-width:44px;padding:0 12px;white-space:nowrap;font-size:15px;font-weight:800}
 /* phone: Players/Chat/Guess fold ke neeche na jayein */
 @media(max-width:700px){
-#screen-game{height:calc(100dvh - 66px)}
+#screen-game{height:calc(100svh - 66px)}
 .game-top{flex-wrap:nowrap;gap:7px;padding:7px 10px}
 .hint-box{flex:1 1 auto}.hint-label{display:none}
 .round-box{font-size:13px}.timer-box{font-size:18px}
 .room-box{gap:5px}#roomCodeText{display:none}
 .room-box .small-btn{padding:7px 9px;font-size:12px}
-canvas#board{width:min(100%,calc((100dvh - 485px)*4/3))}
+canvas#board{width:min(100%,calc((100svh - 485px)*4/3))}
 .game-grid{grid-template-rows:auto minmax(132px,1fr)}
 .players-panel,.chat-panel{padding:8px}
 .panel-title{margin-bottom:5px;font-size:15px}
@@ -466,7 +466,7 @@ canvas#board{width:min(100%,calc((100dvh - 485px)*4/3))}
 .tool-btn{min-height:40px;padding:0 9px;font-size:14px}
 .brush-dot{width:36px;height:36px}}
 @media(max-width:700px) and (max-height:680px){
-canvas#board{width:min(100%,calc((100dvh - 460px)*4/3))}
+canvas#board{width:min(100%,calc((100svh - 460px)*4/3))}
 .swatch{height:21px}.palette{gap:2px}}
 
 /* ===== test-mode screenshot fixes 430 ===== */
@@ -553,7 +553,7 @@ line-height:1.2;max-width:52vw}
 /* container-size canvas-wrap phone par collapse na ho: height explicit */
 .canvas-wrap{flex:1 1 auto;min-height:0}
 @media(max-width:700px){
-.canvas-wrap{flex:none;height:min(calc((100% - 32px)*.75 + 54px),calc(100dvh - 431px));min-height:170px}
+.canvas-wrap{flex:none;height:min(calc((100% - 32px)*.75 + 54px),calc(100svh - 431px));min-height:170px}
 #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-wrap{display:none}}
 
 /* ===== BUILD 431: test bar / canvas fill / lobby / choose / winner / menu ===== */
@@ -564,8 +564,8 @@ body.test-mode #screen-home{top:36px}
 body.test-mode.on-home .topnav{top:44px}
 body.test-mode .overlay{padding-top:52px}
 body.test-mode .menu-drawer{top:106px}
-body.test-mode #screen-game{height:calc(100dvh - 112px)}
-@media(max-width:700px){body.test-mode #screen-game{height:calc(100dvh - 102px)}}
+body.test-mode #screen-game{height:calc(100svh - 112px)}
+@media(max-width:700px){body.test-mode #screen-game{height:calc(100svh - 102px)}}
 /* Menu right cut band: header hamesha viewport ke andar, logo shrink */
 .topnav{box-sizing:border-box;margin-left:auto;margin-right:auto;overflow:visible}
 .logo{min-width:0}.nav-actions{min-width:0}
@@ -590,7 +590,7 @@ canvas#board{width:min(100cqw,calc(100cqh*4/3));max-height:100%}
 .tool-btn{min-height:38px;padding:0 10px;font-size:14px;flex:none}
 .brush-dot{width:36px;height:36px;flex:none}.tool-label{flex:none}}
 @media(max-width:700px){
-.canvas-wrap{height:min(calc((100% - 24px)*.75),calc(100dvh - 392px));min-height:190px}
+.canvas-wrap{height:min(calc((100% - 24px)*.75),calc(100svh - 392px));min-height:190px}
 .swatch{height:22px}.tool-btn{min-height:38px}}
 /* lobby phone: settings 4-col 2 row (Hints akela displaced nahi),
    Custom words + Start ek frame me; Players/Chat kata nahi */
@@ -681,16 +681,16 @@ border:1px solid rgba(255,255,255,.14);min-width:0}
 .current-colour{order:2;grid-column:span 2;justify-self:center;width:38px;height:32px}
 .tools-row .tool-btn{order:3;min-width:0;width:100%;min-height:44px;padding:3px 1px;
 font-size:11px;line-height:1.15;white-space:normal;text-align:center}
-.canvas-wrap{height:min(calc((100% - 24px)*.75),calc(100dvh - 425px));min-height:120px}
+.canvas-wrap{height:min(calc((100% - 24px)*.75),calc(100svh - 425px));min-height:120px}
 .swatch{height:20px;min-height:20px}}
 @media(max-width:380px){.brush-dot{width:31px}.tools-row .tool-btn{font-size:10px}}
 /* choose/summary/winner: full-screen khali modal nahi, content-size glass card */
 .overlay{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
-width:min(500px,94vw);height:fit-content;max-height:calc(100dvh - 24px);
+width:min(500px,94vw);height:fit-content;max-height:calc(100svh - 24px);
 padding:20px 18px;border-radius:24px;border:1px solid var(--border);
 background:rgba(18,14,52,.94);box-shadow:0 0 0 100vmax rgba(8,10,40,.55),0 18px 60px rgba(0,0,0,.5);
 justify-content:center;gap:12px}
-body.test-mode .overlay{top:calc(50% + 18px);max-height:calc(100dvh - 60px);padding-top:20px}
+body.test-mode .overlay{top:calc(50% + 18px);max-height:calc(100svh - 60px);padding-top:20px}
 .overlay.victory{justify-content:center;gap:7px}
 .victory-actions{margin-top:6px;position:static;background:transparent;padding:0}
 .victory-points,.podium-score{white-space:nowrap;overflow:visible;width:max-content;max-width:100%;margin-inline:auto}
@@ -735,9 +735,9 @@ padding:5px 7px;font-size:10px;letter-spacing:.2px;line-height:1.15;min-height:5
 .brush-dot{width:34px;height:34px}
 .tools-row .tool-btn{min-height:42px}
 #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-height:min(calc((100% - 24px)*.75),calc(100dvh - 500px));min-height:110px}
+height:min(calc((100% - 24px)*.75),calc(100svh - 500px));min-height:110px}
 #screen-game:has(#toolbar.hidden) .canvas-wrap{
-height:min(calc((100% - 24px)*.75),calc(100dvh - 400px));min-height:140px}}
+height:min(calc((100% - 24px)*.75),calc(100svh - 400px));min-height:140px}}
 @media(max-width:380px){
 .glass-select-btn{font-size:13px;padding:7px 6px}
 .settings-grid label{font-size:9px;padding:5px 6px}
@@ -761,12 +761,12 @@ width:auto;max-width:100%;white-space:nowrap;overflow:visible}
 #screen-settings .card{box-shadow:0 0 0 100vmax rgba(6,8,36,.45),0 18px 60px rgba(0,0,0,.5)}
 /* Options: card viewport ke andar, Done hamesha dikhe (sticky bottom) */
 #screen-settings{padding:10px 10px calc(12px + env(safe-area-inset-bottom))}
-#screen-settings .card{max-height:calc(100dvh - 96px);padding:16px 18px}
+#screen-settings .card{max-height:calc(100svh - 96px);padding:16px 18px}
 #screen-settings label{margin:9px 0}
 #screen-settings .avatar-preview{width:92px;height:92px}
 #optionsDone{position:sticky;bottom:0;margin:10px 0 0;z-index:2;
 box-shadow:0 -10px 24px rgba(10,12,44,.55)}
-body.test-mode #screen-settings .card{max-height:calc(100dvh - 132px)}
+body.test-mode #screen-settings .card{max-height:calc(100svh - 132px)}
 /* winner rest rows: score ke saath unit, kata nahi */
 .victory-rest{width:100%}
 .victory-rest>div{gap:12px}
@@ -774,17 +774,17 @@ body.test-mode #screen-settings .card{max-height:calc(100dvh - 132px)}
 .victory-rest .rest-name{min-width:0;overflow-wrap:anywhere;text-align:left}
 @media(max-width:700px){
 /* screen height: topnav+padding ke baad bottom cut band */
-#screen-game{height:calc(100dvh - 72px)}
-body.test-mode #screen-game{height:calc(100dvh - 108px)}
+#screen-game{height:calc(100svh - 72px)}
+body.test-mode #screen-game{height:calc(100svh - 108px)}
 /* canvas bada: dark margins kam, toolbar+panels ko jagah bachi */
 #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-height:min(calc((100% - 24px)*.75),calc(100dvh - 440px));min-height:120px}
+height:min(calc((100% - 24px)*.75),calc(100svh - 440px));min-height:120px}
 #screen-game:has(#toolbar.hidden) .canvas-wrap{
-height:min(calc((100% - 24px)*.75),calc(100dvh - 385px));min-height:140px}
+height:min(calc((100% - 24px)*.75),calc(100svh - 385px));min-height:140px}
 body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-height:min(calc((100% - 24px)*.75),calc(100dvh - 476px))}
+height:min(calc((100% - 24px)*.75),calc(100svh - 476px))}
 body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
-height:min(calc((100% - 24px)*.75),calc(100dvh - 421px))}
+height:min(calc((100% - 24px)*.75),calc(100svh - 421px))}
 /* Players/Chat: row cut nahi, list/chat andar scroll, Guess hamesha dikhe */
 .game-grid{grid-template-rows:auto minmax(150px,1fr)}
 .players-panel,.chat-panel{min-height:0;overflow:hidden}
@@ -837,8 +837,8 @@ overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;te
 /* Options: Done sticky nahi (checkboxes uske neeche dabte the), card compact
    taaki sab ek frame me aaye, Done checkboxes ke BAAD dikhe */
 #optionsDone{position:static;box-shadow:none;min-height:46px;margin:8px 0 0}
-#screen-settings .card{max-height:calc(100dvh - 84px);padding:16px 18px}
-body.test-mode #screen-settings .card{max-height:calc(100dvh - 120px)}
+#screen-settings .card{max-height:calc(100svh - 84px);padding:16px 18px}
+body.test-mode #screen-settings .card{max-height:calc(100svh - 120px)}
 #screen-settings h2{font-size:26px;margin-bottom:6px}
 #screen-settings .profile-heading{margin:6px 0 4px}
 #screen-settings label{margin:7px 0}
@@ -876,13 +876,13 @@ z-index:55;margin:0;padding:4px;gap:5px;width:auto}
 .game-grid{grid-template-rows:auto minmax(128px,1fr)}
 .canvas-panel{padding:6px}
 #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-height:min(calc((100% - 24px)*.75),calc(100dvh - 405px));min-height:120px}
+height:min(calc((100% - 24px)*.75),calc(100svh - 405px));min-height:120px}
 #screen-game:has(#toolbar.hidden) .canvas-wrap{
-height:min(calc((100% - 24px)*.75),calc(100dvh - 345px));min-height:140px}
+height:min(calc((100% - 24px)*.75),calc(100svh - 345px));min-height:140px}
 body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-height:min(calc((100% - 24px)*.75),calc(100dvh - 441px))}
+height:min(calc((100% - 24px)*.75),calc(100svh - 441px))}
 body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
-height:min(calc((100% - 24px)*.75),calc(100dvh - 381px))}
+height:min(calc((100% - 24px)*.75),calc(100svh - 381px))}
 /* header/menu cut band: sab nowrap shrink-fit viewport ke andar */
 .topnav{flex-wrap:nowrap;width:calc(100% - 10px);max-width:calc(100% - 10px)}
 #backBtn,#menuBtn{flex:none;white-space:nowrap}
@@ -958,10 +958,10 @@ body>.guess-form{box-shadow:0 10px 34px rgba(0,0,0,.45)}
 /* canvas panel height = canvas + toolbar, khali dark band nahi */
 .canvas-panel{align-self:start;width:100%}
 .canvas-wrap{container-type:inline-size;aspect-ratio:4/3;height:auto;min-height:0;
-margin-inline:auto;width:min(100%,calc((100dvh - 405px)*4/3))}
-#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 345px)*4/3))}
-body.test-mode .canvas-wrap{width:min(100%,calc((100dvh - 441px)*4/3))}
-body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 381px)*4/3))}
+margin-inline:auto;width:min(100%,calc((100svh - 405px)*4/3))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100svh - 345px)*4/3))}
+body.test-mode .canvas-wrap{width:min(100%,calc((100svh - 441px)*4/3))}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100svh - 381px)*4/3))}
 canvas#board{width:100%;height:100%;max-width:none;max-height:none}
 /* Players: ek compact row — naam ellipsis, pts right, badges uske baad */
 .players-panel,.chat-panel{padding:7px 6px}
@@ -982,8 +982,8 @@ overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 .msg-text{min-width:0;overflow-wrap:anywhere}
 .panel-title{font-size:13px;margin-bottom:4px}
 /* home: popup panel footer/chip se overlap na kare, height cap */
-.home-popup,.play-panel{max-height:calc(100dvh - 118px);padding:16px}
-body.test-mode .home-popup,body.test-mode .play-panel{max-height:calc(100dvh - 154px)}
+.home-popup,.play-panel{max-height:calc(100svh - 118px);padding:16px}
+body.test-mode .home-popup,body.test-mode .play-panel{max-height:calc(100svh - 154px)}
 .profile-chip{max-width:40vw;min-height:44px;padding:5px 10px 5px 5px}
 .chip-avatar{width:32px;height:32px}
 .chip-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:24vw}
@@ -1040,10 +1040,10 @@ display:grid;place-items:center;font-size:17px;border-radius:12px}
 /* canvas: panel transparent, dark margins band, canvas poori width */
 #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel{background:transparent;border:0;box-shadow:none;
 -webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
-.canvas-wrap{width:min(100%,calc((100dvh - 500px)*4/3))}
-#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 410px)*4/3))}
-body.test-mode .canvas-wrap{width:min(100%,calc((100dvh - 536px)*4/3))}
-body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 446px)*4/3))}
+.canvas-wrap{width:min(100%,calc((100svh - 500px)*4/3))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100svh - 410px)*4/3))}
+body.test-mode .canvas-wrap{width:min(100%,calc((100svh - 536px)*4/3))}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100svh - 446px)*4/3))}
 canvas#board{width:100%;height:100%}
 .toolbar{background:var(--glass);border:1px solid var(--border);border-radius:16px;
 padding:6px;margin-top:6px;
@@ -1081,8 +1081,8 @@ white-space:nowrap;overflow:hidden;line-height:1.15}
 @media(max-width:700px) and (max-height:680px){
 #screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
 grid-template-rows:auto minmax(160px,1fr)}
-.canvas-wrap{width:min(100%,calc((100dvh - 430px)*4/3))}
-#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 380px)*4/3))}}
+.canvas-wrap{width:min(100%,calc((100svh - 430px)*4/3))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100svh - 380px)*4/3))}}
 
 /* ===== BUILD 441: iframe scrollbar cut band (100vw -> 100% phone),
    header fit, canvas panel transparent pakka, tools visible, players height.
@@ -1111,10 +1111,10 @@ body.test-mode .canvas-wrap,
 body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap,
 body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
 height:auto;min-height:0;aspect-ratio:4/3;margin-inline:auto}
-.canvas-wrap{width:min(100%,calc((100dvh - 470px)*4/3))}
-#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 400px)*4/3))}
-body.test-mode .canvas-wrap{width:min(100%,calc((100dvh - 506px)*4/3))}
-body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 436px)*4/3))}
+.canvas-wrap{width:min(100%,calc((100svh - 470px)*4/3))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100svh - 400px)*4/3))}
+body.test-mode .canvas-wrap{width:min(100%,calc((100svh - 506px)*4/3))}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100svh - 436px)*4/3))}
 canvas#board{width:100%;height:100%}
 /* tools: Undo/Redo/Clear samet 6 tool dusri row me hamesha visible,
    panel overflow se clip nahi */
@@ -1131,10 +1131,10 @@ grid-template-rows:auto minmax(132px,1fr)}
 @media(max-width:380px){
 .topnav{width:calc(100% - 8px);max-width:calc(100% - 8px)}}
 @media(max-width:700px) and (max-height:680px){
-.canvas-wrap{width:max(190px,min(100%,calc((100dvh - 410px)*4/3)))}
-#screen-game:has(#toolbar.hidden) .canvas-wrap{width:max(210px,min(100%,calc((100dvh - 350px)*4/3)))}
-body.test-mode .canvas-wrap{width:max(190px,min(100%,calc((100dvh - 446px)*4/3)))}
-body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:max(210px,min(100%,calc((100dvh - 386px)*4/3)))}
+.canvas-wrap{width:max(190px,min(100%,calc((100svh - 410px)*4/3)))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{width:max(210px,min(100%,calc((100svh - 350px)*4/3)))}
+body.test-mode .canvas-wrap{width:max(190px,min(100%,calc((100svh - 446px)*4/3)))}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:max(210px,min(100%,calc((100svh - 386px)*4/3)))}
 #screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
 grid-template-rows:auto minmax(118px,1fr)}}
 
@@ -1215,14 +1215,14 @@ grid-template-rows:auto minmax(128px,1fr)}
 #screen-game .canvas-panel{overflow:hidden;min-height:0}
 #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap,
 body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-width:min(100%,calc((100dvh - 400px)*4/3));margin-inline:auto}
+width:min(100%,calc((100svh - 400px)*4/3));margin-inline:auto}
 body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-width:min(100%,calc((100dvh - 436px)*4/3))}
+width:min(100%,calc((100svh - 436px)*4/3))}
 #screen-game:has(#toolbar.hidden) .canvas-wrap,
 body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
-width:min(100%,calc((100dvh - 340px)*4/3));margin-inline:auto}
+width:min(100%,calc((100svh - 340px)*4/3));margin-inline:auto}
 body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
-width:min(100%,calc((100dvh - 376px)*4/3))}
+width:min(100%,calc((100svh - 376px)*4/3))}
 #screen-game .toolbar{flex:none;position:relative;z-index:2}
 /* Players heading ek line, points saaf gold */
 #screen-game .players-panel .panel-title{white-space:nowrap;font-size:14px;
@@ -1283,9 +1283,9 @@ line-height:1;overflow:visible}
 /* canvas budget aur kam: toolbar (~112px) + panels heading samet
    poori jagah reserve, toolbar heading par nahi chadhega */
 #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-width:min(100%,calc((100dvh - 452px)*4/3))}
+width:min(100%,calc((100svh - 452px)*4/3))}
 body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-width:min(100%,calc((100dvh - 488px)*4/3))}
+width:min(100%,calc((100svh - 488px)*4/3))}
 #screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
 grid-template-rows:minmax(0,auto) minmax(128px,1fr)}
 #screen-game .players-panel .panel-title,
@@ -1293,9 +1293,9 @@ grid-template-rows:minmax(0,auto) minmax(128px,1fr)}
 text-overflow:ellipsis;line-height:1.3}}
 @media(max-width:700px) and (max-height:680px){
 #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-width:min(100%,calc((100dvh - 420px)*4/3))}
+width:min(100%,calc((100svh - 420px)*4/3))}
 body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-width:min(100%,calc((100dvh - 456px)*4/3))}}
+width:min(100%,calc((100svh - 456px)*4/3))}}
 
 /* ===== BUILD 445: Room Lobby settings cut/overlap pakka fix =====
    Mohit phone photo: DRAW TIME value chhupa, GAME MODE/WORD COUNT/
@@ -1335,3 +1335,19 @@ margin-top:2px}
 #lobbyPanel .settings-grid>label{flex-direction:column;align-items:stretch}
 #lobbyPanel .settings-grid .set-label{flex:none}
 #lobbyPanel .settings-grid .custom-words{grid-column:span 1}}
+
+/* BUILD 446: Mohit rule — scroll PAGE par, glass par nahi.
+   Lobby panel andar scroll nahi karega; poora page scroll hoga,
+   saari settings/custom/Start natural height me, kuch cut nahi.
+   Keyboard: 100svh (stable) — keyboard khulne par layout/canvas
+   size nahi badlega, sirf width se layout. */
+body.in-lobby #screen-game{height:auto;min-height:calc(100svh - 72px)}
+body.in-lobby #screen-game .game-grid{grid-template-rows:auto auto;flex:none}
+body.in-lobby #screen-game .canvas-panel{overflow:visible}
+body.in-lobby #lobbyPanel{overflow:visible;flex:none}
+body.in-lobby #lobbyPanel .lobby-actions{position:static}
+body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel{height:190px}
+@media(min-width:701px){body.in-lobby #screen-game .game-grid{grid-template-rows:minmax(0,auto)}
+body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel{height:auto;min-height:220px}}
+.msg-avatar .dg-av,.msg-avatar .dg-av-photo{display:block;width:100%;height:100%}
+.msg-avatar img{width:100%;height:100%;display:block;object-fit:cover}
