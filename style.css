@@ -4794,3 +4794,12 @@ body.in-lobby #screen-game .canvas-panel{background:transparent!important;overfl
 #screen-game .player-row .p-name,#screen-game .p-name,#screen-game .player-name{
   white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
   overflow-wrap:anywhere!important;line-height:1.15!important}
+
+/* BUILD 394 (393 live verify fail): asli root cause main tha.
+   body flex-column me main ke margin:auto use shrink-wrap kar
+   dete the — width content jitni. Drawer me toolbar chauda,
+   guesser/choose me toolbar hidden + canvas size-containment,
+   isliye poora game 655px sikud kar beech me aa jata tha.
+   Main hamesha poori width lega, har role/phase me. */
+body.in-game-screen main,body.in-lobby main{width:100%!important;align-self:stretch!important}
+#screen-game{width:100%!important}
