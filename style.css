@@ -4803,3 +4803,14 @@ body.in-lobby #screen-game .canvas-panel{background:transparent!important;overfl
    Main hamesha poori width lega, har role/phase me. */
 body.in-game-screen main,body.in-lobby main{width:100%!important;align-self:stretch!important}
 #screen-game{width:100%!important}
+
+/* BUILD 395 (Mohit photos): Start sliver, Undo row cut, Guess cut.
+   Lobby/drawing aur compact, sab ek frame me. */
+@media(max-width:1024px){
+  body.in-lobby .setting-row,body.in-lobby .settings-grid>*{padding:4px 8px!important}
+  body.in-lobby .custom-words{padding:6px 10px!important}
+  body.in-lobby #startBtn{min-height:44px!important}
+  #screen-game .toolbar{padding:4px!important;gap:4px!important}
+  #screen-game .tools-row{gap:4px!important}
+  #screen-game .tool-btn{min-height:32px!important;padding:4px 8px!important}
+}
