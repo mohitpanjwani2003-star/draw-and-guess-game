@@ -2714,3 +2714,58 @@ flex:0 0 auto!important;aspect-ratio:1/1!important;border-radius:50%!important;o
 #screen-game .timer-box{grid-column:1!important;grid-row:1!important;justify-self:start}
 #screen-game .round-box{grid-column:1!important;grid-row:2!important;justify-self:start;font-size:10px!important;line-height:1.1!important;font-weight:700!important;white-space:nowrap!important;opacity:.85;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #screen-game .game-top>*:not(.timer-box):not(.round-box){grid-row:1/span 2}
+
+/* BUILD492 Mohit: popup/choosing/home popup background blur 30% (halka),
+   avatar player list pakka circle, Round timer ke neeche chota.
+   Layout audit: nested double-blur, chat-new overlap, keyboard cap,
+   landscape bottom cut, music glass, fold avatar. Glass 20% blur40 same. */
+body:has(.home-popup:not(.hidden))::before,
+body:has(.overlay:not(.hidden))::before,
+body:has(.modal:not(.hidden))::before{
+content:""!important;position:fixed!important;inset:0!important;z-index:65!important;
+background:rgba(10,8,40,.18)!important;pointer-events:auto!important;
+-webkit-backdrop-filter:blur(12px) saturate(140%)!important;
+backdrop-filter:blur(12px) saturate(140%)!important}
+.modal{background:rgba(10,8,40,.18)!important;
+-webkit-backdrop-filter:blur(12px) saturate(140%)!important;
+backdrop-filter:blur(12px) saturate(140%)!important}
+/* avatar pakka circle: size lock, shrink band, andar img/svg gol */
+.p-avatar,.msg-avatar,.chip-avatar,.podium-avatar,.victory-avatar,.avatar-preview{
+flex:0 0 auto!important;flex-shrink:0!important;aspect-ratio:1/1!important;
+border-radius:50%!important;overflow:hidden!important;box-sizing:border-box!important}
+.p-avatar{min-width:34px!important;max-width:34px!important}
+.msg-avatar{min-width:26px!important;max-width:26px!important}
+.p-avatar>* ,.msg-avatar>*,.chip-avatar>*,.podium-avatar>*,.victory-avatar>*{
+width:100%!important;height:100%!important;border-radius:50%!important;overflow:hidden!important}
+@media(max-width:700px){.p-avatar{min-width:28px!important;max-width:28px!important}
+.msg-avatar{min-width:22px!important;max-width:22px!important}}
+@media(max-width:319px){.p-avatar{width:20px!important;height:20px!important;min-width:20px!important;max-width:20px!important}
+.msg-avatar{width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important}}
+/* Round timer ke neeche chota, side me lamba nahi */
+#screen-game .game-top{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;
+grid-template-rows:auto auto!important;align-items:center!important;column-gap:8px!important;row-gap:0!important}
+#screen-game .timer-box{grid-column:1!important;grid-row:1!important;justify-self:start!important}
+#screen-game .round-box{grid-column:1!important;grid-row:2!important;justify-self:start!important;
+font-size:10px!important;line-height:1.1!important;font-weight:700!important;white-space:nowrap!important;
+opacity:.85!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;
+box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(max-width:380px){#screen-game .game-top{column-gap:4px!important}
+#screen-game .round-box{font-size:9px!important}}
+/* nested double-blur band desktop: andar guess/toolbar transparent */
+@media(min-width:701px){
+#screen-game .chat-panel .guess-form,#screen-game .canvas-panel .toolbar{
+background:rgba(255,255,255,.08)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+.rate-box button,.blueprint-btn{background-color:rgba(70,52,160,.90)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(max-width:700px) and (orientation:landscape){
+.chat-new-btn{bottom:calc(64px + env(safe-area-inset-bottom))!important}
+body:not(.in-lobby) #screen-game{height:calc(100svh - 76px - env(safe-area-inset-top))!important}}
+@media(pointer:coarse){
+.home-popup:has(input:focus),.play-panel:has(input:focus){
+max-height:min(calc(100dvh - 24px - env(safe-area-inset-top)),max(320px,calc(100dvh - 280px - env(safe-area-inset-top))))!important}
+.modal:has(input:focus) .modal-card{
+max-height:min(calc(100dvh - 28px - env(safe-area-inset-top)),max(320px,calc(100dvh - 294px - env(safe-area-inset-top))))!important}}
+body.on-home #musicBtn{background-color:rgba(88,60,180,.20)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
