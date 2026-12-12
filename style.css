@@ -750,3 +750,63 @@ grid-template-rows:minmax(0,1fr) 96px}
 width:auto;max-width:100%;white-space:nowrap;overflow:visible}
 .podium-step{min-width:0}
 .overlay.victory{overflow-y:auto}
+
+/* ===== BUILD 435: dialog dim / Options Done / lobby labels / canvas fill /
+   winner points unit / Players-Chat rows (phone) ===== */
+/* dialog ke peeche dim backdrop (home popups + Options card) */
+.home-popup,.play-panel{box-shadow:0 0 0 100vmax rgba(6,8,36,.62),0 18px 60px rgba(0,0,0,.5)}
+.modal{background:rgba(6,8,36,.62)}
+#screen-settings .card{box-shadow:0 0 0 100vmax rgba(6,8,36,.45),0 18px 60px rgba(0,0,0,.5)}
+/* Options: card viewport ke andar, Done hamesha dikhe (sticky bottom) */
+#screen-settings{padding:10px 10px calc(12px + env(safe-area-inset-bottom))}
+#screen-settings .card{max-height:calc(100dvh - 96px);padding:16px 18px}
+#screen-settings label{margin:9px 0}
+#screen-settings .avatar-preview{width:92px;height:92px}
+#optionsDone{position:sticky;bottom:0;margin:10px 0 0;z-index:2;
+box-shadow:0 -10px 24px rgba(10,12,44,.55)}
+body.test-mode #screen-settings .card{max-height:calc(100dvh - 132px)}
+/* winner rest rows: score ke saath unit, kata nahi */
+.victory-rest{width:100%}
+.victory-rest>div{gap:12px}
+.victory-rest .rest-score{flex:none;white-space:nowrap;color:var(--gold);font-weight:900}
+.victory-rest .rest-name{min-width:0;overflow-wrap:anywhere;text-align:left}
+@media(max-width:700px){
+/* screen height: topnav+padding ke baad bottom cut band */
+#screen-game{height:calc(100dvh - 72px)}
+body.test-mode #screen-game{height:calc(100dvh - 108px)}
+/* canvas bada: dark margins kam, toolbar+panels ko jagah bachi */
+#screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+height:min(calc((100vw - 24px)*.75),calc(100dvh - 440px));min-height:120px}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{
+height:min(calc((100vw - 24px)*.75),calc(100dvh - 385px));min-height:140px}
+body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+height:min(calc((100vw - 24px)*.75),calc(100dvh - 476px))}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
+height:min(calc((100vw - 24px)*.75),calc(100dvh - 421px))}
+/* Players/Chat: row cut nahi, list/chat andar scroll, Guess hamesha dikhe */
+.game-grid{grid-template-rows:auto minmax(150px,1fr)}
+.players-panel,.chat-panel{min-height:0;overflow:hidden}
+.players-list{min-height:0;overflow-y:auto;scrollbar-width:thin}
+.player-row{min-height:40px;flex:none}
+.chat-wrap{min-height:0}.chat-box{min-height:0;overflow-y:auto}
+.guess-form{flex:none}
+/* lobby: labels wrap/tiny band — label fixed width, bada font, value poori */
+#screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+grid-template-rows:minmax(0,1fr) 132px}
+.settings-grid label{font-size:11px;letter-spacing:0;line-height:1.2;min-height:46px}
+.settings-grid label>span,.settings-grid label{min-width:0}
+.glass-select-btn{font-size:14px}
+.settings-grid .custom-words{min-height:46px}
+.settings-grid .custom-words summary{font-size:13px}
+.lobby-head h2{font-size:18px}
+.lobby-actions .big-btn{min-height:44px}}
+@media(max-width:380px){
+.settings-grid label{font-size:10px;padding:5px 6px;gap:5px}
+.glass-select-btn{font-size:13px;padding:7px 6px}
+.settings-grid .custom-words summary{font-size:12px}}
+@media(max-width:700px) and (max-height:680px){
+#screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+grid-template-rows:minmax(0,1fr) 118px}
+.settings-grid label,.settings-grid .custom-words{min-height:44px}}
+.settings-grid .set-label{flex:0 0 56px;min-width:0;line-height:1.2}
+@media(max-width:380px){.settings-grid .set-label{flex-basis:48px}}

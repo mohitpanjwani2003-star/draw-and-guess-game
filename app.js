@@ -5464,7 +5464,7 @@ function renderOverlay(s){
         '<div class="victory-points">'+top.score+' points</div>':'')+
       '<div class="podium-stand">'+step(sorted[1],_rankOf(sorted[1]))+step(sorted[0],1)+step(sorted[2],_rankOf(sorted[2]))+'</div>'+
       (rest.length?'<div class="turn-points victory-rest">'+
-        rest.map(p=>`<div><span>${_noScore?'–':'#'+_rankOf(p)} ${esc(p.name)}</span><span>${p.score}</span></div>`).join('')+'</div>':'')+
+        rest.map(p=>`<div><span class="rest-name">${_noScore?'–':'#'+_rankOf(p)} ${esc(p.name)}</span><span class="rest-score">${p.score} pts</span></div>`).join('')+'</div>':'')+
       '<div class="victory-actions">'+
         '<button id="victoryAgainBtn" class="menu-btn small green" type="button">▶ Play Again</button>'+
         '<button id="victoryHomeBtn" class="menu-btn small grey" type="button">🏠 Home</button>'+
