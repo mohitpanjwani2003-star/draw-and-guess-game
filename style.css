@@ -1296,3 +1296,42 @@ text-overflow:ellipsis;line-height:1.3}}
 width:min(100%,calc((100dvh - 420px)*4/3))}
 body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
 width:min(100%,calc((100dvh - 456px)*4/3))}}
+
+/* ===== BUILD 445: Room Lobby settings cut/overlap pakka fix =====
+   Mohit phone photo: DRAW TIME value chhupa, GAME MODE/WORD COUNT/
+   HINTS gayab, Custom words settings par chadha. Root cause: lobby
+   flex column me settings-grid shrink ho raha tha, andar ke tiles
+   overflow karke agle block par chadh rahe the. Ab lobby ke har
+   block ki natural height pakki, panel khud scroll karega, koi
+   block dusre par nahi chadhega. Glass/theme waisa hi. */
+#screen-game .canvas-panel:has(>#lobbyPanel:not(.hidden)){overflow:hidden}
+#lobbyPanel{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+scroll-padding-bottom:92px;-webkit-overflow-scrolling:touch}
+#lobbyPanel>*{flex:0 0 auto;min-height:0}
+#lobbyPanel .settings-grid{display:grid;flex:0 0 auto;height:auto;
+grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
+min-width:0;min-height:52px;height:auto;overflow:visible;box-sizing:border-box}
+#lobbyPanel .settings-grid>label{display:flex;flex-direction:row;
+align-items:center;gap:6px;padding:6px 7px}
+#lobbyPanel .settings-grid .set-label{flex:0 1 58px;min-width:0;
+white-space:normal;overflow:visible;line-height:1.15}
+#lobbyPanel .settings-grid .glass-select{flex:1 1 auto;min-width:0}
+#lobbyPanel .settings-grid .custom-words{grid-column:span 1;
+display:flex;flex-direction:column;justify-content:center;padding:6px 8px}
+#lobbyPanel .settings-grid .custom-words[open]{grid-column:1/-1}
+#lobbyPanel .settings-grid .custom-words summary{min-height:40px;
+display:flex;align-items:center;white-space:normal;line-height:1.2}
+#lobbyPanel .lobby-mode-note{flex:0 0 auto}
+#lobbyPanel .lobby-actions{position:sticky;bottom:0;z-index:4;flex:0 0 auto;
+margin-top:2px}
+@media(max-width:380px){
+#lobbyPanel .settings-grid{gap:6px}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{min-height:50px}
+#lobbyPanel .settings-grid .set-label{flex-basis:50px;font-size:9px}
+#lobbyPanel .settings-grid>label{padding:5px 6px;gap:5px}}
+@media(min-width:701px){
+#lobbyPanel .settings-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#lobbyPanel .settings-grid>label{flex-direction:column;align-items:stretch}
+#lobbyPanel .settings-grid .set-label{flex:none}
+#lobbyPanel .settings-grid .custom-words{grid-column:span 1}}
