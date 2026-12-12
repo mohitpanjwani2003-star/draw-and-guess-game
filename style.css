@@ -3957,3 +3957,40 @@ top:calc(152px + env(safe-area-inset-top));max-width:240px}}
 @media(max-height:430px) and (orientation:landscape){
 #secretWordBanner{top:calc(104px + env(safe-area-inset-top));
 max-width:min(38vw,210px);font-size:12px}}
+
+/* BUILD529 Mohit: Players/Chat height fix mat karo — phone height
+   ke hisaab se auto set ho. Fixed px clamp hata diya: panel grid row
+   ki poori height lega, cap sirf phone height ka hissa (svh), andar
+   scroll barkarar. Chhota phone cap chhota, bada phone cap bada.
+   Glass20 blur40 same, Guess bar untouched. */
+@media(max-width:700px) and (orientation:portrait){
+#screen-game .players-panel,#screen-game .chat-panel,
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,
+body.in-lobby #screen-game:has(.custom-words[open]) .players-panel,
+body.in-lobby #screen-game:has(.custom-words[open]) .chat-panel,
+body.in-lobby #screen-game:has(#setCustomWords:focus) .players-panel,
+body.in-lobby #screen-game:has(#setCustomWords:focus) .chat-panel{
+height:100%!important;min-height:0!important;max-height:34svh!important;
+align-self:stretch;overflow:hidden!important}
+#screen-game .players-list{flex:1 1 auto;min-height:0;
+overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+#screen-game .chat-wrap{flex:1 1 auto;min-height:0}
+#screen-game .chat-box{flex:1 1 auto;min-height:0;max-height:none!important;
+overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:749px){
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{max-height:26svh!important}
+body:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 300px - 26svh)*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100svh - 200px - 26svh)*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 348px - 26svh)*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100svh - 248px - 26svh)*4/3))!important}}
+@media(max-width:700px) and (orientation:landscape){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+height:100%!important;min-height:0!important;max-height:52svh!important;
+align-self:stretch;overflow:hidden!important}}
