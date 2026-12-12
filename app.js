@@ -1959,7 +1959,7 @@ function clearRoomUrlParam(){
 function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */const _leaveMirrorWanted=_cleanMirrorWanted([...secretMirrorWanted]); /* BUILD565 migrate payload ke liye clear se pehle capture */
   if(!_aoRetrying)_clearAoRetry(); /* BUILD 474 manual leave/cancel = retry band */
   try{Object.keys(_guessCooldown).forEach(k=>delete _guessCooldown[k]);Object.keys(_secretCooldown).forEach(k=>delete _secretCooldown[k])}catch(e){} /* BUILD 404 cooldown map hamesha badhta rehta tha */
-  _secretOffLocal=false;_secretOnLocal=false;window._pendingSecret=null;window._secretSeen=null;try{secretMirrorConns.clear();secretMirrorWanted.clear()}catch(e){} /* BUILD 477 purani room ka secret mirror nayi room me word leak karta tha */ try{_choosingWaitTries=0;_skipReconnectWait=false;_migrationPendingUntil=0;ratedThisTurn=null;_lastRateAt=0;_lastBackupSeq=0;hostBackup=null;creatorMigratePayload=null;clearTimeout(_kickRecheckTimer)}catch(e){} /* BUILD 477 per-room state agli room me na ghuse */ /* BUILD 392 nayi room me purana Off chipka na rahe */
+  _secretOffLocal=false;_secretOnLocal=false;window._pendingSecret=null;window._pendingBlueprint=null;window._secretSeen=null; /* audit: pending blueprint agli room me replay na ho */try{secretMirrorConns.clear();secretMirrorWanted.clear()}catch(e){} /* BUILD 477 purani room ka secret mirror nayi room me word leak karta tha */ try{_choosingWaitTries=0;_skipReconnectWait=false;_migrationPendingUntil=0;ratedThisTurn=null;_lastRateAt=0;_lastBackupSeq=0;hostBackup=null;creatorMigratePayload=null;clearTimeout(_kickRecheckTimer)}catch(e){} /* BUILD 477 per-room state agli room me na ghuse */ /* BUILD 392 nayi room me purana Off chipka na rahe */
   try{if(typeof bpHide==='function')bpHide()}catch(e){} /* BUILD 362 purana 6789 blueprint agli room me na aaye */
   try{clearTimeout(_hostSnapTimer);_hostSnapTimer=null;clearTimeout(_profileSyncTimer);clearTimeout(window._cwBc)}catch(e){} /* audit: snapshot/profile/custom-words timer purani room se nayi room me na fire hon */
   try{if(flushTimer){clearTimeout(flushTimer);flushTimer=null}drawing=false;pendingPts=[];lastPt=null;_activePointerId=null;_syncSig='';_syncAt=0;_finalSyncKey=''}catch(e){} /* audit: stroke held karke leave karne par nayi room me drawing=true atka rehta tha, pehla stroke block */
@@ -4019,10 +4019,16 @@ function guestOnData(data,conn){
      if(isMirrorTab&&!_wasMirror&&(micOn||deafened||localStream)&&typeof cleanupVoice==='function')cleanupVoice()} /* BUILD 474 mirror bante hi mic/deafen stuck na rahe, pending mic gen bhi cancel */
     if(state&&state.youId)myId=state.youId;
     if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
-    renderState(state);if(window._pendingSecret&&state&&(window._pendingSecret.turnSeq||0)===(state.turnSeq||0)&&(window._pendingSecret.gameId||null)===(state.gameId||null)){const _ps=window._pendingSecret;window._pendingSecret=null;guestOnData(_ps,conn)}else if(window._pendingSecret&&state&&(window._pendingSecret.turnSeq||0)<(state.turnSeq||0))window._pendingSecret=null}
+    renderState(state);if(window._pendingSecret&&state&&(window._pendingSecret.turnSeq||0)===(state.turnSeq||0)&&(window._pendingSecret.gameId||null)===(state.gameId||null)){const _ps=window._pendingSecret;window._pendingSecret=null;guestOnData(_ps,conn)}else if(window._pendingSecret&&state&&(window._pendingSecret.turnSeq||0)<(state.turnSeq||0))window._pendingSecret=null;
+    if(window._pendingBlueprint&&state){const _pb=window._pendingBlueprint; /* audit: queued 6789 blueprint drawing-state se pehle (multi-broker reorder) aaye to canDraw=false par chup-chaap drop ho jata tha, drawer ko 6789 dobara likhna padta tha — secret jaisa pending+replay */
+      if((_pb.gameId==null||(_pb.gameId||null)===(state.gameId||null))&&(_pb.turnSeq||0)===(state.turnSeq||0)){
+        if(state.phase==='drawing'&&state.drawerId===myId){window._pendingBlueprint=null;if(typeof _pb.word==='string'&&_pb.word)bpToggle(_pb.word.slice(0,40))}
+        else if(state.phase!=='choosing')window._pendingBlueprint=null;
+      }else if((_pb.turnSeq||0)<(state.turnSeq||0))window._pendingBlueprint=null}}
   else if(data.type==='secret-cooldown'){if(data.code!=='6789'&&window._secretPendingPrev!==undefined){_secretOffLocal=window._secretPendingPrev;window._secretPendingPrev=undefined;_secretOnLocal=!!window._secretPendingOn&&!_secretOffLocal;window._secretPendingOn=undefined}} /* BUILD538 */
   else if(data.type==='secret-off-rejected'){_secretOffLocal=false;_secretOnLocal=true;const _sb=$('secretWordBanner');if(_sb)_sb.classList.remove('hidden')} /* BUILD555 */
   else if(data.type==='secret-word'){
+    if(!state){window._pendingSecret=data;return} /* audit: pehle state se pehle secret aaye to banner _secretTurnKey='' ke saath dikhkar renderState mismatch par hide ho jata tha, poora turn reveal gayab — state aane par replay */
     if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0))){if((data.turnSeq||0)>(state.turnSeq||0))window._pendingSecret=data; /* BUILD558 multi-broker reorder: secret state se pehle aaye to turn bhar banner gayab tha */ return;}
     if(!_secretSeqOk(data))return;lastHostPong=Date.now();if(hostLostSince)cancelHostLost();window._secretPendingPrev=undefined; /* BUILD 474 purane turn ka word naye turn par na dikhe */
     _secretOnLocal=true; /* BUILD539 */ if(_secretOffLocal)return; /* FINAL Off ke baad stale resend ignore, 12345 dobara likhne par hi on */
@@ -4041,7 +4047,13 @@ function guestOnData(data,conn){
       b.classList.remove('hidden');
     }
   }
-  else if(data.type==='blueprint'){if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0)))return;lastHostPong=Date.now();if(hostLostSince)cancelHostLost();if(typeof data.word==='string'&&data.word)bpToggle(data.word.slice(0,40))} /* BUILD 474 stale blueprint drop */
+  else if(data.type==='blueprint'){
+    if(typeof data.word!=='string'||!data.word)return;
+    if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0))){if((data.turnSeq||0)>(state.turnSeq||0))window._pendingBlueprint=data; /* audit: future-turn blueprint reorder par drop nahi, pending */ return} /* BUILD 474 stale blueprint drop */
+    lastHostPong=Date.now();if(hostLostSince)cancelHostLost();
+    if(state&&state.phase==='drawing'&&state.drawerId===myId){window._pendingBlueprint=null;bpToggle(data.word.slice(0,40))}
+    else if(!state||(state.phase==='choosing'&&state.drawerId===myId))window._pendingBlueprint=data; /* audit: queued 6789 ka blueprint drawing-state se pehle aaye to pending, state aate hi replay (upar) */
+  }
   else if(data.type==='secret-word-off'){if(!data.stale&&!_secretSeqOk(data))return;window._pendingSecret=null;window._secretPendingPrev=undefined;window._secretPendingOn=undefined;if(!data.stale) /* BUILD556 stale pending clear */{_secretOffLocal=true;_secretOnLocal=false} /* BUILD538 */ /* BUILD 467 typed toggle par bhi Off stick; stale-banner clear (revive, word abhi chosen nahi) stick nahi */
     const b=$('secretWordBanner');if(b)b.classList.add('hidden');
   }
