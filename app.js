@@ -1231,6 +1231,7 @@ function bindMqttHostClient(client){
         let env=null;try{env=JSON.parse(payload.toString())}catch(e){return}
         if(!env||!env.msg||mqttSeen(env.mid))return;
         if(topic===mqttBase()+'/host'){handleHostHeartbeat(env.msg);return}
+        if(topic.indexOf(mqttBase()+'/to-host/')!==0)return; /* audit: leave ke baad 2.1s zinda purane MQTT client ka dusri room ka join nayi room me ghus jata tha */
         if(typeof env.from!=='string'||env.from==='__proto__'||env.from==='constructor'||env.from==='prototype'||!/^[A-Za-z0-9_-]{1,64}$/.test(env.from))return; /* BUILD481 proto id maps todta tha */
         let conn=mqttHostConns[env.from];
         if(!conn||conn._closed){
@@ -1312,6 +1313,7 @@ function startMqttGuest(force){
         let env=null;try{env=JSON.parse(payload.toString())}catch(e){return}
         if(!env||!env.msg||mqttSeen(env.mid))return;
         if(topic===mqttBase()+'/host'){handleHostHeartbeat(env.msg);return}
+        if(topic!==mqttBase()+'/to-guest/'+guestId)return; /* audit: purani room ka MQTT data nayi room me na aaye */
         conn.emit('data',env.msg);
       });
     },()=>{
@@ -1509,8 +1511,8 @@ function startHostPeer(attempt){
     myId=id;
     confirmHostRoom(false);
   });
-  p.on('connection',conn=>hostOnConnection(conn));
-  p.on('call',call=>answerVoice(call));
+  p.on('connection',conn=>{if(p._dgStale){try{conn.close()}catch(e){}return}hostOnConnection(conn)}); /* audit: delayed-destroy purana peer nayi room me purane guest ka join na le */
+  p.on('call',call=>{if(p._dgStale){try{call.close()}catch(e){}return}answerVoice(call)});
   p.on('disconnected',()=>{if(peer===p&&inRoom&&!intentionalLeave){
     setConnStatus('🔄 Reconnecting…');try{p.reconnect()}catch(e){}
     setTimeout(()=>{if(peer===p&&!p.disconnected)setConnStatus('')},3000)}});
@@ -1710,7 +1712,7 @@ function startGuestPeer(){
     if(peer===p&&inRoom&&!intentionalLeave){setConnStatus('🔄 Reconnecting…');
       try{p.reconnect()}catch(e){scheduleGuestReconnect()}}
   });
-  p.on('call',call=>answerVoice(call));
+  p.on('call',call=>{if(p._dgStale){try{call.close()}catch(e){}return}answerVoice(call)}); /* audit: purani room ki voice call nayi room me answer na ho */
   p.on('error',e=>{
     if(peer!==p)return;
     if(e&&e.type==='peer-unavailable'){
@@ -1909,6 +1911,7 @@ function leaveRoom(silent){
   setConnStatus('');
   if(typeof cleanupVoice==='function')cleanupVoice();
   [mqttGuestConn,peerGuestConn].forEach(c=>{if(c)clearInterval(c._joinTimer)});
+  [..._oldGuestConns,...Object.values(mqttHostConns),...mirrorConns,hostConn,mqttGuestConn,peerGuestConn].forEach(c=>{if(c)c._dgStale=true});if(_oldPeer)_oldPeer._dgStale=true; /* audit: delayed close (1.9s) ke dauraan purani conn/peer ka data nayi room me na aaye */
   guestConns={};mirrorConns=[];hostConn=null;peer=null;peerGuestConn=null;
   clearPublicRoom();roomPublic=false;
   /* Migration/leave message flush hone do, phir MQTT band karo. */
@@ -2217,7 +2220,7 @@ function revivePlayer(p){ /* BUILD 312 ping/adopt revive bhi join wala cap + ord
   return true;
 }
 function hostOnData(conn,data){
-  if(!state||!data)return;
+  if(!state||!data||(conn&&conn._dgStale))return; /* audit: leave/promote ke baad delayed-close purani conn ka data nayi room/host state me na ghuse (send phir bhi chalega, migrate resend ke liye) */
   if(data.type!=='join'&&(kickedKeys.has(conn._playerId)||kickedKeys.has(conn.peer)))return; /* BUILD 476 kick ke 300ms me guess/draw/chat band */
   lastSeenAt[conn._playerId||conn.peer]=Date.now();
   if(data.type==='ping'){ /* BUILD 291: wapas aaya player ping karta raha par 60s grace timer use kick kar deta tha, lobby freeze */
@@ -2889,6 +2892,7 @@ function startChoosing(keepRefresh){ /* BUILD 364 choosing-repair me drawer ko d
   while(state.turnIdx<state.order.length&&(!playerById(state.order[state.turnIdx])||playerById(state.order[state.turnIdx]).connected===false))state.turnIdx++;
   if(state.turnIdx>=state.order.length){nextRoundOrPodium();return}
   state.drawerId=state.order[state.turnIdx];
+  if(pendingBlueprintDrawer&&pendingBlueprintDrawer!==state.drawerId){pendingBlueprintDrawer=null;pendingBlueprintConn=null} /* audit: repair/skip se drawer badle to purane drawer ki queued 6789 uske agle turn par auto-blueprint de deti thi */
   {const _dp=playerById(state.drawerId);const _dk=_dp?(normalizeShortCode(_dp.friendCode)||_dp.id):'';state.drawnKeys=state.drawnKeys||[];if(_dk&&!state.drawnKeys.includes(_dk))state.drawnKeys.push(_dk)} /* BUILD 294: leave+rejoin par dusra turn nahi */
   state.turnSeq=(state.turnSeq||0)+1; /* BUILD 312 har turn ki alag pehchan */
   state.phase='choosing';state.word=null;state.guessed=[];state._turnGuesserTotal=state.players.filter(pl=>pl.id!==state.drawerId&&pl.connected!==false).length; /* BUILD 418 drawer fraction denominator turn-start par freeze — bina guess disconnect/leave wale denominator se gayab hokar drawer points inflate karte the */state.turnPoints={};state._tpNames={};state._tpAvatars={};state._tpSettled={};state.revealed=[];state.rated={}; /* BUILD 324 */
@@ -3084,7 +3088,7 @@ function handleGuess(p,text,replyConn){
     const _msg={kind:'guess',name:p.name,text:text,fromId:p.id,quietFor:_fb?p.id:undefined};
     Object.entries(guestConns).forEach(([id,c])=>{if(_ids.includes(id)){try{c.send({type:'chat',msg:_msg})}catch(e){}}});
     secretMirrorConns.forEach(c=>{try{c.send({type:'chat',msg:_msg})}catch(e){}}); /* BUILD 423 secret mirror ko sirf apni chat milti thi, drawer/guessed ki nahi */
-    if(_ids.includes(myId)){addChat(_msg);mirrorConns.forEach(c=>{if(c!==replyConn||!secretMirrorConns.has(c)){try{c.send({type:'chat',msg:_msg})}catch(e){}}})} /* BUILD 419 host mirror tab ko restricted chat nahi milti thi, dono tab desync */
+    if(_ids.includes(myId))addChat(_msg); /* audit: restricted drawer/guessed/secret chat non-secret mirror (guesser spectator) ko leak hoti thi; secret mirror ko upar wala loop pehle hi bhejta hai */
   }else broadcastChat({kind:'guess',name:_displayName(p.name),text:text,fromId:p.id,quietFor:_fb?p.id:undefined});
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&state.word&&!(state.endsAt&&Date.now()>=state.endsAt)&&
      editDistance(_normGuess.replace(/ /g,''),_wordNorm.replace(/ /g,''))===1){
@@ -3541,15 +3545,15 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
   isHost=true;roomConfirmed=true;roomPublic=!!(state&&state.publicRoom);myHostStartedAt=Date.now();
   /* Guest transports band, host transports chalu (usi room code par,
      isliye purana link/code hi kaam karega). */
-  const _oldPeer=peer;peer=null;
+  const _oldPeer=peer;peer=null;if(_oldPeer)_oldPeer._dgStale=true;
   const _hadMic=micOn,_hadDeafen=deafened;
   if(typeof cleanupVoice==='function')cleanupVoice();
   if(_hadMic||_hadDeafen)toast('You are the new host — mic'+(_hadDeafen?' and deafen':'')+' turned off, tap mic to talk again'); /* BUILD 401 silent kill */
-  [mqttGuestConn,peerGuestConn].forEach(c=>{if(c){clearInterval(c._joinTimer);try{c.close()}catch(e){}}});
+  [mqttGuestConn,peerGuestConn,hostConn].forEach(c=>{if(c){c._dgStale=true;clearInterval(c._joinTimer);try{c.close()}catch(e){}}}); /* audit: purane host ka delayed room-closed/chat naye host ko na mare */
   hostConn=null;peerGuestConn=null;mqttGuestConn=null;
   mqttGuestClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttGuestClients=[];
   mqttGuestActive=false;mqttGuestTried=false;
-  guestConns={};mirrorConns=[];graceTimers={};lastSeenAt={};
+  guestConns={};mirrorConns=[];Object.values(graceTimers).forEach(t=>clearTimeout(t));graceTimers={};lastSeenAt={};
   if(_oldPeer)try{_oldPeer.destroy()}catch(e){}
   saveActiveRoomSession(true);saveRecentJoinCode(roomCode);
   setRoomConfirmed(true);setConnStatus('');setRoomBusy(false);
@@ -3633,7 +3637,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
 
 /* ---------- guest ---------- */
 function guestOnData(data,conn){
-  if(!data)return;
+  if(!data||(conn&&conn._dgStale))return; /* audit: purani room/host ki delayed conn nayi room ko state/chat/kicked na bheje */
   if(isHost&&(data.type==='state'||data.type==='joined'||data.type==='tick'))return; // purane host ka data ignore
   if(data.type==='host-migrate'){if(!data.state||!Array.isArray(data.state.players))return; /* malformed migrate promote crash/freeze na kare */ if((data.epoch||0)&&data.epoch<=knownHostEpoch)return; /* stale/duplicate migrate split-brain na banaye */ if(isHost&&(data.epoch||0)<=hostEpoch)return; /* BUILD 427 resend duplicate promote na kare */ if(data.actionsSeq)actionsSeq=Math.max(actionsSeq,data.actionsSeq);promoteToHost(data.state,data.secretKeys,data.epoch,data.actions,data.pendingBlueprintDrawer,data.kickedKeys,data.kickVotes);return} /* BUILD 412 */
   if(data.type==='host-changing'){
@@ -4982,22 +4986,23 @@ function bpArtFor(word){
     if(/ies$/.test(base))cands.push(base.slice(0,-3)+'y');
     if(/es$/.test(base))cands.push(base.slice(0,-2));
     if(/s$/.test(base)&&!/ss$/.test(base))cands.push(base.slice(0,-1));
-    let hex=null;for(const c of cands){if(m[c]){hex=m[c];break}}
-    if(!hex){const en=bpEnglishFor(word);if(en)hex=m[en.toLowerCase()]}
+    const _ownHex=(o,k)=>{const v=o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:null;return typeof v==='string'&&/^[0-9A-F-]+$/i.test(v)?v:null}; /* audit: custom 'constructor'/'toString' par proto function hex bankar invalid SVG URL banta tha, template fallback bhi rukta tha */
+    let hex=null;for(const c of cands){hex=_ownHex(m,c);if(hex)break}
+    if(!hex){const en=bpEnglishFor(word);if(en)hex=_ownHex(m,en.toLowerCase())}
     /* BUILD 328: 62 pool words + custom multi-word ('hot air balloon',
        'red car') polygon fallback par girte the. Synonym/part-word se
        asli OpenMoji art lao — aakhri meaningful word pehle try karo. */
     const _syn={fridge:'1F9CA',refrigerator:'1F9CA',fan:'1FAAD',waterfall:'1F30A',
         ostrich:'1F9A9',postman:'1F4EE',safari:'1F3DC',labyrinth:'1F9ED',table:'1FA91'};
-    if(!hex&&_syn[base])hex=_syn[base]; /* BUILD 378 asli art wale 8 word template guard se pehle mare ja rahe the */
-    if(!hex&&BP_TEMPLATES[base.replace(/[^a-z]/g,'')])return null; /* BUILD 374 exact template hai to galat part-word art nahi (onion rings->ring, snow globe->earth, hot air balloon->party balloon) */
+    if(!hex)hex=_ownHex(_syn,base); /* BUILD 378 asli art wale 8 word template guard se pehle mare ja rahe the */
+    if(!hex&&Object.prototype.hasOwnProperty.call(BP_TEMPLATES,base.replace(/[^a-z]/g,'')))return null; /* BUILD 374 exact template hai to galat part-word art nahi (onion rings->ring, snow globe->earth, hot air balloon->party balloon) */
     if(!hex){
       if(false){}
       else{
         const _parts=base.split(' ').filter(w=>w.length>=3&&!['the','and','with','for'].includes(w));
         for(let i=_parts.length-1;i>=0&&!hex;i--){
           const w=_parts[i];
-          hex=m[w]||_syn[w]||(w.endsWith('s')?m[w.slice(0,-1)]:null)||null;
+          hex=_ownHex(m,w)||_ownHex(_syn,w)||(w.endsWith('s')?_ownHex(m,w.slice(0,-1)):null);
         }
       }
     }
