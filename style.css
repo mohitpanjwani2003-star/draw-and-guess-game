@@ -1553,3 +1553,41 @@ body.in-lobby .lobby-panel{background-color:rgba(35,42,98,.30)!important}
 /* Mohit: popup khule to peeche home glass na dikhe, double glass band */
 body:has(.home-popup:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
 body:has(.modal:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
+}
+/* ===== BUILD 451: keyboard-open phone layout (Mohit photo) =====
+   Root cause: canvas width 100svh-452px tha; keyboard khulte hi
+   webview height ~450px, width negative -> canvas gayab, Good/Bad
+   left cut, Players/Chat crush. Ab layout sirf WIDTH se: canvas
+   container-width se, page scroll (glass andar scroll nahi),
+   keyboard se koi size nahi badlega. */
+:root{--dg-glass-tint:rgba(35,42,98,.18);--dg-inner-bg:rgba(255,255,255,.08);
+--dg-glass-border:rgba(255,255,255,.36);--dg-inner-border:rgba(255,255,255,.26)}
+body.in-lobby .lobby-panel{background-color:rgba(35,42,98,.16)!important}
+.modal-card{background-color:rgba(28,34,92,.55)!important}
+@media(max-width:700px){
+html,body{overflow-y:auto;overflow-x:hidden}
+#screen-game{height:auto!important;min-height:0;padding-bottom:70px}
+#screen-game .game-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+grid-template-rows:auto auto!important;grid-template-areas:"canvas canvas" "players chat"!important;
+flex:none;height:auto}
+#screen-game .canvas-panel{grid-area:canvas;overflow:visible;min-height:0}
+#screen-game .canvas-wrap,#screen-game:has(#toolbar:not(.hidden)) .canvas-wrap,
+#screen-game:has(#toolbar.hidden) .canvas-wrap,
+body.test-mode #screen-game .canvas-wrap{
+width:min(100%,560px)!important;max-width:100%;aspect-ratio:4/3;height:auto!important;
+min-height:0;margin-inline:auto;position:relative}
+#screen-game canvas#board{width:100%!important;height:100%!important;display:block}
+/* Good/Bad canvas ke andar top-right corner, compact, cut nahi */
+#screen-game .canvas-wrap .rate-box{position:absolute!important;top:6px;right:6px;left:auto;
+z-index:6;display:flex;gap:5px;max-width:calc(100% - 12px)}
+#screen-game .canvas-wrap .rate-box button{width:auto;min-width:0;min-height:36px;
+padding:6px 10px;font-size:13px;white-space:nowrap;border-radius:999px}
+/* Players/Chat: natural height, page scroll; rows full-width stack */
+#screen-game .players-panel,#screen-game .chat-panel{height:auto!important;min-height:190px;
+overflow:visible}
+#screen-game .players-list{overflow:visible;flex:none;display:flex;flex-direction:column;gap:5px}
+#screen-game .player-row{width:100%;max-width:100%;box-sizing:border-box;flex:none}
+#screen-game .chat-wrap{flex:none;min-height:0}
+#screen-game .chat-box{overflow:visible;max-height:none}
+body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel{height:auto!important;min-height:190px}
+}
