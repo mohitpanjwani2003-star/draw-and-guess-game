@@ -2148,3 +2148,29 @@ overflow-wrap:anywhere;word-break:break-word;line-height:1.2}
 .guess-form .small-btn{padding:8px 10px;font-size:13px}
 #screen-settings .card{width:94vw;padding:14px}
 #screen-settings h2{font-size:23px}}
+
+/* BUILD 471 audit layout: tablet side-by-side, landscape canvas wide,
+   solid bars glass, chat page-scroll, tablet settings, fold footer */
+@media(min-width:701px) and (max-width:1100px) and (orientation:portrait){
+#screen-game .game-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+grid-template-rows:auto minmax(180px,1fr)!important;
+grid-template-areas:"canvas canvas" "players chat"!important}
+#lobbyPanel .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#lobbyPanel .settings-grid .custom-words[open]{grid-column:1/-1!important}}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+#screen-game .game-grid{grid-template-columns:minmax(0,1fr) clamp(220px,34vw,300px)!important;
+grid-template-rows:minmax(0,1fr) auto!important;
+grid-template-areas:"canvas chat" "players chat"!important}}
+.glass-select-menu,.toast{background:rgba(88,60,180,.55)!important;
+-webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+backdrop-filter:blur(28px) saturate(180%)!important}
+@media(max-width:700px){
+body.in-game-screen>.guess-form,body.in-game-screen .guess-form{
+background:rgba(88,60,180,.55)!important;
+-webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+backdrop-filter:blur(28px) saturate(180%)!important}
+#screen-game .chat-box{max-height:none!important;overflow:visible!important}}
+.victory-actions{background:linear-gradient(180deg,transparent,rgba(88,60,180,.35))!important}
+@media(max-width:319px){
+.site-links{flex-wrap:wrap!important;white-space:normal!important;
+width:94vw!important;max-width:94vw!important;overflow:visible!important}}
