@@ -4185,3 +4185,29 @@ body:not(.in-lobby) #screen-game .chat-panel{align-self:start!important}
 #screen-game .players-list .player-row .speech{right:auto;width:76px}
 @media(max-width:700px){
 #screen-game .players-list .player-row .speech{width:68px}}
+
+/* BUILD536 checker + audit fixes.
+   Footer truncate band, music home par dikhe, Need note overlap band,
+   Players/Chat barabar auto height, rank/badges fixed, double glass tint
+   band, speech avatar na dhake. Glass20 blur40, Guess untouched. */
+.site-links{max-width:calc(100vw - 16px)!important;flex-wrap:wrap!important;
+justify-content:center!important;text-align:center;overflow:visible!important}
+.site-links a{white-space:nowrap}
+body.on-home #musicBtn{display:flex!important;visibility:visible!important;z-index:60!important}
+#lobbyPanel .lobby-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#lobbyPanel .lobby-actions .status{flex:1 1 120px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#lobbyPanel #startGameBtn{flex:0 1 auto;min-width:0;white-space:normal}
+@media(max-width:700px) and (orientation:portrait){
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{align-self:stretch!important}
+#screen-game .p-rank{flex:0 0 26px!important;min-width:26px!important}
+#screen-game .player-row{padding-inline:4px!important}}
+@media(min-width:701px){
+#screen-game .p-rank{flex:0 0 28px!important;min-width:28px!important}
+#screen-game .p-badges{flex:0 0 40px!important;max-width:40px!important}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:700px){
+body.in-lobby #screen-game .game-grid{grid-template-columns:clamp(160px,24vw,180px) minmax(0,1fr) clamp(176px,30vw,220px)!important}}
+#screen-game .toolbar,#lobbyPanel .lobby-actions,.overlay.victory .victory-actions{
+background-color:rgba(255,255,255,.08)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(max-width:700px){#screen-game .toolbar{background-color:rgba(88,60,180,.20)!important;backdrop-filter:blur(40px) saturate(180%)!important;-webkit-backdrop-filter:blur(40px) saturate(180%)!important}}
+#screen-game .players-list .player-row .speech{left:auto!important;right:6px!important;top:2px!important;bottom:auto!important;width:min(120px,55%)!important}
