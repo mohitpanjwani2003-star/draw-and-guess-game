@@ -5820,7 +5820,7 @@ document.addEventListener('visibilitychange',()=>{
 /* ===== BUILD 20261210-85 UI: popups on body, glass dropdowns, parallax =====
    Presentation only: room/game logic and native select values unchanged. */
 (function(){
-  document.querySelectorAll('.home-popup').forEach(function(el){document.body.appendChild(el)});
+  document.querySelectorAll('.home-popup').forEach(function(el){document.body.appendChild(el)});var _pc=document.getElementById('profileChip');if(_pc)document.body.appendChild(_pc);
 
   function enhanceSelect(select){
     if(!select||select.dataset.glassEnhanced)return;
@@ -6250,3 +6250,6 @@ document.addEventListener('visibilitychange',()=>{
   badge.style.cssText='position:fixed;right:6px;top:40px;z-index:9999;background:rgba(0,0,0,.6);color:#ffd93d;font:700 10px system-ui;padding:2px 7px;border-radius:999px;pointer-events:none';
   document.body.appendChild(badge);
 })();
+
+/* BUILD 460: iOS keyboard par guess box upar */
+(function(){try{if(!window.visualViewport)return;var f=document.getElementById('guessForm');if(!f)return;function adj(){var vv=visualViewport;var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);f.style.bottom=kb>40?(kb+6)+'px':''}visualViewport.addEventListener('resize',adj);visualViewport.addEventListener('scroll',adj)}catch(e){}})();
