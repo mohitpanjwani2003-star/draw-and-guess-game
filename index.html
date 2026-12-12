@@ -19,9 +19,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261210-404">
+<link rel="stylesheet" href="style.css?v=20261210-405">
 <script>
-window.BUILD_VERSION='20261210-404';
+window.BUILD_VERSION='20261210-405';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -30,6 +30,8 @@ window.BUILD_VERSION='20261210-404';
       .then(function(r){return r.ok?r.json():null})
       .then(function(d){
         if(!d||!d.version||d.version===window.BUILD_VERSION)return;
+        var _num=function(v){var m=/-(\d+)$/.exec(String(v));return m?+m[1]:0};
+        if(_num(d.version)<=_num(window.BUILD_VERSION))return; /* BUILD 405 purani version par reload loop band */
         /* BUILD 75: room ke andar (lobby bhi) reload kabhi nahi — host
            lobby me reload ho jaye to guest ka join fail ho jaata tha.
            Update home par aane par lagega. */
@@ -412,6 +414,6 @@ window.BUILD_VERSION='20261210-404';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">✕ Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-404"></script>
+<script src="app.js?v=20261210-405"></script>
 </body>
 </html>
