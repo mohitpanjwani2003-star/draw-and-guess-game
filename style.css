@@ -4812,3 +4812,29 @@ body.in-lobby #screen-game .chat-box{max-height:calc(34svh - 46px)!important}
 @media(max-width:319px){
 .topnav{gap:2px!important;padding-left:4px!important;padding-right:4px!important}
 .topnav .voice-btn{width:32px!important;height:32px!important;min-width:32px!important}}
+
+
+/* BUILD557 audit: tablet portrait Players/Chat square fixed glass band
+   (height auto, cap device height), narrow landscape brush clip band,
+   sticky Done glass20 blur40, Good/Bad glass20 blur40 >=701,
+   test-mode safe-area bottom. Guess untouched. */
+@media(min-width:701px) and (max-width:1100px) and (orientation:portrait){
+body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:minmax(0,1fr) auto!important}
+body:not(.in-lobby) #screen-game .players-panel,body:not(.in-lobby) #screen-game .chat-panel{
+height:auto!important;min-height:0!important;max-height:32dvh!important;align-self:stretch!important;overflow:hidden!important}
+body.in-lobby #screen-game .game-grid{align-content:start!important}}
+@media(max-width:520px) and (orientation:landscape){
+#screen-game #toolbar .brush-dot,#screen-game #toolbar .current-color{
+width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important}
+#screen-game #toolbar .brush-row{gap:6px!important}}
+#optionsDone{-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
+@media(min-width:701px){
+.rate-box button:not(.rate-sel),.blueprint-btn{background-color:rgba(58,34,140,.20)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important}}
+@media(min-width:701px){
+body.test-mode:not(.in-lobby) #screen-game{
+height:calc(100svh - 122px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+@media(max-width:700px) and (orientation:landscape){
+body.test-mode:not(.in-lobby) #screen-game{
+height:calc(100svh - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}}

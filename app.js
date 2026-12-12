@@ -937,7 +937,7 @@ function rememberScore(st,pl){
   const entry={gameId:st.gameId,uid:isShortCode(code)?code:'',name:pl.name||'',oldId:pl.id||'', /* BUILD 326 rejoin par purani id guessed/turnPoints se id se saaf ho, naam+points se nahi */
     score:pl.score||0,wins:pl.wins||0,likes:pl.likes||0,dislikes:pl.dislikes||0,
     guessedKey:(st.guessed&&st.guessed.includes(pl.id))?_tk:'',
-    ratedKey:(st.rated&&st.rated[pl.id])?_tk:'',ratedVote:(st.rated&&st.rated[pl.id])||'',tp:(st.turnPoints&&st.turnPoints[pl.id])||0,tpKey:_tk}; /* BUILD 318 rejoin overlay +0 fix */ /* BUILD 270 leave+rejoin double guess/rate nahi */
+    ratedKey:(st.rated&&st.rated[pl.id])?_tk:'',ratedVote:(st.rated&&st.rated[pl.id])||'',tp:((st.turnPoints&&st.turnPoints[pl.id])||0)+((st._tpSettled&&st._tpSettled[pl.id])||0),tpKey:_tk} /* BUILD557 settled summary points */; /* BUILD 318 rejoin overlay +0 fix */ /* BUILD 270 leave+rejoin double guess/rate nahi */
   const k1=scoreMemoryKey(pl.friendCode,pl.name); /* BUILD502 name entry same-naam bina-UID player ka score overwrite + cap waste karti thi, sirf primary key */
   if(k1){delete st.scoreMemory[k1];st.scoreMemory[k1]=entry} /* BUILD508 update par recency refresh, active entry evict na ho */
   const _mk=Object.keys(st.scoreMemory);while(_mk.length>64)delete st.scoreMemory[_mk.shift()]; /* BUILD493 scoreMemory unbounded band, newest rakho */
@@ -2693,7 +2693,7 @@ function hostOnData(conn,data){
       if(p._micAt&&_mn-p._micAt<800){ /* BUILD522 voiceId badal-badal kar throttle bypass band */ /* BUILD 312 throttle par drop nahi, latest state queue — badge stale rehta tha */
         clearTimeout(p._micTimer);p._micTimer=setTimeout(()=>{if(state&&playerById(p.id)===p&&(p.mic!==_mic||p.voiceId!==_vid)){p._micAt=Date.now();p.mic=_mic;p.voiceId=_vid;broadcastState()}},850);return}
       p._micAt=_mn;p.mic=_mic;p.voiceId=_vid;broadcastState()}} /* BUILD 294 mic toggle spam */
-  else if(data.type==='profile'){if(state&&state._creatorReclaiming)return; /* BUILD553 mirror tab profile edit success dikhkar chup-chaap ignore hota tha; deferral/leak rules primary jaise hi */ /* BUILD522 ping/profile resync baad me self-heal */ /* BUILD498 mirror tab host profile badalna band */ const _now2=Date.now();
+  else if(data.type==='profile'){if(conn._mirror)return; /* BUILD557 mirror host profile na badle */ if(state&&state._creatorReclaiming)return; /* BUILD553 mirror tab profile edit success dikhkar chup-chaap ignore hota tha; deferral/leak rules primary jaise hi */ /* BUILD522 ping/profile resync baad me self-heal */ /* BUILD498 mirror tab host profile badalna band */ const _now2=Date.now();
     const _applyProf=()=>{if(!state||playerById(p.id)!==p)return;p._profAt=Date.now();
       if((state.phase==='choosing'||state.phase==='drawing')&&(p.id===state.drawerId||state.guessed.includes(p.id)||_isEverSecret(p,p.friendCode||p.id)||_nameLeaksWord(data.name))){p._pendingProfile= /* BUILD513 off ke baad photo/name leak band */{name:String(data.name||'').slice(0,16),avatar:cleanAvatar(data.avatar)} /* BUILD505 raw bada avatar host state/snapshot me na ghuse */;return} /* BUILD500 12345 holder rename/avatar se hint leak band, drawer/guessed jaisa defer */ /* BUILD 317/392 rename hint-leak defer */
       const _n=String(data.name||'').replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim().slice(0,16);if(_n)p.name=_n;delete p._pendingProfile; /* BUILD 477 */if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()};
@@ -2954,10 +2954,11 @@ function _modePools(){
   const _isEn=!state.settings.language||state.settings.language==='English';
   if(_isEn)return{easy:EASY_WORDS,medium:WORDS.filter(w=>!EASY_WORDS.includes(w)&&!MEDIUM_HARD_WORDS.has(w)),hard:HARD_WORDS.concat([...MEDIUM_HARD_WORDS])}; /* BUILD527 hard words Medium me nahi, Hard pool me */
   const _langPool=WORDS_BY_LANGUAGE[state.settings.language]||WORDS;
-  const _excl=new Set([...MEDIUM_HARD_WORDS].map(w=>{const _i=WORDS.indexOf(w);return _i>=0?_langPool[_i]:null}).filter(Boolean)); /* BUILD527 dusri language me bhi wahi hard concept Medium/Easy se bahar */
-  const _byLen=_langPool.filter(w=>!_excl.has(w)).slice().sort((a,b)=>a.length-b.length);
-  const _t=Math.ceil(_byLen.length/3);
-  return{easy:_byLen.slice(0,_t),medium:_byLen.slice(_t,_t*2),hard:_byLen.slice(_t*2).concat([..._excl])};
+  /* BUILD557 dusri language bhi English concept index se: Easy concept
+     Medium me nahi, hard concept sirf Hard me (length-third galat tha). */
+  const _easySet=new Set(EASY_WORDS),_hardSet=new Set([...HARD_WORDS,...MEDIUM_HARD_WORDS]);
+  const _pick=_pred=>WORDS.map((w,i)=>_pred(w)?_langPool[i]:null).filter(Boolean);
+  return{easy:_pick(w=>_easySet.has(w)),medium:_pick(w=>!_easySet.has(w)&&!_hardSet.has(w)),hard:_pick(w=>_hardSet.has(w))};
 }
 function wordPool(){
   const custom=validateCustomWords(state.settings.customWords,state.settings.customOnly).words;
@@ -2965,7 +2966,7 @@ function wordPool(){
   const mode=['Easy','Medium','Hard'].includes(state.settings.gameMode)?state.settings.gameMode:'Medium';
   const _mp=_modePools();
   const base=mode==='Easy'?_mp.easy:mode==='Hard'?_mp.medium.concat(_mp.hard):_mp.medium; /* BUILD536 Medium sirf medium, easy/hard dono bahar */
-  return (custom.length>=10&&mode!=='Easy')?base.concat(custom):base; /* BUILD503 Easy me sirf easy, hard custom na ghuse */
+  return (custom.length>=10&&mode==='Hard')?base.concat(custom):base; /* BUILD557 custom sirf Hard/customOnly, Medium sirf medium */
 }
 function pickWordChoices(exclude){
   const count=3;
@@ -6095,7 +6096,7 @@ $('micBtn').onclick=async()=>{
     try{
       Object.keys(voiceOut).forEach(closeVoiceOut);_voiceRetry={};_voiceRetryUntil={}; /* BUILD 467 retry cap har mic-on fresh */
       const _micRoom=roomCode,_micIn=inRoom,_micG=_micGen; /* BUILD 307 permission pending me Leave/new room ho to mic wapas zinda na ho */
-      localStream=await acquireMic();if(!localStream||!localStream.getAudioTracks().some(t=>t.readyState==='live')){stopLocalMic();throw Object.assign(new Error('mic ended'),{name:'NotFoundError'})} /* BUILD556 permission ke beech dead track mic ON na dikhe */
+      localStream=await acquireMic();if(!localStream||!localStream.getAudioTracks().some(t=>t.readyState==='live')||!rawMicStream||!rawMicStream.getAudioTracks().some(t=>t.readyState==='live')) /* BUILD557 processed silence dead raw mic na chhupaye */{stopLocalMic();throw Object.assign(new Error('mic ended'),{name:'NotFoundError'})} /* BUILD556 permission ke beech dead track mic ON na dikhe */
       if(roomCode!==_micRoom||inRoom!==_micIn||!inRoom||_micG!==_micGen){stopLocalMic();micOn=false;updateMicBtn();return} /* BUILD 401 */
       micOn=true;try{beep(554,.08,'sine',0,.55);beep(831,.1,'sine',.08,.55)}catch(e){} /* BUILD 418 mic-on Invite notes se takrata tha */ /* BUILD 402 mic-on sound deafen-on jaisa tha */
       toast('Mic on — players can hear you');
@@ -6134,7 +6135,8 @@ function setupVoiceOut(call){
   /* Outgoing call par aayi stream KABHI play nahi: dusre ki awaaz sirf
      uski apni one-way call se aayegi, warna do copy = echo. */
   call.on('stream',()=>{delete _voiceRetry[call.peer];delete _voiceRetryUntil[call.peer]}); /* BUILD556 success par retry fresh */
-  const done=()=>{if(voiceOut[call.peer]!==call)return;delete voiceOut[call.peer];_voiceRetryUntil[call.peer]=Date.now()+((_voiceRetry[call.peer]||0)<3?1500:60000); /* BUILD556 */ /* BUILD 414 call mic-state se pehle pahunchi to reject, lobby me retry kabhi nahi — mic ON par awaaz dead */ if(micOn&&inRoom&&state&&(_voiceRetry[call.peer]||0)<3){const _pl=state.players.find(x=>x.id!==myId&&x.connected!==false&&voiceTargetId(x)===call.peer);if(_pl){_voiceRetry[call.peer]=(_voiceRetry[call.peer]||0)+1;const _vrc=roomCode,_vpid=_pl.id;setTimeout(()=>{if(micOn&&inRoom&&roomCode===_vrc&&state){const _cur=state.players.find(x=>x.id===_vpid&&x.connected!==false);if(_cur)callVoice(_cur)}},1500)}} /* leave+new room ke baad purane player ko voice call na jaye */};
+  try{const _pc2=call.peerConnection;if(_pc2)_pc2.oniceconnectionstatechange=()=>{if(_pc2.iceConnectionState==='connected'||_pc2.iceConnectionState==='completed'){delete _voiceRetry[call.peer];delete _voiceRetryUntil[call.peer]}}}catch(e){} /* BUILD557 one-way call stream nahi aata, ICE success hi reset */
+  const done=()=>{if(voiceOut[call.peer]!==call)return;delete voiceOut[call.peer];_voiceRetryUntil[call.peer]=Date.now()+((_voiceRetry[call.peer]||0)<3?1500:60000); /* BUILD556 */ /* BUILD 414 call mic-state se pehle pahunchi to reject, lobby me retry kabhi nahi — mic ON par awaaz dead */ if(micOn&&inRoom&&state){const _pl=state.players.find(x=>x.id!==myId&&x.connected!==false&&voiceTargetId(x)===call.peer);if(_pl){const _vrd=(_voiceRetry[call.peer]||0)<3?1500:60000;_voiceRetry[call.peer]=(_voiceRetry[call.peer]||0)+1;const _vrc=roomCode,_vpid=_pl.id;setTimeout(()=>{if(micOn&&inRoom&&roomCode===_vrc&&state){const _cur=state.players.find(x=>x.id===_vpid&&x.connected!==false);if(_cur)callVoice(_cur)}},_vrd) /* BUILD557 60s gate ke baad wakeup */}} /* leave+new room ke baad purane player ko voice call na jaye */};
   call.on('close',done);call.on('error',done);
 }
 function answerVoice(call){
