@@ -2660,3 +2660,35 @@ body:has(.home-popup:not(.hidden)) .menu-drawer,body:has(.home-popup:not(.hidden
 body:has(.home-popup:not(.hidden)) #menuBtn,body:has(.modal:not(.hidden)) .menu-drawer,body:has(.modal:not(.hidden)) #musicBtn,body:has(.modal:not(.hidden)) .profile-chip,body:has(.modal:not(.hidden)) #menuBtn,body:has(.overlay:not(.hidden)) .menu-drawer,body:has(.overlay:not(.hidden)) #musicBtn,body:has(.overlay:not(.hidden)) .profile-chip,body:has(.overlay:not(.hidden)) #menuBtn{visibility:hidden!important}
 .chat-new-btn,.victory-actions{background-color:rgba(70,52,160,.92)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #lobbyPanel .lobby-actions{background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* BUILD489 Mohit photo: Players/Chat/top bar solid dark blue lag raha tha.
+   Sab outer glass ek hi: purple 20% transparent, blur40 saturate180,
+   dark inset shadow/gradient band, topnav inner buttons halke white.
+   Dropdown opaque exception barkarar (peeche text overlap band). */
+:root{--dg-glass-tint:rgba(88,60,180,.20);--glass:rgba(88,60,180,.20);--glass-strong:rgba(88,60,180,.20);--dg-glass-blur:blur(40px) saturate(180%)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.glass,.card,.play-panel,header.topnav,.topnav,#screen-game .game-top,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,#screen-game .guess-form,.guess-form,#screen-game .toolbar,.toolbar,.overlay,.overlay.victory,.site-links,.profile-chip{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.42)!important;
+box-shadow:0 12px 36px rgba(20,8,60,.25),inset 0 1px 0 rgba(255,255,255,.35)!important;
+color:#fff!important;text-shadow:0 1px 3px rgba(10,4,40,.55);
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
+body.on-home header.topnav{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+header.topnav .icon-btn,header.topnav .pill-btn,header.topnav button,#menuBtn,#musicBtn{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.30)!important;color:#fff!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#screen-game .players-panel .player-row,#screen-game .chat-panel .msg{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Layout audit definite: popup keyboard, chat-new stretch, footer squeeze,
+   settings Done keyboard, short landscape canvas, overlay dead topnav. */
+@media(pointer:coarse){.home-popup:has(input:focus),.play-panel:has(input:focus){top:calc(12px + env(safe-area-inset-top))!important;transform:translateX(-50%)!important}
+#screen-settings:has(input:focus){padding-bottom:320px}
+.modal:has(input:focus) .modal-card{max-height:min(calc(100dvh - 28px - env(safe-area-inset-top)),calc(100dvh - 294px - env(safe-area-inset-top)))!important}}
+@media(pointer:coarse) and (max-width:700px) and (orientation:landscape){body:not(.in-lobby):has(#guessInput:focus) .chat-new-btn{bottom:auto!important}}
+@media(max-width:700px) and (orientation:portrait){.site-links{left:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right))/2)!important;right:auto!important;transform:translateX(-50%)!important}}
+@media(max-height:380px) and (orientation:landscape){body:not(.in-lobby) #screen-game{height:auto!important}}
+body:has(.overlay:not(.hidden)) header.topnav{visibility:hidden!important}
+/* BUILD489 Mohit: timer box glass hatao, plain rakho */
+.timer-box,#screen-game .timer-box{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff!important}
