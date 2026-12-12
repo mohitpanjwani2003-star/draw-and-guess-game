@@ -2692,3 +2692,18 @@ background:rgba(255,255,255,.10)!important;background-image:none!important;
 body:has(.overlay:not(.hidden)) header.topnav{visibility:hidden!important}
 /* BUILD489 Mohit: timer box glass hatao, plain rakho */
 .timer-box,#screen-game .timer-box{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff!important}
+
+/* BUILD490 Mohit: avatar oval tha, sab jagah perfect circle.
+   Flex shrink band, aspect-ratio 1/1, gol clip, photo center cover. */
+.p-avatar,.msg-avatar,.chip-avatar,.podium-avatar,.victory-avatar,.avatar-preview,.dg-av,.dg-av-photo{
+flex:0 0 auto!important;aspect-ratio:1/1!important;border-radius:50%!important;overflow:hidden!important}
+.p-avatar{width:34px!important;height:34px!important}
+.msg-avatar{width:26px!important;height:26px!important}
+.chip-avatar{width:32px!important;height:32px!important}
+.avatar-preview{width:92px!important;height:92px!important;margin-left:auto;margin-right:auto}
+.avatar-preview.big{width:110px!important;height:110px!important}
+.podium-avatar{width:56px!important;height:56px!important}
+.victory-avatar{width:92px!important;height:92px!important}
+.dg-av,.dg-av-photo{display:block!important;width:100%!important;height:100%!important}
+.avatar-photo,.dg-av img,.dg-av-photo img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;display:block!important}
+@media(max-width:700px){.p-avatar{width:28px!important;height:28px!important}.msg-avatar{width:22px!important;height:22px!important}.podium-avatar{width:44px!important;height:44px!important}.victory-avatar{width:64px!important;height:64px!important}.avatar-preview{width:84px!important;height:84px!important}}
