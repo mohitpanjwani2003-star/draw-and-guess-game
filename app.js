@@ -2342,7 +2342,7 @@ function hostOnData(conn,data){
       {const _ex=state.players.find(p=>normalizeShortCode(p.friendCode)===validCode);
        if((!_ex||_ex.connected===false)&&state.players.filter(p=>p.connected!==false).length>=(state.settings.maxPlayers||8)){
          try{conn.send({type:'rejected',reason:'Room is full'})}catch(e){} return;}} /* BUILD 400 creator reclaim maxPlayers bypass -> 9/8, Start blocked */
-      state._creatorReclaiming=true;const _crFreezeAt=Date.now(); /* BUILD503 freeze duration timeout par timer me wapas */
+      state._creatorReclaiming=true;const _crFreezeAt=Date.now();broadcastState(); /* BUILD510 guests ko freeze pata chale, guess input na khoye */ /* BUILD503 freeze duration timeout par timer me wapas */
       let _cr=state.players.find(p=>normalizeShortCode(p.friendCode)===validCode);
       if(_cr){
         const _oid=_cr.id;
@@ -2402,7 +2402,7 @@ function hostOnData(conn,data){
       /* BUILD 328: creator promote hi na ho (tab band) to flag hamesha
          atka rehta tha — 25s baad saaf, agli koshish phir reclaim karegi. */
       const _crConn=conn;const _crState=state;const _crPayload=creatorMigratePayload;const _crResend=setInterval(()=>{if(state!==_crState||!state._creatorReclaiming||creatorMigratePayload!==_crPayload){clearInterval(_crResend);return}try{_crConn.send(_crPayload)}catch(e){}},2000); /* BUILD481 purani room timer nayi room creator na mare */ /* BUILD 420 khoya migrate dobara jaye */
-      setTimeout(()=>{clearInterval(_crResend);if(state===_crState&&state._creatorReclaiming&&creatorMigratePayload===_crPayload){delete state._creatorReclaiming;creatorMigratePayload=null;if((state.phase==='choosing'||state.phase==='drawing')&&state.endsAt)state.endsAt+=Date.now()-_crFreezeAt;else if(state.phase==='turnEnd'||state.phase==='podium')state.endsAt=Math.max(state.endsAt||0,Date.now()+3500); /* BUILD505 freeze expiry summary/podium skip na kare */ /* BUILD503 freeze me turn timer na khaye, creator na aaye to bacha time wapas */const _g=playerById(_crConn.peer);if(_g&&_g.id!==myId)hostOnLeave(_g.id); /* BUILD 427 ghost row hamesha connected=false, drawer grace/removal kabhi arm nahi hota tha */ /* audit: freeze me ruka drawer-left/all-guessed endTurn timeout par chalao, turn poora timer na atke */ if(state.phase==='drawing'||state.phase==='choosing'){const _dr2=playerById(state.drawerId);if(!_dr2)endTurn('drawerLeft');else if(_dr2.connected===false){const _dst2=state,_dts2=state.turnSeq,_did2=_dr2.id;graceTimers[_did2+'-drawer']=setTimeout(()=>{const _cur2=playerById(_did2);if(isHost&&state===_dst2&&state.turnSeq===_dts2&&_cur2&&_cur2.connected===false&&state.drawerId===_did2&&(state.phase==='drawing'||state.phase==='choosing'))endTurn('drawerLeft')},10000)}else if(state.phase==='drawing'&&allGuessed()&&!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))endTurn()}}},25000); /* BUILD 420 creator na aaye to ghost row saaf, purana host host hi rahe */
+      setTimeout(()=>{clearInterval(_crResend);if(state===_crState&&state._creatorReclaiming&&creatorMigratePayload===_crPayload){delete state._creatorReclaiming;creatorMigratePayload=null;broadcastState(); /* BUILD510 freeze khatam guests ko bhi pata chale */if((state.phase==='choosing'||state.phase==='drawing')&&state.endsAt)state.endsAt+=Date.now()-_crFreezeAt;else if(state.phase==='turnEnd'||state.phase==='podium')state.endsAt=Math.max(state.endsAt||0,Date.now()+3500); /* BUILD505 freeze expiry summary/podium skip na kare */ /* BUILD503 freeze me turn timer na khaye, creator na aaye to bacha time wapas */const _g=playerById(_crConn.peer);if(_g&&_g.id!==myId)hostOnLeave(_g.id); /* BUILD 427 ghost row hamesha connected=false, drawer grace/removal kabhi arm nahi hota tha */ /* audit: freeze me ruka drawer-left/all-guessed endTurn timeout par chalao, turn poora timer na atke */ if(state.phase==='drawing'||state.phase==='choosing'){const _dr2=playerById(state.drawerId);if(!_dr2)endTurn('drawerLeft');else if(_dr2.connected===false){const _dst2=state,_dts2=state.turnSeq,_did2=_dr2.id;graceTimers[_did2+'-drawer']=setTimeout(()=>{const _cur2=playerById(_did2);if(isHost&&state===_dst2&&state.turnSeq===_dts2&&_cur2&&_cur2.connected===false&&state.drawerId===_did2&&(state.phase==='drawing'||state.phase==='choosing'))endTurn('drawerLeft')},10000)}else if(state.phase==='drawing'&&allGuessed()&&!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))endTurn()}}},25000); /* BUILD 420 creator na aaye to ghost row saaf, purana host host hi rahe */
       /* BUILD 420 timed demote hata diya: creator promote hue bina purana host demote hokar room orphan kar deta tha. Demote ab creator ke higher-epoch heartbeat (handleHostHeartbeat) se hoga. */
       return;
     }
@@ -2611,14 +2611,14 @@ function hostOnData(conn,data){
     const _syncJson=data.actions.length<=4001?JSON.stringify(data.actions):''; /* BUILD 410 ek hi stringify, pehle 2-3 baar hota tha */
     if(_syncJson&&_syncJson.length<=1500000&&_syncJson===JSON.stringify(actions)){
       /* BUILD 311 guest C ka gira segment heal: barabar sync par bhi 6s throttle se snapshot relay */
-      if(!p._relayAt||_sy-p._relayAt>6000){p._relayAt=_sy;const _rs=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs})}catch(e){}}})} /* BUILD 413 per-guest seq se sabke lastActionsSeq alag ho jate the */
+      if(data.final===true&&state.phase==='turnEnd'||!p._relayAt||_sy-p._relayAt>6000){p._relayAt=_sy;const _rs=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}}})} /* BUILD510 final relay throttle/QoS0 me na gire */ /* BUILD 413 per-guest seq se sabke lastActionsSeq alag ho jate the */
     }
     else if(_syncJson&&_syncJson.length<=1500000){ /* BUILD 294: unbounded actions-sync relay band */
       /* BUILD 244: redoStack clear mat karo — host ka redo mirror guest
          drawer ke relayed Redo ke liye chahiye; periodic sync (1.5s)
          use mita deta tha, isliye Redo fail hota tha. */
       actions=_cleanActionList(data.actions,250);redoStack=[];redrawAll(); /* BUILD508 sync replace par stale host redo galat stroke replay karta tha, drawer redo group bhejta hai */updateUndoRedoBtns();scheduleHostSnapshot(); /* BUILD 404 unvalidated sync relay band */
-      {const _rs2=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs2,heal:!actions.length})}catch(e){}}})} /* BUILD 413 ek seq sabko */ /* BUILD 317 undo-to-empty heal guessers tak jaye */
+      {const _rs2=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs2,heal:!actions.length,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}}})} /* BUILD 413 ek seq sabko */ /* BUILD 317 undo-to-empty heal guessers tak jaye */
     }
   }
   else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
@@ -2749,14 +2749,14 @@ function broadcastState(){
      badlav par bhejo (hash), har broadcast par nahi. */
   /* BUILD 378 backup pehle 3 successors ko — rank-0 bhi gaya ho to
      rank-1 custom words/12345/6789/kicked kho deta tha */
-  const _succs=state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open).sort((a,b)=>(lastSeenAt[b.id]||0)-(lastSeenAt[a.id]||0)); /* BUILD509 full backup zinda successor ko, stale rank-0/1 ko nahi */ /* BUILD 409 backup sab successors ko, 5th promote par custom words na khoyein */
+  const _succAll=state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open);const _succs=[..._succAll].sort((a,b)=>(lastSeenAt[b.id]||0)-(lastSeenAt[a.id]||0));const _fullBkIds=new Set([..._succAll.slice(0,2),..._succs.slice(0,2)].map(p=>p.id)); /* BUILD510 full backup election rank0/1 + sabse recent, sirf recency nahi */ /* BUILD509 full backup zinda successor ko, stale rank-0/1 ko nahi */ /* BUILD 409 backup sab successors ko, 5th promote par custom words na khoyein */
   if(_succs.length||mirrorConns.length){ /* BUILD481 mirror successor ko full backup */
     const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word&&!(state.choices||[]).includes(w)), /* BUILD 417 unchosen choices bhi leak the */
       secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]])),turnWord:(state.phase==='drawing'||state.phase==='choosing')?{word:state.word||null,choices:(state.choices||[]).slice(0,3),gameId:state.gameId||null,turnSeq:state.turnSeq||0,drawerId:state.drawerId||null}:null}; /* BUILD507 host drop par successor ke paas word/choices nahi the, turn kat jata tha — sirf full backup (rank-0/mirror), lite me nahi */
     const _lite={customWords:'',usedWords:[],secretKeys:_bk.secretKeys,kickedKeys:_bk.kickedKeys /* BUILD502 rank-1 promote par 12345 holders na khoyein */,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
-    const _h=_succs.map(p=>p.id).join(',')+'|m'+mirrorConns.map(c=>c.peer||c._playerId||'').join(',')+'|'+JSON.stringify(_bk); /* BUILD487 replacement mirror backup miss band */ /* BUILD484 naya mirror backup miss na kare */
+    const _h=[..._fullBkIds].join(',')+'|'+_succs.map(p=>p.id).join(',')+'|m'+mirrorConns.map(c=>c.peer||c._playerId||'').join(',')+'|'+JSON.stringify(_bk); /* BUILD487 replacement mirror backup miss band */ /* BUILD484 naya mirror backup miss na kare */
     if(_h!==_lastBackupHash||Date.now()-_lastBackupAt>60000){_lastBackupHash=_h;_lastBackupAt=Date.now();_bk.seq=state._seq||0;_lite.seq=state._seq||0;_bk.epoch=hostEpoch;_lite.epoch=hostEpoch; /* BUILD509 purana backup naye host ke baad na chadhe */ /* seq hash ke baad — warna har broadcast backup bhejta; audit: ek dropped backup kabhi resend nahi hota tha, election par custom/12345/kicked kho jata tha */
-      _succs.forEach((p,_i)=>{try{guestConns[p.id].send({type:'host-backup',backup:_i<2?_bk:_lite})}catch(e){}}) /* BUILD508 rank-0 conn stale/host+rank0 drop par rank-1 ko bhi word backup */;mirrorConns.forEach(c=>{try{c.send({type:'host-backup',backup:_bk})}catch(e){}})}
+      _succs.forEach(p=>{try{guestConns[p.id].send({type:'host-backup',backup:_fullBkIds.has(p.id)?_bk:_lite})}catch(e){}}) /* BUILD508 rank-0 conn stale/host+rank0 drop par rank-1 ko bhi word backup */;mirrorConns.forEach(c=>{try{c.send({type:'host-backup',backup:_bk})}catch(e){}})}
   }
   renderState(sanitizedState(myId));
 }
@@ -2928,8 +2928,9 @@ function pickWordChoices(exclude){
   return choices;
 }
 function refreshWords(p){
-  if(state&&state._creatorReclaiming)return; /* BUILD 472 reclaim freeze */
+  if(state&&state._creatorReclaiming){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please try again in a moment.'}});return} /* BUILD510 silent loss band */ /* BUILD 472 reclaim freeze */
   if(!isHost||!state||state.phase!=='choosing'||state.drawerId!==p.id||state.wordRefreshUsed)return;
+  if(state._waitReconnect==='choosing'){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Waiting for players to reconnect — refresh in a moment.'}});return} /* BUILD510 refreshed choices wait timer discard na kare, refresh burn nahi */
   if(state.endsAt&&Date.now()>=state.endsAt)return; /* BUILD 294: expiry ke baad refresh choosing resurrect karta tha */
   const oldChoices=state.choices||[];
   const fresh=pickWordChoices(oldChoices);
@@ -2993,7 +2994,7 @@ function startChoosing(keepRefresh){ /* BUILD 364 choosing-repair me drawer ko d
   sendSecretToHolders();
 }
 function chooseWord(p,word,force){
-  if(state&&state._creatorReclaiming)return; /* BUILD 420 */
+  if(state&&state._creatorReclaiming){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please choose again in a moment.'}});return} /* BUILD 420 */
   if(!isHost||state.phase!=='choosing'||state.drawerId!==p.id)return;
   /* BUILD 427 expiry ke baad bhi phase choosing hai to drawer ki tap accept karo (host clock 250ms me auto-pick karega; uske baad phase badal jata hai) — 14.8s tap network delay se chup-chaap dusra word milta tha */
   if(!state.choices.includes(word))return;
@@ -3057,7 +3058,7 @@ function _displayName(name){return _nameLeaksWord(name)?'Player':name} /* BUILD 
 function _safeJoinName(name,fallback){const _n=String(name||fallback||'Player').slice(0,16);return _nameLeaksWord(_n)?String(fallback||'Player').slice(0,16):_n} /* BUILD 412 join/rejoin naam se word leak band */
 function _pruneGraceRows(){while(state&&state.players.length>=16){const _g=state.players.find(x=>x.connected===false&&!x.host&&x.id!==state.drawerId);if(!_g)break;if((state.phase==='drawing'||state.phase==='choosing')&&state.turnPoints&&state.turnPoints[_g.id])_g.score+=state.turnPoints[_g.id]; /* BUILD 427 prune par pending points score me settle, rejoin par gayab na hon */ if(state._tpSettled&&state._tpSettled[_g.id]){state.turnPoints=state.turnPoints||{};state.turnPoints[_g.id]=(state.turnPoints[_g.id]||0)+state._tpSettled[_g.id];delete state._tpSettled[_g.id]} /* BUILD 469 prune par settled points summary/drawer-avg/rejoin se gayab the (hostOnLeave jaisa merge) */ if(state.turnPoints&&state.turnPoints[_g.id]>0){state._tpNames=state._tpNames||{};state._tpNames[_g.id]=_g.name;state._tpAvatars=state._tpAvatars||{};state._tpAvatars[_g.id]=_g.avatar} /* BUILD 421 prune par summary 'Player' dikhta tha */rememberScore(state,_g);const _oi=state.order.indexOf(_g.id);state.players=state.players.filter(x=>x.id!==_g.id);state.order=state.order.filter(id=>id!==_g.id);if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 419 */ /* BUILD 417 reconnect-wait drawer repeat nahi */delete kickVotes[_g.id];delete lastSeenAt[_g.id];if(graceTimers[_g.id]) /* audit: prune hue player ka lastSeenAt hamesha leak rehta tha */{clearTimeout(graceTimers[_g.id]);delete graceTimers[_g.id]}}} /* BUILD 412 grace rows 16 se upar = naye connected guest list se gayab */
 function handleGuess(p,text,replyConn){
-  if(state&&state._creatorReclaiming)return; /* BUILD 420 */
+  if(state&&state._creatorReclaiming){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please send your guess again in a moment.'}},replyConn);return} /* BUILD 420 */
   text=String(text||'').trim().slice(0,60);if(!text)return;
   const _now=Date.now();
   if(Object.keys(_guessCooldown).length>256)Object.keys(_guessCooldown).forEach(k=>{if(_now-_guessCooldown[k]>=700)delete _guessCooldown[k]}); /* audit: join/leave spam se cooldown map poori room-life badhta tha */
@@ -3241,7 +3242,7 @@ function endTurn(reason){
   if(timedOut)broadcastChat({kind:'system',text:"⏰ Time up!"});
   else if(state.word)broadcastChat({kind:'system',text:"✅ Turn complete!"});
   if(!timedOut)sfx.end();
-  broadcastActions(true); /* BUILD493 final stroke summary me pakka */
+  broadcastActions(true,true); /* BUILD493/510 final stroke summary me pakka QoS1 */
   broadcastState();
 }
 function nextTurn(){
@@ -3705,11 +3706,12 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
        player ginno (3+ me baaki guests connected dikhenge, game chalega). */
     addChat({kind:'system',text:'You are alone now — back to the lobby!'});
     _drawerTotalOverride=_preGuesserTotal;endTurn();if(state.phase==='turnEnd'){state.endsAt=Math.max(state.endsAt||0,Date.now()+8000);broadcastState()} /* BUILD 397 summary extension guests ko bhi jaye, timer 0 par freeze na ho */ /* BUILD 378 summary reconnecting guest ko dikhe */
-  }else if(state.phase==='choosing'&&(!state.choices||state.choices.length<3||(state.drawerId&&state.drawerId!==myId&&playerById(state.drawerId)&&playerById(state.drawerId).connected===false))){ /* BUILD509 restored choices par bhi disconnected drawer ka turn repair, 20s me katna band */ /* audit: malformed migrate 1-2 choices deta tha — word select hamesha 3 */
+  }else if(state.phase==='choosing'&&(!state.choices||state.choices.length<3||_drawerWasGone)){ /* BUILD510 promotion ne sab disconnected kiya, zinda drawer ke restored choices yank nahi */ /* BUILD509 restored choices par bhi disconnected drawer ka turn repair, 20s me katna band */ /* audit: malformed migrate 1-2 choices deta tha — word select hamesha 3 */
     const di=state.order.indexOf(state.drawerId);
     if(di>=0)state.turnIdx=di;
     /* BUILD 419 net-drop choosing-repair: guesser pehle reconnect kare to startChoosing disconnected drawer ko skip karke uska turn hamesha kho deta tha; drawer ke reconnect ka grace wait rakho */
     if(state.drawerId&&state.drawerId!==myId){state._repairDrawerId=state.drawerId;state._repairWaitTries=0}
+    (state.choices||[]).forEach(w=>{state.usedWords=state.usedWords||[];if(!state.usedWords.includes(w))state.usedWords.push(w)}); /* BUILD510 discarded choices repeat nahi */
     addChat({kind:'system',text:'Host changed — the game continues!'});
     startChoosing(true); /* BUILD 364 refresh-used preserve */
   }else if(state.phase==='drawing'&&!state.word){
@@ -3768,9 +3770,9 @@ function guestOnData(data,conn){
     if(lastHostPong)lastHostPong=Math.min(lastHostPong,Date.now()-27000); /* BUILD 311 migrate kho jaye to 35s freeze nahi, ~8s me election */
     startMigrationReconnect(_ce);return;
   }
-  if(data.type==='host-backup'){const _bk2=data.backup;if(!_bk2||typeof _bk2!=='object')return;if(isFinite(Number(_bk2.epoch))&&Number(_bk2.epoch)<knownHostEpoch)return; /* BUILD509 stale epoch backup band */if(typeof _bk2.seq==='number'&&isFinite(_bk2.seq)){if(_bk2.seq<=_lastBackupSeq||_bk2.seq>_lastBackupSeq+1000000)return;_lastBackupSeq=_bk2.seq}
+  if(data.type==='host-backup'){const _bk2=data.backup;if(!_bk2||typeof _bk2!=='object')return;if(isFinite(Number(_bk2.epoch))&&Number(_bk2.epoch)<knownHostEpoch)return; /* BUILD509 stale epoch backup band */if(isFinite(Number(_bk2.epoch))&&Number(_bk2.epoch)>knownHostEpoch)_lastBackupSeq=0; /* BUILD510 naye epoch backup purane seq guard se reject na ho */if(typeof _bk2.seq==='number'&&isFinite(_bk2.seq)){if(_bk2.seq<=_lastBackupSeq||_bk2.seq>_lastBackupSeq+1000000)return;_lastBackupSeq=_bk2.seq}
   /* audit: backup bina jaanch store hota tha — nakli/huge backup memory bloat aur promote par customWords/secret/kicked poison; sirf known fields, cap ke saath */
-  hostBackup={seq:(typeof _bk2.seq==='number'&&isFinite(_bk2.seq))?_bk2.seq:undefined,
+  hostBackup={epoch:isFinite(Number(_bk2.epoch))?Number(_bk2.epoch):undefined,seq:(typeof _bk2.seq==='number'&&isFinite(_bk2.seq))?_bk2.seq:undefined, /* BUILD510 epoch samet backup */
     customWords:typeof _bk2.customWords==='string'?_bk2.customWords.slice(0,20000):undefined,
     usedWords:Array.isArray(_bk2.usedWords)?_bk2.usedWords.filter(w=>typeof w==='string').slice(-1000).map(w=>w.slice(0,40)):undefined,
     secretKeys:Array.isArray(_bk2.secretKeys)?_bk2.secretKeys.filter(k=>typeof k==='string').slice(0,32).map(k=>k.slice(0,64)):undefined,
@@ -3851,7 +3853,7 @@ function guestOnData(data,conn){
     /* BUILD 213: purana state der se aaye to game se lobby par regress
        nahi — same epoch me chhota _seq ignore. Naye host (epoch up)
        par seq reset. */
-    if(_epochUp){lastStateSeq=0;lastActionsSeq=0;_lastBackupSeq=0;hostBackup=null} /* BUILD 477 restored host backup seq purane se chhota = stale backup atka */ /* BUILD 413 naya host ka seq purane se chhota ho to strokes/snapshot drop ho jate the */
+    if(_epochUp){lastStateSeq=0;lastActionsSeq=0;if(hostBackup&&hostBackup.epoch===_ep){_lastBackupSeq=hostBackup.seq||0}else{_lastBackupSeq=0;hostBackup=null}} /* BUILD510 naye epoch ka pehle aaya backup wipe nahi */ /* BUILD 477 restored host backup seq purane se chhota = stale backup atka */ /* BUILD 413 naya host ka seq purane se chhota ho to strokes/snapshot drop ho jate the */
     const _sq=isFinite(Number(data.state._seq))?Math.max(0,Number(data.state._seq)):0;if(_sq&&(_sq<lastStateSeq||_sq>lastStateSeq+1000000))return; /* audit: huge _seq jump ke baad asal state hamesha drop hota tha */
     if(_sq)lastStateSeq=_sq; /* audit: string _seq lastStateSeq poison karta tha */
     lastStateAt=Date.now();lastHostPong=Date.now();if(hostLostSince&&!_epochUp)cancelHostLost();reconnectAttempts=0;
@@ -4110,12 +4112,12 @@ function redrawAll(){
 }
 function _countSinceClear(kind){let n=0;for(let i=actions.length-1;i>=0;i--){if(actions[i].kind==='clear')break;if(!kind||actions[i].kind===kind)n++}return n} /* BUILD 418 Clear ke baad bhi fill/drawing cap blocked rehta tha */
 function _compactActions(){if(actions.length<=8000)return;let i=actions.length-1;while(i>0&&actions[i].kind!=='clear')i--;if(actions[i].kind==='clear'&&i>0){actions=actions.slice(i);_snapCache=[]}} /* BUILD 418 list unbounded na badhe; 8000+ par clear-undo purani drawing nahi layega */
-function broadcastActions(skipRedraw){
+function broadcastActions(skipRedraw,final){
   if(isHost)scheduleHostSnapshot();
   actionsSeq++;
   const _heal=!actions.length&&state&&state.phase==='drawing'; /* BUILD 317 */
-  Object.values(guestConns).forEach(c=>{try{c.send({type:'actions',actions:actions,seq:actionsSeq,heal:_heal})}catch(e){}});
-  mirrorConns.forEach(c=>{try{c.send({type:'actions',actions:actions,seq:actionsSeq,heal:_heal})}catch(e){}});
+  Object.values(guestConns).forEach(c=>{try{c.send({type:'actions',actions:actions,seq:actionsSeq,heal:_heal,final:!!final})}catch(e){}});
+  mirrorConns.forEach(c=>{try{c.send({type:'actions',actions:actions,seq:actionsSeq,heal:_heal,final:!!final})}catch(e){}});
   /* BUILD 283 load fix: periodic safety sync par poora canvas redraw
      (clear + saare strokes/fills replay) har 1.5s hota tha — 8 player
      room me host phone par lag/flicker. Canvas pehle se drawn hai,
@@ -4260,13 +4262,13 @@ setInterval(()=>{
      dobara na bheje). */
   const _sig=_syncSigOf(actions); /* BUILD 470/414 */
   const _now=Date.now();
-  const _finalSync=!isHost&&inRoom&&!intentionalLeave&&state&&state.phase==='turnEnd'&&state.drawerId===myId&&(!state.endsAt||Date.now()<=state.endsAt+1000); /* BUILD494 final heal throttle se pehle */
+  const _finalSync=inRoom&&!intentionalLeave&&state&&state.phase==='turnEnd'&&state.drawerId===myId&&(!state.endsAt||Date.now()<=state.endsAt+1000); /* BUILD510 host drawer final bhi summary bhar resend */ /* BUILD494 final heal throttle se pehle */
   const _finalKey=_finalSync?(state.gameId||'')+'|'+(state.turnSeq||0)+'|'+_sig:'';
   if(_now-_syncAt<(_sig===_syncSig?15000:1500) /* BUILD503 dropped stroke heal 3s->1.5s */&&!(_finalSync&&_finalSyncKey!==_finalKey))return; /* BUILD 410 unchanged canvas full resync 6s->15s, 8-player load kam; badli drawing 3s heal waisa hi */ /* BUILD 293: full-canvas resync 1.5s->3s (badli drawing), load aadha */
   /* BUILD 317 khaali canvas bhi sync ho — undo-to-empty ka dropped
      message heal ho, guessers purani drawing na dekhte rahein. */
   const _unchanged=_sig===_syncSig;
-  if(isHost){if(inRoom&&!intentionalLeave&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;if(_unchanged){const _m={type:'actions-sig',sig:_actionsSig(actions)};Object.values(guestConns).forEach(c=>{try{c.send(_m)}catch(e){}});mirrorConns.forEach(c=>{try{c.send(_m)}catch(e){}})}else broadcastActions(true)}return} /* BUILD 411 unchanged par 7 guests ko poori drawing na bhejo, sirf sig */
+  if(isHost){if(_finalSync){_syncSig=_sig;_syncAt=_now;broadcastActions(true,true);return}if(inRoom&&!intentionalLeave&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;if(_unchanged){const _m={type:'actions-sig',sig:_actionsSig(actions)};Object.values(guestConns).forEach(c=>{try{c.send(_m)}catch(e){}});mirrorConns.forEach(c=>{try{c.send(_m)}catch(e){}})}else broadcastActions(true)}return} /* BUILD 411 unchanged par 7 guests ko poori drawing na bhejo, sirf sig */
   if(!inRoom||intentionalLeave)return;
   if((typeof canDraw!=='function'||!canDraw())&&!_finalSync)return;
   if(_finalSync){if(sendToHostQuiet({type:'actions-sync',actions:actions,final:true})) /* BUILD509 final sync QoS1 + summary bhar resend, dropped packet stale canvas na chhode */{_syncSig=_sig;_syncAt=_now}return} /* BUILD493/494 guest drawer final canvas heal, ek baar per turn/sig */
@@ -5776,6 +5778,7 @@ $('guessForm').addEventListener('submit',e=>{
   const _nowMs=Date.now(),_vNorm=v.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ') /* BUILD 408 host jaisa NFKD, fullwidth 12345 toggle desync tha */.replace(/\s+/g,' ').trim(),_isSecretCode=['12345','6789','one two three four five','six seven eight nine'].includes(_vNorm)||['12345','6789'].includes(_vNorm.replace(/ /g,'')); /* BUILD 397 phrase variant bhi turant, Please wait nahi */
   /* BUILD 417 client cooldown sahi guess ko bhi rok deta tha (host exact-bypass tak pahuchta hi nahi) — ab host decide karega, spam par private wait bhejega */
   if(Date.now()-lastPointerSoundAt>600){beep(1047,.07,'sine',0,.5);beep(1568,.09,'sine',.06,.45)} /* BUILD 415 dropdown-pick sound se alag (Mohit: har action alag sound) */
+  if(inRoom&&state&&state._creatorReclaiming){toast('Host transfer in progress — your guess is saved, send it again in a moment');return} /* BUILD510 input clear nahi */
   if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… your guess is saved, please send it again');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
   if(inRoom&&state){const _vArt=_vNorm.replace(/^(the|a|an) /,'');const _is12345=_vArt.replace(/ /g,'')==='12345'||_vArt==='one two three four five' /* BUILD481 article form host jaisa */;const _prevOff=_secretOffLocal;if(_is12345){window._secretPendingPrev=_prevOff;_secretOffLocal=false} /* BUILD502 cooldown reject par Off restore */ /* BUILD 470 host par banner synchronous aata hai — Off-flag pehle clear, warna re-enable banner dab jata tha */if(!sendToHost({type:'guess',text:v})){_secretOffLocal=_prevOff;return}if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});

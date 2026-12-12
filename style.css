@@ -3365,3 +3365,97 @@ right:max(calc(24px + env(safe-area-inset-right)),calc((100% - 1400px)/2 + 24px)
 @media(max-width:700px){.avatar-preview.big{width:84px!important;height:84px!important}}
 @media(max-width:319px){.avatar-preview.big{width:72px!important;height:72px!important}}
 .toast{background-color:rgba(58,34,140,.20)!important;-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important;backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important}
+
+/* BUILD510 Mohit toolbar order: colours, tools (Brush/Fill/Eraser/
+   Undo/Redo/Clear), brush-size line sabse neeche. Responsive checker:
+   Players/Chat bottom fixed Guess ke peeche cut (SE worst) — page
+   bottom reserve + scroll-padding badhaya, Guess bar bilkul waisa hi.
+   Toast width cap, chat-new Guess/toast se overlap nahi.
+   Glass20 blur40, Guess untouched. */
+#screen-game #toolbar .tools-row{display:grid!important;
+grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important;
+align-items:center!important;margin-top:6px!important}
+#screen-game #toolbar .tools-row .tool-btn{order:0!important;min-width:0!important;
+width:100%!important}
+#screen-game #toolbar .brush-row{display:flex!important;align-items:center!important;
+justify-content:space-between!important;gap:5px!important;margin-top:6px!important;
+width:100%!important;box-sizing:border-box!important}
+#screen-game #toolbar .brush-row .brush-sizes{display:contents!important}
+#screen-game #toolbar .brush-row .brush-dot{justify-self:center!important}
+#screen-game #toolbar .brush-row .current-colour{order:0!important;
+grid-column:auto!important;justify-self:center!important;flex:none!important;
+width:36px!important;height:36px!important}
+@media(max-width:700px) and (orientation:portrait){
+#screen-game #toolbar .tools-row .tool-btn{min-height:44px!important;
+padding:3px 1px!important;font-size:11px!important;line-height:1.15!important;
+white-space:normal!important;text-align:center!important}}
+@media(max-width:380px) and (orientation:portrait){
+#screen-game #toolbar .tools-row .tool-btn{font-size:10px!important}}
+@media(max-width:1100px) and (orientation:landscape){
+#screen-game #toolbar .tools-row{margin-top:4px!important;gap:3px!important}
+#screen-game #toolbar .tools-row .tool-btn{min-height:32px!important;
+padding:2px 1px!important;font-size:10px!important;line-height:1.1!important;
+white-space:normal!important}
+#screen-game #toolbar .brush-row{margin-top:4px!important}
+#screen-game #toolbar .brush-row .current-colour{width:26px!important;height:26px!important}}
+@media(max-width:620px) and (orientation:landscape){
+#screen-game #toolbar .brush-row .current-colour{width:28px!important;height:28px!important}}
+@media(max-width:319px){
+#screen-game #toolbar .brush-row .current-colour{width:30px!important;height:30px!important}}
+/* Players/Chat bottom Guess ke peeche na kate: scroll ke end par
+   panels poori tarah Guess ke upar aa jayein (reserve Guess height
+   ~62 + gap). Lobby me Guess static hai, wahan reserve nahi. */
+@media(max-width:700px){
+body:not(.in-lobby) #screen-game{
+padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
+body:not(.in-lobby) main{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
+#screen-game .players-list,#screen-game .chat-box{padding-bottom:8px!important;
+scroll-padding-bottom:8px!important}}
+@media(max-width:700px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .chat-panel{
+padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+body:not(.in-lobby) #screen-game .players-panel{
+padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}}
+/* Toast cap: lamba message poori width nahi gharega, kinaro se cut nahi */
+.toast{max-width:min(92vw,440px)!important;box-sizing:border-box!important;
+overflow-wrap:anywhere!important}
+@media(max-width:700px){
+.toast{max-width:min(calc(100vw - 24px - env(safe-area-inset-left)
+  - env(safe-area-inset-right)),440px)!important;
+bottom:calc(136px + env(safe-area-inset-bottom))!important}
+body>.chat-new-btn{bottom:calc(84px + env(safe-area-inset-bottom))!important}}
+@media(max-width:700px) and (orientation:landscape){
+body>.chat-new-btn{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+.toast{bottom:calc(120px + env(safe-area-inset-bottom))!important}}
+body:has(#guessInput:focus) .toast{
+top:calc(62px + env(safe-area-inset-top))!important;bottom:auto!important}
+.toast{max-height:min(22svh,120px)!important;overflow-y:auto!important;
+line-height:1.3!important;overscroll-behavior:contain}
+@media(max-width:700px){
+body.in-lobby #screen-game{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+body>.chat-new-btn{max-width:calc(50vw - 16px)!important;white-space:nowrap!important;
+overflow:hidden!important;text-overflow:ellipsis!important}}
+@media(max-width:700px) and (orientation:portrait){
+body>.chat-new-btn{left:calc(75% + (env(safe-area-inset-left) - env(safe-area-inset-right))/4)!important}}
+/* BUILD510 layout audit P2-P6 */
+@media(max-width:700px){
+body:not(.in-lobby) #screen-game{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
+html{scroll-padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
+body>.chat-new-btn{max-width:min(150px,calc(50% - 12px))!important}
+.toast{width:fit-content!important;
+max-width:min(420px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)))!important;
+bottom:calc(136px + var(--kb,0px) + env(safe-area-inset-bottom))!important}
+body.in-lobby:has(#setCustomWords:focus)>.chat-new-btn{display:none!important}}
+@media(max-width:700px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .chat-panel{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
+body.in-lobby>.chat-new-btn{left:calc(75% + (env(safe-area-inset-left) - env(safe-area-inset-right))/4)!important}
+.toast{bottom:calc(120px + var(--kb,0px) + env(safe-area-inset-bottom))!important}}
+@media(min-width:701px){.toast{width:fit-content!important;max-width:min(560px,calc(100vw - 48px))!important}}
+@media(pointer:coarse) and (min-width:701px){
+.toast{bottom:calc(124px + var(--kb,0px) + env(safe-area-inset-bottom))!important}}
+@media(min-width:701px){
+#screen-game .canvas-wrap:has(>.rate-box:not([style*="none"])) canvas#board{
+width:min(100cqw,calc((100cqh - 48px)*4/3))!important;max-height:calc(100% - 48px)!important}}
+body:has(#screen-settings:not(.hidden)) .site-links{visibility:hidden!important}
+body:has(#guessInput:focus) .toast{top:calc(62px + env(safe-area-inset-top))!important;bottom:auto!important}

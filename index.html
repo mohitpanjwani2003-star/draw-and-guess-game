@@ -19,9 +19,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212-509">
+<link rel="stylesheet" href="style.css?v=20261212-510">
 <script>
-window.BUILD_VERSION='20261212-509';
+window.BUILD_VERSION='20261212-510';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -333,13 +333,15 @@ window.BUILD_VERSION='20261212-509';
         <div id="toolbar" class="toolbar hidden">
           <div id="palette" class="palette"></div>
           <div class="tools-row">
-            <span class="tool-label">Brush size</span><div id="brushSizes" class="brush-sizes"></div>
             <button class="tool-btn active" data-tool="brush" aria-pressed="true" title="Brush (B)">🖌️ Brush</button>
             <button class="tool-btn" data-tool="fill" aria-pressed="false" title="Fill (F)">🪣 Fill</button>
             <button class="tool-btn" data-tool="eraser" aria-pressed="false" title="Eraser (E)">🧽 Eraser</button>
             <button id="undoBtn" class="tool-btn undo-redo-btn" title="Undo (U)">↩️ Undo</button>
             <button id="redoBtn" class="tool-btn undo-redo-btn" title="Redo (R)">↪️ Redo</button>
             <button id="clearBtn" class="tool-btn" title="Clear (C)">🗑️ Clear</button>
+          </div>
+          <div class="brush-row">
+            <span class="tool-label">Brush size</span><div id="brushSizes" class="brush-sizes"></div>
             <span class="tool-label">Colour</span><span id="currentColour" class="current-colour" title="Current colour"></span>
           </div>
         </div>
@@ -416,6 +418,6 @@ window.BUILD_VERSION='20261212-509';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">✕ Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261212-509"></script>
+<script src="app.js?v=20261212-510"></script>
 </body>
 </html>
