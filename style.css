@@ -2875,3 +2875,26 @@ body:not(.in-lobby):has(#guessInput:focus) .chat-new-btn{
 top:6px!important;bottom:auto!important}}
 @media(max-width:360px){
 #lobbyPanel .settings-grid>label:first-child{grid-column:1/-1}}
+
+/* BUILD498 phone frames sab sizes (280/320/360/375/390/412/430 +
+   landscape 667/844 + tablet): landscape toolbar wrap canvas crush
+   band, blueprint/rate chhote phone par canvas dhakna band, lamba
+   chat naam panel bahar band, lamba custom word cut band, tablet
+   board 50px waste band. Glass20 blur40, Guess untouched. */
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+#screen-game .palette{grid-template-columns:repeat(26,minmax(0,1fr))!important;gap:2px!important}
+#screen-game .tools-row{display:grid!important;grid-template-columns:repeat(4,26px) repeat(6,minmax(0,1fr)) 26px!important;gap:3px!important;align-items:center!important;margin-top:4px!important}
+#screen-game .brush-sizes{display:contents!important}
+#screen-game .brush-dot{width:26px!important;height:30px!important;min-height:30px!important}
+#screen-game .tools-row .tool-btn{min-width:0!important;width:100%!important;min-height:32px!important;padding:2px 1px!important;font-size:10px!important;line-height:1.1!important;white-space:normal!important}
+#screen-game .current-colour{width:26px!important;height:26px!important;justify-self:center!important}}
+@media(max-width:380px),(max-height:430px) and (orientation:landscape){
+.blueprint-bar{top:6px!important;left:6px!important;gap:4px!important}
+.blueprint-btn{min-height:32px!important;padding:5px 8px!important;font-size:12px!important}
+.rate-box{top:6px!important;right:6px!important;gap:4px!important}
+.rate-box button{width:34px!important;height:34px!important;font-size:15px!important}}
+.msg-text b{white-space:normal!important;overflow-wrap:anywhere!important}
+.word-choices button{overflow-wrap:anywhere!important}
+@media(max-width:319px){.glass-select-btn{font-size:12px!important}}
+@media(min-width:701px){#screen-game canvas#board{width:min(100cqw,calc(100cqh*4/3))!important;max-height:100%!important}}
+@media(max-width:360px){#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{min-height:56px!important}}

@@ -2560,7 +2560,7 @@ function hostOnData(conn,data){
       if(p._micAt&&_mn-p._micAt<800&&p.voiceId===_vid){ /* BUILD 312 throttle par drop nahi, latest state queue — badge stale rehta tha */
         clearTimeout(p._micTimer);p._micTimer=setTimeout(()=>{if(state&&playerById(p.id)===p&&p.mic!==_mic){p._micAt=Date.now();p.mic=_mic;broadcastState()}},850);return}
       p._micAt=_mn;p.mic=_mic;p.voiceId=_vid;broadcastState()}} /* BUILD 294 mic toggle spam */
-  else if(data.type==='profile'){const _now2=Date.now();
+  else if(data.type==='profile'){if(conn._mirror)return; /* BUILD498 mirror tab host profile badalna band */ const _now2=Date.now();
     const _applyProf=()=>{if(!state||playerById(p.id)!==p)return;p._profAt=Date.now();
       if((state.phase==='choosing'||state.phase==='drawing')&&(p.id===state.drawerId||state.guessed.includes(p.id)||_nameLeaksWord(data.name))){p._pendingProfile={name:data.name,avatar:data.avatar};return} /* BUILD 317/392 rename hint-leak defer */
       const _n=String(data.name||'').replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim().slice(0,16);if(_n)p.name=_n;delete p._pendingProfile; /* BUILD 477 */if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()};
@@ -3048,6 +3048,7 @@ function handleGuess(p,text,replyConn){
       else{pendingBlueprintDrawer=p.id;pendingBlueprintConn=replyConn||null;
       sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🎨 Drawing suggestion will appear as soon as you pick a word.'}},replyConn)}
     }
+    else if(!(state.phase==='drawing'&&p.id===state.drawerId))sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🎨 6789 works on your drawing turn (choosing/drawing).'}},replyConn); /* BUILD498 lobby/summary me chup-chaap swallow band */
     if(state.phase==='choosing'&&p.id===state.drawerId)broadcastState(); /* BUILD 416 no-op/drawing 6789 spam par full broadcast nahi; queue/cancel par backup fresh */
     return;
   }
@@ -4075,7 +4076,7 @@ function applyAction(action,fromGuest){
     /* BUILD 404 group cap+validate: asli group (stroke/clear/bp) chhota hota hai; 500 fill wala nakli group replay freeze karta tha */
     let group=_local||((Array.isArray(action.group)&&action.group.length&&action.group.length<=600)?_cleanActionList(action.group,20):null); /* BUILD497 local redo pehle, nakli group sirf khaali stack par */
     if(group&&group!==_local){const _ids=new Set(actions.map(a=>a.strokeId).filter(Boolean));let _fa=Math.max(0,250-_countSinceClear('fill'));group=group.filter(a=>{if(a.kind==='clear'){_fa=250;return true}if(a.strokeId&&_ids.has(a.strokeId))return false;if(a.kind==='fill')return _fa-->0;return true})} /* BUILD497 redo fill cap + duplicate band */
-    if(group){let _rp=0;group=group.filter(a=>{_rp+=(a.pts?a.pts.length:1);return _rp<=6000})} /* BUILD478 redo points cap */
+    if(group&&group!==_local){let _rp=0;group=group.filter(a=>{_rp+=(a.pts?a.pts.length:1);return _rp<=6000})} /* BUILD498 local redo poora stroke, cap sirf bahar wale group par */
     if(group&&_countSinceClear()+group.length>4001)group.length=Math.max(0,4001-_countSinceClear()); /* BUILD 418 */
     if(group&&group.length){actions.splice(Math.max(0,Math.min((group._redoIndex==null?action.idx:group._redoIndex)==null?actions.length:(group._redoIndex==null?action.idx:group._redoIndex),actions.length)),0,...group);redrawAll()} /* BUILD 321 redo purani jagah par, manual strokes ke upar nahi */
   }else{
