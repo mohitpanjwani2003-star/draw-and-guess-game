@@ -3935,3 +3935,25 @@ padding:4px 8px;font-size:12px}
 .play-panel .status:empty{display:block}
 @media(max-height:430px) and (orientation:landscape){
 .rate-box button{border-radius:50%}}
+
+/* BUILD528 photo: secret banner centre me bada tha, Good/Bad + Guess
+   par overlap, white text safed canvas par unreadable. Ab left side
+   chhota dark readable box — Good/Bad right, Guess bottom, dono se door.
+   Baaki glass purple 20% + blur40 same, Guess bar untouched. */
+#secretWordBanner{left:calc(8px + env(safe-area-inset-left));right:auto;
+transform:none;text-align:left;font-size:13px;line-height:1.25;
+padding:6px 8px;border-radius:12px;width:fit-content;
+max-width:min(44vw,210px);
+background-color:rgba(24,16,64,.92)!important;
+border:1px solid rgba(255,255,255,.45);
+box-shadow:0 6px 18px rgba(0,0,0,.45);
+color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#secretWordBanner .secret-off-btn{min-height:28px;padding:3px 8px;
+margin-left:6px;font-size:12px;color:#fff;
+background:rgba(255,255,255,.16)!important;
+border:1px solid rgba(255,255,255,.45)}
+@media(min-width:701px){#secretWordBanner{
+top:calc(152px + env(safe-area-inset-top));max-width:240px}}
+@media(max-height:430px) and (orientation:landscape){
+#secretWordBanner{top:calc(104px + env(safe-area-inset-top));
+max-width:min(38vw,210px);font-size:12px}}
