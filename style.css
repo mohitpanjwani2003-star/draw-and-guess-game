@@ -4935,3 +4935,7 @@ body.in-game-screen .topnav{margin-top:max(6px,env(safe-area-inset-top))!importa
 #musicBtn{left:max(14px,env(safe-area-inset-left))!important}
 .qp-cancel{right:max(14px,env(safe-area-inset-right))!important}
 @media(max-width:640px){.menu-drawer{left:max(8px,env(safe-area-inset-left))!important}}
+
+/* BUILD 422 (Mohit photo): chat avatar khali gola — andar wala span size nahi le raha tha */
+.msg-avatar .dg-av,.msg-avatar .dg-av-photo{display:block!important;width:100%!important;height:100%!important}
+.msg-avatar .dg-av img,.msg-avatar .dg-av-photo img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
