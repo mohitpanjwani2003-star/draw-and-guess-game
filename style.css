@@ -4964,3 +4964,142 @@ body.in-game-screen .topnav{margin-top:max(6px,env(safe-area-inset-top))!importa
 #screen-game .player-row .p-info{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important}
 #screen-game .player-row .p-name{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;overflow-wrap:normal!important;word-break:normal!important}
 #screen-game .player-row .p-badges{flex:none!important;white-space:nowrap!important}
+
+/* ============================================================
+   BUILD 426 — FINAL CLEAN RESPONSIVE SYSTEM (12 Dec 2026)
+   Ek hi layout system. Width-based breakpoints:
+   phone <=700 | tablet 701-1100 | desktop >1100.
+   Height sirf compact ke liye. Ye block file ke END me hai aur
+   layout ke liye yahi jeetega — purane patch blocks ke layout
+   rules isse neutralized hain. Theme waisa hi: dark purple,
+   transparent glass blur 14, Fredoka/Nunito.
+   ============================================================ */
+html,body{overflow-x:hidden!important;max-width:100%!important}
+body{font-family:Nunito,system-ui,sans-serif!important}
+h1,h2,.logo,.panel-title,.big-btn,.word-choices button{font-family:Fredoka,Nunito,system-ui,sans-serif!important}
+.hidden{display:none!important}
+main{width:100%!important;max-width:1400px!important;margin:0 auto!important;padding:8px!important;box-sizing:border-box!important}
+.topnav{width:calc(100% - 16px)!important;max-width:1400px!important;margin:8px auto 0!important;box-sizing:border-box!important}
+
+/* --- Ek glass, glass ke andar glass nahi --- */
+#screen-game .game-top,#screen-game .players-panel,#screen-game .canvas-panel,#screen-game .chat-panel{
+  background:rgba(24,18,64,.52)!important;border:1px solid rgba(255,255,255,.28)!important;
+  border-radius:20px!important;backdrop-filter:blur(14px) saturate(150%)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(150%)!important;box-shadow:0 10px 34px rgba(0,0,0,.35)!important;color:#fff!important}
+#screen-game .canvas-wrap{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+#screen-game .toolbar{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#screen-game .player-row{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#screen-game .msg{background:rgba(255,255,255,.08)!important;box-shadow:none!important}
+#screen-game canvas#board{background:#fff!important;border-radius:14px!important;box-shadow:0 4px 24px rgba(0,0,0,.35)!important;display:block!important}
+
+/* --- Game screen structure (sab sizes) --- */
+#screen-game{display:flex!important;flex-direction:column!important;gap:8px!important;align-items:stretch!important;width:100%!important;box-sizing:border-box!important}
+#screen-game .game-top{display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;padding:8px 14px!important;flex:none!important}
+#screen-game .hint-box{flex:1 1 160px!important;min-width:0!important;text-align:center!important}
+#screen-game .hint-text{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+#screen-game .game-grid{display:grid!important;gap:10px!important;margin:0!important;min-height:0!important;flex:1 1 auto!important}
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel{min-width:0!important;min-height:0!important;padding:10px!important;box-sizing:border-box!important}
+#screen-game .players-panel{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#screen-game .players-list{overflow-y:auto!important;min-height:0!important;flex:1 1 auto!important}
+#screen-game .chat-panel{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#screen-game .chat-wrap{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;position:relative!important}
+#screen-game .chat-box{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-y:auto!important}
+#screen-game .guess-form{display:flex!important;gap:6px!important;align-items:center!important;flex:none!important;margin-top:8px!important}
+#screen-game .guess-form input{flex:1 1 auto!important;min-width:0!important;font-size:16px!important}
+#screen-game .canvas-panel{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#screen-game .canvas-wrap{flex:1 1 auto!important;min-height:0!important;width:100%!important;display:grid!important;place-items:center!important;container-type:size;position:relative!important}
+#screen-game canvas#board{width:min(100cqw,133.333cqh)!important;height:auto!important;aspect-ratio:4/3!important;max-width:100%!important;max-height:100%!important}
+#screen-game .toolbar{flex:none!important;margin-top:8px!important;padding:0!important}
+#screen-game .palette{display:grid!important;grid-template-columns:repeat(13,1fr)!important;gap:4px!important}
+#screen-game .tools-row{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;margin-top:7px!important}
+#screen-game .overlay{position:absolute!important;inset:0!important;background:rgba(16,20,58,.97)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:safe center!important;gap:12px!important;overflow-y:auto!important;padding:16px!important;box-sizing:border-box!important;z-index:20!important}
+#screen-game .overlay.hidden{display:none!important}
+#screen-game .word-choices{display:flex!important;flex-wrap:wrap!important;gap:10px!important;justify-content:center!important;align-content:center!important}
+#screen-game .word-choices button{min-height:52px!important;height:auto!important;padding:12px 20px!important;font-size:17px!important;border-radius:14px!important}
+
+/* --- Player row: compact, naam horizontal ek line --- */
+#screen-game .player-row{display:flex!important;align-items:center!important;gap:8px!important;min-height:50px!important;height:auto!important;max-height:60px!important;padding:5px 8px!important;border-radius:14px!important;overflow:hidden!important}
+#screen-game .p-rank{flex:none!important;min-width:24px!important}
+#screen-game .p-avatar{flex:none!important;width:38px!important;height:38px!important;border-radius:50%!important;overflow:hidden!important}
+#screen-game .p-avatar img,#screen-game .p-avatar .dg-av,#screen-game .p-avatar .dg-av-photo{width:100%!important;height:100%!important;display:block!important;object-fit:cover!important}
+#screen-game .player-row .p-info{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important}
+#screen-game .player-row .p-name{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.25!important}
+#screen-game .player-row .p-score{white-space:nowrap!important;line-height:1.25!important}
+#screen-game .p-badges{flex:none!important;white-space:nowrap!important}
+
+/* --- Chat avatar dikhe, khali gola nahi --- */
+.msg{display:flex!important;align-items:center!important;gap:7px!important}
+.msg-avatar{display:inline-flex!important;flex:none!important;width:26px!important;height:26px!important;border-radius:50%!important;overflow:hidden!important}
+.msg-avatar .dg-av,.msg-avatar .dg-av-photo{display:block!important;width:100%!important;height:100%!important}
+.msg-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+.msg-text{min-width:0!important;overflow-wrap:anywhere!important}
+
+/* --- Lobby: Start ek frame me, scroll sirf panel ke andar --- */
+#screen-game .lobby-panel{overflow-y:auto!important;min-height:0!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;gap:8px!important}
+#screen-game .lobby-panel.hidden{display:none!important}
+#screen-game .settings-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:2px 12px!important}
+#screen-game .lobby-actions{position:sticky!important;bottom:0!important;flex:none!important;padding-top:8px!important;background:transparent!important}
+#screen-game #startGameBtn{width:100%!important;min-height:50px!important;margin:0!important}
+
+/* --- Home / popups: screen ke andar, scroll andar --- */
+.home-popup,.modal-card{max-width:min(560px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;box-sizing:border-box!important}
+#screen-home{width:100%!important;box-sizing:border-box!important}
+
+/* --- DESKTOP >1100: Players | Canvas | Chat --- */
+@media(min-width:1101px){
+  #screen-game{height:calc(100dvh - 86px)!important}
+  #screen-game .game-grid{grid-template-columns:240px minmax(0,1fr) 320px!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"players canvas chat"!important}
+  #screen-game .players-panel{grid-area:players!important}
+  #screen-game .canvas-panel{grid-area:canvas!important}
+  #screen-game .chat-panel{grid-area:chat!important}
+}
+/* --- TABLET 701-1100: Players+Canvas upar, Chat neeche --- */
+@media(min-width:701px) and (max-width:1100px){
+  #screen-game{height:calc(100dvh - 86px)!important}
+  #screen-game .game-grid{grid-template-columns:210px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 230px!important;grid-template-areas:"players canvas" "chat chat"!important}
+  #screen-game .players-panel{grid-area:players!important}
+  #screen-game .canvas-panel{grid-area:canvas!important}
+  #screen-game .chat-panel{grid-area:chat!important}
+}
+/* --- PHONE <=700: Canvas upar, Players|Chat side-by-side, Guess visible --- */
+@media(max-width:700px){
+  main{padding:6px!important}
+  #screen-game{height:auto!important;min-height:0!important}
+  #screen-game .game-grid{grid-template-columns:1fr 1fr!important;grid-template-rows:auto minmax(190px,auto)!important;grid-template-areas:"canvas canvas" "players chat"!important}
+  #screen-game .canvas-panel{grid-area:canvas!important}
+  #screen-game .players-panel{grid-area:players!important}
+  #screen-game .chat-panel{grid-area:chat!important}
+  #screen-game .canvas-wrap{flex:none!important;aspect-ratio:4/3!important;width:100%!important}
+  #screen-game canvas#board{width:100%!important;height:100%!important}
+  #screen-game .players-panel,#screen-game .chat-panel{height:min(34dvh,300px)!important}
+  #screen-game .guess-form{position:sticky!important;bottom:0!important}
+  #screen-game .room-box .invite-btn{display:none!important}
+  #screen-game .hint-text{font-size:clamp(16px,5.2vw,24px)!important;letter-spacing:2px!important}
+  #screen-game .word-choices{flex-direction:column!important;width:100%!important}
+  #screen-game .word-choices button{width:100%!important;min-height:48px!important}
+  #screen-game .p-avatar{width:32px!important;height:32px!important}
+  #screen-game .player-row{gap:5px!important;padding:4px 6px!important;min-height:44px!important}
+  #screen-game .settings-grid{grid-template-columns:1fr 1fr!important}
+}
+/* --- Height sirf compact ke liye (keyboard / chhoti height) --- */
+@media(max-height:560px){
+  #screen-game .game-top{padding:5px 10px!important}
+  #screen-game .hint-text{font-size:18px!important}
+  #screen-game .palette .swatch{height:20px!important}
+  #screen-game .word-choices button{min-height:42px!important;padding:8px 16px!important}
+}
+
+/* BUILD 426 research apply: safe-area, fluid type, landscape, touch */
+body{padding-left:env(safe-area-inset-left)!important;padding-right:env(safe-area-inset-right)!important;padding-bottom:env(safe-area-inset-bottom)!important}
+#screen-game .hint-text{font-size:clamp(17px,2.6vw,28px)!important}
+#screen-game .panel-title{font-size:clamp(15px,1.6vw,19px)!important}
+#screen-game button{min-height:40px!important}
+@media(pointer:coarse){#screen-game button{min-height:44px!important}#screen-game .swatch{min-height:26px!important}}
+@media(max-width:900px) and (orientation:landscape) and (max-height:500px){
+  #screen-game{height:calc(100dvh - 70px)!important}
+  #screen-game .game-grid{grid-template-columns:minmax(0,1fr) 250px!important;grid-template-rows:minmax(0,1fr) auto!important;grid-template-areas:"canvas chat" "players chat"!important}
+  #screen-game .canvas-wrap{aspect-ratio:auto!important;height:100%!important}
+  #screen-game .players-panel{height:auto!important;max-height:120px!important}
+  #screen-game .chat-panel{height:auto!important}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
