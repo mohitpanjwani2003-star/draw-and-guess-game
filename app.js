@@ -831,7 +831,7 @@ const HEADPHONE_SVG_OFF='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" st
 let deafened=false;
 let ratedThisTurn=null; /* 'up' | 'down' | null — is turn ka mera vote */
 let secretRevealKeys=new Set();let pendingBlueprintDrawer=null;let pendingBlueprintConn=null;
-let hostBackup=null,_lastBackupHash=''; /* BUILD 286: successor ko private host-backup (customWords/usedWords/12345 keys/6789 queue) — net-drop election par ye sab kho jata tha */
+let hostBackup=null,_lastBackupHash='',_lastBackupSeq=0; /* delayed purana backup naye ko overwrite na kare */ /* BUILD 286: successor ko private host-backup (customWords/usedWords/12345 keys/6789 queue) — net-drop election par ye sab kho jata tha */
 let quickPlayQueue=[],quickPlayJoining=false; /* BUILD 286: Quick Play fallback queue */ /* BUILD 277: choosing me 6789 queue */ // host: code likhne wale players (friendCode/id), sirf unhi ko word private jayega
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
@@ -1608,7 +1608,7 @@ function startJoinRoom(code){
   if(!demotingHost)createIntent=false;
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
-  roomConfirmed=false;joinStartedAt=Date.now();state=null;peerUnavailableCount=0;
+  roomConfirmed=false;joinStartedAt=Date.now();state=null;peerUnavailableCount=0;_lastBackupSeq=0;hostBackup=null; /* nayi room ka backup seq purani room se chhota ho sakta hai */
   myId='';isMirrorTab=false;actions=[];redoStack=[];lastHostPong=0;lastStateSeq=0;lastActionsSeq=0;clearCanvasLocal();
   hostEpoch=0;knownHostEpoch=0;hostLostSince=0;migrationTargetEpoch=0;
   enterGameUI();setRoomConfirmed(false);
@@ -1849,6 +1849,7 @@ function leaveRoom(silent){
      room confirm hote hi session dobara save kar dete hain, isliye asli
      refresh-rejoin par koi asar nahi. */
   clearActiveRoomSession();
+  if(!silent)clearHostSnapshot(); /* explicit leave ke baad own-code join purani game snapshot se resurrect na kare (silent internal transition/refresh-restore par snapshot bacha rahe) */
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
   Object.values(graceTimers).forEach(t=>clearTimeout(t));graceTimers={};lastSeenAt={};
   setConnStatus('');
@@ -2173,7 +2174,7 @@ function hostOnData(conn,data){
       if(graceTimers[_pp.id+'-drawer']){clearTimeout(graceTimers[_pp.id+'-drawer']);delete graceTimers[_pp.id+'-drawer']}
       try{conn.send({type:'state',state:sanitizedState(_pp.id)})}catch(e){}
       try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
-      if(secretRevealKeys.has(_pp.friendCode||_pp.id)&&!sendSecretTo(_pp,conn))sendTo(_pp.id,{type:'secret-word-off'},conn); /* BUILD 411 ping-revive par 12345 banner stale/purana word na dikhe */
+      if(secretRevealKeys.has(_pp.friendCode||_pp.id)&&!sendSecretTo(_pp,conn))sendTo(_pp.id,{type:'secret-word-off',stale:true},conn); /* stale clear explicit Off nahi — warna agle turn reveal _secretOffLocal se hamesha dab jata tha */ /* BUILD 411 ping-revive par 12345 banner stale/purana word na dikhe */
       broadcastState();recheckKickVotes(); /* BUILD 469 grace target reconnect par vote recheck (467 comment tha, call hi nahi tha) */
     }
     if(!_pp&&!conn._mirror){try{conn.send({type:'rejoin'})}catch(e){}} /* BUILD 338 row delete ho gayi (duplicate tab leave/grace) par tab zinda — frozen lobby ki jagah dobara join */
@@ -2455,7 +2456,7 @@ function hostOnData(conn,data){
     if(graceTimers[p.id+'-drawer']){clearTimeout(graceTimers[p.id+'-drawer']);delete graceTimers[p.id+'-drawer']}
     try{conn.send({type:'state',state:sanitizedState(p.id)})}catch(e){}
     try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
-    if(secretRevealKeys.has(p.friendCode||p.id)&&!sendSecretTo(p,conn))sendTo(p.id,{type:'secret-word-off'},conn); /* BUILD 411 */
+    if(secretRevealKeys.has(p.friendCode||p.id)&&!sendSecretTo(p,conn))sendTo(p.id,{type:'secret-word-off',stale:true},conn); /* BUILD 411 stale clear explicit Off nahi */
     broadcastState();recheckKickVotes(); /* BUILD 472 adopt revive sabko dikhe, kick recheck */
   }
   if(data.type==='guess')handleGuess(p,data.text,conn._mirror?conn:null);
@@ -2613,7 +2614,7 @@ function broadcastState(){
       secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]]))};
     const _lite={customWords:'',usedWords:[],secretKeys:[],kickedKeys:_bk.kickedKeys,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
     const _h=_succs.map(p=>p.id).join(',')+'|'+JSON.stringify(_bk);
-    if(_h!==_lastBackupHash){_lastBackupHash=_h;
+    if(_h!==_lastBackupHash){_lastBackupHash=_h;_bk.seq=state._seq||0;_lite.seq=state._seq||0; /* seq hash ke baad — warna har broadcast backup bhejta */
       _succs.forEach((p,_i)=>{try{guestConns[p.id].send({type:'host-backup',backup:_i===0?_bk:_lite})}catch(e){}})}
   }
   renderState(sanitizedState(myId));
@@ -3566,13 +3567,15 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
 function guestOnData(data,conn){
   if(!data)return;
   if(isHost&&(data.type==='state'||data.type==='joined'||data.type==='tick'))return; // purane host ka data ignore
-  if(data.type==='host-migrate'){if(isHost&&(data.epoch||0)<=hostEpoch)return; /* BUILD 427 resend duplicate promote na kare */ if(data.actionsSeq)actionsSeq=Math.max(actionsSeq,data.actionsSeq);promoteToHost(data.state,data.secretKeys,data.epoch,data.actions,data.pendingBlueprintDrawer,data.kickedKeys,data.kickVotes);return} /* BUILD 412 */
+  if(data.type==='host-migrate'){if(!data.state||!Array.isArray(data.state.players))return; /* malformed migrate promote crash/freeze na kare */ if((data.epoch||0)&&data.epoch<=knownHostEpoch)return; /* stale/duplicate migrate split-brain na banaye */ if(isHost&&(data.epoch||0)<=hostEpoch)return; /* BUILD 427 resend duplicate promote na kare */ if(data.actionsSeq)actionsSeq=Math.max(actionsSeq,data.actionsSeq);promoteToHost(data.state,data.secretKeys,data.epoch,data.actions,data.pendingBlueprintDrawer,data.kickedKeys,data.kickVotes);return} /* BUILD 412 */
   if(data.type==='host-changing'){
+    if((data.epoch||0)&&data.epoch<=knownHostEpoch)return; /* leave-resend (600/1300ms) naye host ke state ke baad aaye to migration-join spam hamesha chalta rehta tha */
     addChat({kind:'system',text:'Host is leaving — a new host is coming, the game will continue!'});
     if(lastHostPong)lastHostPong=Math.min(lastHostPong,Date.now()-27000); /* BUILD 311 migrate kho jaye to 35s freeze nahi, ~8s me election */
     startMigrationReconnect(data.epoch);return;
   }
-  if(data.type==='host-backup'){hostBackup=data.backup||null;return}
+  if(data.type==='host-backup'){const _bk2=data.backup;if(!_bk2||typeof _bk2!=='object')return;if(typeof _bk2.seq==='number'){if(_bk2.seq<=_lastBackupSeq)return;_lastBackupSeq=_bk2.seq}hostBackup=_bk2;return} /* multi-broker delayed purana backup (secret/kicked/custom) naye par na chadhe */
+  if(data.type==='state'&&(!data.state||!Array.isArray(data.state.players)))return; /* malformed state election cancel/epoch poison na kare */
   /* Purane host se kuch bhi aaya matlab host zinda hai: election radd. */
   if(hostLostSince&&!(data.type==='state'&&(data.state.hostEpoch||0)>knownHostEpoch))cancelHostLost();
   if(conn&&roomConfirmed&&hostConn&&conn!==hostConn){
@@ -3667,7 +3670,7 @@ function guestOnData(data,conn){
     }
   }
   else if(data.type==='blueprint'){bpToggle(data.word)}
-  else if(data.type==='secret-word-off'){_secretOffLocal=true; /* BUILD 467 typed toggle par bhi Off stick */
+  else if(data.type==='secret-word-off'){if(!data.stale)_secretOffLocal=true; /* BUILD 467 typed toggle par bhi Off stick; stale-banner clear (revive, word abhi chosen nahi) stick nahi */
     const b=$('secretWordBanner');if(b)b.classList.add('hidden');
   }
   else if(data.type==='chat')addChat(data.msg);
@@ -5158,7 +5161,11 @@ function sysMsg(text,kind){addChat({kind:kind||'system',text:text})}
 /* Chat scroll: auto-scroll to newest only when already near the bottom.
    If the user scrolled up to read old messages, show a jump button instead. */
 let chatPinnedToBottom=true,unreadChatCount=0;
-function chatNearBottom(box){return box.scrollHeight-box.scrollTop-box.clientHeight<60}
+function chatPageMode(box){return box.scrollHeight<=box.clientHeight+1} /* BUILD 473 phone page-scroll chat */
+function chatNearBottom(box){
+  if(chatPageMode(box)){const r=box.getBoundingClientRect();
+    return r.bottom>0&&r.bottom<=window.innerHeight+80}
+  return box.scrollHeight-box.scrollTop-box.clientHeight<60}
 function updateChatNewBtn(){
   const b=$('chatNewBtn');if(!b)return;
   if(unreadChatCount>0&&!chatPinnedToBottom){
@@ -5167,9 +5174,21 @@ function updateChatNewBtn(){
   }else b.classList.add('hidden');
 }
 function scrollChatToBottom(){
-  const box=$('chatBox');box.scrollTop=box.scrollHeight;
+  const box=$('chatBox');
+  if(chatPageMode(box)){ /* BUILD 473 page scroll karo, glass andar nahi;
+     guess bar ke upar tak, keyboard khula ho to uske upar */
+    const r=box.getBoundingClientRect(),gf=$('guessForm');
+    const gfTop=gf&&gf.getClientRects().length?gf.getBoundingClientRect().top:window.innerHeight;
+    const delta=r.bottom-(gfTop-8);
+    if(delta>0)window.scrollBy(0,delta);
+  }else box.scrollTop=box.scrollHeight;
   chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
 }
+window.addEventListener('scroll',()=>{ /* BUILD 473 page-scroll par chat
+  bottom dikhte hi unread saaf (chat-box scroll event phone par aata nahi) */
+  const box=$('chatBox');if(!box||!chatPageMode(box))return;
+  if(chatNearBottom(box)){chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn()}
+},{passive:true});
 $('chatBox').addEventListener('scroll',()=>{
   const box=$('chatBox');
   chatPinnedToBottom=chatNearBottom(box);
@@ -5205,8 +5224,8 @@ function addChat(msg){
   box.appendChild(div);
   while(box.children.length>200){const _rm=box.firstChild,_rh=_rm.offsetHeight||0;box.removeChild(_rm);
     if(!wasNearBottom&&!chatPinnedToBottom)box.scrollTop=Math.max(0,box.scrollTop-_rh)} /* BUILD 404 purani chat padhte waqt view jump na kare */
-  if(wasNearBottom||chatPinnedToBottom||msg.fromId===myId)scrollChatToBottom();
-  else{unreadChatCount++;updateChatNewBtn()}
+  if(wasNearBottom||(msg.fromId===myId&&!chatPageMode(box))||(chatPinnedToBottom&&!chatPageMode(box)))scrollChatToBottom();
+  else if(msg.fromId!==myId){chatPinnedToBottom=false;unreadChatCount++;updateChatNewBtn()} /* BUILD 473 phone par canvas dekhte waqt page yank nahi (apni guess par bhi nahi), fixed new-message button */
   if(msg.kind==='guess'&&msg.fromId)showBubble(msg.fromId,msg.text);
   // Sab me sounds (Mohit): har mode, har event.
   if(msg.kind==='join')sfx.join();
@@ -5755,7 +5774,7 @@ function setupVoiceOut(call){
   /* Outgoing call par aayi stream KABHI play nahi: dusre ki awaaz sirf
      uski apni one-way call se aayegi, warna do copy = echo. */
   call.on('stream',()=>{});
-  const done=()=>{if(voiceOut[call.peer]!==call)return;delete voiceOut[call.peer]; /* BUILD 414 call mic-state se pehle pahunchi to reject, lobby me retry kabhi nahi — mic ON par awaaz dead */ if(micOn&&inRoom&&state&&(_voiceRetry[call.peer]||0)<3){const _pl=state.players.find(x=>x.id!==myId&&x.connected!==false&&voiceTargetId(x)===call.peer);if(_pl){_voiceRetry[call.peer]=(_voiceRetry[call.peer]||0)+1;setTimeout(()=>{if(micOn&&inRoom)callVoice(_pl)},1500)}}};
+  const done=()=>{if(voiceOut[call.peer]!==call)return;delete voiceOut[call.peer]; /* BUILD 414 call mic-state se pehle pahunchi to reject, lobby me retry kabhi nahi — mic ON par awaaz dead */ if(micOn&&inRoom&&state&&(_voiceRetry[call.peer]||0)<3){const _pl=state.players.find(x=>x.id!==myId&&x.connected!==false&&voiceTargetId(x)===call.peer);if(_pl){_voiceRetry[call.peer]=(_voiceRetry[call.peer]||0)+1;const _vrc=roomCode,_vpid=_pl.id;setTimeout(()=>{if(micOn&&inRoom&&roomCode===_vrc&&state){const _cur=state.players.find(x=>x.id===_vpid&&x.connected!==false);if(_cur)callVoice(_cur)}},1500)}} /* leave+new room ke baad purane player ko voice call na jaye */};
   call.on('close',done);call.on('error',done);
 }
 function answerVoice(call){
@@ -6262,4 +6281,18 @@ document.addEventListener('visibilitychange',()=>{
 })();
 
 /* BUILD 460: iOS keyboard par guess box upar */
-(function(){try{if(!window.visualViewport)return;var f=document.getElementById('guessForm');if(!f)return;function adj(){var vv=visualViewport,gi=document.getElementById('guessInput');var kb=(document.activeElement===gi)?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;f.style.bottom=kb>40?(kb+6)+'px':''}visualViewport.addEventListener('resize',function(){adj();try{boardRect=null}catch(e){}});visualViewport.addEventListener('scroll',adj);var gi2=document.getElementById('guessInput');if(gi2)gi2.addEventListener('blur',function(){setTimeout(adj,50)})}catch(e){}})(); /* BUILD 467 bina keyboard guess float nahi, blur par offset clear, board rect fresh */
+/* BUILD 473: tablet (>700) guess chat glass ke andar static tha, keyboard
+   use dhak deta tha aur inline bottom ka koi asar nahi tha — kb par
+   kb-float (fixed purple glass) ; pinch-zoom/desktop par jhootha kb nahi
+   (sirf coarse pointer). Phone par pehle jaisa fixed + bottom offset. */
+(function(){try{if(!window.visualViewport)return;var f=document.getElementById('guessForm');if(!f)return;
+function adj(){var vv=visualViewport,gi=document.getElementById('guessInput');
+var coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+var kb=(coarse&&document.activeElement===gi)?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
+if(kb>40){f.style.bottom=(kb+6)+'px';if(window.innerWidth>700)f.classList.add('kb-float')}
+else{f.style.bottom='';f.classList.remove('kb-float')}}
+visualViewport.addEventListener('resize',function(){adj();try{boardRect=null}catch(e){}});
+visualViewport.addEventListener('scroll',adj);
+var gi2=document.getElementById('guessInput');
+if(gi2){gi2.addEventListener('blur',function(){setTimeout(adj,50)});
+gi2.addEventListener('focus',function(){setTimeout(adj,60)})}}catch(e){}})();

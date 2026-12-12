@@ -2174,3 +2174,98 @@ backdrop-filter:blur(28px) saturate(180%)!important}
 @media(max-width:319px){
 .site-links{flex-wrap:wrap!important;white-space:normal!important;
 width:94vw!important;max-width:94vw!important;overflow:visible!important}}
+
+/* BUILD 473 audit (layout/glass/responsive, definite only):
+   - tablet portrait: 471 auto row + size-contained canvas-wrap = canvas
+     collapse; canvas row 1fr, Players/Chat side-by-side row neeche.
+   - 901-1100 landscape: base tablet grid Chat ko Players ke neeche
+     stack karta tha; desktop jaisa 3-col ek row.
+   - <=700 landscape: 451 portrait grid ne landscape layout clobber
+     kiya tha (canvas 560 cap, height se bada); canvas+chat side,
+     players strip neeche, guess sirf chat column ke upar. Lobby
+     landscape page-scroll portrait grid hi rahega (settings cut nahi).
+   - fold <320 in-game header: fixed widths ka total 276 > 274 topnav.
+   - chat-new solid blue nested tha; phone page-scroll par button
+     chat ke bottom (fold ke neeche) atka tha — fixed upar guess ke.
+   - rate-sel purple override se selected Good/Bad dikhta hi nahi tha.
+   - rate/blueprint/qp-cancel purple tint bina blur tha — outer glass
+     blur28 (texture nahi, chhote buttons).
+   - tablet virtual keyboard: guess static tha, JS bottom bekaar;
+     kb-float class se guess keyboard ke upar purple glass. */
+@media(min-width:701px) and (max-width:1100px) and (orientation:portrait){
+body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:minmax(0,1fr) minmax(180px,32dvh)!important}}
+@media(min-width:901px) and (max-width:1100px) and (orientation:landscape){
+#screen-game{height:calc(100svh - 86px)}
+body:not(.in-lobby) #screen-game .game-grid{grid-template-columns:clamp(190px,20vw,230px) minmax(0,1fr) clamp(260px,27vw,310px)!important;
+grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"players canvas chat"!important}}
+@media(max-width:700px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game{height:calc(100svh - 54px)!important;padding-bottom:0!important}
+body:not(.in-lobby) #screen-game .game-grid{
+grid-template-columns:minmax(0,1fr) clamp(190px,32vw,250px)!important;
+grid-template-rows:minmax(0,1fr) auto!important;
+grid-template-areas:"canvas chat" "players chat"!important;
+flex:1 1 auto;min-height:0;height:auto}
+body:not(.in-lobby) #screen-game .canvas-panel{grid-area:canvas;overflow:hidden!important;
+padding:6px!important;min-height:0}
+body:not(.in-lobby) #screen-game .canvas-wrap{
+width:100%!important;max-width:100%;height:auto!important;aspect-ratio:auto!important;
+flex:1 1 auto;min-height:0;margin-inline:auto;container-type:size}
+body:not(.in-lobby) #screen-game canvas#board{
+width:min(100cqw,calc(100cqh*4/3))!important;height:auto!important;aspect-ratio:4/3;margin:auto}
+body:not(.in-lobby) #screen-game .players-panel{grid-area:players;flex-direction:row;
+align-items:center;gap:6px;padding:5px 7px;min-height:0!important;height:auto!important;overflow:hidden}
+body:not(.in-lobby) #screen-game .players-panel .panel-title{margin:0;flex:none;font-size:12px}
+body:not(.in-lobby) #screen-game .players-list{flex:1 1 auto;flex-direction:row;
+overflow-x:auto!important;overflow-y:hidden!important;min-height:0}
+body:not(.in-lobby) #screen-game .player-row{flex:none;min-width:132px;min-height:38px}
+body:not(.in-lobby) #screen-game .chat-panel{grid-area:chat;min-height:0!important;
+height:auto!important;overflow:hidden;padding-bottom:64px}
+body:not(.in-lobby) #screen-game .chat-wrap{flex:1 1 auto;min-height:0}
+body:not(.in-lobby) #screen-game .chat-box{overflow-y:auto!important;max-height:none!important;min-height:0}
+body.in-game-screen:not(.in-lobby) .guess-form{left:auto!important;right:6px!important;
+width:calc(clamp(190px,32vw,250px) - 12px)!important}
+#screen-game .toolbar{margin-top:4px}
+#screen-game .palette{grid-template-columns:repeat(26,minmax(0,1fr));gap:2px}
+#screen-game .swatch{height:18px;min-height:18px}
+#screen-game .tools-row{display:grid;grid-template-columns:repeat(4,26px) repeat(6,minmax(0,1fr)) 26px;
+gap:3px;align-items:center;margin-top:4px}
+#screen-game .brush-sizes{display:contents}
+#screen-game .brush-dot{width:26px;height:30px;min-height:30px}
+#screen-game .tools-row .tool-btn{min-width:0;width:100%;min-height:34px;padding:2px 1px;
+font-size:10px;line-height:1.1;white-space:normal}
+#screen-game .current-colour{width:26px;height:26px;justify-self:center}
+.game-top{padding:5px 8px}
+body.test-mode:not(.in-lobby) #screen-game{height:calc(100svh - 90px)!important}
+body:not(.in-lobby) .chat-new-btn{position:absolute;bottom:70px;z-index:5}}
+@media(max-width:319px){
+header.topnav #backBtn{flex-basis:48px;width:48px}
+header.topnav #menuBtn{flex-basis:54px;width:54px}
+header.topnav #micBtn,header.topnav #deafenBtn,
+header.topnav .nav-actions #inviteInGameBtn,
+header.topnav .nav-actions #leaveRoomBtn{flex-basis:30px;width:30px;min-width:30px;max-width:30px}
+header.topnav{gap:2px;padding:3px}
+header.topnav .nav-actions{gap:2px}}
+.chat-new-btn{background:rgba(255,255,255,.10)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(max-width:700px){
+.chat-new-btn{position:fixed;left:50%;transform:translateX(-50%);
+bottom:calc(70px + env(safe-area-inset-bottom));z-index:56;
+background:rgba(88,60,180,.55)!important;
+-webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+backdrop-filter:blur(28px) saturate(180%)!important}}
+.rate-box button,.blueprint-btn,.qp-cancel{
+background:rgba(88,60,180,.55)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+backdrop-filter:blur(28px) saturate(180%)!important}
+.rate-box button.rate-sel{
+background:linear-gradient(145deg,rgba(48,209,88,.78),rgba(20,160,90,.72))!important;
+border:1px solid rgba(255,255,255,.55)!important;color:#fff!important}
+.guess-form.kb-float{position:fixed!important;left:6px!important;right:6px!important;
+width:auto!important;z-index:80!important;
+background:rgba(88,60,180,.55)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.42)!important;border-radius:16px;padding:5px;
+box-shadow:0 18px 60px rgba(20,8,60,.40),inset 0 1px 0 rgba(255,255,255,.40)!important;
+-webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+backdrop-filter:blur(28px) saturate(180%)!important}
