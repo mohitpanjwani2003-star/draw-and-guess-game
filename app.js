@@ -909,7 +909,7 @@ function rememberScore(st,pl){
     guessedKey:(st.guessed&&st.guessed.includes(pl.id))?_tk:'',
     ratedKey:(st.rated&&st.rated[pl.id])?_tk:'',ratedVote:(st.rated&&st.rated[pl.id])||'',tp:(st.turnPoints&&st.turnPoints[pl.id])||0,tpKey:_tk}; /* BUILD 318 rejoin overlay +0 fix */ /* BUILD 270 leave+rejoin double guess/rate nahi */
   const k1=scoreMemoryKey(pl.friendCode,pl.name); /* BUILD502 name entry same-naam bina-UID player ka score overwrite + cap waste karti thi, sirf primary key */
-  if(k1)st.scoreMemory[k1]=entry;
+  if(k1){delete st.scoreMemory[k1];st.scoreMemory[k1]=entry} /* BUILD508 update par recency refresh, active entry evict na ho */
   const _mk=Object.keys(st.scoreMemory);while(_mk.length>64)delete st.scoreMemory[_mk.shift()]; /* BUILD493 scoreMemory unbounded band, newest rakho */
 }
 function recalledScore(st,friendCode,name){
@@ -2477,7 +2477,7 @@ function hostOnData(conn,data){
         if(state.guessed.includes(ghost.id)&&!state.guessed.includes(existing.id))state.guessed.push(existing.id); /* BUILD 318 ghost guessed transfer, double guess nahi */
         if(state.rated&&state.rated[ghost.id]&&!state.rated[existing.id])state.rated[existing.id]=state.rated[ghost.id];
         state.guessed=state.guessed.filter(id=>id!==ghost.id);
-        if(state.drawerId===ghost.id)state.drawerId=conn.peer;
+        if(state.drawerId===ghost.id){state.drawerId=conn.peer;const _di=state.order.indexOf(conn.peer);if(_di>=0)state.turnIdx=_di} /* BUILD508 ghost drawer removal par agla player skip na ho */
       });
       const oldId=existing.id;
       if(graceTimers[oldId]){clearTimeout(graceTimers[oldId]);delete graceTimers[oldId]}
@@ -2618,7 +2618,7 @@ function hostOnData(conn,data){
       /* BUILD 244: redoStack clear mat karo — host ka redo mirror guest
          drawer ke relayed Redo ke liye chahiye; periodic sync (1.5s)
          use mita deta tha, isliye Redo fail hota tha. */
-      actions=_cleanActionList(data.actions,250);redrawAll();updateUndoRedoBtns();scheduleHostSnapshot(); /* BUILD 404 unvalidated sync relay band */
+      actions=_cleanActionList(data.actions,250);redoStack=[];redrawAll(); /* BUILD508 sync replace par stale host redo galat stroke replay karta tha, drawer redo group bhejta hai */updateUndoRedoBtns();scheduleHostSnapshot(); /* BUILD 404 unvalidated sync relay band */
       {const _rs2=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs2,heal:!actions.length})}catch(e){}}})} /* BUILD 413 ek seq sabko */ /* BUILD 317 undo-to-empty heal guessers tak jaye */
     }
   }
@@ -2757,7 +2757,7 @@ function broadcastState(){
     const _lite={customWords:'',usedWords:[],secretKeys:_bk.secretKeys,kickedKeys:_bk.kickedKeys /* BUILD502 rank-1 promote par 12345 holders na khoyein */,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
     const _h=_succs.map(p=>p.id).join(',')+'|m'+mirrorConns.map(c=>c.peer||c._playerId||'').join(',')+'|'+JSON.stringify(_bk); /* BUILD487 replacement mirror backup miss band */ /* BUILD484 naya mirror backup miss na kare */
     if(_h!==_lastBackupHash||Date.now()-_lastBackupAt>60000){_lastBackupHash=_h;_lastBackupAt=Date.now();_bk.seq=state._seq||0;_lite.seq=state._seq||0; /* seq hash ke baad — warna har broadcast backup bhejta; audit: ek dropped backup kabhi resend nahi hota tha, election par custom/12345/kicked kho jata tha */
-      _succs.forEach((p,_i)=>{try{guestConns[p.id].send({type:'host-backup',backup:_i===0?_bk:_lite})}catch(e){}});mirrorConns.forEach(c=>{try{c.send({type:'host-backup',backup:_bk})}catch(e){}})}
+      _succs.forEach((p,_i)=>{try{guestConns[p.id].send({type:'host-backup',backup:_i<2?_bk:_lite})}catch(e){}}) /* BUILD508 rank-0 conn stale/host+rank0 drop par rank-1 ko bhi word backup */;mirrorConns.forEach(c=>{try{c.send({type:'host-backup',backup:_bk})}catch(e){}})}
   }
   renderState(sanitizedState(myId));
 }
@@ -3623,6 +3623,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
   if(!fullState&&hostBackup&&hostBackup.turnWord&&(state.phase==='drawing'||state.phase==='choosing')&&hostBackup.turnWord.drawerId===state.drawerId&&hostBackup.turnWord.turnSeq===(state.turnSeq||0)&&(!hostBackup.turnWord.gameId||hostBackup.turnWord.gameId===state.gameId)){ /* BUILD507 election successor word/choices restore, turn na kate */
     if(state.phase==='drawing'&&!state.word&&hostBackup.turnWord.word)state.word=hostBackup.turnWord.word;
     if(state.phase==='choosing'&&!(state.choices||[]).length&&hostBackup.turnWord.choices.length)state.choices=hostBackup.turnWord.choices.slice(0,3);
+    state.usedWords=state.usedWords||[];[hostBackup.turnWord.word,...(hostBackup.turnWord.choices||[])].forEach(w=>{if(w&&!state.usedWords.includes(w))state.usedWords.push(w)}); /* BUILD508 restored word/choices agle turn repeat na hon */
   }
   if(!secretKeys){
     /* Apna 12345 reveal on tha to naye host ke roop me bhi on rakho. */
@@ -5316,7 +5317,7 @@ async function bpAutoDraw(){
   /* Pehle auto-draw ho chuka hai to purani auto drawing clear karke nayi
      variant banao, ghich-pich na ho. Drawer ki khud ki pehli drawing
      (auto se pehle wali) kabhi clear nahi hoti. */
-  if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')))){emitAction({kind:'undo-bp'});await _bpSleep(90)} /* BUILD 316 */ /* BUILD 312 clear manual drawing bhi mita deta tha */
+  if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')))){emitAction({kind:'undo-bp'});await _bpSleep(90);if(token!==bpAutoToken||!bpOn||!canDraw()||bpWord!==word)return} /* BUILD508 Refresh/Off sleep ke beech bpDrawing stuck na ho */ /* BUILD 316 */ /* BUILD 312 clear manual drawing bhi mita deta tha */
   bpAutoDrawn=true;bpDrawing=true;const _bpGroup='bp'+Date.now()+'-'+Math.random().toString(36).slice(2,6); /* BUILD 321 */
   for(const s of strokes){
     if(token!==bpAutoToken||!canDraw()||bpWord!==word)break;
