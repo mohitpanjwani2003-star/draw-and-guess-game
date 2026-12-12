@@ -2395,12 +2395,12 @@ background-color:rgba(88,60,180,.20)!important;
 /* BUILD 480 audit: de-nest glass (ek layer), glass 20% blur40 outer hi,
    gradient hata texture border hi, landscape/safe-area/keyboard dead fix. */
 .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,#screen-game .game-top,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,.overlay,.overlay.victory,.site-links,.profile-chip{
-background-color:rgba(88,60,180,.20)!important;background-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3C/g%3E%3C/svg%3E")!important;
+background-color:rgba(88,60,180,.20)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3C/g%3E%3C/svg%3E")!important;
 background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
 #screen-game .lobby-panel,body.in-lobby .lobby-panel,#screen-game .toolbar,.toolbar{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .timer-box,.speech,.custom-words{background:rgba(255,255,255,.10)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.glass-select-menu,.rate-box button,.blueprint-btn{background-color:rgba(88,60,180,.20)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(255,255,255,.42)!important;text-shadow:0 1px 3px rgba(10,4,40,.7)!important}
+.rate-box button,.blueprint-btn{background-color:rgba(88,60,180,.20)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(255,255,255,.42)!important;text-shadow:0 1px 3px rgba(10,4,40,.7)!important}
 @media(min-width:701px){#screen-game .guess-form,.guess-form{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.chat-new-btn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.profile-chip{max-width:calc(100% - 380px)}}
 @media(max-width:700px){#screen-game .canvas-panel:has(>#canvasWrap:not(.hidden)){background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important}
 #screen-game .guess-form,.guess-form{background-color:rgba(88,60,180,.20)!important;-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
@@ -2414,3 +2414,38 @@ background-size:100% 100%!important;background-position:center!important;backgro
 .guess-form.kb-float{left:calc(6px + env(safe-area-inset-left))!important;right:calc(6px + env(safe-area-inset-right))!important}
 body:has(.overlay:not(.hidden))::before{pointer-events:auto}
 body:has(.overlay:not(.hidden)) .chat-new-btn,body:has(.modal:not(.hidden)) .chat-new-btn,body:has(.home-popup:not(.hidden)) .chat-new-btn{display:none!important}
+
+/* Layout audit (parent bump karega; glass purple 20% blur40 same):
+   - 480 texture typo fix ke baad wide-short bars par texture stretch
+     na ho: game-top/site-links/chip/toast/drawer/dock sirf 20% blur40,
+     texture border sirf bade panels/popup/modal/overlay par.
+   - Floating outer glass (dropdown portal/rate/blueprint/chat-new/
+     sticky action bars): 20% + blur40, peeche ka text/canvas ghule nahi.
+   - Phone landscape guess: left+right+width over-constrained tha,
+     bar canvas side chipak jata tha; ab right chat column par.
+   - Home Menu: fixed top + margin-top dono safe-area jod rahe the,
+     notch par drawer se overlap; margin band.
+   - Lobby >=701 fixed height + overflow-visible panel chhoti height
+     par players/chat par spill karta tha; page scroll (Mohit rule).
+   - Speech bubble players panel ke bahar tha, >=701 clip/invisible;
+     ab row ke andar right, floating frosted. */
+#screen-game .game-top,.site-links,.profile-chip,.toast,.menu-drawer,.home-dock{background-image:none!important}
+.rate-box button,.blueprint-btn,.chat-new-btn,#lobbyPanel .lobby-actions,.victory-actions{background-color:rgba(88,60,180,.20)!important;background-image:none!important;-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
+#lobbyPanel .lobby-actions{border:1px solid rgba(255,255,255,.42)!important;border-radius:16px}
+@media(max-width:700px) and (orientation:landscape){body.in-game-screen:not(.in-lobby) .guess-form{left:auto!important}}
+body.on-home header.topnav{margin-top:0}
+@media(min-width:701px){body.in-lobby #screen-game{height:auto!important;min-height:calc(100svh - 86px)}}
+.speech{left:auto;right:6px;top:50%;bottom:auto;transform:translateY(-50%);max-width:min(190px,72%);background-color:rgba(88,60,180,.20)!important;background-image:none!important;-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important;text-shadow:0 1px 3px rgba(10,4,40,.7)}
+
+/* Mohit photo urgent: language dropdown transparent tha, peeche
+   ROUNDS/WORD COUNT/Custom overlap dikh raha tha. Dropdown menu
+   general glass 20% se zyada opaque (.92 purple) + strong blur40,
+   z-index sabse upar (guess/toast/panels ke upar), peeche kuch nahi.
+   Guess bar lobby me Players/Chat ke upar fixed overlap karta tha:
+   lobby me guess static page-flow me (chat box neeche, scroll par),
+   drawing/guessing me fixed bottom waisa hi. */
+.glass-select-menu,body>.glass-select-menu{background-color:rgba(70,52,160,.92)!important;background-image:none!important;-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important;border:1px solid rgba(255,255,255,.48)!important;box-shadow:0 18px 50px rgba(10,4,40,.55),inset 0 1px 0 rgba(255,255,255,.35)!important;z-index:400!important}
+.glass-select-option{text-shadow:0 1px 3px rgba(10,4,40,.7)}
+@media(max-width:700px){
+body.in-lobby>.guess-form,body.in-lobby .guess-form{position:static!important;left:auto!important;right:auto!important;width:auto!important;margin:8px 6px calc(10px + env(safe-area-inset-bottom))}
+body.in-lobby #screen-game{padding-bottom:6px}}
