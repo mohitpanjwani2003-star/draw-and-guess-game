@@ -2227,7 +2227,7 @@ width:calc(clamp(190px,32vw,250px) - 12px)!important}
 #screen-game .toolbar{margin-top:4px}
 #screen-game .palette{grid-template-columns:repeat(26,minmax(0,1fr));gap:2px}
 #screen-game .swatch{height:18px;min-height:18px}
-#screen-game .tools-row{display:grid;grid-template-columns:repeat(4,26px) repeat(6,minmax(0,1fr)) 26px;
+#screen-game .tools-row{display:grid;grid-template-columns:repeat(5,26px) repeat(6,minmax(0,1fr)) 26px;
 gap:3px;align-items:center;margin-top:4px}
 #screen-game .brush-sizes{display:contents}
 #screen-game .brush-dot{width:26px;height:30px;min-height:30px}
@@ -2883,7 +2883,7 @@ top:6px!important;bottom:auto!important}}
    board 50px waste band. Glass20 blur40, Guess untouched. */
 @media(min-width:701px) and (max-width:900px) and (orientation:landscape){
 #screen-game .palette{grid-template-columns:repeat(26,minmax(0,1fr))!important;gap:2px!important}
-#screen-game .tools-row{display:grid!important;grid-template-columns:repeat(4,26px) repeat(6,minmax(0,1fr)) 26px!important;gap:3px!important;align-items:center!important;margin-top:4px!important}
+#screen-game .tools-row{display:grid!important;grid-template-columns:repeat(5,26px) repeat(6,minmax(0,1fr)) 26px!important;gap:3px!important;align-items:center!important;margin-top:4px!important}
 #screen-game .brush-sizes{display:contents!important}
 #screen-game .brush-dot{width:26px!important;height:30px!important;min-height:30px!important}
 #screen-game .tools-row .tool-btn{min-width:0!important;width:100%!important;min-height:32px!important;padding:2px 1px!important;font-size:10px!important;line-height:1.1!important;white-space:normal!important}
@@ -2979,15 +2979,19 @@ position:sticky;top:12px;float:right;z-index:2;margin:-8px -8px 0 0}
 @media(min-width:901px) and (max-width:1100px) and (orientation:landscape) and (max-height:500px){
 #screen-game .canvas-panel .toolbar{padding:6px 8px!important}
 #screen-game .toolbar .swatch{height:16px!important;min-height:16px!important}
-#screen-game .tools-row{display:grid!important;grid-template-columns:repeat(4,26px) repeat(6,minmax(0,1fr)) 26px!important;gap:3px!important;align-items:center!important;margin-top:4px!important}
+#screen-game .tools-row{display:grid!important;grid-template-columns:repeat(5,26px) repeat(6,minmax(0,1fr)) 26px!important;gap:3px!important;align-items:center!important;margin-top:4px!important}
 #screen-game .brush-sizes{display:contents!important}
 #screen-game .brush-dot{width:26px!important;height:30px!important;min-height:30px!important}
 #screen-game .tools-row .tool-btn{min-width:0!important;width:100%!important;min-height:32px!important;padding:2px 1px!important;font-size:10px!important;line-height:1.1!important;white-space:normal!important}
 #screen-game .current-colour{width:26px!important;height:26px!important;justify-self:center!important}}
-@media(min-width:701px) and (max-width:1100px) and (orientation:landscape) and (max-height:380px){
-body:not(.in-lobby) #screen-game{height:auto!important}
+@media(min-width:701px) and (max-width:1100px) and (orientation:landscape) and (max-height:260px){
+body:not(.in-lobby):not(.test-mode) #screen-game{height:auto!important}
 body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:auto auto!important}
 body:not(.in-lobby) #screen-game .canvas-wrap{flex:none!important;aspect-ratio:4/3!important;width:100%!important}
 body:not(.in-lobby) #screen-game canvas#board{width:100%!important;height:100%!important;max-height:none!important}
 body:not(.in-lobby) #screen-game .chat-panel{min-height:220px!important}}
 @media(min-width:701px){.word-choices button{flex:1 1 0}}
+
+/* BUILD502 phone frames: landscape toolbar 5 brush dots (12 items), current-colour last; tablet-landscape keyboard rescue sirf asli keyboard height par; Settings popup bg blur30% dead selector fix. Glass20 blur40, Guess untouched. */
+@media(orientation:landscape) and (max-width:1100px){#screen-game .current-colour{order:4}}
+body:has(#screen-settings:not(.hidden))::before{background:rgba(10,8,40,.18)!important;-webkit-backdrop-filter:blur(12px) saturate(140%)!important;backdrop-filter:blur(12px) saturate(140%)!important}

@@ -908,10 +908,8 @@ function rememberScore(st,pl){
     score:pl.score||0,wins:pl.wins||0,likes:pl.likes||0,dislikes:pl.dislikes||0,
     guessedKey:(st.guessed&&st.guessed.includes(pl.id))?_tk:'',
     ratedKey:(st.rated&&st.rated[pl.id])?_tk:'',ratedVote:(st.rated&&st.rated[pl.id])||'',tp:(st.turnPoints&&st.turnPoints[pl.id])||0,tpKey:_tk}; /* BUILD 318 rejoin overlay +0 fix */ /* BUILD 270 leave+rejoin double guess/rate nahi */
-  const k1=scoreMemoryKey(pl.friendCode,pl.name);
-  const k2=scoreMemoryKey('',pl.name);
+  const k1=scoreMemoryKey(pl.friendCode,pl.name); /* BUILD502 name entry same-naam bina-UID player ka score overwrite + cap waste karti thi, sirf primary key */
   if(k1)st.scoreMemory[k1]=entry;
-  if(k2&&k2!==k1)st.scoreMemory[k2]=entry;
   const _mk=Object.keys(st.scoreMemory);while(_mk.length>64)delete st.scoreMemory[_mk.shift()]; /* BUILD493 scoreMemory unbounded band, newest rakho */
 }
 function recalledScore(st,friendCode,name){
@@ -1730,9 +1728,10 @@ function startJoinRoom(code){
   /* HARD DEADLINE: join 45s se zyada kabhi atka nahi rahega — ya join
      hoga ya saaf error. Ye timer koi retry reset nahi karta. */
   clearTimeout(joinDeadlineTimer);
-  joinDeadlineTimer=setTimeout(()=>{
+  joinDeadlineTimer=setTimeout(function _joinDeadline(){
     if(inRoom&&!isHost&&!roomConfirmed&&!intentionalLeave){
       if(_aoRetry&&_aoRetry.code===roomCode)return; /* BUILD 474 retry chal raha hai, deadline home na bheje */
+      if(lastHostPong&&Date.now()-lastHostPong<10000&&joinStartedAt&&Date.now()-joinStartedAt<180000){joinDeadlineTimer=setTimeout(_joinDeadline,15000);return} /* BUILD502 host zinda, deadline rearm 3min cap */
       setConnStatus('');setRoomBusy(false);
       leaveRoom(true);
       if(quickPlayFallback())return; /* BUILD 286 */
@@ -1851,7 +1850,7 @@ function connectToHost(first){
 }
 function scheduleGuestReconnect(){
   if(!inRoom||intentionalLeave||isHost||reconnectTimer)return;
-  if(!roomConfirmed&&joinStartedAt&&(Date.now()-joinStartedAt>45000)&&!(_aoRetry&&_aoRetry.code===roomCode)){ /* BUILD 474 */
+  if(!roomConfirmed&&joinStartedAt&&(Date.now()-joinStartedAt>45000)&&!(lastHostPong&&Date.now()-lastHostPong<10000&&Date.now()-joinStartedAt<180000)&&!(_aoRetry&&_aoRetry.code===roomCode)){ /* BUILD502 host zinda ho to join deadline na mare, 3min cap */
     setConnStatus('');setRoomBusy(false);
     toast('Room not found — check the code, or host may have left.');
     quickPlayJoining=false;quickPlayQueue=[]; /* BUILD 382 home exit par stale QP flag agla manual join hijack karta tha */
@@ -2731,7 +2730,7 @@ function broadcastState(){
   if(_succs.length||mirrorConns.length){ /* BUILD481 mirror successor ko full backup */
     const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word&&!(state.choices||[]).includes(w)), /* BUILD 417 unchosen choices bhi leak the */
       secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]]))};
-    const _lite={customWords:'',usedWords:[],secretKeys:[],kickedKeys:_bk.kickedKeys,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
+    const _lite={customWords:'',usedWords:[],secretKeys:_bk.secretKeys,kickedKeys:_bk.kickedKeys /* BUILD502 rank-1 promote par 12345 holders na khoyein */,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
     const _h=_succs.map(p=>p.id).join(',')+'|m'+mirrorConns.map(c=>c.peer||c._playerId||'').join(',')+'|'+JSON.stringify(_bk); /* BUILD487 replacement mirror backup miss band */ /* BUILD484 naya mirror backup miss na kare */
     if(_h!==_lastBackupHash||Date.now()-_lastBackupAt>60000){_lastBackupHash=_h;_lastBackupAt=Date.now();_bk.seq=state._seq||0;_lite.seq=state._seq||0; /* seq hash ke baad — warna har broadcast backup bhejta; audit: ek dropped backup kabhi resend nahi hota tha, election par custom/12345/kicked kho jata tha */
       _succs.forEach((p,_i)=>{try{guestConns[p.id].send({type:'host-backup',backup:_i===0?_bk:_lite})}catch(e){}});mirrorConns.forEach(c=>{try{c.send({type:'host-backup',backup:_bk})}catch(e){}})}
@@ -3049,7 +3048,7 @@ function handleGuess(p,text,replyConn){
     return false}; /* BUILD 338/325 bu!=bus, new!=news, ga!=gas, len!=lens */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
   const _gSecret=_gNorm.replace(/^(the|a|an) /,'');const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gSecret)||['12345','6789'].includes(_gSecret.replace(/ /g,'')); /* BUILD478 */ /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
-  if(_isSecret){const _sk=p.id+':'+((_gSecret.replace(/ /g,'')==='6789'||_gSecret==='six seven eight nine')?'6789':'12345'); /* BUILD487 spaced 6 7 8 9 alag cooldown */if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn);return} /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
+  if(_isSecret){const _sk=p.id+':'+((_gSecret.replace(/ /g,'')==='6789'||_gSecret==='six seven eight nine')?'6789':'12345'); /* BUILD487 spaced 6 7 8 9 alag cooldown */if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){sendTo(p.id,{type:'secret-cooldown'},replyConn);sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn);return} /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
   const _exactEligible=_isExact&&state.phase==='drawing'&&p.id!==state.drawerId&&!state.guessed.includes(p.id)&&!(state.endsAt&&_now>=state.endsAt); /* BUILD 400 drawer/guessed exact spam cooldown bypass */
   if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible&&!_isSecret){_guessCooldown[p.id]=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏳ Please wait a moment…'}},replyConn);return} /* BUILD 417 spam par private feedback, sahi guess hamesha bypass */
   if(!_isSecret)_guessCooldown[p.id]=_now; /* BUILD 414 12345 ke turant baad wala guess chup-chaap drop hota tha */
@@ -3347,7 +3346,7 @@ document.addEventListener('visibilitychange',()=>{
      taaki guest election na kare; guest apna background time host-lost
      me na gine. */
   if(isHost){publishHostHeartbeat();if(state)broadcastState()}
-  else{const _staleBg=lastHostPong&&Date.now()-lastHostPong>15000;lastHostPong=Date.now();lastStateAt=Date.now();
+  else{const _staleBg=lastHostPong&&Date.now()-lastHostPong>15000;if(_staleBg){lastHostPong=Math.min(lastHostPong,Date.now()-25000);lastStateAt=Math.min(lastStateAt||Date.now(),Date.now()-4000)}else{lastHostPong=Date.now();lastStateAt=Date.now()} /* BUILD502 background me host mara ho to election 35s aur na tale */
     /* BUILD 338 pehle reset karke phir >15000 check dead tha — background se wapas aaya lobby guest freeze rehta tha */
     if(_staleBg&&hostConn&&hostConn.open&&hostConn._sendJoin)hostConn._sendJoin(true)}
   if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
@@ -3438,7 +3437,7 @@ function handleVoteKick(voter,targetId){
   const _vk=normalizeShortCode(voter.friendCode)||voter.id; /* BUILD 299: leave+rejoin nayi id se dusra vote nahi */
   const _dupVote=kickVotes[targetId].has(_vk)&&!voter.host;
   kickVotes[targetId].add(_vk);
-  const _elig=state.players.filter(x=>x.connected!==false&&!x.host&&x.id!==targetId).length;const need=voter.host?1:Math.max(state.players.filter(x=>x.connected!==false).length>=3?2:1,Math.floor(_elig/2)+1); /* BUILD 417 3-player me akela guest dusre ko akele kick nahi karega */ /* BUILD 392: need eligible guest voters se — pehle host+target ginne se 3-4p me vote-kick namumkin tha */ /* BUILD 348 host direct kick */
+  const _elig=state.players.filter(x=>!x.host&&x.id!==targetId).length;const need=voter.host?1:Math.max(state.players.length>=3?2:1,Math.floor(_elig/2)+1); /* BUILD502 target disconnect par threshold girkar 3p single-guest kick band */ /* BUILD 417 3-player me akela guest dusre ko akele kick nahi karega */ /* BUILD 392: need eligible guest voters se — pehle host+target ginne se 3-4p me vote-kick namumkin tha */ /* BUILD 348 host direct kick */
   if(_dupVote&&kickVotes[targetId].size<need)return false; /* BUILD 412 leaves ke baad threshold pura ho to duplicate vote kick fire kare, warna duplicate silent */
   if(!_dupVote)broadcastChat({kind:'system',text:voter.host?('👑 Host kicked '+_displayName(target.name)):(_displayName(voter.name)+' is voting to kick '+_displayName(target.name)+' ('+kickVotes[targetId].size+'/'+need+')')});
   if(!voter.host&&Date.now()<_migrationPendingUntil){recheckKickVotes();if(isHost&&state)broadcastState();return true} /* BUILD487 migration me ek vote se reconnecting player kick band, vote record + grace baad recheck */
@@ -3465,8 +3464,8 @@ function recheckKickVotes(){ /* BUILD 474 migration grace me sab connected=false
     /* BUILD 472 grace target vote threshold pura ho to kick ban, evade nahi */
     kickVotes[targetId]=new Set([...kickVotes[targetId]].filter(k=>_live.has(k)));
     if(!kickVotes[targetId].size){delete kickVotes[targetId];return}
-    const _elig=state.players.filter(x=>x.connected!==false&&!x.host&&x.id!==targetId).length;
-    const need=Math.max(state.players.filter(x=>x.connected!==false).length>=3?2:1,Math.floor(_elig/2)+1);
+    const _elig=state.players.filter(x=>!x.host&&x.id!==targetId).length;
+    const need=Math.max(state.players.length>=3?2:1,Math.floor(_elig/2)+1); /* BUILD502 grace rows samet threshold */
     if(kickVotes[targetId].size>=need){
       delete kickVotes[targetId];
       kickedKeys.add(normalizeShortCode(target.friendCode)||targetId);kickedKeys.add(targetId);
@@ -3618,7 +3617,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
     else if(p.host){p.host=false;p.connected=false}
     else p.connected=false; // baaki naye host se reconnect karke true honge
   });
-  if(!state.players.some(p=>p.id===myId)){ /* audit: grace-expired row wala guest election jeete to host row hi gayab thi — player list/order/drawer me host kabhi aata hi nahi tha */
+  if(!state.players.some(p=>p.id===myId)){try{_pruneGraceRows()}catch(e){} /* BUILD502 17th row guests sanitize me gayab hoti thi */ /* audit: grace-expired row wala guest election jeete to host row hi gayab thi — player list/order/drawer me host kabhi aata hi nahi tha */
     const _rec=recalledScore(state,effectiveFriendCode(),myName);
     state.players.unshift({id:myId,name:myName||'Player',avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),
       score:_rec?_rec.score:0,wins:_rec?_rec.wins:0,likes:_rec?_rec.likes:0,dislikes:_rec?_rec.dislikes:0,
@@ -3748,7 +3747,7 @@ function guestOnData(data,conn){
      election cancel + pong sirf pehchane hue host message par (winner
      transport filter ke baad). Pehle koi bhi delayed/malformed data
      election radd karke rank timer dobara shuru kar deta tha. */
-  if(['ping','pong','rejoin','joined','secret-word','blueprint','secret-word-off','chat','actions-sig','request-actions-sync','sfx','votekick-ack'].includes(data.type)){
+  if(['ping','pong','rejoin','secret-word-off','actions-sig','request-actions-sync'].includes(data.type)){ /* BUILD502 delayed old-host chat/sfx/joined/secret/blueprint election cancel na karein; secret/blueprint validation ke baad pong */
     lastHostPong=Date.now();if(hostLostSince)cancelHostLost();
   } /* state/tick/action/actions pong unke epoch/seq guard ke baad neeche */
   if(data.type==='ping'){const _c=(conn&&conn.open)?conn:hostConn;if(_c&&_c.open)try{_c.send({type:'pong'})}catch(e){}return}
@@ -3813,8 +3812,9 @@ function guestOnData(data,conn){
     if(state&&state.youId)myId=state.youId;
     if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
     renderState(state)}
+  else if(data.type==='secret-cooldown'){if(window._secretPendingPrev!==undefined){_secretOffLocal=window._secretPendingPrev;window._secretPendingPrev=undefined}}
   else if(data.type==='secret-word'){
-    if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0)))return; /* BUILD 474 purane turn ka word naye turn par na dikhe */
+    if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0)))return;lastHostPong=Date.now();if(hostLostSince)cancelHostLost();window._secretPendingPrev=undefined; /* BUILD 474 purane turn ka word naye turn par na dikhe */
     if(_secretOffLocal)return; /* FINAL Off ke baad stale resend ignore, 12345 dobara likhne par hi on */
     if(state&&state.drawerId===myId){const _sb=$('secretWordBanner');if(_sb)_sb.classList.add('hidden');return} /* BUILD 415 drawer ko secret banner nahi */
     const b=$('secretWordBanner');
@@ -3827,11 +3827,11 @@ function guestOnData(data,conn){
       off.type='button';off.className='secret-off-btn';off.textContent='× Off';
       off.title='Turn off word reveal';
       off.onclick=()=>{const _prevOff=_secretOffLocal;_secretOffLocal=true; /* BUILD 470 host par secret-word-off synchronous — pehle set, fail par restore (12345 jaisa symmetric) */b.classList.add('hidden');if(!sendToHost({type:'secret-off'})){_secretOffLocal=_prevOff;b.classList.remove('hidden');toast('Connection lost — word reveal will return until you turn it off again')}}; /* BUILD 401 send fail par local/host desync, agla 12345 ulta toggle */ /* FINAL Off local bhi stick: host stale holder-list se dobara bheje to banner wapas nahi */
-      b.appendChild(t);b.appendChild(off);
+      window._secretTurnKey=state?((state.gameId||'')+'|'+(state.turnSeq||0)):'';b.appendChild(t);b.appendChild(off);
       b.classList.remove('hidden');
     }
   }
-  else if(data.type==='blueprint'){if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0)))return;if(typeof data.word==='string'&&data.word)bpToggle(data.word.slice(0,40))} /* BUILD 474 stale blueprint drop */
+  else if(data.type==='blueprint'){if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0)))return;lastHostPong=Date.now();if(hostLostSince)cancelHostLost();if(typeof data.word==='string'&&data.word)bpToggle(data.word.slice(0,40))} /* BUILD 474 stale blueprint drop */
   else if(data.type==='secret-word-off'){if(!data.stale)_secretOffLocal=true; /* BUILD 467 typed toggle par bhi Off stick; stale-banner clear (revive, word abhi chosen nahi) stick nahi */
     const b=$('secretWordBanner');if(b)b.classList.add('hidden');
   }
@@ -5496,7 +5496,7 @@ function renderState(s){
   }
   {const _hh=s.phase==='lobby'?'Waiting for players':hintHTML(s);
    if(renderState._hintHtml!==_hh){renderState._hintHtml=_hh;hintEl.innerHTML=_hh}} /* BUILD 404 har render hint DOM dobara na bane */
-  if(s.phase==='lobby'||s.phase==='turnEnd'||s.phase==='podium'||s.drawerId===myId){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')} /* BUILD 396 drawer ko apni screen par 12345 banner faltu dikhta tha; toggle on rehta hai, guesser turn par host dobara bhejta hai */
+  if(s.phase==='lobby'||s.phase==='turnEnd'||s.phase==='podium'||s.drawerId===myId||(window._secretTurnKey&&window._secretTurnKey!==((s.gameId||'')+'|'+(s.turnSeq||0))&&(s.phase==='choosing'||s.phase==='drawing'))){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')} /* BUILD502 stale banner agle turn na dikhe */ /* BUILD 396 drawer ko apni screen par 12345 banner faltu dikhta tha; toggle on rehta hai, guesser turn par host dobara bhejta hai */
   if(typeof bpSyncVisibility==='function')bpSyncVisibility(s);
   $('playerCount').textContent='('+s.players.filter(p=>p.connected!==false).length+'/'+s.settings.maxPlayers+')';
   // players: score ke hisaab se order (#1 sabse upar). Points badalne
@@ -5709,7 +5709,7 @@ $('guessForm').addEventListener('submit',e=>{
   /* BUILD 417 client cooldown sahi guess ko bhi rok deta tha (host exact-bypass tak pahuchta hi nahi) — ab host decide karega, spam par private wait bhejega */
   if(Date.now()-lastPointerSoundAt>600){beep(1047,.07,'sine',0,.5);beep(1568,.09,'sine',.06,.45)} /* BUILD 415 dropdown-pick sound se alag (Mohit: har action alag sound) */
   if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… your guess is saved, please send it again');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
-  if(inRoom&&state){const _vArt=_vNorm.replace(/^(the|a|an) /,'');const _is12345=_vArt.replace(/ /g,'')==='12345'||_vArt==='one two three four five' /* BUILD481 article form host jaisa */;const _prevOff=_secretOffLocal;if(_is12345)_secretOffLocal=false; /* BUILD 470 host par banner synchronous aata hai — Off-flag pehle clear, warna re-enable banner dab jata tha */if(!sendToHost({type:'guess',text:v})){_secretOffLocal=_prevOff;return}if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */
+  if(inRoom&&state){const _vArt=_vNorm.replace(/^(the|a|an) /,'');const _is12345=_vArt.replace(/ /g,'')==='12345'||_vArt==='one two three four five' /* BUILD481 article form host jaisa */;const _prevOff=_secretOffLocal;if(_is12345){window._secretPendingPrev=_prevOff;_secretOffLocal=false} /* BUILD502 cooldown reject par Off restore */ /* BUILD 470 host par banner synchronous aata hai — Off-flag pehle clear, warna re-enable banner dab jata tha */if(!sendToHost({type:'guess',text:v})){_secretOffLocal=_prevOff;return}if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
   $('guessInput').value='';$('guessCounter').textContent='0/60';
 });
@@ -5932,7 +5932,7 @@ $('micBtn').onclick=async()=>{
 function voiceTargetId(p){
   if(!p)return '';
   if(p.voiceId)return p.voiceId;
-  if(p.host)return roomPeerId(roomCode);
+  if(p.host)return ''; /* BUILD502 stale host tab ko mic na jaye, voiceId aane par hi call */
   return String(p.id||'').indexOf('mq-')===0?'':p.id; /* BUILD 406 mq- id PeerJS id nahi, bogus call band */
 }
 function callVoice(p){
@@ -5962,8 +5962,8 @@ function answerVoice(call){
      predictable hai, pehle koi bhi (kicked/full/not-joined) call karke
      room me suna ja sakta tha. voiceId state me aane se pehle ki race ke
      liye metadata.from player id se match bhi chalega. Cap 7 incoming. */
-  const _ok=inRoom&&state&&state.players.some(p=>p.connected!==false&&p.mic===true&&
-    (p.voiceId===call.peer||p.id===call.peer||(p.host&&call.peer===roomPeerId(roomCode)))); /* BUILD 406 metadata.from spoof/mute-bypass band, sirf authenticated peer id + mic on */
+  const _ok=inRoom&&state&&state.players.some(p=>p.connected!==false&&
+    (p.voiceId===call.peer||p.id===call.peer)); /* BUILD502 mic-state race par call reject band, mesh prune mic-off par band karega; stale host peer fallback band */ /* BUILD 406 metadata.from spoof/mute-bypass band, sirf authenticated peer id + mic on */
   if(!_ok||Object.keys(voiceIn).filter(k=>k!==call.peer).length>=7){try{call.close()}catch(e){}return} /* BUILD 301: full room me mic re-toggle apni stale entry se reject hota tha */
   /* Bina stream answer: meri awaaz meri apni outgoing call se jayegi. */
   try{call.answer(undefined,{sdpTransform:opusSdp})}catch(e){try{call.answer()}catch(_){}}
@@ -5980,7 +5980,7 @@ function setupVoiceIn(call){
     if(!el){el=document.createElement('audio');el.autoplay=true;el.dataset.peer=call.peer;$('voiceAudios').appendChild(el)}
     if(el.srcObject!==stream)el.srcObject=stream;
     el.volume=muted?0:0.85*volume/100;el.playsInline=true; /* BUILD 310 mute/volume voice par */
-    const owner=state?state.players.find(x=>x.voiceId===call.peer||x.id===call.peer||(x.host&&call.peer===roomPeerId(roomCode))):null; /* audit: metadata.from spoof se mute bypass band */
+    const owner=state?state.players.find(x=>x.voiceId===call.peer||x.id===call.peer):null; /* audit: metadata.from spoof se mute bypass band */
     el.muted=deafened||mutedPlayers.has(call.peer)||(owner&&(mutedPlayers.has(owner.id)||mutedPlayers.has(normalizeShortCode(owner.friendCode))));
     el.play&&el.play().catch(()=>{});
   });
@@ -5989,9 +5989,9 @@ function setupVoiceIn(call){
 }
 function maybeStartVoiceMesh(s){
   /* BUILD 307 chale gaye player ki voice call/audio prune */
-  const _vids=new Set();s.players.forEach(p=>{if(p.connected!==false){_vids.add(voiceTargetId(p));if(p.voiceId)_vids.add(p.voiceId);_vids.add(p.id);if(p.host)_vids.add(roomPeerId(roomCode))}});
+  const _vids=new Set();s.players.forEach(p=>{if(p.connected!==false){_vids.add(voiceTargetId(p));if(p.voiceId)_vids.add(p.voiceId);_vids.add(p.id);if(p.host&&p.voiceId)_vids.add(p.voiceId)}});
   Object.keys(voiceOut).forEach(k=>{if(!_vids.has(k))closeVoiceOut(k)});
-  Object.entries(voiceIn).forEach(([k,c])=>{const _o=s.players.find(x=>x.id===k||x.voiceId===k||(x.host&&k===roomPeerId(roomCode)));if(!_o||_o.connected===false||_o.mic!==true||!_vids.has(k)){try{c.close()}catch(e){}delete voiceIn[k];removeRemoteAudio(k)}}); /* BUILD484 mic off ke baad voice audible na rahe; audit: metadata.from spoof disconnected/mic-off caller ko zinda rakhta tha */
+  Object.entries(voiceIn).forEach(([k,c])=>{const _o=s.players.find(x=>x.id===k||x.voiceId===k||(x.host&&x.voiceId===k));if(!_o||_o.connected===false||_o.mic!==true||!_vids.has(k)){try{c.close()}catch(e){}delete voiceIn[k];removeRemoteAudio(k)}}); /* BUILD484 mic off ke baad voice audible na rahe; audit: metadata.from spoof disconnected/mic-off caller ko zinda rakhta tha */
   if(!micOn||!localStream||!peer)return;
   s.players.forEach(p=>{if(p.id!==myId&&p.connected!==false)callVoice(p)}); /* BUILD 311 */
 }
