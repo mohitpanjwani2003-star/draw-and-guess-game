@@ -1832,7 +1832,7 @@ function onHostConnOpen(conn,first){
      Asli host hoga to pong/state se lastHostPong khud fresh hoga. */
   if(!hostLostSince&&!_loserIdle)lastHostPong=Date.now();
   setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!_createReclaim,legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!_createReclaim,legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   if(!_loserIdle)sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare; BUILD552 zinda winner ho to loser join nahi bhejega
   saveActiveRoomSession(false);
@@ -1940,7 +1940,7 @@ function clearRoomUrlParam(){
 function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */
   if(!_aoRetrying)_clearAoRetry(); /* BUILD 474 manual leave/cancel = retry band */
   try{Object.keys(_guessCooldown).forEach(k=>delete _guessCooldown[k]);Object.keys(_secretCooldown).forEach(k=>delete _secretCooldown[k])}catch(e){} /* BUILD 404 cooldown map hamesha badhta rehta tha */
-  _secretOffLocal=false;_secretOnLocal=false;try{secretMirrorConns.clear();secretMirrorWanted.clear()}catch(e){} /* BUILD 477 purani room ka secret mirror nayi room me word leak karta tha */ try{_choosingWaitTries=0;_skipReconnectWait=false;_migrationPendingUntil=0;ratedThisTurn=null;_lastRateAt=0;_lastBackupSeq=0;hostBackup=null;creatorMigratePayload=null;clearTimeout(_kickRecheckTimer)}catch(e){} /* BUILD 477 per-room state agli room me na ghuse */ /* BUILD 392 nayi room me purana Off chipka na rahe */
+  _secretOffLocal=false;_secretOnLocal=false;window._pendingSecret=null;window._secretSeen=null;try{secretMirrorConns.clear();secretMirrorWanted.clear()}catch(e){} /* BUILD 477 purani room ka secret mirror nayi room me word leak karta tha */ try{_choosingWaitTries=0;_skipReconnectWait=false;_migrationPendingUntil=0;ratedThisTurn=null;_lastRateAt=0;_lastBackupSeq=0;hostBackup=null;creatorMigratePayload=null;clearTimeout(_kickRecheckTimer)}catch(e){} /* BUILD 477 per-room state agli room me na ghuse */ /* BUILD 392 nayi room me purana Off chipka na rahe */
   try{if(typeof bpHide==='function')bpHide()}catch(e){} /* BUILD 362 purana 6789 blueprint agli room me na aaye */
   try{clearTimeout(_hostSnapTimer);_hostSnapTimer=null;clearTimeout(_profileSyncTimer);clearTimeout(window._cwBc)}catch(e){} /* audit: snapshot/profile/custom-words timer purani room se nayi room me na fire hon */
   try{if(flushTimer){clearTimeout(flushTimer);flushTimer=null}drawing=false;pendingPts=[];lastPt=null;_activePointerId=null;_syncSig='';_syncAt=0;_finalSyncKey=''}catch(e){} /* audit: stroke held karke leave karne par nayi room me drawing=true atka rehta tha, pehla stroke block */
@@ -2381,13 +2381,14 @@ function hostOnData(conn,data){
        karega (demotingHost override UID, apni row/score reclaim). */
     const _cc=normalizeShortCode(state.creatorCode||'');const _creatorPresent=_cc&&_cc!==validCode&&state.players.some(x=>normalizeShortCode(x.friendCode)===_cc&&x.connected!==false); /* BUILD 409 code-collision: asli creator room me present ho to dusra Create dabane wala host nahi cheenega */
     const _isCreator=validCode&&(_cc===validCode||(!_cc&&!_creatorPresent&&(roomCodeForUid(validCode)===roomCode||data.ownRoom===true||data.createIntent===true))); /* BUILD505 creatorCode known+different ho to derived-code collision/ownRoom se host steal band */ /* BUILD 329 UID badal jaye/room purani UID se bana ho tab bhi creator pehchano: device ki ownRooms list + state.creatorCode */
-    if(_isCreator&&state._creatorReclaiming&&creatorMigratePayload){
+    const _mirrorJoin=data.mirror===true&&_isCreator; /* BUILD558 mirror spectator hi rahegi, successor host se reclaim nahi */
+    if(_isCreator&&!_mirrorJoin&&state._creatorReclaiming&&creatorMigratePayload){
       try{conn.send({type:'joined'})}catch(e){}
       try{conn.send(creatorMigratePayload)}catch(e){}
       return;
     }
     if(state._creatorReclaiming&&!creatorMigratePayload)delete state._creatorReclaiming; /* BUILD 417 stale flag creator ko hamesha lock-out karta tha */
-    if(_isCreator&&_hostRow&&normalizeShortCode(_hostRow.friendCode)!==validCode&&
+    if(_isCreator&&!_mirrorJoin&&_hostRow&&normalizeShortCode(_hostRow.friendCode)!==validCode&&
        !state._creatorReclaiming){
       /* BUILD538 creator full room me bhi wapas host banega (temporary max+1);
          Start check creator present ho to ek extra allow karta hai */
@@ -2456,8 +2457,8 @@ function hostOnData(conn,data){
       return;
     }
     if(state._creatorReclaiming&&creatorMigratePayload)return; /* BUILD522 freeze me naya join snapshot rollback se row kho deta tha; join-resend promote/timeout ke baad chalega */
-    if(validCode&&_hostRow&&normalizeShortCode(_hostRow.friendCode)===validCode){
-      conn._playerId=_hostRow.id;conn._mirror=true;conn._mirrorSession=String(data.sessionId||'').slice(0,64); /* BUILD536 */
+    if(validCode&&_hostRow&&(normalizeShortCode(_hostRow.friendCode)===validCode||_mirrorJoin)){
+      const _crRow=state.players.find(x=>normalizeShortCode(x.friendCode)===validCode);conn._playerId=_crRow?_crRow.id:conn.peer; /* BUILD558 successor-host mirror guess/secret successor row par score na kare */conn._mirror=true;conn._mirrorSession=String(data.sessionId||'').slice(0,64); /* BUILD536 */
       try{conn.send({type:'joined'})}catch(e){}
       /* BUILD 204: ye tab asal host nahi, sirf same UID wala join hai.
          Host drawer ho ya word guess kar chuka ho to uski word-visible
@@ -2467,7 +2468,7 @@ function hostOnData(conn,data){
       /* BUILD 213: pehle ye tab sirf ek state lekar atak jati thi (koi
          update nahi — lobby stuck + blank canvas). Ab mirror list me
          rakho: har state/chat/action/tick milega, word hamesha hidden. */
-      conn._mirrorLastSeen=Date.now();const _newMirror=!mirrorConns.includes(conn);if(_newMirror){mirrorConns.push(conn);while(mirrorConns.length>4){const _oldM=mirrorConns.shift();secretMirrorConns.delete(_oldM);_oldM._mirror=false;try{_oldM.close()}catch(e){}} /* BUILD556 evicted mirror frozen tab guess/secret na kare */ /* BUILD525 mirror flood cap, purana evict */
+      conn._mirrorLastSeen=Date.now();const _newMirror=!mirrorConns.includes(conn);if(_newMirror){mirrorConns.push(conn);while(mirrorConns.length>4){const _oldM=mirrorConns.shift();secretMirrorConns.delete(_oldM);_oldM._mirror=false;try{_oldM.send({type:'mirror-evicted'})}catch(e){}setTimeout(()=>{try{_oldM.close()}catch(e){}},300)} /* BUILD558 evicted mirror bina bataye close hoti thi, auto-reconnect karke agli mirror evict karti thi — ping-pong */ /* BUILD556 evicted mirror frozen tab guess/secret na kare */ /* BUILD525 mirror flood cap, purana evict */
         const _drop=()=>{mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn)};
         conn.on('close',_drop);conn.on('error',_drop)}
       try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
@@ -2831,14 +2832,15 @@ function broadcastChat(msg){
   mirrorConns.forEach(c=>{try{c.send({type:'chat',msg:msg})}catch(e){}});
   addChat(msg);
 }
-function sendTo(id,msg,conn){if(conn){try{conn.send(msg)}catch(e){}return}const c=guestConns[id];if(c){try{c.send(msg)}catch(e){}}else if(id===myId)guestOnData(msg)}
+function sendTo(id,msg,conn){if(msg&&msg.type==='secret-word-off'&&!msg.stale&&msg.sseq==null){msg.sseq=++_secretSeq;msg.sepoch=hostEpoch} /* BUILD558 delayed duplicate off naye on ko na mare */ if(conn){try{conn.send(msg)}catch(e){}return}const c=guestConns[id];if(c){try{c.send(msg)}catch(e){}}else if(id===myId)guestOnData(msg)}
 /* Secret 12345 reveal: payload sirf code likhne wale ko private jata hai.
    Choosing me word choices, drawing me chosen word. */
+let _secretSeq=Date.now(); /* BUILD558 secret on/off ordering; time-based taaki host refresh (same epoch) par seq reset hokar naye secret ignore na hon */
 function secretPayload(){
   if(!state)return null;
-  if(state.phase==='drawing'&&state.word)return{type:'secret-word',word:state.word,gameId:state.gameId||null,turnSeq:state.turnSeq||0}; /* BUILD 474 stale turn payload drop */
+  if(state.phase==='drawing'&&state.word)return{type:'secret-word',word:state.word,gameId:state.gameId||null,turnSeq:state.turnSeq||0,sseq:++_secretSeq,sepoch:hostEpoch}; /* BUILD 474 stale turn payload drop */
   if(state.phase==='choosing'&&state.choices&&state.choices.length)
-    return{type:'secret-word',choices:state.choices.slice(),gameId:state.gameId||null,turnSeq:state.turnSeq||0};
+    return{type:'secret-word',choices:state.choices.slice(),gameId:state.gameId||null,turnSeq:state.turnSeq||0,sseq:++_secretSeq,sepoch:hostEpoch};
   return null;
 }
 let _sendingSecretHolders=false;
@@ -3862,6 +3864,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
 }
 
 /* ---------- guest ---------- */
+function _secretSeqOk(data){ /* BUILD558 stale/duplicate secret on-off (purana epoch ya purana seq) ignore */ const _e=Number(data.sepoch),_q=Number(data.sseq);if(!isFinite(_e)||!isFinite(_q))return true;const _seen=window._secretSeen;if(_seen&&(_e<_seen.epoch||(_e===_seen.epoch&&_q<=_seen.seq)))return false;window._secretSeen={epoch:_e,seq:_q};return true}
 function guestOnData(data,conn){
   if(!data||(conn&&conn._dgStale))return; /* audit: purani room/host ki delayed conn nayi room ko state/chat/kicked na bheje */
   if(isHost&&(data.type==='state'||data.type==='joined'||data.type==='tick'))return; // purane host ka data ignore
@@ -3966,11 +3969,12 @@ function guestOnData(data,conn){
      if(isMirrorTab&&!_wasMirror&&(micOn||deafened||localStream)&&typeof cleanupVoice==='function')cleanupVoice()} /* BUILD 474 mirror bante hi mic/deafen stuck na rahe, pending mic gen bhi cancel */
     if(state&&state.youId)myId=state.youId;
     if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
-    renderState(state)}
+    renderState(state);if(window._pendingSecret&&state&&(window._pendingSecret.turnSeq||0)===(state.turnSeq||0)&&(window._pendingSecret.gameId||null)===(state.gameId||null)){const _ps=window._pendingSecret;window._pendingSecret=null;guestOnData(_ps,conn)}else if(window._pendingSecret&&state&&(window._pendingSecret.turnSeq||0)<(state.turnSeq||0))window._pendingSecret=null}
   else if(data.type==='secret-cooldown'){if(data.code!=='6789'&&window._secretPendingPrev!==undefined){_secretOffLocal=window._secretPendingPrev;window._secretPendingPrev=undefined;_secretOnLocal=!!window._secretPendingOn&&!_secretOffLocal;window._secretPendingOn=undefined}} /* BUILD538 */
   else if(data.type==='secret-off-rejected'){_secretOffLocal=false;_secretOnLocal=true;const _sb=$('secretWordBanner');if(_sb)_sb.classList.remove('hidden')} /* BUILD555 */
   else if(data.type==='secret-word'){
-    if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0)))return;lastHostPong=Date.now();if(hostLostSince)cancelHostLost();window._secretPendingPrev=undefined; /* BUILD 474 purane turn ka word naye turn par na dikhe */
+    if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0))){if((data.turnSeq||0)>(state.turnSeq||0))window._pendingSecret=data; /* BUILD558 multi-broker reorder: secret state se pehle aaye to turn bhar banner gayab tha */ return;}
+    if(!_secretSeqOk(data))return;lastHostPong=Date.now();if(hostLostSince)cancelHostLost();window._secretPendingPrev=undefined; /* BUILD 474 purane turn ka word naye turn par na dikhe */
     _secretOnLocal=true; /* BUILD539 */ if(_secretOffLocal)return; /* FINAL Off ke baad stale resend ignore, 12345 dobara likhne par hi on */
     if(state&&state.drawerId===myId){const _sb=$('secretWordBanner');if(_sb)_sb.classList.add('hidden');return} /* BUILD 415 drawer ko secret banner nahi */
     const b=$('secretWordBanner');
@@ -3988,7 +3992,7 @@ function guestOnData(data,conn){
     }
   }
   else if(data.type==='blueprint'){if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0)))return;lastHostPong=Date.now();if(hostLostSince)cancelHostLost();if(typeof data.word==='string'&&data.word)bpToggle(data.word.slice(0,40))} /* BUILD 474 stale blueprint drop */
-  else if(data.type==='secret-word-off'){window._secretPendingPrev=undefined;window._secretPendingOn=undefined;if(!data.stale) /* BUILD556 stale pending clear */{_secretOffLocal=true;_secretOnLocal=false} /* BUILD538 */ /* BUILD 467 typed toggle par bhi Off stick; stale-banner clear (revive, word abhi chosen nahi) stick nahi */
+  else if(data.type==='secret-word-off'){if(!data.stale&&!_secretSeqOk(data))return;window._pendingSecret=null;window._secretPendingPrev=undefined;window._secretPendingOn=undefined;if(!data.stale) /* BUILD556 stale pending clear */{_secretOffLocal=true;_secretOnLocal=false} /* BUILD538 */ /* BUILD 467 typed toggle par bhi Off stick; stale-banner clear (revive, word abhi chosen nahi) stick nahi */
     const b=$('secretWordBanner');if(b)b.classList.add('hidden');
   }
   else if(data.type==='chat')addChat(data.msg);
@@ -4036,6 +4040,7 @@ function guestOnData(data,conn){
     if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();const r=data.reason||'Could not join';_clearAoRetry();leaveRoom(true);if(data.reasonCode==='already-open'||data.reasonCode==='removed'){quickPlayJoining=false;quickPlayQueue=[]} /* BUILD 420 QP already-open/removed ko chup-chaap dusri room me daal deta tha, wajah gayab */ else if(quickPlayFallback())return;screenStack=[];showScreen('home',false);toast(r)} /* BUILD 405 */ /* BUILD 314 dual-transport duplicate rejected fallback room ko na mare */
   else if(data.type==='votekick-ack'){toast(data.ok?'Vote kick sent 🗳️':data.reason==='host-transfer'?'Host transfer in progress — try again in a moment':data.reason==='creator-immune'?'Room creator cannot be kicked':'Already voted 🗳️')} /* BUILD495 */
   else if(data.type==='kicked'){sfx.kick();quickPlayJoining=false; /* BUILD494 */quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */;toast(data.reason==='host'?'The host removed you from the room':'You were voted out of the room')} /* BUILD 405 */
+  else if(data.type==='mirror-evicted'){if(conn&&hostConn&&conn!==hostConn&&hostConn.open&&!hostConn._closed)return; /* BUILD558 loser transport evict ho to winner tab room na chhode */ leaveRoom(true);quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('This room is already open in your other tabs')}
   else if(data.type==='room-closed'){if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();leaveRoom(true);if(quickPlayFallback())return; /* BUILD 314 duplicate guard */quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('Host left — room closed')} /* BUILD 312 QP guest seedha home nahi, agla room try */
 }
 function sendToHostQuiet(msg){ /* BUILD 317 strokes/mic badge: live transport fallback, toast nahi */
