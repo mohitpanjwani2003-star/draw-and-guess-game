@@ -3105,6 +3105,7 @@ function backToLobby(){
 }
 /* heartbeat: detect drops fast, auto-reconnect instead of kicking */
 setInterval(()=>{
+  if(window.__dgTestMode)return; /* test mode: koi heartbeat/session save nahi */
   if(!inRoom||intentionalLeave)return;
   if(roomConfirmed&&roomCode)saveActiveRoomSession(isHost); /* BUILD 427 2h lobby wait ke baad refresh home na gire */
   if(isHost){
@@ -3196,6 +3197,7 @@ setInterval(()=>{if(isHost||!inRoom||!state)return;if(!['choosing','drawing','tu
 /* host clock */
 let _lastResyncAt=0;
 setInterval(()=>{
+  if(window.__dgTestMode)return; /* test mode: timer freeze, turn khud na badle */
   if(!isHost||!state||!inRoom)return;
   if(state._creatorReclaiming)return; /* BUILD 420 reclaim snapshot ke baad turn/points badle to creator promote par rollback */
   /* BUILD 213: periodic resync — ek state message kho jaye to guest
@@ -5763,13 +5765,13 @@ updateMicBtn();if(typeof updateDeafenBtn==='function')updateDeafenBtn(); /* BUIL
   const params=new URLSearchParams(location.search);
   let _roomParam='';for(const [_k,_v] of params){if(_k.toLowerCase()==='room'&&_v){_roomParam=_v;break}} /* BUILD 420 ?rOoM= ignore hota tha */
   const _rawRoom=_roomParam||(location.hash.match(/room[=:\/]([A-Za-z0-9]{5})(?![A-Za-z0-9])/i)||[])[1]||''; /* BUILD 400 ?ROOM= ignore hota tha */
-  const room=extractRoomCode(_rawRoom); /* BUILD 330 ?room=AB/ABC123 har reload par atka na rahe */
-  if(_rawRoom&&!room){try{history.replaceState(null,'',location.pathname)}catch(e){}toast('That invite link is not valid',4500)}
+  const room=params.has('test')?'':extractRoomCode(_rawRoom); /* test mode me asli room join nahi */ /* BUILD 330 ?room=AB/ABC123 har reload par atka na rahe */
+  if(_rawRoom&&!room&&!params.has('test')){try{history.replaceState(null,'',location.pathname)}catch(e){}toast('That invite link is not valid',4500)}
   if(room){
     if(identitySet&&myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),0)}
     else{$('homeStatus').textContent='You were invited to room '+room+'.';
       openIdentityPopup(()=>joinRoom(room))}
-  }else if(identitySet&&myName){
+  }else if(identitySet&&myName&&!params.has('test')){
     const active=loadActiveRoomSession();
     if(active){ // page was refreshed mid-game: rejoin same room as same player
       setTimeout(()=>{if(active.host)createRoom(active.code,{restore:true});else joinRoom(active.code)},0);
@@ -6127,4 +6129,71 @@ document.addEventListener('visibilitychange',()=>{
     var ml=document.getElementById('musicLabel');if(ml)ml.textContent='('+musicVolume+'%)';
     syncBtn();
   };
+})();
+
+/* ===== TEST MODE (temporary, sirf ?test= par) =====
+   Mohit: bina dusra player bulaye, bina timer wait kiye har page direct
+   check ho. ?test=home|lobby|choose|drawing|guessing|summary|winner|
+   options|record — mock state se wahi asli screen render hoti hai.
+   Param na ho to ye code chalta hi nahi; normal game bilkul same. */
+(function(){
+  var params=new URLSearchParams(location.search);
+  var view=(params.get('test')||'').toLowerCase();
+  var VIEWS=['home','lobby','choose','drawing','guessing','summary','winner','options','record'];
+  if(VIEWS.indexOf(view)<0)return;
+  window.__dgTestMode=view;
+  document.body.classList.add('test-mode');
+  var idm=document.getElementById('identityModal');if(idm)idm.classList.add('hidden');
+  if(view==='home'){showScreen('home',false);return}
+  if(view==='options'){showScreen('settings',false);return}
+  if(view==='record'){
+    showScreen('home',false);renderRecord();
+    $('recordName').textContent=myName||'Mohit';
+    $('recGames').textContent='12';$('recWins').textContent='5';
+    $('recLikes').textContent='34';$('recDislikes').textContent='2';
+    $('recordPanel').classList.remove('hidden');return;
+  }
+  /* game screens: mock room, koi network nahi */
+  myId='test-me';if(!myName)myName='Mohit';
+  inRoom=true;isHost=true;roomConfirmed=true;roomCode='TEST1';
+  var P=function(id,name,score,style,host){return{id:id,name:name,score:score,wins:0,likes:3,dislikes:0,host:!!host,mic:false,deafened:false,connected:true,friendCode:'',avatar:{style:style,photo:''}}};
+  var players=[P('test-me',myName,860,2,true),P('test-a','Aarav',743,5),P('test-b','Meeta',512,9),P('test-c','Kabir',298,12)];
+  var phase={lobby:'lobby',choose:'choosing',drawing:'drawing',guessing:'drawing',summary:'turnEnd',winner:'podium'}[view];
+  state={phase:phase,players:players,
+    settings:{maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false},
+    round:view==='lobby'?0:2,order:players.map(function(p){return p.id}),turnIdx:0,
+    hostEpoch:0,hostId:'test-me',creatorCode:'',
+    drawerId:view==='guessing'?'test-a':'test-me',
+    word:(view==='drawing'||view==='guessing')?'elephant':null,
+    choices:view==='choose'?['elephant','castle','guitar']:[],
+    usedWords:[],endsAt:Date.now()+3600000,timeLeft:view==='choose'?12:42,
+    revealed:view==='guessing'?[0,3]:[],guessed:view==='summary'?['test-a','test-b']:[],
+    turnPoints:view==='summary'?{'test-me':180,'test-a':415,'test-b':320,'test-c':0}:{},
+    lastWord:view==='summary'?'elephant':null,rated:{},gameId:null,scoreMemory:{},
+    turnSeq:1,participantKeys:players.map(function(p){return p.id}),
+    podiumSnapshot:view==='winner'?players.map(function(p){return{id:p.id,name:p.name,score:p.score,style:p.avatar.style,friendCode:''}}):null};
+  showScreen('game',false);
+  renderState(state);
+  /* sample drawing taaki canvas khali na lage (guessing/summary/winner) */
+  if(view==='drawing'||view==='guessing'||view==='summary'){
+    var seg=function(x1,y1,x2,y2,c,s){return{kind:'seg',a:{x:x1,y:y1},b:{x:x2,y:y2},colour:c,size:s||8}};
+    actions=[
+      seg(250,420,250,260,'#333333'),seg(250,260,400,150,'#333333'),
+      seg(400,150,550,260,'#333333'),seg(550,260,550,420,'#333333'),
+      seg(250,420,550,420,'#333333'),seg(360,420,360,330,'#8b4513'),
+      seg(360,330,440,330,'#8b4513'),seg(440,330,440,420,'#8b4513'),
+      seg(610,180,660,130,'#ffd700'),seg(660,130,710,180,'#ffd700'),
+      seg(710,180,660,230,'#ffd700'),seg(660,230,610,180,'#ffd700'),
+      seg(150,500,650,500,'#00c000',12)];
+    try{redrawAll()}catch(e){}
+  }
+  addChat({kind:'system',text:'Room created! Share the room link.'});
+  addChat({kind:'guess',name:'Aarav',text:'is it a house?',fromId:'test-a'});
+  addChat({kind:'guess',name:'Meeta',text:'elephant!',fromId:'test-b'});
+  if(view==='summary')addChat({kind:'correct',text:'🎉 Aarav has guessed the word +415 pts!',guesserId:'test-a',announceName:'Aarav',pointsSuffix:' +415 pts!'});
+  /* chhota badge taaki pata chale ye test screen hai, asli game nahi */
+  var badge=document.createElement('div');
+  badge.textContent='TEST: '+view;
+  badge.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:rgba(0,0,0,.65);color:#ffd93d;font:700 12px system-ui;padding:4px 10px;border-radius:999px;pointer-events:none';
+  document.body.appendChild(badge);
 })();
