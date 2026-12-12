@@ -5481,6 +5481,16 @@ function renderOverlay(s){
     };
   }else{ov.classList.add('hidden');ov.classList.remove('victory')}
 }
+/* guess form: phone par chat-panel (backdrop-filter) fixed ko panel tak
+   seemit kar deta tha — guess box aadha/narrow. Phone par form body me,
+   badi screen par wapas chat panel me (placeholder jagah yaad rakhta hai). */
+{const _gf=$('guessForm'),_ph=document.createComment('guessForm-home');
+ _gf.parentNode.insertBefore(_ph,_gf);
+ const _mq=matchMedia('(max-width:700px)');
+ const _place=()=>{if(_mq.matches){if(_gf.parentElement!==document.body)document.body.appendChild(_gf)}
+  else if(_gf.parentElement!==_ph.parentNode)_ph.parentNode.insertBefore(_gf,_ph.nextSibling)};
+ _place();if(_mq.addEventListener)_mq.addEventListener('change',_place);else if(_mq.addListener)_mq.addListener(_place);
+ const _ov=$('overlay');if(_ov&&_ov.parentElement!==document.body)document.body.appendChild(_ov)}
 /* guess form */
 $('guessInput').addEventListener('input',e=>$('guessCounter').textContent=e.target.value.length+'/60');
 $('guessForm').addEventListener('submit',e=>{

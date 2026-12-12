@@ -942,3 +942,10 @@ grid-template-rows:minmax(0,1fr) 88px}
 .lobby-actions{display:flex;align-items:center;gap:8px}
 .lobby-actions .big-btn{flex:1 1 auto}
 .lobby-actions .status{flex:0 1 96px;margin:0;text-align:left;line-height:1.25}}
+
+/* BUILD 438: guess-form body me (phone) — game screen ke bahar chhupa,
+   fixed ab viewport se lagega, chat panel ke backdrop-filter se nahi */
+@media(max-width:700px){
+body:not(.in-game-screen)>.guess-form{display:none}
+body>.guess-form{box-shadow:0 10px 34px rgba(0,0,0,.45)}
+}
