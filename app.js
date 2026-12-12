@@ -1308,9 +1308,9 @@ function stopMqtt(){
 
 function createRoom(codeOverride,opts){
   if(roomActionBusy){toast('Please wait…');return}
+  if(!ensureName())return; /* BUILD 469 identity na ho to createIntent atka rehta tha, agla join creator-jaisa behave karta tha */
   joinFriendCodeOverride='';
   createIntent=true;roomPublic=!!(opts&&opts.public);
-  if(!ensureName())return;
   leaveRoom(true);intentionalLeave=false;roomPublic=!!(opts&&opts.public);
   roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):roomCodeForUid(friendCode);
   try{const _own=store.get('ownRooms',[]);if(!_own.includes(roomCode)){_own.push(roomCode);store.set('ownRooms',_own.slice(-12))}}catch(e){} /* BUILD 273 apni rooms yaad rakho */
@@ -1500,9 +1500,11 @@ function startHostPeer(attempt){
       /* BUILD 63: retry churn band — kuch try ke baad PeerJS backup
          chhod do, MQTT (443 broker) primary transport hai. Code
          phir bhi wahi rehta hai, lobby local-confirm se khul jayegi. */
-      if(attempt>=8){try{p.destroy()}catch(_){}return}
-      const delay=Math.min(8000,1000+attempt*1000);
-      setTimeout(()=>{try{p.destroy()}catch(_){}if(inRoom&&isHost&&!intentionalLeave)startHostPeer(attempt+1)},delay);
+      /* BUILD 469: 8 try ke baad hamesha ke liye chhod dene se purani
+         session ke ID chhodne ke baad bhi PeerJS guest/voice kabhi
+         wapas nahi aata tha. Ab 20s slow retry (churn nahi). */
+      const delay=attempt>=8?20000:Math.min(8000,1000+attempt*1000);
+      setTimeout(()=>{try{p.destroy()}catch(_){}if(inRoom&&isHost&&!intentionalLeave)startHostPeer(Math.min(attempt+1,8))},delay);
     }else if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)){
       setConnStatus('🔄 Reconnecting…');
       setTimeout(()=>{try{if(p.disconnected)p.reconnect()}catch(_){}},1000);
@@ -1596,12 +1598,12 @@ function joinRoom(code){
   _probeJoin(1);
 }
 function startJoinRoom(code){
-  if(_reclaimJoinPending)_reclaimJoinPending=false;else _createReclaim=false; /* BUILD 338 purana _createReclaim manual/QP join me host na cheene */
-  if(roomActionBusy){toast('Please wait…');return}
-  if(!demotingHost)createIntent=false;
+  if(roomActionBusy){toast('Please wait…');return} /* BUILD 469 busy/identity/code fail par reclaim consume na ho, retry par creator host-reclaim kho jata tha */
   if(!ensureName())return;
   code=extractRoomCode(code); /* BUILD 330 */
   if(!isShortCode(code)){toast('Enter the 5-character room code or invite link');return}
+  if(_reclaimJoinPending)_reclaimJoinPending=false;else _createReclaim=false; /* BUILD 338 purana _createReclaim manual/QP join me host na cheene */
+  if(!demotingHost)createIntent=false;
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
   roomConfirmed=false;joinStartedAt=Date.now();state=null;peerUnavailableCount=0;
@@ -2170,7 +2172,7 @@ function hostOnData(conn,data){
       try{conn.send({type:'state',state:sanitizedState(_pp.id)})}catch(e){}
       try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
       if(secretRevealKeys.has(_pp.friendCode||_pp.id)&&!sendSecretTo(_pp,conn))sendTo(_pp.id,{type:'secret-word-off'},conn); /* BUILD 411 ping-revive par 12345 banner stale/purana word na dikhe */
-      broadcastState();
+      broadcastState();recheckKickVotes(); /* BUILD 469 grace target reconnect par vote recheck (467 comment tha, call hi nahi tha) */
     }
     if(!_pp&&!conn._mirror){try{conn.send({type:'rejoin'})}catch(e){}} /* BUILD 338 row delete ho gayi (duplicate tab leave/grace) par tab zinda — frozen lobby ki jagah dobara join */
     try{conn.send({type:'pong'})}catch(e){}return}
@@ -2390,9 +2392,10 @@ function hostOnData(conn,data){
       try{conn.send({type:'joined'})}catch(e){}
       try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
       if(secretRevealKeys.has(existing.friendCode||existing.id))sendSecretTo(existing);
+      if(_wasDisconnected)recheckKickVotes(); /* BUILD 469 */
       return;
     }
-    if(state.players.length>=state.settings.maxPlayers){conn.send({type:'rejected',reason:'Room is full'}) /* BUILD 467 grace slot reserve, reconnect wala full-room se bahar na ho */;setTimeout(()=>conn.close(),300);return}
+    if(state.players.filter(p=>p.connected!==false).length>=state.settings.maxPlayers){conn.send({type:'rejected',reason:'Room is full'}) /* BUILD 469 full = connected count (UI/revive/creator cap jaisa); grace rows total me ginne se 3/8 room bhi full bolta tha aur prune-16 kabhi chalta hi nahi tha */;setTimeout(()=>conn.close(),300);return}
     guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();conn._playerId=conn.peer;
     /* Usi game me wapas aaya player: leave wala score restore.
        Naya player / naya game: recalledScore null, score 0. */
@@ -2898,7 +2901,7 @@ function _nameLeaksWord(name){ /* BUILD 392 rename karke word player-list me lea
 const _guessNorm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); /* BUILD 400 ápple/fullwidth guess word leak, points nahi */
 function _displayName(name){return _nameLeaksWord(name)?'Player':name} /* BUILD 416 naam=word chat leak */
 function _safeJoinName(name,fallback){const _n=String(name||fallback||'Player').slice(0,16);return _nameLeaksWord(_n)?String(fallback||'Player').slice(0,16):_n} /* BUILD 412 join/rejoin naam se word leak band */
-function _pruneGraceRows(){while(state&&state.players.length>=16){const _g=state.players.find(x=>x.connected===false&&!x.host&&x.id!==state.drawerId);if(!_g)break;if((state.phase==='drawing'||state.phase==='choosing')&&state.turnPoints&&state.turnPoints[_g.id])_g.score+=state.turnPoints[_g.id]; /* BUILD 427 prune par pending points score me settle, rejoin par gayab na hon */ if(state.turnPoints&&state.turnPoints[_g.id]>0){state._tpNames=state._tpNames||{};state._tpNames[_g.id]=_g.name;state._tpAvatars=state._tpAvatars||{};state._tpAvatars[_g.id]=_g.avatar} /* BUILD 421 prune par summary 'Player' dikhta tha */rememberScore(state,_g);const _oi=state.order.indexOf(_g.id);state.players=state.players.filter(x=>x.id!==_g.id);state.order=state.order.filter(id=>id!==_g.id);if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 419 */ /* BUILD 417 reconnect-wait drawer repeat nahi */delete kickVotes[_g.id];if(graceTimers[_g.id]){clearTimeout(graceTimers[_g.id]);delete graceTimers[_g.id]}}} /* BUILD 412 grace rows 16 se upar = naye connected guest list se gayab */
+function _pruneGraceRows(){while(state&&state.players.length>=16){const _g=state.players.find(x=>x.connected===false&&!x.host&&x.id!==state.drawerId);if(!_g)break;if((state.phase==='drawing'||state.phase==='choosing')&&state.turnPoints&&state.turnPoints[_g.id])_g.score+=state.turnPoints[_g.id]; /* BUILD 427 prune par pending points score me settle, rejoin par gayab na hon */ if(state._tpSettled&&state._tpSettled[_g.id]){state.turnPoints=state.turnPoints||{};state.turnPoints[_g.id]=(state.turnPoints[_g.id]||0)+state._tpSettled[_g.id];delete state._tpSettled[_g.id]} /* BUILD 469 prune par settled points summary/drawer-avg/rejoin se gayab the (hostOnLeave jaisa merge) */ if(state.turnPoints&&state.turnPoints[_g.id]>0){state._tpNames=state._tpNames||{};state._tpNames[_g.id]=_g.name;state._tpAvatars=state._tpAvatars||{};state._tpAvatars[_g.id]=_g.avatar} /* BUILD 421 prune par summary 'Player' dikhta tha */rememberScore(state,_g);const _oi=state.order.indexOf(_g.id);state.players=state.players.filter(x=>x.id!==_g.id);state.order=state.order.filter(id=>id!==_g.id);if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 419 */ /* BUILD 417 reconnect-wait drawer repeat nahi */delete kickVotes[_g.id];if(graceTimers[_g.id]){clearTimeout(graceTimers[_g.id]);delete graceTimers[_g.id]}}} /* BUILD 412 grace rows 16 se upar = naye connected guest list se gayab */
 function handleGuess(p,text,replyConn){
   if(state&&state._creatorReclaiming)return; /* BUILD 420 */
   text=String(text||'').trim().slice(0,60);if(!text)return;
@@ -3299,7 +3302,7 @@ function handleVoteKick(voter,targetId){
     kickedKeys.add(normalizeShortCode(target.friendCode)||targetId);kickedKeys.add(targetId);
     sendTo(targetId,{type:'kicked',reason:voter.host?'host':'vote'}); /* BUILD 405 direct kick par voted-out wording galat thi */
     const conn=guestConns[targetId];
-    setTimeout(()=>{if(conn)try{conn.close()}catch(e){}hostOnLeave(targetId,true);forgetScore(state,target);broadcastState()},300);
+    {const _ks=state;setTimeout(()=>{if(conn)try{conn.close()}catch(e){}if(state===_ks&&playerById(targetId)===target){hostOnLeave(targetId,true);forgetScore(state,target);broadcastState()}},300)} /* BUILD 469 kick ke 300ms me room badal jaye to nayi room ka score/row na ude */
     delete kickVotes[targetId];
   }
   return true; /* BUILD 405 */
@@ -3323,7 +3326,7 @@ function recheckKickVotes(){ /* BUILD 418 player leave/disconnect par threshold 
       broadcastChat({kind:'system',text:'🗳️ Vote passed — '+_displayName(target.name)+' was kicked'});
       sendTo(targetId,{type:'kicked',reason:'vote'});
       const conn=guestConns[targetId];
-      setTimeout(()=>{if(conn)try{conn.close()}catch(e){}hostOnLeave(targetId,true);forgetScore(state,target);broadcastState()},300);
+      {const _ks=state;setTimeout(()=>{if(conn)try{conn.close()}catch(e){}if(state===_ks&&playerById(targetId)===target){hostOnLeave(targetId,true);forgetScore(state,target);broadcastState()}},300)} /* BUILD 469 kick ke 300ms me room badal jaye to nayi room ka score/row na ude */
     }
   });
 }
