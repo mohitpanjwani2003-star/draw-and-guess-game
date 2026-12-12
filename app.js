@@ -2656,7 +2656,7 @@ $('startGameBtn').onclick=()=>{
   if(!isHost){toast('Only the host can start the game');return}
   if(!state){toast('Room is not ready');return}
   if(state.phase!=='lobby'&&state.phase!=='podium'){toast('Game is already running');return}
-  if(state.players.filter(p=>p.connected!==false&&((state.order||[]).includes(p.id)||(p.score||0)>0)).length<2){ /* BUILD 407 podium-wait fresh joiner solo winner bana deta tha */toast('At least 2 players needed — share the link!');return}
+  if(state.players.filter(p=>p.connected!==false).length<2){ /* BUILD 408: 407 ka order/score filter fresh lobby me count 0 kar deta tha, game start hi nahi hota tha; solo-winner pool showPodium me alag se filtered hai */toast('At least 2 players needed — share the link!');return}
   state.settings=readSettingsFromUI();saveRoomSettings();
   const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly);
   showCustomWordsError(customCheck.error);
@@ -2938,10 +2938,12 @@ function handleGuess(p,text,replyConn){
   /* BUILD 286: drawer/guessed player ki chat hint ban sakti thi
      ('animal hai, C se shuru') — drawing ke dauran unki chat sirf
      drawer+guessed ko jaye, baaki guessers ko nahi. */
-  if((inGame||state.phase==='choosing')&&(isDrawer||state.guessed.includes(p.id))){ /* BUILD 293: choosing me drawer chat sabko hint leak karti thi */
-    const _ids=[state.drawerId,...state.guessed];
+  const _isSecretHolder=secretRevealKeys.has(p.friendCode||p.id)||(replyConn&&secretMirrorConns.has(replyConn)); /* BUILD 408: 12345 holder ko word pata hai, uski chat hint leak thi */
+  if((inGame||state.phase==='choosing')&&(isDrawer||state.guessed.includes(p.id)||_isSecretHolder)){ /* BUILD 293: choosing me drawer chat sabko hint leak karti thi */
+    const _ids=[state.drawerId,...state.guessed,...state.players.filter(pl=>secretRevealKeys.has(pl.friendCode||pl.id)).map(pl=>pl.id)];
     const _msg={kind:'guess',name:p.name,text:text,fromId:p.id};
     Object.entries(guestConns).forEach(([id,c])=>{if(_ids.includes(id)){try{c.send({type:'chat',msg:_msg})}catch(e){}}});
+    if(replyConn&&secretMirrorConns.has(replyConn)){try{replyConn.send({type:'chat',msg:_msg})}catch(e){}} /* BUILD 408 mirror holder ko apni chat dikhe */
     if(_ids.includes(myId))addChat(_msg);
   }else broadcastChat({kind:'guess',name:p.name,text:text,fromId:p.id});
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&state.word&&!(state.endsAt&&Date.now()>=state.endsAt)&& /* BUILD 400 deadline baad close hint */
@@ -5238,7 +5240,7 @@ function renderOverlay(s){
      body me, baaki phases me wapas canvasWrap me. */
   if(s.phase==='podium'){if(ov.parentElement!==document.body)document.body.appendChild(ov)}
   else if(ov.parentElement===document.body){const _cw=$('canvasWrap');if(_cw)_cw.appendChild(ov)}
-  const _dr0=s.players.find(p=>p.id===s.drawerId);const osig=s.phase+'|'+(isHost?'H':'G')+'|'+(isMirrorTab?'M':'')+myId+'|'+s.drawerId+'|' /* BUILD 328 mirror flip par stale choose buttons */+(_dr0?_dr0.name+'/'+(_dr0.avatar?_dr0.avatar.style+'/'+(_dr0.avatar.photo?_dr0.avatar.photo.length+_dr0.avatar.photo.slice(-16):''):''):'')+'|' /* BUILD 306 choosing par drawer name/avatar badle to overlay stale rehta tha */+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score+':'+(p.connected!==false?1:0)+':'+p.name+':'+(p.avatar?p.avatar.style:'')).join(',')+'|'+JSON.stringify(s.turnPoints||{}) /* BUILD 318 podium rename/avatar/points stale nahi */ /* BUILD 286: connected badle to podium re-render */;
+  const _dr0=s.players.find(p=>p.id===s.drawerId);const osig=s.phase+'|'+(isHost?'H':'G')+'|'+(isMirrorTab?'M':'')+myId+'|'+s.drawerId+'|' /* BUILD 328 mirror flip par stale choose buttons */+(_dr0?_dr0.name+'/'+(_dr0.avatar?_dr0.avatar.style+'/'+(_dr0.avatar.photo?_dr0.avatar.photo.length+_dr0.avatar.photo.slice(-16):''):''):'')+'|' /* BUILD 306 choosing par drawer name/avatar badle to overlay stale rehta tha */+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score+':'+(p.connected!==false?1:0)+':'+p.name+':'+(p.avatar?p.avatar.style:'')).join(',')+'|'+JSON.stringify(s.turnPoints||{})+'|'+(s._waitReconnect||'')+'|'+(s.turnEndReason||'') /* BUILD 408 wait-reconnect line signature me nahi thi, summary frozen lagta tha */ /* BUILD 318 podium rename/avatar/points stale nahi */ /* BUILD 286: connected badle to podium re-render */;
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
@@ -5339,12 +5341,12 @@ $('guessInput').addEventListener('input',e=>$('guessCounter').textContent=e.targ
 $('guessForm').addEventListener('submit',e=>{
   e.preventDefault();
   const v=$('guessInput').value.trim();if(!v)return;
-  const _nowMs=Date.now(),_vNorm=v.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),_isSecretCode=['12345','6789','one two three four five','six seven eight nine'].includes(_vNorm)||['12345','6789'].includes(_vNorm.replace(/ /g,'')); /* BUILD 397 phrase variant bhi turant, Please wait nahi */
+  const _nowMs=Date.now(),_vNorm=v.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ') /* BUILD 408 host jaisa NFKD, fullwidth 12345 toggle desync tha */.replace(/\s+/g,' ').trim(),_isSecretCode=['12345','6789','one two three four five','six seven eight nine'].includes(_vNorm)||['12345','6789'].includes(_vNorm.replace(/ /g,'')); /* BUILD 397 phrase variant bhi turant, Please wait nahi */
   if(inRoom&&state&&!_isSecretCode&&_nowMs-($('guessForm')._lastSend||0)<750 /* BUILD 338 host 700ms cooldown se align, 650-700 window silent drop tha */){try{beep(349,.08,'triangle',0,.5);beep(262,.11,'triangle',.07,.45)}catch(e){} /* BUILD 399 Enter cooldown silent tha */ toast('Please wait a moment…');return} /* BUILD 335 rapid guess chup-chaap drop + input clear hota tha */
   if(Date.now()-lastPointerSoundAt>600){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)} /* BUILD 310 Enter guess silent tha */
-  if(v.replace(/[^0-9]/g,'')==='12345'||v.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()==='one two three four five')_secretOffLocal=false; /* BUILD 392 phrase variant se bhi Off ke baad dobara on ho */
+  if(_vNorm.replace(/ /g,'')==='12345'||_vNorm==='one two three four five')_secretOffLocal=false; /* BUILD 408 NFKD norm se */ /* BUILD 392 phrase variant se bhi Off ke baad dobara on ho */
   if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… your guess is saved, please send it again');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
-  if(inRoom&&state){if(!sendToHost({type:'guess',text:v}))return;$('guessForm')._lastSend=_nowMs} /* BUILD 400 stale-host resend cooldown me atka */
+  if(inRoom&&state){if(!sendToHost({type:'guess',text:v}))return;if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
   $('guessInput').value='';$('guessCounter').textContent='0/60';
 });
@@ -5550,7 +5552,7 @@ $('micBtn').onclick=async()=>{
       if(roomCode!==_micRoom||inRoom!==_micIn||!inRoom||_micG!==_micGen){stopLocalMic();micOn=false;updateMicBtn();return} /* BUILD 401 */
       micOn=true;try{beep(740,.08,'sine',0,.55);beep(1109,.1,'sine',.08,.55)}catch(e){} /* BUILD 402 mic-on sound deafen-on jaisa tha */
       toast('Mic on — players can hear you');
-    }catch(e){try{beep(392,.09,'triangle',0,.5);beep(262,.12,'triangle',.08,.45)}catch(_){}
+    }catch(e){try{beep(370,.09,'triangle',0,.5);beep(247,.12,'triangle',.08,.45)}catch(_){} /* BUILD 408 mic-error = deafen-off sound tha */
       toast(e&&e.name==='NotFoundError'?'No microphone found — game still works without voice':e&&e.name==='NotAllowedError'?'Mic permission denied — game still works without voice':'Mic could not start — game still works without voice'); /* BUILD 317 sahi wajah */
       micOn=false;stopLocalMic()}
   }
