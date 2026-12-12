@@ -3767,7 +3767,7 @@ input[type=range]{background:linear-gradient(90deg,#0a84ff,#5ee584 var(--fill,50
 .player-row .p-avatar{flex:none!important}
 .player-row .p-info{position:relative;z-index:1;min-width:0}
 .guess-form{max-width:100%;box-sizing:border-box}
-#inviteLinkInput{text-overflow:ellipsis}
+#inviteLinkInput{text-overflow:ellipsis;font-size:16px} /* BUILD 406 iOS focus zoom band */
 
 /* BUILD 311: popup click-through band, photo avatar animation apply, iOS zoom, swatch/slider tap */
 body:has(.home-popup:not(.hidden))::after{pointer-events:auto!important}

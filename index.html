@@ -19,9 +19,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261210-405">
+<link rel="stylesheet" href="style.css?v=20261210-406">
 <script>
-window.BUILD_VERSION='20261210-405';
+window.BUILD_VERSION='20261210-406';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -41,10 +41,11 @@ window.BUILD_VERSION='20261210-405';
         var b=document.body;
         if(/[?&]room=/.test(location.search))return; /* BUILD 282: room link par update-reload kabhi nahi */
         if(!b||!b.classList.contains('on-home'))return;
-        var popupOpen=['playPanel','howtoCard','recordPanel'].some(function(id){
+        var popupOpen=['playPanel','howtoCard','recordPanel','identityModal'].some(function(id){
           var el=document.getElementById(id);
           return el&&!el.classList.contains('hidden');});
-        if(popupOpen)return;
+        if(popupOpen)return; /* BUILD 406 identity typing/QP search ke beech reload band */
+        var _qp=document.getElementById('qpCancelBtn');if(_qp&&!_qp.classList.contains('hidden'))return;
         var key='dg-reloaded-for',tries=0;
         try{
           var prev=sessionStorage.getItem(key);
@@ -102,10 +103,10 @@ window.BUILD_VERSION='20261210-405';
         <div class="el-zone zone-palette" data-note="587" aria-hidden="true"></div>
         <div class="el-zone zone-eraser" data-note="659" aria-hidden="true"></div>
         <div class="el-zone zone-bulb" id="bulbZone" role="button" tabindex="0" aria-pressed="true" aria-label="Toggle bulb light" title="Bulb on/off"></div>
-        <button class="hotspot hs-play" type="button" tabindex="-1" aria-hidden="true" aria-label="Play" onclick="document.getElementById('playBtn').click()"></button>
-        <button class="hotspot hs-how" type="button" tabindex="-1" aria-hidden="true" aria-label="How to Play" onclick="document.getElementById('howtoBtn').click()"></button>
-        <button class="hotspot hs-record" type="button" tabindex="-1" aria-hidden="true" aria-label="Your Record" onclick="document.getElementById('homeRecordBtn').click()"></button>
-        <button class="hotspot hs-options" type="button" tabindex="-1" aria-hidden="true" aria-label="Options" onclick="document.getElementById('optionsBtn').click()"></button>
+        <button id="hsPlay" class="hotspot hs-play" type="button" aria-label="Play" onclick="document.getElementById('playBtn').click()"></button>
+        <button id="hsHow" class="hotspot hs-how" type="button" aria-label="How to Play" onclick="document.getElementById('howtoBtn').click()"></button>
+        <button id="hsRecord" class="hotspot hs-record" type="button" aria-label="Your Record" onclick="document.getElementById('homeRecordBtn').click()"></button>
+        <button id="hsOptions" class="hotspot hs-options" type="button" aria-label="Options" onclick="document.getElementById('optionsBtn').click()"></button>
       </div>
     </div>
 <footer class="site-links" aria-label="Site information">
@@ -201,7 +202,7 @@ window.BUILD_VERSION='20261210-405';
       </nav>
       </div>
     </div>
-    <div class="card glass howto home-popup hidden" id="howtoCard" role="dialog" aria-labelledby="howtoTitle">
+    <div class="card glass howto home-popup hidden" id="howtoCard" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
       <button id="howtoClose" class="popup-close" type="button" aria-label="Close">×</button>
       <h2 class="popup-title" id="howtoTitle">How to play</h2>
       <ol>
@@ -212,7 +213,7 @@ window.BUILD_VERSION='20261210-405';
       </ol>
       <button class="small-btn" data-nav="settings">⚙️ Settings</button>
     </div>
-    <div class="card glass home-popup hidden" id="recordPanel" role="dialog" aria-labelledby="recordTitle">
+    <div class="card glass home-popup hidden" id="recordPanel" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
       <button id="recordClose" class="popup-close" type="button" aria-label="Close">×</button>
       <h2 class="popup-title" id="recordTitle">📊 Your Record</h2>
       <p class="record-name" id="recordName"></p>
@@ -275,7 +276,7 @@ window.BUILD_VERSION='20261210-405';
     <div class="game-grid">
       <aside class="players-panel glass">
         <div class="panel-title">Players <span id="playerCount"></span></div>
-        <ul id="playersList" class="players-list"></ul>
+        <ul id="playersList" class="players-list" tabindex="0" aria-label="Players"></ul>
       </aside>
 
       <div class="canvas-panel glass">
@@ -287,7 +288,7 @@ window.BUILD_VERSION='20261210-405';
         <div id="lobbyPanel" class="lobby-panel hidden">
           <div class="lobby-head"><h2>Room Lobby</h2><span id="lobbyRoomCode" class="lobby-room-code"></span></div>
           <div class="join-row lobby-share-row">
-            <input id="inviteLinkInput" readonly aria-label="Room invite link">
+            <input id="inviteLinkInput" type="text" readonly aria-label="Room invite link">
             <button id="copyInviteBtn" class="big-btn blue">Copy link</button>
           </div>
           <div class="settings-grid" id="hostSettings">
@@ -346,7 +347,7 @@ window.BUILD_VERSION='20261210-405';
       <aside class="chat-panel glass">
         <div class="panel-title">Chat &amp; Guesses</div>
         <div class="chat-wrap">
-          <div id="chatBox" class="chat-box" role="log" aria-live="polite" aria-label="Chat"></div>
+          <div id="chatBox" class="chat-box" tabindex="0" role="log" aria-live="polite" aria-label="Chat"></div>
           <button id="chatNewBtn" class="chat-new-btn hidden" type="button">↓ New messages</button>
         </div>
         <form id="guessForm" class="guess-form">
@@ -414,6 +415,6 @@ window.BUILD_VERSION='20261210-405';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">✕ Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-405"></script>
+<script src="app.js?v=20261210-406"></script>
 </body>
 </html>

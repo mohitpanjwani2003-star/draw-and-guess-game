@@ -270,6 +270,7 @@ function closeIdentityPopup(){
     $('nameInput').value=myName;$('settingsNameInput').value=myName;
     identitySnapshot=null;
   }
+  if(pendingIdentityAction){try{clearRoomUrlParam();const _hs=$('homeStatus');if(_hs)_hs.textContent=''}catch(e){}} /* BUILD 406 invite cancel par ?room= atka, update/re-prompt band */
   pendingIdentityAction=null;
   $('identityModal').classList.add('hidden');
 }
@@ -328,11 +329,15 @@ function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('
 async function copyText(text,msg){
   /* BUILD 335: pehle toast pehle aa jata tha, copy fail ho tab bhi
      'copied' dikhta tha. Ab success par hi success toast. */
+  const _write=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text):Promise.reject(new Error('no clipboard'));
   try{
-    await Promise.race([navigator.clipboard.writeText(text),
+    await Promise.race([_write,
       new Promise((_,rej)=>setTimeout(rej,800))]);
     toast(msg||'Copied!');return true;
-  }catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+  }catch(e){_write.then(()=>toast(msg||'Copied!')).catch(()=>{}); /* BUILD 406 slow clipboard late-success par galat Copy failed band */
+    const ta=document.createElement('textarea');ta.value=text;ta.readOnly=true;
+    ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none'; /* BUILD 406 fallback flash/scroll-jump band, iOS selection */
+    document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,text.length)}catch(_){}
     let _ok=false;try{_ok=document.execCommand('copy')}catch(_){}ta.remove();
     toast(_ok?(msg||'Copied!'):'Copy failed — please copy the link manually');return _ok}
 }
@@ -554,8 +559,8 @@ $('pauseOptionsBtn').onclick=()=>{$('pauseModal').classList.add('hidden');showSc
 $('pauseQuitBtn').onclick=()=>{$('pauseModal').classList.add('hidden');
   quickPlayJoining=false;quickPlayQueue=[]; /* BUILD 382 pause-quit par stale QP fallback manual join hijack / quit ke baad room resurrect karta tha */
   leaveRoom();showScreen('home',false)};
-$('pauseModal').addEventListener('click',e=>{if(e.target.id==='pauseModal')e.target.classList.add('hidden')});
-document.addEventListener('click',e=>{if(!$('menuDrawer').contains(e.target))$('menuDrawer').classList.add('hidden')});
+$('pauseModal').addEventListener('click',e=>{if(e.target.id==='pauseModal'){e.target.classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}}); /* BUILD 406 */
+document.addEventListener('click',e=>{if(!$('menuDrawer').contains(e.target)){$('menuDrawer').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}}); /* BUILD 406 */
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{showScreen(b.dataset.nav)});
 document.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{
   const k=b.dataset.av,max={face:FACE.length,eyes:4,mouth:4,hat:5,bg:AVBG.length}[k];
@@ -616,7 +621,7 @@ function bindName(input){
   });
   input.addEventListener('blur',()=>{if(input!==$('nameInput')&&!input.value.trim())input.value=myName}); /* BUILD 335 */
   input.addEventListener('keydown',e=>{
-    if(e.key!=='Enter')return;
+    if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return; /* BUILD 406 IME candidate Enter premature submit band */
     if(input===$('nameInput'))saveIdentityFromPopup();
     else if(!input.value.replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim()){input.value=myName;toast('Set your username first 🙂')} /* BUILD 400 khaali Enter purana naam mita deta tha, Cancel restore nahi */
     else setUsername(input.value,true);
@@ -650,11 +655,12 @@ function startMusic(keep){if(keep&&musicTimer){applyMusicGain();return} /* BUILD
   stopMusic();if(musicVolume<=0||muted||volume<=0)return; /* BUILD 310 */
   if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))return; /* BUILD 309 game ke Options me music band */ /* BUILD 306: game me tap par zombie timer ban jata tha, home wapas aane par music silent reh jata tha */
   const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
+  let _chordResume=false;
   const playChord=()=>{
     if(musicVolume<=0||muted||volume<=0||(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))){stopMusic();return} /* BUILD 309 */ /* BUILD 301: Options me slider preview sunai de, pehle silent tha */
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-      if(audioCtx.state!=='running'){audioCtx.resume();return} /* BUILD 311 suspended me chord stack hokar pehle tap par blast hota tha */
+      if(audioCtx.state!=='running'){if(!_chordResume){_chordResume=true;const _pr=audioCtx.resume();if(_pr&&_pr.then)_pr.then(()=>{_chordResume=false;if(musicTimer)playChord()}).catch(()=>{_chordResume=false});else _chordResume=false}return} /* BUILD 406 pehla chord 4s late + unhandled resume band */
       const t=audioCtx.currentTime;
       chords[musicStep++%chords.length].forEach(f=>{
         const o=audioCtx.createOscillator(),g=audioCtx.createGain();
@@ -743,7 +749,7 @@ function setConnStatus(text){
 /* Room invite is link-only. Friend requests, friend presence and
    recently-played invites were removed in BUILD 20261210-86. */
 function openInviteModal(){
-  if(!inRoom||!roomCode){toast('Join or create a room first');return}
+  if(!inRoom||!roomCode||!roomConfirmed){toast('Wait for the room to connect first');return} /* BUILD 406 unconfirmed room ka invite band */
   $('inviteRoomCode').textContent=roomCode||'';
   $('inviteModal').classList.remove('hidden');
 }
@@ -1312,7 +1318,7 @@ function createRoom(codeOverride,opts){
       if(state.rated&&state.rated[_oldId]){state.rated[myId]=state.rated[_oldId];delete state.rated[_oldId];}
       _me.id=myId;
     }
-    _me.host=true;_me.connected=true;_me.name=myName||_me.name;_me.avatar=avatar;
+    _me.host=true;_me.connected=true;_me.name=myName||_me.name;_me.avatar=avatar;_me.mic=false;_me.voiceId=''; /* BUILD 406 refresh-restore stale mic badge band */
     state.players.forEach(p=>{if(p!==_me)p.connected=false});
     _migrationPendingUntil=Date.now()+20000; /* BUILD 364 refresh-restore par bhi choose turn na mare */
     state.hostId=myId;
@@ -1626,9 +1632,11 @@ function startGuestPeer(){
   p.on('error',e=>{
     if(peer!==p)return;
     if(e&&e.type==='peer-unavailable'){
-      /* Host may still be registering — retry instead of failing at once.
-         Connecting flag clear karo warna har retry 6s timeout tak rukti hai. */
-      if(peerGuestConn){peerGuestConn._dgConnecting=false;if(hostConn===peerGuestConn)hostConn=mqttGuestConn;peerGuestConn=null}
+      /* BUILD 406: voice call ka peer-unavailable host-data failure nahi —
+         sirf pending host connect par hi data reconnect churn karo. */
+      if(!(peerGuestConn&&peerGuestConn._dgConnecting&&!peerGuestConn.open))return;
+      peerGuestConn._dgConnecting=false;try{peerGuestConn.close()}catch(_){}
+      if(hostConn===peerGuestConn)hostConn=mqttGuestConn;peerGuestConn=null;
       peerUnavailableCount++;
       lastPeerError='peer-unavailable';
       /* PeerJS retry hamesha schedule karo — MQTT chal raha ho tab bhi.
@@ -1743,8 +1751,10 @@ function scheduleGuestReconnect(){
    Room chhodte hi param hata do; reload-rejoin active session se hota hai. */
 function clearRoomUrlParam(){
   try{
-    const u=new URL(location.href);
-    if(u.searchParams.has('room')){u.searchParams.delete('room');history.replaceState(null,'',u.pathname+u.search+u.hash)}
+    const u=new URL(location.href);let _changed=false;
+    ['room','ROOM','Room'].forEach(k=>{if(u.searchParams.has(k)){u.searchParams.delete(k);_changed=true}});
+    if(/room[=:\/][A-Za-z0-9]{5}/i.test(u.hash)){u.hash='';_changed=true} /* BUILD 406 #room=/?ROOM= leave ke baad reload-rejoin band */
+    if(_changed)history.replaceState(null,'',u.pathname+u.search+u.hash)
   }catch(e){}
 }
 function leaveRoom(silent){
@@ -1832,7 +1842,7 @@ function leaveRoom(silent){
   if(was&&!silent)toast('Left the room');
 }
 $('joinRoomBtn').onclick=()=>{requireIdentity(()=>{joinRoom($('joinCodeInput').value)})};
-$('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')requireIdentity(()=>{joinRoom($('joinCodeInput').value)})});
+$('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)requireIdentity(()=>{joinRoom($('joinCodeInput').value)})}); /* BUILD 406 IME */
 $('leaveRoomBtn').onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */}; /* BUILD 311 stale QP manual join hijack */
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
@@ -1884,7 +1894,7 @@ function toggleHowto(){
 }
 $('howtoBtn').onclick=()=>{toggleHowto()};
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
-  $('howtoBtn').setAttribute('aria-expanded','false');try{$('howtoBtn').focus()}catch(e){}};
+  $('howtoBtn').setAttribute('aria-expanded','false');try{$('hsHow').focus()}catch(e){}}; /* BUILD 406 hidden button par focus band */
 /* ===== Your Record: apni detail, isi device par save ===== */
 function myRecord(){let r=store.get('myRecord',{});if(!r||typeof r!=='object'||Array.isArray(r))r={};const n=v=>{v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0};const _ld=(r._ld&&typeof r._ld==='object'&&!Array.isArray(r._ld))?r._ld:(typeof r._g==='string'&&r._g?{[r._g]:[n(r._l),n(r._d)]}:{});return{games:Math.max(n(r.games),n(r.wins)),wins:n(r.wins),likes:n(r.likes),dislikes:n(r.dislikes),_ld:_ld,_counted:Array.isArray(r._counted)?r._counted.filter(x=>typeof x==='string').slice(-8):(typeof r._counted==='string'&&r._counted?[r._counted]:[])} /* BUILD 405 negative/fractional record + do-tab double-count band */} /* BUILD 287 */
 function trackMyRecord(s){
@@ -1929,7 +1939,7 @@ $('homeRecordBtn').onclick=()=>{
   $('homeRecordBtn').setAttribute('aria-expanded',String(open));
 };
 $('recordClose').onclick=()=>{$('recordPanel').classList.add('hidden');
-  $('homeRecordBtn').setAttribute('aria-expanded','false');try{$('homeRecordBtn').focus()}catch(e){}};
+  $('homeRecordBtn').setAttribute('aria-expanded','false');try{$('hsRecord').focus()}catch(e){}}; /* BUILD 406 */
 $('playPanelClose').onclick=closePlayPanel;
 /* BUILD 287: Escape se popup/modal band (pehle sirf dropdown band hota tha) */
 document.addEventListener('keydown',e=>{
@@ -1953,8 +1963,8 @@ document.addEventListener('keydown',e=>{
   const F='button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
   const vis=el=>el&&!el.classList.contains('hidden')&&el.getClientRects().length>0; /* fixed modal ka offsetParent null hota hai */
   new MutationObserver(()=>{const m=[...document.querySelectorAll('[aria-modal="true"]')].find(vis);
-    if(m&&m!==_openEl){_opener=document.activeElement;_openEl=m;const f=m.querySelector(F);if(f)setTimeout(()=>{try{f.focus()}catch(e){}},30)}
-    else if(!m&&_openEl){_openEl=null;if(_opener&&document.contains(_opener))try{_opener.focus()}catch(e){} _opener=null}
+    if(m&&m!==_openEl){const _ae=document.activeElement;if(_ae&&_ae.getClientRects&&_ae.getClientRects().length>0&&!_ae.closest('[aria-modal="true"].hidden'))_opener=_ae;_openEl=m; /* BUILD 406 hidden modal ke andar opener band */const f=m.querySelector(F);if(f)setTimeout(()=>{try{f.focus()}catch(e){}},30)}
+    else if(!m&&_openEl){_openEl=null;const _t=(_opener&&document.contains(_opener)&&_opener.getClientRects&&_opener.getClientRects().length>0)?_opener:document.querySelector('.hs-play');if(_t)try{_t.focus()}catch(e){} _opener=null} /* BUILD 406 */
   }).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
   document.addEventListener('keydown',e=>{if(e.key!=='Tab'||!_openEl||!vis(_openEl))return;
     const f=[..._openEl.querySelectorAll(F)].filter(x=>x.getClientRects().length>0);if(!f.length)return;
@@ -2060,13 +2070,14 @@ function quickPlay(){
           try{
             const r=JSON.parse(payload.toString());
             if(r&&r.roomCode){
-              found.set(normalizeShortCode(r.roomCode),r);
+              const _code=normalizeShortCode(r.roomCode),_prev=found.get(_code);
+              if(!_prev||(r.ts||0)>(_prev.ts||0))found.set(_code,r); /* BUILD 406 stale retained announce fresh ko overwrite karke QP solo room banata tha */
               /* Fresh valid room mila: dusre broker se behtar (zyada
                  players wala) room aane ke liye chhota grace, phir join.
                  Stale retained par early finish NAHI. */
               if(validRoom(r)&&!graceTimer)graceTimer=setTimeout(finish,800);
             }
-          }catch(e){}
+          }catch(e){const _m=/public\/([A-Za-z0-9]{5})$/.exec(topic||'');if(_m)found.delete(normalizeShortCode(_m[1]))} /* BUILD 406 cleared room QP me doomed join band */
         });
       },()=>{/* koi broker 5s me na juda to bhi hard cap tak ruko:
                reconnect par subscribe ho sakta hai */});
@@ -2423,7 +2434,7 @@ function hostOnData(conn,data){
     }
   }
   else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
-  else if(data.type==='mic'){const _mic=!!data.on,_vid=data.voiceId?String(data.voiceId).slice(0,64):p.voiceId; /* BUILD 291: voiceId uncapped + spam par har baar full broadcast */
+  else if(data.type==='mic'){if(conn._mirror)return; /* BUILD 406 mirror tab host mic badge hijack band */ const _mic=!!data.on,_vid=data.voiceId?String(data.voiceId).slice(0,64):p.voiceId; /* BUILD 291: voiceId uncapped + spam par har baar full broadcast */
     if(p.mic!==_mic||p.voiceId!==_vid){const _mn=Date.now();
       if(p._micAt&&_mn-p._micAt<800&&p.voiceId===_vid){ /* BUILD 312 throttle par drop nahi, latest state queue — badge stale rehta tha */
         clearTimeout(p._micTimer);p._micTimer=setTimeout(()=>{if(state&&playerById(p.id)===p&&p.mic!==_mic){p._micAt=Date.now();p.mic=_mic;broadcastState()}},850);return}
@@ -3218,6 +3229,8 @@ function startMigrationReconnect(targetEpoch){
      join har 2.5s resend hoga jab tak naye epoch ka state na aaye. */
   if(peerGuestConn){try{peerGuestConn.close()}catch(e){}peerGuestConn=null}
   if(hostConn&&hostConn!==mqttGuestConn)hostConn=mqttGuestConn;
+  try{const _hp=roomPeerId(roomCode);closeVoiceOut(_hp); /* BUILD 406 purane host ki voice naye host call block karti thi */
+    if(voiceIn[_hp]){try{voiceIn[_hp].close()}catch(e){}delete voiceIn[_hp];removeRemoteAudio(_hp)}}catch(e){}
   const attempt=()=>{
     if(isHost||!inRoom||intentionalLeave){stopMigrationReconnect();return}
     if(!mqttGuestActive)startMqttGuest(true);
@@ -5509,6 +5522,7 @@ async function acquireMic(){
 }
 let _micBusy=false;
 $('micBtn').onclick=async()=>{
+  if(isMirrorTab){toast('Voice is in your other tab');return} /* BUILD 406 mirror double-host voice band */
   if(_micBusy){try{beep(349,.08,'triangle',0,.5);beep(262,.11,'triangle',.07,.45)}catch(e){} toast('Please wait — mic is starting…');return} /* BUILD 399 busy tap dead button lagta tha */ _micBusy=true;
   try{
   if(micOn){
@@ -5539,7 +5553,7 @@ function voiceTargetId(p){
   if(!p)return '';
   if(p.voiceId)return p.voiceId;
   if(p.host)return roomPeerId(roomCode);
-  return p.id;
+  return String(p.id||'').indexOf('mq-')===0?'':p.id; /* BUILD 406 mq- id PeerJS id nahi, bogus call band */
 }
 function callVoice(p){
   if(!peer||!peer.id||!localStream||!micOn)return;
@@ -5568,9 +5582,8 @@ function answerVoice(call){
      predictable hai, pehle koi bhi (kicked/full/not-joined) call karke
      room me suna ja sakta tha. voiceId state me aane se pehle ki race ke
      liye metadata.from player id se match bhi chalega. Cap 7 incoming. */
-  const _from=call.metadata&&call.metadata.from;
-  const _ok=inRoom&&state&&state.players.some(p=>p.connected!==false&&
-    (p.voiceId===call.peer||p.id===call.peer||(_from&&p.id===_from)||(p.host&&call.peer===roomPeerId(roomCode))));
+  const _ok=inRoom&&state&&state.players.some(p=>p.connected!==false&&p.mic===true&&
+    (p.voiceId===call.peer||p.id===call.peer||(p.host&&call.peer===roomPeerId(roomCode)))); /* BUILD 406 metadata.from spoof/mute-bypass band, sirf authenticated peer id + mic on */
   if(!_ok||Object.keys(voiceIn).filter(k=>k!==call.peer).length>=7){try{call.close()}catch(e){}return} /* BUILD 301: full room me mic re-toggle apni stale entry se reject hota tha */
   /* Bina stream answer: meri awaaz meri apni outgoing call se jayegi. */
   try{call.answer(undefined,{sdpTransform:opusSdp})}catch(e){try{call.answer()}catch(_){}}
@@ -5670,9 +5683,11 @@ document.addEventListener('visibilitychange',()=>{
       });
     }
     function close(){
+      const _hadFocus=menu.contains(document.activeElement);
       menu.hidden=true;wrap.classList.remove('open');wrap.classList.remove('open-up');btn.setAttribute('aria-expanded','false');
       menu.style.position='';menu.style.top='';menu.style.left='';menu.style.width='';menu.style.maxHeight=''; /* BUILD 297 */
       if(menu.parentNode!==wrap)wrap.appendChild(menu); /* BUILD 298 wapas */
+      if(_hadFocus)try{btn.focus()}catch(e){} /* BUILD 406 resize/scroll close par focus body par band */
     }
     window.addEventListener('resize',function(){if(!menu.hidden)close()}); /* BUILD 297 fixed menu purani jagah na atke */
     window.addEventListener('scroll',function(ev){if(!menu.hidden&&ev.target!==menu&&!(menu.contains&&menu.contains(ev.target)))close()},true); /* BUILD 299: portalled menu scroll par button se alag tairta tha */
@@ -5718,6 +5733,7 @@ document.addEventListener('visibilitychange',()=>{
       item.textContent=opt.textContent;item.setAttribute('role','option');
       item.addEventListener('click',function(ev){
         ev.preventDefault();ev.stopPropagation();
+        if(select.disabled){close();return} /* BUILD 406 disabled hote hue open menu se value change band */
         if(select.value!==opt.value){
           select.value=opt.value;
           select.dispatchEvent(new Event('change',{bubbles:true}));
@@ -5759,7 +5775,7 @@ document.addEventListener('visibilitychange',()=>{
     });
     select.addEventListener('change',sync);
     select.addEventListener('glass-sync',sync); /* BUILD 156 */
-    new MutationObserver(sync).observe(select,{attributes:true,attributeFilter:['disabled']});
+    new MutationObserver(function(){sync();if(select.disabled&&!menu.hidden)close()}).observe(select,{attributes:true,attributeFilter:['disabled']}); /* BUILD 406 */
     /* BUILD 287: 700ms polling hata — change/glass-sync/MutationObserver kaafi hai */
     sync();
   }
