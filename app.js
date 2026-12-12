@@ -3294,21 +3294,21 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
        20s grace me blank canvas guess karwana galat tha, turn turant
        khatam. Net-drop wale promote (fullState nahi) par grace rahega. */
     addChat({kind:'system',text:'The drawer left the game!'});
-    _drawerTotalOverride=_preGuesserTotal;endTurn('drawerLeft');if(state.phase==='turnEnd')state.endsAt=Math.max(state.endsAt||0,Date.now()+8000); /* BUILD 369 reconnecting guests ko summary dikhe, 3.5s me expire na ho */
+    _drawerTotalOverride=_preGuesserTotal;endTurn('drawerLeft');if(state.phase==='turnEnd'){state.endsAt=Math.max(state.endsAt||0,Date.now()+8000);broadcastState()} /* BUILD 397 summary extension guests ko bhi jaye, timer 0 par freeze na ho */ /* BUILD 369 reconnecting guests ko summary dikhe, 3.5s me expire na ho */
   }else if((state.phase==='drawing'||state.phase==='choosing')&&_drawerWasGone){
     /* BUILD 286: host-drawer net-drop — election tak 35s+ freeze ho
        chuka, uske baad aur 20s grace +5s extension murda turn chalata
        tha (PTH5U freeze/blank). Drawer disconnected hai to turn
        turant khatam, game aage badhe. */
     addChat({kind:'system',text:'The drawer disconnected — next turn!'});
-    _drawerTotalOverride=_preGuesserTotal;endTurn('drawerLeft');if(state.phase==='turnEnd')state.endsAt=Math.max(state.endsAt||0,Date.now()+8000); /* BUILD 369 reconnecting guests ko summary dikhe, 3.5s me expire na ho */
+    _drawerTotalOverride=_preGuesserTotal;endTurn('drawerLeft');if(state.phase==='turnEnd'){state.endsAt=Math.max(state.endsAt||0,Date.now()+8000);broadcastState()} /* BUILD 397 summary extension guests ko bhi jaye, timer 0 par freeze na ho */ /* BUILD 369 reconnecting guests ko summary dikhe, 3.5s me expire na ho */
   }else if((state.phase==='drawing'||state.phase==='choosing')&&state.drawerId===myId&&_preNonHostConnected===0){
     /* BUILD 291+304: host-guesser gaya, drawer akela poora 80s draw karta rehta tha.
        304: net-drop par mirrored state me purana host connected=true rehta hai,
        _preConnected=2 ho jata tha aur solo branch skip — sirf non-host connected
        player ginno (3+ me baaki guests connected dikhenge, game chalega). */
     addChat({kind:'system',text:'You are alone now — back to the lobby!'});
-    _drawerTotalOverride=_preGuesserTotal;endTurn();if(state.phase==='turnEnd')state.endsAt=Math.max(state.endsAt||0,Date.now()+8000); /* BUILD 378 summary reconnecting guest ko dikhe */
+    _drawerTotalOverride=_preGuesserTotal;endTurn();if(state.phase==='turnEnd'){state.endsAt=Math.max(state.endsAt||0,Date.now()+8000);broadcastState()} /* BUILD 397 summary extension guests ko bhi jaye, timer 0 par freeze na ho */ /* BUILD 378 summary reconnecting guest ko dikhe */
   }else if(state.phase==='choosing'&&!(state.choices&&state.choices.length)){
     const di=state.order.indexOf(state.drawerId);
     if(di>=0)state.turnIdx=di;
@@ -3316,7 +3316,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
     startChoosing(true); /* BUILD 364 refresh-used preserve */
   }else if(state.phase==='drawing'&&!state.word){
     addChat({kind:'system',text:'Host changed — this turn is over, next turn!'});
-    _drawerTotalOverride=_preGuesserTotal;endTurn('hostDrop');if(state.phase==='turnEnd')state.endsAt=Math.max(state.endsAt||0,Date.now()+8000); /* BUILD 378 summary reconnecting guest ko dikhe */
+    _drawerTotalOverride=_preGuesserTotal;endTurn('hostDrop');if(state.phase==='turnEnd'){state.endsAt=Math.max(state.endsAt||0,Date.now()+8000);broadcastState()} /* BUILD 397 summary extension guests ko bhi jaye, timer 0 par freeze na ho */ /* BUILD 378 summary reconnecting guest ko dikhe */
   }else if(state.phase==='turnEnd'&&state._waitReconnect){
     /* BUILD 301: wait ke beech host drop — clock nextTurn karke agle
        drawer ko skip kar deta tha. Wait wahi se resume karo. */
@@ -5219,7 +5219,7 @@ $('guessInput').addEventListener('input',e=>$('guessCounter').textContent=e.targ
 $('guessForm').addEventListener('submit',e=>{
   e.preventDefault();
   const v=$('guessInput').value.trim();if(!v)return;
-  const _nowMs=Date.now(),_isSecretCode=['12345','6789'].includes(v.replace(/[^0-9]/g,''));
+  const _nowMs=Date.now(),_vNorm=v.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),_isSecretCode=['12345','6789','one two three four five','six seven eight nine'].includes(_vNorm)||['12345','6789'].includes(_vNorm.replace(/ /g,'')); /* BUILD 397 phrase variant bhi turant, Please wait nahi */
   if(inRoom&&state&&!_isSecretCode&&_nowMs-($('guessForm')._lastSend||0)<750 /* BUILD 338 host 700ms cooldown se align, 650-700 window silent drop tha */){toast('Please wait a moment…');return} /* BUILD 335 rapid guess chup-chaap drop + input clear hota tha */
   $('guessForm')._lastSend=_nowMs;
   if(Date.now()-lastPointerSoundAt>600){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)} /* BUILD 310 Enter guess silent tha */
