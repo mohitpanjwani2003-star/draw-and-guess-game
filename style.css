@@ -1751,3 +1751,71 @@ body.in-lobby .lobby-panel .settings-grid label,.custom-words,
 #menuBtn,#musicBtn{
   background:rgba(14,19,38,.62)!important;background-image:none!important;
   border:1px solid rgba(255,255,255,.32)!important;color:#fff!important}
+
+/* BUILD 458 (Mohit: blur match nahi koi browser + colour light,
+   opacity bahut kam ~.22, peeche saaf soft dikhe):
+   backdrop-filter band — har browser usey alag render karta tha.
+   Technique: background photo ki PRE-BLURRED copy (blur28 jaisi,
+   saturate badha kar) alpha ~0.59 ke saath glass ke andar layer hai,
+   upar halka purple .22 aur border texture. Blur image me baked hai
+   isliye Safari/Chrome/Firefox sab me bilkul same soft blur, aur
+   alpha ki wajah se peeche ka asli background bhi soft dikhta hai. */
+:root{--dg-glass-tint:rgba(140,110,225,.22);--dg-glass-blur:none}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
+    url("assets/glass-blur-tall.webp")!important;
+  background-size:100% 100%,cover,cover!important;
+  background-position:center,center,center!important;
+  background-repeat:no-repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(min-aspect-ratio:1/1){
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
+    url("assets/glass-blur-game.webp")!important;
+  background-size:100% 100%,cover,cover!important;
+  background-position:center,center,center!important;
+  background-repeat:no-repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+body.on-home .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card, .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel, #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel, #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel, body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel, body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top, #screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar, .toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
+    url("assets/glass-blur-home-phone.webp")!important;
+  background-size:100% 100%,cover,cover!important;
+  background-position:center,center,center!important;
+  background-repeat:no-repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(min-aspect-ratio:1/1){
+body.on-home .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card, .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel, #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel, #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel, body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel, body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top, #screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar, .toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
+    url("assets/glass-blur-home-pc.webp")!important;
+  background-size:100% 100%,cover,cover!important;
+  background-position:center,center,center!important;
+  background-repeat:no-repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+/* Menu/music dark, bina backdrop-filter (browser mismatch band) */
+.topnav,header.topnav{
+  background:rgba(14,19,38,.55)!important;background-image:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
