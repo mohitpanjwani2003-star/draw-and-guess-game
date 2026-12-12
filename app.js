@@ -539,7 +539,7 @@ function showScreen(name,push){
   if(push!==false&&name!==currentScreen)screenStack.push(currentScreen);
   currentScreen=name;
   document.body.classList.toggle('in-game-screen',name==='game');
-  if(name!=='game')document.body.classList.remove('in-lobby');
+  if(name!=='game')document.body.classList.remove('in-lobby');else document.body.classList.toggle('in-lobby',!!(typeof state!=='undefined'&&state&&state.phase==='lobby')); /* BUILD 411 Options se lobby wapas aane par in-lobby class 12s gayab na rahe */
   document.body.classList.toggle('on-home',name==='home');
   ['home','settings','game'].forEach(s=>$('screen-'+s).classList.toggle('hidden',s!==name));
   $('menuDrawer').classList.add('hidden');
@@ -1017,7 +1017,7 @@ function mqttPublishAll(clients,topic,obj,retain){
      4 broker x har segment = host phone par hazaaron publish+ack/sec.
      Control messages (join/state/chat) QoS1 hi rahenge. */
   const _t=(obj&&obj.msg&&obj.msg.type)||(obj&&obj.type)||'';
-  const _qos=['action','actions','actions-sync','tick','ping','pong'] /* BUILD 316 full-canvas resync QoS0, agla resync heal kare */.includes(_t)?0:1;
+  const _qos=['action','actions','actions-sync','actions-sig','actions-sig-sync','request-actions','request-actions-sync','tick','ping','pong'] /* BUILD 316 full-canvas resync QoS0, agla resync heal kare */.includes(_t)?0:1;
   clients.forEach(c=>{try{if(c.connected)c.publish(topic,payload,{qos:_qos,retain:!!retain})}catch(e){}});
 }
 /* Host migration (Mohit): host leave/net-drop par room band nahi hoga,
@@ -2129,6 +2129,7 @@ function hostOnData(conn,data){
       if(graceTimers[_pp.id+'-drawer']){clearTimeout(graceTimers[_pp.id+'-drawer']);delete graceTimers[_pp.id+'-drawer']}
       try{conn.send({type:'state',state:sanitizedState(_pp.id)})}catch(e){}
       try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
+      if(secretRevealKeys.has(_pp.friendCode||_pp.id)&&!sendSecretTo(_pp,conn))sendTo(_pp.id,{type:'secret-word-off'},conn); /* BUILD 411 ping-revive par 12345 banner stale/purana word na dikhe */
       broadcastState();
     }
     if(!_pp&&!conn._mirror){try{conn.send({type:'rejoin'})}catch(e){}} /* BUILD 338 row delete ho gayi (duplicate tab leave/grace) par tab zinda — frozen lobby ki jagah dobara join */
@@ -2416,11 +2417,14 @@ function hostOnData(conn,data){
     if(graceTimers[p.id+'-drawer']){clearTimeout(graceTimers[p.id+'-drawer']);delete graceTimers[p.id+'-drawer']}
     try{conn.send({type:'state',state:sanitizedState(p.id)})}catch(e){}
     try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
+    if(secretRevealKeys.has(p.friendCode||p.id)&&!sendSecretTo(p,conn))sendTo(p.id,{type:'secret-word-off'},conn); /* BUILD 411 transport-adopt par bhi 12345 secret fresh */
   }
   if(data.type==='guess')handleGuess(p,data.text,conn._mirror?conn:null);
   else if(data.type==='choose')chooseWord(p,data.word);
   else if(data.type==='refreshWords')refreshWords(p);
   else if(data.type==='action'&&state.drawerId===p.id&&state.phase==='drawing')applyAction(data.action,true);
+  else if(data.type==='request-actions'){try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
+  else if(data.type==='actions-sig-sync'&&state.drawerId===p.id&&state.phase==='drawing'){if(data.sig!==_actionsSig(actions)){try{conn.send({type:'request-actions-sync'})}catch(e){}}} /* BUILD 411 guest drawer unchanged sig match = relay band */
   else if(data.type==='actions-sync'&&state.drawerId===p.id&&state.phase==='drawing'&&Array.isArray(data.actions)){
     /* Drawer ke individual stroke messages transport par gir jayein to
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
@@ -2510,7 +2514,7 @@ function hostOnLeave(id,immediate){
     if(state.drawerId===id){broadcastChat({kind:'system',text:'The drawer left the game!'});endTurn('drawerLeft')}
     /* BUILD 275: akela guesser chala gaya to drawer akela poora timer
        atka rehta tha — koi guesser bacha hi nahi to turn khatam. */
-    else if(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false))endTurn();
+    else if(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)){/* BUILD 411 explicit leave/kick par bhi grace-disconnected guesser ka 12s mauka na mare (409/410 ka teesra path) */if(state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id))){const _ts4=state.turnSeq;setTimeout(()=>{if(isHost&&state&&state.phase==='drawing'&&state.turnSeq===_ts4&&(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn()},12000)}else endTurn()}
   }
   broadcastState();
 }
@@ -2836,7 +2840,7 @@ const _guessCooldown={};const _secretCooldown={}; /* BUILD 317 */
 function _nameLeaksWord(name){ /* BUILD 392 rename karke word player-list me leak band */
   if(!state||(state.phase!=='choosing'&&state.phase!=='drawing'))return false;
   const _n=String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!_n)return false;
-  return [state.word,...(state.choices||[])].some(w=>{const _w=String(w||'').toLowerCase().replace(/[^a-z0-9]/g,'');return _w&&_n.includes(_w)});
+  return [state.word,...(state.choices||[])].some(w=>{const _w=String(w||'').toLowerCase().replace(/^(?:a|an|the)\s+(?=.)/,'').replace(/[^a-z0-9]/g,'');return _w&&_n.includes(_w)}); /* BUILD 411 custom 'the lion' rename 'lion' se leak band */
 }
 const _guessNorm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); /* BUILD 400 ápple/fullwidth guess word leak, points nahi */
 function handleGuess(p,text,replyConn){
@@ -3562,6 +3566,8 @@ function guestOnData(data,conn){
     if(data.seq&&data.seq<=lastActionsSeq)return;
     if(data.seq)lastActionsSeq=data.seq;
     if(isMirrorTab||!(state&&state.drawerId===myId))applyAction(data.action,false)}
+  else if(data.type==='actions-sig'){if(state&&state.phase==='drawing'&&state.drawerId!==myId&&data.sig!==_actionsSig(actions))sendToHostQuiet({type:'request-actions'})} /* BUILD 411 mismatch par hi full canvas */
+  else if(data.type==='request-actions-sync'){if(typeof canDraw==='function'&&canDraw()&&sendToHostQuiet({type:'actions-sync',actions:actions})){const _l=actions[actions.length-1];_syncSig=actions.length+'|'+(_l?(_l.strokeId||_l.kind||'')+'|'+((_l.pts||[]).length):'');_syncAt=Date.now()}}
   else if(data.type==='actions'){
     if(data.seq&&data.seq<=lastActionsSeq)return;
     if(data.seq)lastActionsSeq=data.seq;
@@ -3871,6 +3877,7 @@ function emitAction(action){
    host ko sync karta hai. Ek-aadh stroke message gir bhi jaye to host
    aur baaki players ka canvas 1.5s ke andar theek ho jata hai. */
 let _syncSig='',_syncAt=0;
+function _actionsSig(list){let h=0;for(const a of list||[]){const t=(a.strokeId||a.kind||'')+':'+((a.pts||[]).length)+':'+(a.colour||'')+':'+(a.size||'')+':'+(a.pt?a.pt.x+','+a.pt.y:'')+':'+((a.pts&&a.pts.length)?a.pts[a.pts.length-1].join(','):'');for(let i=0;i<t.length;i++)h=((h*31)+t.charCodeAt(i))>>>0}return (list?list.length:0)+'|'+h} /* BUILD 411 unchanged canvas ka sasta signature, full resync sirf mismatch par */
 setInterval(()=>{
   /* BUILD 283 load fix: drawing badli ho to 1.5s sync, na badli ho to
      full-actions resend sirf har 6s (dropped message heal bhi rahe,
@@ -3882,9 +3889,11 @@ setInterval(()=>{
   if(_now-_syncAt<(_sig===_syncSig?15000:3000))return; /* BUILD 410 unchanged canvas full resync 6s->15s, 8-player load kam; badli drawing 3s heal waisa hi */ /* BUILD 293: full-canvas resync 1.5s->3s (badli drawing), load aadha */
   /* BUILD 317 khaali canvas bhi sync ho — undo-to-empty ka dropped
      message heal ho, guessers purani drawing na dekhte rahein. */
-  if(isHost){if(inRoom&&!intentionalLeave&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;broadcastActions(true)}return}
+  const _unchanged=_sig===_syncSig;
+  if(isHost){if(inRoom&&!intentionalLeave&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;if(_unchanged){const _m={type:'actions-sig',sig:_actionsSig(actions)};Object.values(guestConns).forEach(c=>{try{c.send(_m)}catch(e){}});mirrorConns.forEach(c=>{try{c.send(_m)}catch(e){}})}else broadcastActions(true)}return} /* BUILD 411 unchanged par 7 guests ko poori drawing na bhejo, sirf sig */
   if(!inRoom||intentionalLeave)return;
   if(typeof canDraw!=='function'||!canDraw())return;
+  if(_unchanged){if(sendToHostQuiet({type:'actions-sig-sync',sig:_actionsSig(actions)})){_syncAt=_now}return}
   if(sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_sig;_syncAt=_now}
 },1500);
 function flushPts(){
@@ -5992,7 +6001,7 @@ document.addEventListener('visibilitychange',()=>{
       if(typeof muted!=='undefined'&&muted){muted=false;try{store.set('muted',false);var _mc=document.getElementById('muteInput');if(_mc)_mc.checked=false}catch(e){}try{applyDeafen()}catch(e){}}
       if(typeof volume!=='undefined'&&volume<=0){volume=70;try{store.set('volume',70);var _vi=document.getElementById('volumeInput');if(_vi)_vi.value=70}catch(e){}try{volLabel()}catch(e){}}
       if(document.body.classList.contains('on-home'))startMusic();
-      var _mi=document.getElementById('musicInput');if(_mi){_mi.value=musicVolume;_mi.style.setProperty('--fill',musicVolume+'%')} /* BUILD 369 */
+      var _mi=document.getElementById('musicInput');if(_mi){_mi.value=musicVolume;_mi.style.setProperty('--fill',musicVolume+'%')} /* BUILD 369 */ var _ml2=document.getElementById('musicLabel');if(_ml2)_ml2.textContent='('+musicVolume+'%)'; /* BUILD 411 unmute-restore par label (0%) stale na rahe */
       try{buttonSound(btn)}catch(e){} /* BUILD 410 muted/volume-0 se music on par distinct beep gate me dab jata tha */
       syncBtn();return;
     }
