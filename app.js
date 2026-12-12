@@ -1074,13 +1074,13 @@ function handleHostHeartbeat(msg){
       normalizeShortCode(msg.friendCode)===normalizeShortCode(effectiveFriendCode())&&
       roomCode===roomCodeForUid(friendCode);
     if(_sameCreator){
-      if((msg.startedAt||0)>myHostStartedAt){
+      if((msg.startedAt||0)>myHostStartedAt||((msg.startedAt||0)===myHostStartedAt&&String(msg.instanceId||'')>myInstanceId)){ /* BUILD 415 barabar startedAt: instanceId tie-break, haarne wala tab home (duplicate host + heartbeat loop band) */
         if(!demotingHost){
           demotingHost=true;
           try{quickPlayJoining=false;quickPlayQueue=[];leaveRoom(true);showScreen('home',false); /* BUILD 382 newer-tab kick par stale QP */
             toast('This room is open in a newer tab')}finally{demotingHost=false}
         }
-      }else if((msg.epoch||0)>=hostEpoch){
+      }else if((msg.epoch||0)>=hostEpoch&&((msg.startedAt||0)<myHostStartedAt||((msg.startedAt||0)===myHostStartedAt&&String(msg.instanceId||'')<myInstanceId))){ /* BUILD 415 barabar startedAt par dono epoch leapfrog = heartbeat ping-pong loop band, instanceId tie-break */
         hostEpoch=(msg.epoch||0)+1000;knownHostEpoch=hostEpoch;
         if(state)state.hostEpoch=hostEpoch;
         publishHostHeartbeat();
@@ -2426,7 +2426,7 @@ function hostOnData(conn,data){
   else if(data.type==='choose')chooseWord(p,data.word);
   else if(data.type==='refreshWords')refreshWords(p);
   else if(data.type==='action'&&state.drawerId===p.id&&state.phase==='drawing')applyAction(data.action,true);
-  else if(data.type==='request-actions'){try{conn.send({type:'actions',actions:actions,seq:++actionsSeq, /* BUILD 413 same seq = guest dedupe heal drop kar deta tha, canvas hamesha desync */heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
+  else if(data.type==='request-actions'){const _ra=Date.now();if(p._reqActAt&&_ra-p._reqActAt<2000)return;p._reqActAt=_ra; /* BUILD 415 full-canvas resend spam throttle */ try{conn.send({type:'actions',actions:actions,seq:++actionsSeq, /* BUILD 413 same seq = guest dedupe heal drop kar deta tha, canvas hamesha desync */heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
   else if(data.type==='actions-sig-sync'&&state.drawerId===p.id&&state.phase==='drawing'){if(data.sig!==_actionsSig(actions)){try{conn.send({type:'request-actions-sync'})}catch(e){}}} /* BUILD 411 guest drawer unchanged sig match = relay band */
   else if(data.type==='actions-sync'&&state.drawerId===p.id&&state.phase==='drawing'&&Array.isArray(data.actions)){
     /* Drawer ke individual stroke messages transport par gir jayein to
@@ -2605,7 +2605,7 @@ function handleSecretOff(p,conn){
 function sendSecretToHolders(){
   if(!state)return;
   state.players.forEach(pl=>{
-    if(secretRevealKeys.has(pl.friendCode||pl.id))sendSecretTo(pl);
+    if(pl.id!==state.drawerId&&secretRevealKeys.has(pl.friendCode||pl.id))sendSecretTo(pl); /* BUILD 415 drawer ko apna secret banner nahi */
   });
   secretMirrorConns.forEach(c=>{const m=secretPayload();if(m){try{c.send(m)}catch(e){}}});
 }
@@ -2728,7 +2728,7 @@ function pickWordChoices(exclude){
     const hardCount=count>=3?(Math.random()<0.5?1:2):1;
     for(let i=0;i<hardCount&&hardPool.length;i++)choices.push(hardPool.splice(ri(hardPool.length),1)[0]);
     if(medPool.length&&choices.length<count)choices.push(medPool[ri(medPool.length)]);
-    const _custAll=validateCustomWords(state.settings.customWords,false).words;const _cust=_custAll.filter(w=>!banned.has(w)&&!choices.includes(w));
+    const _custAll=validateCustomWords(state.settings.customWords,false).words;const _nk2=w=>String(w).toLowerCase().replace(/[^a-z0-9]/g,'');const _cust=_custAll.filter(w=>!banned.has(w)&&!choices.some(c=>_nk2(c)===_nk2(w))); /* BUILD 415 icecreamtruck vs ice cream truck duplicate choices band */
     if(choices.length<count&&_custAll.length>=10&&_cust.length&&Math.random()<0.5)choices.push(_cust[ri(_cust.length)]); /* BUILD 414 Hard me custom words kabhi aate hi nahi the */
   }
   const _nk=w=>String(w).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -3557,6 +3557,7 @@ function guestOnData(data,conn){
     renderState(state)}
   else if(data.type==='secret-word'){
     if(_secretOffLocal)return; /* FINAL Off ke baad stale resend ignore, 12345 dobara likhne par hi on */
+    if(state&&state.drawerId===myId){const _sb=$('secretWordBanner');if(_sb)_sb.classList.add('hidden');return} /* BUILD 415 drawer ko secret banner nahi */
     const b=$('secretWordBanner');
     if(b){
       b.textContent='';
@@ -5187,7 +5188,7 @@ function renderState(s){
      sahi guess ke baad bhi rank purana rehta tha (157 pts par #2). */
   const effScore=p=>(p.score||0)+((s.phase==='drawing'&&s.turnPoints&&s.turnPoints[p.id])||0);
   const sorted=s.players.filter(p=>p.connected!==false).slice().sort((a,b)=>effScore(b)-effScore(a));
-  const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=(i>0&&effScore(sorted[i-1])===effScore(p))?rankOf[sorted[i-1].id]:i+1});
+  const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=i+1}); /* BUILD 415 tie par dono #1 dikhte the (live test) — Mohit: #1,#2,#3 sequence */
   const ul=$('playersList');
   const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style,p.likes||0,p.dislikes||0])) /* BUILD 401 like count sync */+s.drawerId+s.guessed.join(',')+s.phase;
   if(renderState._psig===sig){/* keep bubbles */}
@@ -5376,7 +5377,7 @@ $('guessForm').addEventListener('submit',e=>{
   const v=$('guessInput').value.trim();if(!v)return;
   const _nowMs=Date.now(),_vNorm=v.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ') /* BUILD 408 host jaisa NFKD, fullwidth 12345 toggle desync tha */.replace(/\s+/g,' ').trim(),_isSecretCode=['12345','6789','one two three four five','six seven eight nine'].includes(_vNorm)||['12345','6789'].includes(_vNorm.replace(/ /g,'')); /* BUILD 397 phrase variant bhi turant, Please wait nahi */
   if(inRoom&&state&&!_isSecretCode&&_nowMs-($('guessForm')._lastSend||0)<750 /* BUILD 338 host 700ms cooldown se align, 650-700 window silent drop tha */){try{beep(349,.08,'triangle',0,.5);beep(262,.11,'triangle',.07,.45)}catch(e){} /* BUILD 399 Enter cooldown silent tha */ toast('Please wait a moment…');return} /* BUILD 335 rapid guess chup-chaap drop + input clear hota tha */
-  if(Date.now()-lastPointerSoundAt>600){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)} /* BUILD 310 Enter guess silent tha */
+  if(Date.now()-lastPointerSoundAt>600){beep(1047,.07,'sine',0,.5);beep(1568,.09,'sine',.06,.45)} /* BUILD 415 dropdown-pick sound se alag (Mohit: har action alag sound) */
   if(_vNorm.replace(/ /g,'')==='12345'||_vNorm==='one two three four five')_secretOffLocal=false; /* BUILD 408 NFKD norm se */ /* BUILD 392 phrase variant se bhi Off ke baad dobara on ho */
   if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… your guess is saved, please send it again');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
   if(inRoom&&state){if(!sendToHost({type:'guess',text:v}))return;if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */

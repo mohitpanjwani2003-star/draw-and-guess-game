@@ -4897,3 +4897,17 @@ body.in-game-screen main,body.in-lobby main{width:100%!important;align-self:stre
   body:not(.in-lobby) #screen-game .players-panel,body:not(.in-lobby) #screen-game .chat-panel{min-height:0!important;overflow-y:auto!important}
   body:not(.in-lobby) #screen-game canvas#board{width:min(100%,calc((100dvh - 210px)*1.3333))!important;margin-inline:auto!important}
 }
+
+/* BUILD 415 (live 2-player test): like count aane par p-score nowrap
+   naam ko 1-char column me crush kar deta tha (Tester1 vertical wrap);
+   naam/score column me, naam word-wrap (anywhere nahi). Chhoti height
+   desktop par choose overlay me 3rd word fold ke neeche cut hota tha. */
+#screen-game .player-row .p-info{flex-direction:column!important;align-items:flex-start!important;gap:0!important;min-width:0!important}
+#screen-game .player-row .p-name{overflow-wrap:break-word!important;word-break:normal!important;max-width:100%}
+#screen-game .player-row .p-score{white-space:normal!important;overflow-wrap:break-word!important}
+@media(max-height:720px){
+  #screen-game .overlay{gap:6px!important;padding:10px!important}
+  #screen-game .overlay h2{font-size:20px!important;margin:0!important}
+  #screen-game .word-choices{flex-direction:row!important;flex-wrap:wrap!important}
+  #screen-game .word-choices button{flex:1 1 130px!important;max-width:260px!important;min-height:42px!important;padding:8px 10px!important}
+}
