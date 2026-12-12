@@ -5855,7 +5855,7 @@ document.addEventListener('visibilitychange',()=>{
       /* BUILD 391: menu height sirf viewport se cap — neeche jagah kam ho to
          top clamp menu ko upar shift karke saare options dikhayega (Players
          ka '8' 1365x647 par bottom edge par kata tha, scroll ke peeche). */
-      var _h=Math.min(_content,Math.max(72,window.innerHeight-16-_saT-_saB));
+      var _h=Math.min(_content,260,Math.max(72,window.innerHeight-16-_saT-_saB)); /* responsive-clean: menu poori screen cover na kare */
       menu.style.setProperty('max-height',_h+'px','important');
       menu.style.top=Math.max(8+_saT,Math.min(_up?_r.top-6-_h:_r.bottom+6,window.innerHeight-_saB-_h-8))+'px'; /* BUILD 417 */
       menu.style.visibility='';

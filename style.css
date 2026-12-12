@@ -2,8 +2,8 @@
    Ek glass layer, width-only breakpoints, koi patch cascade nahi. */
 *{box-sizing:border-box}
 :root{--ink:#f4f7fb;--muted:rgba(235,242,255,.75);--accent:#0a84ff;--green:#30d158;
---red:#ff453a;--gold:#ffd60a;--glass:rgba(24,18,64,.52);--glass-strong:rgba(20,16,58,.78);
---field:rgba(255,255,255,.10);--border:rgba(255,255,255,.28);--radius:20px}
+--red:#ff453a;--gold:#ffd60a;--glass:rgba(24,18,64,.74);--glass-strong:rgba(18,14,52,.94);
+--field:rgba(255,255,255,.15);--border:rgba(255,255,255,.28);--radius:20px}
 html{color-scheme:dark}
 html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
 body{min-height:100dvh;color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -374,3 +374,95 @@ background:var(--field);border:1px solid var(--border);color:#fff}
 .dot{width:12px;height:12px;border-radius:50%;background:#b8c2d4;flex:none}
 .dot.online{background:#22c55e}
 body.perf-paused *{animation-play-state:paused}
+
+/* ===== screenshot-check fixes (responsive-clean) ===== */
+/* header: text buttons circle me spill/clip na hon */
+#backBtn,#menuBtn{width:auto;min-width:44px;height:42px;padding:0 14px;border-radius:999px;
+white-space:nowrap;flex:none;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.logo{flex:1 1 auto;text-overflow:ellipsis}
+.nav-actions{flex:none}
+/* mic/deafen: svg ka size fix, khali oval band */
+.mic-ico{width:22px;height:22px;flex:none;display:block}
+.mic-badge{display:inline-flex}.mic-badge .mic-ico{width:16px;height:16px}
+.voice-btn{display:inline-grid;place-items:center;width:46px;height:42px;padding:0;flex:none;color:#fff}
+/* home par sirf menu; Invite/Leave/mic/back/logo artwork title se overlap na karein */
+body.on-home .topnav{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;left:auto;
+width:auto;margin:0;padding:0;background:transparent;border:0;box-shadow:none;
+-webkit-backdrop-filter:none;backdrop-filter:none;justify-content:flex-end;z-index:50}
+body.on-home .logo,body.on-home #backBtn,body.on-home #micBtn,body.on-home #deafenBtn{display:none}
+body:not(.in-game-screen) #inviteInGameBtn,body:not(.in-game-screen) #copyRoomLinkBtn,
+body:not(.in-game-screen) #leaveRoomBtn{display:none}
+/* footer: phone par gayab nahi, profile chip se overlap nahi */
+.site-links{z-index:46}
+@media(max-width:700px){
+.site-links{display:flex;bottom:calc(70px + env(safe-area-inset-bottom));font-size:11px;
+padding:5px 10px;gap:3px 6px;max-width:96vw;background:rgba(18,14,52,.78)}}
+@media(min-width:701px){.site-links{left:auto;right:12px;transform:none}}
+/* dialog text run-together band */
+.play-option{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+gap:3px;text-align:left;line-height:1.3;padding:12px 16px}
+.play-option small{font-family:Nunito,system-ui,sans-serif;font-size:13px;font-weight:700;
+color:var(--muted);line-height:1.35}
+.menu-btn{line-height:1.3}.modal-card p,.home-popup p{line-height:1.5}
+.howto ol li{margin:8px 0;line-height:1.55}
+.play-panel-head{display:flex;align-items:center;gap:10px}
+.play-panel-head .popup-title{margin:0;flex:1;min-width:0}
+.play-back-arrow,.popup-close,.wood-x,.modal-x{display:grid;place-items:center;color:#fff;
+font-size:20px;line-height:1;flex:none}
+.avatar-controls button{color:#fff}
+/* lobby settings: native select chhupa, sirf glass dropdown (duplicate static box band) */
+.glass-select{display:block;width:100%;min-width:0}
+.glass-select>select{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;
+opacity:0;pointer-events:none;border:0}
+.glass-select-btn{color:#fff}
+.glass-select-btn::after{content:"▾";flex:none;font-size:15px;color:var(--muted)}
+.glass-select-btn>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.glass-select-menu{max-height:min(260px,52dvh);z-index:300;background:rgba(18,14,52,.97)}
+/* lobby sticky Start bar: settings/custom-words ke upar overlap nahi */
+.lobby-panel{scroll-padding-bottom:96px;padding-bottom:4px}
+.lobby-actions{margin-top:auto;background:rgba(18,14,52,.92);border:1px solid var(--border);
+border-radius:16px;padding:10px;z-index:5}
+.lobby-actions .status{margin:6px 0 0;text-align:center}
+.custom-words summary{min-height:44px;display:flex;align-items:center;font-weight:900;cursor:pointer}
+.custom-words textarea{margin:8px 0}
+.settings-grid{margin-bottom:2px}
+/* invite link: uppercase nahi, truncate kam */
+.lobby-share-row input{text-transform:none;font-size:13px;min-width:0}
+#joinCodeInput{text-transform:uppercase}
+/* naam kata nahi: do line tak wrap */
+.p-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.player-row{height:auto}
+.chip-name{max-width:44vw}
+/* toast: guess/footer ke upar, overlap nahi */
+.toast{bottom:calc(88px + env(safe-area-inset-bottom));z-index:120;pointer-events:none;
+background:rgba(18,14,52,.96);line-height:1.4}
+/* guess counter: input se alag, overlap nahi */
+.guess-form{position:sticky}
+.guess-form .counter{flex:none;min-width:36px;text-align:right;font-size:12px;font-weight:800}
+.guess-form .small-btn{flex:none}
+/* options checkbox bada */
+.check-row{min-height:44px;cursor:pointer}
+.check-row input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent);margin:0}
+/* tool/rate text buttons fixed-width spill band */
+.tool-btn{width:auto;min-width:44px;padding:0 12px;white-space:nowrap;font-size:15px;font-weight:800}
+.rate-box button{width:auto;min-width:44px;padding:0 12px;white-space:nowrap;font-size:15px;font-weight:800}
+/* phone: Players/Chat/Guess fold ke neeche na jayein */
+@media(max-width:700px){
+#screen-game{height:calc(100dvh - 66px)}
+.game-top{flex-wrap:nowrap;gap:7px;padding:7px 10px}
+.hint-box{flex:1 1 auto}.hint-label{display:none}
+.round-box{font-size:13px}.timer-box{font-size:18px}
+.room-box{gap:5px}#roomCodeText{display:none}
+.room-box .small-btn{padding:7px 9px;font-size:12px}
+canvas#board{width:min(100%,calc((100dvh - 485px)*4/3))}
+.game-grid{grid-template-rows:auto minmax(132px,1fr)}
+.players-panel,.chat-panel{padding:8px}
+.panel-title{margin-bottom:5px;font-size:15px}
+.guess-form{margin-top:6px;padding:4px}
+.guess-form .big-btn,.guess-form .small-btn{min-height:42px}
+.toolbar{margin-top:6px}.tools-row{gap:5px;margin-top:5px}
+.tool-btn{min-height:40px;padding:0 9px;font-size:14px}
+.brush-dot{width:36px;height:36px}}
+@media(max-width:700px) and (max-height:680px){
+canvas#board{width:min(100%,calc((100dvh - 460px)*4/3))}
+.swatch{height:21px}.palette{gap:2px}}
