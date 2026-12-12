@@ -636,3 +636,66 @@ grid-template-rows:minmax(0,1fr) minmax(118px,25dvh)}
 .podium-step.rank-3 .podium-block{min-height:28px}
 .victory-rest{width:min(380px,94vw)}
 .victory-actions .menu-btn{min-height:46px;font-size:16px}}
+
+/* ===== BUILD 432: settings/toolbar/header/modal fit (real game first) ===== */
+/* header phone: logo hatao, Back + mic + deafen + Menu poora fit, kuch kata nahi */
+@media(max-width:700px){
+.logo{display:none}
+.topnav{justify-content:space-between}
+#backBtn,#menuBtn{flex:none}
+.nav-actions{margin-left:auto;flex:none}}
+/* lobby settings: Language/Game Mode/Custom ko zyada jagah — Engl/Medi truncate band,
+   Custom words grid ke andar tile hai, fold ke neeche gayab nahi */
+.settings-grid .custom-words{grid-column:span 2;display:flex;flex-direction:column;justify-content:center;
+padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.14);min-width:0}
+.settings-grid .custom-words summary{min-height:40px;font-size:14px;white-space:nowrap}
+.settings-grid .custom-words[open]{grid-column:1/-1}
+.glass-select-btn{gap:4px}
+.glass-select-btn::after{font-size:12px}
+@media(max-width:700px){
+.settings-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.settings-grid label:nth-child(2),.settings-grid label:nth-child(5){grid-column:span 2}
+.settings-grid label:nth-child(7){grid-column:span 2}
+.settings-grid .custom-words{grid-column:span 2;padding:5px 8px}
+.settings-grid .custom-words summary{min-height:38px;font-size:13px}
+.glass-select-btn{font-size:13px;padding:7px 5px;justify-content:center}
+.settings-grid label{font-size:9px}
+.lobby-mode-note{display:none}}
+@media(max-width:380px){.glass-select-btn{font-size:12px;padding:7px 3px}
+.settings-grid .custom-words summary{font-size:12px}}
+/* toolbar: koi tool scroll ke peeche kata nahi — wrap/grid me sab dikhe */
+.tools-row{flex-wrap:wrap;overflow:visible}
+.tool-label{display:none}
+@media(min-width:701px){
+.tools-row{flex-wrap:wrap;overflow:visible;justify-content:center}
+.tool-btn{flex:0 1 auto;padding:0 9px;font-size:13px}
+.brush-dot{width:34px;height:34px;flex:none}
+.current-colour{flex:none;align-self:center}}
+@media(max-width:700px){
+.tools-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;align-items:center}
+.brush-sizes{grid-column:span 4;order:1;justify-content:space-between;gap:3px}
+.brush-dot{width:34px;height:36px;flex:none}
+.current-colour{order:2;grid-column:span 2;justify-self:center;width:38px;height:32px}
+.tools-row .tool-btn{order:3;min-width:0;width:100%;min-height:44px;padding:3px 1px;
+font-size:11px;line-height:1.15;white-space:normal;text-align:center}
+.canvas-wrap{height:min(calc((100vw - 24px)*.75),calc(100dvh - 425px));min-height:120px}
+.swatch{height:20px;min-height:20px}}
+@media(max-width:380px){.brush-dot{width:31px}.tools-row .tool-btn{font-size:10px}}
+/* choose/summary/winner: full-screen khali modal nahi, content-size glass card */
+.overlay{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
+width:min(500px,94vw);height:fit-content;max-height:calc(100dvh - 24px);
+padding:20px 18px;border-radius:24px;border:1px solid var(--border);
+background:rgba(18,14,52,.94);box-shadow:0 0 0 100vmax rgba(8,10,40,.55),0 18px 60px rgba(0,0,0,.5);
+justify-content:center;gap:12px}
+body.test-mode .overlay{top:calc(50% + 18px);max-height:calc(100dvh - 60px);padding-top:20px}
+.overlay.victory{justify-content:center;gap:7px}
+.victory-actions{margin-top:6px;position:static;background:transparent;padding:0}
+.victory-points,.podium-score{white-space:nowrap;overflow:visible;width:max-content;max-width:100%;margin-inline:auto}
+.podium-stand{width:100%}
+.word-choices{width:100%}
+@media(max-width:700px){
+.overlay{width:min(430px,94vw);padding:16px 14px;gap:10px}
+.word-choices button{min-height:50px}}
+.settings-grid .custom-words label{display:flex;flex-direction:row;align-items:center;gap:9px;
+padding:0;background:transparent;border:0;font-size:14px;letter-spacing:0;text-transform:none}

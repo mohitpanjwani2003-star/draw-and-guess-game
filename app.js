@@ -6159,6 +6159,14 @@ document.addEventListener('visibilitychange',()=>{
     nav.appendChild(b);
   });
   document.body.appendChild(nav);
+  /* overflow ho to right par scroll hint (›), end par gayab */
+  var hint=document.createElement('div');hint.textContent='\u203a';hint.setAttribute('aria-hidden','true');
+  hint.style.cssText='position:fixed;top:4px;right:6px;z-index:10000;width:26px;height:32px;display:none;place-items:center;font:900 20px system-ui;color:#ffd93d;background:linear-gradient(90deg,transparent,rgba(0,0,0,.85) 45%);border-radius:0 999px 999px 0;pointer-events:none';
+  document.body.appendChild(hint);
+  var updHint=function(){hint.style.display=(nav.scrollWidth>nav.clientWidth+4&&nav.scrollLeft<nav.scrollWidth-nav.clientWidth-4)?'grid':'none'};
+  nav.addEventListener('scroll',updHint);window.addEventListener('resize',updHint);
+  var act=nav.children[VIEWS.indexOf(view)];if(act&&act.scrollIntoView)act.scrollIntoView({inline:'center',block:'nearest'});
+  updHint();setTimeout(updHint,300);
   var idm=document.getElementById('identityModal');if(idm)idm.classList.add('hidden');
   if(view==='home'){showScreen('home',false);return}
   if(view==='options'){showScreen('settings',false);return}
