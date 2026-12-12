@@ -5800,3 +5800,135 @@ max-width:var(--bs)!important;max-height:var(--bs)!important}}
 --ma:clamp(18px,calc(18px + (100vw - 319px)*.078),22px);
 width:var(--ma)!important;height:var(--ma)!important;
 min-width:var(--ma)!important}}
+
+/* BUILD572 layout audit definite fixes (actual-element cascade audit).
+   Glass purple 20% + blur40 barkarar, Guess bar bilkul untouched,
+   Players/Chat height auto (sirf max-height cap ramp, dono barabar).
+   Sab ramp interpolating/shrink-only: value dono endpoints ke beech,
+   current se bada kabhi nahi, endpoints wahi purane.
+   1) Portrait 700->701: brush/current-colour circle 26->36,
+      tool-btn min-height 32->38 (tall par 44->38 drop bhi),
+      padding-inline 1->9, font 11->13, toolbar padding
+      5/7->9/10, tools/brush margin 3->6, joining Cancel
+      44->50, Players/Chat max-height cap 28svh->32dvh (+30px
+      H749 par) — sab 701-800 ramp, height-aware jahan
+      <=700 wala value height se badalta tha.
+   2) Short landscape 700->701 (H<=560): topnav padding
+      5/4->12/8, gap 4->8, Back/Menu height 38->42 font
+      12->18, logo 13->16.8, mic icon 19->22, nav gap 4->6.
+      2D factor: width 701-800 ya height 561-640, jo pehle
+      pura ho — dono kinaro par continuous.
+   3) Game-top padding 5/8->7/12 aur chat msg padding
+      4/6->6/9, gap 5->7, font 12->14: 701-800 ramp.
+   4) Good/Bad rate button height 34->42 ek step me
+      (landscape H430->431, portrait W380->381): height/
+      min-height/gap ramp H431-480 / W381-430.
+   5) Height 560->561 landscape: lobby-actions padding
+      3->10, room-code padding-inline 8->13, joining Cancel
+      44->50 — 561-640 ramp. Portrait joining Cancel
+      H749->750 par 44->50: 750-850 ramp. Joining short
+      landscape H340->341: h2 16->19, Cancel 40->44,
+      padding 6/12->8/14, gap 3->5 — 341-400 ramp.
+   6) Secret banner max-width 210->240 H430->431 par:
+      431-480 interpolation. Toolbar padding 6/8->9/10
+      H500->501 par (>=901 landscape): 501-550 ramp. */
+@media(min-width:701px) and (max-width:800px) and (orientation:portrait){
+body:not(.in-lobby) #screen-game #toolbar .brush-dot,
+body:not(.in-lobby) #screen-game #toolbar .brush-row .current-colour{
+--bs:min(36px,calc(26px + max(0px,(100svh - 750px)*.1)
++ (100vw - 700px)*.1));
+width:var(--bs)!important;height:var(--bs)!important;
+min-width:var(--bs)!important;min-height:var(--bs)!important;
+max-width:var(--bs)!important;max-height:var(--bs)!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row .tool-btn{
+--ta:clamp(32px,calc(32px + (100svh - 750px)*.12),44px);
+min-height:calc(var(--ta) + (38px - var(--ta))
+*((100vw - 700px)/100px))!important;
+padding-inline:clamp(1px,calc(1px + (100vw - 700px)*.08),9px)!important;
+font-size:clamp(11px,calc(11px + (100vw - 700px)*.02),13px)!important}
+body:not(.in-lobby) #screen-game #toolbar{
+--pa:clamp(5px,calc(5px + (100svh - 750px)*.04),9px);
+--pi:clamp(7px,calc(7px + (100svh - 750px)*.03),10px);
+padding-block:calc(var(--pa) + (9px - var(--pa))
+*((100vw - 700px)/100px))!important;
+padding-inline:calc(var(--pi) + (10px - var(--pi))
+*((100vw - 700px)/100px))!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row,
+body:not(.in-lobby) #screen-game #toolbar .brush-row{
+--ma:clamp(3px,calc(3px + (100svh - 750px)*.03),6px);
+margin-top:calc(var(--ma) + (6px - var(--ma))
+*((100vw - 700px)/100px))!important}
+#joiningPanel .big-btn{
+min-height:min(50px,calc(44px + max((100vw - 700px)*.06,
+clamp(0px,calc((100svh - 749px)*.06),6px))))!important}
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{
+--cap:calc(28svh + min(4svh,max(0px,(100svh - 750px)*.34)));
+max-height:calc(var(--cap) + (32dvh - var(--cap))
+*((100vw - 700px)/100px))!important}}
+@media(min-width:701px) and (max-width:800px) and (orientation:landscape){
+header.topnav{
+--f:max(clamp(0,calc((100vw - 700px)/100px),1),
+clamp(0,calc((100svh - 560px)/80px),1));
+padding-inline:calc(5px + 7px*var(--f));
+padding-block:calc(4px + 4px*var(--f));
+gap:calc(4px + 4px*var(--f))}
+header.topnav #backBtn,header.topnav #menuBtn{
+height:calc(38px + 4px*var(--f));
+font-size:calc(12px + 6px*var(--f))}
+header.topnav .logo{
+font-size:calc(13px + (clamp(16px,2.4vw,23px) - 13px)*var(--f))}
+header.topnav .mic-ico{
+width:calc(19px + 3px*var(--f));height:calc(19px + 3px*var(--f))}
+header.topnav .nav-actions{gap:calc(4px + 2px*var(--f))}}
+@media(min-width:701px) and (max-width:800px) and (orientation:landscape),
+(min-width:701px) and (max-width:800px) and (max-height:749px){
+#screen-game .game-top{
+padding-block:clamp(5px,calc(5px + (100vw - 700px)*.02),7px);
+padding-inline:clamp(8px,calc(8px + (100vw - 700px)*.04),12px)}}
+@media(min-width:701px) and (max-width:800px){
+#screen-game .chat-panel .msg{
+padding-block:clamp(4px,calc(4px + (100vw - 700px)*.02),6px);
+padding-inline:clamp(6px,calc(6px + (100vw - 700px)*.03),9px);
+gap:clamp(5px,calc(5px + (100vw - 700px)*.02),7px);
+font-size:clamp(12px,calc(12px + (100vw - 700px)*.02),14px)}}
+@media(orientation:landscape) and (min-height:431px) and (max-height:480px){
+#screen-game .canvas-wrap .rate-box button{
+height:clamp(34px,calc(34px + (100svh - 430px)*.16),42px)!important;
+min-height:clamp(34px,calc(34px + (100svh - 430px)*.04),36px)!important}
+#screen-game .canvas-wrap .rate-box{
+gap:clamp(4px,calc(4px + (100svh - 430px)*.04),6px)!important}
+#secretWordBanner{
+max-width:calc(min(38vw,210px) + (240px - min(38vw,210px))
+*((100svh - 430px)/50px))}}
+@media(orientation:portrait) and (min-width:381px) and (max-width:430px){
+#screen-game .canvas-wrap .rate-box button{
+height:clamp(34px,calc(34px + (100vw - 380px)*.16),42px)!important;
+min-height:clamp(34px,calc(34px + (100vw - 380px)*.04),36px)!important}
+#screen-game .canvas-wrap .rate-box{
+gap:clamp(4px,calc(4px + (100vw - 380px)*.04),6px)!important}}
+@media(orientation:landscape) and (min-height:561px) and (max-height:640px){
+body.in-lobby #lobbyPanel .lobby-actions{
+padding:clamp(3px,calc(3px + (100svh - 560px)*.0875),10px)}
+#lobbyPanel .lobby-room-code{
+padding-inline:clamp(8px,calc(8px + (100svh - 560px)*.0625),13px)}
+#joiningPanel .big-btn{
+min-height:clamp(44px,calc(44px + (100svh - 560px)*.075),50px)!important}}
+@media(max-width:700px) and (orientation:portrait)
+and (min-height:750px) and (max-height:850px){
+#joiningPanel .big-btn{
+min-height:clamp(44px,calc(44px + (100svh - 750px)*.06),50px)!important}}
+@media(orientation:landscape) and (min-height:341px) and (max-height:400px){
+#joiningPanel{
+padding-block:clamp(6px,calc(6px + (100svh - 340px)*.033),8px);
+padding-inline:clamp(12px,calc(12px + (100svh - 340px)*.033),14px);
+gap:clamp(3px,calc(3px + (100svh - 340px)*.033),5px)}
+#joiningPanel h2{
+font-size:clamp(16px,calc(16px + (100svh - 340px)*.05),19px)}
+#joiningPanel .big-btn{
+min-height:clamp(40px,calc(40px + (100svh - 340px)*.067),44px)!important}}
+@media(orientation:landscape) and (min-width:901px)
+and (min-height:501px) and (max-height:550px){
+#screen-game .canvas-panel .toolbar{
+padding-block:clamp(6px,calc(6px + (100svh - 500px)*.06),9px);
+padding-inline:clamp(8px,calc(8px + (100svh - 500px)*.04),10px)}}
