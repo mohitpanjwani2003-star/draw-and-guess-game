@@ -1364,7 +1364,7 @@ function startMqttGuest(force){
            ho, usi par join pahunchega (pehle sirf pehle broker par
            jaata tha, host dusre subset par ho to join kho jaata tha). */
         if(!opened){opened=true;onHostConnOpen(conn,false)}
-        else if(conn._sendJoin&&Date.now()-(conn._lastJoinAt||0)>800){
+        else if(conn._sendJoin&&!_otherWinnerFresh(conn)&&Date.now()-(conn._lastJoinAt||0)>800){ /* BUILD552 baaki broker subscribe par loser MQTT winner row na chheene */
           conn._lastJoinAt=Date.now();conn._sendJoin(roomConfirmed);
         }
       });
@@ -1823,15 +1823,18 @@ function startGuestPeer(){
     }else toast('Connection problem: '+((e&&e.type)||'unknown'));
   });
 }
+function _otherWinnerFresh(conn){ /* BUILD552 winner transport zinda ho to der se khula loser transport confirm-join bhejkar host row chheen leta tha; phir state loser-filter me girta, guess host par drop hota aur dono transport ping-pong switch karte rehte the. Loser idle fallback rahega — stale-heal/migration use explicit _sendJoin se jagayega. */
+  return !!(roomConfirmed&&hostConn&&hostConn!==conn&&hostConn.open&&!hostConn._closed&&!hostLostSince&&!(migrationTargetEpoch>knownHostEpoch)&&Math.max(lastStateAt||0,lastHostPong||0)&&Date.now()-Math.max(lastStateAt||0,lastHostPong||0)<12000)}
 function onHostConnOpen(conn,first){
+  const _loserIdle=_otherWinnerFresh(conn); /* BUILD552 lastHostPong reset se pehle pakdo, warna loser khud ko fresh winner samjhega */
   /* BUILD 378 election/migration ke dauraan MQTT subscribe par ye reset
      host wapas aaya jaisa lagta tha — election cancel, ~75s freeze.
      Asli host hoga to pong/state se lastHostPong khud fresh hoga. */
-  if(!hostLostSince)lastHostPong=Date.now();
+  if(!hostLostSince&&!_loserIdle)lastHostPong=Date.now();
   setConnStatus('');setRoomBusy(false);
   const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!_createReclaim,legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
-  sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare
+  if(!_loserIdle)sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare; BUILD552 zinda winner ho to loser join nahi bhejega
   saveActiveRoomSession(false);
   if(first)$('lobbyStatus').textContent='Joining room…';
   /* Join confirm (host state) aane tak har 1.2s dobara bhejo (BUILD 75,
@@ -1841,6 +1844,7 @@ function onHostConnOpen(conn,first){
   clearInterval(conn._joinTimer);
   conn._joinTimer=setInterval(()=>{
     if((roomConfirmed&&state)||!inRoom||intentionalLeave||conn._closed){clearInterval(conn._joinTimer);return} /* BUILD 420 joined mil gaya par host-migrate kho gaya to resend band, creator blank lobby me atka */
+    if(_otherWinnerFresh(conn))return; /* BUILD552 joined aaya par state der se aaye to loser resend winner row na chheene; winner mare to 12s baad resend khud chalega */
     sendJoin(false);
   },1200);
 }
@@ -2528,6 +2532,7 @@ function hostOnData(conn,data){
         if(state.rated&&state.rated[ghost.id]&&!state.rated[existing.id])state.rated[existing.id]=state.rated[ghost.id];
         state.guessed=state.guessed.filter(id=>id!==ghost.id);
         if(state.drawerId===ghost.id){state.drawerId=conn.peer;const _di=state.order.indexOf(conn.peer);if(_di>=0)state.turnIdx=_di} /* BUILD508 ghost drawer removal par agla player skip na ho */
+        if(pendingBlueprintDrawer===ghost.id){pendingBlueprintDrawer=conn.peer;pendingBlueprintConn=null} /* BUILD552 duplicate ghost drawer ki queued 6789 retained row ko mile, purani conn par blueprint na khoye */
       });
       const oldId=existing.id;
       if(graceTimers[oldId]){clearTimeout(graceTimers[oldId]);delete graceTimers[oldId]}
