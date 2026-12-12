@@ -2512,3 +2512,63 @@ scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 #musicBtn{background-color:rgba(88,60,180,.20)!important;background-image:none!important;-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
 .player-row.guessed,.msg.correct{background:rgba(48,209,88,.35)!important}.msg.close{background:rgba(255,214,10,.3)!important}
 #screen-settings::before{background:rgba(10,8,40,.22)!important}
+
+/* Layout/glass audit (parent bump karega; purple 20% blur40, ek layer,
+   texture sirf bade panel border par, dropdown opaque .92 waisa hi):
+   - 484 ne sticky/floating bars ko inner white .10 kar diya tha:
+     chat-new (messages ke upar fixed/absolute), lobby-actions aur
+     victory-actions (scrolling content ke upar sticky) ke peeche ka
+     text saaf dikh raha tha, bar unreadable/overlap. Ye teeno floating
+     outer glass hain: purple .20 + blur40, texture nahi. Andar ke
+     buttons inner white hi rahenge, doosri blur layer nahi.
+   - Home Menu button topnav transparent hone par bhi inner white .10
+     tha, artwork (bulb side) par ghul jata tha; music button jaisa
+     floating purple .20 blur40. Game me topnav glass ke andar inner
+     white waisa hi.
+   - Desktop guess form transparent hai par input bhi transparent/
+     borderless tha (purana doosra-box rule), guess field dikhta hi
+     nahi tha. Desktop par input inner white box; phone purple bar ke
+     andar transparent waisa hi.
+   - Tablet kb-float guess poori width fixed tha, canvas/toolbar/
+     players ke upar chadhta tha. Ab sirf chat column ki width, right
+     aligned; chat-panel ka bottom reserve pehle se hai.
+   - Desktop toast bottom24 par toolbar/guess/lobby-actions ke upar
+     aata tha; upar uthaya. Phone toast pehle se 112 par hai.
+   - Blueprint bar (3 buttons ~285px) fold (<320) canvas se bahar
+     kat-ta tha; wrap + max-width.
+   - Phone landscape guess width me safe-area-right nahi ghata tha,
+     notch par bar chat column se canvas ki taraf spill karta tha.
+   - Overlay body par move hota hai, isliye #screen-game scoped inner
+     rule word-choice/refresh buttons par lagta hi nahi tha; unscoped
+     inner white, nested blur nahi. */
+.chat-new-btn,#lobbyPanel .lobby-actions,.victory-actions{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+body.on-home #menuBtn{background-color:rgba(88,60,180,.20)!important;
+background-image:none!important;border:1px solid rgba(255,255,255,.42)!important;
+color:#fff!important;text-shadow:0 1px 3px rgba(10,4,40,.7)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+.word-choices button,.refresh-words-btn{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;
+text-shadow:0 1px 3px rgba(10,4,40,.55);
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.blueprint-bar{flex-wrap:wrap;max-width:calc(100% - 16px)}
+@media(min-width:701px){
+.guess-form input{background:rgba(255,255,255,.10)!important;
+border:1px solid rgba(255,255,255,.26)!important}
+.toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+.guess-form.kb-float{left:auto!important;
+right:max(calc(6px + env(safe-area-inset-right)),calc((100vw - 1400px)/2 + 6px))!important;
+width:min(400px,calc(50vw - 20px))!important}}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+.guess-form.kb-float{width:calc(clamp(220px,34vw,300px) - 12px)!important}}
+@media(min-width:901px) and (max-width:1100px) and (orientation:landscape){
+.guess-form.kb-float{width:calc(clamp(260px,27vw,310px) - 12px)!important}}
+@media(min-width:1101px){
+.guess-form.kb-float{width:calc(clamp(290px,24vw,340px) - 12px)!important}}
+@media(max-width:700px) and (orientation:landscape){
+body.in-game-screen:not(.in-lobby) .guess-form{
+width:calc(clamp(190px,32vw,250px) - 12px - env(safe-area-inset-right))!important}}
