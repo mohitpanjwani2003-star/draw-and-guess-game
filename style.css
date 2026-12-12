@@ -1931,3 +1931,61 @@ body:has(.home-popup:not(.hidden))::after{background:transparent!important;
 #lobbyPanel .settings-grid>.custom-words{min-height:64px;justify-content:center}
 }
 body.in-game-screen .profile-chip,body.in-lobby .profile-chip{display:none!important}
+
+/* BUILD 465 FINAL CLEAN (Mohit: ache se fix puri website)
+   Ek hi glass poori site: purple transparent .34, blur28 saturate180,
+   texture SIRF outer glass border par. Andar ke controls halke,
+   bina texture, bina nested backdrop, bina nested box border.
+   Settings label box band — sirf value control dikhega. */
+:root{--dg-glass-tint:rgba(88,60,180,.34);--dg-glass-blur:blur(28px) saturate(180%)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,.overlay,.overlay.victory,.site-links{
+background-color:rgba(88,60,180,.34)!important;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3C/g%3E%3C/svg%3E"),
+linear-gradient(145deg,rgba(150,120,235,.20),rgba(90,140,255,.16) 55%,rgba(190,130,235,.18))!important;
+background-size:100% 100%,100% 100%!important;background-position:center,center!important;
+background-repeat:no-repeat!important;border:1px solid rgba(255,255,255,.42)!important;
+box-shadow:0 18px 60px rgba(20,8,60,.40),inset 0 1px 0 rgba(255,255,255,.40),
+inset 0 0 40px rgba(90,140,255,.24)!important;color:#fff!important;
+-webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+backdrop-filter:blur(28px) saturate(180%)!important}
+/* Andar: halka glass, texture nahi, nested blur nahi */
+.icon-btn,.pill-btn,.small-btn,.tool-btn,.rate-box button,.menu-btn,.big-btn,
+.glass-select-btn,input,select,textarea,.player-row,.msg,.timer-box,.profile-chip,
+.custom-words,#screen-game .word-choices button,#screen-game .refresh-words-btn,
+.home-popup .menu-btn,.modal-card .menu-btn,.menu-drawer button{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.player-row:nth-child(even),.msg:nth-child(even){background:rgba(255,255,255,.15)!important}
+/* Nested box band: settings label ka apna box nahi */
+#lobbyPanel .settings-grid>label,body.in-lobby .lobby-panel .settings-grid label{
+background:transparent!important;background-image:none!important;border:0!important;
+box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Primary soft glass blue, solid bright nahi */
+.menu-btn.play,.big-btn.blue,.guess-form button[type=submit],
+body.in-lobby #startGameBtn,.tool-btn.active{
+background:linear-gradient(145deg,rgba(70,150,255,.72),rgba(110,90,240,.68))!important;
+border:1px solid rgba(255,255,255,.38)!important;color:#fff!important}
+/* Menu/music dark */
+.topnav,header.topnav,#menuBtn,#musicBtn{background:rgba(14,19,38,.58)!important;
+background-image:none!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Popup: background artwork visible, home menu hide, chip hide */
+body:has(.home-popup:not(.hidden)) .home-art,body:has(.modal:not(.hidden)) .home-art{visibility:visible!important}
+body:has(.home-popup:not(.hidden)) .hotspot,body:has(.home-popup:not(.hidden)) .hero.menu-scene,
+body:has(.modal:not(.hidden)) .hotspot,body:has(.modal:not(.hidden)) .hero.menu-scene,
+body:has(.home-popup:not(.hidden)) .profile-chip,body:has(.modal:not(.hidden)) .profile-chip{visibility:hidden!important}
+body:has(.home-popup:not(.hidden)) .home-art-stage,body:has(.modal:not(.hidden)) .home-art-stage{
+background-image:url("assets/bg-dark-tall.jpg")!important;background-size:cover!important;background-position:center!important}
+@media(min-aspect-ratio:1/1){body:has(.home-popup:not(.hidden)) .home-art-stage,
+body:has(.modal:not(.hidden)) .home-art-stage{background-image:url("assets/bg-game.jpg")!important}}
+/* Guess hamesha neeche dikhe, keyboard par bhi */
+.guess-form{position:sticky!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;z-index:40}
+.guess-form input{min-width:0!important;font-size:16px!important}
+#screen-game .canvas-wrap,#screen-game canvas#board{background:#fff!important}
