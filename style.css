@@ -4930,7 +4930,7 @@ body.in-game-screen main,body.in-lobby main{width:100%!important;align-self:stre
 
 /* BUILD 417 responsive/safe-area fixes */
 @media(min-width:901px) and (max-width:1024px) and (min-height:821px){#screen-game .canvas-wrap{aspect-ratio:4/3!important;height:auto!important}}
-@media(max-width:1024px) and (orientation:landscape){canvas#board{width:min(100%,max(160px,calc((100dvh - 240px)*1.3333)))!important}}
+@media(max-width:1024px) and (orientation:landscape){#screen-game canvas#board{width:min(100%,max(160px,calc((100dvh - 240px)*1.3333)))!important}}
 body.in-game-screen .topnav{margin-top:max(6px,env(safe-area-inset-top))!important}
 #musicBtn{left:max(14px,env(safe-area-inset-left))!important}
 .qp-cancel{right:max(14px,env(safe-area-inset-right))!important}
@@ -4939,3 +4939,11 @@ body.in-game-screen .topnav{margin-top:max(6px,env(safe-area-inset-top))!importa
 /* BUILD 422 (Mohit photo): chat avatar khali gola — andar wala span size nahi le raha tha */
 .msg-avatar .dg-av,.msg-avatar .dg-av-photo{display:block!important;width:100%!important;height:100%!important}
 .msg-avatar .dg-av img,.msg-avatar .dg-av-photo img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+
+/* BUILD 423: chhota landscape canvas 220px min-width se column se bahar cut,
+   topnav notch left/right ke neeche */
+@media(max-width:640px) and (orientation:landscape) and (max-height:500px){
+  body:not(.in-lobby) #screen-game canvas#board{min-width:0!important}}
+@media(max-width:1400px){
+  .topnav{width:auto!important;margin-left:max(10px,env(safe-area-inset-left))!important;
+    margin-right:max(10px,env(safe-area-inset-right))!important}}
