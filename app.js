@@ -1356,7 +1356,7 @@ function createRoom(codeOverride,opts){
   if(_snap){
     state=sanitizeState(_snap.state);delete state._creatorReclaiming;delete state.mirror;creatorMigratePayload=null;actions=_cleanActionList(_snap.actions,250); /* audit: purana/corrupt snapshot bina jaanch ke authoritative na bane; reclaim flag snapshot me atka ho to refresh ke baad clock/guess hamesha band */
     secretRevealKeys=new Set(Array.isArray(_snap.secretKeys)?_snap.secretKeys.filter(k=>typeof k==='string').slice(0,32):[]);kickedKeys=new Set(Array.isArray(_snap.kickedKeys)?_snap.kickedKeys.filter(k=>typeof k==='string').slice(0,64):[]); /* BUILD 312 */
-    actionsSeq=Math.max(actionsSeq,Number(_snap.actionsSeq)||0);pendingBlueprintDrawer=typeof _snap.pendingBlueprintDrawer==='string'?_snap.pendingBlueprintDrawer.slice(0,64):null;kickVotes={};if(_snap.kickVotes&&typeof _snap.kickVotes==='object')Object.entries(_snap.kickVotes).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v))kickVotes[String(k).slice(0,64)]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* BUILD 419 */ /* BUILD 313 */
+    actionsSeq=Math.max(actionsSeq,Number(_snap.actionsSeq)||0);pendingBlueprintDrawer=typeof _snap.pendingBlueprintDrawer==='string'?_snap.pendingBlueprintDrawer.slice(0,64):null;kickVotes={};if(_snap.kickVotes&&typeof _snap.kickVotes==='object')Object.entries(_snap.kickVotes).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v)&&/^[A-Za-z0-9_-]{1,64}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')kickVotes[k]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* audit: snapshot kickVotes proto key */ /* BUILD 419 */ /* BUILD 313 */
     hostEpoch=knownHostEpoch=(state.hostEpoch||0)+1;roomPublic=!!state.publicRoom;state.publicRoom=roomPublic; /* BUILD 313 epoch 0 par guests restore host ignore karte the, public room QP se gayab */
     const _age=Math.min(Date.now()-_snap.ts,120000);
     if(['choosing','drawing','turnEnd','podium'].includes(state.phase)&&state.endsAt>_snap.ts)
@@ -2202,7 +2202,7 @@ $('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 
 /* ---------- host authoritative logic ---------- */
 function hostOnConnection(conn){
-  if(!/^[A-Za-z0-9_-]{1,64}$/.test(String(conn.peer||''))){try{conn.close()}catch(e){}return} /* BUILD484 proto peer id host maps pollute na kare */
+  if(!/^[A-Za-z0-9_-]{1,64}$/.test(String(conn.peer||''))||['__proto__','constructor','prototype'].includes(String(conn.peer))){try{conn.close()}catch(e){}return} /* audit: regex '__proto__' ko bhi pass karta tha, guestConns/graceTimers prototype badal jata tha (484 adhoora) */
   conn.on('data',data=>hostOnData(conn,data));
   /* Sirf current connection band ho tabhi disconnect. Purana backup
      transport (PeerJS/MQTT race ka loser) band hone par player ko
@@ -2224,6 +2224,7 @@ function revivePlayer(p){ /* BUILD 312 ping/adopt revive bhi join wala cap + ord
   return true;
 }
 function hostOnData(conn,data){
+  const _vidOk=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v)&&v!=='__proto__'&&v!=='constructor'&&v!=='prototype'; /* audit: join/mic voiceId '__proto__' voiceOut/voiceIn maps ka prototype badal deta tha (sanitizeState guests par band tha, host state me nahi) */
   if(!state||!data||(conn&&conn._dgStale))return; /* audit: leave/promote ke baad delayed-close purani conn ka data nayi room/host state me na ghuse (send phir bhi chalega, migrate resend ke liye) */
   if(data.type!=='join'&&(kickedKeys.has(conn._playerId)||kickedKeys.has(conn.peer)))return; /* BUILD 476 kick ke 300ms me guess/draw/chat band */
   lastSeenAt[conn._playerId||conn.peer]=Date.now();
@@ -2294,7 +2295,7 @@ function hostOnData(conn,data){
           _cr.id=conn.peer;
         }
         if(data.name&&_nameLeaksWord(data.name))_cr._pendingProfile={name:String(data.name).slice(0,16),avatar:data.avatar};else{_cr.name=String(data.name||_cr.name).slice(0,16);delete _cr._pendingProfile} /* BUILD 477 purana deferred profile naye ko overwrite karta tha */
-        if(data.avatar)_cr.avatar=cleanAvatar(data.avatar);_cr.mic=!!data.mic;_cr.deafened=!!data.deafened;if(data.voiceId)_cr.voiceId=String(data.voiceId).slice(0,64);if(data.sessionId)_cr.sessionId=String(data.sessionId).slice(0,64);if(data.instanceId)_cr.instanceId=String(data.instanceId).slice(0,64);[_oid,conn.peer].forEach(_id=>{[ _id,_id+'-drawer'].forEach(_k=>{if(graceTimers[_k]){clearTimeout(graceTimers[_k]);delete graceTimers[_k]}})}); /* BUILD 477 reclaim stale voice/session/grace */
+        if(data.avatar)_cr.avatar=cleanAvatar(data.avatar);_cr.mic=!!data.mic;_cr.deafened=!!data.deafened;if(_vidOk(data.voiceId))_cr.voiceId=data.voiceId;if(data.sessionId)_cr.sessionId=String(data.sessionId).slice(0,64);if(data.instanceId)_cr.instanceId=String(data.instanceId).slice(0,64);[_oid,conn.peer].forEach(_id=>{[ _id,_id+'-drawer'].forEach(_k=>{if(graceTimers[_k]){clearTimeout(graceTimers[_k]);delete graceTimers[_k]}})}); /* BUILD 477 reclaim stale voice/session/grace */
         const _crWasDisc=_cr.connected===false; /* BUILD 402 */
         _cr.connected=true;
         if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer)&&!(state.drawnKeys||[]).includes(validCode))state.order.push(conn.peer); /* BUILD 400 reclaim existing row order me nahi -> turn miss */
@@ -2432,7 +2433,7 @@ function hostOnData(conn,data){
       if(data.sessionId)existing.sessionId=String(data.sessionId).slice(0,64);
       if(data.instanceId)existing.instanceId=String(data.instanceId).slice(0,64); /* BUILD 287 */
       const _wasDisconnected=existing.connected===false;
-      existing.mic=!!data.mic;existing.deafened=!!data.deafened; /* BUILD 423 */if(data.voiceId)existing.voiceId=String(data.voiceId).slice(0,64);existing.connected=true;
+      existing.mic=!!data.mic;existing.deafened=!!data.deafened; /* BUILD 423 */if(_vidOk(data.voiceId))existing.voiceId=data.voiceId;existing.connected=true;
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();conn._playerId=conn.peer;
       /* BUILD 285: grace-reconnect player Round 1 ke order se bahar reh
          jata tha (order sirf connected ka bana tha) — mid-game wapas aaye
@@ -2469,7 +2470,7 @@ function hostOnData(conn,data){
       friendCode:validCode,legacyCode:data.legacyCode?normalizeShortCode(data.legacyCode):undefined,
       sessionId:String(data.sessionId||'').slice(0,64),instanceId:String(data.instanceId||'').slice(0,64), /* BUILD 287 */
       score:_rec?_rec.score:0,wins:_rec?_rec.wins:0,likes:_rec?_rec.likes:0,dislikes:_rec?_rec.dislikes:0,
-      host:false,mic:!!data.mic,deafened:!!data.deafened,voiceId:data.voiceId?String(data.voiceId).slice(0,64):'',connected:true});
+      host:false,mic:!!data.mic,deafened:!!data.deafened,voiceId:_vidOk(data.voiceId)?data.voiceId:'',connected:true});
     /* Mohit ka rule: game start hone ke BAAD bhi join ho sake, lock
        out nahi. Mid-game joiner isi round ke order ke end me aa
        jata hai taaki use bhi drawing turn mile. */
@@ -2547,7 +2548,7 @@ function hostOnData(conn,data){
   }
   else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
   else if(data.type==='deafen'){if(conn._mirror)return;const _df=!!data.on;if(p.deafened!==_df){p.deafened=_df;broadcastState()}} /* BUILD 423 deafen badge sabko sync */
-  else if(data.type==='mic'){if(conn._mirror)return; /* BUILD 406 mirror tab host mic badge hijack band */ const _mic=!!data.on,_vid=data.voiceId?String(data.voiceId).slice(0,64):p.voiceId; /* BUILD 291: voiceId uncapped + spam par har baar full broadcast */
+  else if(data.type==='mic'){if(conn._mirror)return; /* BUILD 406 mirror tab host mic badge hijack band */ const _mic=!!data.on,_vid=_vidOk(data.voiceId)?data.voiceId:p.voiceId; /* BUILD 291: voiceId uncapped + spam par har baar full broadcast */
     clearTimeout(p._micTimer); /* BUILD 477 voiceId badalne par purana queued mic-off naye mic-on ko band karta tha */
     if(p.mic!==_mic||p.voiceId!==_vid){const _mn=Date.now();
       if(p._micAt&&_mn-p._micAt<800&&p.voiceId===_vid){ /* BUILD 312 throttle par drop nahi, latest state queue — badge stale rehta tha */
@@ -2720,7 +2721,7 @@ function validateCustomWords(raw,customOnly){
   if(raw.length>20000)return{words:[],error:'Custom words are too long: 20000 characters maximum.'};
   if(!raw.trim())return customOnly?{words:[],error:'Add at least 10 custom words, or untick "Use custom words only".'}:{words:[],error:''};
   const words=raw.split(',').map(w=>w.trim()).filter(Boolean);
-  const _secretNorm=w=>w.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  const _secretNorm=w=>w.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:the|a|an) (?=.)/,''); /* audit: 'the 12345'/'a 6789' custom word secret-intercept se kabhi guess nahi hota tha (481 article form validate me miss) */
   const bad=words.find(w=>w.length<1||w.length>32||/[^\x00-\x7F]/.test(w)||!/[a-z0-9]/i.test(w)|| /* BUILD 335 non-ASCII letter hint me pehle se dikh jata tha */['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(w))||['12345','6789'].includes(_secretNorm(w).replace(/ /g,''))); /* BUILD 293: '12 345'/'one two...' custom word kabhi guess hi nahi hota tha (secret intercept) */
   if(bad)return{words:[],error:['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(bad))||['12345','6789'].includes(_secretNorm(bad).replace(/ /g,''))?'"'+bad+'" cannot be a custom word — please use a different word.':'Each custom word must be 1-32 characters with letters or numbers: "'+bad.slice(0,40)+'" does not fit.'};
   const _seenN=new Set();const _uniq=words.map(w=>w.toLowerCase().replace(/\s+/g,' ')).filter(w=>{const k=w.replace(/[^a-z0-9]/g,'');if(_seenN.has(k))return false;_seenN.add(k);return true}); /* BUILD 316 ice-cream/ice cream/icecream ek hi word */
@@ -3497,7 +3498,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
   if(fullActions)actions=fullActions;
   if(secretKeys)secretRevealKeys=new Set(secretKeys);
   if(fullState){pendingBlueprintDrawer=pendingBp||null;kickedKeys=new Set(Array.isArray(kicked)?kicked.filter(k=>typeof k==='string').slice(0,64):[]);kickVotes={}}else{if(pendingBp)pendingBlueprintDrawer=pendingBp;if(Array.isArray(kicked))kicked.forEach(k=>kickedKeys.add(k))} /* BUILD484 cancelled 6789/ban stale na rahe */
-  if(kv&&typeof kv==='object')Object.entries(kv).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v)&&/^[A-Za-z0-9_-]{1,64}$/.test(k))kickVotes[k]=new Set(v.filter(x=>typeof x==='string').slice(0,8))});
+  if(kv&&typeof kv==='object')Object.entries(kv).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v)&&/^[A-Za-z0-9_-]{1,64}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')kickVotes[k]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* audit: migrate kickVotes '__proto__' key prototype badal deti thi */
   /* BUILD 286: net-drop election (fullState nahi) par host-backup se
      customWords/usedWords/12345 keys/6789 queue wapas lao. */
   if(!fullState&&hostBackup){
@@ -3510,7 +3511,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
     if(typeof hostBackup.pendingBlueprintDrawer==='string'&&hostBackup.pendingBlueprintDrawer&&!pendingBlueprintDrawer)
       pendingBlueprintDrawer=hostBackup.pendingBlueprintDrawer.slice(0,64);
     if(Array.isArray(hostBackup.kickedKeys))hostBackup.kickedKeys.filter(k=>typeof k==='string').slice(0,64).forEach(k=>kickedKeys.add(k)); /* BUILD 312 */
-    if(hostBackup.kickVotes&&typeof hostBackup.kickVotes==='object')Object.entries(hostBackup.kickVotes).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v)&&/^[A-Za-z0-9_-]{1,64}$/.test(k))kickVotes[k]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* BUILD 412 */
+    if(hostBackup.kickVotes&&typeof hostBackup.kickVotes==='object')Object.entries(hostBackup.kickVotes).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v)&&/^[A-Za-z0-9_-]{1,64}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')kickVotes[k]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* BUILD 412 */
   }
   if(!secretKeys){
     /* Apna 12345 reveal on tha to naye host ke roop me bhi on rakho. */

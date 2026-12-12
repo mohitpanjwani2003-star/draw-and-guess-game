@@ -2572,3 +2572,69 @@ width:min(400px,calc(50vw - 20px))!important}}
 @media(max-width:700px) and (orientation:landscape){
 body.in-game-screen:not(.in-lobby) .guess-form{
 width:calc(clamp(190px,32vw,250px) - 12px - env(safe-area-inset-right))!important}}
+
+/* Layout audit (parent bump karega; purple 20% blur40, ek layer,
+   texture sirf bade panel border par, dropdown opaque .92 waisa hi):
+   - Modal/overlay/home-popup khule par peeche ka page scroll hota tha
+     (lobby/settings/phone game), card fixed rehta tha — scroll lock,
+     card/popup/overlay ke andar ka scroll waisa hi chalega.
+   - Tablet kb-float guess z80 overlay (75) ke upar chadhta tha jab
+     keyboard khula ho aur choose/victory overlay aaye; ab dim (65)
+     ke neeche, panels ke upar. Width/right chat column ke inner
+     guess se match nahi karta tha: >=1101 purana clamp chat clamp se
+     bada tha (canvas par 6px spill), baaki jagah right edge panel se
+     2px bahar. Ab static guess ki exact jagah (main+panel padding).
+   - Phone landscape guess width me safe-area-right ghata tha, jabki
+     right offset me pehle se hai aur body padding chat column ko
+     safe-area ke andar rakhta hai — notch par bar chat column se
+     ~47px tang tha. Ab inner chat width ke barabar.
+   - Toast chat-new button ke upar overlap karta tha (phone toast
+     bottom112, chat-new top108; desktop toast104, chat-new top116).
+     Toast upar uthaya; keyboard par JS offset waisa hi.
+   - Keyboard khule par chat-new (tablet/desktop-coarse aur phone
+     landscape) keyboard ke peeche dab jata tha; guess focus par
+     chat column ke top par. Phone portrait JS offset waisa hi.
+   - Test-mode bar/topnav/music/body-padding safe-area bina the:
+     notch par bar notch ke neeche, content bar ke neeche cut.
+     Game height bhi safe-top ke hisaab se (desktop test me pehle
+     se 8px bottom cut tha). */
+body:has(.modal:not(.hidden)),body:has(.overlay:not(.hidden)),
+body:has(.home-popup:not(.hidden)){overflow:hidden}
+.guess-form.kb-float{z-index:64!important}
+@media(min-width:701px){
+.guess-form.kb-float{right:max(calc(16px + env(safe-area-inset-right)),
+calc((100vw - 1400px)/2 + 16px))!important;
+width:min(384px,calc(50vw - 29px))!important}
+.toast{bottom:calc(124px + env(safe-area-inset-bottom))}}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+.guess-form.kb-float{width:calc(clamp(220px,34vw,300px) - 16px)!important}}
+@media(min-width:901px) and (max-width:1100px) and (orientation:landscape){
+.guess-form.kb-float{width:calc(clamp(260px,27vw,310px) - 16px)!important}}
+@media(min-width:1101px){
+.guess-form.kb-float{right:max(calc(18px + env(safe-area-inset-right)),
+calc((100vw - 1400px)/2 + 18px))!important;
+width:calc(clamp(270px,23vw,330px) - 20px)!important}}
+@media(max-width:700px){
+.toast{bottom:calc(118px + env(safe-area-inset-bottom))}}
+@media(max-width:700px) and (orientation:landscape){
+body.in-game-screen:not(.in-lobby) .guess-form{
+width:calc(clamp(190px,32vw,250px) - 12px)!important}}
+@media(pointer:coarse) and (min-width:701px){
+body:has(#guessInput:focus) .chat-new-btn{top:6px;bottom:auto}}
+@media(pointer:coarse) and (max-width:700px) and (orientation:landscape){
+body:not(.in-lobby):has(#guessInput:focus) .chat-new-btn{top:6px;bottom:auto}}
+.test-nav{top:calc(4px + env(safe-area-inset-top))!important;
+left:calc(6px + env(safe-area-inset-left))!important;
+right:calc(6px + env(safe-area-inset-right))!important}
+body.test-mode{padding-top:calc(36px + env(safe-area-inset-top))}
+body.test-mode #screen-home{top:calc(36px + env(safe-area-inset-top))}
+body.test-mode.on-home .topnav{top:calc(44px + env(safe-area-inset-top))}
+body.test-mode #musicBtn{top:calc(46px + env(safe-area-inset-top))}
+@media(min-width:701px){
+body.test-mode:not(.in-lobby) #screen-game{
+height:calc(100svh - 122px - env(safe-area-inset-top)
+- env(safe-area-inset-top))}}
+@media(max-width:700px) and (orientation:landscape){
+body.test-mode:not(.in-lobby) #screen-game{
+height:calc(100svh - 104px - env(safe-area-inset-top)
+- env(safe-area-inset-top))!important}}
