@@ -2384,3 +2384,10 @@ background:rgba(255,255,255,.10)!important;color:#fff!important;text-shadow:0 1p
 .overlay{max-height:calc(100svh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .site-links{right:calc(12px + env(safe-area-inset-right))}
 .tp-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+
+/* BUILD 479 Mohit: blur increase 28 -> 40, glass color 20% hi rakha.
+   Sab outer glass ek hi blur40 saturate180, -webkit + standard. */
+:root{--dg-glass-tint:rgba(88,60,180,.20);--glass:rgba(88,60,180,.20);--glass-strong:rgba(88,60,180,.20);--dg-glass-blur:blur(40px) saturate(180%)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,.toolbar,.overlay,.overlay.victory,.site-links,.profile-chip,.speech,.timer-box,.rate-box button,.blueprint-btn,.guess-form.kb-float,.chat-new-btn{
+background-color:rgba(88,60,180,.20)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
