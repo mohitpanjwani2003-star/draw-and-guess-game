@@ -3683,3 +3683,38 @@ body.in-lobby #screen-game .game-grid{
 grid-template-columns:clamp(190px,20vw,230px) minmax(0,1fr) clamp(260px,27vw,310px)!important;
 grid-template-rows:auto!important;
 grid-template-areas:"players canvas chat"!important}}
+
+/* BUILD519 checker: short phone (<750 height) drawing me Players/Chat
+   below fold the. Portrait me canvas height-budget se shrink, panels
+   fixed chhote, toolbar compact — sab ek screen, Guess ke upar.
+   svh use kiya: keyboard khulne par canvas size nahi badlega.
+   Budget: topnav56+main6+gap8+game-top48+grid10+canvas-pad12+gap4
+   +toolbar100+Guess72 = 316, panels alag; 16px slack ke saath 300
+   reserve rakha (game-top/toolbar asal me thode chhote hain).
+   Glass20 blur40, Guess bar untouched. */
+@media(max-width:700px) and (orientation:portrait) and (max-height:749px){
+body:not(.in-lobby) #screen-game{gap:6px!important}
+body:not(.in-lobby) #screen-game .game-top{padding:5px 8px!important}
+body:not(.in-lobby) #screen-game .game-grid{gap:8px!important}
+body:not(.in-lobby) #screen-game .canvas-panel{padding:6px!important;gap:4px!important}
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{
+height:clamp(118px,19svh,150px)!important;min-height:0!important}
+body:not(.in-lobby) #screen-game #toolbar{padding:5px 7px!important;margin-top:4px!important}
+body:not(.in-lobby) #screen-game #toolbar .swatch{height:16px!important;min-height:16px!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row{margin-top:3px!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row .tool-btn{min-height:32px!important}
+body:not(.in-lobby) #screen-game #toolbar .brush-row{margin-top:3px!important}
+body:not(.in-lobby) #screen-game #toolbar .brush-dot,
+body:not(.in-lobby) #screen-game #toolbar .current-colour{
+width:26px!important;height:26px!important;min-height:26px!important}
+body:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 300px - clamp(118px,19svh,150px))*4/3))!important;
+margin-inline:auto!important}
+body:not(.in-lobby) #screen-game:has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100svh - 200px - clamp(118px,19svh,150px))*4/3))!important;
+margin-inline:auto!important}
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 348px - clamp(118px,19svh,150px))*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100svh - 248px - clamp(118px,19svh,150px))*4/3))!important}}
