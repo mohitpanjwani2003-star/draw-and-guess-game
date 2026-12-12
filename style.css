@@ -4377,3 +4377,91 @@ z-index:6!important;background:rgba(88,60,180,.20)!important;
 backdrop-filter:blur(40px) saturate(180%)!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%)!important;
 border-radius:14px;padding:4px}}
+
+/* BUILD542 landscape lobby settings overlap/cut + Players narrow
+   (Mohit) aur short-portrait lobby crush.
+   - Landscape lobby: Players/Chat barabar chaade column (pehle
+     Players 132-160px, naam ~38-66px par crush), settings 2-col
+     7-row ki jagah 4-col 3-row compact tile, head/share/actions
+     compress, lobby padding-bottom 64 ka faltu scroll hata diya —
+     settings sticky Start ke peeche cut/overlap nahi, 390-430
+     height par lobby bina scroll fit ke paas. Panel height row ke
+     hisaab se auto/stretch (fixed px nahi), andar scroll barkarar.
+   - Short portrait (<=620 height) lobby settings itne lambe the
+     ki Players/Chat row 0-60px par crush ho jata tha (320x568 par
+     naam gayab); compact tile/share/actions se panels ko jagah.
+     Fold (<=340 wide, <=700 height) 3-col 5-row ki jagah 4-col.
+   Glass purple 20% + blur40 same, Guess bar bilkul untouched. */
+@media(orientation:landscape) and (max-height:560px){
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:clamp(176px,26vw,240px) minmax(0,1fr)
+clamp(176px,26vw,240px)!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{height:auto!important;
+min-height:0!important;max-height:100%!important;
+align-self:stretch!important;overflow:hidden!important}
+body.in-lobby #screen-game .player-row{gap:4px;padding-inline:4px}
+body.in-lobby #screen-game .p-rank{flex:0 0 22px!important;
+min-width:22px!important}
+body.in-lobby #screen-game .game-top{padding:3px 8px}
+body.in-lobby #lobbyPanel{gap:3px;padding:2px 4px 6px!important;
+scroll-padding-bottom:52px!important}
+#lobbyPanel .lobby-head h2{font-size:15px;line-height:1.15}
+#lobbyPanel .lobby-room-code{padding:2px 7px;font-size:11px}
+#lobbyPanel .lobby-share-row{gap:6px}
+#lobbyPanel .lobby-share-row input{padding:4px 8px;min-height:30px}
+#lobbyPanel .lobby-share-row .big-btn,#lobbyPanel #copyInviteBtn{
+min-width:76px;min-height:30px;padding:4px 8px;font-size:12px}
+#lobbyPanel .settings-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;
+gap:4px}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
+min-height:38px!important;padding:3px 4px!important;gap:1px;
+flex-direction:column;align-items:stretch;justify-content:center}
+#lobbyPanel .settings-grid .set-label{font-size:9px;line-height:1.05;
+flex:none}
+#lobbyPanel .glass-select-btn{min-height:26px!important;
+padding:2px 4px;font-size:11px}
+#lobbyPanel .settings-grid .custom-words summary{
+min-height:26px;font-size:11px}
+body.in-lobby #lobbyPanel .lobby-actions{padding:3px;gap:6px}
+#lobbyPanel .lobby-actions .status{flex-basis:84px;font-size:11px;
+height:auto;min-height:0}
+#lobbyPanel #startGameBtn{min-height:36px!important;height:auto;
+padding:5px 8px;font-size:14px}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:620px){
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:clamp(140px,25vw,176px) minmax(0,1fr)
+clamp(140px,25vw,176px)!important}
+#lobbyPanel .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:430px){
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:clamp(104px,24vw,132px) minmax(0,1fr)
+clamp(140px,32vw,176px)!important}
+#lobbyPanel .settings-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:340px) and (orientation:portrait) and (max-height:700px){
+#lobbyPanel .settings-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:620px){
+body.in-lobby #lobbyPanel{gap:3px}
+#lobbyPanel .lobby-head h2{font-size:15px;line-height:1.15}
+#lobbyPanel .lobby-share-row input{padding:4px 8px;min-height:30px}
+#lobbyPanel .lobby-share-row .big-btn,#lobbyPanel #copyInviteBtn{
+min-height:30px;padding:4px 8px}
+#lobbyPanel .settings-grid{gap:4px}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
+min-height:40px!important;padding:3px 4px!important}
+#lobbyPanel .glass-select-btn{min-height:27px!important;
+padding:2px 4px;font-size:11px}
+#lobbyPanel .settings-grid .custom-words summary{
+min-height:27px;font-size:11px}
+#lobbyPanel #startGameBtn{min-height:38px!important;height:auto}
+#lobbyPanel .lobby-actions .status{height:auto;min-height:0}}
+@media(orientation:landscape) and (max-height:430px){
+#lobbyPanel .lobby-head{display:none}
+#lobbyPanel .lobby-share-row input{min-height:28px}
+#lobbyPanel .lobby-share-row .big-btn,#lobbyPanel #copyInviteBtn{
+min-height:28px}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
+min-height:36px!important}
+#lobbyPanel .glass-select-btn{min-height:24px!important}
+#lobbyPanel .settings-grid .custom-words summary{min-height:24px}
+#lobbyPanel #startGameBtn{min-height:34px!important}}
