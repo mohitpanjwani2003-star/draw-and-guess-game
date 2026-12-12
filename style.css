@@ -2269,3 +2269,32 @@ border:1px solid rgba(255,255,255,.42)!important;border-radius:16px;padding:5px;
 box-shadow:0 18px 60px rgba(20,8,60,.40),inset 0 1px 0 rgba(255,255,255,.40)!important;
 -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
 backdrop-filter:blur(28px) saturate(180%)!important}
+
+/* BUILD 474 audit definite layout fixes (design/glass theme same):
+   - dropdown: 471 ne nested double-blur wapas la diya tha — tint .88,
+     backdrop nahi; menu players ke neeche na jaye (portal z + canvas
+     panel open par upar).
+   - phone guess/toast/chat-new: nested blur band, wahi .88 tint
+     (keyboard offset JS adj() me hai).
+   - canvas-wrap transparent, sirf board safed.
+   - Settings Done sticky (card scroll me hamesha dikhe).
+   - popup height cap footer-clear, popup khula ho to site-links hide. */
+.glass-select-menu{background:rgba(70,52,160,.88)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body>.glass-select-menu{z-index:400!important}
+#screen-game .canvas-panel:has(.glass-select.open){position:relative;z-index:30}
+@media(max-width:700px){
+body.in-game-screen>.guess-form,body.in-game-screen .guess-form,
+.toast,.chat-new-btn{background:rgba(70,52,160,.88)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+#screen-game .canvas-wrap{background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#screen-game canvas#board{background:#fff!important}
+#screen-settings .card{scroll-padding-bottom:80px}
+#optionsDone{position:sticky;bottom:calc(2px + env(safe-area-inset-bottom));z-index:3;
+margin:10px 0 0;box-shadow:0 -10px 24px rgba(10,12,44,.55)}
+.home-popup,.play-panel{max-height:min(calc(100svh - 118px),calc(100dvh - 118px))!important}
+body.test-mode .home-popup,body.test-mode .play-panel{max-height:min(calc(100svh - 154px),calc(100dvh - 154px))!important}
+body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.modal:not(.hidden)) .site-links{visibility:hidden!important}
