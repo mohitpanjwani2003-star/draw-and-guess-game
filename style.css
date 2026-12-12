@@ -4838,3 +4838,30 @@ height:calc(100svh - 122px - env(safe-area-inset-top) - env(safe-area-inset-bott
 @media(max-width:700px) and (orientation:landscape){
 body.test-mode:not(.in-lobby) #screen-game{
 height:calc(100svh - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}}
+
+/* BUILD558 layout audit definite fixes.
+   1) BUILD557 narrow-landscape brush clip rule me class typo tha:
+      .current-color (HTML class current-colour hai) — rule kabhi
+      match hi nahi hua, <=520 landscape me brush dots 22px par
+      current-colour 28px (<=620 landscape rule) bacha tha, row me
+      unequal circle + spacing shift. Sahi spelling + max lock.
+   2) BUILD557 >=701 test-mode height bina !important thi; 701-900
+      landscape ka #screen-game height !important (-86) use hara
+      raha tha — test bar ke 36px reserve gayab, bottom cut.
+      !important + zyada specificity se test height pakki.
+   3) Test-mode phone portrait height -108 me safe-area missing tha
+      (BUILD557 ne >=701 aur <=700 landscape fix kiya, portrait
+      bacha tha) — notch/home-bar par bottom utna hi bahar.
+   Glass20 blur40 same, Guess bar bilkul untouched. */
+@media(max-width:520px) and (orientation:landscape){
+#screen-game #toolbar .brush-row .current-colour{
+width:22px!important;height:22px!important;min-width:22px!important;
+min-height:22px!important;max-width:22px!important;max-height:22px!important}}
+@media(min-width:701px){
+body.test-mode:not(.in-lobby) #screen-game{
+height:calc(100svh - 122px - env(safe-area-inset-top)
+- env(safe-area-inset-bottom))!important}}
+@media(max-width:700px) and (orientation:portrait){
+body.test-mode:not(.in-lobby) #screen-game{
+height:calc(100svh - 108px - env(safe-area-inset-top)
+- env(safe-area-inset-bottom))!important}}
