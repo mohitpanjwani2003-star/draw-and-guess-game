@@ -789,7 +789,7 @@ function ensurePeer(cb,onFail){
     ()=>peerScriptPromise,v=>{peerScriptPromise=v},cb,onFail);
 }
 window.__peerReady=function(){};
-let createIntent=false;let _createReclaim=false;let _reclaimJoinPending=false; /* BUILD 336 Create dabane wala hi host */ /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
+let createIntent=false;let _createReclaim=false;let _reclaimJoinPending=false;let _reclaimRoom=''; /* BUILD 336 Create dabane wala hi host */ /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
 function setConnStatus(text){
   if((createIntent||_createReclaim||(typeof isHost!=='undefined'&&isHost))&&/reconnect|connect ho|joining|checking/i.test(text||''))text=''; /* BUILD 357 host/creator ko reconnect-joining kabhi nahi */
   /* Game chal raha hai (host se haal me pong/state aaya) to backup
@@ -1244,8 +1244,15 @@ function bindMqttHostClient(client){
         if(typeof env.from!=='string'||env.from==='__proto__'||env.from==='constructor'||env.from==='prototype'||!/^[A-Za-z0-9_-]{1,64}$/.test(env.from))return; /* BUILD481 proto id maps todta tha */
         let conn=mqttHostConns[env.from];
         if(!conn||conn._closed){
+          /* audit: clients+topic adapter ban-te waqt capture karo — leaveRoom
+             mqttHostClients=[] kar deta hai, isliye host-leave migrate ke
+             600/1300ms resend khaali list par publish hokar kho jate the;
+             nayi room shuru ho jaye to wahi resend nayi room ke topic par
+             purane guest ko ja sakta tha. Capture ki hui list/topic se
+             resend purani room me hi jayega (clients 2.1s baad end hote hain). */
+          const _hClients=mqttHostClients,_hBase=mqttBase();
           conn=mqttAdapter(env.from,obj=>{
-            mqttPublishAll(mqttHostClients,mqttBase()+'/to-guest/'+env.from,
+            mqttPublishAll(_hClients,_hBase+'/to-guest/'+env.from,
               {mid:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,10),msg:obj});
           });
           conn.open=true;
@@ -1288,8 +1295,9 @@ function startMqttGuest(force){
     const guestId='mq-'+effectiveFriendCode()+'-'+String(myInstanceId||mySessionId||'').slice(1,9); /* BUILD 421 Duplicate Tab session copy se same guestId: already-open rejection original tab ko bhi jaakar use home bhejti thi */
     mqttGuestId=guestId;if(!myId)myId=guestId;
     let opened=false;
+    const _gBase=mqttBase(); /* audit: stale guest conn nayi room ke topic par purana guess/join na bheje */
     const conn=mqttAdapter(roomPeerId(roomCode),obj=>{
-      mqttPublishAll(mqttGuestClients,mqttBase()+'/to-host/'+guestId,
+      mqttPublishAll(mqttGuestClients,_gBase+'/to-host/'+guestId,
         {mid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,10),from:guestId,msg:obj});
     });
     conn._myId=guestId;mqttGuestConn=conn;
@@ -1349,7 +1357,12 @@ function createRoom(codeOverride,opts){
   createIntent=true;roomPublic=!!(opts&&opts.public);
   leaveRoom(true);intentionalLeave=false;roomPublic=!!(opts&&opts.public);
   roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):roomCodeForUid(friendCode);
-  try{const _own=store.get('ownRooms',[]);if(!_own.includes(roomCode)){_own.push(roomCode);store.set('ownRooms',_own.slice(-12))}}catch(e){} /* BUILD 273 apni rooms yaad rakho */
+  /* audit: ownRooms me code probe se PEHLE mat daalo — Quick Play ka
+     random code kisi chalti room se takra jaye to ownRoom claim khud
+     ban jata tha aur creator absent ho to ajnabi host cheen leta tha.
+     Pehle se apni room thi ya nahi, ye yaad rakho; ownRooms me entry
+     sirf tab jab probe bole room khaali hai aur hum asal me banayein. */
+  let _wasOwnRoom=false;try{const _own0=store.get('ownRooms',[]);_wasOwnRoom=Array.isArray(_own0)&&_own0.includes(roomCode)}catch(e){}
   isHost=true;inRoom=true;roomConfirmed=false;myId='host-'+roomCode;myHostStartedAt=Date.now();
   state=newState();state.publicRoom=roomPublic;actions=[];redoStack=[];clearCanvasLocal();
   /* BUILD 211: refresh-rejoin par purani game state restore karo —
@@ -1421,8 +1434,15 @@ function createRoom(codeOverride,opts){
          startJoinRoom ka leaveRoom migrated host ki heartbeat clear
          kar deta. */
       /* BUILD 357 creator ko joining toast nahi */
-      _createReclaim=true;_reclaimJoinPending=true; /* BUILD 336/337: sirf ye turant wala join reclaim kare, baad ke manual/QP join nahi */
+      /* audit: reclaim sirf apni room par — deterministic apna code ya
+         pehle se ownRooms me thi room. Quick Play random code collision
+         par createIntent/ownRoom/force-takeover se dusre ki room ka host
+         cheenna band; wahan normal guest join hoga (creatorCode asal me
+         apna ho to host khud reclaim de dega). */
+      const _canReclaim=roomCode===roomCodeForUid(friendCode)||_wasOwnRoom;
+      _createReclaim=_canReclaim;_reclaimJoinPending=_canReclaim;_reclaimRoom=_canReclaim?roomCode:''; /* BUILD 336/337: sirf ye turant wala join reclaim kare, baad ke manual/QP join nahi */
       setRoomBusy(false);
+      if(!_canReclaim){isHost=false;joinRoom(roomCode);return}
       if(roomCode===roomCodeForUid(friendCode)){isHost=false;joinRoom(roomCode)}
       else{demotingHost=true;try{joinRoom(roomCode)}finally{demotingHost=false}}
       /* BUILD 339 (Mohit room 46006): purana host tab old build par ho
@@ -1442,6 +1462,7 @@ function createRoom(codeOverride,opts){
         promoteToHost();toast('You are the host 👑')}},5000);
       return;
     }
+    try{const _own=store.get('ownRooms',[]);const _ownArr=Array.isArray(_own)?_own:[];if(!_ownArr.includes(roomCode)){_ownArr.push(roomCode);store.set('ownRooms',_ownArr.slice(-12))}}catch(e){} /* BUILD 273 apni rooms yaad rakho — audit: sirf asal me banayi room */
     startMqttHost(probeClients); // probe clients reuse, reconnect nahi
     confirmHostRoom(false);
     setConnStatus('');
@@ -1550,7 +1571,7 @@ function startHostPeer(attempt){
   });
 }
 let joinProbeSeq=0;let _joinChecking=false;
-function cancelJoinCheck(){if(!_joinChecking)return;_joinChecking=false;joinProbeSeq++;setRoomBusy(false);toast('Join cancelled')} /* BUILD 405 Checking ke dauran panel band/Options = cancel, probe baad me room me na kheenche */
+function cancelJoinCheck(){if(!_joinChecking)return;_joinChecking=false;joinProbeSeq++;_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom='';setRoomBusy(false);toast('Join cancelled')} /* BUILD 405 Checking ke dauran panel band/Options = cancel, probe baad me room me na kheenche */ /* audit: cancel ke baad stale reclaim pending agle manual join me host na cheene */
 function joinRoom(code){
   if(roomActionBusy){toast('Please wait…');return}
   if(!ensureName())return;
@@ -1623,7 +1644,7 @@ function joinRoom(code){
       if(seq!==joinProbeSeq)return;
       if(found){_joinChecking=false;setRoomBusy(false);startJoinRoom(clean)}
       else if(attempt<2)_probeJoin(attempt+1);
-      else{_joinChecking=false;setRoomBusy(false);if(recentJoinCode===clean)clearRecentJoinCode();
+      else{_joinChecking=false;_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom='';setRoomBusy(false);if(recentJoinCode===clean)clearRecentJoinCode(); /* audit: probe fail ke baad stale reclaim agle join me na ghuse */
         /* BUILD 251: galat/nonexistent code Join input me pre-filled reh
            jata tha — dobara Join kholo to wahi galat code dikhta tha.
            Fail par input clear (Recent chip waisa hi rahega). */
@@ -1667,7 +1688,7 @@ function startJoinRoom(code){
   if(!ensureName())return;
   code=extractRoomCode(code); /* BUILD 330 */
   if(!isShortCode(code)){toast('Enter the 5-character room code or invite link');return}
-  if(_reclaimJoinPending)_reclaimJoinPending=false;else _createReclaim=false; /* BUILD 338 purana _createReclaim manual/QP join me host na cheene */
+  if(_reclaimJoinPending&&code===_reclaimRoom)_reclaimJoinPending=false;else{_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom=''} /* BUILD 338 purana _createReclaim manual/QP join me host na cheene */ /* audit: reclaim sirf usi room ke join par, dusri room par stale pending saaf */
   if(!demotingHost)createIntent=false;
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
@@ -1855,7 +1876,7 @@ function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */
   try{Object.keys(_guessCooldown).forEach(k=>delete _guessCooldown[k]);Object.keys(_secretCooldown).forEach(k=>delete _secretCooldown[k])}catch(e){} /* BUILD 404 cooldown map hamesha badhta rehta tha */
   _secretOffLocal=false;try{secretMirrorConns.clear()}catch(e){} /* BUILD 477 purani room ka secret mirror nayi room me word leak karta tha */ try{_choosingWaitTries=0;_skipReconnectWait=false;_migrationPendingUntil=0;ratedThisTurn=null;_lastRateAt=0;_lastBackupSeq=0;hostBackup=null;creatorMigratePayload=null;clearTimeout(_kickRecheckTimer)}catch(e){} /* BUILD 477 per-room state agli room me na ghuse */ /* BUILD 392 nayi room me purana Off chipka na rahe */
   try{if(typeof bpHide==='function')bpHide()}catch(e){} /* BUILD 362 purana 6789 blueprint agli room me na aaye */
-  if(!silent)_createReclaim=false; /* BUILD 338 ek Create ke baad har join host-reclaim na kare (silent internal leave reclaim-join ko na tode) */
+  if(!silent){_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom=''} /* BUILD 338 ek Create ke baad har join host-reclaim na kare (silent internal leave reclaim-join ko na tode) */
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 stale reconnect timer nayi game me na ghuse */
   clearTimeout(pendingHostAnnounceTimer);pendingHostAnnounceTimer=null;pendingHostAnnounceFrom=''; // BUILD 239
   clearRoomUrlParam();
@@ -2341,7 +2362,7 @@ function hostOnData(conn,data){
       /* BUILD 328: creator promote hi na ho (tab band) to flag hamesha
          atka rehta tha — 25s baad saaf, agli koshish phir reclaim karegi. */
       const _crConn=conn;const _crState=state;const _crPayload=creatorMigratePayload;const _crResend=setInterval(()=>{if(state!==_crState||!state._creatorReclaiming||creatorMigratePayload!==_crPayload){clearInterval(_crResend);return}try{_crConn.send(_crPayload)}catch(e){}},2000); /* BUILD481 purani room timer nayi room creator na mare */ /* BUILD 420 khoya migrate dobara jaye */
-      setTimeout(()=>{clearInterval(_crResend);if(state===_crState&&state._creatorReclaiming&&creatorMigratePayload===_crPayload){delete state._creatorReclaiming;creatorMigratePayload=null;const _g=playerById(_crConn.peer);if(_g&&_g.id!==myId)hostOnLeave(_g.id); /* BUILD 427 ghost row hamesha connected=false, drawer grace/removal kabhi arm nahi hota tha */}},25000); /* BUILD 420 creator na aaye to ghost row saaf, purana host host hi rahe */
+      setTimeout(()=>{clearInterval(_crResend);if(state===_crState&&state._creatorReclaiming&&creatorMigratePayload===_crPayload){delete state._creatorReclaiming;creatorMigratePayload=null;const _g=playerById(_crConn.peer);if(_g&&_g.id!==myId)hostOnLeave(_g.id); /* BUILD 427 ghost row hamesha connected=false, drawer grace/removal kabhi arm nahi hota tha */ /* audit: freeze me ruka drawer-left/all-guessed endTurn timeout par chalao, turn poora timer na atke */ if(state.phase==='drawing'||state.phase==='choosing'){const _dr2=playerById(state.drawerId);if(!_dr2)endTurn('drawerLeft');else if(_dr2.connected===false){const _dst2=state,_dts2=state.turnSeq,_did2=_dr2.id;graceTimers[_did2+'-drawer']=setTimeout(()=>{const _cur2=playerById(_did2);if(isHost&&state===_dst2&&state.turnSeq===_dts2&&_cur2&&_cur2.connected===false&&state.drawerId===_did2&&(state.phase==='drawing'||state.phase==='choosing'))endTurn('drawerLeft')},10000)}else if(state.phase==='drawing'&&allGuessed()&&!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))endTurn()}}},25000); /* BUILD 420 creator na aaye to ghost row saaf, purana host host hi rahe */
       /* BUILD 420 timed demote hata diya: creator promote hue bina purana host demote hokar room orphan kar deta tha. Demote ab creator ke higher-epoch heartbeat (handleHostHeartbeat) se hoga. */
       return;
     }
@@ -2876,6 +2897,7 @@ function refreshWords(p){
 }
 let _choosingWaitTries=0,_choosingWaitTimer=null,_skipReconnectWait=false,_migrationPendingUntil=0; /* BUILD 284; 364 migration ke baad guessers reconnect ho rahe hon to drawer ka choose turn na mare */
 function startChoosing(keepRefresh){ /* BUILD 364 choosing-repair me drawer ko dusra free refresh nahi */
+  if(state&&state._creatorReclaiming)return; /* audit: reclaim freeze me reconnect-wait timer turn aage badha deta tha, creator promote par snapshot rollback */
   /* BUILD 261: beech game me sirf 1 player bacha (host/drawer leave, room
      PTH5U) to podium/winner NAHI — chala gaya player winner ban jata tha.
      Remaining player lobby me wapas, koi join kare to game phir start. */
@@ -3137,6 +3159,7 @@ function drawerPoints(){
   return Math.max(0,Math.min(200,_minG-1,Math.round(_avg*0.5*(state.guessed.length/_total)))); /* BUILD 362 drawer har guesser se kam (Mohit), late guesser se zyada nahi */
 }
 function endTurn(reason){
+  if(state._creatorReclaiming)return; /* audit: freeze me drawer-grace/all-guessed/hostOnLeave timer endTurn karke points/phase badal deta tha, creator snapshot promote par poora turn rollback hota tha; promote/timeout par turn band hoga */
   if(state.phase==='turnEnd'||state.phase==='podium')return;
   state.players.forEach(p=>{if(p._pendingProfile){const _n=String(p._pendingProfile.name||'').trim().slice(0,16);if(_n)p.name=_n;if(p._pendingProfile.avatar)p.avatar=cleanAvatar(p._pendingProfile.avatar);delete p._pendingProfile}}); /* BUILD 317 deferred rename turn ke baad lage */
   pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 284: bina word choose kiye turn khatam ho to stale 6789 queue agle turn par auto-blueprint na de */
@@ -3165,6 +3188,7 @@ function nextTurn(){
   startChoosing();
 }
 function nextRoundOrPodium(){
+  if(state._creatorReclaiming)return; /* audit: podium-wait timer freeze me podium/lobby le jata tha, snapshot rollback */
   if(state.round>=state.settings.rounds){
     /* BUILD 285: final round me akela bacha player podium/win le leta tha
        (BUILD 261 solo guard sirf startChoosing me tha). Rows bache hon to
@@ -3627,6 +3651,10 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
     addChat({kind:'system',text:'Host changed — you are the host now, the game continues!'});
     broadcastState();
   }
+  /* audit: reclaim freeze me all-guessed endTurn ruka tha — promote ke
+     baad sab guess kar chuke hon aur koi disconnected guesser bacha na
+     ho to turn poora timer na atke, turant band karo. */
+  if(state.phase==='drawing'&&allGuessed()&&!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))endTurn();
   if(state.endsAt)state.timeLeft=Math.max(0,Math.ceil((state.endsAt-Date.now())/1000)); /* BUILD 420 endsAt badla par timeLeft purana, timer 4->8 jump */
   /* Drawer hi disconnected hai (purana host) to turn hamesha ke liye
      atka na rahe: 20s grace ke baad turn aage badhega. */

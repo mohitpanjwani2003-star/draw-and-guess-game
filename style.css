@@ -2898,3 +2898,44 @@ top:6px!important;bottom:auto!important}}
 @media(max-width:319px){.glass-select-btn{font-size:12px!important}}
 @media(min-width:701px){#screen-game canvas#board{width:min(100cqw,calc(100cqh*4/3))!important;max-height:100%!important}}
 @media(max-width:360px){#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{min-height:56px!important}}
+
+/* BUILD499 phone-frames audit (320/360/390/430 + landscape short + fold
+   + tablet; glass20 blur40, popup bg blur12, dropdown opaque, timer
+   plain, Round chota, avatar circle, toolbar premium, Guess untouched):
+   - Rate Good/Bad <=380/short-landscape me 34px button tha par text
+     "👍 Good" nowrap spill karke canvas par bahar nikalta tha; ab
+     icon-only gol button, text screen-reader/title me waisa hi.
+   - Winner avatar phone par 64 intended tha par baad wali
+     .avatar-preview{84px} same-specificity rule jeet rahi thi; short
+     landscape winner overlay bekaar lamba/scroll hota tha.
+   - Options avatar phone 72 intended tha, 490 ki 84px !important
+     rule jeet rahi thi; card bekaar lamba, Done neeche.
+   - Lobby <=360 pehla tile (Players) full-width tha: Language tile
+     ki width waisi hi rehti thi, sirf ek extra row (~62px) judkar
+     settings/Start neeche dhakelti thi. Ab 2-col barabar.
+   - Phone landscape toolbar premium padding/margin canvas ko crush
+     karta tha (board ~95px tall 667x375 par); compact karke canvas
+     ko height wapas, glass waisa hi.
+   - Secret-word banner/conn-status me lamba custom word bina space
+     ke panel se bahar spill karta tha; ab wrap.
+   - Landscape chat-new notch (safe-area-right) ignore karke chat
+     column se canvas ki taraf khisakta tha; center safe-area andar. */
+@media(max-width:380px),(max-height:430px) and (orientation:landscape){
+.rate-box button{font-size:0!important;overflow:hidden!important;
+display:grid!important;place-items:center!important;padding:0!important}
+#rateUpBtn::before{content:"👍";font-size:16px;line-height:1}
+#rateDownBtn::before{content:"👎";font-size:16px;line-height:1}}
+@media(max-width:700px){
+.overlay .victory-avatar{width:64px!important;height:64px!important}
+#screen-settings .avatar-preview{width:72px!important;height:72px!important}}
+@media(max-width:360px){
+#lobbyPanel .settings-grid>label:first-child{grid-column:auto}}
+@media(max-width:700px) and (orientation:landscape){
+#screen-game #toolbar{padding:6px 8px!important;margin-top:4px!important}
+#screen-game #toolbar .swatch{height:16px!important;min-height:16px!important}
+#screen-game .tools-row{margin-top:4px!important}
+#screen-game .tools-row .tool-btn{min-height:32px!important}
+.chat-new-btn{left:calc(100% - env(safe-area-inset-right)
+  - clamp(190px,32vw,250px)/2)!important}}
+.secret-word-banner,.conn-status{overflow-wrap:anywhere;min-width:0}
+.record-row>strong{flex:none}
