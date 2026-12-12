@@ -2939,3 +2939,27 @@ display:grid!important;place-items:center!important;padding:0!important}
   - clamp(190px,32vw,250px)/2)!important}}
 .secret-word-banner,.conn-status{overflow-wrap:anywhere;min-width:0}
 .record-row>strong{flex:none}
+
+/* BUILD500 phone frames sab (280-430 portrait, landscape short,
+   keyboard, notch; glass20 blur40, Guess untouched):
+   - Android landscape keyboard (resizes-content) viewport ~165px:
+     canvas 0 ho jata tha, purani rescue rule specificity se haarti
+     thi. <=260px height par page-scroll, canvas 4/3 wapas.
+   - Landscape keyboard par New-messages button header controls
+     (Invite/Leave/mic/Menu) dhak deta tha; canvas-column center.
+   - iOS landscape keyboard toast screen ke upar cut hota tha.
+   - Popup/modal/settings scroll par close x gayab ho jata tha;
+     sticky x hamesha dikhega. */
+@media(max-width:700px) and (max-height:260px) and (orientation:landscape){
+body:not(.in-lobby):not(.test-mode) #screen-game{height:auto!important}
+body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:auto auto!important}
+body:not(.in-lobby) #screen-game .canvas-wrap{flex:none!important;aspect-ratio:4/3!important}
+body:not(.in-lobby) #screen-game canvas#board{width:100%!important;height:100%!important}
+body:not(.in-lobby) #screen-game .chat-panel{min-height:220px!important}}
+@media(max-width:700px) and (orientation:landscape){
+body:not(.in-lobby):has(#guessInput:focus) .chat-new-btn{
+left:calc(50% - clamp(190px,32vw,250px)/2)!important}
+body:has(#guessInput:focus) .toast{
+top:calc(62px + env(safe-area-inset-top))!important;bottom:auto!important}}
+.home-popup>.popup-close,.modal-card>.modal-x,#screen-settings .wood-x{
+position:sticky;top:12px;float:right;z-index:2;margin:-8px -8px 0 0}

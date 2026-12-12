@@ -2549,6 +2549,10 @@ function hostOnData(conn,data){
     if(secretRevealKeys.has(p.friendCode||p.id)&&!sendSecretTo(p,conn))sendTo(p.id,{type:'secret-word-off',stale:true},conn); /* BUILD 411 stale clear explicit Off nahi */
     broadcastState();recheckKickVotes(); /* BUILD 472 adopt revive sabko dikhe, kick recheck */
   }
+  if(p.connected===false&&!conn._mirror&&_cur===conn){ /* BUILD500 disconnected drawer/guesser ka valid data current conn par aaye to revive, warna grace timer zinda player ka turn kaat deta tha */
+    if(revivePlayer(p)){if(graceTimers[p.id]){clearTimeout(graceTimers[p.id]);delete graceTimers[p.id]}
+      if(graceTimers[p.id+'-drawer']){clearTimeout(graceTimers[p.id+'-drawer']);delete graceTimers[p.id+'-drawer']}
+      broadcastState();recheckKickVotes()}}
   if(data.type==='guess')handleGuess(p,data.text,conn._mirror?conn:null);
   else if(data.type==='choose'){if(!conn._mirror)chooseWord(p,data.word)} /* BUILD482 mirror spectator host drawer ka word choose na kare */
   else if(data.type==='refreshWords'){if(!conn._mirror)refreshWords(p)} /* BUILD482 */
@@ -2559,7 +2563,7 @@ function hostOnData(conn,data){
     /* Drawer ke individual stroke messages transport par gir jayein to
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
-    const _sy=Date.now();if(p._syncAt&&_sy-p._syncAt<1000)return;p._syncAt=_sy; /* BUILD 299 actions-sync spam throttle (guest 3s me bhejta hai) */
+    const _sy=Date.now();if(p._syncAt&&_sy-p._syncAt<1000&&!(data.final===true&&state.phase==='turnEnd'))return;p._syncAt=_sy; /* BUILD500 turn-end final heal 1s throttle me girkar summary canvas purana reh jata tha */ /* BUILD 299 actions-sync spam throttle (guest 3s me bhejta hai) */
     const _syncJson=data.actions.length<=4001?JSON.stringify(data.actions):''; /* BUILD 410 ek hi stringify, pehle 2-3 baar hota tha */
     if(_syncJson&&_syncJson.length<=1500000&&_syncJson===JSON.stringify(actions)){
       /* BUILD 311 guest C ka gira segment heal: barabar sync par bhi 6s throttle se snapshot relay */
@@ -2583,7 +2587,7 @@ function hostOnData(conn,data){
       p._micAt=_mn;p.mic=_mic;p.voiceId=_vid;broadcastState()}} /* BUILD 294 mic toggle spam */
   else if(data.type==='profile'){if(conn._mirror)return; /* BUILD498 mirror tab host profile badalna band */ const _now2=Date.now();
     const _applyProf=()=>{if(!state||playerById(p.id)!==p)return;p._profAt=Date.now();
-      if((state.phase==='choosing'||state.phase==='drawing')&&(p.id===state.drawerId||state.guessed.includes(p.id)||_nameLeaksWord(data.name))){p._pendingProfile={name:data.name,avatar:data.avatar};return} /* BUILD 317/392 rename hint-leak defer */
+      if((state.phase==='choosing'||state.phase==='drawing')&&(p.id===state.drawerId||state.guessed.includes(p.id)||secretRevealKeys.has(normalizeShortCode(p.friendCode)||p.id)||secretRevealKeys.has(p.friendCode||p.id)||_nameLeaksWord(data.name))){p._pendingProfile={name:data.name,avatar:data.avatar};return} /* BUILD500 12345 holder rename/avatar se hint leak band, drawer/guessed jaisa defer */ /* BUILD 317/392 rename hint-leak defer */
       const _n=String(data.name||'').replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim().slice(0,16);if(_n)p.name=_n;delete p._pendingProfile; /* BUILD 477 */if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()};
     if(p._profAt&&_now2-p._profAt<1000){clearTimeout(p._profTimer);p._profTimer=setTimeout(_applyProf,1050-(_now2-p._profAt));return} /* BUILD 405 throttle par latest profile queue, permanent desync band */
     clearTimeout(p._profTimer);_applyProf()} /* BUILD482 queued purana profile naye immediate profile ko overwrite karta tha */
@@ -3140,7 +3144,9 @@ function armAllGuessedGrace(){ /* BUILD495 restore/rejoin par 12s grace kho jata
   if(!isHost||!state||state.phase!=='drawing'||!allGuessed())return;
   if(!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))return;
   if(state._allGuessedTimer)return; /* audit: pending timer hi deadline ka malik hai — broadcast deadline ke baad aaye to grace dobara 12s na badhe */
-  const _now=Date.now(),_remain=state._allGuessedDeadline?Math.min(12000,state._allGuessedDeadline-_now):0;
+  const _now=Date.now();
+  if(state._allGuessedDeadline&&state._allGuessedDeadline<=_now){endTurn();return} /* BUILD500 grace deadline guzar chuka (restore/timer khoya) to dobara poora 12s nahi, turn turant khatam */
+  const _remain=state._allGuessedDeadline?Math.min(12000,state._allGuessedDeadline-_now):0;
   const _delay=_remain>0?_remain:12000; /* audit: restore par deadline future tha par timer kho chuka tha — purana code return karke kabhi arm hi nahi karta tha */
   const _ts=state.turnSeq,_st=state;state._allGuessedDeadline=_now+_delay;
   state._allGuessedTimer=setTimeout(()=>{_st._allGuessedTimer=null;if(isHost&&state===_st&&state.phase==='drawing'&&state.turnSeq===_ts&&Date.now()>=state._allGuessedDeadline-50&&allGuessed())endTurn()},_delay);
@@ -3499,7 +3505,7 @@ function checkHostLost(){
   migrationTimer=setTimeout(()=>{
     migrationTimer=null;
     if(isHost||!inRoom||intentionalLeave)return;
-    if(Date.now()-lastHostPong<=35000){hostLostSince=0;return} // host wapas aa gaya
+    if(Date.now()-lastHostPong<=35000){cancelHostLost();return} // BUILD500 host wapas: migration reconnect bhi band, warna confirm-join har 2.5s hamesha
     promoteToHost();
   },2500+rank*3500); // BUILD 224: rank delay 8s->3.5s, blank-canvas wait kam
 }
@@ -4160,7 +4166,7 @@ setInterval(()=>{
   if(isHost){if(inRoom&&!intentionalLeave&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;if(_unchanged){const _m={type:'actions-sig',sig:_actionsSig(actions)};Object.values(guestConns).forEach(c=>{try{c.send(_m)}catch(e){}});mirrorConns.forEach(c=>{try{c.send(_m)}catch(e){}})}else broadcastActions(true)}return} /* BUILD 411 unchanged par 7 guests ko poori drawing na bhejo, sirf sig */
   if(!inRoom||intentionalLeave)return;
   if((typeof canDraw!=='function'||!canDraw())&&!_finalSync)return;
-  if(_finalSync){if(sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_sig;_syncAt=_now;_finalSyncKey=_finalKey}return} /* BUILD493/494 guest drawer final canvas heal, ek baar per turn/sig */
+  if(_finalSync){if(sendToHostQuiet({type:'actions-sync',actions:actions,final:true})) /* BUILD500 host throttle final heal na khaye */{_syncSig=_sig;_syncAt=_now;_finalSyncKey=_finalKey}return} /* BUILD493/494 guest drawer final canvas heal, ek baar per turn/sig */
   if(_unchanged){if(sendToHostQuiet({type:'actions-sig-sync',sig:_actionsSig(actions)})){_syncAt=_now}return}
   if(sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_sig;_syncAt=_now}
 },1500);
