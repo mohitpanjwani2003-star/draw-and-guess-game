@@ -2828,3 +2828,19 @@ background-color:rgba(88,60,180,.20)!important;background-image:none!important;
 #screen-settings::before{background:rgba(10,8,40,.18)!important;
 -webkit-backdrop-filter:blur(12px) saturate(140%)!important;backdrop-filter:blur(12px) saturate(140%)!important}
 .toast{z-index:96!important}
+
+/* BUILD495 audit (parent bump karega; glass20 blur40, Guess untouched):
+   - Menu drawer short landscape/fold me bottom cut tha (koi max-height
+     nahi, Leave unreachable) aur notch par left edge bahar ja sakta tha.
+   - Quick Play cancel z90 modal(80)/popup(70)/overlay(75) ke upar
+     float karta tha; ab dim(65) ke neeche, home controls ke upar.
+   - Test-mode overlay safe-area centering override kar raha tha. */
+.menu-drawer{max-height:calc(100dvh - 82px - env(safe-area-inset-top)
+  - env(safe-area-inset-bottom));overflow-y:auto;
+  min-width:min(220px,calc(100vw - 24px - env(safe-area-inset-left)
+  - env(safe-area-inset-right)))}
+body.test-mode .menu-drawer{max-height:calc(100dvh - 118px
+  - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.qp-cancel{z-index:64}
+body.test-mode .overlay{top:calc(50% + 18px
+  + (env(safe-area-inset-top) - env(safe-area-inset-bottom))/2)}
