@@ -5092,7 +5092,7 @@ function renderState(s){
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
-      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' · 👍'+(p.likes||0)+' 👎'+(p.dislikes||0):''}</span></span> /* BUILD 402 comment template ke andar leak ho raha tha */
+      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' · 👍'+(p.likes||0)+' 👎'+(p.dislikes||0):''}</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
     li.onclick=()=>{try{const _h=[...(p.id+'|'+(p.name||''))].reduce((a,c)=>a+c.charCodeAt(0),0),_f=560+(_h%18)*37; /* BUILD 313 rank-based: tied players ek sound, rank badle to sound badle */beep(_f,.07,'sine',0,.45);beep(_f*1.33,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 309 har player row alag */ /* BUILD 277: player-row click sound */
