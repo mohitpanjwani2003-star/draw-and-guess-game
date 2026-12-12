@@ -360,7 +360,7 @@ function buttonSound(el){
   if(note){beep(note,.12,'sine',0,.55);beep(note*1.5,.14,'sine',.07,.4);return}
   /* BUILD 311: id-first — deafen ke 'players' me play, undo ke class me redo, Play-with-Friend ke subtitle me join-friend ghus jata tha */
   const _id=(el.id||'').toLowerCase();
-  if(_id==='deafenbtn'){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(587,.1,'sine',0,.55);beep(880,.12,'sine',.08,.55)}else{beep(392,.1,'sine',0,.55);beep(262,.12,'sine',.08,.5)}return}
+  if(_id==='deafenbtn'){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(392,.1,'sine',0,.55);beep(262,.12,'sine',.08,.5)}else{beep(587,.1,'sine',0,.55);beep(880,.12,'sine',.08,.55)} /* BUILD 399 pointerdown toggle se pehle: off->on ascending */return}
   if(_id==='micbtn'){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(880,.08,'sine',0,.55);beep(587,.1,'sine',.08,.5)}else{beep(587,.08,'sine',0,.55);beep(880,.1,'sine',.08,.55)}return}
   if(_id==='undobtn'){beep(659,.07,'triangle',0,.5);beep(494,.09,'triangle',.06,.5);return}
   if(_id==='redobtn'){beep(494,.07,'triangle',0,.5);beep(659,.09,'triangle',.06,.5);return}
@@ -396,7 +396,7 @@ function buttonSound(el){
   else if(/join/.test(t)){beep(622,.09,'sine',0,.6);beep(988,.12,'sine',.07,.6)} /* BUILD 307 mic-on se alag */
   else if(/copy/.test(t)){beep(1047,.07,'sine',0,.55);beep(1319,.1,'sine',.06,.5)}
   else if(/mic/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(880,.08,'sine',0,.55);beep(587,.1,'sine',.08,.5)}else{beep(587,.08,'sine',0,.55);beep(880,.1,'sine',.08,.55)}} /* BUILD 301 mic on/off alag */
-  else if(/deafen|headphone/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(587,.1,'sine',0,.55);beep(880,.12,'sine',.08,.55)}else{beep(392,.1,'sine',0,.55);beep(262,.12,'sine',.08,.5)}} /* BUILD 301 deafen on/off alag */
+  else if(/deafen|headphone/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(392,.1,'sine',0,.55);beep(262,.12,'sine',.08,.5)}else{beep(587,.1,'sine',0,.55);beep(880,.12,'sine',.08,.55)} /* BUILD 399 pointerdown toggle se pehle: off->on ascending */} /* BUILD 301 deafen on/off alag */
   else if(/music|sound/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(784,.1,'sine',0,.5);beep(659,.1,'sine',.08,.5);beep(523,.12,'sine',.16,.5)}else{beep(523,.1,'sine',0,.5);beep(659,.1,'sine',.08,.5);beep(784,.12,'sine',.16,.5)}} /* BUILD 310 music on/off alag */
   else if(/pause/.test(t)){beep(554,.08,'triangle',0,.55);beep(415,.1,'triangle',.06,.55)}
   else if(/menu/.test(t)){beep(554,.08,'triangle',0,.55);beep(740,.1,'triangle',.06,.55)} /* BUILD 304: Redo sound tha */
@@ -2161,6 +2161,12 @@ function hostOnData(conn,data){
         state.players.push(_cr);
         if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer)&&
            !(state.drawnKeys||[]).includes(validCode))state.order.push(conn.peer); /* BUILD 328 is round draw kar chuka creator dobara nahi */
+        {const _tk=state.gameId+'|'+state.round+'|'+(state.turnSeq||0); /* BUILD 399 reclaim rejoin par double-guess/double-points band (normal join jaisa restore) */
+         if(_rec&&_rec.oldId&&_rec.oldId!==conn.peer){state.guessed=(state.guessed||[]).filter(id=>id!==_rec.oldId);if(state.rated)delete state.rated[_rec.oldId]}
+         if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!(state.guessed||[]).includes(conn.peer))state.guessed.push(conn.peer);
+         if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote){state.rated=state.rated||{};state.rated[conn.peer]=_rec.ratedVote}
+         if(_rec&&state.phase==='turnEnd'&&_rec.tpKey===_tk&&_rec.tp){state.turnPoints=state.turnPoints||{};state.turnPoints[conn.peer]=_rec.tp;if(_rec.oldId&&_rec.oldId!==conn.peer){delete state.turnPoints[_rec.oldId];if(state._tpNames)delete state._tpNames[_rec.oldId]}}
+         if(_rec&&state.phase==='drawing'&&_rec.tpKey===_tk&&_rec.tp){state._tpSettled=state._tpSettled||{};state._tpSettled[conn.peer]=_rec.tp;if(_rec.oldId){if(state.turnPoints)delete state.turnPoints[_rec.oldId];if(state._tpNames&&_rec.oldId!==conn.peer)delete state._tpNames[_rec.oldId]}}}
       }
       const _epoch=hostEpoch+1;
       const _full=JSON.parse(JSON.stringify(state));
@@ -3820,10 +3826,10 @@ board.addEventListener('pointermove',e=>{
 function endStroke(e){if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){if(flushTimer){clearTimeout(flushTimer);flushTimer=null} /* BUILD 316 stale timer agle quick stroke ke segments na khaye */ if(canDraw())flushPts();pendingPts=[];drawing=false;_activePointerId=null}} /* BUILD 305 */
 board.addEventListener('pointerup',endStroke);
 board.addEventListener('pointercancel',endStroke);
-$('undoBtn').onclick=()=>{if(!canDraw()||drawing)return; /* BUILD 321 stroke ke beech dusri ungli/keyboard se undo/clear = stroke clear ke upar wapas */if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
-$('redoBtn').onclick=()=>{if(!canDraw()||drawing)return;if(redoStack.length)emitAction({kind:'redo',group:redoStack[redoStack.length-1],idx:redoStack[redoStack.length-1]._redoIndex});else toast('Nothing to redo')};
+$('undoBtn').onclick=()=>{if(!canDraw()||drawing)return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 auto-draw beech me undo = partial template */ /* BUILD 321 stroke ke beech dusri ungli/keyboard se undo/clear = stroke clear ke upar wapas */if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
+$('redoBtn').onclick=()=>{if(!canDraw()||drawing)return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 */if(redoStack.length)emitAction({kind:'redo',group:redoStack[redoStack.length-1],idx:redoStack[redoStack.length-1]._redoIndex});else toast('Nothing to redo')};
 updateUndoRedoBtns();
-$('clearBtn').onclick=()=>{if(!canDraw()||drawing)return;if(!actions.length||actions[actions.length-1].kind==='clear'){toast('Canvas is already blank');return}emitAction({kind:'clear'})}; /* BUILD 317/321 blank/double clear undo step na khaye */
+$('clearBtn').onclick=()=>{if(!canDraw()||drawing)return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 clear ke baad bhi strokes aate rehte the */if(!actions.length||actions[actions.length-1].kind==='clear'){toast('Canvas is already blank');return}emitAction({kind:'clear'})}; /* BUILD 317/321 blank/double clear undo step na khaye */
 
 /* ---------- Secret 6789: blueprint + auto-draw (sirf drawer) ----------
    Drawer chat me '6789' likhe to host sirf usi ko private message bhejta
@@ -4753,6 +4759,7 @@ function bpDrawOverlayFallback(word){
 function bpRefresh(){
   if(!bpOn||!canDraw())return;
   bpAutoToken++; /* chalti auto-draw rok do */
+  if(drawing)flushPts(); /* BUILD 399 unflushed stroke tail redraw me na ude */
   if(bpDrawing){bpDrawing=false;if(actions.some(x=>x.bp))emitAction({kind:'undo-bp'});bpAutoDrawn=false} /* BUILD 338 aadhi template drawing canvas par junk na bache */
   bpVariantIdx++;
   const els=bpEnsureEls();
@@ -4761,6 +4768,7 @@ function bpRefresh(){
   bpDrawOverlay(bpWord);
 }
 function bpHide(){
+  if(drawing&&bpDrawing&&canDraw())flushPts(); /* BUILD 399 */
   if(bpDrawing&&canDraw()&&actions.some(x=>x.bp))emitAction({kind:'undo-bp'}); /* BUILD 338 Off par aadhi drawing saaf */
   bpDrawing=false;
   bpOn=false;bpWord='';bpAutoToken++;bpVariantIdx=0;bpAutoDrawn=false;
@@ -4868,9 +4876,9 @@ function rateDrawing(up){
   /* BUILD 301: host 800ms ke andar switch chup-chaap drop karta tha,
      lekin client toast+sound+selected dikha deta tha (false success,
      phir selection wapas flip). Client par hi rok do. */
-  if(Date.now()-_lastRateAt<1250) /* BUILD 369 host 800ms drop+jitter par false Liked toast */{toast('Please wait a moment…');return}
-  if(state&&state.phase!=='drawing'){toast('Too late — turn ended');return} /* BUILD 326 late like par false Liked toast band */
-  if(state&&state.endsAt&&Date.now()>=state.endsAt){toast('Too late — turn ended');return} /* BUILD 326 host deadline drop karta tha, client Liked dikha deta tha */
+  if(Date.now()-_lastRateAt<1250) /* BUILD 369 host 800ms drop+jitter par false Liked toast */{try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} /* BUILD 399 denied silent tha */ toast('Please wait a moment…');return}
+  if(state&&state.phase!=='drawing'){try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} toast('Too late — turn ended');return} /* BUILD 399 */ /* BUILD 326 late like par false Liked toast band */
+  if(state&&state.endsAt&&Date.now()>=state.endsAt){try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} toast('Too late — turn ended');return} /* BUILD 399 */ /* BUILD 326 host deadline drop karta tha, client Liked dikha deta tha */
   const _vote=up?'up':'down';
   if(ratedThisTurn===_vote){try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} /* BUILD 398 already-rated silent tha */ toast(up?'👍 Already liked':'👎 Already disliked');return}
   _lastRateAt=Date.now();ratedThisTurn=_vote;paintRateBtns(); /* BUILD 301 */
@@ -5220,7 +5228,7 @@ $('guessForm').addEventListener('submit',e=>{
   e.preventDefault();
   const v=$('guessInput').value.trim();if(!v)return;
   const _nowMs=Date.now(),_vNorm=v.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),_isSecretCode=['12345','6789','one two three four five','six seven eight nine'].includes(_vNorm)||['12345','6789'].includes(_vNorm.replace(/ /g,'')); /* BUILD 397 phrase variant bhi turant, Please wait nahi */
-  if(inRoom&&state&&!_isSecretCode&&_nowMs-($('guessForm')._lastSend||0)<750 /* BUILD 338 host 700ms cooldown se align, 650-700 window silent drop tha */){toast('Please wait a moment…');return} /* BUILD 335 rapid guess chup-chaap drop + input clear hota tha */
+  if(inRoom&&state&&!_isSecretCode&&_nowMs-($('guessForm')._lastSend||0)<750 /* BUILD 338 host 700ms cooldown se align, 650-700 window silent drop tha */){try{beep(349,.08,'triangle',0,.5);beep(262,.11,'triangle',.07,.45)}catch(e){} /* BUILD 399 Enter cooldown silent tha */ toast('Please wait a moment…');return} /* BUILD 335 rapid guess chup-chaap drop + input clear hota tha */
   $('guessForm')._lastSend=_nowMs;
   if(Date.now()-lastPointerSoundAt>600){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)} /* BUILD 310 Enter guess silent tha */
   if(v.replace(/[^0-9]/g,'')==='12345'||v.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()==='one two three four five')_secretOffLocal=false; /* BUILD 392 phrase variant se bhi Off ke baad dobara on ho */
@@ -5410,7 +5418,7 @@ async function acquireMic(){
 }
 let _micBusy=false;
 $('micBtn').onclick=async()=>{
-  if(_micBusy)return;_micBusy=true;
+  if(_micBusy){try{beep(349,.08,'triangle',0,.5);beep(262,.11,'triangle',.07,.45)}catch(e){} toast('Please wait — mic is starting…');return} /* BUILD 399 busy tap dead button lagta tha */ _micBusy=true;
   try{
   if(micOn){
     micOn=false;
