@@ -4957,3 +4957,10 @@ body.in-game-screen .topnav{margin-top:max(6px,env(safe-area-inset-top))!importa
    Compact premium height, teeno ek saath saaf. */
 #screen-game .word-choices button{min-height:56px!important;height:auto!important;padding:14px 22px!important}
 #screen-game .choose-overlay .word-choices{gap:12px!important;align-content:center!important}
+
+/* BUILD 425 (Mohit photo): player row bahut lambi, naam vertical.
+   Row compact ek line, naam horizontal ellipsis. */
+#screen-game .player-row{display:flex!important;align-items:center!important;gap:8px!important;min-height:52px!important;height:auto!important;max-height:64px!important;padding:6px 8px!important}
+#screen-game .player-row .p-info{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important}
+#screen-game .player-row .p-name{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;overflow-wrap:normal!important;word-break:normal!important}
+#screen-game .player-row .p-badges{flex:none!important;white-space:nowrap!important}
