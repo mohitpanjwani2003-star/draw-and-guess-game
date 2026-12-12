@@ -2196,7 +2196,7 @@ function quickPlayFallback(){
   quickPlayJoining=false;
   toast('⚡ Creating a public waiting room…');
   let qc=randCode(5);while(qc===roomCodeForUid(friendCode))qc=randCode(5);
-  createRoom(qc,{public:true});return true;
+  quickPlayJoining=true;quickPlayQueue=[];createRoom(qc,{public:true});return true; /* BUILD553 random code collision par guest-join reject ho to QP fallback bache */
 }
 function quickPlay(){
   /* BUILD 236: search ke dauran dobara Quick Play click par dusri
@@ -2253,7 +2253,7 @@ function quickPlay(){
            host bankar split-room (1/8 alag lobby) ban jata tha. Public room
            ko fresh random code do, apne code se alag. */
         let qc=randCode(5);while(qc===roomCodeForUid(friendCode))qc=randCode(5);
-        createRoom(qc,{public:true})}
+        quickPlayJoining=true;quickPlayQueue=[];createRoom(qc,{public:true}) /* BUILD553 collision reject par QP fallback */}
     };
     ensureMqtt(()=>{
       if(done)return; /* BUILD 310 cancel ke baad MQTT clients leak */
@@ -2339,7 +2339,7 @@ function hostOnData(conn,data){
       try{conn.send({type:'state',state:sanitizedState(_pp.id)})}catch(e){}
       try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
       if(secretRevealKeys.has(_pp.friendCode||_pp.id)&&!sendSecretTo(_pp,conn))sendTo(_pp.id,{type:'secret-word-off',stale:true},conn); /* stale clear explicit Off nahi — warna agle turn reveal _secretOffLocal se hamesha dab jata tha */ /* BUILD 411 ping-revive par 12345 banner stale/purana word na dikhe */
-      broadcastState();recheckKickVotes(); /* BUILD 469 grace target reconnect par vote recheck (467 comment tha, call hi nahi tha) */
+      _lastBackupHash='';broadcastState();recheckKickVotes(); /* BUILD553 dropped host-backup ping-revive par resend, warna election par word kho jata tha */
     }
     /* audit: mic/deafen toggle ka ek message gir jaye to badge hamesha stale rehta tha
        aur dusre guests voiceIn prune kar dete the — heartbeat ping se self-heal.
@@ -2577,7 +2577,7 @@ function hostOnData(conn,data){
       }
       /* Join resend / transport-switch par 'reconnected!' spam nahi:
          sirf jab player asal me disconnected tha tab announce karo. */
-      broadcastState(); /* BUILD 334 chat se pehle state, warna guests ko join avatar nahi dikhta tha */
+      _lastBackupHash='';broadcastState(); /* BUILD553 dropped host-backup confirm-join par resend */
       if(_wasDisconnected)
         broadcastChat({kind:'join',fromId:conn.peer,text:_displayName(existing.name)+' reconnected!'});
       try{conn.send({type:'joined'})}catch(e){}
@@ -2649,7 +2649,7 @@ function hostOnData(conn,data){
     try{conn.send({type:'state',state:sanitizedState(p.id)})}catch(e){}
     try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
     if(secretRevealKeys.has(p.friendCode||p.id)&&!sendSecretTo(p,conn))sendTo(p.id,{type:'secret-word-off',stale:true},conn); /* BUILD 411 stale clear explicit Off nahi */
-    broadcastState();recheckKickVotes(); /* BUILD 472 adopt revive sabko dikhe, kick recheck */
+    _lastBackupHash='';broadcastState();recheckKickVotes(); /* BUILD553 dropped host-backup transport-adopt par resend */
   }
   if(p.connected===false&&!conn._mirror&&_cur===conn){ /* BUILD500 disconnected drawer/guesser ka valid data current conn par aaye to revive, warna grace timer zinda player ka turn kaat deta tha */
     if(revivePlayer(p)){if(graceTimers[p.id]){clearTimeout(graceTimers[p.id]);delete graceTimers[p.id]}
@@ -2693,7 +2693,7 @@ function hostOnData(conn,data){
       if(p._micAt&&_mn-p._micAt<800){ /* BUILD522 voiceId badal-badal kar throttle bypass band */ /* BUILD 312 throttle par drop nahi, latest state queue — badge stale rehta tha */
         clearTimeout(p._micTimer);p._micTimer=setTimeout(()=>{if(state&&playerById(p.id)===p&&(p.mic!==_mic||p.voiceId!==_vid)){p._micAt=Date.now();p.mic=_mic;p.voiceId=_vid;broadcastState()}},850);return}
       p._micAt=_mn;p.mic=_mic;p.voiceId=_vid;broadcastState()}} /* BUILD 294 mic toggle spam */
-  else if(data.type==='profile'){if(conn._mirror||(state&&state._creatorReclaiming))return; /* BUILD522 ping/profile resync baad me self-heal */ /* BUILD498 mirror tab host profile badalna band */ const _now2=Date.now();
+  else if(data.type==='profile'){if(state&&state._creatorReclaiming)return; /* BUILD553 mirror tab profile edit success dikhkar chup-chaap ignore hota tha; deferral/leak rules primary jaise hi */ /* BUILD522 ping/profile resync baad me self-heal */ /* BUILD498 mirror tab host profile badalna band */ const _now2=Date.now();
     const _applyProf=()=>{if(!state||playerById(p.id)!==p)return;p._profAt=Date.now();
       if((state.phase==='choosing'||state.phase==='drawing')&&(p.id===state.drawerId||state.guessed.includes(p.id)||_isEverSecret(p,p.friendCode||p.id)||_nameLeaksWord(data.name))){p._pendingProfile= /* BUILD513 off ke baad photo/name leak band */{name:String(data.name||'').slice(0,16),avatar:cleanAvatar(data.avatar)} /* BUILD505 raw bada avatar host state/snapshot me na ghuse */;return} /* BUILD500 12345 holder rename/avatar se hint leak band, drawer/guessed jaisa defer */ /* BUILD 317/392 rename hint-leak defer */
       const _n=String(data.name||'').replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim().slice(0,16);if(_n)p.name=_n;delete p._pendingProfile; /* BUILD 477 */if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()};
@@ -5883,6 +5883,7 @@ $('guessForm').addEventListener('submit',e=>{
   const _nowMs=Date.now(),_vNorm=v.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ') /* BUILD 408 host jaisa NFKD, fullwidth 12345 toggle desync tha */.replace(/\s+/g,' ').trim(),_isSecretCode=['12345','6789','one two three four five','six seven eight nine'].includes(_vNorm)||['12345','6789'].includes(_vNorm.replace(/ /g,'')); /* BUILD 397 phrase variant bhi turant, Please wait nahi */
   /* BUILD 417 client cooldown sahi guess ko bhi rok deta tha (host exact-bypass tak pahuchta hi nahi) — ab host decide karega, spam par private wait bhejega */
   if(Date.now()-lastPointerSoundAt>600){beep(1047,.07,'sine',0,.5);beep(1568,.09,'sine',.06,.45)} /* BUILD 415 dropdown-pick sound se alag (Mohit: har action alag sound) */
+  if(inRoom&&!state){toast('Joining room… your message is saved, send it again in a moment');return} /* BUILD553 joining me guess/chat/12345 local echo hokar kho jata tha */
   if(inRoom&&state&&state._creatorReclaiming){toast('Host transfer in progress — your guess is saved, send it again in a moment');return} /* BUILD510 input clear nahi */
   if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… your guess is saved, please send it again');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
   if(inRoom&&state){const _vArt=_vNorm.replace(/^(the|a|an) /,'');const _is12345=_vArt.replace(/ /g,'')==='12345'||_vArt==='one two three four five' /* BUILD481 article form host jaisa */;const _prevOff=_secretOffLocal;if(_is12345){window._secretPendingPrev=_prevOff;_secretOffLocal=false;_secretOnLocal=true;window._secretPendingOn=true /* BUILD539 Off ke baad re-enable yaad rahe */} /* BUILD502 cooldown reject par Off restore */ /* BUILD 470 host par banner synchronous aata hai — Off-flag pehle clear, warna re-enable banner dab jata tha */if(!sendToHost({type:'guess',text:v,gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0})){_secretOffLocal=_prevOff;if(_is12345){_secretOnLocal=!!window._secretPendingOn&&_prevOff?false:_secretOnLocal;window._secretPendingPrev=undefined;window._secretPendingOn=undefined}return}if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */
