@@ -1351,3 +1351,65 @@ body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel
 body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel{height:auto;min-height:220px}}
 .msg-avatar .dg-av,.msg-avatar .dg-av-photo{display:block;width:100%;height:100%}
 .msg-avatar img{width:100%;height:100%;display:block;object-fit:cover}
+
+/* ===== BUILD 447: desktop screenshot defects =====
+   Naam/Players label gayab, bubble overlap, Refresh modal se bahar,
+   Custom blank tile, toolbar canvas bottom cover, Music hidden,
+   invite link Copy par overlap. Glass theme waisa hi. */
+/* player cards: naam hamesha dikhe (badges naam ko squeeze na karein) */
+#screen-game .player-row{height:auto;align-items:center}
+#screen-game .p-rank{flex:0 0 22px;min-width:22px}
+#screen-game .p-avatar{flex:0 0 34px;width:34px;height:34px}
+#screen-game .p-info{flex:1 1 auto;min-width:64px;display:flex;flex-direction:column}
+#screen-game .p-name{display:block;color:var(--ink);font-weight:900;
+white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}
+#screen-game .player-row.me .p-name{color:var(--gold)}
+#screen-game .p-score{display:block;white-space:nowrap}
+#screen-game .p-badges{flex:0 1 auto;max-width:52px;white-space:normal;
+text-align:right;line-height:1.15;overflow-wrap:anywhere}
+/* Players heading pakka visible, bubble/toolbar ke neeche nahi */
+#screen-game .players-panel .panel-title{display:block;flex:none;color:var(--ink);
+min-height:24px;line-height:1.3;position:relative;z-index:3}
+/* speech bubble: row ke andar dusri line, kisi par overlap nahi */
+#screen-game .players-list .player-row{flex-wrap:wrap}
+#screen-game .players-list .player-row .speech{position:static;order:10;
+flex:1 0 100%;width:100%;max-width:100%;margin-top:3px;white-space:normal;
+overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* Refresh words modal ke andar hi rahe */
+.overlay .refresh-words-btn{max-width:100%;box-sizing:border-box;
+white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.3}
+.overlay>*{max-width:100%;min-width:0;box-sizing:border-box}
+/* Custom words tile blank nahi: summary text pakka dikhe */
+#lobbyPanel .settings-grid .custom-words{color:var(--ink);min-width:0}
+#lobbyPanel .settings-grid .custom-words>summary{display:flex;align-items:center;
+width:100%;min-width:0;color:var(--ink);font-weight:900;cursor:pointer;
+white-space:normal;overflow-wrap:anywhere;line-height:1.25;list-style:none}
+#lobbyPanel .settings-grid .custom-words>summary::-webkit-details-marker{display:none}
+#lobbyPanel .settings-grid .custom-words>summary::after{content:"▾";flex:none;
+margin-left:auto;padding-left:6px;color:var(--muted)}
+/* chat: "Naam: message" — colon se pehle space nahi */
+.msg-text b{margin-right:0;padding-right:0;white-space:nowrap}
+/* invite link Copy button par overlap nahi */
+#lobbyPanel .lobby-share-row{display:flex;width:100%;max-width:100%;min-width:0;gap:8px}
+#lobbyPanel .lobby-share-row input{flex:1 1 auto;min-width:0;width:auto}
+#lobbyPanel .lobby-share-row .big-btn,#lobbyPanel #copyInviteBtn{
+flex:0 0 auto;width:auto;min-width:104px;margin:0;white-space:nowrap}
+/* home Music button: fixed top-left, sirf home par (music home-only) */
+#musicBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));
+left:calc(10px + env(safe-area-inset-left));z-index:52;width:46px;height:46px;
+padding:0;display:grid;place-items:center;border-radius:50%;font-size:20px;
+background:rgba(18,14,52,.88);border:1px solid var(--border);color:#fff;
+box-shadow:0 6px 22px rgba(0,0,0,.4)}
+body:not(.on-home) #musicBtn{display:none}
+body.test-mode #musicBtn{top:46px}
+/* desktop/tablet: toolbar canvas ke bottom ko cover na kare —
+   canvas wrap ki height ke andar fit, toolbar apni row me neeche */
+@media(min-width:701px){
+#screen-game .canvas-panel{display:flex;flex-direction:column;gap:6px;overflow:hidden}
+#screen-game .canvas-wrap{flex:1 1 auto;min-height:0;width:100%}
+#screen-game canvas#board{width:min(100cqw,calc(100cqh*4/3));
+max-width:100%;max-height:100%;height:auto;aspect-ratio:4/3}
+#screen-game .toolbar{flex:none;position:relative;z-index:2;margin-top:0;
+background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:6px}
+#screen-game .players-panel{padding:10px}
+#screen-game .p-name{font-size:14px}}
