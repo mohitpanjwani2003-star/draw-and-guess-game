@@ -2650,7 +2650,7 @@ function hostOnData(conn,data){
     if(p._profAt&&_now2-p._profAt<1000){clearTimeout(p._profTimer);p._profTimer=setTimeout(_applyProf,1050-(_now2-p._profAt));return} /* BUILD 405 throttle par latest profile queue, permanent desync band */
     clearTimeout(p._profTimer);_applyProf()} /* BUILD482 queued purana profile naye immediate profile ko overwrite karta tha */
   else if(data.type==='rate'){if(!conn._mirror)handleRate(p,data.up)} /* BUILD 477 mirror host rate hijack band */
-  else if(data.type==='votekick'){if(!conn._mirror){const _vkOk=handleVoteKick(p,data.targetId);sendTo(p.id,{type:'votekick-ack',ok:!!_vkOk},conn)}} /* BUILD495 duplicate vote false-success band */ /* BUILD 477 mirror direct kick band */
+  else if(data.type==='votekick'){if(!conn._mirror){const _vkOk=handleVoteKick(p,data.targetId);sendTo(p.id,{type:'votekick-ack',ok:_vkOk===true,reason:typeof _vkOk==='string'?_vkOk:undefined},conn)}} /* BUILD495 duplicate vote false-success band */ /* BUILD 477 mirror direct kick band */
 }
 function hostOnLeave(id,immediate){
   if(!state||!playerById(id))return;
@@ -3476,7 +3476,7 @@ function handleRate(p,up){
 }
 let kickVotes={};let kickedKeys=new Set();let _kickRecheckTimer=null; /* BUILD 474 */ /* BUILD 299: kick ke baad turant rejoin band */
 function handleVoteKick(voter,targetId){
-  if(state&&state._creatorReclaiming)return false; /* BUILD 427 kick rollback band */
+  if(state&&state._creatorReclaiming)return 'host-transfer'; /* BUILD520 freeze me jhootha Already voted band */
   const target=playerById(targetId);
   if(!target||target.host||voter.id===targetId)return false;
   if(kickedKeys.has(targetId)||kickedKeys.has(normalizeShortCode(target.friendCode))){delete kickVotes[targetId];return false} /* BUILD 477 300ms removal window me dobara kick band */ /* BUILD 405 jhootha kicked toast band */
@@ -3947,10 +3947,10 @@ function guestOnData(data,conn){
     if(!(state&&state.phase==='drawing'))redoStack=[];
     redrawAll();updateUndoRedoBtns()}
   else if(data.type==='sfx'&&Object.prototype.hasOwnProperty.call(sfx,data.name)&&typeof sfx[data.name]==='function')sfx[data.name](); /* audit: name '__proto__' par sfx[name]() crash */
-  else if(data.type==='rejected'){if(data.reasonCode==='already-open'&&roomConfirmed&&state)return; /* BUILD 474 andar hote hue duplicate-transport reject home na bheje */
+  else if(data.type==='rejected'){if(data.reasonCode==='already-open'&&roomConfirmed&&state&&lastStateAt&&Date.now()-lastStateAt<15000)return; /* BUILD520 superseded tab stale UI me frozen na rahe */ /* BUILD 474 andar hote hue duplicate-transport reject home na bheje */
     if(data.reasonCode==='already-open'&&!quickPlayJoining&&inRoom&&!isHost&&_scheduleAoRetry(roomCode))return; /* BUILD 474 refresh retry, active session clear nahi */
     if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();const r=data.reason||'Could not join';_clearAoRetry();leaveRoom(true);if(data.reasonCode==='already-open'||data.reasonCode==='removed'){quickPlayJoining=false;quickPlayQueue=[]} /* BUILD 420 QP already-open/removed ko chup-chaap dusri room me daal deta tha, wajah gayab */ else if(quickPlayFallback())return;screenStack=[];showScreen('home',false);toast(r)} /* BUILD 405 */ /* BUILD 314 dual-transport duplicate rejected fallback room ko na mare */
-  else if(data.type==='votekick-ack'){toast(data.ok?'Vote kick sent 🗳️':'Already voted 🗳️')} /* BUILD495 */
+  else if(data.type==='votekick-ack'){toast(data.ok?'Vote kick sent 🗳️':data.reason==='host-transfer'?'Host transfer in progress — try again in a moment':'Already voted 🗳️')} /* BUILD495 */
   else if(data.type==='kicked'){sfx.kick();quickPlayJoining=false; /* BUILD494 */quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */;toast(data.reason==='host'?'The host removed you from the room':'You were voted out of the room')} /* BUILD 405 */
   else if(data.type==='room-closed'){if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();leaveRoom(true);if(quickPlayFallback())return; /* BUILD 314 duplicate guard */quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('Host left — room closed')} /* BUILD 312 QP guest seedha home nahi, agla room try */
 }
@@ -5312,6 +5312,7 @@ const _bpSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function bpAutoDraw(){
   if(!bpOn||!canDraw())return;
   const word=bpWord;
+  const _bpSig0=_actionsSig(actions)+'|'+redoStack.length; /* BUILD520 load ke beech manual draw/clear ho to stale auto-draw overwrite na kare */
   const _tok=++bpAutoToken; /* BUILD 305 double-tap/refresh race: purani pending auto-draw cancel */
   const _els0=bpEnsureEls();if(_els0&&_els0.auto)_els0.auto.disabled=true;
   let artSrc=await bpArtFor(word);
@@ -5321,7 +5322,7 @@ async function bpAutoDraw(){
     if(_tok!==bpAutoToken)return;
     if(_img._failed||!_img._ready)artSrc=null}
   if(artSrc){
-    if(!bpOn||!canDraw()||bpWord!==word){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return}
+    if(!bpOn||!canDraw()||bpWord!==word||_actionsSig(actions)+'|'+redoStack.length!==_bpSig0){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD520 */
     if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-'))))emitAction({kind:'undo-bp'}); /* BUILD 316 Off->On ke baad duplicate auto-draw stack nahi */
     const v=BP_ART_VARIANTS[bpVariantIdx%BP_ART_VARIANTS.length];
     bpAutoDrawn=true;
@@ -5330,6 +5331,7 @@ async function bpAutoDraw(){
     if(els&&els.auto){els.auto.disabled=false;els.auto.textContent='\u2728 Draw Again'}
     return;
   }
+  if(_actionsSig(actions)+'|'+redoStack.length!==_bpSig0){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD520 template bhi stale canvas par na chadhe */
   const opts=bpOptions(word);
   if(!opts.length){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD 305 button stuck disabled nahi */
   const strokes=opts[bpVariantIdx%opts.length].strokes;
@@ -5410,7 +5412,7 @@ function rateDrawing(up){
   if(up)sfx.like();else sfx.dislike();
   if(!sendToHost({type:'rate',up:up})){ratedThisTurn=null;paintRateBtns();return}
   toast(up?'👍 Liked!':'👎 Disliked');
-  {const _rk=state?roomCode+'|'+(state.gameId||'')+'|'+state.phase+'|'+state.drawerId+'|'+(state.turnSeq||0):'';setTimeout(()=>{if(ratedThisTurn===_vote&&state&&state.phase==='drawing'&&(roomCode+'|'+(state.gameId||'')+'|'+state.phase+'|'+state.drawerId+'|'+(state.turnSeq||0))===_rk&&(!state.rated||state.rated[myId]!==_vote)){ratedThisTurn=null;paintRateBtns();toast('Vote did not reach — try again')}},2500)} /* BUILD 423 deadline race par jhootha Liked atka rehta tha; audit: purani room ka rate timer nayi room ka vote na mare */
+  {const _rk=state?roomCode+'|'+(state.gameId||'')+'|'+state.drawerId+'|'+(state.turnSeq||0):'';setTimeout(()=>{if(ratedThisTurn===_vote&&state&&(state.phase==='drawing'||state.phase==='turnEnd')&&(roomCode+'|'+(state.gameId||'')+'|'+state.drawerId+'|'+(state.turnSeq||0))===_rk&&(!state.rated||state.rated[myId]!==_vote)){ratedThisTurn=null;paintRateBtns();toast('Vote did not reach — try again')}},2500)} /* BUILD520 deadline race turnEnd me bhi verify */ /* BUILD 423 deadline race par jhootha Liked atka rehta tha; audit: purani room ka rate timer nayi room ka vote na mare */
 }
 $('rateUpBtn').onclick=()=>rateDrawing(true);
 $('rateDownBtn').onclick=()=>rateDrawing(false);
@@ -5833,7 +5835,7 @@ $('profileKick').onclick=()=>{
   if(profilePlayer){const _t=state&&playerById(profilePlayer.id);
     if(!_t||_t.host||_t.id===myId)toast('That player is no longer in the room');
     else{const _ok=sendToHost({type:'votekick',targetId:profilePlayer.id});
-      if(isHost)toast(_ok?'Player kicked 🚫':'Could not kick that player');else if(!_ok)toast('Could not send — check connection') /* BUILD495 guest ack par toast */}} /* BUILD 405 stale profile par jhootha success toast band */
+      if(isHost)toast(_ok===true?'Player kicked 🚫':_ok==='host-transfer'?'Host transfer in progress — try again in a moment':'Could not kick that player');else if(!_ok)toast('Could not send — check connection') /* BUILD495 guest ack par toast */}} /* BUILD 405 stale profile par jhootha success toast band */
   $('profileModal').classList.add('hidden');
 };
 /* ---------- voice chat (WebRTC mesh, one-way per direction) ----------

@@ -3718,3 +3718,27 @@ body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolba
 width:min(100%,calc((100svh - 348px - clamp(118px,19svh,150px))*4/3))!important}
 body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar.hidden) .canvas-wrap{
 width:min(100%,calc((100svh - 248px - clamp(118px,19svh,150px))*4/3))!important}}
+
+/* BUILD520 Mohit photo brush oval + space: short-portrait 519 rule
+   width 26 karta tha par base min-width:36 bacha tha = 36x26 oval.
+   Ab har size width=height=min=max fixed, perfect circle; brush row
+   centre + barabar gap har device. Header buttons ek height 38,
+   play popup sticky head blur40 (text peeche na dikhe), fold lobby
+   chevron band (Portuguese cut), toast lamba text cap bada.
+   Glass20 blur40, Guess bar untouched. */
+#screen-game #toolbar .brush-dot,#screen-game #toolbar .current-colour{
+flex:0 0 auto!important;aspect-ratio:1/1!important;border-radius:50%!important}
+#screen-game #toolbar .brush-row{justify-content:center!important;
+gap:clamp(8px,3vw,14px)!important}
+#screen-game #toolbar .brush-dot.sel{outline-offset:1px}
+@media(max-width:700px) and (orientation:portrait) and (max-height:749px){
+body:not(.in-lobby) #screen-game #toolbar .brush-dot,
+body:not(.in-lobby) #screen-game #toolbar .current-colour{
+width:26px!important;height:26px!important;min-width:26px!important;
+min-height:26px!important;max-width:26px!important;max-height:26px!important}}
+header.topnav #backBtn,header.topnav #menuBtn,header.topnav #micBtn,
+header.topnav #deafenBtn{min-height:38px!important}
+.play-panel-head{-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+@media(max-width:319px){#lobbyPanel .glass-select-btn::after{display:none!important}}
+.toast{max-height:min(40svh,220px)!important}
