@@ -326,7 +326,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   if(Array.isArray(st.order))st.order=st.order.slice(0,16).map(x=>String(x).slice(0,64));
   if(Array.isArray(st.choices))st.choices=st.choices.slice(0,3).map(x=>String(x).slice(0,40));
   /* BUILD 294: podiumSnapshot raw innerHTML me jata tha — malicious host XSS; customWords/photo/object caps */
-  if(Array.isArray(st.podiumSnapshot))st.podiumSnapshot=st.podiumSnapshot.slice(0,8).map(x=>({id:String(x&&x.id||'').slice(0,64),name:String(x&&x.name||'Player').slice(0,24),score:n(x&&x.score),style:Math.min(15,Math.max(0,n(x&&x.style))),friendCode:String(x&&x.friendCode||'').slice(0,16)})); /* BUILD 306 */else st.podiumSnapshot=null;
+  if(Array.isArray(st.podiumSnapshot))st.podiumSnapshot=st.podiumSnapshot.slice(0,8).map(x=>({id:String(x&&x.id||'').slice(0,64),name:String(x&&x.name||'Player').slice(0,24),score:n(x&&x.score),style:Math.min(31,Math.max(0,n(x&&x.style))),photo:cleanAvatar({photo:x&&x.photo}).photo,friendCode:String(x&&x.friendCode||'').slice(0,16)})); /* BUILD 470 style cap 15->31 (32 styles), photo snapshot sanitize; BUILD 306 */else st.podiumSnapshot=null;
   if(st.settings)st.settings.customWords=String(st.settings.customWords||'').slice(0,20000);
   st.players.forEach(pl=>{if(pl&&pl.avatar&&typeof pl.avatar==='object'&&typeof pl.avatar.photo==='string')pl.avatar.photo=pl.avatar.photo.slice(0,24000)});
   ['scoreMemory','rated'].forEach(k=>{if(st[k]&&typeof st[k]==='object'){const ks=Object.keys(st[k]);if(ks.length>32)ks.slice(32).forEach(x=>delete st[k][x])}else st[k]={}});
@@ -615,6 +615,7 @@ async function setAvatarPhoto(file){
     const render=(size,q)=>{
       const c=document.createElement('canvas');c.width=size;c.height=size;
       const x=c.getContext('2d'),sw=bmp.width,sh=bmp.height,side=Math.min(sw,sh);
+      x.fillStyle='#ffffff';x.fillRect(0,0,size,size); /* BUILD 470 transparent photo JPEG me kaali na bane */
       x.drawImage(bmp,(sw-side)/2,(sh-side)/2,side,side,0,0,size,size);
       return c.toDataURL('image/jpeg',q);
     };
@@ -2918,7 +2919,7 @@ function handleGuess(p,text,replyConn){
     if(/(?:ies)$/.test(g)&&w===g.slice(0,-3)+'y')return true;if(/(?:ies)$/.test(w)&&g===w.slice(0,-3)+'y')return true; /* BUILD 414 babies/baby */
     if(/ves$/.test(g)&&(w===g.slice(0,-3)+'f'||w===g.slice(0,-3)+'fe'))return true;if(/ves$/.test(w)&&(g===w.slice(0,-3)+'f'||g===w.slice(0,-3)+'fe'))return true; /* wolves/wolf, knives/knife */
     if((g==='children'&&w==='child')||(w==='children'&&g==='child'))return true;
-    if(w===g+'es')return /(?:ss|x|z|ch|sh|o)$/.test(g); /* tomato/tomatoes dono taraf */ /* bas->bases nahi, sunglass->sunglasses haan */
+    if(w===g+'es')return /(?:ss|us|x|z|ch|sh|o)$/.test(g); /* BUILD 470 bus->buses, octopus->octopuses ulta bhi sahi (bas->bases ab bhi nahi) */ /* tomato/tomatoes dono taraf */ /* bas->bases nahi, sunglass->sunglasses haan */
     if(w===g+'s')return !/s$/.test(g)&&!/(?:ies|ves)$/.test(w)&&!/(?:us|is|ws|as|ns)$/.test(w); /* BUILD 419 dres->dress, babie->babies, wolve->wolves non-word sahi guess bante the */
     return false}; /* BUILD 338/325 bu!=bus, new!=news, ga!=gas, len!=lens */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
@@ -3112,7 +3113,7 @@ function showPodium(){
      a score of 0' + wins+1 hota tha, Your Record se inconsistent). */
   /* BUILD 293: podium order freeze — podium ke beech disconnect/rejoin par
      overlay winner flip ho jata tha (chat/wins purane, crown naya). */
-  state.podiumSnapshot=sorted.map(p=>({id:p.id,name:p.name,score:p.score,style:p.avatar&&typeof p.avatar.style==='number'?p.avatar.style:0,friendCode:p.friendCode||''})); /* BUILD 306 winner rejoin/leave par podium avatar viewer ka apna ban jata tha */
+  state.podiumSnapshot=sorted.map(p=>({id:p.id,name:p.name,score:p.score,style:p.avatar&&typeof p.avatar.style==='number'?p.avatar.style:0,photo:p.avatar?cleanAvatar(p.avatar).photo:'',friendCode:p.friendCode||''})); /* BUILD 470 photo wala winner podium par style avatar na bane */ /* BUILD 306 winner rejoin/leave par podium avatar viewer ka apna ban jata tha */
   state._lastPodium={gameId:state.gameId,snapshot:state.podiumSnapshot.map(x=>({id:x.id,score:x.score,friendCode:x.friendCode})),keys:(state.participantKeys||[]).slice()}; /* BUILD 421 backToLobby/startGame ise clear nahi karte, agla podium replace karega */
   if(_tops.length&&sorted[0].score>0){
     if(!state.winnerCounted){state.winnerCounted=true;_tops.forEach(p=>p.wins=(p.wins||0)+1)}
@@ -3656,7 +3657,7 @@ function guestOnData(data,conn){
       const off=document.createElement('button');
       off.type='button';off.className='secret-off-btn';off.textContent='× Off';
       off.title='Turn off word reveal';
-      off.onclick=()=>{b.classList.add('hidden');if(sendToHost({type:'secret-off'}))_secretOffLocal=true;else toast('Connection lost — word reveal will return until you turn it off again')}; /* BUILD 401 send fail par local/host desync, agla 12345 ulta toggle */ /* FINAL Off local bhi stick: host stale holder-list se dobara bheje to banner wapas nahi */
+      off.onclick=()=>{const _prevOff=_secretOffLocal;_secretOffLocal=true; /* BUILD 470 host par secret-word-off synchronous — pehle set, fail par restore (12345 jaisa symmetric) */b.classList.add('hidden');if(!sendToHost({type:'secret-off'})){_secretOffLocal=_prevOff;b.classList.remove('hidden');toast('Connection lost — word reveal will return until you turn it off again')}}; /* BUILD 401 send fail par local/host desync, agla 12345 ulta toggle */ /* FINAL Off local bhi stick: host stale holder-list se dobara bheje to banner wapas nahi */
       b.appendChild(t);b.appendChild(off);
       b.classList.remove('hidden');
     }
@@ -3671,7 +3672,7 @@ function guestOnData(data,conn){
     if(data.seq)lastActionsSeq=data.seq;
     if(isMirrorTab||!(state&&state.drawerId===myId))applyAction(data.action,false)}
   else if(data.type==='actions-sig'){if(state&&state.phase==='drawing'&&state.drawerId!==myId&&data.sig!==_actionsSig(actions))sendToHostQuiet({type:'request-actions'})} /* BUILD 411 mismatch par hi full canvas */
-  else if(data.type==='request-actions-sync'){if(typeof canDraw==='function'&&canDraw()&&sendToHostQuiet({type:'actions-sync',actions:actions})){const _l=actions[actions.length-1];_syncSig=actions.length+'|'+(_l?(_l.strokeId||_l.kind||'')+'|'+((_l.pts||[]).length):'');_syncAt=Date.now()}}
+  else if(data.type==='request-actions-sync'){if(typeof canDraw==='function'&&canDraw()&&sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_syncSigOf(actions);_syncAt=Date.now()}} /* BUILD 470 ek hi sig helper */
   else if(data.type==='actions'){
     if(data.seq&&data.seq<=lastActionsSeq)return;
     if(data.seq)lastActionsSeq=data.seq;
@@ -3915,7 +3916,7 @@ function _validStoredAction(a){ /* BUILD 404 sync/redo/snapshot ke har action ki
   if(!a||typeof a!=='object')return false;
   const _f=v=>v&&isFinite(v.x)&&isFinite(v.y)&&Math.abs(v.x)<=2&&Math.abs(v.y)<=2;
   if(a.kind==='seg')return _f(a.a)&&_f(a.b);
-  if(a.kind==='segs')return Array.isArray(a.pts)&&a.pts.length<=1200&&a.pts.every(pt=>Array.isArray(pt)&&isFinite(pt[0])&&isFinite(pt[1]));
+  if(a.kind==='segs')return Array.isArray(a.pts)&&a.pts.length<=1200&&a.pts.every(pt=>Array.isArray(pt)&&isFinite(pt[0])&&isFinite(pt[1])&&Math.abs(pt[0])<=2&&Math.abs(pt[1])<=2); /* BUILD 470 per-point bound, seg/fill jaisa */
   if(a.kind==='fill')return _f(a.pt);
   if(a.kind==='image')return /^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(String(a.src||''));
   return a.kind==='clear';
@@ -3932,13 +3933,12 @@ function applyAction(action,fromGuest){
   if(state&&state._creatorReclaiming&&isHost)return; /* BUILD 420 host snapshot ke baad ke strokes rollback na hon; guest relay chale */
   if(!action||typeof action!=='object')return;
   /* BUILD 299: kharab action (fill bina pt / seg bina a-b) actions me ghus kar har redrawAll crash karta tha — pehle validate, phir push/relay */
-  const _fin=v=>v&&isFinite(v.x)&&isFinite(v.y);
-  if(!['seg','segs','fill','clear','undo','redo','image','undo-bp'].includes(action.kind))return; /* BUILD 312 */
-  if(action.kind==='seg'&&!(_fin(action.a)&&_fin(action.b)))return;
-  if(action.kind==='fill'&&!_fin(action.pt))return;
-  if(action.kind==='segs'&&!Array.isArray(action.pts))return;
-  if(action.kind==='image'&&!/^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(String(action.src||'')))return;
-  if(Array.isArray(action.pts)&&action.pts.length>1200)action.pts=action.pts.slice(0,1200); /* BUILD 294: stored/relayed copy bhi cap */
+  if(!['seg','segs','fill','clear','undo','redo','image','undo-bp'].includes(action.kind))return; /* BUILD 470 unknown kind drop; BUILD 312 */
+  if(['seg','segs','fill','image'].includes(action.kind)&&!_validStoredAction(action))return; /* BUILD 470 stored-action jaanch: per-point |x|,|y|<=2, pts cap, image sirf apna SVG */
+  if(['seg','segs','fill'].includes(action.kind))action.colour=/^#[0-9a-f]{6}$/i.test(String(action.colour||''))?String(action.colour).toLowerCase():'#000'; /* BUILD 470 nakli colour stored/relayed na ho */
+  if(action.kind==='seg'||action.kind==='segs')action.size=Math.min(48,Math.max(1,Number(action.size)||6)); /* BUILD 470 size clamp */
+  if(action.strokeId!=null)action.strokeId=String(action.strokeId).slice(0,64); /* BUILD 470 */
+  if(action.bpGroup!=null)action.bpGroup=String(action.bpGroup).slice(0,64); /* BUILD 470 */
   const _mergeable=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200; /* BUILD 374 merge 1200 cross karke 4001st action banata tha */
   if(action.kind==='fill'&&_countSinceClear('fill')>=250)return; /* BUILD 418 clear ke baad fill khule */
   if(_countSinceClear()>=4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear'&&action.kind!=='undo-bp'){if(state&&state.drawerId===myId){redrawAll();if(!applyAction._capAt||Date.now()-applyAction._capAt>3000){applyAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}}return} /* BUILD 407 cap par local-only stroke canvas par atka rehta tha */ /* BUILD 374 undo-bp actions ghataata hai, cap par block nahi */ /* BUILD 364 cap har jagah ek: pehle host 4001 rakh leta, guest snapshot/sync aakhri action kaat deta */
@@ -4004,14 +4004,14 @@ function emitAction(action){
    host ko sync karta hai. Ek-aadh stroke message gir bhi jaye to host
    aur baaki players ka canvas 1.5s ke andar theek ho jata hai. */
 let _syncSig='',_syncAt=0;
+function _syncSigOf(list){const _l=list&&list[list.length-1];return (list?list.length:0)+'|'+(_l?(_l.strokeId||_l.kind||'')+'|'+((_l.pts||[]).length)+'|'+(_l.src||'')+'|'+(_l.flip||'')+'|'+(_l.scale||'')+'|'+(_l.bpGroup||''):'')} /* BUILD 470 ek hi sig formula — request-sync wala purana sig src/flip/scale/bpGroup miss karta tha */
 function _actionsSig(list){let h=0;for(const a of list||[]){const t=(a.strokeId||a.kind||'')+':'+((a.pts||[]).length)+':'+(a.colour||'')+':'+(a.size||'')+':'+(a.pt?a.pt.x+','+a.pt.y:'')+':'+((a.pts&&a.pts.length)?a.pts[a.pts.length-1].join(','):'')+':'+(a.src||'')+'|'+(a.flip||'')+'|'+(a.scale||'')+'|'+(a.bpGroup||''); /* BUILD 414 6789 variant badle par sig same = desync heal kabhi nahi */for(let i=0;i<t.length;i++)h=((h*31)+t.charCodeAt(i))>>>0}return (list?list.length:0)+'|'+h} /* BUILD 411 unchanged canvas ka sasta signature, full resync sirf mismatch par */
 setInterval(()=>{
   /* BUILD 283 load fix: drawing badli ho to 1.5s sync, na badli ho to
      full-actions resend sirf har 6s (dropped message heal bhi rahe,
      aur 8-player room me host har 1.5s poori drawing 7 guests ko
      dobara na bheje). */
-  const _last=actions[actions.length-1];
-  const _sig=actions.length+'|'+(_last?(_last.strokeId||_last.kind||'')+'|'+((_last.pts||[]).length)+'|'+(_last.src||'')+'|'+(_last.flip||'')+'|'+(_last.scale||'')+'|'+(_last.bpGroup||''):''); /* BUILD 414 */
+  const _sig=_syncSigOf(actions); /* BUILD 470/414 */
   const _now=Date.now();
   if(_now-_syncAt<(_sig===_syncSig?15000:3000))return; /* BUILD 410 unchanged canvas full resync 6s->15s, 8-player load kam; badli drawing 3s heal waisa hi */ /* BUILD 293: full-canvas resync 1.5s->3s (badli drawing), load aadha */
   /* BUILD 317 khaali canvas bhi sync ho — undo-to-empty ka dropped
@@ -5442,7 +5442,7 @@ function renderOverlay(s){
     const _pool=s.players.filter(p=>p.connected!==false&&((s.order||[]).includes(p.id)||(p.score||0)>0||(s.participantKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id))); /* BUILD 420 fallback fresh joiner ko crown karta tha */
     /* BUILD 293: frozen snapshot se render (avatar current row se), warna live sort */
     const sorted=(Array.isArray(s.podiumSnapshot)&&s.podiumSnapshot.length)
-      ?s.podiumSnapshot.map(sn=>{const cur=s.players.find(p=>p.id===sn.id)||(sn.friendCode?s.players.find(p=>normalizeShortCode(p.friendCode)===normalizeShortCode(sn.friendCode)):null);return{id:sn.id,name:sn.name,score:sn.score,avatar:cur?cur.avatar:{style:sn.style||0}}}) /* BUILD 306 */
+      ?s.podiumSnapshot.map(sn=>{const cur=s.players.find(p=>p.id===sn.id)||(sn.friendCode?s.players.find(p=>normalizeShortCode(p.friendCode)===normalizeShortCode(sn.friendCode)):null);return{id:sn.id,name:sn.name,score:sn.score,avatar:cur?cur.avatar:{style:sn.style||0,photo:sn.photo||''}}}) /* BUILD 470 departed winner ka photo snapshot se */ /* BUILD 306 */
       :_pool.slice().sort((a,b)=>b.score-a.score); /* BUILD 420 departed top-scorer fallback crown band */
     const top=sorted[0];
     const confettiColors=['#ffd93d','#ff6b6b','#4ecdc4','#5ec8f2','#b388ff','#7ee08a','#ff9f43'];
@@ -5507,7 +5507,7 @@ $('guessForm').addEventListener('submit',e=>{
   /* BUILD 417 client cooldown sahi guess ko bhi rok deta tha (host exact-bypass tak pahuchta hi nahi) — ab host decide karega, spam par private wait bhejega */
   if(Date.now()-lastPointerSoundAt>600){beep(1047,.07,'sine',0,.5);beep(1568,.09,'sine',.06,.45)} /* BUILD 415 dropdown-pick sound se alag (Mohit: har action alag sound) */
   if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… your guess is saved, please send it again');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
-  if(inRoom&&state){if(!sendToHost({type:'guess',text:v}))return;if(_vNorm.replace(/ /g,'')==='12345'||_vNorm==='one two three four five')_secretOffLocal=false; /* BUILD 467 send success ke baad hi Off clear */if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */
+  if(inRoom&&state){const _is12345=_vNorm.replace(/ /g,'')==='12345'||_vNorm==='one two three four five';const _prevOff=_secretOffLocal;if(_is12345)_secretOffLocal=false; /* BUILD 470 host par banner synchronous aata hai — Off-flag pehle clear, warna re-enable banner dab jata tha */if(!sendToHost({type:'guess',text:v})){_secretOffLocal=_prevOff;return}if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
   $('guessInput').value='';$('guessCounter').textContent='0/60';
 });
@@ -5611,13 +5611,14 @@ $('deafenBtn').onclick=()=>{
    hai, ye uske upar dusri safai hai. Chain fail ho to raw stream. */
 let rawMicStream=null,micProc=null;
 function processMicStream(raw){
+  let _ownCtx=null; /* BUILD 470 fail/early-return par own ctx close karne ke liye */
   try{
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return raw;
     /* Game wala audioCtx reuse: pointerdown par unlock ho chuka hota hai,
        naya ctx iPhone par suspended rehkar mic band kar sakta tha. */
     const ownCtx=!(audioCtx&&audioCtx.state==='running');
-    const ctx=ownCtx?new AC({sampleRate:48000}):audioCtx;
-    if(ctx.state!=='running'){ctx.resume().catch(()=>{});if(ownCtx)return raw} /* BUILD 467 suspended ctx = silent mic, raw AEC stream behtar */
+    const ctx=ownCtx?new AC({sampleRate:48000}):audioCtx;if(ownCtx)_ownCtx=ctx;
+    if(ctx.state!=='running'){ctx.resume().catch(()=>{});if(ownCtx){try{ctx.close()}catch(e){}return raw}} /* BUILD 470 suspended own ctx leak band; BUILD 467 silent mic se raw AEC behtar */
     const src=ctx.createMediaStreamSource(raw);
     const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;hp.Q.value=.7;
     const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=10000;lp.Q.value=.5;
@@ -5644,7 +5645,7 @@ function processMicStream(raw){
     },25);
     micProc={ctx,timer,ownCtx,src,nodes:[src,hp,lp,gate,comp,dest,an]}; /* BUILD 410 saare nodes band karne ke liye */
     return dest.stream;
-  }catch(e){return raw}
+  }catch(e){if(_ownCtx&&!(micProc&&micProc.ctx===_ownCtx))try{_ownCtx.close()}catch(_){}return raw} /* BUILD 470 chain fail par own ctx leak band */
 }
 function applyMicDuck(){
   /* Mic on ho to game ke sounds/music speaker par halke: speaker ki

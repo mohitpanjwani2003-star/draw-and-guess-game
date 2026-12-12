@@ -1986,7 +1986,7 @@ background-image:url("assets/bg-dark-tall.jpg")!important;background-size:cover!
 @media(min-aspect-ratio:1/1){body:has(.home-popup:not(.hidden)) .home-art-stage,
 body:has(.modal:not(.hidden)) .home-art-stage{background-image:url("assets/bg-game.jpg")!important}}
 /* Guess hamesha neeche dikhe, keyboard par bhi */
-.guess-form{position:sticky!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;z-index:40}
+.guess-form{position:sticky!important;bottom:calc(6px + env(safe-area-inset-bottom));z-index:40} /* BUILD 470 bottom !important hata — keyboard JS ka inline bottom ab chalega */
 .guess-form input{min-width:0!important;font-size:16px!important}
 #screen-game .canvas-wrap,#screen-game canvas#board{background:#fff!important}
 
@@ -2073,3 +2073,78 @@ border:1px solid rgba(255,255,255,.42)!important;color:#fff!important;
 -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
 backdrop-filter:blur(28px) saturate(180%)!important}
 .victory-avatar{overflow:hidden!important;flex:none}
+
+/* BUILD 470 audit definite layout fixes (texture strip / landscape grid
+   redesign jaan-bujh kar nahi chhua — risky, baaki raha):
+   - menuBtn topnav ke andar inner glass (double dark band)
+   - custom-words/speech/avatar-preview de-box (nested box band)
+   - green primaries soft gradient (solid bright band, blue jaisa)
+   - home popup dim peeche ke click roke, profile chip sirf home
+   - overlay/settings dvh max-height, dropdown aria-selected highlight
+   - victory actions sticky, phone palette 13x2, hint wrap/shrink,
+     fold (<320px) fit */
+#menuBtn{background:rgba(255,255,255,.10)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.custom-words,#lobbyPanel .custom-words,.speech,
+#screen-game .players-list .player-row .speech,.avatar-preview{
+background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.big-btn.green,.menu-btn.green{
+background:linear-gradient(145deg,rgba(48,209,88,.72),rgba(20,160,90,.68))!important;
+border:1px solid rgba(255,255,255,.38)!important;color:#fff!important}
+body:has(.home-popup:not(.hidden))::before{pointer-events:auto}
+body:not(.on-home) .profile-chip{display:none!important}
+.overlay{max-height:min(calc(100svh - 24px),calc(100dvh - 24px))!important}
+body.test-mode .overlay{max-height:min(calc(100svh - 60px),calc(100dvh - 60px))!important}
+#screen-settings .card{max-height:min(calc(100svh - 84px),calc(100dvh - 84px))!important}
+body.test-mode #screen-settings .card{max-height:min(calc(100svh - 120px),calc(100dvh - 120px))!important}
+.glass-select-option[aria-selected="true"]{
+background:rgba(10,132,255,.45)!important;color:#fff!important;font-weight:900}
+.victory-actions{position:sticky;bottom:0;z-index:2;margin-top:auto;flex:none;
+padding:8px 0 calc(2px + env(safe-area-inset-bottom));
+background:rgba(70,52,160,.88);border-radius:16px}
+@media(max-width:700px){
+/* palette 13 cols x 2 rows — 26 colours ek tang row me nahi */
+.palette{grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.swatch{height:22px;min-height:22px}
+/* hint lamba ho to ellipsis/cut nahi — font shrink + wrap */
+.hint-box{overflow:visible}
+.hint-text{white-space:normal;overflow:visible;text-overflow:clip;
+overflow-wrap:anywhere;word-break:break-word;line-height:1.2}
+.hint-word{white-space:normal}
+.hint-text.hint-long{font-size:clamp(13px,3.8vw,17px);letter-spacing:.5px}
+.hint-text.hint-xlong{font-size:clamp(11px,3.2vw,15px);letter-spacing:0}
+.hint-text.hint-long .hint-gap,.hint-text.hint-xlong .hint-gap{width:8px}}
+/* fold / <320px: sab fit, kuch kata nahi */
+@media(max-width:319px){
+.topnav{width:calc(100% - 6px);max-width:calc(100% - 6px);padding:4px;gap:3px}
+#backBtn,#menuBtn{padding:0 6px;font-size:11px;height:36px;min-width:0}
+.voice-btn{width:32px;height:36px;min-width:0}.nav-actions{gap:3px}
+.game-top{gap:4px;padding:6px}
+.timer-box{font-size:14px}.round-box{font-size:10px}
+.hint-text{font-size:13px;letter-spacing:0}
+.hint-text.hint-long{font-size:12px}.hint-text.hint-xlong{font-size:11px}
+.room-box{gap:3px}.room-box .small-btn{width:34px;height:34px;min-height:34px;font-size:14px}
+.home-popup,.play-panel{width:94vw;padding:14px}
+.menu-btn{min-height:48px;font-size:16px;margin:8px 0}
+.big-btn{min-height:46px;font-size:15px;padding:11px}
+.profile-chip{max-width:48vw;left:8px}
+.chip-avatar{width:30px;height:30px}.chip-name{max-width:26vw;font-size:13px}
+.site-links{max-width:48vw;font-size:8px;padding:4px 6px}
+.overlay{width:94vw;padding:12px 10px}
+.word-choices button{min-height:46px;font-size:15px;padding:10px}
+.victory-actions{gap:6px}.victory-actions .menu-btn{flex:1 1 110px;min-height:44px;font-size:14px}
+.players-panel,.chat-panel{padding:6px 5px}
+.p-avatar{width:20px!important;height:20px!important}
+.p-name{font-size:11px}.p-score{font-size:10px}
+.settings-grid{gap:5px}
+#lobbyPanel .settings-grid>label{padding:6px!important;min-height:56px}
+.glass-select-btn{font-size:12px;padding:6px 5px;min-height:36px}
+.guess-form{gap:4px;padding:4px}
+.guess-form input{padding:8px 6px}
+.guess-form .small-btn{padding:8px 10px;font-size:13px}
+#screen-settings .card{width:94vw;padding:14px}
+#screen-settings h2{font-size:23px}}
