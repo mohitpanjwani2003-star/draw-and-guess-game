@@ -19,7 +19,7 @@ const FACE=['#ffd9a0','#f1c27d','#e0ac69','#c68642','#8d5524','#ffe0bd'];
 const AVBG=['#dff1ff','#ffe3ec','#e6ffe3','#fff3c4','#eadcff','#d9f7f2'];
 const store={
   get(k,d){try{const v=localStorage.getItem('dg2_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('dg2_'+k,JSON.stringify(v));return true}catch(e){return false}} /* BUILD 338 quota fail chup-chaap na ho */
+  set(k,v){try{localStorage.setItem('dg2_'+k,JSON.stringify(v));return true}catch(e){if(!window._storeFailToast){window._storeFailToast=1;setTimeout(()=>{try{toast('Device storage is full — some settings may not stay after reload')}catch(_){}},600)}return false}} /* BUILD 404 storage full par ek baar batao, silent false-success band */
 };
 function randCode(n){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
 /* All user-visible codes are short: 5 characters, no prefix, no dash.
@@ -162,10 +162,11 @@ const AVATAR_STYLES=[
    sir left tilt, sir right tilt (baal bhi saath hilte hain). Frames
    crossfade hote hain — poori photo shake nahi hoti. */
 let _avPhase=0;
-function avatarSVG(a,size){
+function avatarSVG(a,size,_static){
   a=cleanAvatar(a||avatar);
   if(a.photo){let _h=0;const _p=String(a.photo);for(let i=0;i<_p.length;i+=97)_h=(_h*31+_p.charCodeAt(i))%600;return `<span class="dg-av-photo" style="animation-delay:-${(_h/100).toFixed(2)}s"><img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}></span>`} /* BUILD 315 har photo avatar ka alag phase, sab ek saath na hilein */
   const s=((a.style%16)+16)%16,ph=((s*137)%700)/100; /* BUILD 314 phase deterministic — list rebuild par blink/tilt jump band */
+  if(_static)return `<span class="dg-av"><img class="avatar-photo" loading="lazy" decoding="async" src="assets/avatar-${s}.jpg" alt=""></span>`; /* BUILD 404 chat me 4 animated frame x200 msg = phone lag; chat static, player list animated waisa hi */
   return `<span class="dg-av" data-frame="normal" data-phase="${ph}" style="--ph:-${ph}s">`
     +`<img class="avatar-photo dg-f-normal" src="assets/avatar-${s}.jpg" alt="">`
     +`<img class="avatar-photo dg-f-left" loading="lazy" decoding="async" src="assets/avatar-${s}-left.jpg" alt="" aria-hidden="true">`
@@ -576,9 +577,9 @@ async function setAvatarPhoto(file){
     let bmp=null;
     if(window.createImageBitmap){try{bmp=await createImageBitmap(file)}catch(e){}}
     if(!bmp){
-      bmp=await new Promise((res,rej)=>{const img=new Image();
-        img.onload=()=>res(img);img.onerror=rej;
-        img.src=URL.createObjectURL(file)});
+      bmp=await new Promise((res,rej)=>{const img=new Image();const _ou=URL.createObjectURL(file);
+        img.onload=()=>{URL.revokeObjectURL(_ou);res(img)};img.onerror=e=>{URL.revokeObjectURL(_ou);rej(e)}; /* BUILD 404 object URL leak band */
+        img.src=_ou});
     }
     const render=(size,q)=>{
       const c=document.createElement('canvas');c.width=size;c.height=size;
@@ -589,6 +590,7 @@ async function setAvatarPhoto(file){
     let url=render(96,.72);
     if(url.length>18000)url=render(72,.6);
     if(url.length>24000)url=render(56,.55);
+    try{if(bmp&&bmp.close)bmp.close()}catch(e){} /* BUILD 404 ImageBitmap release, saare render ke baad */
     if(url.length>24000){toast('Photo could not load — please try another photo');return} /* BUILD 287: warna photo chup-chaap gayab hota tha */
     if(_gen!==_photoGen)return; /* BUILD 335 Cancel/X ke baad photo wapas na aaye */
     avatar=cleanAvatar(avatar);avatar.photo=url;const _saved=store.set('avatar',avatar);saveProfile();renderAvatar();
@@ -1743,6 +1745,7 @@ function clearRoomUrlParam(){
   }catch(e){}
 }
 function leaveRoom(silent){
+  try{Object.keys(_guessCooldown).forEach(k=>delete _guessCooldown[k]);Object.keys(_secretCooldown).forEach(k=>delete _secretCooldown[k])}catch(e){} /* BUILD 404 cooldown map hamesha badhta rehta tha */
   _secretOffLocal=false; /* BUILD 392 nayi room me purana Off chipka na rahe */
   try{if(typeof bpHide==='function')bpHide()}catch(e){} /* BUILD 362 purana 6789 blueprint agli room me na aaye */
   if(!silent)_createReclaim=false; /* BUILD 338 ek Create ke baad har join host-reclaim na kare (silent internal leave reclaim-join ko na tode) */
@@ -2409,7 +2412,7 @@ function hostOnData(conn,data){
       /* BUILD 244: redoStack clear mat karo — host ka redo mirror guest
          drawer ke relayed Redo ke liye chahiye; periodic sync (1.5s)
          use mita deta tha, isliye Redo fail hota tha. */
-      actions=data.actions;redrawAll();updateUndoRedoBtns();scheduleHostSnapshot();
+      actions=_cleanActionList(data.actions,250);redrawAll();updateUndoRedoBtns();scheduleHostSnapshot(); /* BUILD 404 unvalidated sync relay band */
       Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:++actionsSeq,heal:!actions.length})}catch(e){}}}); /* BUILD 317 undo-to-empty heal guessers tak jaye */
     }
   }
@@ -2648,16 +2651,23 @@ $('startGameBtn').onclick=()=>{
   broadcastChat({kind:'system',text:'Game started! Round 1 of '+state.settings.rounds});
   startChoosing();
 };
+function _modePools(){
+  /* BUILD 404: pehle non-English Medium=poora pool (easy half samet) aur
+     Hard=Medium jaisa hi tha; English Hard me easy words aa sakte the.
+     Ab teeno mode alag: Easy sirf easy, Medium sirf medium,
+     Hard = medium + hard mix (pickWordChoices dono pakka lata hai). */
+  const _isEn=!state.settings.language||state.settings.language==='English';
+  if(_isEn)return{easy:EASY_WORDS,medium:WORDS.filter(w=>!EASY_WORDS.includes(w)),hard:HARD_WORDS};
+  const _byLen=(WORDS_BY_LANGUAGE[state.settings.language]||WORDS).slice().sort((a,b)=>a.length-b.length);
+  const _t=Math.ceil(_byLen.length/3);
+  return{easy:_byLen.slice(0,_t),medium:_byLen.slice(_t,_t*2),hard:_byLen.slice(_t*2)};
+}
 function wordPool(){
   const custom=validateCustomWords(state.settings.customWords,state.settings.customOnly).words;
   if(state.settings.customOnly&&custom.length>=10)return custom;
   const mode=['Easy','Medium','Hard'].includes(state.settings.gameMode)?state.settings.gameMode:'Medium';
-  const mediumPool=WORDS_BY_LANGUAGE[state.settings.language]||WORDS;
-  const _isEn=!state.settings.language||state.settings.language==='English';
-  const _byLen=_isEn?null:mediumPool.slice().sort((a,b)=>a.length-b.length);
-  const base=mode==='Easy'?(_isEn?EASY_WORDS:_byLen.slice(0,Math.ceil(_byLen.length/2)))
-    :mode==='Hard'?(_isEn?mediumPool.concat(HARD_WORDS):mediumPool.concat(_byLen.slice(Math.floor(_byLen.length/2))))
-    :(_isEn?mediumPool.filter(w=>!EASY_WORDS.includes(w)):mediumPool); /* BUILD 360 Medium me sirf medium words, easy wale nahi (Mohit) */ /* BUILD 270 language room me English words nahi; BUILD 335 non-English Easy/Hard bhi kaam kare (chhote/lambe words) */
+  const _mp=_modePools();
+  const base=mode==='Easy'?_mp.easy:mode==='Hard'?_mp.medium.concat(_mp.hard):_mp.medium;
   return custom.length>=10?base.concat(custom):base;
 }
 function pickWordChoices(exclude){
@@ -2675,10 +2685,11 @@ function pickWordChoices(exclude){
   const choices=[];
   const customOnly=state.settings.customOnly&&validateCustomWords(state.settings.customWords,true).words.length>=10;
   /* BUILD 360 Medium = sirf medium words, Easy = sirf easy words */
-  if(!customOnly&&state.settings.gameMode==='Hard'&&count>=2&&(!state.settings.language||state.settings.language==='English')){
-    /* Hard = medium + hard mix: choices me dono pakke aayein. */
-    const hardPool=HARD_WORDS.filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
-    const medPool=(WORDS_BY_LANGUAGE[state.settings.language]||WORDS).filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
+  if(!customOnly&&state.settings.gameMode==='Hard'&&count>=2){
+    /* Hard = medium + hard mix: choices me dono pakke aayein (har language). BUILD 404 */
+    const _mp2=_modePools();
+    const hardPool=_mp2.hard.filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
+    const medPool=_mp2.medium.filter(w=>!banned.has(w)&&!(exclude||[]).includes(w));
     const hardCount=count>=3?(Math.random()<0.5?1:2):1;
     for(let i=0;i<hardCount&&hardPool.length;i++)choices.push(hardPool.splice(ri(hardPool.length),1)[0]);
     if(medPool.length&&choices.length<count)choices.push(medPool[ri(medPool.length)]);
@@ -2805,9 +2816,16 @@ function handleGuess(p,text,replyConn){
   const _now=Date.now();
   /* BUILD 213: sahi guess cooldown me silently drop nahi hoga —
      points/message hamesha turant. Secret codes bhi bypass. */
-  const _gNorm=_guessNorm(text);
+  const _gNorm=_guessNorm(text).replace(/^(?:a|an|the) (?=.)/,''); /* BUILD 404 'a cat'/'the cat' sahi guess hai, leak-warning nahi */
   const _wNorm=state.word?_guessNorm(state.word):'';
-  const _pluralEq=(g,w)=>g===w||g===w+'s'||g===w+'es'||(g.length>=3&&!/(ss|us|is|ws|as|ns)$/.test(w)&&(w===g+'s'||(w===g+'es'&&!/s$/.test(g)))); /* BUILD 338 sunglass->sunglasses sahi, bas->bases galat band */ /* BUILD 325/330 bu!=bus, new!=news, ga!=gas, len!=lens, glasse!=glasses; cats waisa hi */
+  const _pluralEq=(g,w)=>{ /* BUILD 404 plural niyam seedha: cates/buss/glasss/glasse galat, sunglass->sunglasses sahi */
+    if(g===w)return true;
+    if(g===w+'s')return !/s$/.test(w);
+    if(g===w+'es')return /(?:s|x|z|ch|sh|o)$/.test(w);
+    if(g.length<3)return false;
+    if(w===g+'es')return /(?:ss|x|z|ch|sh)$/.test(g); /* bas->bases nahi, sunglass->sunglasses haan */
+    if(w===g+'s')return !/(?:ss|x|z|ch|sh)es$/.test(w)&&!/(?:us|is|ws|as|ns)$/.test(w);
+    return false}; /* BUILD 338/325 bu!=bus, new!=news, ga!=gas, len!=lens */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
   const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gNorm)||['12345','6789'].includes(_gNorm.replace(/ /g,'')); /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
   if(_isSecret){const _sk=p.id+':'+((_gNorm.includes('6789')||_gNorm.includes('six'))?'6789':'12345');if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn);return} /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
@@ -2862,7 +2880,7 @@ function handleGuess(p,text,replyConn){
   }
   const inGame=state.phase==='drawing';
   const isDrawer=p.id===state.drawerId;
-  const _normGuess=_guessNorm(text);
+  const _normGuess=_guessNorm(text).replace(/^(?:a|an|the) (?=.)/,''); /* BUILD 404 article wala sahi guess */
   const _wordNorm=state.word?_guessNorm(state.word):'';
   const _wFlat=_wordNorm.replace(/ /g,'');
   /* BUILD 317 chhota word (cat/egg) 'cats'/'catx' likh kar chat me leak
@@ -3510,7 +3528,7 @@ function guestOnData(data,conn){
   else if(data.type==='actions'){
     if(data.seq&&data.seq<=lastActionsSeq)return;
     if(data.seq)lastActionsSeq=data.seq;
-    const incoming=(Array.isArray(data.actions)?data.actions:[]).slice(0,4001); /* BUILD 374 clear-exempt se max 4001, aakhri Clear katna band */ /* BUILD 299 guest-side cap (host par tha, guest par nahi) */
+    const incoming=_cleanActionList(data.actions,250); /* BUILD 404 snapshot bhi validate (nakli host fill-flood); BUILD 374 max 4001 */
     /* Stale snapshot (multi-broker par der se aaya purana actions) chalti
        drawing ko blank na kare: drawing phase me khaali snapshot ignore. */
     if(state&&state.phase==='drawing'&&actions.length&&incoming.length===0&&!data.heal)return; /* BUILD 317 heal flag wala khaali snapshot = drawer ne sach me undo/clear kiya */
@@ -3660,7 +3678,7 @@ function bpLoadImage(src){
   if(_c&&!(_c._failed&&Date.now()-_c._failed>10000))return _c;
   const img=new Image();
   img.onload=()=>{img._ready=true;redrawAll()};
-  img.onerror=()=>{img._failed=Date.now()};
+  img.onerror=()=>{img._failed=Date.now();if(!img._retryT)img._retryT=setTimeout(()=>{img._retryT=null;if(actions.some(a=>a.kind==='image'&&a.src===src))redrawAll()},10500)}; /* BUILD 404 guest par SVG fail = auto-draw poora turn gayab; 10s baad khud retry */
   img.src=src;
   _bpImgCache[src]=img;
   const _bk=Object.keys(_bpImgCache);if(_bk.length>40)_bk.slice(0,_bk.length-40).forEach(k=>delete _bpImgCache[k]); /* BUILD 307 */
@@ -3721,6 +3739,21 @@ function _pushActionMerged(a){ /* BUILD 318 ek stroke ke batches ek action me me
   if(a.kind==='segs'&&last&&last.kind==='segs'&&last.strokeId&&last.strokeId===a.strokeId&&last.colour===a.colour&&last.size===a.size&&(last.pts||[]).length+(a.pts||[]).length<=1200){
     last.pts=(last.pts||[]).concat(a.pts||[]);return}
   actions.push(a)}
+function _validStoredAction(a){ /* BUILD 404 sync/redo/snapshot ke har action ki jaanch — nakli fill-bhari group sabke phone freeze karta tha */
+  if(!a||typeof a!=='object')return false;
+  const _f=v=>v&&isFinite(v.x)&&isFinite(v.y)&&Math.abs(v.x)<=2&&Math.abs(v.y)<=2;
+  if(a.kind==='seg')return _f(a.a)&&_f(a.b);
+  if(a.kind==='segs')return Array.isArray(a.pts)&&a.pts.length<=1200&&a.pts.every(pt=>Array.isArray(pt)&&isFinite(pt[0])&&isFinite(pt[1]));
+  if(a.kind==='fill')return _f(a.pt);
+  if(a.kind==='image')return /^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(String(a.src||''));
+  return a.kind==='clear';
+}
+function _cleanActionList(list,_maxFills){
+  const out=[];let _fills=0;
+  for(const a of (Array.isArray(list)?list:[])){if(out.length>=4001)break;if(!_validStoredAction(a))continue;
+    if(a.kind==='fill'&&++_fills>_maxFills)continue;out.push(a)}
+  return out;
+}
 function applyAction(action,fromGuest){
   if(!action||typeof action!=='object')return;
   /* BUILD 299: kharab action (fill bina pt / seg bina a-b) actions me ghus kar har redrawAll crash karta tha — pehle validate, phir push/relay */
@@ -3756,7 +3789,9 @@ function applyAction(action,fromGuest){
     redrawAll();
   }else if(action.kind==='redo'){
     const _local=redoStack.pop(); /* BUILD 374 group action ke saath aaye to wahi use karo — undo ke baad join karne wale ke paas redoStack khaali hota tha, canvas desync rehta tha */
-    const group=(Array.isArray(action.group)&&action.group.length)?action.group:_local;
+    /* BUILD 404 group cap+validate: asli group (stroke/clear/bp) chhota hota hai; 500 fill wala nakli group replay freeze karta tha */
+    const group=(Array.isArray(action.group)&&action.group.length&&action.group.length<=600)?_cleanActionList(action.group,20):_local;
+    if(group&&actions.length+group.length>4001)group.length=Math.max(0,4001-actions.length);
     if(group&&group.length){actions.splice(Math.min((group._redoIndex==null?action.idx:group._redoIndex)==null?actions.length:(group._redoIndex==null?action.idx:group._redoIndex),actions.length),0,...group);redrawAll()} /* BUILD 321 redo purani jagah par, manual strokes ke upar nahi */
   }else{
     redoStack=[]; // a new stroke/fill/clear clears the redo stack
@@ -3857,6 +3892,7 @@ board.addEventListener('pointermove',e=>{
 function endStroke(e){if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){if(flushTimer){clearTimeout(flushTimer);flushTimer=null} /* BUILD 316 stale timer agle quick stroke ke segments na khaye */ if(canDraw())flushPts();pendingPts=[];drawing=false;_activePointerId=null}} /* BUILD 305 */
 board.addEventListener('pointerup',endStroke);
 board.addEventListener('pointercancel',endStroke);
+board.addEventListener('lostpointercapture',endStroke); /* BUILD 404 capture kho jaye to stroke atka na rahe */
 $('undoBtn').onclick=()=>{if(!canDraw()||drawing)return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 auto-draw beech me undo = partial template */ /* BUILD 321 stroke ke beech dusri ungli/keyboard se undo/clear = stroke clear ke upar wapas */if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
 $('redoBtn').onclick=()=>{if(!canDraw()||drawing)return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 */if(redoStack.length)emitAction({kind:'redo',group:redoStack[redoStack.length-1],idx:redoStack[redoStack.length-1]._redoIndex});else toast('Nothing to redo')};
 updateUndoRedoBtns();
@@ -4952,8 +4988,12 @@ $('chatBox').addEventListener('scroll',()=>{
   updateChatNewBtn();
 });
 $('chatNewBtn').onclick=scrollChatToBottom;
+const _chatRate=[];
 function addChat(msg){
   if(!msg||typeof msg!=='object')return; /* BUILD 287: huge peer chat DOM/broadcast DoS cap */
+  if(!['guess','system','correct','close','join','leave','winner'].includes(msg.kind))msg.kind='system'; /* BUILD 404 kind='modal' chat div ko full-screen overlay bana deta tha */
+  {const _cn=Date.now();while(_chatRate.length&&_cn-_chatRate[0]>1000)_chatRate.shift();
+   if(_chatRate.length>=20)return;_chatRate.push(_cn)} /* BUILD 404 chat flood par phone freeze band (asli chat kabhi 20/sec nahi) */
   msg.text=String(msg.text==null?'':msg.text).slice(0,500);msg.name=String(msg.name==null?'':msg.name).slice(0,24);msg.announceName=String(msg.announceName==null?'':msg.announceName).slice(0,24);msg.pointsSuffix=String(msg.pointsSuffix==null?'':msg.pointsSuffix).slice(0,24); /* BUILD 324 correct-msg caps */
   if(msg.fromId&&msg.kind==='guess'){const _mp=state&&state.players?state.players.find(x=>x.id===msg.fromId):null;const _mk=_mp?(normalizeShortCode(_mp.friendCode)||_mp.id):msg.fromId;if(mutedPlayers.has(msg.fromId)||mutedPlayers.has(_mk))return} /* BUILD 305 chat mute friendCode key se bhi */
   const box=$('chatBox'),div=document.createElement('div');
@@ -4967,13 +5007,14 @@ function addChat(msg){
   /* BUILD 331 (Mohit): guess/chat par bhi avatar dikhe */
   const _avId=msg.fromId||msg.guesserId;
   const _avP=_avId&&state&&state.players?state.players.find(x=>x.id===_avId):null;
-  const _avHtml=_avP?'<span class="msg-avatar">'+avatarSVG(_avP.avatar)+'</span>':'';
+  const _avHtml=_avP?'<span class="msg-avatar">'+avatarSVG(_avP.avatar,0,true)+'</span>':''; /* BUILD 404 chat avatar static */
   if(msg.kind==='guess')div.innerHTML=_avHtml+'<span class="msg-text"><b>'+esc(msg.name)+':</b> '+esc(msg.text)+'</span>';
   else if(_avHtml)div.innerHTML=_avHtml+'<span class="msg-text">'+esc(displayText)+'</span>';
   else div.textContent=displayText;
   const wasNearBottom=chatNearBottom(box);
   box.appendChild(div);
-  while(box.children.length>200)box.removeChild(box.firstChild);
+  while(box.children.length>200){const _rm=box.firstChild,_rh=_rm.offsetHeight||0;box.removeChild(_rm);
+    if(!wasNearBottom&&!chatPinnedToBottom)box.scrollTop=Math.max(0,box.scrollTop-_rh)} /* BUILD 404 purani chat padhte waqt view jump na kare */
   if(wasNearBottom||chatPinnedToBottom||msg.fromId===myId)scrollChatToBottom();
   else{unreadChatCount++;updateChatNewBtn()}
   if(msg.kind==='guess'&&msg.fromId)showBubble(msg.fromId,msg.text);
@@ -5033,6 +5074,10 @@ function renderState(s){
   /* BUILD 231: naye turn ki choosing par purana canvas har client par
      saaf — khaali actions snapshot der se/ignore ho jaye to bhi pichhle
      turn ki drawing naye guesser ko nahi dikhegi. */
+  if((s.phase!=='drawing'||s.drawerId!==myId)&&typeof drawing!=='undefined'&&drawing){
+    /* BUILD 404 timer khatam hote waqt ungli dabi rahi to stroke agle turn me purani jagah se jump-line banata tha (sirf drawer ko dikhti, desync) */
+    drawing=false;pendingPts=[];lastPt=null;try{_activePointerId=null}catch(e){}
+  }
   if(s.phase==='choosing'){
     const _turnKey=(s.gameId||'')+'|'+s.round+'|'+s.turnIdx+'|'+s.drawerId;
     if(renderState._canvasTurnKey!==_turnKey){
@@ -5046,7 +5091,8 @@ function renderState(s){
   document.body.classList.toggle('in-lobby',s.phase==='lobby');
   $('roomCodeText').textContent='Room '+roomCode;
   $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';
-  $('inviteLinkInput').value=roomLink();try{$('inviteLinkInput').scrollLeft=0;$('inviteLinkInput').setSelectionRange(0,0)}catch(e){}
+  {const _il=$('inviteLinkInput'),_rl=roomLink();
+   if(_il.value!==_rl){_il.value=_rl;try{_il.scrollLeft=0;_il.setSelectionRange(0,0)}catch(e){}}} /* BUILD 404 har broadcast invite-link selection mita deta tha */
   const label=$('hintLabel');
   if(s.phase==='drawing')label.textContent=!isMirrorTab&&s.drawerId===myId?'DRAW THIS':'GUESS THIS';
   else if(s.phase==='choosing')label.textContent='TURN';
@@ -5061,7 +5107,8 @@ function renderState(s){
     hintEl.parentElement.classList.toggle('hint-long',hintLen>10);
     hintEl.parentElement.classList.toggle('hint-xlong',hintLen>16);
   }
-  hintEl.innerHTML=s.phase==='lobby'?'Waiting for players':hintHTML(s);
+  {const _hh=s.phase==='lobby'?'Waiting for players':hintHTML(s);
+   if(renderState._hintHtml!==_hh){renderState._hintHtml=_hh;hintEl.innerHTML=_hh}} /* BUILD 404 har render hint DOM dobara na bane */
   if(s.phase==='lobby'||s.phase==='turnEnd'||s.phase==='podium'||s.drawerId===myId){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')} /* BUILD 396 drawer ko apni screen par 12345 banner faltu dikhta tha; toggle on rehta hai, guesser turn par host dobara bhejta hai */
   if(typeof bpSyncVisibility==='function')bpSyncVisibility(s);
   $('playerCount').textContent='('+s.players.filter(p=>p.connected!==false).length+'/'+s.settings.maxPlayers+')';
