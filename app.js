@@ -7,7 +7,6 @@ const HARD_WORDS=["constellation","archaeologist","labyrinth","kaleidoscope","ch
 const EASY_WORDS=["cat","dog","sun","moon","star","fish","bird","tree","flower","house","car","bus","train","boat","ball","book","cup","hat","shoe","sock","egg","milk","cake","apple","banana","orange","mango","grapes","lemon","carrot","potato","tomato","onion","bread","pizza","burger","ice cream","candy","cookie","chair","table","bed","door","window","key","clock","phone","bag","box","pen","pencil","kite","balloon","umbrella","glasses","watch","ring","crown","heart","smile","hand","eye","nose","ear","foot","hair","baby","king","queen","ghost","robot","tiger","lion","bear","frog","snake","duck","pig","cow","horse","sheep","goat","monkey","elephant","rabbit","turtle","butterfly","bee","ant","spider","cloud","rain","snow","fire","water","river","sea","mountain","beach","island","bridge","road","park","school","hospital","shop","farm","garden","rainbow","rocket","plane","cycle","guitar","drum","piano","camera","tv","lamp","fan","fridge","spoon","plate","bottle","toothbrush","soap","towel","shirt","pants","dress","jacket","gloves","scarf"];
 const WORDS_BY_LANGUAGE={
 English:WORDS,
-Hindi:["doorbeen", "jharna", "skateboard", "prakash stambh", "penguin", "helicopter", "jwala mukhi", "khazana", "kila", "indradhanush", "antariksh yatri", "basketball", "titli", "shivir aag", "chocolate", "dinosaur", "haathi", "aag bujhane wali gaadi", "jiraf", "hamburger", "him shila", "jelly machli", "kangaroo", "keyboard", "jalpari", "pahad", "haar", "notebook", "octopus", "samudri daku", "rocket", "sandwich", "barf ka putla", "makdi", "pandonbi", "toothbrush", "chhata", "unicorn", "pishach", "jadugar", "naav", "avocado", "basta", "baseball", "janamdin cake", "mixer", "pul", "nagfani", "camera", "mombatti", "mela jhula", "illi", "shatranj", "chimni", "sarkas", "nariyal", "compass", "computer", "biskut ka dibba", "charwaha", "magarmachh", "mukut", "cupcake", "parda", "registan dweep", "heera", "dolphin", "donut", "ajgar", "dhol", "baaz", "kaan ki baali", "lift", "seedhi chalne wali", "karkhana", "pari", "pankh", "bada jhula", "jugnu", "aatishbazi", "machli ghar", "machli pakadne ki chhad", "rajhans", "torch", "phool ka gamla", "football", "jangal", "fawwara"],
 Spanish:["telescopio", "cascada", "monopatin", "faro", "pinguino", "helicoptero", "volcan", "tesoro", "castillo", "arcoiris", "astronauta", "baloncesto", "mariposa", "fogata", "chocolate", "dinosaurio", "elefante", "camion de bomberos", "jirafa", "hamburguesa", "iceberg", "medusa", "canguro", "teclado", "sirena", "montana", "collar", "cuaderno", "pulpo", "pirata", "cohete", "sandwich", "muneco de nieve", "arana", "submarino", "cepillo de dientes", "paraguas", "unicornio", "vampiro", "mago", "yate", "aguacate", "mochila", "beisbol", "pastel de cumpleanos", "licuadora", "puente", "cactus", "camara", "vela", "carrusel", "oruga", "tablero de ajedrez", "chimenea", "circo", "coco", "brujula", "computadora", "tarro de galletas", "vaquero", "cocodrilo", "corona", "magdalena", "cortina", "isla desierta", "diamante", "delfin", "donut", "dragon"],
 French:["telescope", "cascade", "skateboard", "phare", "pingouin", "helicoptere", "volcan", "tresor", "chateau", "arc-en-ciel", "astronaute", "basketball", "papillon", "feu de camp", "chocolat", "dinosaure", "elephant", "camion de pompiers", "girafe", "hamburger", "iceberg", "meduse", "kangourou", "clavier", "sirene", "montagne", "collier", "cahier", "pieuvre", "pirate", "fusee", "sandwich", "bonhomme de neige", "araignee", "sous-marin", "brosse a dents", "parapluie", "licorne", "vampire", "magicien", "yacht", "avocat", "sac a dos", "baseball", "gateau anniversaire", "mixeur", "pont", "cactus", "camera", "bougie", "manege", "chenille", "echiquier", "cheminee", "cirque", "noix de coco", "boussole", "ordinateur", "pot de biscuits", "cowboy", "crocodile", "couronne", "cupcake", "rideau", "ile deserte", "diamant", "dauphin", "beignet", "dragon"],
 German:["teleskop", "wasserfall", "skateboard", "leuchtturm", "pinguin", "hubschrauber", "vulkan", "schatz", "schloss", "regenbogen", "astronaut", "basketball", "schmetterling", "lagerfeuer", "schokolade", "dinosaurier", "elefant", "feuerwehrauto", "giraffe", "hamburger", "eisberg", "qualle", "kaenguru", "tastatur", "meerjungfrau", "berg", "halskette", "notizbuch", "oktopus", "pirat", "rakete", "sandwich", "schneemann", "spinne", "u-boot", "zahnbuerste", "regenschirm", "einhorn", "vampir", "zauberer", "yacht", "avocado", "rucksack", "baseball", "geburtstagskuchen", "mixer", "bruecke", "kaktus", "kamera", "kerze", "karussell", "raupe", "schachbrett", "schornstein", "zirkus", "kokosnuss", "kompass", "computer", "keksdose", "cowboy", "krokodil", "krone", "cupcake", "vorhang", "einsame insel", "diamant", "delfin", "donut", "drache"],
@@ -380,7 +379,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   st.settings.drawTime=[15,30,45,60,80,90,120,150,180,240].includes(Math.round(n(st.settings.drawTime)))?Math.round(n(st.settings.drawTime)):80; /* BUILD 335 */
   st.settings.rounds=Math.min(10,Math.max(1,Math.round(n(st.settings.rounds))||1));
   st.settings.hints=Math.min(5,Math.max(0,Math.round(n(st.settings.hints))));
-  if(!['English','Hindi','Spanish','French','German','Portuguese','Italian'].includes(st.settings.language))st.settings.language='English';
+  if(!['English','Spanish','French','German','Portuguese','Italian'].includes(st.settings.language))st.settings.language='English';
   if(!['Easy','Medium','Hard'].includes(st.settings.gameMode))st.settings.gameMode='Medium';
   st.settings.wordCount=3;st.settings.customOnly=!!st.settings.customOnly;
   return st}
@@ -879,7 +878,7 @@ let hostBackup=null,_lastBackupHash='',_lastBackupSeq=0,_lastBackupAt=0; /* dela
 let quickPlayQueue=[],quickPlayJoining=false; /* BUILD 286: Quick Play fallback queue */ /* BUILD 277: choosing me 6789 queue */ // host: code likhne wale players (friendCode/id), sirf unhi ko word private jayega
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
-function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const out=saved?Object.assign(base,saved):base;if(!['Easy','Medium','Hard'].includes(out.gameMode))out.gameMode='Medium';out.wordCount=3;if(![15,30,45,60,80,90,120,150,180,240].includes(+out.drawTime))out.drawTime=80;else out.drawTime=+out.drawTime;if(![1,2,3,4,5,6,7,8,9,10].includes(+out.rounds))out.rounds=3;else out.rounds=+out.rounds;if(![0,1,2,3,4,5].includes(+out.hints))out.hints=2;else out.hints=+out.hints;if(!['English','Hindi','Spanish','French','German','Portuguese','Italian'].includes(out.language))out.language='English';out.customOnly=!!out.customOnly; /* BUILD 310 purani/corrupt saved setting se drawTime 0 + NaN points */out.maxPlayers=[2,3,4,5,6,7,8].includes(+out.maxPlayers)?+out.maxPlayers:8;out.customWords=String(out.customWords||'').slice(0,20000);return out} /* BUILD 400 maxPlayers 2.5 / customWords uncapped */
+function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const out=saved?Object.assign(base,saved):base;if(!['Easy','Medium','Hard'].includes(out.gameMode))out.gameMode='Medium';out.wordCount=3;if(![15,30,45,60,80,90,120,150,180,240].includes(+out.drawTime))out.drawTime=80;else out.drawTime=+out.drawTime;if(![1,2,3,4,5,6,7,8,9,10].includes(+out.rounds))out.rounds=3;else out.rounds=+out.rounds;if(![0,1,2,3,4,5].includes(+out.hints))out.hints=2;else out.hints=+out.hints;if(!['English','Spanish','French','German','Portuguese','Italian'].includes(out.language))out.language='English';out.customOnly=!!out.customOnly; /* BUILD 310 purani/corrupt saved setting se drawTime 0 + NaN points */out.maxPlayers=[2,3,4,5,6,7,8].includes(+out.maxPlayers)?+out.maxPlayers:8;out.customWords=String(out.customWords||'').slice(0,20000);return out} /* BUILD 400 maxPlayers 2.5 / customWords uncapped */
 function saveRoomSettings(){if(state&&state.settings)store.set('roomSettings_'+friendCode,state.settings)}
 function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,wins:0,likes:0,dislikes:0,host:isHost,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',connected:true}}
 function newState(){
@@ -1082,7 +1081,7 @@ function mqttPublishAll(clients,topic,obj,retain){
      4 broker x har segment = host phone par hazaaron publish+ack/sec.
      Control messages (join/state/chat) QoS1 hi rahenge. */
   const _t=(obj&&obj.msg&&obj.msg.type)||(obj&&obj.type)||'';
-  const _qos=['action','actions','actions-sync','actions-sig','actions-sig-sync','request-actions','request-actions-sync','tick','ping','pong'] /* BUILD 316 full-canvas resync QoS0, agla resync heal kare */.includes(_t)?0:1;
+  const _qos=(obj&&obj.msg&&obj.msg.final)?1:['action','actions','actions-sync','actions-sig','actions-sig-sync','request-actions','request-actions-sync','tick','ping','pong'] /* BUILD 316 full-canvas resync QoS0, agla resync heal kare */.includes(_t)?0:1;
   let _n=0;clients.forEach(c=>{try{if(c.connected){c.publish(topic,payload,{qos:_qos,retain:!!retain});_n++}}catch(e){}});return _n; /* BUILD491 broker down false-success band */
 }
 /* Host migration (Mohit): host leave/net-drop par room band nahi hoga,
@@ -2301,7 +2300,7 @@ function hostOnData(conn,data){
     if(_pp&&!_pp.host&&!conn._mirror&&typeof data.mic==='boolean'){
       const _pvid=_vidOk(data.voiceId)?data.voiceId:_pp.voiceId;
       if(_pp.mic!==data.mic||_pp.deafened!==!!data.deafened||_pp.voiceId!==_pvid){
-        _pp.mic=data.mic;_pp.deafened=!!data.deafened;_pp.voiceId=_pvid;broadcastState()}}
+        _pp.mic=data.mic;_pp.deafened=!!data.deafened;_pp.voiceId=_pvid;clearTimeout(_pp._badgeTimer);_pp._badgeTimer=setTimeout(()=>{if(state&&playerById(_pp.id)===_pp)broadcastState()},800)}} /* BUILD509 ping badge spam full-state broadcast band */
     if(!_pp&&!conn._mirror){try{conn.send({type:'rejoin'})}catch(e){}} /* BUILD 338 row delete ho gayi (duplicate tab leave/grace) par tab zinda — frozen lobby ki jagah dobara join */
     try{conn.send({type:'pong'})}catch(e){}return}
   /* BUILD 225: mirror tab (host ke same UID wali dusri tab) band/leave
@@ -2457,7 +2456,7 @@ function hostOnData(conn,data){
          Pehli tab zinda (recent lastSeen) ho to nayi tab reject; refresh
          (same session) aur purani dead tab ka takeover pehle jaisa. */
       if(existing.connected!==false&& /* BUILD 420 Chrome Duplicate-tab sessionStorage copy karta hai, same sessionId se row ping-pong hoti thi */
-         data.instanceId&&existing.instanceId&&data.instanceId!==existing.instanceId&&
+         (!data.instanceId||!existing.instanceId||data.instanceId!==existing.instanceId)&&!(data.sessionId&&existing.sessionId&&data.sessionId===existing.sessionId)&& /* BUILD509 instance omit karke zinda row chheenna band, refresh same-session chalega */
          (lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<30000)){ /* BUILD503 MQTT adapter open stale rehta tha, dead tab 30s+ reject; sirf recent heartbeat = zinda tab */
         try{conn.send({type:'rejected',reasonCode:'already-open',reason:'This room is already open in another tab'})}catch(e){}
         setTimeout(()=>{try{conn.close()}catch(e){}},300);return}
@@ -2623,7 +2622,7 @@ function hostOnData(conn,data){
     }
   }
   else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
-  else if(data.type==='deafen'){if(conn._mirror)return;const _df=!!data.on;if(p.deafened!==_df){p.deafened=_df;broadcastState()}} /* BUILD 423 deafen badge sabko sync */
+  else if(data.type==='deafen'){if(conn._mirror)return;const _df=!!data.on;if(p.deafened!==_df){p.deafened=_df;clearTimeout(p._badgeTimer);p._badgeTimer=setTimeout(()=>{if(state&&playerById(p.id)===p)broadcastState()},800)}} /* BUILD509 deafen spam coalesce */ /* BUILD 423 deafen badge sabko sync */
   else if(data.type==='mic'){if(conn._mirror)return; /* BUILD 406 mirror tab host mic badge hijack band */ const _mic=!!data.on,_vid=_vidOk(data.voiceId)?data.voiceId:p.voiceId; /* BUILD 291: voiceId uncapped + spam par har baar full broadcast */
     clearTimeout(p._micTimer); /* BUILD 477 voiceId badalne par purana queued mic-off naye mic-on ko band karta tha */
     if(p.mic!==_mic||p.voiceId!==_vid){const _mn=Date.now();
@@ -2750,13 +2749,13 @@ function broadcastState(){
      badlav par bhejo (hash), har broadcast par nahi. */
   /* BUILD 378 backup pehle 3 successors ko — rank-0 bhi gaya ho to
      rank-1 custom words/12345/6789/kicked kho deta tha */
-  const _succs=state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open); /* BUILD 409 backup sab successors ko, 5th promote par custom words na khoyein */
+  const _succs=state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open).sort((a,b)=>(lastSeenAt[b.id]||0)-(lastSeenAt[a.id]||0)); /* BUILD509 full backup zinda successor ko, stale rank-0/1 ko nahi */ /* BUILD 409 backup sab successors ko, 5th promote par custom words na khoyein */
   if(_succs.length||mirrorConns.length){ /* BUILD481 mirror successor ko full backup */
     const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word&&!(state.choices||[]).includes(w)), /* BUILD 417 unchosen choices bhi leak the */
       secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]])),turnWord:(state.phase==='drawing'||state.phase==='choosing')?{word:state.word||null,choices:(state.choices||[]).slice(0,3),gameId:state.gameId||null,turnSeq:state.turnSeq||0,drawerId:state.drawerId||null}:null}; /* BUILD507 host drop par successor ke paas word/choices nahi the, turn kat jata tha — sirf full backup (rank-0/mirror), lite me nahi */
     const _lite={customWords:'',usedWords:[],secretKeys:_bk.secretKeys,kickedKeys:_bk.kickedKeys /* BUILD502 rank-1 promote par 12345 holders na khoyein */,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
     const _h=_succs.map(p=>p.id).join(',')+'|m'+mirrorConns.map(c=>c.peer||c._playerId||'').join(',')+'|'+JSON.stringify(_bk); /* BUILD487 replacement mirror backup miss band */ /* BUILD484 naya mirror backup miss na kare */
-    if(_h!==_lastBackupHash||Date.now()-_lastBackupAt>60000){_lastBackupHash=_h;_lastBackupAt=Date.now();_bk.seq=state._seq||0;_lite.seq=state._seq||0; /* seq hash ke baad — warna har broadcast backup bhejta; audit: ek dropped backup kabhi resend nahi hota tha, election par custom/12345/kicked kho jata tha */
+    if(_h!==_lastBackupHash||Date.now()-_lastBackupAt>60000){_lastBackupHash=_h;_lastBackupAt=Date.now();_bk.seq=state._seq||0;_lite.seq=state._seq||0;_bk.epoch=hostEpoch;_lite.epoch=hostEpoch; /* BUILD509 purana backup naye host ke baad na chadhe */ /* seq hash ke baad — warna har broadcast backup bhejta; audit: ek dropped backup kabhi resend nahi hota tha, election par custom/12345/kicked kho jata tha */
       _succs.forEach((p,_i)=>{try{guestConns[p.id].send({type:'host-backup',backup:_i<2?_bk:_lite})}catch(e){}}) /* BUILD508 rank-0 conn stale/host+rank0 drop par rank-1 ko bhi word backup */;mirrorConns.forEach(c=>{try{c.send({type:'host-backup',backup:_bk})}catch(e){}})}
   }
   renderState(sanitizedState(myId));
@@ -3706,7 +3705,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
        player ginno (3+ me baaki guests connected dikhenge, game chalega). */
     addChat({kind:'system',text:'You are alone now — back to the lobby!'});
     _drawerTotalOverride=_preGuesserTotal;endTurn();if(state.phase==='turnEnd'){state.endsAt=Math.max(state.endsAt||0,Date.now()+8000);broadcastState()} /* BUILD 397 summary extension guests ko bhi jaye, timer 0 par freeze na ho */ /* BUILD 378 summary reconnecting guest ko dikhe */
-  }else if(state.phase==='choosing'&&(!state.choices||state.choices.length<3)){ /* audit: malformed migrate 1-2 choices deta tha — word select hamesha 3 */
+  }else if(state.phase==='choosing'&&(!state.choices||state.choices.length<3||(state.drawerId&&state.drawerId!==myId&&playerById(state.drawerId)&&playerById(state.drawerId).connected===false))){ /* BUILD509 restored choices par bhi disconnected drawer ka turn repair, 20s me katna band */ /* audit: malformed migrate 1-2 choices deta tha — word select hamesha 3 */
     const di=state.order.indexOf(state.drawerId);
     if(di>=0)state.turnIdx=di;
     /* BUILD 419 net-drop choosing-repair: guesser pehle reconnect kare to startChoosing disconnected drawer ko skip karke uska turn hamesha kho deta tha; drawer ke reconnect ka grace wait rakho */
@@ -3769,7 +3768,7 @@ function guestOnData(data,conn){
     if(lastHostPong)lastHostPong=Math.min(lastHostPong,Date.now()-27000); /* BUILD 311 migrate kho jaye to 35s freeze nahi, ~8s me election */
     startMigrationReconnect(_ce);return;
   }
-  if(data.type==='host-backup'){const _bk2=data.backup;if(!_bk2||typeof _bk2!=='object')return;if(typeof _bk2.seq==='number'&&isFinite(_bk2.seq)){if(_bk2.seq<=_lastBackupSeq||_bk2.seq>_lastBackupSeq+1000000)return;_lastBackupSeq=_bk2.seq}
+  if(data.type==='host-backup'){const _bk2=data.backup;if(!_bk2||typeof _bk2!=='object')return;if(isFinite(Number(_bk2.epoch))&&Number(_bk2.epoch)<knownHostEpoch)return; /* BUILD509 stale epoch backup band */if(typeof _bk2.seq==='number'&&isFinite(_bk2.seq)){if(_bk2.seq<=_lastBackupSeq||_bk2.seq>_lastBackupSeq+1000000)return;_lastBackupSeq=_bk2.seq}
   /* audit: backup bina jaanch store hota tha — nakli/huge backup memory bloat aur promote par customWords/secret/kicked poison; sirf known fields, cap ke saath */
   hostBackup={seq:(typeof _bk2.seq==='number'&&isFinite(_bk2.seq))?_bk2.seq:undefined,
     customWords:typeof _bk2.customWords==='string'?_bk2.customWords.slice(0,20000):undefined,
@@ -4270,7 +4269,7 @@ setInterval(()=>{
   if(isHost){if(inRoom&&!intentionalLeave&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;if(_unchanged){const _m={type:'actions-sig',sig:_actionsSig(actions)};Object.values(guestConns).forEach(c=>{try{c.send(_m)}catch(e){}});mirrorConns.forEach(c=>{try{c.send(_m)}catch(e){}})}else broadcastActions(true)}return} /* BUILD 411 unchanged par 7 guests ko poori drawing na bhejo, sirf sig */
   if(!inRoom||intentionalLeave)return;
   if((typeof canDraw!=='function'||!canDraw())&&!_finalSync)return;
-  if(_finalSync){if(sendToHostQuiet({type:'actions-sync',actions:actions,final:true})) /* BUILD500 host throttle final heal na khaye */{_syncSig=_sig;_syncAt=_now;_finalSyncKey=_finalKey}return} /* BUILD493/494 guest drawer final canvas heal, ek baar per turn/sig */
+  if(_finalSync){if(sendToHostQuiet({type:'actions-sync',actions:actions,final:true})) /* BUILD509 final sync QoS1 + summary bhar resend, dropped packet stale canvas na chhode */{_syncSig=_sig;_syncAt=_now}return} /* BUILD493/494 guest drawer final canvas heal, ek baar per turn/sig */
   if(_unchanged){if(sendToHostQuiet({type:'actions-sig-sync',sig:_actionsSig(actions)})){_syncAt=_now}return}
   if(sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_sig;_syncAt=_now}
 },1500);
