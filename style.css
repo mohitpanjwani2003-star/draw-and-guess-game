@@ -4965,3 +4965,33 @@ height:32px!important;min-height:32px!important}}
 and (max-height:749px){
 body:not(.in-lobby) #screen-game #toolbar .swatch{
 height:auto!important;min-height:0!important}}
+
+/* BUILD561 audit definite fixes. Glass purple 20% + blur40 barkarar,
+   Guess bar bilkul untouched, Players/Chat auto height untouched.
+   1) Lobby landscape chat-new BUILD560 column widths se off-centre tha.
+   2) Phone landscape lobby static Guess fold ke neeche cut hota tha —
+      screen height reserve 80->132 (Guess bar khud untouched).
+   3) Lobby sticky Start bar portrait/desktop blur haar raha tha,
+      scroll text 20% bar ke peeche padha jata tha — blur40 wapas.
+   4) Home popup 319->320 width shrink cliff band. */
+@media(max-width:700px) and (orientation:landscape) and (max-height:560px){
+body.in-lobby>.chat-new-btn{
+left:calc(100% - env(safe-area-inset-right) - 6px
+ - clamp(167px,26vw,240px)/2)!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)){
+height:calc(100dvh - 132px - env(safe-area-inset-top)
+ - env(safe-area-inset-bottom))!important}}
+@media(max-width:620px) and (orientation:landscape) and (max-height:560px){
+body.in-lobby>.chat-new-btn{
+left:calc(100% - env(safe-area-inset-right) - 6px
+ - clamp(129px,27vw,167px)/2)!important}}
+@media(max-width:430px) and (orientation:landscape) and (max-height:560px){
+body.in-lobby>.chat-new-btn{
+left:calc(100% - env(safe-area-inset-right) - 6px
+ - clamp(104px,30vw,132px)/2)!important}}
+body.in-lobby #lobbyPanel .lobby-actions{
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+@media(max-width:319px){
+.home-popup,.play-panel{width:min(430px,calc(100% - 24px
+ - env(safe-area-inset-left) - env(safe-area-inset-right)))}}
