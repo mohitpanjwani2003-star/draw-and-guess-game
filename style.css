@@ -339,7 +339,7 @@ input,select,textarea{font-size:16px}
 .game-grid{grid-template-columns:minmax(0,1fr) clamp(220px,34vw,300px);
 grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"canvas chat" "players chat"}
 .canvas-panel{grid-area:canvas}.players-panel{grid-area:players}.chat-panel{grid-area:chat}
-canvas#board{width:min(100%,calc((100dvh - 230px)*4/3))}
+canvas#board{width:min(100%,calc((100dvh - 185px)*4/3))}
 .players-list{flex-direction:row;overflow-x:auto;overflow-y:hidden}
 .player-row{flex:none;min-width:150px}
 .toolbar{margin-top:5px}.swatch{height:20px}}
