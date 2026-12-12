@@ -5365,8 +5365,7 @@ function renderOverlay(s){
      backdrop-filter fixed overlay ko panel tak seemit kar deta tha,
      short height par Play Again clip ho raha tha. Podium par overlay
      body me, baaki phases me wapas canvasWrap me. */
-  if(s.phase==='podium'){if(ov.parentElement!==document.body)document.body.appendChild(ov)}
-  else if(ov.parentElement===document.body){const _cw=$('canvasWrap');if(_cw)_cw.appendChild(ov)}
+  if(ov.parentElement!==document.body)document.body.appendChild(ov) /* BUILD 431 choose/summary bhi full-screen, panel me kata nahi */
   const _dr0=s.players.find(p=>p.id===s.drawerId);const osig=s.phase+'|'+(isHost?'H':'G')+'|'+(isMirrorTab?'M':'')+myId+'|'+s.drawerId+'|' /* BUILD 328 mirror flip par stale choose buttons */+(_dr0?_dr0.name+'/'+(_dr0.avatar?_dr0.avatar.style+'/'+(_dr0.avatar.photo?_dr0.avatar.photo.length+_dr0.avatar.photo.slice(-16):''):''):'')+'|' /* BUILD 306 choosing par drawer name/avatar badle to overlay stale rehta tha */+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score+':'+(p.connected!==false?1:0)+':'+p.name+':'+(p.avatar?p.avatar.style:'')).join(',')+'|'+JSON.stringify(s.turnPoints||{})+'|'+(s._waitReconnect||'')+'|'+(s.turnEndReason||'')+'|'+JSON.stringify(s.podiumSnapshot||null)+'|'+JSON.stringify(s._tpSettled||{})+'|'+s.players.map(p=>p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-16):0).join(',') /* BUILD 420 podium photo/snapshot/settled badle par overlay stale */ /* BUILD 408 wait-reconnect line signature me nahi thi, summary frozen lagta tha */ /* BUILD 318 podium rename/avatar/points stale nahi */ /* BUILD 286: connected badle to podium re-render */;
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
@@ -6148,12 +6147,12 @@ document.addEventListener('visibilitychange',()=>{
   /* screen-switch buttons: click se ?test= badalta hai, sirf test mode me */
   var nav=document.createElement('div');
   nav.setAttribute('aria-label','Test screens');
-  nav.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:96vw;background:rgba(0,0,0,.55);padding:5px;border-radius:14px';
+  nav.className='test-nav';nav.style.cssText='position:fixed;top:4px;left:6px;right:6px;z-index:9999;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:4px;justify-content:flex-start;background:rgba(0,0,0,.55);padding:4px;border-radius:999px';
   VIEWS.forEach(function(v){
     var b=document.createElement('button');
     b.type='button';
     b.textContent=v.charAt(0).toUpperCase()+v.slice(1);
-    b.style.cssText='border:0;cursor:pointer;font:700 11px system-ui;padding:4px 8px;border-radius:999px;color:'+(v===view?'#1a1a2e':'#fff')+';background:'+(v===view?'#ffd93d':'rgba(255,255,255,.18)');
+    b.style.cssText='flex:none;border:0;cursor:pointer;font:700 11px system-ui;padding:3px 8px;min-height:24px;border-radius:999px;color:'+(v===view?'#1a1a2e':'#fff')+';background:'+(v===view?'#ffd93d':'rgba(255,255,255,.18)');
     b.addEventListener('click',function(){
       var u=new URL(location.href);u.searchParams.set('test',v);location.href=u.toString();
     });

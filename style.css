@@ -553,3 +553,86 @@ line-height:1.2;max-width:52vw}
 @media(max-width:700px){
 .canvas-wrap{flex:none;height:min(calc((100vw - 32px)*.75 + 54px),calc(100dvh - 431px));min-height:170px}
 #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-wrap{display:none}}
+
+/* ===== BUILD 431: test bar / canvas fill / lobby / choose / winner / menu ===== */
+/* test bar: 1 row scrollable, content neeche (sirf test mode) */
+.test-nav::-webkit-scrollbar{display:none}
+body.test-mode{padding-top:36px}
+body.test-mode #screen-home{top:36px}
+body.test-mode.on-home .topnav{top:44px}
+body.test-mode .overlay{padding-top:52px}
+body.test-mode .menu-drawer{top:106px}
+body.test-mode #screen-game{height:calc(100dvh - 112px)}
+@media(max-width:700px){body.test-mode #screen-game{height:calc(100dvh - 102px)}}
+/* Menu right cut band: header hamesha viewport ke andar, logo shrink */
+.topnav{box-sizing:border-box;margin-left:auto;margin-right:auto;overflow:visible}
+.logo{min-width:0}.nav-actions{min-width:0}
+@media(max-width:700px){
+.topnav{width:calc(100vw - 12px);max-width:calc(100vw - 12px)}
+#backBtn,#menuBtn{padding:0 8px;font-size:12px}
+.voice-btn{width:38px;height:38px}.logo{font-size:13px}}
+@media(max-width:380px){#backBtn{padding:0 6px}.voice-btn{width:35px}}
+/* canvas panel bhare: rate buttons canvas ke corner par chhote, alag row nahi;
+   toolbar compact taaki canvas ko height mile */
+.canvas-panel{padding:6px}
+.canvas-wrap{gap:0}
+.rate-box{position:absolute;top:6px;right:6px;order:0;z-index:6}
+.rate-box button{min-height:36px;padding:0 10px;font-size:13px;background:rgba(18,14,52,.82)}
+canvas#board{width:min(100cqw,calc(100cqh*4/3));max-height:100%}
+.toolbar{margin-top:6px}
+@media(min-width:701px){
+.palette{grid-template-columns:repeat(26,minmax(0,1fr));gap:3px}
+.swatch{height:22px;min-height:22px}
+.tools-row{margin-top:5px;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tools-row::-webkit-scrollbar{display:none}
+.tool-btn{min-height:38px;padding:0 10px;font-size:14px;flex:none}
+.brush-dot{width:36px;height:36px;flex:none}.tool-label{flex:none}}
+@media(max-width:700px){
+.canvas-wrap{height:min(calc((100vw - 24px)*.75),calc(100dvh - 392px));min-height:190px}
+.swatch{height:22px}.tool-btn{min-height:38px}}
+/* lobby phone: settings 4-col 2 row (Hints akela displaced nahi),
+   Custom words + Start ek frame me; Players/Chat kata nahi */
+@media(max-width:700px){
+#screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+grid-template-rows:minmax(0,1fr) minmax(118px,25dvh)}
+.settings-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.settings-grid label{padding:5px;font-size:9px;letter-spacing:.2px;gap:4px}
+.glass-select-btn{min-height:38px;padding:7px 6px;font-size:13px}
+.lobby-panel{gap:6px;overflow-y:auto}
+.custom-words summary{min-height:34px}
+.lobby-actions{padding:7px}.lobby-actions .big-btn{min-height:44px}
+.lobby-actions .status{font-size:12px}
+.players-panel,.chat-panel{padding:7px;min-width:0}
+.panel-title{font-size:13px;white-space:normal;line-height:1.25}
+.p-avatar{width:28px;height:28px}.p-rank{min-width:16px;font-size:11px}
+.player-row{gap:4px;padding:4px;min-height:42px}
+.p-info{flex:1 1 40px}.p-name{font-size:12px}.p-score{font-size:11px}
+.p-badges{font-size:10px}
+.guess-form{gap:4px}.guess-form input{padding:8px 6px;font-size:15px}
+.guess-form .small-btn{padding:8px 9px;font-size:13px}
+.msg{font-size:12px;padding:5px 7px}}
+@media(max-width:380px){.settings-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.glass-select-btn{font-size:12px;padding:7px 4px}}
+/* choose phone: card full-screen, scrollbar/cut nahi */
+.overlay{justify-content:safe center}
+@media(max-width:700px){
+.overlay{gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.overlay h2{font-size:24px}
+.word-choices{gap:8px;width:min(420px,94vw)}
+.word-choices button{min-height:50px;font-size:17px;padding:11px 16px}
+.refresh-words-btn{min-height:42px}}
+/* winner: empty bottom / points cut band, sab ek frame me */
+.overlay.victory{justify-content:flex-start;overflow-y:auto;gap:6px}
+.victory-actions{margin-top:auto;width:min(480px,94vw)}
+@media(max-width:700px){
+.overlay.victory{padding-top:10px}
+.victory-trophy{font-size:30px}.victory-title{font-size:23px}
+.victory-crown{font-size:20px}.victory-avatar{width:50px;height:50px}
+.victory-name{font-size:18px}.victory-points{font-size:14px}
+.podium-avatar{width:38px;height:38px}.podium-name{font-size:13px}
+.podium-score{font-size:12px}
+.podium-step.rank-1 .podium-block{min-height:46px}
+.podium-step.rank-2 .podium-block{min-height:36px}
+.podium-step.rank-3 .podium-block{min-height:28px}
+.victory-rest{width:min(380px,94vw)}
+.victory-actions .menu-btn{min-height:46px;font-size:16px}}
