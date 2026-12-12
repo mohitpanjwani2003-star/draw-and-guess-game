@@ -4671,3 +4671,34 @@ max-height:calc(28svh + min(4svh,max(0px,(100svh - 750px)*0.34)))!important}
 body:not(.in-lobby) #screen-game .players-list,
 body:not(.in-lobby) #screen-game .chat-box{
 max-height:calc(28svh + min(4svh,max(0px,(100svh - 750px)*0.34)) - 46px)!important}}
+
+/* Layout audit definite fixes: (1) phone landscape in-game chat-new
+   button purane body:not(.in-lobby) rule (specificity zyada) se
+   absolute ho jata tha, baad wala body> fixed rule haar jata tha —
+   page scroll par button viewport ke saath nahi rehta tha, z5 guess
+   ke neeche. Ab fixed+z56 (portrait/lobby jaisa). (2) Lobby
+   landscape rank slot BUILD542 ke body.in-lobby 22px rule se BUILD549
+   ka 28px haar jata tha: "#8▲" ~25-28px, arrow avatar par chadhta
+   tha; <=620 rank hidden wala rule alag property hai, barkarar.
+   (3) Fold portrait <=319 rank slot 18px me "#8▲" ~25px nahi sama
+   raha tha; 26px (baaki portrait jaisa), p-info 280 par ~60px,
+   score/name phir bhi fit. (4) Portrait guesser canvas 749->750
+   height par formula 453px se seedha cap 560 ho jata tha (width
+   641-700 par ~107px jump, space shift); drawer wala ramp guesser
+   par bhi, normal phone <=440 par min(100%) se koi farak nahi.
+   (5) Desktop 1251-1400 badges+likes ke saath score line ellipsis
+   hoti thi (1280 par p-info ~90px, score+likes ~111px); likes wahan
+   hide, points hamesha poora. Glass20 blur40 barkarar, Guess bar
+   untouched, Players/Chat auto height untouched. */
+@media(max-width:700px) and (orientation:landscape){
+body>.chat-new-btn{position:fixed!important;z-index:56!important}}
+@media(orientation:landscape) and (max-height:560px){
+body.in-lobby #screen-game .p-rank{flex:0 0 28px!important;min-width:28px!important}}
+@media(max-width:319px) and (orientation:portrait){
+#screen-game .p-rank{flex:0 0 26px!important;min-width:26px!important}}
+@media(max-width:700px) and (orientation:portrait) and (min-height:750px){
+body:not(.in-lobby) #screen-game:has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,560px,calc((100svh - 200px - 28svh)*4/3
+  + min(107px,max(0px,(100svh - 750px)*0.9))))!important}}
+@media(min-width:1251px) and (max-width:1400px){
+#screen-game .p-likes{display:none!important}}

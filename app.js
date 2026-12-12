@@ -1277,7 +1277,7 @@ function bindMqttHostClient(client){
       });
       if(client._dgMsgBound)return;client._dgMsgBound=true;
       client.on('message',(topic,payload)=>{
-        if(!isHost||!inRoom)return;
+        if(!isHost||!inRoom||!payload||payload.length>8000000)return; /* audit: huge MQTT payload JSON.parse se pehle cap — nakli multi-MB message host phone freeze karta tha (asli actions-sync <=1.5MB) */
         let env=null;try{env=JSON.parse(payload.toString())}catch(e){return}
         if(!env||!env.msg||mqttSeen(env.mid))return;
         if(topic===mqttBase()+'/host'){handleHostHeartbeat(env.msg);return}
@@ -1370,6 +1370,7 @@ function startMqttGuest(force){
       });
       if(client._dgMsgBound)return;client._dgMsgBound=true;
       client.on('message',(topic,payload)=>{
+        if(!payload||payload.length>8000000)return; /* audit: huge MQTT payload parse se pehle cap (asli host-migrate isse chhota) */
         let env=null;try{env=JSON.parse(payload.toString())}catch(e){return}
         if(!env||!env.msg||mqttSeen(env.mid))return;
         if(topic===_gBase+'/host'){handleHostHeartbeat(env.msg);return}
@@ -1557,7 +1558,7 @@ function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 rest
       if(client._dgProbeBound)return;client._dgProbeBound=true;
       client.on('message',(topic,payload)=>{
         try{
-          if(done||topic!==base+'/host')return; /* BUILD495 to-host forged heartbeat knownHostEpoch poison band; audit: probe clients host banne ke baad bhi handler zinda tha, to-host/host suffix se epoch poison hota tha */
+          if(done||topic!==base+'/host'||!payload||payload.length>65536)return; /* audit: heartbeat chhota hota hai, huge retained payload parse band */ /* BUILD495 to-host forged heartbeat knownHostEpoch poison band; audit: probe clients host banne ke baad bhi handler zinda tha, to-host/host suffix se epoch poison hota tha */
           const env=JSON.parse(payload.toString());
           const m=env&&env.msg;
           if(m&&m.type==='host-heartbeat'&&m.instanceId!==myInstanceId&&isFinite(Number(m.ts))&&Date.now()-Number(m.ts)<20000&&Number(m.ts)<=Date.now()+5000&& /* audit: future-ts retained heartbeat dead room ko existent dikhati thi */
@@ -2269,9 +2270,11 @@ function quickPlay(){
         if(client._dgQuickBound)return;client._dgQuickBound=true;
         client.on('message',(topic,payload)=>{
           try{
+            if(!payload||payload.length>65536)return; /* audit: public announce chhota hota hai, huge payload parse band */
             const r=JSON.parse(payload.toString());
             if(r&&r.roomCode){
               const _code=normalizeShortCode(r.roomCode),_prev=found.get(_code);
+              if(!_prev&&found.size>=64&&validRoom(r)){const _bad=[...found.entries()].find(([,v])=>!validRoom(v));found.delete(_bad?_bad[0]:found.keys().next().value)} /* audit: 64 nakli/stale announce pehle bhar jayein to asli fresh room map me ghus hi nahi pata tha, QP solo room bana leta tha */
               if((_prev&&(r.ts||0)>(_prev.ts||0))||(!_prev&&found.size<64))found.set(_code,r); /* audit: nakli public announce flood se found map search bhar bina cap badhta tha */ /* BUILD 406 stale retained announce fresh ko overwrite karke QP solo room banata tha */
               /* Fresh valid room mila: dusre broker se behtar (zyada
                  players wala) room aane ke liye chhota grace, phir join.
@@ -2357,7 +2360,7 @@ function hostOnData(conn,data){
   if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
   if(data.type==='join'){
     const _jn=Date.now();if(conn._playerId&&conn._lastJoinAt&&_jn-conn._lastJoinAt<900&&!(data.confirm===true&&conn._lastConfirmAt!==conn._lastJoinAt))return;conn._lastJoinAt=_jn;if(data.confirm===true)conn._lastConfirmAt=_jn; /* BUILD534 confirm flag se join flood bypass band, asli confirm-join ek baar throttle paar */ /* BUILD513 join-resend flood */
-    const code=normalizeShortCode(data.friendCode);
+    const code=(typeof data.friendCode==='string'&&/^[A-Za-z0-9]{5}$/.test(data.friendCode))?normalizeShortCode(data.friendCode):''; /* audit: lamba/malformed friendCode truncate hokar dusre player/creator ke UID se takra jata tha, asli client hamesha exact 5-char UID bhejta hai */
     const _legacyKick=normalizeShortCode(data.legacyCode);
     if(code!==normalizeShortCode(state.creatorCode||'')&&(kickedKeys.has(code)||(_legacyKick&&kickedKeys.has(_legacyKick))||kickedKeys.has(conn.peer))){try{conn.send({type:'rejected',reasonCode:'removed',reason:'You were removed from this room'}) /* BUILD544 creator apne room se ban nahi hoga, reclaim hamesha */ /* BUILD 405 */}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return} /* BUILD 299; audit: purane letter-UID par kick hua player naye numeric UID+legacyCode se ban evade kar leta tha */
     const validCode=isShortCode(code)?code:'';
@@ -2619,6 +2622,7 @@ function hostOnData(conn,data){
     conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */);
     {const _np=playerById(conn.peer);if(_np&&_deferJoin)_np._pendingProfile={name:String(data.name||_joinName).slice(0,16),avatar:cleanAvatar(data.avatar)}; /* BUILD 412 */
      if(_np&&secretRevealKeys.has(_np.friendCode||_np.id))sendSecretTo(_np);}
+    recheckKickVotes(); /* audit: vote-kick target leave karke nayi row se rejoin kare to threshold pura hone par bhi kick fire hi nahi hota tha (recheck sirf grace-revive par tha) — BUILD546 friendCode votes ka evade yahi se band */
     return;
   }
   const p=playerById(conn._playerId||conn.peer);if(!p)return;
@@ -2651,11 +2655,11 @@ function hostOnData(conn,data){
   else if(data.type==='refreshWords'){if(!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0))))refreshWords(p)} /* audit: delayed refresh agle turn ka refresh na jalaye */ /* BUILD482 */
   else if(data.type==='action'&&!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt)){ /* BUILD513 drawer action flood budget: human/6789 se bahut upar, script flood phone freeze karta tha */
     const _an=Date.now();if(!p._actWin||_an-p._actWin>=1000){p._actWin=_an;p._actMsgs=0;p._actPts=0}
-    const _ak=data.action&&data.action.kind;const _ap=data.action&&Array.isArray(data.action.pts)?data.action.pts.length:((_ak==='fill'||_ak==='clear'||_ak==='undo'||_ak==='redo')?3000:2); /* BUILD546 fill/clear/undo/redo full-canvas redraw flood: 300/s ki jagah ~10/s bucket */
+    const _ak=data.action&&data.action.kind;const _ap=data.action&&Array.isArray(data.action.pts)?data.action.pts.length:((_ak==='fill'||_ak==='clear'||_ak==='undo'||_ak==='redo'||_ak==='undo-bp'||_ak==='image')?3000:2); /* BUILD546 fill/clear/undo/redo full-canvas redraw flood: 300/s ki jagah ~10/s bucket; audit: undo-bp/image bhi full redraw/drawImage+relay hai, bucket se bahar 300/s flood chalta tha */
     if(++p._actMsgs>300||(p._actPts+=_ap)>30000)return;
     applyAction(data.action,true)} /* BUILD488 expiry ke baad canvas change band */ /* BUILD482 mirror canvas hijack band */
   else if(data.type==='request-actions'){const _ra=Date.now();if(p._reqActAt&&_ra-p._reqActAt<2000)return;p._reqActAt=_ra; /* BUILD 415 full-canvas resend spam throttle */ try{conn.send({type:'actions',actions:actions,seq:++actionsSeq, /* BUILD 413 same seq = guest dedupe heal drop kar deta tha, canvas hamesha desync */heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
-  else if(data.type==='actions-sig-sync'&&!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000)) /* BUILD491 */{if(data.sig!==_actionsSig(actions)){try{conn.send({type:'request-actions-sync'})}catch(e){}}} /* BUILD 411 guest drawer unchanged sig match = relay band */
+  else if(data.type==='actions-sig-sync'&&!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000)) /* BUILD491 */{const _ssn=Date.now();if(p._sigSyncAt&&_ssn-p._sigSyncAt<1000)return;p._sigSyncAt=_ssn; /* audit: sig-sync flood har packet par poora canvas hash + reply karata tha, legit drawer 1.5s par bhejta hai */ if(data.sig!==_actionsSig(actions)){try{conn.send({type:'request-actions-sync'})}catch(e){}}} /* BUILD 411 guest drawer unchanged sig match = relay band */
   else if(data.type==='actions-sync'&&!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))&&!(state&&state._creatorReclaiming)&&state.drawerId===p.id&&(state.phase==='drawing'||state.phase==='turnEnd')&&(!state.endsAt||Date.now()<=state.endsAt+1000)&&Array.isArray(data.actions)) /* BUILD491 */{ /* BUILD482 mirror full-canvas replace band */
     /* Drawer ke individual stroke messages transport par gir jayein to
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
@@ -2691,7 +2695,7 @@ function hostOnData(conn,data){
     if(p._profAt&&_now2-p._profAt<1000){clearTimeout(p._profTimer);p._profTimer=setTimeout(_applyProf,1050-(_now2-p._profAt));return} /* BUILD 405 throttle par latest profile queue, permanent desync band */
     clearTimeout(p._profTimer);_applyProf()} /* BUILD482 queued purana profile naye immediate profile ko overwrite karta tha */
   else if(data.type==='rate'){if(!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0))))handleRate(p,data.up)} /* audit: delayed like/dislike agle drawer ko na lage */ /* BUILD 477 mirror host rate hijack band */
-  else if(data.type==='votekick'){if(!conn._mirror){const _vkOk=handleVoteKick(p,data.targetId);sendTo(p.id,{type:'votekick-ack',ok:_vkOk===true,reason:typeof _vkOk==='string'?_vkOk:undefined},conn)}} /* BUILD495 duplicate vote false-success band */ /* BUILD 477 mirror direct kick band */
+  else if(data.type==='votekick'){if(!conn._mirror){const _vkn=Date.now();if(p._vkAt&&_vkn-p._vkAt<800)return;p._vkAt=_vkn; /* audit: votekick flood har packet par scan+ack karata tha, asli vote profile se ek baar aata hai */ const _vkOk=handleVoteKick(p,data.targetId);sendTo(p.id,{type:'votekick-ack',ok:_vkOk===true,reason:typeof _vkOk==='string'?_vkOk:undefined},conn)}} /* BUILD495 duplicate vote false-success band */ /* BUILD 477 mirror direct kick band */
 }
 function hostOnLeave(id,immediate){
   if(!state||!playerById(id))return;
@@ -3263,15 +3267,23 @@ function allGuessed(){
   return guessers.length>0&&guessers.every(p=>state.guessed.includes(p.id));
 }
 function armAllGuessedGrace(){ /* BUILD495 restore/rejoin par 12s grace kho jata tha, turn full timer atka */
-  if(!isHost||!state||state.phase!=='drawing'||!allGuessed())return;
-  if(!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))return;
+  if(!isHost||!state||state.phase!=='drawing')return;
+  /* audit: saare guesser disconnect ho jayein (promote/reclaim ke baad
+     sab connected=false) to allGuessed() false rehta tha, grace arm hi
+     nahi hoti thi aur drawer akela poora draw-time atka rehta tha.
+     Connected guesser ek bhi na ho + disconnected guesser row ho to
+     wahi 12s reconnect grace chalao. */
+  const _noConnGuesser=!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false);
+  const _discGuesser=state.players.some(x=>x.id!==state.drawerId&&x.connected===false);
+  if(!allGuessed()&&!(_noConnGuesser&&_discGuesser))return;
+  if(allGuessed()&&!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))return;
   if(state._allGuessedTimer)return; /* audit: pending timer hi deadline ka malik hai — broadcast deadline ke baad aaye to grace dobara 12s na badhe */
   const _now=Date.now();
   if(state._allGuessedDeadline&&state._allGuessedDeadline<=_now){endTurn();return} /* BUILD500 grace deadline guzar chuka (restore/timer khoya) to dobara poora 12s nahi, turn turant khatam */
   const _remain=state._allGuessedDeadline?Math.min(12000,state._allGuessedDeadline-_now):0;
   const _delay=_remain>0?_remain:12000; /* audit: restore par deadline future tha par timer kho chuka tha — purana code return karke kabhi arm hi nahi karta tha */
   const _ts=state.turnSeq,_st=state;state._allGuessedDeadline=_now+_delay;
-  state._allGuessedTimer=setTimeout(()=>{_st._allGuessedTimer=null;if(isHost&&state===_st&&state.phase==='drawing'&&state.turnSeq===_ts&&Date.now()>=state._allGuessedDeadline-50&&allGuessed())endTurn();else _st._allGuessedDeadline=null /* audit: grace timer bina endTurn fire ho (guesser wapas aaya, guess nahi kiya) to purani deadline stale rehkar agle disconnect/sahi-guess par turn turant kaat deti thi, 12s grace milta hi nahi tha */},_delay);
+  state._allGuessedTimer=setTimeout(()=>{_st._allGuessedTimer=null;if(isHost&&state===_st&&state.phase==='drawing'&&state.turnSeq===_ts&&Date.now()>=state._allGuessedDeadline-50&&(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn();else _st._allGuessedDeadline=null /* audit: grace timer bina endTurn fire ho (guesser wapas aaya, guess nahi kiya) to purani deadline stale rehkar agle disconnect/sahi-guess par turn turant kaat deti thi, 12s grace milta hi nahi tha */},_delay);
 }
 /* BUILD 332 Skribbl jaisa point system (Mohit):
    Guesser: time bacha + order — pehla guesser max 500, der se guess kam.
@@ -3886,7 +3898,7 @@ function guestOnData(data,conn){
   } /* state/tick/action/actions pong unke epoch/seq guard ke baad neeche */
   if(data.type==='ping'){const _pn=Date.now();if(conn&&conn._pongAt&&_pn-conn._pongAt<2000)return;if(conn)conn._pongAt=_pn;const _c=(conn&&conn.open)?conn:hostConn;if(_c&&_c.open)try{_c.send({type:'pong'})}catch(e){}return} /* BUILD546 guest pong flood band */
   if(data.type==='pong'){lastHostPong=Date.now();return}
-  if(data.type==='rejoin'){const _c=(conn&&conn.open&&conn._sendJoin)?conn:hostConn;if(_c&&_c._sendJoin)_c._sendJoin(true);return} /* BUILD 338 */
+  if(data.type==='rejoin'){const _rjn=Date.now();if(window._rejoinAt&&_rjn-window._rejoinAt<2000)return;window._rejoinAt=_rjn; /* audit: rejoin flood guest se join flood karata tha */ const _c=(conn&&conn.open&&conn._sendJoin)?conn:hostConn;if(_c&&_c._sendJoin)_c._sendJoin(true);return} /* BUILD 338 */
   if(data.type==='tick'){if(isFinite(Number(data.seq))&&Number(data.seq)>0&&Number(data.seq)<lastStateSeq)return; /* audit: stale tick host-zinda nahi */ lastHostPong=Date.now();if(hostLostSince)cancelHostLost();window._lastTickAt=Date.now(); /* BUILD 310 tick lastStateAt fresh rakhta tha, lost-state heal fire nahi hota tha */
     if(state){const _tl=isFinite(Number(data.timeLeft))?Math.min(300,Math.max(0,Math.round(Number(data.timeLeft)))):state.timeLeft;state.timeLeft=_tl;$('timerText').textContent=_tl; /* audit: tick timeLeft object/string timer+state poison karta tha */
       timerTickSound(_tl,data.phase||state.phase); /* BUILD 378 guest purani phase ka tick bajata tha */
@@ -3975,8 +3987,8 @@ function guestOnData(data,conn){
     const _asq=isFinite(Number(data.seq))?Math.max(0,Number(data.seq)):0;if(_asq&&(_asq<=lastActionsSeq||_asq>lastActionsSeq+1000000))return; /* audit: huge canvas seq jump ke baad asal strokes drop */ lastHostPong=Date.now();if(hostLostSince)cancelHostLost();
     if(_asq)lastActionsSeq=_asq; /* audit: string seq lastActionsSeq poison, stale stroke hamesha accept */
     if(isMirrorTab||!(state&&state.drawerId===myId))applyAction(data.action,false)}
-  else if(data.type==='actions-sig'){if(state&&state.phase==='drawing'&&state.drawerId!==myId&&data.sig!==_actionsSig(actions))sendToHostQuiet({type:'request-actions'})} /* BUILD 411 mismatch par hi full canvas */
-  else if(data.type==='request-actions-sync'){if(typeof canDraw==='function'&&canDraw()&&sendToHostQuiet({type:'actions-sync',actions:actions,gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0})){_syncSig=_syncSigOf(actions);_syncAt=Date.now()}} /* BUILD 470 ek hi sig helper */
+  else if(data.type==='actions-sig'){const _asn=Date.now();if(window._actSigAt&&_asn-window._actSigAt<1000)return;window._actSigAt=_asn; /* audit: actions-sig flood har packet par poora canvas hash karata tha */ if(state&&state.phase==='drawing'&&state.drawerId!==myId&&data.sig!==_actionsSig(actions))sendToHostQuiet({type:'request-actions'})} /* BUILD 411 mismatch par hi full canvas */
+  else if(data.type==='request-actions-sync'){const _rsn=Date.now();if(window._reqSyncAt&&_rsn-window._reqSyncAt<1000)return;window._reqSyncAt=_rsn; /* audit: request flood drawer se har packet par poora canvas upload karata tha, asli sig-sync 1.5s cycle hai */ if(typeof canDraw==='function'&&canDraw()&&sendToHostQuiet({type:'actions-sync',actions:actions,gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0})){_syncSig=_syncSigOf(actions);_syncAt=Date.now()}} /* BUILD 470 ek hi sig helper */
   else if(data.type==='actions'){
     const _asq=isFinite(Number(data.seq))?Math.max(0,Number(data.seq)):0;if(_asq&&(_asq<=lastActionsSeq||_asq>lastActionsSeq+1000000))return; /* audit: huge canvas seq jump ke baad asal strokes drop */ lastHostPong=Date.now();if(hostLostSince)cancelHostLost();
     if(_asq)lastActionsSeq=_asq; /* audit: string seq lastActionsSeq poison, stale stroke hamesha accept */
