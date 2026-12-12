@@ -2475,7 +2475,7 @@ function hostOnData(conn,data){
       return;
     }
     if(state._creatorReclaiming&&creatorMigratePayload)return; /* BUILD522 freeze me naya join snapshot rollback se row kho deta tha; join-resend promote/timeout ke baad chalega */
-    if(validCode&&_hostRow&&(normalizeShortCode(_hostRow.friendCode)===validCode||_mirrorJoin)){
+    if(validCode&&_hostRow&&(normalizeShortCode(_hostRow.friendCode)===validCode||_mirrorJoin||(data.mirror===true&&state.players.some(x=>normalizeShortCode(x.friendCode)===validCode)))){ /* BUILD566 successor-host ki mirror tab creator-reclaim ke baad row claim karke primary tab ko already-open lock-out kar deti thi — mirror hamesha spectator, row primary ki */
       const _crRow=state.players.find(x=>normalizeShortCode(x.friendCode)===validCode);conn._playerId=_crRow?_crRow.id:conn.peer; /* BUILD558 successor-host mirror guess/secret successor row par score na kare */conn._mirror=true;conn._mirrorSession=String(data.sessionId||'').slice(0,64); /* BUILD536 */
       try{conn.send({type:'joined'})}catch(e){}
       /* BUILD 204: ye tab asal host nahi, sirf same UID wala join hai.
@@ -3191,7 +3191,7 @@ function handleGuess(p,text,replyConn){
      likhne wale ko SIRF usi ki screen par current word private dikhega.
      Code wali line chat me broadcast NAHI hoti, word kisi aur ko
      nahi jata (sanitizedState guessers se word pehle hi chhupata hai). */
-  const _norm=_guessNorm(text).replace(/^(the|a|an) /,''); /* BUILD 477 'the 12345' broadcast ho jata tha */
+  const _norm=_gSecret; /* BUILD566 double-article 'the the 12345'/'the a 6789' host toggle miss karke chat broadcast ho jata tha, client double-strip se desync — _gSecret hi dono toggle ka norm hai */
   if(_norm==='12345'||_norm.replace(/ /g,'')==='12345'||_norm==='one two three four five'){
     /* Toggle: pehli baar ON, dobara likhne par OFF. Dono haal me code
        chat me broadcast nahi hota, asar sirf likhne wale ki screen par. */
