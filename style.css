@@ -5197,3 +5197,84 @@ max-width:var(--bs)!important;max-height:var(--bs)!important}}
 #screen-game #toolbar .brush-row{
 gap:clamp(6px,calc(6px + (100vw - 520px)*.08),14px)!important}}
 body.on-home .topnav{right:calc(10px + env(safe-area-inset-right))}
+
+/* BUILD565 layout audit definite fixes.
+   1) Lobby landscape 901-1100 settings height 560->561 par 4->2
+      columns (+87px jump), side columns bhi ek step me badal jate
+      the. Constant 3 columns (tile ~140px, Portuguese fit, panel
+      scroll + sticky Start) + side columns 561-640 ramp.
+   2) 561px ramp adhoora tha: lobby head/gaps/tile padding/label
+      ab bhi jump karte the (~35-55px). Ramp pura kiya.
+   3) Brush/current-colour landscape 520->521 par 22->28 cliff
+      (gap ramp tha, circles nahi) + inner dots jump. Ramp.
+   4) Home menu drawer right safe-area miss (topnav fix tha, drawer
+      nahi) — notch ke neeche ja sakta tha.
+   5) Brush/current-colour portrait 319->320 tall height par
+      30->36 cliff. Ramp.
+   6) Winner/profile avatar 700->701 jump (podium 44->56, big
+      84->110, victory asal 84->92). Ramp.
+   Glass20 blur40 same, Guess bar bilkul untouched,
+   Players/Chat auto height untouched. */
+@media(min-width:901px) and (max-width:1100px) and (orientation:landscape){
+#lobbyPanel .settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(min-width:901px) and (max-width:1100px) and (orientation:landscape)
+and (min-height:561px) and (max-height:640px){
+body.in-lobby #screen-game .game-grid{grid-template-columns:
+calc(clamp(167px,26vw,240px) + (clamp(190px,20vw,230px) - clamp(167px,26vw,240px))*((100svh - 560px)/80px))
+minmax(0,1fr)
+calc(clamp(167px,26vw,240px) + (clamp(260px,27vw,310px) - clamp(167px,26vw,240px))*((100svh - 560px)/80px))!important}}
+@media(orientation:landscape) and (min-height:561px) and (max-height:640px){
+#lobbyPanel .settings-grid{gap:clamp(3px,calc(3px + (100svh - 560px)*.05),7px)!important}
+#lobbyPanel .lobby-share-row{gap:clamp(5px,calc(5px + (100svh - 560px)*.0375),8px)!important}
+}
+@media(orientation:landscape) and (min-width:701px)
+and (min-height:561px) and (max-height:640px){
+#lobbyPanel .lobby-head h2{font-size:calc(15px + (clamp(20px,3vw,28px) - 15px)*((100svh - 560px)/80px))!important}
+#lobbyPanel .lobby-room-code{font-size:clamp(11px,calc(11px + (100svh - 560px)*.0625),16px)!important;
+padding-block:clamp(2px,calc(2px + (100svh - 560px)*.0625),7px)!important}}
+@media(orientation:landscape) and (max-width:700px)
+and (min-height:561px) and (max-height:640px){
+/* <=700 asal base h2 16px (max-height680 rule), code 12px/pad4 —
+   upar wala >=701 ramp yahan 640 par overshoot karke 641 par
+   ulta cliff banata, isliye alag chhota ramp */
+#lobbyPanel .lobby-head h2{font-size:calc(15px + (100svh - 560px)*.0125)!important}
+#lobbyPanel .lobby-room-code{font-size:clamp(11px,calc(11px + (100svh - 560px)*.0125),12px)!important;
+padding-block:clamp(2px,calc(2px + (100svh - 560px)*.025),4px)!important}}
+@media(orientation:landscape) and (min-width:701px)
+and (min-height:561px) and (max-height:640px){
+body.in-lobby #lobbyPanel{gap:clamp(3px,calc(3px + (100svh - 560px)*.05),7px)!important}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
+padding-block:clamp(2px,calc(2px + (100svh - 560px)*.05),6px)!important;
+padding-inline:clamp(3px,calc(3px + (100svh - 560px)*.05),7px)!important;
+gap:clamp(0px,calc((100svh - 560px)*.075),6px)!important}
+#lobbyPanel .settings-grid .set-label{font-size:clamp(8px,calc(8px + (100svh - 560px)*.05),12px)!important}}
+@media(orientation:landscape) and (max-width:700px)
+and (min-height:561px) and (max-height:640px){
+body.in-lobby #lobbyPanel{gap:clamp(3px,calc(3px + (100svh - 560px)*.025),5px)!important}}
+@media(orientation:landscape) and (min-width:521px) and (max-width:620px){
+#screen-game #toolbar .brush-dot,#screen-game #toolbar .brush-row .current-colour{
+--bs:clamp(22px,calc(22px + (100vw - 520px)*.06),28px);
+width:var(--bs)!important;height:var(--bs)!important;
+min-width:var(--bs)!important;min-height:var(--bs)!important;
+max-width:var(--bs)!important;max-height:var(--bs)!important}
+#screen-game #brushSizes .brush-dot:nth-child(1) i{width:calc(4px + (var(--bs) - 22px)/6)!important;height:calc(4px + (var(--bs) - 22px)/6)!important}
+#screen-game #brushSizes .brush-dot:nth-child(2) i{width:calc(6px + (var(--bs) - 22px)/6)!important;height:calc(6px + (var(--bs) - 22px)/6)!important}
+#screen-game #brushSizes .brush-dot:nth-child(3) i{width:calc(8px + (var(--bs) - 22px)/6)!important;height:calc(8px + (var(--bs) - 22px)/6)!important}
+#screen-game #brushSizes .brush-dot:nth-child(4) i{width:calc(11px + (var(--bs) - 22px)*.667)!important;height:calc(11px + (var(--bs) - 22px)*.667)!important}
+#screen-game #brushSizes .brush-dot:nth-child(5) i{width:calc(16px + (var(--bs) - 22px))!important;height:calc(16px + (var(--bs) - 22px))!important}}
+body.on-home .menu-drawer{right:calc(12px + env(safe-area-inset-right))}
+@media(min-width:320px) and (max-width:370px) and (orientation:portrait)
+and (min-height:851px){
+body:not(.in-lobby) #screen-game #toolbar .brush-dot,
+body:not(.in-lobby) #screen-game #toolbar .current-colour{
+--bs:clamp(30px,calc(30px + (100vw - 319px)*.118),36px);
+width:var(--bs)!important;height:var(--bs)!important;
+min-width:var(--bs)!important;min-height:var(--bs)!important;
+max-width:var(--bs)!important;max-height:var(--bs)!important}}
+@media(min-width:701px) and (max-width:800px){
+.podium-avatar{width:clamp(44px,calc(44px + (100vw - 700px)*.12),56px)!important;
+height:clamp(44px,calc(44px + (100vw - 700px)*.12),56px)!important}
+.avatar-preview.big{width:clamp(84px,calc(84px + (100vw - 700px)*.26),110px)!important;
+height:clamp(84px,calc(84px + (100vw - 700px)*.26),110px)!important}
+.avatar-preview.victory-avatar{width:clamp(84px,calc(84px + (100vw - 700px)*.08),92px)!important;
+height:clamp(84px,calc(84px + (100vw - 700px)*.08),92px)!important}}
