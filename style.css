@@ -4246,3 +4246,39 @@ body:has(#secretWordBanner:not(.hidden)) .blueprint-bar{top:96px!important}
 body:has(#secretWordBanner:not(.hidden)) #connStatus{
 left:auto;right:calc(8px + env(safe-area-inset-right));transform:none;
 max-width:min(44vw,240px);text-align:center}
+
+/* BUILD538 checker landscape joining Cancel/Guess fold ke andar,
+   toolbar double-glass band, desktop badges naam na squeeze karein,
+   phone lamba naam fit, home footer/chip overlap band.
+   Glass purple 20% + blur40, Guess bar untouched, Players/Chat
+   height auto phone-height hisaab se. */
+@media(orientation:landscape) and (max-height:560px){
+body:has(#joiningPanel:not(.hidden)) main{padding-bottom:0}
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)){
+height:calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+min-height:0!important;padding-bottom:0!important;gap:6px}
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)) .game-top{padding:5px 8px}
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)) .game-grid{flex:1 1 auto;min-height:0}
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)) .canvas-panel{min-height:0;padding:6px!important}
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)) .chat-panel{min-height:0!important}
+#joiningPanel{padding:8px 14px;gap:5px;justify-content:safe center;overflow-y:auto}
+#joiningPanel h2{margin:0;font-size:19px;line-height:1.15}
+#joiningPanel .status{margin:0;min-height:0;font-size:13px;line-height:1.3}
+#joiningPanel .big-btn{flex:none;min-height:44px;margin:0}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:900px){
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)) .game-grid{grid-template-rows:minmax(0,1fr) auto!important}}
+@media(orientation:landscape) and (max-height:560px) and (min-width:901px){
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)) .game-grid{grid-template-rows:minmax(0,1fr)!important}}
+@media(max-width:700px){#screen-game .toolbar{
+background-color:rgba(255,255,255,.08)!important;
+backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(min-width:1251px){
+#screen-game .p-badges{flex:0 1 auto!important;max-width:40px!important}}
+@media(max-width:430px) and (orientation:portrait){
+#screen-game .players-panel{padding-inline:4px}
+#screen-game .player-row{gap:3px}
+#screen-game .p-name{font-size:11px}}
+@media(max-width:319px) and (orientation:portrait){
+#screen-game .p-name{font-size:10px}}
+@media(max-width:700px) and (orientation:portrait){
+.site-links{max-width:50vw!important}}
