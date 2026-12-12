@@ -6139,13 +6139,13 @@ document.addEventListener('visibilitychange',()=>{
   btn.onclick=function(){
     if(typeof musicVolume==='undefined')return;
     var _on=musicVolume>0&&!(typeof muted!=='undefined'&&muted)&&!(typeof volume!=='undefined'&&volume<=0);
-    if(!_on&&(musicVolume>0||(typeof muted!=='undefined'&&muted)||(typeof volume!=='undefined'&&volume<=0))){ /* BUILD 378 muted+musicVolume=0 par pehla tap jhootha on, dusra tap asal on tha */
+    if(!_on&&(musicVolume>0||(typeof muted!=='undefined'&&muted)||(typeof volume!=='undefined'&&volume<=0))){ /* BUILD 378 muted+musicVolume=0 par pehla tap jhootha on, dusra tap asal on tha */ var _needBeep=(typeof muted!=='undefined'&&muted)||(typeof volume!=='undefined'&&volume<=0); /* BUILD 468 pointerdown beep pehle baj chuka ho to restore par double sound band */
       if(musicVolume<=0){var _pv=+store.get('musicPrevVolume',60);musicVolume=isFinite(_pv)&&_pv>0?Math.min(100,_pv):60;store.set('musicVolume',musicVolume)}
       if(typeof muted!=='undefined'&&muted){muted=false;try{store.set('muted',false);var _mc=document.getElementById('muteInput');if(_mc)_mc.checked=false}catch(e){}try{applyDeafen()}catch(e){}}
       if(typeof volume!=='undefined'&&volume<=0){volume=70;try{store.set('volume',70);var _vi=document.getElementById('volumeInput');if(_vi)_vi.value=70}catch(e){}try{volLabel()}catch(e){}}
       if(document.body.classList.contains('on-home'))startMusic();
       var _mi=document.getElementById('musicInput');if(_mi){_mi.value=musicVolume;_mi.style.setProperty('--fill',musicVolume+'%')} /* BUILD 369 */ var _ml2=document.getElementById('musicLabel');if(_ml2)_ml2.textContent='('+musicVolume+'%)'; /* BUILD 411 unmute-restore par label (0%) stale na rahe */
-      try{buttonSound(btn)}catch(e){} /* BUILD 410 muted/volume-0 se music on par distinct beep gate me dab jata tha */
+      if(_needBeep)try{buttonSound(btn)}catch(e){} /* BUILD 410 muted/volume-0 se music on par distinct beep gate me dab jata tha */
       syncBtn();return;
     }
     if(musicVolume>0){

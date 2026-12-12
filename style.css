@@ -2030,3 +2030,46 @@ body:not(.in-game-screen)>.guess-form{display:none!important}
 #screen-game .canvas-panel:has(>#lobbyPanel:not(.hidden)){overflow:visible!important}
 #lobbyPanel{overflow:visible!important;flex:none!important}
 #screen-game:has(#lobbyPanel:not(.hidden)){height:auto!important}}
+
+/* BUILD 468 audit (layout/glass/avatar/sound): ek glass layer, nested band.
+   - Guess bar (phone, panels ke upar fixed) + toast: texture stretch aur
+     doosra backdrop-blur band — dropdown jaisa purple tint, blur nahi.
+   - Menu drawer chhota hai, texture squeeze hota tha — gradient glass.
+   - Good/Bad + blueprint buttons safed canvas ke upar hain: halka white
+     glass par safed text padha nahi jata tha — purple tint.
+   - Speech bubble dark nested box tha — andar wala halka glass.
+   - Timer box / guess input / slider / checkbox: andar ka doosra box band.
+   - Profile chip artwork ke upar halka white tha, naam ghul jata tha —
+     ek purple glass layer (texture nahi, wide bar hai).
+   - Victory avatar gol frame se bahar square corners nikalte the. */
+@media(max-width:700px){
+body.in-game-screen>.guess-form,body.in-game-screen .guess-form{
+background:rgba(70,52,160,.88)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+.toast{background:rgba(70,52,160,.88)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.menu-drawer{background-image:linear-gradient(145deg,rgba(150,120,235,.20),rgba(90,140,255,.16) 55%,rgba(190,130,235,.18))!important}
+.rate-box button,.blueprint-btn,.qp-cancel,.secret-off-btn{
+background:rgba(88,60,180,.72)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.38)!important;color:#fff!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.qp-cancel{padding:10px 18px;border-radius:999px;font-weight:900}
+.speech,.record-row,.lobby-room-code,.popup-close,.wood-x,
+.avatar-controls button,.brush-dot,.recent-chip{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.timer-box,.guess-form input{
+background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important}
+input[type=range]{background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;padding:8px 0!important}
+input[type=checkbox]{background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;padding:0!important}
+.profile-chip{background:rgba(88,60,180,.45)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.42)!important;color:#fff!important;
+-webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+backdrop-filter:blur(28px) saturate(180%)!important}
+.victory-avatar{overflow:hidden!important;flex:none}
