@@ -6555,3 +6555,120 @@ padding-inline:calc(12px + (100vw - 1100px)*.02)}}
 @media(min-width:320px) and (max-width:370px){
 body.on-home .topnav{
 padding-inline:clamp(0px,calc(4px - (100vw - 320px)*.08),4px)}}
+
+/* BUILD578 layout audit definite fixes (actual-element cascade audit).
+   Glass purple 20% + blur40 barkarar, Guess bar bilkul untouched,
+   Players/Chat height auto. Sab ramp interpolating, endpoints asal.
+   1) Good/Bad icon gayab: W380->381/H430->431 par ::before emoji
+      16px band aur text font ramp 0 se shuru tha — button khaali
+      dikhta tha, phir glyph dheere-dheere banta tha. Ab ::before
+      ulta shrink ramp (16->0) text growth ke saath, min-width
+      quadratic taaki width beech me dip na kare, content centre.
+   2) BUILD577 rate endpoint galat tha: asal >=701 padding-block
+      6 / radius pill(999) / min-width 0 hai (#screen-game wala
+      rule jeet-ta hai), ramp 701-800 padding 6->0, radius
+      21->12, min-width 0->44 karke W800->801 par text shift +
+      corner jump banata tha. Ab asal value wapas, koi drift nahi.
+   3) Set-label portrait: BUILD577 ramp 10 se shuru tha jabki
+      asal <=700 font height hisaab se 8-10 hai (W700->701 par
+      +1-2 jump), aur W800 par 12 se W801 inherited 14 jump tha.
+      Ab start asal height-formula, 801-900 me 12->14 ramp.
+      Custom-words padding ramp 6/8 par khatam tha jabki asal
+      >=801 padding 8/10 hai — endpoint sudhara.
+   4) Victory gap 6->10 (W319->320), victory button min-height/
+      font, word-choices gap 8->10, refresh min-height 42->44,
+      victory button 46->48 (W700->701), settings card padding
+      14->16 (W700->701, short height) — sab ramp.
+   5) Lobby main padding-bottom landscape H640 par 6-8, H641 par
+      seedha 8 jump tha (W<=800). H641-720 ramp.
+   6) Lobby status font landscape W900->901: ramp 12.25-13.5 se
+      inherited 16 jump tha. 901-1000 ramp.
+   7) In-game height reserve landscape: W700 par 68, W701 par 84
+      (topnav/main chrome dono taraf barabar, canvas 16px ekdum
+      shrink), W900->901 par 84->86. Phone side 601-700 aur
+      801-900 ramp — reserve sirf badhta hai, fit kabhi kharab
+      nahi. Test-mode reserve bhi 104/108->122 ramp 601-700. */
+/* 1) rate icon glyph ramp */
+@media(orientation:portrait) and (min-width:381px) and (max-width:430px),
+(orientation:landscape) and (min-height:431px) and (max-height:480px){
+#screen-game .canvas-wrap .rate-box button{
+display:flex;align-items:center;justify-content:center;
+min-width:calc(34px*(1 - var(--rf)*var(--rf)))!important}
+#rateUpBtn::before{content:"👍";line-height:1;
+font-size:calc(16px*(1 - var(--rf)))}
+#rateDownBtn::before{content:"👎";line-height:1;
+font-size:calc(16px*(1 - var(--rf)))}}
+/* 2) rate asal endpoint wapas */
+@media(min-width:701px) and (max-width:800px) and (min-height:431px){
+#screen-game .canvas-wrap .rate-box button{border-radius:999px}}
+@media(min-width:701px) and (max-width:800px) and (min-height:481px){
+#screen-game .canvas-wrap .rate-box button{
+padding-block:6px;min-width:0}}
+/* 3) set-label + custom-words portrait */
+@media(orientation:portrait) and (min-width:701px) and (max-width:800px){
+#lobbyPanel .settings-grid .set-label{
+--sl:calc(clamp(8px,calc(8px + (100svh - 700px)*.025),9px)
++ clamp(0px,calc((100svh - 860px)*.025),1px));
+font-size:calc(var(--sl) + (12px - var(--sl))
+*((100vw - 700px)/100px))!important}
+#lobbyPanel .settings-grid>.custom-words{
+--cwi:calc(clamp(3px,calc(3px + (100svh - 700px)*.075),6px)
++ clamp(0px,calc((100svh - 860px)*.05),2px));
+--cwb:calc(clamp(4px,calc(4px + (100svh - 700px)*.025),5px)
++ clamp(0px,calc((100svh - 860px)*.025),1px));
+padding-inline:calc(var(--cwi) + (10px - var(--cwi))
+*((100vw - 700px)/100px))!important;
+padding-block:calc(var(--cwb) + (8px - var(--cwb))
+*((100vw - 700px)/100px))!important}}
+@media(orientation:portrait) and (min-width:801px) and (max-width:900px){
+#lobbyPanel .settings-grid .set-label{
+font-size:calc(12px + (100vw - 800px)*.02)!important}}
+/* 4) victory / word-choices / refresh / settings card */
+@media(min-width:320px) and (max-width:370px){
+.victory-actions{
+gap:clamp(6px,calc(6px + (100vw - 319px)*.078),10px)}
+.victory-actions .menu-btn{
+min-height:clamp(44px,calc(44px + (100vw - 319px)*.039),46px);
+font-size:clamp(14px,calc(14px + (100vw - 319px)*.039),16px)}}
+@media(min-width:701px) and (max-width:800px){
+.word-choices{gap:calc(8px + (100vw - 700px)*.02)}
+.refresh-words-btn{min-height:calc(42px + (100vw - 700px)*.02)}
+.victory-actions .menu-btn{
+min-height:calc(46px + (100vw - 700px)*.02)}}
+@media(min-width:701px) and (max-width:800px) and (max-height:760px){
+#screen-settings .card{
+padding:calc(14px + (100vw - 700px)*.02)!important}}
+/* 5) lobby main padding-bottom H641 kinara */
+@media(orientation:landscape) and (min-height:641px)
+and (max-height:720px){
+body.in-lobby main{padding-bottom:calc(8px
+- 2px*(1 - clamp(0,calc((100vw - 700px)/100px),1))
+*(1 - (100svh - 640px)/80px))}}
+/* 6) lobby status font W901 kinara */
+@media(orientation:landscape) and (min-width:901px)
+and (max-width:1000px) and (min-height:561px) and (max-height:640px){
+#lobbyPanel .lobby-actions .status{
+--st:calc(11px + (100svh - 560px)*.03125);
+font-size:calc(var(--st) + (16px - var(--st))
+*((100vw - 900px)/100px))}}
+/* 7) in-game / test-mode height reserve ramps */
+@media(orientation:landscape) and (min-width:601px)
+and (max-width:700px) and (min-height:561px){
+body:not(.in-lobby):not(.test-mode) #screen-game{
+height:calc(100svh - 68px - (100vw - 600px)*.16
+- env(safe-area-inset-top))!important}}
+@media(orientation:landscape) and (min-width:801px)
+and (max-width:900px) and (min-height:561px){
+body:not(.in-lobby):not(.test-mode) #screen-game{
+height:calc(100svh - 84px - (100vw - 800px)*.02
+- env(safe-area-inset-top))!important}}
+@media(orientation:landscape) and (min-width:601px)
+and (max-width:700px){
+body.test-mode:not(.in-lobby) #screen-game{
+height:calc(100svh - 104px - (100vw - 600px)*.18
+- env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}}
+@media(orientation:portrait) and (min-width:601px)
+and (max-width:700px){
+body.test-mode:not(.in-lobby) #screen-game{
+height:calc(100svh - 108px - (100vw - 600px)*.14
+- env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}}
