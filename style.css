@@ -4624,3 +4624,15 @@ background-color:rgba(88,60,180,.20)!important}}
 @media(min-width:701px) and (max-width:765px){
 #screen-game .hint-box{min-height:48px;display:flex;
 flex-direction:column;justify-content:center}}
+
+/* BUILD548: BUILD547 canvas rule specificity me haar raha tha
+   (:has(#toolbar) 2-ID). Toolbar variants ke barabar specificity:
+   drawer 300 / guesser 200 reserve waisa hi, secret banner par
+   bhi wahi (space shift band), floor 220px crush band. */
+@media(max-width:700px) and (orientation:portrait) and (max-height:749px){
+body:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap,
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,max(220px,calc((100svh - 300px - 28svh)*4/3)))!important}
+body:not(.in-lobby) #screen-game:has(#toolbar.hidden) .canvas-wrap,
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,max(220px,calc((100svh - 200px - 28svh)*4/3)))!important}}
