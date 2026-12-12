@@ -4636,3 +4636,38 @@ width:min(100%,max(220px,calc((100svh - 300px - 28svh)*4/3)))!important}
 body:not(.in-lobby) #screen-game:has(#toolbar.hidden) .canvas-wrap,
 body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar.hidden) .canvas-wrap{
 width:min(100%,max(220px,calc((100svh - 200px - 28svh)*4/3)))!important}}
+
+/* BUILD549 layout audit definite fixes.
+   1) Lobby landscape <=620 player name/points clip: BUILD545 columns
+   132/104px par p-info 22-59px hi bachta tha. Rank lobby me chhupa
+   (avatar/name/points ko jagah), columns chaade — p-info >=60px.
+   2) In-game landscape <=700 chat fixed-px min-height floor hata,
+   Players/Chat dono auto height phone-height hisaab se.
+   3) Landscape rank slot 22px me "#8" + arrow nahi aata tha, 28px
+   wapas + strip row 6px chaudi taaki naam ki jagah na ghate.
+   4) Portrait drawer canvas/panel 749->750px height par ~98px jump
+   karta tha, ab formula boundary par continuous ramp hai.
+   Glass20 blur40 same, Guess bar bilkul untouched. */
+@media(orientation:landscape) and (max-height:560px) and (max-width:620px){
+body.in-lobby #screen-game .game-grid{grid-template-columns:clamp(148px,26vw,168px) minmax(0,1fr) clamp(148px,26vw,168px)!important}
+body.in-lobby #screen-game .p-rank{display:none!important}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:430px){
+body.in-lobby #screen-game .game-grid{grid-template-columns:clamp(124px,34vw,148px) minmax(0,1fr) clamp(124px,34vw,148px)!important}}
+@media(max-width:700px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .chat-panel,
+body:not(.in-lobby) #screen-game .players-panel{min-height:0!important}
+body:not(.in-lobby) #screen-game .player-row{flex:0 0 202px;width:202px}
+#screen-game .p-rank{flex:0 0 28px!important;min-width:28px!important}}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .player-row{flex:0 0 216px;width:216px}
+#screen-game .p-rank{flex:0 0 28px!important;min-width:28px!important}}
+@media(max-width:700px) and (orientation:portrait) and (min-height:750px){
+body:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 300px - 28svh)*4/3
+ - min(120px,max(0px,(100svh - 750px)*1.2))))!important}
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{
+max-height:calc(28svh + min(4svh,max(0px,(100svh - 750px)*0.34)))!important}
+body:not(.in-lobby) #screen-game .players-list,
+body:not(.in-lobby) #screen-game .chat-box{
+max-height:calc(28svh + min(4svh,max(0px,(100svh - 750px)*0.34)) - 46px)!important}}
