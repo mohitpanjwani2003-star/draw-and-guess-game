@@ -3036,3 +3036,42 @@ body:has(#guessInput:focus)>.chat-new-btn{top:auto}}
 @media(min-width:701px){body>.chat-new-btn{position:fixed;left:auto;transform:none;
 right:max(calc(24px + env(safe-area-inset-right)),calc((100vw - 1400px)/2 + 24px));
 bottom:calc(84px + env(safe-area-inset-bottom));z-index:56}}
+
+/* Layout audit (parent bump karega; glass20 blur40, popup bg blur12,
+   dropdown opaque, timer plain, Round chota, avatar circle,
+   Guess untouched):
+   - Fold lobby (<=340): tile ~114px me label+value ek row me
+     Language/Portuguese ellipsis se kat-ta tha; label upar,
+     value poori width neeche (page scroll, kuch cut nahi).
+   - Narrow landscape (<=620, jaise 568x320): canvas column tang,
+     12-item toolbar row me tool button ~21px, "Brush/Eraser" text
+     padosi button par spill/clip hota tha; portrait jaisa 2-row
+     grid (brush+colour upar, 6 tools neeche), glass waisa hi.
+   - Toast me lamba bina-space word pill se bahar spill karta tha.
+   - Narrow landscape home: site-links nowrap pill profile chip par
+     chadh sakta tha; wrap + max-width, chip se alag.
+   - Recent room chip bare button tha (padding/min-height nahi,
+     text border se chipka); baaki chips jaisa size. */
+@media(max-width:340px){
+#lobbyPanel .settings-grid>label{flex-direction:column;
+align-items:stretch;gap:4px}
+#lobbyPanel .settings-grid .set-label{flex:none}
+#lobbyPanel .settings-grid .glass-select{flex:none;width:100%}}
+@media(max-width:620px) and (orientation:landscape){
+#screen-game .tools-row{display:grid;
+grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;align-items:center}
+#screen-game .brush-sizes{display:flex;grid-column:span 4;order:1;
+gap:3px;min-width:0}
+#screen-game .brush-dot{flex:1 1 0;width:auto;min-width:0;height:30px}
+#screen-game .brush-dot i{width:min(24px,100%)!important;
+height:auto!important;aspect-ratio:1}
+#screen-game .current-colour{order:2;grid-column:span 2;
+justify-self:center}
+#screen-game .tools-row .tool-btn{order:3}}
+.toast{overflow-wrap:anywhere}
+@media(max-width:560px) and (orientation:landscape){
+.site-links{max-width:54vw;flex-wrap:wrap;white-space:normal;
+overflow:visible;justify-content:flex-end}}
+.recent-chip{display:inline-flex;align-items:center;min-height:40px;
+padding:9px 14px;border-radius:999px;max-width:100%;
+font-weight:800;overflow-wrap:anywhere}
