@@ -1192,3 +1192,48 @@ header.topnav #backBtn{flex-basis:52px;width:52px}
 header.topnav #menuBtn{flex-basis:58px;width:58px}
 #screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
 grid-template-rows:auto minmax(96px,1fr)}}
+
+/* ===== BUILD 443: header total width / toolbar reserve / players / WORD COUNT
+   Root cause: app.js Invite+Leave ko .topnav .nav-actions me move karta hai
+   (BUILD 134), isliye .room-box wala icon-only CSS unpar lagta hi nahi tha —
+   text label ke saath total >320, Menu offscreen. Ab header ke andar hi
+   icon-only fixed: Back52+Invite34+Leave34+mic34+deafen34+Menu58+gaps20
+   +padding10 = 276px < 320. Copy link game-top me hi rehta hai. */
+@media(max-width:700px){
+header.topnav .nav-actions #inviteInGameBtn,
+header.topnav .nav-actions #leaveRoomBtn{
+flex:0 0 34px;width:34px;min-width:34px;max-width:34px;height:38px;min-height:38px;
+padding:0;overflow:hidden;display:grid;place-items:center;font-size:15px;border-radius:999px}
+header.topnav .nav-actions #inviteInGameBtn .btn-label,
+header.topnav .nav-actions #leaveRoomBtn .btn-label{display:none}
+/* grid rows: canvas+toolbar ki height pehle reserve, phir Players/Chat.
+   Canvas width dvh-budget se (topnav72+game-top~54+toolbar~112+panels128
+   +gaps/padding~34 = 400) — chhote phone par canvas shrink, toolbar
+   chat panel par overlap nahi; bade phone par full width. */
+#screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
+grid-template-rows:auto minmax(128px,1fr)}
+#screen-game .canvas-panel{overflow:hidden;min-height:0}
+#screen-game:has(#toolbar:not(.hidden)) .canvas-wrap,
+body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100dvh - 400px)*4/3));margin-inline:auto}
+body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100dvh - 436px)*4/3))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap,
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100dvh - 340px)*4/3));margin-inline:auto}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100dvh - 376px)*4/3))}
+#screen-game .toolbar{flex:none;position:relative;z-index:2}
+/* Players heading ek line, points saaf gold */
+#screen-game .players-panel .panel-title{white-space:nowrap;font-size:14px;
+margin-bottom:5px;overflow:hidden;text-overflow:ellipsis}
+#screen-game .players-panel .panel-title #playerCount{color:var(--muted);font-size:12px}
+#screen-game .p-score{color:var(--gold);font-weight:800;font-size:11px}
+/* lobby WORD COUNT: label 2 line me poora, kata/overlap nahi */
+.settings-grid .set-label{white-space:normal;overflow:visible;line-height:1.15}}
+@media(max-width:380px){
+.settings-grid .set-label{flex:0 0 52px;font-size:9px}
+.settings-grid label{gap:5px}}
+@media(max-width:700px) and (max-height:680px){
+#screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
+grid-template-rows:auto minmax(112px,1fr)}}
