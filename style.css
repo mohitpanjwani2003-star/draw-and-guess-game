@@ -6338,3 +6338,220 @@ font-size:calc(16px - (100vw - 700px)*.03)!important}}
 @media(orientation:portrait) and (min-width:801px) and (max-width:900px){
 #lobbyPanel .lobby-share-row input{
 font-size:calc(13px + (100vw - 800px)*.03)!important}}
+
+/* BUILD577 layout audit definite fixes (actual-element cascade audit,
+   visible scenarios: home/lobby/joining/drawer/guesser). Glass purple
+   20% + blur40 barkarar, Guess bar bilkul untouched, Players/Chat
+   height auto. Sab ramp interpolating, endpoints wahi purane.
+   1) Good/Bad rate: W380->381/H430->431 padding-block 0->6, aur
+      W700->701 radius pill->12, padding-block 6->0, min-width 0->44.
+   2) Toolbar margin-top W700->701 4/8->0, tool-btn padding-block
+      portrait 3->0, room-box gap 4->7.
+   3) Lobby status: min-height W700->701 20->43.8 aur H640->641
+      20->29.6 (w760), H560->561 min-height 0->20 + margin-top
+      0->6, font H640->641 12.5/13.5->14/16. Summary font
+      H560->561 w901+ 11->14, H640->641 11.9->13.2 (w760).
+   4) Lobby panel/canvas/main/game-top/lobby-head padding+gap
+      W700 portrait aur H560 landscape cliffs; invite input
+      padding H560->561 w801+ 7->13 aur W800->801 h600 10->13.
+   5) Room-code padding dip: H640->641 13->8, H720->721 9->11,
+      W800->801 9->13 (BUILD575 formula ke kinare).
+   6) Settings grid gap 6->7, set-label font 10->12, mode-note
+      font 11->13, custom-words padding, glass-select wrapper
+      40->44 aur btn min-height tall portrait 34->44 (W700->701).
+   7) Game-top padding W1100->1101 7/12->8/14, home topnav fold
+      padding-inline 4->0 (W319->320).
+   Room-box icon->label W701 design breakpoint hai, chhua nahi.
+   Chip/site-links max-width content-bound, chhua nahi. */
+/* 1) rate button */
+@media(orientation:portrait) and (min-width:381px) and (max-width:430px){
+#screen-game .canvas-wrap .rate-box button{
+padding-block:calc(6px*var(--rf))!important}}
+@media(orientation:landscape) and (min-height:431px)
+and (max-height:480px){
+#screen-game .canvas-wrap .rate-box button{
+padding-block:calc(6px*var(--rf))!important}}
+@media(min-width:701px) and (max-width:800px)
+and (min-height:431px){
+#screen-game .canvas-wrap .rate-box button{
+border-radius:calc(21px - (100vw - 700px)*.09)}}
+@media(min-width:701px) and (max-width:800px)
+and (min-height:481px){
+#screen-game .canvas-wrap .rate-box button{
+padding-block:calc(6px - (100vw - 700px)*.06);
+min-width:calc((100vw - 700px)*.44)}}
+/* 2) toolbar / tools / room-box gap */
+@media(min-width:701px) and (max-width:800px){
+body:not(.in-lobby) #screen-game #toolbar{
+margin-top:calc(clamp(4px,calc(4px + (100svh - 750px)*.04),8px)
+*(1 - (100vw - 700px)/100px))}
+#screen-game .game-top .room-box{
+gap:calc(4px + (100vw - 700px)*.03)}}
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px){
+body:not(.in-lobby) #screen-game #toolbar .tools-row .tool-btn{
+padding-block:calc(3px*(1 - (100vw - 700px)/100px))}}
+/* 3) lobby status + summary */
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px){
+#lobbyPanel .lobby-actions .status{
+min-height:calc(20px + (24px - (100vw - 700px)*.24)
+*((100vw - 700px)/100px))}}
+@media(orientation:landscape) and (min-width:701px)
+and (max-width:800px) and (min-height:641px){
+#lobbyPanel .lobby-actions .status{
+min-height:calc(20px + (24px - (100vw - 700px)*.24)
+*min(1,calc((100vw - 700px)/50px),calc((100svh - 640px)/40px)))}}
+@media(orientation:landscape) and (min-height:561px)
+and (max-height:640px){
+#lobbyPanel .lobby-actions .status{
+min-height:clamp(0px,calc((100svh - 560px)*.25),20px);
+margin-top:min(clamp(0px,calc((100vw - 700px)*.06),6px),
+calc((100svh - 560px)*.075))}}
+@media(orientation:landscape) and (min-width:701px)
+and (max-width:900px) and (min-height:641px)
+and (max-height:720px){
+#lobbyPanel .lobby-actions .status{
+font-size:calc(min(calc(11px + (100vw - 700px)*.025),13.5px)
++ (16px - min(calc(11px + (100vw - 700px)*.025),13.5px))
+*((100svh - 640px)/80px))}
+#lobbyPanel .settings-grid .custom-words summary{
+font-size:calc(min(calc(11px + (100vw - 700px)*.015),14px)
++ (14px - min(calc(11px + (100vw - 700px)*.015),14px))
+*((100svh - 640px)/80px))!important}}
+@media(orientation:landscape) and (min-width:901px)
+and (min-height:561px) and (max-height:640px){
+#lobbyPanel .settings-grid .custom-words summary{
+font-size:clamp(11px,calc(11px + (100svh - 560px)*.0375),14px)
+!important}}
+/* 4) lobby panels: portrait W701-800 */
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px){
+body.in-lobby #screen-game .canvas-panel{
+padding:calc(6px + (100vw - 700px)*.04)!important}
+body.in-lobby #lobbyPanel{
+padding-top:calc(2px + (100vw - 700px)*.02)!important;
+padding-inline:calc(4px + (100vw - 700px)*.02)!important;
+padding-bottom:calc(4px + (100vw - 700px)*.04)!important;
+row-gap:calc(4px + (100vw - 700px)*.03)}
+body.in-lobby main{
+padding-bottom:calc((100vw - 700px)*.08)}
+#lobbyPanel .lobby-head{
+padding-inline:calc((100vw - 700px)*.04)}
+#lobbyPanel .settings-grid{
+gap:calc(6px + (100vw - 700px)*.01)}
+#lobbyPanel .settings-grid .set-label{
+font-size:calc(10px + (100vw - 700px)*.02)!important}
+#lobbyPanel .lobby-mode-note{
+font-size:calc(11px + (100vw - 700px)*.02)}
+#lobbyPanel .settings-grid>.custom-words{
+--cwi:calc(clamp(3px,calc(3px + (100svh - 700px)*.075),6px)
++ clamp(0px,calc((100svh - 800px)*.0133),2px));
+--cwb:calc(clamp(4px,calc(4px + (100svh - 700px)*.025),5px)
++ clamp(0px,calc((100svh - 800px)*.0067),1px));
+padding-inline:calc(var(--cwi) + (8px - var(--cwi))
+*((100vw - 700px)/100px))!important;
+padding-block:calc(var(--cwb) + (6px - var(--cwb))
+*((100vw - 700px)/100px))!important}}
+@media(min-width:701px) and (max-width:800px){
+#lobbyPanel .lobby-mode-note{
+font-size:calc(11px + (100vw - 700px)*.02)}}
+/* 4b) lobby panels: landscape H561-640 */
+@media(orientation:landscape) and (min-height:561px)
+and (max-height:640px){
+body.in-lobby #screen-game .canvas-panel,
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden))
+.canvas-panel{
+padding:calc(6px + (100svh - 560px)*.05)!important}
+body.in-lobby #lobbyPanel{
+padding-top:calc(2px + (100svh - 560px)*.025)!important;
+padding-inline:calc(4px + (100svh - 560px)*.025)!important;
+padding-bottom:calc(4px + (100svh - 560px)*.05)!important;
+scroll-padding-bottom:calc(4px + (100svh - 560px)*1.1)}
+body.in-lobby main{
+padding-bottom:calc(6px*((100svh - 560px)/80px)
++ 2px*clamp(0,calc((100vw - 700px)/100px),1)
+*((100svh - 560px)/80px))}
+#lobbyPanel .lobby-head{
+padding-inline:calc(2px + (100svh - 560px)*.025);
+row-gap:calc(4px + (100svh - 560px)*.075);
+column-gap:calc(8px + (100svh - 560px)*.025)}
+body.in-lobby #screen-game .game-top{
+--gtb:calc(clamp(5px,calc(5px + (100vw - 700px)*.02),7px)
++ clamp(0px,calc((100vw - 1100px)*.01),1px));
+--gti:calc(clamp(8px,calc(8px + (100vw - 700px)*.04),12px)
++ clamp(0px,calc((100vw - 1100px)*.02),2px));
+padding-block:calc(3px + (var(--gtb) - 3px)
+*((100svh - 560px)/80px));
+padding-inline:calc(8px + (var(--gti) - 8px)
+*((100svh - 560px)/80px))}
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden))
+.game-top{
+--gtb:calc(clamp(5px,calc(5px + (100vw - 700px)*.02),7px)
++ clamp(0px,calc((100vw - 1100px)*.01),1px));
+--gti:calc(clamp(8px,calc(8px + (100vw - 700px)*.04),12px)
++ clamp(0px,calc((100vw - 1100px)*.02),2px));
+padding-block:calc(5px + (var(--gtb) - 5px)
+*((100svh - 560px)/80px));
+padding-inline:calc(8px + (var(--gti) - 8px)
+*((100svh - 560px)/80px))}}
+@media(orientation:landscape) and (min-height:431px)
+and (max-height:480px){
+#lobbyPanel .lobby-head{
+padding-inline:calc(4px - (100svh - 430px)*.04);
+row-gap:calc(10px - (100svh - 430px)*.12);
+column-gap:calc(10px - (100svh - 430px)*.04)}}
+@media(orientation:landscape) and (min-width:801px)
+and (min-height:561px) and (max-height:640px){
+#lobbyPanel .lobby-share-row input{
+padding-inline:clamp(7px,calc(7px + (100svh - 560px)*.075),13px)
+!important}}
+/* 5) room-code padding dip kinare */
+@media(orientation:landscape) and (max-width:800px)
+and (min-height:641px) and (max-height:720px){
+#lobbyPanel .lobby-room-code{
+padding-inline:max(min(calc(8px
++ clamp(0px,calc((100vw - 700px)*.05),5px)),9px),
+calc(13px - (100svh - 640px)*.1))!important}}
+@media(orientation:landscape) and (min-width:701px)
+and (max-width:800px) and (min-height:721px)
+and (max-height:800px){
+#lobbyPanel .lobby-room-code{
+--rcd:min(calc(8px + clamp(0px,calc((100vw - 700px)*.05),5px)),9px);
+padding-inline:calc(var(--rcd)
++ (8px + (100vw - 700px)*.05 - var(--rcd))
+*((100svh - 720px)/80px))!important}}
+@media(orientation:landscape) and (min-width:801px)
+and (max-width:900px) and (min-height:641px)
+and (max-height:720px){
+#lobbyPanel .lobby-room-code{
+--rcb:max(min(calc(8px
++ clamp(0px,calc((100vw - 700px)*.05),5px)),9px),
+calc(13px - (100svh - 640px)*.1));
+padding-inline:calc(var(--rcb) + (13px - var(--rcb))
+*((100vw - 800px)/100px))!important}}
+/* 6) glass-select wrapper/btn */
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px),
+(orientation:landscape) and (min-width:701px)
+and (max-width:800px) and (min-height:641px){
+#lobbyPanel .settings-grid .glass-select{
+min-height:calc(40px + (100vw - 700px)*.04)!important}}
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px) and (min-height:861px){
+#lobbyPanel .glass-select-btn{
+min-height:calc(34px + (100vw - 700px)*.1)!important}}
+/* 7) game-top W1101-1200 + home fold topnav */
+@media(min-width:1101px) and (max-width:1200px)
+and (min-height:641px){
+#screen-game .game-top{
+padding-block:calc(7px + (100vw - 1100px)*.01);
+padding-inline:calc(12px + (100vw - 1100px)*.02)}}
+@media(min-width:1101px) and (max-width:1200px){
+body:not(.in-lobby)
+#screen-game:not(:has(#joiningPanel:not(.hidden))) .game-top{
+padding-block:calc(7px + (100vw - 1100px)*.01);
+padding-inline:calc(12px + (100vw - 1100px)*.02)}}
+@media(min-width:320px) and (max-width:370px){
+body.on-home .topnav{
+padding-inline:clamp(0px,calc(4px - (100vw - 320px)*.08),4px)}}
