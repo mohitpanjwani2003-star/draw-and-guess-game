@@ -4702,3 +4702,37 @@ width:min(100%,560px,calc((100svh - 200px - 28svh)*4/3
   + min(107px,max(0px,(100svh - 750px)*0.9))))!important}}
 @media(min-width:1251px) and (max-width:1400px){
 #screen-game .p-likes{display:none!important}}
+
+/* BUILD551 layout audit definite fixes.
+   1) Lobby landscape (<=700, height<=560) chat-new button left:75%
+   par tha — 3-column lobby me wo centre settings panel ke upar
+   aata tha, Chat column ke centre par nahi. Ab har width band me
+   asal Chat column width ke hisaab se right side centre.
+   2) Phone par hint-box height fixed 38px thi: lamba drawer naam
+   ("16-char naam is choosing a word") 3-4 line wrap hokar box se
+   bahar canvas par spill karta tha. Ab min-height 38, height auto
+   — normal hint waisa hi, lamba hint box ke andar rahega.
+   3) Desktop >1250 badges slot max-40px tha par badges nowrap +
+   min-width auto se 4-6 icon (~70-100px) slot se bahar nikal kar
+   naam/points ko squeeze karte the (points ellipsis). Ab badges
+   40px slot ke andar wrap, naam/points ki jagah pakki.
+   Glass purple 20% + blur40 barkarar, Guess bar bilkul untouched,
+   Players/Chat auto height untouched, avatar bada circle waisa hi,
+   name/points spacing close waisa hi. */
+@media(max-width:700px) and (orientation:landscape) and (max-height:560px){
+body.in-lobby>.chat-new-btn{
+left:calc(100% - env(safe-area-inset-right) - 6px
+ - clamp(176px,26vw,240px)/2)!important}}
+@media(max-width:620px) and (orientation:landscape) and (max-height:560px){
+body.in-lobby>.chat-new-btn{
+left:calc(100% - env(safe-area-inset-right) - 6px
+ - clamp(148px,26vw,168px)/2)!important}}
+@media(max-width:430px) and (orientation:landscape) and (max-height:560px){
+body.in-lobby>.chat-new-btn{
+left:calc(100% - env(safe-area-inset-right) - 6px
+ - clamp(124px,34vw,148px)/2)!important}}
+@media(max-width:700px){
+#screen-game .hint-box{height:auto!important;min-height:38px}}
+@media(min-width:1251px){
+#screen-game .p-badges{min-width:0!important;white-space:normal!important;
+line-height:1.2;text-align:center;overflow-wrap:anywhere}}
