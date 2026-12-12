@@ -1285,7 +1285,7 @@ function bindMqttHostClient(client){
         if(env.from===myId||env.from==='host-'+roomCode||(state&&state.players.some(x=>x.host&&x.id===env.from)))return; /* BUILD535 MQTT from=host-id impersonation: bina join host kick/draw/guess band */
         if(typeof env.from!=='string'||env.from==='__proto__'||env.from==='constructor'||env.from==='prototype'||!/^[A-Za-z0-9_-]{1,64}$/.test(env.from))return; /* BUILD481 proto id maps todta tha */
         let conn=mqttHostConns[env.from];
-        if(!conn||conn._closed){for(const _k in mqttHostConns)if(mqttHostConns[_k]&&mqttHostConns[_k]._closed)delete mqttHostConns[_k];if(Object.keys(mqttHostConns).length>=64)return} /* BUILD533 closed adapter leak se 64 cap par naye join ignore */ /* BUILD525 unjoined adapter flood cap */
+        if(!conn||conn._closed){const _nowM=Date.now();for(const _k in mqttHostConns){const _c=mqttHostConns[_k];if(_c&&(_c._closed||(!_c._playerId&&_nowM-(_c._dgBorn||0)>45000)))delete mqttHostConns[_k]}if(Object.keys(mqttHostConns).length>=64)return;if((!env.msg||env.msg.type!=='join')&&!(state&&state.players.some(x=>x.id===env.from)))return} /* BUILD537 fake unjoined MQTT adapter 45s expire, non-join unknown adapter hi nahi; asli join band nahi */
         if(!conn||conn._closed){
           /* audit: clients+topic adapter ban-te waqt capture karo — leaveRoom
              mqttHostClients=[] kar deta hai, isliye host-leave migrate ke
@@ -1298,7 +1298,7 @@ function bindMqttHostClient(client){
             return mqttPublishAll(_hClients,_hBase+'/to-guest/'+env.from,
               {mid:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,10),msg:obj});
           });
-          conn.open=true;
+          conn.open=true;conn._dgBorn=Date.now(); /* BUILD537 */
           mqttHostConns[env.from]=conn;
           hostOnConnection(conn);
         }
@@ -2088,7 +2088,7 @@ $('howtoBtn').onclick=()=>{toggleHowto()};
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
   $('howtoBtn').setAttribute('aria-expanded','false');try{$('hsHow').focus()}catch(e){}}; /* BUILD 406 hidden button par focus band */
 /* ===== Your Record: apni detail, isi device par save ===== */
-function myRecord(){let r=store.get('myRecord',{});if(!r||typeof r!=='object'||Array.isArray(r))r={};const n=v=>{v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0};const _ldRaw=(r._ld&&typeof r._ld==='object'&&!Array.isArray(r._ld))?r._ld:null;const _ld=_ldRaw?Object.fromEntries(Object.entries(_ldRaw).slice(-8).map(([k,v])=>[k,[n(Array.isArray(v)?v[0]:0),n(Array.isArray(v)?v[1]:0)]])): /* BUILD 420 corrupt _ld NaN se likes wipe */(typeof r._g==='string'&&r._g?{[r._g]:[n(r._l),n(r._d)]}:{});return{games:Math.max(n(r.games),n(r.wins)),wins:n(r.wins),likes:n(r.likes),dislikes:n(r.dislikes),_ld:_ld,_counted:Array.isArray(r._counted)?r._counted.filter(x=>typeof x==='string').slice(-32): /* BUILD 421 _lastPodium late credit double na ho */(typeof r._counted==='string'&&r._counted?[r._counted]:[])} /* BUILD 405 negative/fractional record + do-tab double-count band */} /* BUILD 287 */
+function myRecord(){let r=store.get('myRecord',{});if(!r||typeof r!=='object'||Array.isArray(r))r={};const n=v=>{v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0};const _ldRaw=(r._ld&&typeof r._ld==='object'&&!Array.isArray(r._ld))?r._ld:null;const _ld=_ldRaw?Object.fromEntries(Object.entries(_ldRaw).slice(-32) /* BUILD537 baseline eviction double-count band */.map(([k,v])=>[k,[n(Array.isArray(v)?v[0]:0),n(Array.isArray(v)?v[1]:0)]])): /* BUILD 420 corrupt _ld NaN se likes wipe */(typeof r._g==='string'&&r._g?{[r._g]:[n(r._l),n(r._d)]}:{});return{games:Math.max(n(r.games),n(r.wins)),wins:n(r.wins),likes:n(r.likes),dislikes:n(r.dislikes),_ld:_ld,_counted:Array.isArray(r._counted)?r._counted.filter(x=>typeof x==='string').slice(-32): /* BUILD 421 _lastPodium late credit double na ho */(typeof r._counted==='string'&&r._counted?[r._counted]:[])} /* BUILD 405 negative/fractional record + do-tab double-count band */} /* BUILD 287 */
 function trackMyRecord(s){
   if(!s||!s.players||!myId)return;
   const me=s.players.find(p=>p.id===myId);if(!me)return;
@@ -2109,7 +2109,7 @@ function trackMyRecord(s){
     if(dl!==0){r.likes=Math.max(0,r.likes+dl);_base2[0]=me.likes||0;changed=true}
     if(dd!==0){r.dislikes=Math.max(0,r.dislikes+dd);_base2[1]=me.dislikes||0;changed=true} /* BUILD 284/405 per-game baseline, do tab ping-pong par likes na khoyein */
   }
-  {const _ks=Object.keys(r._ld);if(_ks.length>4){_ks.filter(k=>k!==gid).slice(0,_ks.length-4).forEach(k=>delete r._ld[k]);changed=true}}
+  {const _ks=Object.keys(r._ld);if(_ks.length>32){_ks.filter(k=>k!==gid).slice(0,_ks.length-32).forEach(k=>delete r._ld[k]);changed=true}} /* BUILD537 */
   if(s.phase==='podium'&&!r._counted.includes(gid)&&((s.order||[]).includes(myId)||(me.score||0)>0||(s.participantKeys||[]).includes(normalizeShortCode(me.friendCode)||myId)||(s.participantKeys||[]).includes(myId)) /* BUILD 416 */){
     /* BUILD 286/405: podium joiner count nahi; counted list se do-tab double games/wins band */
     r._counted.push(gid);r._counted=r._counted.slice(-32);r.games+=1;
@@ -2704,6 +2704,7 @@ function hostOnLeave(id,immediate){
     p.connected=false;
     broadcastChat({kind:'leave',text:_displayName(p.name)+' disconnected — reconnecting…'});
     broadcastState();recheckKickVotes(); /* BUILD 418 */
+    const _gst=state;graceTimers[id]=setTimeout(()=>{if(state===_gst)hostOnLeave(id,true)},60000); /* BUILD537 drawer shortcut par bhi 60s ghost-removal timer */
     if(state.drawerId===id&&state.phase==='drawing'&&allGuessed()&&!state.players.some(x=>x.id!==id&&x.connected===false&&!state.guessed.includes(x.id))){broadcastChat({kind:'system',text:'The drawer disconnected!'});endTurn('drawerLeft');return} /* BUILD535 sab guess ho gaya, drawer disconnect par 10s murda turn band */
     if(state.drawerId===id&&(state.phase==='drawing'||state.phase==='choosing')){
       const _dst=state,_dts=state.turnSeq;graceTimers[id+'-drawer']=setTimeout(()=>{
@@ -2714,7 +2715,7 @@ function hostOnLeave(id,immediate){
         }
       },10000); /* BUILD 286: 20s murda turn -> 10s grace */
     }
-    const _gst=state;graceTimers[id]=setTimeout(()=>{if(state===_gst)hostOnLeave(id,true)},60000); // grace: phone lock/background se wapas aane ka time /* audit: purani room ka grace timer nayi room ke same-id player ko na nikale */
+    // grace timer upar arm ho chuka (BUILD537)
     /* BUILD 299: akela guesser disconnect (tab close/net) — drawer poora timer/60s akela atka rehta tha; immediate-leave jaisa turn khatam */
     if(state.phase==='drawing'&&state.drawerId!==id&&
        (allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false))){
@@ -3116,7 +3117,7 @@ const _leakFold=s=>String(s||'').toLowerCase().replace(/[@4]/g,'a').replace(/0/g
 function _nameLeaksWord(name){ /* BUILD 392 rename karke word player-list me leak band */
   if(!state||(state.phase!=='choosing'&&state.phase!=='drawing'))return false;
   const _n=_leakFold(name).replace(/[^a-z0-9]/g,'');if(!_n)return false;
-  return [state.word,...(state.choices||[])].some(w=>{const _wf=_leakFold(w).replace(/^(?:a|an|the)\s+(?=.)/,'');const _w=_wf.replace(/[^a-z0-9]/g,'');if(_w&&_n.includes(_w))return true;return _wf.split(/[^a-z0-9]+/).filter(t=>t.length>=3).some(t=>_n===t)}); /* BUILD535 naam 'Cream'/'Cake' answer-part leak band */ /* BUILD 411 custom 'the lion' rename 'lion' se leak band */
+  return [state.word,...(state.choices||[])].some(w=>{const _wf=_leakFold(w).replace(/^(?:a|an|the)\s+(?=.)/,'');const _w=_wf.replace(/[^a-z0-9]/g,'');if(_w&&_n.includes(_w))return true;return false}); /* BUILD537 naam sirf full word match par mask, Cream/Cake jaisa part naam nahi */ /* BUILD 411 custom 'the lion' rename 'lion' se leak band */
 }
 const _guessNorm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); /* BUILD 400 ápple/fullwidth guess word leak, points nahi */
 function _displayName(name){return _nameLeaksWord(name)?'Player':name} /* BUILD 416 naam=word chat leak */
@@ -3167,7 +3168,7 @@ function handleGuess(p,text,replyConn){
       secretRevealKeys.delete(_key);
       sendTo(p.id,{type:'secret-word-off'});
     }else{
-      secretRevealKeys.add(_key);secretEverKeys.add(_key);for(const _sk of[...secretRevealKeys])if(!state.players.some(x=>(x.friendCode||x.id)===_sk))secretRevealKeys.delete(_sk);while(secretRevealKeys.size>32)secretRevealKeys.delete(secretRevealKeys.values().next().value);while(secretEverKeys.size>32)secretEverKeys.delete(secretEverKeys.values().next().value); /* BUILD525 cap backup jaisa */
+      secretRevealKeys.add(_key);secretEverKeys.add(_key);while(secretRevealKeys.size>32)secretRevealKeys.delete(secretRevealKeys.values().next().value);while(secretEverKeys.size>32)secretEverKeys.delete(secretEverKeys.values().next().value); /* BUILD525 cap backup jaisa */
       if(!sendSecretTo(p))
         sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 You will see the word here as soon as it is chosen.'}});
     }
@@ -3209,7 +3210,7 @@ function handleGuess(p,text,replyConn){
   const _containsParts=(g,w)=>{const _parts=String(w||'').split(' ').filter(t=>t.length>=3&&!['the','and','for'].includes(t));return _parts.length>1&&_parts.some(t=>_containsNorm(g,t))}; /* BUILD535 'cream'/'cake' jaisa answer-part chat leak band */
   const _leakGuess=_guessNorm(_leakFold(text)).replace(/^(?:a|an|the) (?=.)/,'');
   const _leakWord=state.word?_guessNorm(_leakFold(state.word)).replace(/^(?:a|an|the) (?=.)/,''):'';
-  const _containsWord=_containsNorm(_normGuess,_wordNorm)||_containsNorm(_leakGuess,_leakWord)||_containsParts(_normGuess,_wordNorm)||_containsParts(_leakGuess,_leakWord);
+  const _containsFull=_containsNorm(_normGuess,_wordNorm)||_containsNorm(_leakGuess,_leakWord);const _containsPart=_containsParts(_normGuess,_wordNorm)||_containsParts(_leakGuess,_leakWord);const _containsWord=_containsFull; /* BUILD537 part-only oracle band: warning nahi, restricted chat */
   const _exactGuess=_wordNorm&&_pluralEq(_normGuess.replace(/ /g,''),_wFlat);
   if(inGame&&_containsWord&&!_exactGuess){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
@@ -3217,11 +3218,9 @@ function handleGuess(p,text,replyConn){
   if(inGame&&_exactGuess&&(isDrawer||state.guessed.includes(p.id))){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
-  if(state.phase==='choosing' /* BUILD535 choice exact/part koi bhi sender broadcast na kare */ /* BUILD513 off ke baad choice chat leak band */&&(state.choices||[]).some(w=>{ /* BUILD 310 hyphen choice space se leak */
-      const _cw=String(w).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:a|an|the) (?=.)/,''); /* BUILD 412 choosing me 'the lion' ka 'lion' chat leak */
-      return _containsNorm(_normGuess,_cw)||_containsParts(_normGuess,_cw)||_containsNorm(_leakGuess,_guessNorm(_leakFold(w)).replace(/^(?:a|an|the) (?=.)/,''))||_containsParts(_leakGuess,_guessNorm(_leakFold(w)).replace(/^(?:a|an|the) (?=.)/,''))})) /* BUILD 414 choosing innocent chat */ /* BUILD 311/317/335 spaced choice leak; audit leet/homoglyph choice leak */{
-    sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
-  }
+  const _choiceFull=state.phase==='choosing'&&(state.choices||[]).some(w=>{const _cw=String(w).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:a|an|the) (?=.)/,'');return _containsNorm(_normGuess,_cw)||_containsNorm(_leakGuess,_guessNorm(_leakFold(w)).replace(/^(?:a|an|the) (?=.)/,''))});
+  const _choicePart=state.phase==='choosing'&&(state.choices||[]).some(w=>{const _cw=String(w).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:a|an|the) (?=.)/,'');return _containsParts(_normGuess,_cw)||_containsParts(_leakGuess,_guessNorm(_leakFold(w)).replace(/^(?:a|an|the) (?=.)/,''))}); /* BUILD537 part-only choice oracle band */
+  if(_choiceFull){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return}
   if(inGame&&_exactGuess&&state.endsAt&&Date.now()>=state.endsAt){ /* BUILD 299: deadline ke baad exact guess chat me broadcast hokar word leak karta tha */
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏰ Time is up!'}},replyConn);return}
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&_exactGuess&&!(state.endsAt&&Date.now()>=state.endsAt)){ /* BUILD 294: deadline ke baad guess par points nahi */
@@ -3244,8 +3243,8 @@ function handleGuess(p,text,replyConn){
      drawer+guessed ko jaye, baaki guessers ko nahi. */
   const _fb=inGame&&!isDrawer&&!state.guessed.includes(p.id)&&state.word&&!(state.endsAt&&Date.now()>=state.endsAt); /* BUILD 423 galat/close par chat-beep + wrong/close dono bajte the */
   const _isSecretHolder=_isEverSecret(p,p.friendCode||p.id)||(replyConn&&secretMirrorConns.has(replyConn)); /* BUILD513 */ /* BUILD 408: 12345 holder ko word pata hai, uski chat hint leak thi */
-  if((inGame||state.phase==='choosing')&&(isDrawer||state.guessed.includes(p.id)||_isSecretHolder)){ /* BUILD 293: choosing me drawer chat sabko hint leak karti thi */
-    const _ids=[state.drawerId,...state.guessed,...state.players.filter(pl=>_isEverSecret(pl,pl.friendCode||pl.id)).map(pl=>pl.id)]; /* BUILD513 */
+  if((inGame||state.phase==='choosing')&&(isDrawer||state.guessed.includes(p.id)||_isSecretHolder||_containsPart||_choicePart)){ /* BUILD537 part-only chat restricted, sender ko apni dikhegi guessers ko nahi */
+    const _ids=[p.id,state.drawerId,...state.guessed,...state.players.filter(pl=>_isEverSecret(pl,pl.friendCode||pl.id)).map(pl=>pl.id)]; /* BUILD513 */
     const _msg={kind:'guess',name:p.name,text:text,fromId:p.id,quietFor:_fb?p.id:undefined};
     Object.entries(guestConns).forEach(([id,c])=>{if(_ids.includes(id)){try{c.send({type:'chat',msg:_msg})}catch(e){}}});
     secretMirrorConns.forEach(c=>{try{c.send({type:'chat',msg:_msg})}catch(e){}}); /* BUILD 423 secret mirror ko sirf apni chat milti thi, drawer/guessed ki nahi */
@@ -3646,7 +3645,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
   if(fullState){fullState=sanitizeState(fullState);if(!fullState.players.length){hostLostSince=0;return}} /* BUILD482 malformed migrate election hamesha atka deta tha */
   if(fullActions)fullActions=_cleanActionList(fullActions,250);
   if(secretKeys)secretKeys=Array.isArray(secretKeys)?secretKeys.filter(k=>typeof k==='string').slice(0,32):[];if(secretEver)secretEver=Array.isArray(secretEver)?secretEver.filter(k=>typeof k==='string').slice(0,32).map(k=>k.slice(0,64)):[];
-  if(kicked)kicked=Array.isArray(kicked)?kicked.filter(k=>typeof k==='string').slice(0,64):[];
+  if(kicked)kicked=Array.isArray(kicked)?kicked.filter(k=>typeof k==='string').slice(-512):[]; /* BUILD537 migrate par newest bans, purane 64 nahi */
   if(pendingBp)pendingBp=typeof pendingBp==='string'?pendingBp.slice(0,64):null;
   epoch=Number(epoch);if(!isFinite(epoch)||epoch<0)epoch=0;
   /* BUILD 275: guest ka actionsSeq ~0 rehta hai; promoted host wahi seq
@@ -5387,7 +5386,7 @@ async function bpAutoDraw(){
   const opts=bpOptions(word);
   if(!opts.length){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD 305 button stuck disabled nahi */
   const strokes=opts[bpVariantIdx%opts.length].strokes;
-  const token=++bpAutoToken;
+  if(_tok!==bpAutoToken||!bpOn||!canDraw()||bpWord!==word){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD537 stale template undo-bp se drawing na mitaye */ const token=_tok;
   const els=bpEnsureEls();
   if(els&&els.auto){els.auto.disabled=true;els.auto.textContent='✏️ Drawing…'}
   /* Pehle auto-draw ho chuka hai to purani auto drawing clear karke nayi

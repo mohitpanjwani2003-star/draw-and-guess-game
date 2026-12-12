@@ -4211,3 +4211,38 @@ body.in-lobby #screen-game .game-grid{grid-template-columns:clamp(160px,24vw,180
 background-color:rgba(255,255,255,.08)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 @media(max-width:700px){#screen-game .toolbar{background-color:rgba(88,60,180,.20)!important;backdrop-filter:blur(40px) saturate(180%)!important;-webkit-backdrop-filter:blur(40px) saturate(180%)!important}}
 #screen-game .players-list .player-row .speech{left:auto!important;right:6px!important;top:2px!important;bottom:auto!important;width:min(120px,55%)!important}
+
+/* BUILD537 audit regressions fix.
+   Desktop popup focus centre, sticky bars purple20, tall-phone drawer
+   one-screen canvas budget, narrow-landscape lobby column/status,
+   speech name na dhake, badges slot auto, music centre, footer/chip
+   overlap band, secret banner/blueprint/conn overlap band.
+   Glass purple 20% + blur40, Guess bar untouched, Players/Chat
+   equal auto height phone-height hisaab se. */
+@media(pointer:fine){
+.home-popup:has(input:focus),.play-panel:has(input:focus){
+top:50%!important;transform:translate(-50%,-50%)!important}}
+#lobbyPanel .lobby-actions,.overlay.victory .victory-actions{
+background-color:rgba(88,60,180,.20)!important;
+backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(max-width:700px) and (orientation:portrait) and (min-height:750px){
+body:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 344px - 32svh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*4/3))!important}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:700px){
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:clamp(132px,22vw,160px) minmax(0,1fr) clamp(176px,30vw,220px)!important}
+#lobbyPanel .lobby-actions .status{flex-basis:76px}
+body.in-lobby #lobbyPanel{scroll-padding-bottom:112px}}
+#screen-game .players-list .player-row .speech{
+left:auto!important;right:6px!important;top:auto!important;bottom:2px!important;
+width:min(76px,45%)!important}
+@media(min-width:1251px){
+#screen-game .p-badges{flex:0 1 auto!important;max-width:none!important}}
+body.on-home #musicBtn{display:grid!important;place-items:center}
+@media(max-width:560px) and (orientation:landscape){
+.site-links{max-width:54vw!important}}
+#secretWordBanner{max-height:96px;overflow-y:auto}
+body:has(#secretWordBanner:not(.hidden)) .blueprint-bar{top:96px!important}
+body:has(#secretWordBanner:not(.hidden)) #connStatus{
+left:auto;right:calc(8px + env(safe-area-inset-right));transform:none;
+max-width:min(44vw,240px);text-align:center}
