@@ -328,6 +328,7 @@ function requireIdentity(action){
   openIdentityPopup(action);return false;
 }
 function saveIdentityFromPopup(){
+  if(typeof isMirrorTab!=='undefined'&&isMirrorTab&&inRoom){toast('Edit profile in your other tab');return} /* BUILD563 mirror profile host reject karta tha par saved toast aata tha */
   const name=String($('nameInput').value||'').replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim().slice(0,16); /* BUILD 400 */
   if(!name){toast('Set your username first 🙂');$('nameInput').focus();return}
   myName=name;identitySet=true;store.set('identitySet',true);identitySnapshot=null;saveProfile(); /* BUILD 420 */
@@ -709,6 +710,7 @@ function bindName(input){
   input.value=myName;
   input.addEventListener('input',()=>{
     if(input===$('nameInput'))return; // popup name is only saved on Save
+    if(typeof isMirrorTab!=='undefined'&&isMirrorTab&&inRoom)return; /* BUILD563 mirror Options naam false-success band, blur par purana naam wapas */
     if(!input.value.replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim())return; /* BUILD 405 zero-width-only naam invisible identity banata tha */
     myName=input.value.replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim().slice(0,16);
     identitySet=!!myName;store.set('identitySet',identitySet);
@@ -1959,6 +1961,12 @@ function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */
        guest ko full state ke saath do, baakiyon ko naye host se
        reconnect karne ko bolo. Koi guest na ho tabhi room-closed. */
     if(state)rememberScore(state,playerById(myId));
+    if(state&&state._creatorReclaiming&&creatorMigratePayload){ /* BUILD563 reclaim freeze me host leave kare to creator + successor dono epoch+1 host ban jate the (split-brain) — creator payload hi migrate hai, baakiyon ko sirf host-changing */
+      const _epoch=hostEpoch+1;const _crId=creatorMigratePayload.state&&creatorMigratePayload.state.hostId;
+      const _sendCh=()=>{Object.entries(guestConns).forEach(([id,c])=>{if(id!==_crId){try{c.send({type:'host-changing',epoch:_epoch,successorId:_crId});_sentLeave=true}catch(e){}}});
+        mirrorConns.forEach(c=>{try{c.send({type:'host-changing',epoch:_epoch,successorId:_crId})}catch(e){}})};
+      _sendCh();[600,1300].forEach(d=>setTimeout(()=>{if(!inRoom)_sendCh()},d));
+    }else{
     const _succ=state?state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open&&!guestConns[p.id]._closed&&!kickedKeys.has(p.id)&&!kickedKeys.has(normalizeShortCode(p.friendCode))&&!kickedKeys.has(normalizeShortCode(p.legacyCode))) /* BUILD512 just-kicked successor na bane */.sort((a,b)=>(lastSeenAt[b.id]||0)-(lastSeenAt[a.id]||0))[0]||null:null; /* BUILD503 dead successor (MQTT open stale) ki jagah sabse recent heartbeat wala */
     if(_succ){
       const _epoch=hostEpoch+1;
@@ -1990,6 +1998,7 @@ function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */
       _oldGuestConns.forEach(c=>{try{c.send({type:'room-closed'});_sentLeave=true}catch(e){}});
       mirrorConns.forEach(c=>{try{c.send({type:'room-closed'})}catch(e){}}); /* BUILD 311 solo host leave par mirror room resurrect karta tha */
     }
+    } /* BUILD563 reclaim-freeze else band */
   }
   else if(inRoom){/* BUILD 306: leave sirf hostConn par jata tha — stale-open transport par kho jaye to drawer ka turn ~40s freeze (PTH5U jaisa). _tabClosing ki tarah teeno transports par bhejo. */
     [...new Set([hostConn,peerGuestConn,mqttGuestConn])].forEach(c=>{if(c&&c.open){try{c.send({type:'leave'});_sentLeave=true}catch(e){}}})}
@@ -2635,7 +2644,8 @@ function hostOnData(conn,data){
   lastSeenAt[p.id]=Date.now();
   /* Winner transport zinda hai to loser ki duplicate action/guess ignore. */
   const _cur=guestConns[p.id];
-  if(_cur&&_cur!==conn&&_cur.open&&!_cur._closed)return;
+  const _mirrorOk=conn._mirror&&['guess','secret-off','request-actions'].includes(data.type); /* BUILD563 successor-host ke neeche mirror guess/12345/secret-off/canvas-heal primary conn zinda hone par chup-chaap drop hote the */
+  if(_cur&&_cur!==conn&&_cur.open&&!_cur._closed&&!_mirrorOk)return;
   /* BUILD 230: rejoin ke baad guest ka guess is conn par aa raha hai
      lekin guestConns purani band conn par atka hai — guess accept ho
      jata tha par state/tick/action kabhi wapas nahi jata tha, screen
@@ -2819,7 +2829,7 @@ function broadcastState(){
   const _succAll=state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open);const _succs=[..._succAll].sort((a,b)=>(lastSeenAt[b.id]||0)-(lastSeenAt[a.id]||0));const _fullBkIds=new Set(_succAll.slice(0,1).map(p=>p.id));if(_succAll[0]&&_succs[0]&&_succs[0].id!==_succAll[0].id&&Date.now()-(lastSeenAt[_succAll[0].id]||0)>8000)_fullBkIds.add(_succs[0].id); /* BUILD517 rank-0 stale-dead ho to recent successor ko bhi full backup, warna sirf rank-0 (privacy) */ /* BUILD513 word/choices/custom pool 4 guessers ko plaintext nahi, sirf election rank-0 successor + mirror */ /* BUILD510 full backup election rank0/1 + sabse recent, sirf recency nahi */ /* BUILD509 full backup zinda successor ko, stale rank-0/1 ko nahi */ /* BUILD 409 backup sab successors ko, 5th promote par custom words na khoyein */
   if(_succs.length||mirrorConns.length){ /* BUILD481 mirror successor ko full backup */
     const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word&&!(state.choices||[]).includes(w)), /* BUILD 417 unchosen choices bhi leak the */
-      secretKeys:[...secretRevealKeys],secretEverKeys:[...secretEverKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]])),turnWord: /* BUILD513 */(state.phase==='drawing'||state.phase==='choosing')?{word:state.word||null,choices:(state.choices||[]).slice(0,3),gameId:state.gameId||null,turnSeq:state.turnSeq||0,drawerId:state.drawerId||null}:null}; /* BUILD507 host drop par successor ke paas word/choices nahi the, turn kat jata tha — sirf full backup (rank-0/mirror), lite me nahi */
+      secretKeys:[...secretRevealKeys],secretEverKeys:[...secretEverKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,guessedIds:(state.guessed||[]).slice(0,16) /* BUILD563 mirror promotion par host ka apna guessed status sanitized state se gayab tha — double points */,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]])),turnWord: /* BUILD513 */(state.phase==='drawing'||state.phase==='choosing')?{word:state.word||null,choices:(state.choices||[]).slice(0,3),gameId:state.gameId||null,turnSeq:state.turnSeq||0,drawerId:state.drawerId||null}:null}; /* BUILD507 host drop par successor ke paas word/choices nahi the, turn kat jata tha — sirf full backup (rank-0/mirror), lite me nahi */
     const _lite={customWords:'',usedWords:[],secretKeys:[],secretEverKeys:_bk.secretEverKeys /* BUILD544 lite promote par 12345 ever-secret leak-protection na khoye, word/choices phir bhi nahi */,kickedKeys:_bk.kickedKeys /* BUILD513 lite me 12345 holder list bhi nahi */ /* BUILD502 rank-1 promote par 12345 holders na khoyein */,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
     const _h=[..._fullBkIds].sort().join(',')+'|'+_succs.map(p=>p.id).sort().join(',') /* BUILD556 heartbeat order backup resend band */+'|m'+mirrorConns.map(c=>c.peer||c._playerId||'').join(',')+'|'+JSON.stringify(_bk); /* BUILD487 replacement mirror backup miss band */ /* BUILD484 naya mirror backup miss na kare */
     if(_h!==_lastBackupHash||Date.now()-_lastBackupAt>60000){_lastBackupHash=_h;_lastBackupAt=Date.now();_bk.seq=state._seq||0;_lite.seq=state._seq||0;_bk.epoch=hostEpoch;_lite.epoch=hostEpoch; /* BUILD509 purana backup naye host ke baad na chadhe */ /* seq hash ke baad — warna har broadcast backup bhejta; audit: ek dropped backup kabhi resend nahi hota tha, election par custom/12345/kicked kho jata tha */
@@ -3219,7 +3229,12 @@ function handleGuess(p,text,replyConn){
      hota tha — token word se shuru + <=2 extra letters bhi block.
      audit: wahi check leet/homoglyph-fold par bhi ('c@t','c4t',Cyrillic-а). */
   const _containsNorm=(g,w)=>{if(!g||!w)return false;const f=w.replace(/ /g,'');
-    return (' '+g+' ').includes(' '+w+' ')||g.split(' ').some(t=>t===f||t===f+'s'||t===f+'es'||(t.startsWith(f)&&t.length<=f.length+2))||(g.split(' ').length>1&&g.split(' ').every(t=>t.length<=2)&&g.replace(/ /g,'').startsWith(f))}; /* BUILD513 'million' me 'lion' innocent block + oracle band; token-prefix leak ab bhi band */ /* BUILD 414 'nice drawing'/'my catalog' innocent chat block + oracle */ /* BUILD 311 icecreamcone; BUILD 335 'c a t s' spaced leak */
+    const _toks=g.split(' ');let _sp=false; /* BUILD563 'c a t is cute' spaced leak normal word jodkar filter bypass karta tha — short-token runs ka concat check */
+    for(let i=0;i<_toks.length&&!_sp;i++){if(_toks[i].length>2)continue;let c='';
+      for(let j=i;j<_toks.length&&_toks[j].length<=2;j++){c+=_toks[j];
+        if(j>i&&(c===f||c===f+'s'||c===f+'es'||(c.startsWith(f)&&c.length<=f.length+2))){_sp=true;break}
+        if(c.length>f.length+2)break}}
+    return _sp||(' '+g+' ').includes(' '+w+' ')||_toks.some(t=>t===f||t===f+'s'||t===f+'es'||(t.startsWith(f)&&t.length<=f.length+2))||(_toks.length>1&&_toks.every(t=>t.length<=2)&&g.replace(/ /g,'').startsWith(f))}; /* BUILD513 'million' me 'lion' innocent block + oracle band; token-prefix leak ab bhi band */ /* BUILD 414 'nice drawing'/'my catalog' innocent chat block + oracle */ /* BUILD 311 icecreamcone; BUILD 335 'c a t s' spaced leak */
   const _containsParts=(g,w)=>{const _parts=String(w||'').split(' ').filter(t=>t.length>=3&&!['the','and','for'].includes(t));return _parts.length>1&&_parts.some(t=>_containsNorm(g,t))}; /* BUILD535 'cream'/'cake' jaisa answer-part chat leak band */
   const _leakGuess=_guessNorm(_leakFold(text)).replace(/^(?:a|an|the) (?=.)/,'');
   const _leakWord=state.word?_guessNorm(_leakFold(state.word)).replace(/^(?:a|an|the) (?=.)/,''):'';
@@ -3720,6 +3735,8 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
     if(typeof hostBackup.pendingBlueprintDrawer==='string'&&hostBackup.pendingBlueprintDrawer&&!pendingBlueprintDrawer)
       pendingBlueprintDrawer=hostBackup.pendingBlueprintDrawer.slice(0,64);
     if(Array.isArray(hostBackup.kickedKeys))hostBackup.kickedKeys.filter(k=>typeof k==='string').slice(0,512).forEach(k=>kickedKeys.add(k)); /* BUILD 312 */
+    if(Array.isArray(hostBackup.guessedIds)){state.guessed=state.guessed||[];hostBackup.guessedIds.filter(id=>typeof id==='string'&&state.players.some(pl=>pl.id===id)).slice(0,16).forEach(id=>{if(!state.guessed.includes(id))state.guessed.push(id)})} /* BUILD563 */
+    if(state.phase==='drawing'&&state.drawerId!==myId&&(state.turnPoints||{})[myId]>0&&!(state.guessed||[]).includes(myId)){state.guessed=state.guessed||[];state.guessed.push(myId)} /* BUILD563 purana backup bina guessedIds ke bhi double-points band */
     if(hostBackup.kickVotes&&typeof hostBackup.kickVotes==='object')Object.entries(hostBackup.kickVotes).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v)&&/^[A-Za-z0-9_-]{1,64}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')kickVotes[k]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* BUILD 412 */
   }
   if(!fullState&&hostBackup&&hostBackup.turnWord&&(state.phase==='drawing'||state.phase==='choosing')&&hostBackup.turnWord.drawerId===state.drawerId&&hostBackup.turnWord.turnSeq===(state.turnSeq||0)&&(!hostBackup.turnWord.gameId||hostBackup.turnWord.gameId===state.gameId)){ /* BUILD507 election successor word/choices restore, turn na kate */
@@ -4290,15 +4307,15 @@ function _cleanActionList(list,_maxFills){
   return out;
 }
 function applyAction(action,fromGuest,localOnly){ /* BUILD518 host drawer ke apne strokes reclaim me local preserve, relay/snapshot nahi */
-  if(state&&state._creatorReclaiming&&isHost&&!localOnly)return; /* BUILD 420 host snapshot ke baad ke strokes rollback na hon; guest relay chale */
-  if(!action||typeof action!=='object')return;
+  if(state&&state._creatorReclaiming&&isHost&&!localOnly)return false; /* BUILD563 accepted bool 6789 cap false-success band */ /* BUILD 420 host snapshot ke baad ke strokes rollback na hon; guest relay chale */
+  if(!action||typeof action!=='object')return false;
   /* BUILD 299: kharab action (fill bina pt / seg bina a-b) actions me ghus kar har redrawAll crash karta tha — pehle validate, phir push/relay */
-  if(!['seg','segs','fill','clear','undo','redo','image','undo-bp'].includes(action.kind))return; /* BUILD 470 unknown kind drop; BUILD 312 */
-  if(['seg','segs','fill','image'].includes(action.kind)&&!_validStoredAction(action))return; /* BUILD 470 stored-action jaanch: per-point |x|,|y|<=2, pts cap, image sirf apna SVG */
-  action=_cleanStoredAction(action);if(!action)return; /* BUILD 470 colour/size/id normalize ('#000' sig mismatch samet); audit: unknown extra fields store/relay/snapshot me na ghusein */
+  if(!['seg','segs','fill','clear','undo','redo','image','undo-bp'].includes(action.kind))return false; /* BUILD 470 unknown kind drop; BUILD 312 */
+  if(['seg','segs','fill','image'].includes(action.kind)&&!_validStoredAction(action))return false; /* BUILD 470 stored-action jaanch: per-point |x|,|y|<=2, pts cap, image sirf apna SVG */
+  action=_cleanStoredAction(action);if(!action)return false; /* BUILD 470 colour/size/id normalize ('#000' sig mismatch samet); audit: unknown extra fields store/relay/snapshot me na ghusein */
   const _mergeable=action.kind==='segs'&&action.strokeId&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId /* audit: bina strokeId wale do alag stroke merge hokar ek Undo me dono ud jate the */&&actions[actions.length-1].colour===action.colour&&actions[actions.length-1].size===action.size&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200; /* BUILD497 colour/size merge cap */ /* BUILD 374 merge 1200 cross karke 4001st action banata tha */
-  if(action.kind==='fill'&&_countSinceClear('fill')>=250)return; /* BUILD 418 clear ke baad fill khule */
-  if(_countSinceClear()>=4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear'&&action.kind!=='undo-bp'){if(state&&state.drawerId===myId){redrawAll();if(!applyAction._capAt||Date.now()-applyAction._capAt>3000){applyAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}}return} /* BUILD 407 cap par local-only stroke canvas par atka rehta tha */ /* BUILD 374 undo-bp actions ghataata hai, cap par block nahi */ /* BUILD 364 cap har jagah ek: pehle host 4001 rakh leta, guest snapshot/sync aakhri action kaat deta */
+  if(action.kind==='fill'&&_countSinceClear('fill')>=250)return false; /* BUILD 418 clear ke baad fill khule */
+  if(_countSinceClear()>=4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear'&&action.kind!=='undo-bp'){if(state&&state.drawerId===myId){redrawAll();if(!applyAction._capAt||Date.now()-applyAction._capAt>3000){applyAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}}return false} /* BUILD 407 cap par local-only stroke canvas par atka rehta tha */ /* BUILD 374 undo-bp actions ghataata hai, cap par block nahi */ /* BUILD 364 cap har jagah ek: pehle host 4001 rakh leta, guest snapshot/sync aakhri action kaat deta */
   // host receives drawer actions; guests receive relayed actions.
   // Undo/redo are relayed like any action, so every canvas stays in sync.
   if(action.kind==='undo-bp'){ /* BUILD 312 Draw Again sirf purani auto drawing hataye, manual strokes bachein */
@@ -4346,17 +4363,19 @@ function applyAction(action,fromGuest,localOnly){ /* BUILD518 host drawer ke apn
     });
     mirrorConns.forEach(c=>{try{c.send({type:'action',action:action,seq:actionsSeq})}catch(e){}});
   }
+  return true; /* BUILD563 */
 }
 function emitAction(action){
-  if(action.kind==='fill'&&_countSinceClear('fill')>=250){toast('Fill limit reached — undo or clear to fill more');return} /* BUILD 418 */ /* BUILD 407 251st fill sync par guessers se gayab ho jata tha */
-  if(isHost)applyAction(action,false,!!(state&&state._creatorReclaiming&&state.drawerId===myId)); /* BUILD518 */
+  if(action.kind==='fill'&&_countSinceClear('fill')>=250){toast('Fill limit reached — undo or clear to fill more');return false} /* BUILD 418 */ /* BUILD 407 251st fill sync par guessers se gayab ho jata tha */
+  if(isHost)return applyAction(action,false,!!(state&&state._creatorReclaiming&&state.drawerId===myId)); /* BUILD518/563 */
   else{ // guest drawer: draw locally now, host relays (host echo would double-draw segments harmlessly; skip echo by stroke id check not needed for lines)
-    if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){applyAction(action,false)} /* BUILD 312 */
+    if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){return applyAction(action,false)} /* BUILD 312/563 */
     else{ /* BUILD 364 guest drawer cap ke baad local draw karta tha, baakiyon ko kabhi nahi dikhta tha */
       const _gm=action.kind==='segs'&&action.strokeId&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId /* audit: bina strokeId merge band, host jaisa */&&actions[actions.length-1].colour===action.colour&&actions[actions.length-1].size===action.size&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200;
-      if(_countSinceClear()>=4000&&!_gm&&action.kind!=='clear'){redrawAll();if(!emitAction._capAt||Date.now()-emitAction._capAt>3000){emitAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}return}
+      if(_countSinceClear()>=4000&&!_gm&&action.kind!=='clear'){redrawAll();if(!emitAction._capAt||Date.now()-emitAction._capAt>3000){emitAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}return false}
       redoStack=[];_pushActionMerged(action);if(action.kind==='clear')_compactActions();if(action.kind!=='segs')renderAction(action);updateUndoRedoBtns()} /* BUILD 418 */ /* BUILD 318 guest bhi merge, host se same */
     sendToHostQuiet({type:'action',action:action,gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0}); /* BUILD517 */ /* BUILD 317 hostConn dead ho to dusra transport, throw bhi nahi */
+    return true; /* BUILD563 */
   }
 }
 /* Blank-canvas safety net: guest drawer har 1.5s apni poori drawing
@@ -5412,12 +5431,11 @@ async function bpAutoDraw(){
     if(_img._failed||!_img._ready)artSrc=null}
   if(artSrc){
     if(!bpOn||!canDraw()||bpWord!==word||_actionsSig(actions)+'|'+redoStack.length!==_bpSig0){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD520 */
-    if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-'))))emitAction({kind:'undo-bp'}); /* BUILD 316 Off->On ke baad duplicate auto-draw stack nahi */
+    if(actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-'))))emitAction({kind:'undo-bp'}); /* BUILD563 bp action hi na ho to undo-bp redo history mita deta tha */ /* BUILD 316 */
     const v=BP_ART_VARIANTS[bpVariantIdx%BP_ART_VARIANTS.length];
-    bpAutoDrawn=true;
-    emitAction({kind:'image',src:artSrc,flip:v.flip,scale:v.scale,bp:1,bpGroup:'bp'+Date.now()}); /* BUILD 312/321 */
+    bpAutoDrawn=emitAction({kind:'image',src:artSrc,flip:v.flip,scale:v.scale,bp:1,bpGroup:'bp'+Date.now()})===true; /* BUILD563 cap par reject hua image bhi Draw Again dikhata tha */
     const els=bpEnsureEls();
-    if(els&&els.auto){els.auto.disabled=false;els.auto.textContent='\u2728 Draw Again'}
+    if(els&&els.auto){els.auto.disabled=false;els.auto.textContent=bpAutoDrawn?'\u2728 Draw Again':'\u2728 Auto Draw'}
     return;
   }
   if(_actionsSig(actions)+'|'+redoStack.length!==_bpSig0){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD520 template bhi stale canvas par na chadhe */
@@ -5430,8 +5448,8 @@ async function bpAutoDraw(){
   /* Pehle auto-draw ho chuka hai to purani auto drawing clear karke nayi
      variant banao, ghich-pich na ho. Drawer ki khud ki pehli drawing
      (auto se pehle wali) kabhi clear nahi hoti. */
-  if(bpAutoDrawn||actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')))){emitAction({kind:'undo-bp'});await _bpSleep(90);if(token!==bpAutoToken||!bpOn||!canDraw()||bpWord!==word)return} /* BUILD508 Refresh/Off sleep ke beech bpDrawing stuck na ho */ /* BUILD 316 */ /* BUILD 312 clear manual drawing bhi mita deta tha */
-  bpAutoDrawn=true;bpDrawing=true;const _bpGroup='bp'+Date.now()+'-'+Math.random().toString(36).slice(2,6); /* BUILD 321 */
+  if(actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')))){emitAction({kind:'undo-bp'});await _bpSleep(90); /* BUILD563 */if(token!==bpAutoToken||!bpOn||!canDraw()||bpWord!==word)return} /* BUILD508 Refresh/Off sleep ke beech bpDrawing stuck na ho */ /* BUILD 316 */ /* BUILD 312 clear manual drawing bhi mita deta tha */
+  bpAutoDrawn=false;bpDrawing=true; /* BUILD563 accepted stroke par hi true */const _bpGroup='bp'+Date.now()+'-'+Math.random().toString(36).slice(2,6); /* BUILD 321 */
   for(const s of strokes){
     if(token!==bpAutoToken||!canDraw()||bpWord!==word)break;
     const pts=[];
@@ -5450,7 +5468,7 @@ async function bpAutoDraw(){
       const batch=pts.slice(i,Math.min(pts.length,i+CH+1));
       for(let j=1;j<batch.length;j++)
         drawSegment({x:batch[j-1][0],y:batch[j-1][1]},{x:batch[j][0],y:batch[j][1]},s.c,s.w);
-      emitAction({kind:'segs',strokeId:strokeId,pts:batch,colour:s.c,size:s.w,bp:1,bpGroup:_bpGroup}); /* BUILD 312/321 */
+      if(emitAction({kind:'segs',strokeId:strokeId,pts:batch,colour:s.c,size:s.w,bp:1,bpGroup:_bpGroup})===true)bpAutoDrawn=true; /* BUILD563 */
       await _bpSleep(35);
     }
     /* BUILD 321 guard sirf word par tha — custom 'icecream'/'ice-cream'
@@ -5459,7 +5477,7 @@ async function bpAutoDraw(){
     const _tplKey=String(opts[bpVariantIdx%opts.length].label||'').replace(' dusri','');
     const _openFill=['moon','giraffe','watermelon','nose','foot','muffin','noodle','sink','spaghetti','wineglass','broom','bowl','earthquake','sunrise','valley','carousel','easel','constellation','dog','ice cream','icecream','horse','cookie'].some(k=>k===String(word).toLowerCase()||k===_tplKey||k.replace(/ /g,'')===String(word).toLowerCase().replace(/[^a-z]/g,''));
     if(s.f&&!_openFill&&token===bpAutoToken&&canDraw()){ /* BUILD 318 open-shape fill poora canvas flood na kare */
-      emitAction({kind:'fill',pt:{x:s.f[1]/100,y:s.f[2]/100},colour:s.f[0],bp:1,bpGroup:_bpGroup}); /* BUILD 316 Draw Again par purane template fill blobs na bachein */
+      if(emitAction({kind:'fill',pt:{x:s.f[1]/100,y:s.f[2]/100},colour:s.f[0],bp:1,bpGroup:_bpGroup})===true)bpAutoDrawn=true; /* BUILD563 */ /* BUILD 316 Draw Again par purane template fill blobs na bachein */
       await _bpSleep(60);
     }
   }
