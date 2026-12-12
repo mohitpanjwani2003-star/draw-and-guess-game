@@ -187,3 +187,24 @@ margin-right:max(12px,env(safe-area-inset-right))}
 @media(max-width:640px){
 main{padding-left:max(12px,env(safe-area-inset-left));
 padding-right:max(12px,env(safe-area-inset-right))}}
+
+/* BUILD574 audit: 640->641 cliffs ramp 641-740, endpoints wahi.
+   Card padding 24/22->34/36, h1 28->34, main padding
+   10/12/30->18/18/40, header/footer link margin 4/12->0/16,
+   header/footer radius 20->999 (60 par pill cap, aage visual
+   waisa hi). Card radius 20px !important dono taraf hai,
+   cliff nahi tha. Glass20 blur40 same. */
+@media(min-width:641px) and (max-width:740px){
+header,footer{border-radius:calc(20px + (100vw - 640px)*.4)!important}
+.card{padding-block:calc(24px + (100vw - 640px)*.1);
+padding-inline:calc(22px + (100vw - 640px)*.14)}
+h1{font-size:calc(28px + (100vw - 640px)*.06)}
+main{padding-top:calc(10px + (100vw - 640px)*.08);
+padding-bottom:calc(30px + (100vw - 640px)*.1);
+padding-left:max(calc(12px + (100vw - 640px)*.06),
+env(safe-area-inset-left));
+padding-right:max(calc(12px + (100vw - 640px)*.06),
+env(safe-area-inset-right))}
+header a,footer a{display:inline-block;
+margin-block:calc(4px - (100vw - 640px)*.04);
+margin-right:calc(12px + (100vw - 640px)*.04)}}

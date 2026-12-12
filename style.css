@@ -6075,3 +6075,173 @@ font-size:clamp(16px,calc(16px + (100vw - 380px)*.04),18px);
 gap:clamp(3px,calc(3px + (100vw - 380px)*.06),6px)}
 #screen-game .game-top{
 column-gap:clamp(4px,calc(4px + (100vw - 380px)*.08),8px)!important}}
+
+/* BUILD574 layout audit definite fixes (actual-element cascade audit).
+   Glass purple 20% + blur40 barkarar, Guess bar bilkul untouched,
+   Players/Chat height auto (padding ramp sirf, height cap waisa hi).
+   Sab ramp interpolating/shrink-only, endpoints wahi purane.
+   1) BUILD573 secret-banner top ramp galti se #connStatus par bhi
+      lag gaya tha: conn 172->124.28 girta, 152->200 jump karta.
+      Conn ka alag ramp 172->200, secret banner 124->152 waisa hi.
+   2) 700->701 cliffs 701-800 ramp: landscape toast bottom
+      120->136, chat-new 72->84, visible-canvas panel padding
+      0->10, players-list/chat-box bottom padding 8->0,
+      players-panel padding 7/6->10/10 (landscape in-game bottom
+      10+env->5 ulta), panel-title font/margin, profile-chip,
+      site-links font/padding/gap/right (+portrait bottom 64->10),
+      victory crown/name/points, p-rank font (+portrait min-width
+      26->28), custom-words summary font, lobby actions/Start/
+      status (portrait + landscape tall).
+   3) Landscape 900->901 players-panel padding 5/7->10/10 aur
+      panel-title 12/0->clamp/8 ramp 901-1000.
+   4) Landscape tool-btn 1100->1101 padding 2/1->0/9, min-height
+      32->38, font 10->13 ramp 1101-1200.
+   5) Joining Cancel margin 0->8 jump (portrait h749->750 aur
+      w700->701, landscape h560->561) 2D ramp; fold min-height
+      h850 par 50, h851 par 46 drop ramp h851-950.
+   6) Fold big-btn 319->320 font 15->17, min-height 46->50,
+      padding 11->13 ramp 320-370 (specific button rules jeette
+      hain, Guess/Start/share padding waisa hi).
+   7) Room-box gap 340->341 par 3->4 ramp 341-380. Copy-room-link
+      height pehle se 32->38 ramp/fixed 38 hai, chhua nahi.
+   8) Game-top padding 701-800 portrait h749->750 par inline
+      8.04-12 se seedha 12 jump tha; height factor joda.
+   9) Landscape Start h640 par 52, h641 par height 44 drop
+      (w<=700) aur lobby-actions padding 10->6 drop: h641-720
+      ramp. Invite-link font dip / chip-site-links max-width /
+      Guess kb-float jaan-bujh kar nahi chhua. */
+@media(min-width:701px) and (max-width:800px){
+#connStatus{top:calc(172px + (100vw - 700px)*.28
++ env(safe-area-inset-top))!important}
+#screen-game .canvas-panel:has(>#canvasWrap:not(.hidden)){
+padding:calc((100vw - 700px)*.1)!important}
+#screen-game .players-list,#screen-game .chat-box{
+padding-bottom:calc(8px - (100vw - 700px)*.08)!important}
+#screen-game .players-panel{
+padding-block:calc(7px + (100vw - 700px)*.03);
+padding-inline:calc(6px + (100vw - 700px)*.04)}
+#screen-game .players-panel .panel-title{
+font-size:calc(14px + (100vw - 700px)*.01);
+margin-bottom:calc(5px + (100vw - 700px)*.03)}
+#screen-game .chat-panel .panel-title{
+font-size:calc(13px + (100vw - 700px)*.02);
+margin-bottom:calc(4px + (100vw - 700px)*.04)}
+.profile-chip{min-height:calc(44px + (100vw - 700px)*.04);
+padding-block:calc(5px + (100vw - 700px)*.01);
+padding-left:calc(5px + (100vw - 700px)*.01);
+padding-right:calc(10px + (100vw - 700px)*.04)}
+.site-links{font-size:calc(10px + (100vw - 700px)*.02);
+padding-inline:calc(10px + (100vw - 700px)*.02);
+row-gap:calc(2px + (100vw - 700px)*.02);
+column-gap:calc(6px + (100vw - 700px)*.02)}
+.victory-crown{font-size:calc(20px + (100vw - 700px)*.04)}
+.victory-name{font-size:calc(18px + (100vw - 700px)*.03)}
+.victory-points{font-size:calc(14px + (100vw - 700px)*.02)}
+#screen-game .p-rank{font-size:calc(11px + (100vw - 700px)*.02)}}
+@media(min-width:701px) and (max-width:800px) and (orientation:portrait){
+#screen-game .p-rank{min-width:calc(26px + (100vw - 700px)*.02)!important}
+.site-links{bottom:calc(64px - (100vw - 700px)*.54
++ env(safe-area-inset-bottom));
+right:calc(8px + (4px + env(safe-area-inset-right))
+*((100vw - 700px)/100px))}
+#lobbyPanel .settings-grid .custom-words summary{
+font-size:calc(11px + clamp(0px,calc((100svh - 700px)*.02),1px)
++ (3px - clamp(0px,calc((100svh - 700px)*.02),1px))
+*((100vw - 700px)/100px))}
+#lobbyPanel .lobby-actions{
+padding:calc(5px + (100vw - 700px)*.05);
+margin-top:calc((100vw - 700px)*.02)}
+#lobbyPanel #startGameBtn{padding:calc(8px + (100vw - 700px)*.05)}
+#lobbyPanel .lobby-actions .status{
+font-size:calc(11px + (100vw - 700px)*.05);
+margin-top:calc((100vw - 700px)*.06);
+flex-grow:calc((100vw - 700px)/100px);
+flex-shrink:calc((100vw - 700px)/100px);
+flex-basis:calc(118px + (100vw - 700px)*.02);
+min-height:calc(44px - (100vw - 700px)*.24);height:auto}}
+@media(min-width:701px) and (max-width:800px) and (orientation:portrait)
+and (max-height:700px){
+#lobbyPanel .lobby-actions .status{
+font-size:calc(10px + (100vw - 700px)*.06)}}
+@media(min-width:701px) and (max-width:800px) and (orientation:portrait)
+and (min-height:750px){
+#screen-game .game-top{
+padding-block:calc(5px + max(calc((100vw - 700px)*.02),
+clamp(0px,calc((100svh - 749px)*.02),2px)));
+padding-inline:calc(8px + max(calc((100vw - 700px)*.04),
+clamp(0px,calc((100svh - 749px)*.04),4px)))}}
+@media(min-width:701px) and (max-width:800px) and (orientation:landscape){
+.toast{bottom:calc(120px + (100vw - 700px)*.16
++ var(--kb,0px) + env(safe-area-inset-bottom))!important}
+body>.chat-new-btn{bottom:calc(72px + (100vw - 700px)*.12
++ env(safe-area-inset-bottom))!important}
+body.in-lobby:has(#guessInput:focus)>.chat-new-btn{
+bottom:calc(72px + (100vw - 700px)*.12
++ var(--kb,0px) + env(safe-area-inset-bottom))!important}
+body:not(.in-lobby) #screen-game .players-panel{
+padding-top:5px;padding-inline:7px;
+padding-bottom:calc(5px + (5px + env(safe-area-inset-bottom))
+*(1 - (100vw - 700px)/100px))}
+.site-links{right:calc(8px + env(safe-area-inset-right)
++ (100vw - 700px)*.04)}}
+@media(min-width:701px) and (max-width:800px) and (orientation:landscape)
+and (min-height:561px){
+#lobbyPanel .settings-grid .custom-words summary{
+font-size:calc(12px + (100vw - 700px)*.02)}
+#lobbyPanel .lobby-actions .status{
+font-size:calc(11px + (100vw - 700px)*.05);
+margin-top:calc(3px + (100vw - 700px)*.03)}}
+@media(min-width:701px) and (max-width:800px) and (orientation:landscape)
+and (min-height:641px){
+#lobbyPanel #startGameBtn{
+height:calc(44px + (100vw - 700px)*.08);
+min-height:calc(44px + (100vw - 700px)*.08)!important;
+overflow:hidden}
+#lobbyPanel .lobby-actions .status{
+flex-grow:calc((100vw - 700px)/100px);
+flex-shrink:calc((100vw - 700px)/100px);
+flex-basis:calc(118px + (100vw - 700px)*.02);
+min-height:calc(44px - (100vw - 700px)*.24);height:auto}}
+@media(orientation:landscape) and (min-height:641px){
+body.in-lobby #lobbyPanel .lobby-actions{
+padding:calc(6px + 4px*max(
+clamp(0,calc((100vw - 700px)/100px),1),
+clamp(0,calc((720px - 100svh)/80px),1)))}}
+@media(orientation:landscape) and (max-width:700px)
+and (min-height:641px) and (max-height:720px){
+#lobbyPanel #startGameBtn{
+height:calc(52px - (100svh - 640px)*.1)!important;
+min-height:calc(52px - (100svh - 640px)*.1)!important}}
+@media(orientation:landscape) and (min-width:901px) and (max-width:1000px){
+body:not(.in-lobby) #screen-game .players-panel{
+padding-block:calc(5px + (100vw - 900px)*.05);
+padding-inline:calc(7px + (100vw - 900px)*.03)}
+body:not(.in-lobby) #screen-game .players-panel .panel-title{
+font-size:calc(12px + (clamp(15px,1.8vw,19px) - 12px)
+*((100vw - 900px)/100px));
+margin-bottom:calc((100vw - 900px)*.08)}}
+@media(orientation:landscape) and (min-width:1101px) and (max-width:1200px){
+#screen-game #toolbar .tools-row .tool-btn{
+min-height:calc(32px + (100vw - 1100px)*.06)!important;
+padding-block:calc(2px - (100vw - 1100px)*.02)!important;
+padding-inline:calc(1px + (100vw - 1100px)*.08)!important;
+font-size:calc(10px + (100vw - 1100px)*.03)!important}}
+@media(orientation:portrait) and (max-width:800px){
+#joiningPanel .big-btn{margin-block:calc(8px*max(
+clamp(0,calc((100vw - 700px)/100px),1),
+clamp(0,calc((100svh - 749px)/101px),1)))}}
+@media(orientation:landscape) and (min-height:561px) and (max-height:640px){
+#joiningPanel .big-btn{
+margin-block:clamp(0px,calc((100svh - 560px)*.1),8px)}}
+@media(orientation:portrait) and (max-width:319px)
+and (min-height:851px) and (max-height:950px){
+#joiningPanel .big-btn{
+min-height:calc(50px - (100svh - 850px)*.04)!important}}
+@media(min-width:320px) and (max-width:370px){
+.big-btn{min-height:clamp(46px,calc(46px + (100vw - 319px)*.08),50px);
+font-size:clamp(15px,calc(15px + (100vw - 319px)*.04),17px);
+padding:clamp(11px,calc(11px + (100vw - 319px)*.04),13px)}
+.guess-form .big-btn{font-size:17px}}
+@media(min-width:341px) and (max-width:380px){
+#screen-game .game-top .room-box{
+gap:calc(3px + (100vw - 340px)*.025)}}
