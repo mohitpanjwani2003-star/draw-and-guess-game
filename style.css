@@ -2688,7 +2688,7 @@ background:rgba(255,255,255,.10)!important;background-image:none!important;
 .modal:has(input:focus) .modal-card{max-height:min(calc(100dvh - 28px - env(safe-area-inset-top)),calc(100dvh - 294px - env(safe-area-inset-top)))!important}}
 @media(pointer:coarse) and (max-width:700px) and (orientation:landscape){body:not(.in-lobby):has(#guessInput:focus) .chat-new-btn{bottom:auto!important}}
 @media(max-width:700px) and (orientation:portrait){.site-links{left:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right))/2)!important;right:auto!important;transform:translateX(-50%)!important}}
-@media(max-height:380px) and (orientation:landscape){body:not(.in-lobby) #screen-game{height:auto!important}}
+@media(max-height:430px) and (orientation:landscape){body:not(.in-lobby) #screen-game{height:auto!important}}
 body:has(.overlay:not(.hidden)) header.topnav{visibility:hidden!important}
 /* BUILD489 Mohit: timer box glass hatao, plain rakho */
 .timer-box,#screen-game .timer-box{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff!important}
@@ -3000,13 +3000,13 @@ body:has(#screen-settings:not(.hidden))::before{background:rgba(10,8,40,.18)!imp
    choose 3-in-row landscape, winner/Options double-blur band (opaque
    tint), chat-new body portal glass20 blur40, fold brush/Language fit.
    Glass20 blur40, Guess untouched. */
-@media(max-width:700px) and (max-height:380px) and (orientation:landscape){
+@media(max-width:700px) and (max-height:430px) and (orientation:landscape){
 body:not(.in-lobby):not(.test-mode) #screen-game{height:auto!important}
 body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:auto auto!important}
 body:not(.in-lobby) #screen-game .canvas-wrap{flex:none!important;aspect-ratio:4/3!important}
 body:not(.in-lobby) #screen-game canvas#board{width:100%!important;height:100%!important}
 body:not(.in-lobby) #screen-game .chat-panel{min-height:220px!important}}
-@media(min-width:701px) and (max-width:1100px) and (orientation:landscape) and (max-height:380px){
+@media(min-width:701px) and (max-width:1100px) and (orientation:landscape) and (max-height:430px){
 body:not(.in-lobby):not(.test-mode) #screen-game{height:auto!important}
 body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:auto auto!important}
 body:not(.in-lobby) #screen-game .canvas-wrap{flex:none!important;aspect-ratio:4/3!important;width:100%!important}
@@ -3265,7 +3265,7 @@ height:clamp(190px,34svh,300px)!important}}
 body.in-lobby #screen-game .players-panel,
 body.in-lobby #screen-game .chat-panel{
 height:clamp(190px,52svh,260px)!important}}
-@media(max-height:380px) and (orientation:landscape){
+@media(max-height:430px) and (orientation:landscape){
 body:not(.in-lobby) #screen-game .players-panel,
 body:not(.in-lobby) #screen-game .chat-panel{
 height:clamp(200px,62svh,300px)!important;min-height:0!important;
@@ -3293,3 +3293,31 @@ max(170px,calc(100dvh - var(--kb,294px) - 14px
   - env(safe-area-inset-top))))!important}}
 @media(orientation:landscape){
 #screen-game #toolbar .brush-dot.sel{outline-offset:1px}}
+
+/* BUILD507 phone frames: landscape 381-430 canvas crush cliff band
+   (rescue 430 tak), desktop short landscape rescue, chat column
+   bottom align, Settings notch safe-top, fold hint jagah, joining
+   panel center, ultrawide menu drawer button ke paas, reduced-motion
+   flicker band. Glass20 blur40, Guess untouched. */
+@media(min-width:1101px) and (max-height:430px) and (orientation:landscape){
+body:not(.in-lobby):not(.test-mode) #screen-game{height:auto!important}
+body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:auto auto!important}
+body:not(.in-lobby) #screen-game .canvas-wrap{flex:none!important;aspect-ratio:4/3!important;width:100%!important}
+body:not(.in-lobby) #screen-game canvas#board{width:100%!important;height:100%!important;max-height:none!important}}
+@media(max-width:900px) and (max-height:430px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .chat-panel{align-self:end}}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+body.in-lobby #screen-game .chat-panel{align-self:end}}
+#screen-settings{padding-top:calc(10px + env(safe-area-inset-top))}
+@media(max-width:340px){
+#screen-game .game-top{column-gap:3px!important}
+#screen-game .game-top .room-box{gap:3px}
+#screen-game .game-top .room-box #inviteInGameBtn,
+#screen-game .game-top .room-box #copyRoomLinkBtn,
+#screen-game .game-top .room-box #leaveRoomBtn{
+flex:0 0 32px;width:32px;min-width:32px;max-width:32px;height:32px;min-height:32px}
+.hint-text.hint-long{font-size:12px}
+.hint-text.hint-xlong{font-size:11px}}
+#joiningPanel{text-align:center;padding:26px}
+body:not(.on-home) .menu-drawer{right:max(calc(12px + env(safe-area-inset-right)),calc((100vw - 1400px)/2 + 12px))}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms}}
