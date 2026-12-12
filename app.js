@@ -5224,7 +5224,7 @@ $('guessForm').addEventListener('submit',e=>{
   $('guessForm')._lastSend=_nowMs;
   if(Date.now()-lastPointerSoundAt>600){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)} /* BUILD 310 Enter guess silent tha */
   if(v.replace(/[^0-9]/g,'')==='12345'||v.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()==='one two three four five')_secretOffLocal=false; /* BUILD 392 phrase variant se bhi Off ke baad dobara on ho */
-  if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… guess yahin rakha hai, dobara Send karo');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
+  if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… your guess is saved, please send it again');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
   if(inRoom&&state){if(!sendToHost({type:'guess',text:v}))return}
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
   $('guessInput').value='';$('guessCounter').textContent='0/60';

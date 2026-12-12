@@ -4777,3 +4777,20 @@ body.in-lobby #screen-game .canvas-panel{background:transparent!important;overfl
   #screen-game .word-choices button{min-height:38px!important;font-size:15px!important}
   #screen-game .overlay h2{font-size:16px!important}
 }
+
+/* BUILD 393 (live 2-player test 12 Dec): guesser/choose screen par
+   canvas patli strip ban jata tha, drawing dikhti hi nahi thi.
+   Root cause: .screen ka purana align-items:center — game-grid
+   content jitna shrink-wrap hota tha; drawer ko toolbar chauda
+   rakhta tha, guesser/choose me toolbar hidden + canvas-wrap
+   size-containment, isliye beech wala column 0 ho jata tha.
+   Fix: game screen stretch, grid/header poori width har role me.
+   Saath me: 3-digit timer pill se bahar nikal kar 'Round 1 of 3'
+   se overlap karta tha; desktop par player naam kata dikhta tha. */
+#screen-game{align-items:stretch!important}
+#screen-game .game-top,#screen-game .game-grid{width:100%!important;align-self:stretch!important}
+#screen-game .timer-box{width:auto!important;min-width:52px!important;padding:6px 12px!important;white-space:nowrap!important;justify-content:center!important}
+#screen-game .round-box{white-space:nowrap!important;flex:none!important}
+#screen-game .player-row .p-name,#screen-game .p-name,#screen-game .player-name{
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+  overflow-wrap:anywhere!important;line-height:1.15!important}
