@@ -3495,3 +3495,67 @@ and (orientation:landscape) and (min-height:501px){
 width:36px!important;height:36px!important}}
 @media(max-width:319px) and (orientation:portrait){
 .site-links{bottom:calc(76px + env(safe-area-inset-bottom))!important}}
+
+/* BUILD512 lobby phone portrait first-load 100dvh fit: settings compact
+   columns, Players/Chat equal leftover height internal scroll, Guess
+   visible static bottom (Guess bar untouched), page scroll nahi. */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby main{padding-bottom:0}
+body.in-lobby #screen-game{height:calc(100dvh - 64px - env(safe-area-inset-top))!important;
+min-height:0!important;padding-bottom:0!important;gap:6px}
+body.in-lobby #screen-game .game-top{padding:5px 8px}
+body.in-lobby #screen-game .game-top .room-box #copyRoomLinkBtn{
+flex-basis:34px;width:34px;min-width:34px;max-width:34px;height:34px;min-height:34px}
+body.in-lobby #screen-game .game-grid{flex:1 1 auto;min-height:0;gap:8px;
+grid-template-rows:auto minmax(0,1fr)!important}
+body.in-lobby #screen-game .canvas-panel{padding:6px!important}
+#lobbyPanel{padding:2px 4px 4px!important;gap:4px}
+#lobbyPanel .lobby-head{padding:0}
+#lobbyPanel .lobby-head h2{font-size:16px;line-height:1.2}
+#lobbyPanel .lobby-room-code{padding:3px 8px;font-size:12px}
+#lobbyPanel .lobby-share-row input{padding:6px 9px}
+#lobbyPanel .lobby-share-row .big-btn,#lobbyPanel #copyInviteBtn{
+min-width:88px;min-height:34px;padding:6px 10px;font-size:13px}
+#lobbyPanel .settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
+min-height:56px!important;padding:5px 6px!important;gap:2px}
+#lobbyPanel .settings-grid .set-label{font-size:9px;line-height:1.1}
+#lobbyPanel .glass-select-btn{min-height:34px!important;padding:4px 6px;font-size:12px}
+#lobbyPanel .settings-grid .custom-words summary{min-height:34px;font-size:12px}
+#lobbyPanel .lobby-actions{display:flex;align-items:center;gap:8px;
+padding:5px;margin-top:0}
+#lobbyPanel #startGameBtn{flex:1 1 auto;width:auto;min-width:0;
+min-height:40px;margin:0;padding:8px}
+#lobbyPanel .lobby-actions .status{flex:0 1 110px;margin:0;
+font-size:11px;line-height:1.25;text-align:left}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{height:100%!important;
+max-height:280px;min-height:0!important;align-self:start;overflow:hidden!important}
+body.in-lobby #screen-game .players-list,
+body.in-lobby #screen-game .chat-box{flex:1 1 auto;min-height:0;
+overflow-y:auto!important}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:700px){
+#lobbyPanel .settings-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
+min-height:52px!important;padding:4px 5px!important}
+#lobbyPanel .glass-select-btn{min-height:32px!important}
+#lobbyPanel .settings-grid .custom-words summary{min-height:32px}}
+@media(max-width:700px) and (orientation:portrait) and (min-height:861px){
+#lobbyPanel .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
+min-height:62px!important;padding:6px 8px!important;gap:3px}
+#lobbyPanel .settings-grid .set-label{font-size:10px}
+#lobbyPanel .glass-select-btn{min-height:36px!important}
+#lobbyPanel .settings-grid .custom-words summary{min-height:36px}}
+@media(max-width:340px) and (orientation:portrait){
+#lobbyPanel .settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
+min-height:56px!important;padding:5px 6px!important}
+#lobbyPanel .glass-select-btn{min-height:34px!important}}
+/* BUILD512 secondary: tablet landscape 2px bottom cut, rate row board
+   overlap, toast/chat-new overlap */
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+#screen-game{height:calc(100svh - 86px - env(safe-area-inset-top))!important}}
+@media(min-width:701px){
+#screen-game .canvas-wrap:has(>.rate-box:not([style*="none"])){justify-content:flex-end}
+.toast{bottom:136px!important}}
