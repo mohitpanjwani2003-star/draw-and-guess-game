@@ -3116,3 +3116,180 @@ max(170px,calc(100dvh - var(--kb,294px) - env(safe-area-inset-top))))!important}
 #optionsDone{bottom:calc(2px + var(--kb,0px) + env(safe-area-inset-bottom))}
 .menu-drawer{max-height:calc(100dvh - 82px - var(--kb,0px)
   - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+
+/* Mohit order + layout audit (parent bump karega; glass20 blur40 theme,
+   Guess bar untouched):
+   - Brush size: premium perfect-circle buttons, sab barabar size.
+     Pehle phone 34x34 square-ish, fold 28x34, landscape 26x30,
+     narrow-landscape flex-width x30 — oval/rectangle the. Ab har frame me
+     ek hi size ke gol button (desktop/tablet/phone 36, fold 30,
+     landscape grid-column ke hisaab se 26, narrow-landscape 28),
+     andar ka dot brush size ke hisaab se chhota/bada (JS inline
+     5/7/9/15/24px, chhote button me cap taaki border se na chipke).
+     Button toolbar glass ke ANDAR hai, isliye doosri backdrop-blur
+     layer nahi — wahi purple 20% tint + premium highlight/shadow,
+     selected par safed ring + glow + gold dot, saaf dikhega.
+   - Chat lamba ho raha tha: Players/Chat dono same fixed height,
+     side-by-side, messages chat ke andar scroll (Mohit ka specific
+     order — chat ke liye page-scroll rule se upar). Phone portrait
+     aur lobby landscape/tablet-portrait me panel page ko lamba
+     karta tha; ab fixed height, players list bhi andar scroll.
+     Baaki frames (desktop, tablet landscape/portrait game, phone
+     landscape game) me chat pehle se fixed-height panel ke andar
+     scroll hota hai, waisa hi. Auto-scroll latest / purana padhne
+     par chat-new button JS behaviour waisa hi (internal scroll par
+     JS ka chatPageMode khud internal mode leta hai).
+   - Play popup sticky head top:-16px tha: scroll par head scrollport
+     se 16px upar jaakar back/close button upar se kat-te the, aur
+     side padding strips me scrolling text dikhta tha. Ab head
+     popup ke kinaro tak, top:0 par chipkega, initial jagah waisi hi. */
+#screen-game #toolbar .brush-sizes{align-items:center}
+#screen-game #toolbar .brush-dot{flex:0 0 auto;width:36px;height:36px;
+min-width:36px;min-height:36px;padding:0;aspect-ratio:1/1;
+border-radius:50%!important;display:grid;place-items:center;
+background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.30),
+rgba(255,255,255,.08) 58%),rgba(88,60,180,.20)!important;
+border:1px solid rgba(255,255,255,.45)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.35),
+inset 0 -6px 12px rgba(20,8,60,.22),0 4px 14px rgba(20,8,60,.20)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+#screen-game #toolbar .brush-dot i{background:#fff;border-radius:50%;
+max-width:calc(100% - 6px);max-height:calc(100% - 6px);
+box-shadow:0 1px 4px rgba(10,4,40,.45)}
+#screen-game #toolbar .brush-dot.sel{
+background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.45),
+rgba(255,255,255,.16) 58%),rgba(88,60,180,.45)!important;
+border-color:#fff!important;outline:2px solid #fff;outline-offset:2px;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.5),
+0 0 0 4px rgba(255,214,10,.35),0 6px 18px rgba(20,8,60,.35)!important}
+#screen-game #toolbar .brush-dot.sel i{background:#ffd60a}
+@media(hover:hover) and (pointer:fine){
+#screen-game #toolbar .brush-dot:hover{transform:scale(1.07)}}
+#screen-game #toolbar .brush-dot:active{transform:scale(.93)}
+@media(max-width:319px){
+#screen-game #toolbar .brush-dot{width:30px!important;height:30px!important;
+min-width:30px;min-height:30px}}
+@media(max-width:700px) and (orientation:landscape){
+#screen-game #toolbar .brush-dot{width:26px!important;height:26px!important;
+min-width:26px;min-height:26px}}
+@media(max-width:620px) and (orientation:landscape){
+#screen-game #toolbar .brush-dot{flex:0 0 auto;width:28px!important;
+height:28px!important;min-width:28px;min-height:28px}}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+#screen-game #toolbar .brush-dot{width:26px!important;height:26px!important;
+min-width:26px;min-height:26px}}
+@media(min-width:901px) and (max-width:1100px) and (orientation:landscape)
+and (max-height:500px){
+#screen-game #toolbar .brush-dot{width:26px!important;height:26px!important;
+min-width:26px;min-height:26px}}
+@media(max-width:700px) and (orientation:portrait){
+#screen-game .players-panel,#screen-game .chat-panel{
+height:clamp(190px,34svh,300px)!important;min-height:0!important;
+overflow:hidden!important}
+#screen-game .players-list{flex:1 1 auto;min-height:0;
+overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+#screen-game .chat-wrap{flex:1 1 auto;min-height:0}
+#screen-game .chat-box{flex:1 1 auto;min-height:0;max-height:none!important;
+overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}}
+@media(max-width:700px) and (orientation:landscape){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+height:clamp(190px,52svh,260px)!important;min-height:0!important;
+overflow:hidden!important}
+body.in-lobby #screen-game .players-list{flex:1 1 auto;min-height:0;
+overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+body.in-lobby #screen-game .chat-wrap{flex:1 1 auto;min-height:0}
+body.in-lobby #screen-game .chat-box{flex:1 1 auto;min-height:0;
+max-height:none!important;overflow-y:auto!important;
+overscroll-behavior:contain;scrollbar-width:thin}}
+@media(min-width:701px) and (max-width:1100px) and (orientation:portrait){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+height:clamp(220px,30svh,300px)!important;min-height:0!important;
+overflow:hidden!important}
+#screen-game .players-list{overflow-y:auto;overscroll-behavior:contain;
+scrollbar-width:thin}
+#screen-game .chat-box{overflow-y:auto;overscroll-behavior:contain;
+scrollbar-width:thin}}
+.play-panel{scroll-padding-top:76px}
+.play-panel-head{top:0;margin:0 -20px;padding:4px 20px;
+border-radius:14px}
+@media(max-width:700px){
+.play-panel-head{margin:0 -16px;padding:4px 16px}}
+@media(max-width:319px){
+.play-panel-head{margin:0 -14px;padding:4px 14px}}
+
+/* Mohit order: choose/choosing/summary glass halka white-purple tha,
+   safed canvas ke upar white text dikh nahi raha tha. Glass color
+   wahi dark purple 20% + blur40, lekin backdrop brightness kam
+   karke peeche ka safed canvas dark purple me ghulega — text
+   safed, strong shadow, saaf readable. Guess untouched. */
+#overlay,.overlay,.overlay.victory{
+background-color:rgba(58,34,140,.20)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important;
+color:#fff!important;text-shadow:0 1px 4px rgba(8,2,36,.8)!important;
+border:1px solid rgba(255,255,255,.5)!important;
+box-shadow:0 18px 50px rgba(10,4,40,.45),inset 0 1px 0 rgba(255,255,255,.35)!important}
+#overlay h2,#overlay p,#overlay .hint-text,#overlay .tp-name,
+#overlay .turn-points,#overlay .turn-points span{color:#fff!important;
+text-shadow:0 1px 4px rgba(8,2,36,.85)!important}
+#overlay .word-choices button,#overlay .refresh-words-btn,
+#overlay .turn-points>div,#overlay .big-btn,#overlay .pill-btn{
+background:rgba(24,12,72,.42)!important;color:#fff!important;
+border:1px solid rgba(255,255,255,.5)!important;
+text-shadow:0 1px 3px rgba(8,2,36,.85)!important}
+#overlay .word-choices button:active,#overlay .big-btn:active{
+background:rgba(24,12,72,.6)!important}
+
+/* Responsive test (525 combos) ke defects fix: chat fixed-height
+   lobby me specificity se haar raha tha, desktop lobby/rescue me
+   cap nahi tha, overlay keyboard ke peeche jata tha. Mohit order:
+   Chat fixed height Players barabar, andar scroll — har frame. */
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+height:clamp(220px,36svh,340px)!important;min-height:0!important;
+overflow:hidden!important}
+body.in-lobby #screen-game .players-list{flex:1 1 auto;min-height:0;
+overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+body.in-lobby #screen-game .chat-wrap{flex:1 1 auto;min-height:0}
+body.in-lobby #screen-game .chat-box{flex:1 1 auto;min-height:0;
+max-height:none!important;overflow-y:auto!important;
+overscroll-behavior:contain;scrollbar-width:thin}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+height:clamp(190px,34svh,300px)!important}}
+@media(max-width:700px) and (orientation:landscape){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+height:clamp(190px,52svh,260px)!important}}
+@media(max-height:380px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{
+height:clamp(200px,62svh,300px)!important;min-height:0!important;
+overflow:hidden!important}
+body:not(.in-lobby) #screen-game .players-list{flex:1 1 auto;min-height:0;
+overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+body:not(.in-lobby) #screen-game .chat-wrap{flex:1 1 auto;min-height:0}
+body:not(.in-lobby) #screen-game .chat-box{flex:1 1 auto;min-height:0;
+max-height:none!important;overflow-y:auto!important;
+overscroll-behavior:contain;scrollbar-width:thin}}
+/* Overlay keyboard ke upar: center visual viewport (dvh - kb) me,
+   max-height bhi utni hi — bottom keyboard ke peeche nahi. */
+#overlay,.overlay{
+top:calc((100dvh - var(--kb,0px))/2)!important;
+max-height:calc(100dvh - var(--kb,0px) - 24px
+  - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+@media(pointer:coarse){
+.home-popup:has(input:focus),.play-panel:has(input:focus){
+max-height:min(calc(100dvh - 24px - env(safe-area-inset-top)),
+max(170px,calc(100dvh - var(--kb,280px) - 12px
+  - env(safe-area-inset-top))))!important}
+.modal:has(input:focus) .modal-card{
+max-height:min(calc(100dvh - 28px - env(safe-area-inset-top)),
+max(170px,calc(100dvh - var(--kb,294px) - 14px
+  - env(safe-area-inset-top))))!important}}
+@media(orientation:landscape){
+#screen-game #toolbar .brush-dot.sel{outline-offset:1px}}
