@@ -4817,3 +4817,7 @@ body.in-game-screen main,body.in-lobby main{width:100%!important;align-self:stre
 
 /* BUILD 398: podium par lamba naam ellipsis se kata dikhta tha (Mohit naam-kata rule) */
 .podium-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.15!important}
+
+/* BUILD 402: home profile chip par lamba naam kata dikhta tha; musicBtn blur iOS prefix */
+.chip-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.15!important}
+#musicBtn{-webkit-backdrop-filter:blur(14px) saturate(160%)!important}

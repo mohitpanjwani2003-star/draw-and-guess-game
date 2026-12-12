@@ -2158,12 +2158,18 @@ function hostOnData(conn,data){
           state.guessed=(state.guessed||[]).map(id=>id===_oid?conn.peer:id);
           if(state.turnPoints&&state.turnPoints[_oid]!=null){state.turnPoints[conn.peer]=state.turnPoints[_oid];delete state.turnPoints[_oid]}if(state._tpSettled&&state._tpSettled[_oid]!=null){state._tpSettled[conn.peer]=(state._tpSettled[conn.peer]||0)+state._tpSettled[_oid];delete state._tpSettled[_oid]} /* BUILD 369 */
           if(state.rated&&state.rated[_oid]){state.rated[conn.peer]=state.rated[_oid];delete state.rated[_oid]}
+          if(pendingBlueprintDrawer===_oid)pendingBlueprintDrawer=conn.peer; /* BUILD 402 creator 6789 queue */
+          if(typeof kickVotes!=='undefined'&&kickVotes[_oid]){kickVotes[conn.peer]=kickVotes[_oid];delete kickVotes[_oid]}
           _cr.id=conn.peer;
         }
         _cr.name=String(data.name||_cr.name).slice(0,16);
         if(data.avatar)_cr.avatar=cleanAvatar(data.avatar);
+        const _crWasDisc=_cr.connected===false; /* BUILD 402 */
         _cr.connected=true;
         if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer)&&!(state.drawnKeys||[]).includes(validCode))state.order.push(conn.peer); /* BUILD 400 reclaim existing row order me nahi -> turn miss */
+        if(_crWasDisc&&state.phase!=='lobby'&&state.phase!=='podium'){const _oi=state.order.indexOf(conn.peer);
+          if(_oi>=0&&(_oi<state.turnIdx||(_oi===state.turnIdx&&state.phase==='turnEnd'&&conn.peer!==state.drawerId&&state._waitReconnect!=='choosing'))&&!(state.drawnKeys||[]).includes(validCode)){
+            state.order.splice(_oi,1);state.order.push(conn.peer);state.turnIdx--;}} /* BUILD 402 creator ka skipped turn kho jata tha */
       }else{
         const _rec=recalledScore(state,validCode,data.name); /* BUILD 328 explicit-leave creator ka score 0 ho jata tha */
         _cr={id:conn.peer,name:String(data.name||'Player').slice(0,16),avatar:cleanAvatar(data.avatar||avatar),
@@ -2173,7 +2179,7 @@ function hostOnData(conn,data){
            !(state.drawnKeys||[]).includes(validCode))state.order.push(conn.peer); /* BUILD 328 is round draw kar chuka creator dobara nahi */
         {const _tk=state.gameId+'|'+state.round+'|'+(state.turnSeq||0); /* BUILD 399 reclaim rejoin par double-guess/double-points band (normal join jaisa restore) */
          if(_rec&&_rec.oldId&&_rec.oldId!==conn.peer){state.guessed=(state.guessed||[]).filter(id=>id!==_rec.oldId);if(state.rated)delete state.rated[_rec.oldId]}
-         if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!(state.guessed||[]).includes(conn.peer))state.guessed.push(conn.peer);
+         if(_rec&&(state.phase==='drawing'||state.phase==='turnEnd')&&_rec.guessedKey===_tk /* BUILD 402 summary count */&&!(state.guessed||[]).includes(conn.peer))state.guessed.push(conn.peer);
          if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote){state.rated=state.rated||{};state.rated[conn.peer]=_rec.ratedVote}
          if(_rec&&state.phase==='turnEnd'&&_rec.tpKey===_tk&&_rec.tp){state.turnPoints=state.turnPoints||{};state.turnPoints[conn.peer]=_rec.tp;if(_rec.oldId&&_rec.oldId!==conn.peer){delete state.turnPoints[_rec.oldId];if(state._tpNames)delete state._tpNames[_rec.oldId]}}
          if(_rec&&state.phase==='drawing'&&_rec.tpKey===_tk&&_rec.tp){state._tpSettled=state._tpSettled||{};state._tpSettled[conn.peer]=_rec.tp;if(_rec.oldId){if(state.turnPoints)delete state.turnPoints[_rec.oldId];if(state._tpNames&&_rec.oldId!==conn.peer)delete state._tpNames[_rec.oldId]}}}
@@ -2253,6 +2259,15 @@ function hostOnData(conn,data){
         try{conn.send({type:'state',state:sanitizedState(existing.id)})}catch(e){}
         return;
       }
+      /* BUILD 402: guest ki dusri tab (alag session+instance) pehli tab
+         se row chheen leti thi, phir dono har ping par ping-pong kick.
+         Pehli tab zinda (recent lastSeen) ho to nayi tab reject; refresh
+         (same session) aur purani dead tab ka takeover pehle jaisa. */
+      if(existing.connected!==false&&data.sessionId&&existing.sessionId&&data.sessionId!==existing.sessionId&&
+         data.instanceId&&existing.instanceId&&data.instanceId!==existing.instanceId&&
+         lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<15000){
+        try{conn.send({type:'rejected',reason:'This room is already open in another tab'})}catch(e){}
+        setTimeout(()=>{try{conn.close()}catch(e){}},300);return}
       // Remove every other duplicate ghost row + close its old connection.
       matches.slice(1).forEach(ghost=>{
         if(graceTimers[ghost.id]){clearTimeout(graceTimers[ghost.id]);delete graceTimers[ghost.id]}
@@ -2346,7 +2361,7 @@ function hostOnData(conn,data){
         drawer bonus double, summary "2 players guessed" galat.
         Purani id (oldId) se saaf karo; dusre leavers ki entry rehti hai. */
      if(_rec&&_rec.oldId&&_rec.oldId!==conn.peer){state.guessed=state.guessed.filter(id=>id!==_rec.oldId);if(state.rated)delete state.rated[_rec.oldId]}
-     if(_rec&&state.phase==='drawing'&&_rec.guessedKey===_tk&&!state.guessed.includes(conn.peer))state.guessed.push(conn.peer);
+     if(_rec&&(state.phase==='drawing'||state.phase==='turnEnd')&&_rec.guessedKey===_tk /* BUILD 402 summary count */&&!state.guessed.includes(conn.peer))state.guessed.push(conn.peer);
      if(_rec&&state.phase==='drawing'&&_rec.ratedKey===_tk&&_rec.ratedVote)state.rated[conn.peer]=_rec.ratedVote;
      if(_rec&&state.phase==='turnEnd'&&_rec.tpKey===_tk&&_rec.tp){state.turnPoints[conn.peer]=_rec.tp;if(_rec.oldId&&_rec.oldId!==conn.peer){delete state.turnPoints[_rec.oldId];if(state._tpNames)delete state._tpNames[_rec.oldId]}} /* BUILD 326 turnEnd rejoin duplicate extra row band */
      if(_rec&&state.phase==='drawing'&&_rec.tpKey===_tk&&_rec.tp){state._tpSettled=state._tpSettled||{};state._tpSettled[conn.peer]=_rec.tp;if(_rec.oldId){delete state.turnPoints[_rec.oldId];if(state._tpNames&&_rec.oldId!==conn.peer)delete state._tpNames[_rec.oldId]}else{Object.keys(state.turnPoints||{}).forEach(k=>{if(k!==conn.peer&&state.turnPoints[k]===_rec.tp&&state._tpNames&&state._tpNames[k]===String(data.name||'Player').slice(0,16)){delete state.turnPoints[k];delete state._tpNames[k]}})}}} /* BUILD 325/326 drawing-rejoin summary duplicate row band, score double nahi (display-only) */
@@ -2416,7 +2431,7 @@ function hostOnLeave(id,immediate){
   if(!state||!playerById(id))return;
   const p=playerById(id);
   if(p.host||id===myId)return; /* BUILD 225: host row leave-path se kabhi delete nahi */
-  delete guestConns[id];
+  delete guestConns[id];delete mqttHostConns[id]; /* BUILD 402 band MQTT conn leak */
   if(!immediate&&!p.host){
     // Grace period: keep their score/place while they auto-reconnect.
     if(p.connected===false)return;
@@ -2795,7 +2810,7 @@ function handleGuess(p,text,replyConn){
   const _pluralEq=(g,w)=>g===w||g===w+'s'||g===w+'es'||(g.length>=3&&!/(ss|us|is|ws|as|ns)$/.test(w)&&(w===g+'s'||(w===g+'es'&&!/s$/.test(g)))); /* BUILD 338 sunglass->sunglasses sahi, bas->bases galat band */ /* BUILD 325/330 bu!=bus, new!=news, ga!=gas, len!=lens, glasse!=glasses; cats waisa hi */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
   const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gNorm)||['12345','6789'].includes(_gNorm.replace(/ /g,'')); /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
-  if(_isSecret){const _sk=p.id+':'+((_gNorm.includes('6789')||_gNorm.includes('six'))?'6789':'12345');if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700)return;_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
+  if(_isSecret){const _sk=p.id+':'+((_gNorm.includes('6789')||_gNorm.includes('six'))?'6789':'12345');if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn);return} /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
   const _exactEligible=_isExact&&state.phase==='drawing'&&p.id!==state.drawerId&&!state.guessed.includes(p.id)&&!(state.endsAt&&_now>=state.endsAt); /* BUILD 400 drawer/guessed exact spam cooldown bypass */
   if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible&&!_isSecret)return; /* BUILD 286: spam 4/sec -> ~1.4/sec, sahi guess/secret bypass waisa hi */
   _guessCooldown[p.id]=_now;
@@ -5077,7 +5092,7 @@ function renderState(s){
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
-      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' · 👍'+(p.likes||0)+' 👎'+(p.dislikes||0):''}</span> /* BUILD 401 count in-game dikhe */</span>
+      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' · 👍'+(p.likes||0)+' 👎'+(p.dislikes||0):''}</span></span> /* BUILD 402 comment template ke andar leak ho raha tha */
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
     li.onclick=()=>{try{const _h=[...(p.id+'|'+(p.name||''))].reduce((a,c)=>a+c.charCodeAt(0),0),_f=560+(_h%18)*37; /* BUILD 313 rank-based: tied players ek sound, rank badle to sound badle */beep(_f,.07,'sine',0,.45);beep(_f*1.33,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 309 har player row alag */ /* BUILD 277: player-row click sound */
@@ -5448,7 +5463,7 @@ $('micBtn').onclick=async()=>{
       const _micRoom=roomCode,_micIn=inRoom,_micG=_micGen; /* BUILD 307 permission pending me Leave/new room ho to mic wapas zinda na ho */
       localStream=await acquireMic();
       if(roomCode!==_micRoom||inRoom!==_micIn||!inRoom||_micG!==_micGen){stopLocalMic();micOn=false;updateMicBtn();return} /* BUILD 401 */
-      micOn=true;try{beep(587,.08,'sine',0,.55);beep(880,.1,'sine',.08,.55)}catch(e){} /* BUILD 313 on-sound sirf success par */
+      micOn=true;try{beep(740,.08,'sine',0,.55);beep(1109,.1,'sine',.08,.55)}catch(e){} /* BUILD 402 mic-on sound deafen-on jaisa tha */
       toast('Mic on — players can hear you');
     }catch(e){try{beep(392,.09,'triangle',0,.5);beep(262,.12,'triangle',.08,.45)}catch(_){}
       toast(e&&e.name==='NotFoundError'?'No microphone found — game still works without voice':e&&e.name==='NotAllowedError'?'Mic permission denied — game still works without voice':'Mic could not start — game still works without voice'); /* BUILD 317 sahi wajah */
