@@ -4020,3 +4020,38 @@ body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolba
 width:min(100%,calc((100svh - 348px - 30svh)*4/3))!important}
 body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar.hidden) .canvas-wrap{
 width:min(100%,calc((100svh - 248px - 30svh)*4/3))!important}}
+
+/* BUILD531 photo: Players khaali lamba, Chat lamba — BUILD530 ki
+   34svh min-height se khaali space. Ab height sach me auto: panel
+   content jitna (kam player/message = chhota), phone height ke
+   hisaab se cap 32svh, usse zyada par andar scroll. Fixed px nahi.
+   Glass20 blur40 same, Guess bar untouched, lobby waisa hi. */
+@media(max-width:700px) and (orientation:portrait){
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{
+height:auto!important;min-height:0!important;max-height:32svh!important;
+align-self:stretch!important;overflow:hidden!important}
+body:not(.in-lobby) #screen-game .players-list{
+flex:0 1 auto!important;min-height:0;
+max-height:calc(32svh - 46px);overflow-y:auto!important;
+overscroll-behavior:contain;scrollbar-width:thin}
+body:not(.in-lobby) #screen-game .chat-wrap{
+flex:0 1 auto!important;min-height:0}
+body:not(.in-lobby) #screen-game .chat-box{
+flex:0 1 auto!important;min-height:0;
+max-height:calc(32svh - 46px)!important;overflow-y:auto!important;
+overscroll-behavior:contain;scrollbar-width:thin}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:749px){
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{max-height:28svh!important}
+body:not(.in-lobby) #screen-game .players-list,
+body:not(.in-lobby) #screen-game .chat-box{
+max-height:calc(28svh - 46px)!important}
+body:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 300px - 28svh)*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100svh - 200px - 28svh)*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 348px - 28svh)*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100svh - 248px - 28svh)*4/3))!important}}
