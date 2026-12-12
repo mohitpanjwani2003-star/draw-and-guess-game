@@ -1855,6 +1855,7 @@ function leaveRoom(silent){
     const _cw=$('canvasWrap');if(_cw&&_ov.parentElement===document.body)_cw.appendChild(_ov);
     renderOverlay._sig='';['pauseModal','inviteModal','profileModal'].forEach(id=>{const m=$(id);if(m)m.classList.add('hidden')})}catch(e){}
   const jp=$('joiningPanel');if(jp)jp.classList.add('hidden');
+  try{$('chatBox').innerHTML='';$('guessInput').value='';$('guessCounter').textContent='0/60'}catch(e){}
   if(was&&!silent)toast('Left the room');
 }
 $('joinRoomBtn').onclick=()=>{requireIdentity(()=>{joinRoom($('joinCodeInput').value)})};
@@ -2698,7 +2699,7 @@ $('startGameBtn').onclick=()=>{
   for(let i=state.order.length-1;i>0;i--){const j=ri(i+1);[state.order[i],state.order[j]]=[state.order[j],state.order[i]]}
   _skipReconnectWait=false;_choosingWaitTries=0; /* BUILD 315 */
   state.round=1;state.turnIdx=0;state.winnerCounted=false;state.podiumSnapshot=null;state.gameId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
-  broadcastChat({kind:'system',text:'Game started! Round 1 of '+state.settings.rounds});
+  broadcastChat({kind:'clear'});broadcastChat({kind:'system',text:'Game started! Round 1 of '+state.settings.rounds});
   publishPublicRoom(); /* BUILD 409 full/started room Quick Play ko na dikhe */
   startChoosing();
 };
@@ -3101,7 +3102,7 @@ function backToLobby(){
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 */
   _skipReconnectWait=false;_choosingWaitTries=0;pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 315/321 stale flag/6789 queue agli game me na aaye */
   delete state._creatorReclaiming;creatorMigratePayload=null; /* BUILD 417 */ state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
-  state._waitReconnect=null;state._waitUntil=null;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];state.participantKeys=[];kickVotes={};state.gameId=null; /* BUILD 416 */actions=[];redoStack=[];broadcastActions();broadcastState();
+  state._waitReconnect=null;state._waitUntil=null;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];state.participantKeys=[];kickVotes={};state.gameId=null; /* BUILD 416 */actions=[];redoStack=[];broadcastChat({kind:'clear'});broadcastActions();broadcastState();
 }
 /* heartbeat: detect drops fast, auto-reconnect instead of kicking */
 setInterval(()=>{
@@ -5150,7 +5151,8 @@ $('chatBox').addEventListener('scroll',()=>{
 $('chatNewBtn').onclick=scrollChatToBottom;
 const _chatRate=[];
 function addChat(msg){
-  if(!msg||typeof msg!=='object')return; /* BUILD 287: huge peer chat DOM/broadcast DoS cap */
+  if(!msg||typeof msg!=='object')return;
+  if(msg.kind==='clear'){$('chatBox').innerHTML='';chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();return} /* nayi game/lobby: purani chat sab ke paas saaf */ /* BUILD 287: huge peer chat DOM/broadcast DoS cap */
   if(!['guess','system','correct','close','join','leave','winner'].includes(msg.kind))msg.kind='system'; /* BUILD 404 kind='modal' chat div ko full-screen overlay bana deta tha */
   {const _cn=Date.now();while(_chatRate.length&&_cn-_chatRate[0]>1000)_chatRate.shift();
    if(_chatRate.length>=20)return;_chatRate.push(_cn)} /* BUILD 404 chat flood par phone freeze band (asli chat kabhi 20/sec nahi) */
@@ -6143,6 +6145,21 @@ document.addEventListener('visibilitychange',()=>{
   if(VIEWS.indexOf(view)<0)return;
   window.__dgTestMode=view;
   document.body.classList.add('test-mode');
+  /* screen-switch buttons: click se ?test= badalta hai, sirf test mode me */
+  var nav=document.createElement('div');
+  nav.setAttribute('aria-label','Test screens');
+  nav.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:96vw;background:rgba(0,0,0,.55);padding:5px;border-radius:14px';
+  VIEWS.forEach(function(v){
+    var b=document.createElement('button');
+    b.type='button';
+    b.textContent=v.charAt(0).toUpperCase()+v.slice(1);
+    b.style.cssText='border:0;cursor:pointer;font:700 11px system-ui;padding:4px 8px;border-radius:999px;color:'+(v===view?'#1a1a2e':'#fff')+';background:'+(v===view?'#ffd93d':'rgba(255,255,255,.18)');
+    b.addEventListener('click',function(){
+      var u=new URL(location.href);u.searchParams.set('test',v);location.href=u.toString();
+    });
+    nav.appendChild(b);
+  });
+  document.body.appendChild(nav);
   var idm=document.getElementById('identityModal');if(idm)idm.classList.add('hidden');
   if(view==='home'){showScreen('home',false);return}
   if(view==='options'){showScreen('settings',false);return}

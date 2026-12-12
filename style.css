@@ -466,3 +466,90 @@ canvas#board{width:min(100%,calc((100dvh - 485px)*4/3))}
 @media(max-width:700px) and (max-height:680px){
 canvas#board{width:min(100%,calc((100dvh - 460px)*4/3))}
 .swatch{height:21px}.palette{gap:2px}}
+
+/* ===== test-mode screenshot fixes 430 ===== */
+/* header phone: Menu edge se bahar nahi; sab shrink-fit */
+.topnav{max-width:calc(100vw - 12px)}
+#menuBtn,#backBtn{color:#fff;background:rgba(18,14,52,.82);border:1px solid var(--border);
+box-shadow:0 4px 16px rgba(0,0,0,.35)}
+body.on-home #menuBtn{background:rgba(18,14,52,.88);color:#fff}
+@media(max-width:700px){
+.topnav{width:calc(100% - 10px);padding:5px 6px;gap:4px}
+#backBtn,#menuBtn{padding:0 9px;height:40px;font-size:13px;min-width:0}
+.voice-btn{width:40px;height:40px}.mic-ico{width:19px;height:19px}
+.nav-actions{gap:4px}.logo{font-size:14px}}
+@media(max-width:380px){.logo span{display:none}.logo{font-size:13px}
+#backBtn,#menuBtn{padding:0 7px;font-size:12px}.voice-btn{width:37px}}
+/* footer: opaque pill, chip/artwork par overlap readable nahi to stacked clear */
+.site-links{background:rgba(18,14,52,.92);border:1px solid var(--border);color:#fff}
+@media(max-width:700px){.site-links{left:auto;right:8px;transform:none;justify-content:flex-end;
+bottom:calc(68px + env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}}
+/* Play dialog: title/subtitle alag line, panel content-height (half empty nahi) */
+.home-popup,.play-panel{height:fit-content}
+.play-option>span{display:block;font-size:19px;line-height:1.25}
+.play-option>small{display:block;margin-top:3px}
+.play-panel .status{min-height:0;margin:6px 0 0}
+.play-panel .status:empty{display:none}
+/* canvas: container ke andar fit, palette top row par overlap nahi.
+   Good/Bad canvas ke upar nahi, apni row me canvas se pehle. */
+.canvas-wrap{container-type:size;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:6px;min-height:0}
+.rate-box{position:static;order:-1;align-self:flex-end;flex:none}
+canvas#board{width:min(100cqw,calc((100cqh - 54px)*4/3));max-width:100%;max-height:calc(100% - 54px)}
+.toolbar{flex:none}
+/* guess phone: counter chhupa, input ko poori jagah (Gu truncate band) */
+@media(max-width:700px){
+.guess-form .counter{display:none}
+.guess-form input{padding:9px 8px;min-width:0}
+.guess-form .small-btn{padding:8px 11px}
+.chat-panel .panel-title{white-space:nowrap;overflow:hidden}}
+/* settings: compact, inner scroll ki naubat kam; lobby me canvas row badi */
+.settings-grid{gap:8px}
+.settings-grid label{padding:8px;gap:5px}
+.lobby-panel{gap:7px}
+@media(max-width:700px){
+#screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+grid-template-rows:minmax(0,1fr) minmax(112px,24dvh)}
+.settings-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.settings-grid label{padding:6px;font-size:10px;letter-spacing:.3px}
+.settings-grid select,.settings-grid .glass-select{min-height:40px}
+.glass-select-btn{min-height:40px;padding:8px;font-size:14px}
+.lobby-mode-note{font-size:11px;line-height:1.35}
+.lobby-head h2{font-size:20px}.custom-words summary{min-height:38px}
+.lobby-actions{padding:8px}.lobby-actions .big-btn{min-height:46px}
+.lobby-share-row input{font-size:12px;padding:9px}
+.lobby-share-row .big-btn{padding:9px 12px;font-size:14px}}
+@media(max-width:380px){.settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* winner: compact fit, Play Again fold ke andar, ek hi scroll, podium rang */
+body:has(.overlay.victory:not(.hidden)){overflow:hidden}
+.overlay.victory{gap:8px;padding-top:12px;padding-bottom:12px;justify-content:safe center}
+.victory-trophy{font-size:38px}.victory-title{font-size:clamp(24px,5vw,34px)}
+.victory-crown{font-size:24px;line-height:1}
+.victory-avatar{width:62px;height:62px}.victory-name{font-size:21px;max-width:94vw;
+overflow-wrap:anywhere;line-height:1.25}.victory-points{font-size:15px}
+.podium-avatar{width:44px;height:44px}
+.podium-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+line-height:1.2;font-size:14px}
+.podium-score{font-size:13px}
+.podium-block{color:#2a1c00;border-color:rgba(255,255,255,.45)}
+.podium-step.rank-1 .podium-block{min-height:62px;background:linear-gradient(180deg,#ffe066,#f5b301)}
+.podium-step.rank-2 .podium-block{min-height:46px;background:linear-gradient(180deg,#e8edf5,#aeb9cc)}
+.podium-step.rank-3 .podium-block{min-height:34px;background:linear-gradient(180deg,#f0b27a,#c97b3d)}
+.podium-step.empty{visibility:hidden;opacity:0}
+.victory-actions{position:sticky;bottom:0;flex:none;padding:8px 0 2px;
+background:rgba(10,12,44,.88);border-radius:16px}
+.victory-actions .menu-btn{margin:0;min-height:48px}
+.confetti span{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;
+animation:confettiFall linear infinite}
+@keyframes confettiFall{to{transform:translateY(110dvh) rotate(720deg)}}
+/* naam kahin kata nahi */
+.p-info{flex:1 1 56px}.p-badges{font-size:12px}
+.chip-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+line-height:1.2;max-width:52vw}
+.tp-name{flex-wrap:wrap;overflow-wrap:anywhere}
+.msg-text b{overflow-wrap:anywhere}
+/* container-size canvas-wrap phone par collapse na ho: height explicit */
+.canvas-wrap{flex:1 1 auto;min-height:0}
+@media(max-width:700px){
+.canvas-wrap{flex:none;height:min(calc((100vw - 32px)*.75 + 54px),calc(100dvh - 431px));min-height:170px}
+#screen-game:has(#lobbyPanel:not(.hidden)) .canvas-wrap{display:none}}
