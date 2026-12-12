@@ -4821,3 +4821,18 @@ body.in-game-screen main,body.in-lobby main{width:100%!important;align-self:stre
 /* BUILD 402: home profile chip par lamba naam kata dikhta tha; musicBtn blur iOS prefix */
 .chip-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.15!important}
 #musicBtn{-webkit-backdrop-filter:blur(14px) saturate(160%)!important}
+
+/* BUILD 407: 901-1024px (iPad portrait/window) canvas-wrap size-containment
+   se height 0 ho jati thi — canvas/overlay clip, blank strip. Wrap ko
+   4:3 ratio do; landscape tablet me flex se height lo. Desktop par
+   canvas width container-height se bhi bandho, warna chhoti height par
+   vertically squash hota tha. */
+@media(min-width:901px) and (max-width:1024px) and (orientation:portrait){
+  #screen-game .canvas-wrap{aspect-ratio:4/3!important;height:auto!important}
+}
+@media(min-width:641px) and (max-width:1024px) and (max-height:820px) and (orientation:landscape){
+  #screen-game .canvas-wrap{flex:1 1 auto!important;min-height:0!important}
+}
+@media(min-width:1025px){
+  #screen-game canvas#board{width:min(100cqw,133.333cqh)!important}
+}

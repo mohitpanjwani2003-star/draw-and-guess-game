@@ -379,6 +379,9 @@ function buttonSound(el){
   if(_id==='recentjoinchip'){beep(494,.08,'sine',0,.55);beep(740,.1,'sine',.06,.5);return} /* BUILD 328 Recent chip = Join button sound tha */
   if(_id==='joinfriendbtn'){beep(587,.09,'sine',0,.6);beep(933,.12,'sine',.07,.6);return}
   if(_id==='chatnewbtn'){beep(1109,.07,'sine',0,.5);beep(1479,.09,'sine',.06,.45);return} /* BUILD 313 Vote Kick se hash collision tha */
+  if(_id==='homerecordbtn'||_id==='hsrecord'){beep(466,.08,'triangle',0,.55);beep(699,.11,'triangle',.07,.55);return} /* BUILD 407 home regex record se pehle chal jata tha, Your Record = Home sound tha */
+  if(_id==='identityclose'){beep(587,.07,'sine',0,.5);beep(392,.1,'sine',.06,.45);return} /* BUILD 407 blueprintOff se hash collision */
+  if(_id==='blueprintoffbtn'){beep(740,.07,'sine',0,.5);beep(494,.1,'sine',.06,.45);return}
   if(_id==='profilekick'){beep(466,.08,'triangle',0,.55);beep(311,.11,'triangle',.07,.5);return} /* BUILD 313 */
   /* BUILD 285: same-sound groups alag kiye (Mohit: har button ka alag sound) */
   /* BUILD 299: class-name collisions — redo par undo sound (undo-redo-btn), dropdown pick=open (glass-select-option), copy-invite=invite, Play Again=PLAY, Options Done=Options */
@@ -2653,7 +2656,7 @@ $('startGameBtn').onclick=()=>{
   if(!isHost){toast('Only the host can start the game');return}
   if(!state){toast('Room is not ready');return}
   if(state.phase!=='lobby'&&state.phase!=='podium'){toast('Game is already running');return}
-  if(state.players.filter(p=>p.connected!==false).length<2){toast('At least 2 players needed — share the link!');return}
+  if(state.players.filter(p=>p.connected!==false&&((state.order||[]).includes(p.id)||(p.score||0)>0)).length<2){ /* BUILD 407 podium-wait fresh joiner solo winner bana deta tha */toast('At least 2 players needed — share the link!');return}
   state.settings=readSettingsFromUI();saveRoomSettings();
   const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly);
   showCustomWordsError(customCheck.error);
@@ -3018,7 +3021,7 @@ function showPodium(){
   /* BUILD 261: winner sirf present (connected) players me se — departed/
      disconnected player kabhi winner nahi, chahe score sabse zyada ho. */
   const _pool=state.players.filter(p=>p.connected!==false&&((state.order||[]).includes(p.id)||(p.score||0)>0)); /* BUILD 405 podium-wait joiner podium par na aaye */
-  const sorted=(_pool.length?_pool:state.players.filter(p=>p.connected!==false).length?state.players.filter(p=>p.connected!==false):state.players).slice().sort((a,b)=>b.score-a.score);
+  const sorted=_pool.slice() /* BUILD 407 pool khaali ho to departed/fresh joiner podium par nahi */.sort((a,b)=>b.score-a.score);
   const _seenTop=new Set();
   const _tops=sorted.filter(p=>{if(!sorted[0]||p.score!==sorted[0].score)return false;
     const k=normalizeShortCode(p.friendCode)||p.id;if(_seenTop.has(k))return false;_seenTop.add(k);return true}); // BUILD 224: duplicate naam winner chat me nahi
@@ -3656,7 +3659,12 @@ function floodFill(pt,col){
      stroke ke chaaron or safed halo na bache. */
   const sx=Math.min(board.width-1,Math.max(0,Math.floor(pt.x*board.width))),sy=Math.min(board.height-1,Math.max(0,Math.floor(pt.y*board.height)));
   const img=ctx.getImageData(0,0,board.width,board.height),d=img.data,W=board.width,H=board.height;
-  const si=(sy*W+sx)*4;
+  let _sx=sx,_sy=sy; /* BUILD 407 AA edge par tap = sirf hairline band bharta tha; paas ke dominant colour par snap */
+  {const _cnt={};let _best=null,_bestN=0;
+   for(let _y=Math.max(0,sy-2);_y<=Math.min(H-1,sy+2);_y++)for(let _x=Math.max(0,sx-2);_x<=Math.min(W-1,sx+2);_x++){const _i=(_y*W+_x)*4,_k=d[_i]+','+d[_i+1]+','+d[_i+2];_cnt[_k]=(_cnt[_k]||0)+1;if(_cnt[_k]>_bestN){_bestN=_cnt[_k];_best=[_x,_y,d[_i],d[_i+1],d[_i+2]]}}
+   const _ci=(sy*W+sx)*4,_ck=d[_ci]+','+d[_ci+1]+','+d[_ci+2];
+   if(_best&&_bestN>=10&&_bestN>(_cnt[_ck]||0)){_sx=_best[0];_sy=_best[1]}}
+  const si=(_sy*W+_sx)*4;
   const target=[d[si],d[si+1],d[si+2]];
   const tmp=document.createElement('canvas');tmp.width=tmp.height=1;
   const tctx=tmp.getContext('2d');tctx.fillStyle=col;tctx.fillRect(0,0,1,1);
@@ -3664,7 +3672,7 @@ function floodFill(pt,col){
   if(target[0]===fc[0]&&target[1]===fc[1]&&target[2]===fc[2])return;
   const match=i=>Math.abs(d[i]-target[0])<10&&Math.abs(d[i+1]-target[1])<10&&Math.abs(d[i+2]-target[2])<10; /* BUILD 374 tolerance 24 par do pink swatch (#f4c2c2/#ffc0cb diff 11) ek dusre me leak hote the */
   const seen=new Uint8Array(W*H),stack=new Int32Array(W*H);let sp=0;let _fx0=W,_fx1=-1,_fy0=H,_fy1=-1; /* BUILD 374 fringe sirf bhare hisse ke bbox par, poora canvas scan nahi (undo replay freeze) */
-  stack[sp++]=sy*W+sx;
+  stack[sp++]=_sy*W+_sx; /* BUILD 407 snapped start */
   while(sp>0){
     const p0=stack[--sp];if(seen[p0])continue;
     const y=(p0/W)|0;let x=p0%W;
@@ -3787,7 +3795,8 @@ function applyAction(action,fromGuest){
   if(action.kind==='image'&&!/^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(String(action.src||'')))return;
   if(Array.isArray(action.pts)&&action.pts.length>1200)action.pts=action.pts.slice(0,1200); /* BUILD 294: stored/relayed copy bhi cap */
   const _mergeable=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200; /* BUILD 374 merge 1200 cross karke 4001st action banata tha */
-  if(actions.length>=4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear'&&action.kind!=='undo-bp')return; /* BUILD 374 undo-bp actions ghataata hai, cap par block nahi */ /* BUILD 364 cap har jagah ek: pehle host 4001 rakh leta, guest snapshot/sync aakhri action kaat deta */
+  if(action.kind==='fill'&&actions.filter(a=>a.kind==='fill').length>=250)return; /* BUILD 407 */
+  if(actions.length>=4000&&!_mergeable&&action.kind!=='undo'&&action.kind!=='redo'&&action.kind!=='clear'&&action.kind!=='undo-bp'){if(state&&state.drawerId===myId){redrawAll();if(!applyAction._capAt||Date.now()-applyAction._capAt>3000){applyAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}}return} /* BUILD 407 cap par local-only stroke canvas par atka rehta tha */ /* BUILD 374 undo-bp actions ghataata hai, cap par block nahi */ /* BUILD 364 cap har jagah ek: pehle host 4001 rakh leta, guest snapshot/sync aakhri action kaat deta */
   // host receives drawer actions; guests receive relayed actions.
   // Undo/redo are relayed like any action, so every canvas stays in sync.
   if(action.kind==='undo-bp'){ /* BUILD 312 Draw Again sirf purani auto drawing hataye, manual strokes bachein */
@@ -3835,12 +3844,13 @@ function applyAction(action,fromGuest){
   }
 }
 function emitAction(action){
+  if(action.kind==='fill'&&actions.filter(a=>a.kind==='fill').length>=250){toast('Fill limit reached — undo or clear to fill more');return} /* BUILD 407 251st fill sync par guessers se gayab ho jata tha */
   if(isHost)applyAction(action,false);
   else{ // guest drawer: draw locally now, host relays (host echo would double-draw segments harmlessly; skip echo by stroke id check not needed for lines)
     if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){applyAction(action,false)} /* BUILD 312 */
     else{ /* BUILD 364 guest drawer cap ke baad local draw karta tha, baakiyon ko kabhi nahi dikhta tha */
       const _gm=action.kind==='segs'&&actions.length&&actions[actions.length-1].kind==='segs'&&actions[actions.length-1].strokeId===action.strokeId&&(actions[actions.length-1].pts||[]).length+(action.pts||[]).length<=1200;
-      if(actions.length>=4000&&!_gm&&action.kind!=='clear'){if(!emitAction._capAt||Date.now()-emitAction._capAt>3000){emitAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}return}
+      if(actions.length>=4000&&!_gm&&action.kind!=='clear'){redrawAll();if(!emitAction._capAt||Date.now()-emitAction._capAt>3000){emitAction._capAt=Date.now();toast('Drawing is full — undo or clear to draw more')}return}
       redoStack=[];_pushActionMerged(action);if(action.kind!=='segs')renderAction(action);updateUndoRedoBtns()} /* BUILD 318 guest bhi merge, host se same */
     sendToHostQuiet({type:'action',action:action}); /* BUILD 317 hostConn dead ho to dusra transport, throw bhi nahi */
   }
@@ -3898,6 +3908,7 @@ board.addEventListener('pointerdown',e=>{
       const _fc=[1,3,5].map(i=>parseInt(colour.substr(i,2),16));
       if(_px[0]===_fc[0]&&_px[1]===_fc[1]&&_px[2]===_fc[2]){toast('That area is already filled with this colour');return} /* BUILD 330 paas wale alag swatch (#f4c2c2 vs #ffc0cb) par fill reject na ho */}catch(e){} /* BUILD 318/320 no-op/near-colour fill Undo na khaye (flood tolerance bhi 24) */
     emitAction({kind:'fill',pt:pt,colour:colour});return}
+  if(actions.length>=4000){toast('Drawing is full — undo or clear to draw more');return} /* BUILD 407 */
   drawing=true;_activePointerId=e.pointerId;strokeEmitted=false;lastPt=pt;curStrokeId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
   _strokeColour=tool==='eraser'?'#ffffff':colour;_strokeSize=tool==='eraser'?brushSize*2:brushSize; /* BUILD 286: mid-stroke tool badle to sync divergence na ho */
   pendingPts=[pt];
@@ -5098,7 +5109,7 @@ function renderState(s){
      turn ki drawing naye guesser ko nahi dikhegi. */
   if((s.phase!=='drawing'||s.drawerId!==myId)&&typeof drawing!=='undefined'&&drawing){
     /* BUILD 404 timer khatam hote waqt ungli dabi rahi to stroke agle turn me purani jagah se jump-line banata tha (sirf drawer ko dikhti, desync) */
-    drawing=false;pendingPts=[];lastPt=null;try{_activePointerId=null}catch(e){}
+    drawing=false;pendingPts=[];lastPt=null;try{_activePointerId=null}catch(e){} try{redrawAll()}catch(e){} /* BUILD 407 unflushed tail sirf drawer ko dikhta tha */
   }
   if(s.phase==='choosing'){
     const _turnKey=(s.gameId||'')+'|'+s.round+'|'+s.turnIdx+'|'+s.drawerId;
