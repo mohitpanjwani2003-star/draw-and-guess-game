@@ -400,6 +400,9 @@ function buttonSound(el){
   else if(/mic/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(880,.08,'sine',0,.55);beep(587,.1,'sine',.08,.5)}else{beep(587,.08,'sine',0,.55);beep(880,.1,'sine',.08,.55)}} /* BUILD 301 mic on/off alag */
   else if(/deafen|headphone/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(392,.1,'sine',0,.55);beep(262,.12,'sine',.08,.5)}else{beep(587,.1,'sine',0,.55);beep(880,.12,'sine',.08,.55)} /* BUILD 399 pointerdown toggle se pehle: off->on ascending */} /* BUILD 301 deafen on/off alag */
   else if(/music|sound/.test(t)){if(el.getAttribute&&el.getAttribute('aria-pressed')==='true'){beep(784,.1,'sine',0,.5);beep(659,.1,'sine',.08,.5);beep(523,.12,'sine',.16,.5)}else{beep(523,.1,'sine',0,.5);beep(659,.1,'sine',.08,.5);beep(784,.12,'sine',.16,.5)}} /* BUILD 310 music on/off alag */
+  else if(/auto ?draw|autodraw/.test(t)){beep(1047,.08,'sine',0,.55);beep(1319,.1,'sine',.07,.5);beep(1568,.12,'sine',.14,.45)} /* BUILD 401 Refresh jaisa tha */
+  else if(/refresh/.test(t)){beep(659,.07,'triangle',0,.5);beep(880,.09,'triangle',.06,.5)} /* BUILD 401 */
+  else if(/victoryhome|home/.test(t)){beep(784,.08,'sine',0,.55);beep(523,.11,'sine',.07,.5)} /* BUILD 401 Menu jaisa tha */
   else if(/pause/.test(t)){beep(554,.08,'triangle',0,.55);beep(415,.1,'triangle',.06,.55)}
   else if(/menu/.test(t)){beep(554,.08,'triangle',0,.55);beep(740,.1,'triangle',.06,.55)} /* BUILD 304: Redo sound tha */
   else if(/setting/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=1010+(_h%12)*30;beep(_f,.07,'sine',0,.55);beep(_f*1.33,.1,'sine',.06,.5)} /* BUILD 309 duplicate buttons alag */ /* BUILD 304: dropdown-option sound tha */
@@ -479,7 +482,7 @@ const sfx={
 };
 /* Sab me sounds: har button/menu click aur settings change par halka sound. */
 document.addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('button,a,[role="button"],.menu-btn,.big-btn');
+  const b=e.target.closest&&e.target.closest('button,a,summary,[role="button"],.menu-btn,.big-btn'); /* BUILD 401 summary keyboard Enter silent tha */
   /* BUILD 213: pointerdown par click.wav baj chuka ho to click par
      dusra beep nahi — har button par double sound band. */
   if(b&&e.detail!==0&&lastPointerSoundEl===b&&Date.now()-lastPointerSoundAt<10000) /* BUILD 317 keyboard click (detail 0) stale dedupe se silent na ho */{lastPointerSoundEl=null;return} /* BUILD 299 long-press >600ms double sound */
@@ -503,7 +506,7 @@ function timerTickSound(left,phase){
   if(phase!=='choosing'&&phase!=='drawing')return; /* BUILD 286: turnEnd/podium par tick shor band */
   left=Math.ceil(left);
   if(left>10||left<=0)return;
-  const key=phase+':'+left+':'+(state&&state.drawerId||'');
+  const key=phase+':'+left+':'+(state&&state.drawerId||'')+':'+(state&&state.gameId||'')+':'+(state&&state.round||0)+':'+(state&&state.turnSeq||0); /* BUILD 401 same drawer next turn tick swallow */
   if(lastTickSecond===key)return;
   lastTickSecond=key;sfx.tick();
 }
@@ -1715,7 +1718,7 @@ function scheduleGuestReconnect(){
     leaveRoom(true);showScreen('home',false);
     return;
   }
-  if(reconnectAttempts>=40&&roomConfirmed&&!(lastHostPong&&Date.now()-lastHostPong<20000)){ /* BUILD 312 host zinda hai to lobby guest home nahi */
+  if(reconnectAttempts>=40&&roomConfirmed&&!(lastHostPong&&Date.now()-lastHostPong<75000) /* BUILD 401 election 35s+rank delay se pehle guest home girta tha */){ /* BUILD 312 host zinda hai to lobby guest home nahi */
     setConnStatus('');setRoomBusy(false);
     toast('Room not found — check the code, or host may have left.');
     quickPlayJoining=false;quickPlayQueue=[]; /* BUILD 382 home exit par stale QP flag agla manual join hijack karta tha */
@@ -2144,7 +2147,7 @@ function hostOnData(conn,data){
        !state._creatorReclaiming){
       {const _ex=state.players.find(p=>normalizeShortCode(p.friendCode)===validCode);
        if((!_ex||_ex.connected===false)&&state.players.filter(p=>p.connected!==false).length>=(state.settings.maxPlayers||8)){
-         try{conn.send({type:'join-rejected',reason:'Room is full'})}catch(e){} return;}} /* BUILD 400 creator reclaim maxPlayers bypass -> 9/8, Start blocked */
+         try{conn.send({type:'rejected',reason:'Room is full'})}catch(e){} return;}} /* BUILD 400 creator reclaim maxPlayers bypass -> 9/8, Start blocked */
       state._creatorReclaiming=true;
       let _cr=state.players.find(p=>normalizeShortCode(p.friendCode)===validCode);
       if(_cr){
@@ -3292,7 +3295,9 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked){
   /* Guest transports band, host transports chalu (usi room code par,
      isliye purana link/code hi kaam karega). */
   const _oldPeer=peer;peer=null;
+  const _hadMic=micOn,_hadDeafen=deafened;
   if(typeof cleanupVoice==='function')cleanupVoice();
+  if(_hadMic||_hadDeafen)toast('You are the new host — mic'+(_hadDeafen?' and deafen':'')+' turned off, tap mic to talk again'); /* BUILD 401 silent kill */
   [mqttGuestConn,peerGuestConn].forEach(c=>{if(c){clearInterval(c._joinTimer);try{c.close()}catch(e){}}});
   hostConn=null;peerGuestConn=null;mqttGuestConn=null;
   mqttGuestClients.forEach(c=>{try{c.end(true)}catch(e){}});mqttGuestClients=[];
@@ -3473,7 +3478,7 @@ function guestOnData(data,conn){
       const off=document.createElement('button');
       off.type='button';off.className='secret-off-btn';off.textContent='× Off';
       off.title='Turn off word reveal';
-      off.onclick=()=>{_secretOffLocal=true;b.classList.add('hidden');sendToHost({type:'secret-off'})}; /* FINAL Off local bhi stick: host stale holder-list se dobara bheje to banner wapas nahi */
+      off.onclick=()=>{b.classList.add('hidden');if(sendToHost({type:'secret-off'}))_secretOffLocal=true;else toast('Connection lost — word reveal will return until you turn it off again')}; /* BUILD 401 send fail par local/host desync, agla 12345 ulta toggle */ /* FINAL Off local bhi stick: host stale holder-list se dobara bheje to banner wapas nahi */
       b.appendChild(t);b.appendChild(off);
       b.classList.remove('hidden');
     }
@@ -5054,7 +5059,7 @@ function renderState(s){
   const sorted=s.players.filter(p=>p.connected!==false).slice().sort((a,b)=>effScore(b)-effScore(a));
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=(i>0&&effScore(sorted[i-1])===effScore(p))?rankOf[sorted[i-1].id]:i+1});
   const ul=$('playersList');
-  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style]))+s.drawerId+s.guessed.join(',')+s.phase;
+  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style,p.likes||0,p.dislikes||0])) /* BUILD 401 like count sync */+s.drawerId+s.guessed.join(',')+s.phase;
   if(renderState._psig===sig){/* keep bubbles */}
   else{renderState._psig=sig;
   /* BUILD 293: lobby/naya game par purane rank arrows carry hote the */
@@ -5072,7 +5077,7 @@ function renderState(s){
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar)}</span>
-      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts</span></span>
+      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' · 👍'+(p.likes||0)+' 👎'+(p.dislikes||0):''}</span> /* BUILD 401 count in-game dikhe */</span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
     li.onclick=()=>{try{const _h=[...(p.id+'|'+(p.name||''))].reduce((a,c)=>a+c.charCodeAt(0),0),_f=560+(_h%18)*37; /* BUILD 313 rank-based: tied players ek sound, rank badle to sound badle */beep(_f,.07,'sine',0,.45);beep(_f*1.33,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 309 har player row alag */ /* BUILD 277: player-row click sound */
@@ -5397,7 +5402,8 @@ function closeVoiceOut(peerId){
   const c=voiceOut[peerId];delete voiceOut[peerId];
   if(c){try{c.close()}catch(e){}}
 }
-function cleanupVoice(){
+let _micGen=0; /* BUILD 401 pending mic leave+rejoin par resurrect */
+function cleanupVoice(){_micGen++;
   Object.keys(voiceOut).forEach(closeVoiceOut);
   Object.entries(voiceIn).forEach(([pid,c])=>{try{c.close()}catch(e){}removeRemoteAudio(pid)});
   voiceIn={};micOn=false;stopLocalMic();
@@ -5439,9 +5445,9 @@ $('micBtn').onclick=async()=>{
   }else{
     try{
       Object.keys(voiceOut).forEach(closeVoiceOut);
-      const _micRoom=roomCode,_micIn=inRoom; /* BUILD 307 permission pending me Leave/new room ho to mic wapas zinda na ho */
+      const _micRoom=roomCode,_micIn=inRoom,_micG=_micGen; /* BUILD 307 permission pending me Leave/new room ho to mic wapas zinda na ho */
       localStream=await acquireMic();
-      if(roomCode!==_micRoom||inRoom!==_micIn||!inRoom){stopLocalMic();micOn=false;updateMicBtn();return}
+      if(roomCode!==_micRoom||inRoom!==_micIn||!inRoom||_micG!==_micGen){stopLocalMic();micOn=false;updateMicBtn();return} /* BUILD 401 */
       micOn=true;try{beep(587,.08,'sine',0,.55);beep(880,.1,'sine',.08,.55)}catch(e){} /* BUILD 313 on-sound sirf success par */
       toast('Mic on — players can hear you');
     }catch(e){try{beep(392,.09,'triangle',0,.5);beep(262,.12,'triangle',.08,.45)}catch(_){}
@@ -5766,7 +5772,7 @@ document.addEventListener('visibilitychange',()=>{
   document.querySelectorAll('.el-zone[data-note]').forEach(function(z){
     z.addEventListener('pointerenter',function(ev){
       if(ev.pointerType&&ev.pointerType!=='mouse')return; /* BUILD 284: phone tap par hover+click double sound na ho */
-      note(+z.dataset.note);z.classList.add('touch-glow');setTimeout(()=>z.classList.remove('touch-glow'),450);
+      if(z.classList.contains('zone-eraser'))note(+z.dataset.note); /* BUILD 401 cut-element hover se double sound */ z.classList.add('touch-glow');setTimeout(()=>z.classList.remove('touch-glow'),450);
     });
     /* BUILD 261: pointerdown note yahan nahi — global handler data-note
        already bajata hai, dono se double sound hota tha. Hover note rahega. */

@@ -19,9 +19,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261210-400">
+<link rel="stylesheet" href="style.css?v=20261210-401">
 <script>
-window.BUILD_VERSION='20261210-400';
+window.BUILD_VERSION='20261210-401';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -100,10 +100,10 @@ window.BUILD_VERSION='20261210-400';
         <div class="el-zone zone-palette" data-note="587" aria-hidden="true"></div>
         <div class="el-zone zone-eraser" data-note="659" aria-hidden="true"></div>
         <div class="el-zone zone-bulb" id="bulbZone" role="button" tabindex="0" aria-pressed="true" aria-label="Toggle bulb light" title="Bulb on/off"></div>
-        <button class="hotspot hs-play" type="button" aria-label="Play" onclick="document.getElementById('playBtn').click()"></button>
-        <button class="hotspot hs-how" type="button" aria-label="How to Play" onclick="document.getElementById('howtoBtn').click()"></button>
-        <button class="hotspot hs-record" type="button" aria-label="Your Record" onclick="document.getElementById('homeRecordBtn').click()"></button>
-        <button class="hotspot hs-options" type="button" aria-label="Options" onclick="document.getElementById('optionsBtn').click()"></button>
+        <button class="hotspot hs-play" type="button" tabindex="-1" aria-hidden="true" aria-label="Play" onclick="document.getElementById('playBtn').click()"></button>
+        <button class="hotspot hs-how" type="button" tabindex="-1" aria-hidden="true" aria-label="How to Play" onclick="document.getElementById('howtoBtn').click()"></button>
+        <button class="hotspot hs-record" type="button" tabindex="-1" aria-hidden="true" aria-label="Your Record" onclick="document.getElementById('homeRecordBtn').click()"></button>
+        <button class="hotspot hs-options" type="button" tabindex="-1" aria-hidden="true" aria-label="Options" onclick="document.getElementById('optionsBtn').click()"></button>
       </div>
     </div>
 <footer class="site-links" aria-label="Site information">
@@ -412,6 +412,6 @@ window.BUILD_VERSION='20261210-400';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">✕ Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261210-400"></script>
+<script src="app.js?v=20261210-401"></script>
 </body>
 </html>
