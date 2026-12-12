@@ -74,10 +74,10 @@ if(!isNumericUid(friendCode)){
 try{['friends','recentPlayers','removedFriendUids'].forEach(k=>localStorage.removeItem('dg2_'+k))}catch(e){}
 let volume=store.get('volume',90), muted=!!store.get('muted',false);
 volume=isFinite(+volume)?Math.max(0,Math.min(100,+volume)):90; /* BUILD 301 corrupt stored volume = NaN gain, saari sound band */
-let voiceAnnouncements=store.get('voiceAnnouncements',true);
+let voiceAnnouncements=store.get('voiceAnnouncements',true)!==false&&store.get('voiceAnnouncements',true)!=='false'; /* BUILD 414 corrupt 'false' string truthy thi */
 let musicVolume=store.get('musicVolume',60);
 musicVolume=isFinite(+musicVolume)?Math.max(0,Math.min(100,+musicVolume)):60; /* BUILD 301 */
-let mutedPlayers=new Set(Array.isArray(store.get('mutedPlayers',[]))?store.get('mutedPlayers',[]):[]); /* BUILD 287: corrupt type par app dead na ho */
+let mutedPlayers=new Set((Array.isArray(store.get('mutedPlayers',[]))?store.get('mutedPlayers',[]):[]).filter(x=>typeof x==='string').slice(-500)); /* BUILD 414 bloated legacy array har toggle par re-save */ /* BUILD 287: corrupt type par app dead na ho */
 let mySessionId='';
 /* BUILD 190: dusri tab se apne hi room code par Join Friend karne par
    guest identity alag (per-tab) hogi, warna same UID dekh kar naya
@@ -380,6 +380,7 @@ function buttonSound(el){
   if(_id==='joinfriendbtn'){beep(587,.09,'sine',0,.6);beep(933,.12,'sine',.07,.6);return}
   if(_id==='chatnewbtn'){beep(1109,.07,'sine',0,.5);beep(1479,.09,'sine',.06,.45);return} /* BUILD 313 Vote Kick se hash collision tha */
   if(_id==='homerecordbtn'||_id==='hsrecord'){beep(466,.08,'triangle',0,.55);beep(699,.11,'triangle',.07,.55);return} /* BUILD 407 home regex record se pehle chal jata tha, Your Record = Home sound tha */
+  if(_id==='victoryhomebtn'){beep(659,.08,'sine',0,.55);beep(440,.11,'sine',.07,.5);return} /* BUILD 414 podium Home = menu Home sound tha */
   if(_id==='identityclose'){beep(587,.07,'sine',0,.5);beep(392,.1,'sine',.06,.45);return} /* BUILD 407 blueprintOff se hash collision */
   if(_id==='blueprintoffbtn'){beep(740,.07,'sine',0,.5);beep(494,.1,'sine',.06,.45);return}
   if(_id==='profilekick'){beep(466,.08,'triangle',0,.55);beep(311,.11,'triangle',.07,.5);return} /* BUILD 313 */
@@ -800,7 +801,7 @@ function setRoomConfirmed(v){
 }
 let state=null; // authoritative on host, mirrored on guests
 let actions=[],redoStack=[]; // drawing actions for redraw/undo/redo (mirrored on every client)
-let localStream=null,micOn=false,voiceOut={},voiceIn={}; // one-way calls: out=meri awaaz jaati hai, in=dusre ki aati hai
+let localStream=null,micOn=false,voiceOut={},voiceIn={},_voiceRetry={}; /* BUILD 414 mic-state race retry cap */ // one-way calls: out=meri awaaz jaati hai, in=dusre ki aati hai
 const MIC_SVG_ON='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg>';
 const MIC_SVG_OFF='<svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/><path d="M3.5 3.5l17 17" stroke="#ff5a5a" stroke-width="2.6"/></svg>';
 const MIC_SVG_ON_SMALL='<span class="mic-badge" title="Mic on">'+MIC_SVG_ON+'</span>';
@@ -2538,7 +2539,7 @@ function sanitizedState(forId,hideWord){
     });
     s.hintDisplay=s.hintParts.map(x=>x.chars.join(' ')).join('   ')+'  '+s.hintParts.map(x=>x.count).join(' ');
   }
-  s.players.forEach(p=>{delete p.sessionId;delete p.instanceId;delete p._pendingProfile}); /* BUILD 317 deferred naam state me leak na ho */
+  s.players.forEach(p=>{delete p.sessionId;delete p.instanceId;delete p._pendingProfile;if(!canSeeWord&&p.id!==forId&&_nameLeaksWord(p.name))p.name='Player'}); /* BUILD 414 pehle se rakha naam hi word ho to player-list se leak */ /* BUILD 317 deferred naam state me leak na ho */
   if(!canSeeWord)s.word=null;
   /* BUILD 285: usedWords history + customWords pool guesser ko bhejne se
      bache hue words deduce ho jate the (custom-only game me poora pool
@@ -2727,6 +2728,8 @@ function pickWordChoices(exclude){
     const hardCount=count>=3?(Math.random()<0.5?1:2):1;
     for(let i=0;i<hardCount&&hardPool.length;i++)choices.push(hardPool.splice(ri(hardPool.length),1)[0]);
     if(medPool.length&&choices.length<count)choices.push(medPool[ri(medPool.length)]);
+    const _custAll=validateCustomWords(state.settings.customWords,false).words;const _cust=_custAll.filter(w=>!banned.has(w)&&!choices.includes(w));
+    if(choices.length<count&&_custAll.length>=10&&_cust.length&&Math.random()<0.5)choices.push(_cust[ri(_cust.length)]); /* BUILD 414 Hard me custom words kabhi aate hi nahi the */
   }
   const _nk=w=>String(w).toLowerCase().replace(/[^a-z0-9]/g,'');
   while(choices.length<count&&pool.length){const w=pool.splice(ri(pool.length),1)[0];
@@ -2859,7 +2862,10 @@ function handleGuess(p,text,replyConn){
     if(g===w+'s')return !/s$/.test(w);
     if(g===w+'es')return /(?:s|x|z|ch|sh|o)$/.test(w);
     if(g.length<3)return false;
-    if(w===g+'es')return /(?:ss|x|z|ch|sh)$/.test(g); /* bas->bases nahi, sunglass->sunglasses haan */
+    if(/(?:ies)$/.test(g)&&w===g.slice(0,-3)+'y')return true;if(/(?:ies)$/.test(w)&&g===w.slice(0,-3)+'y')return true; /* BUILD 414 babies/baby */
+    if(/ves$/.test(g)&&(w===g.slice(0,-3)+'f'||w===g.slice(0,-3)+'fe'))return true;if(/ves$/.test(w)&&(g===w.slice(0,-3)+'f'||g===w.slice(0,-3)+'fe'))return true; /* wolves/wolf, knives/knife */
+    if((g==='children'&&w==='child')||(w==='children'&&g==='child'))return true;
+    if(w===g+'es')return /(?:ss|x|z|ch|sh|o)$/.test(g); /* tomato/tomatoes dono taraf */ /* bas->bases nahi, sunglass->sunglasses haan */
     if(w===g+'s')return !/(?:ss|x|z|ch|sh)es$/.test(w)&&!/(?:us|is|ws|as|ns)$/.test(w);
     return false}; /* BUILD 338/325 bu!=bus, new!=news, ga!=gas, len!=lens */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
@@ -2867,7 +2873,7 @@ function handleGuess(p,text,replyConn){
   if(_isSecret){const _sk=p.id+':'+((_gNorm.includes('6789')||_gNorm.includes('six'))?'6789':'12345');if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn);return} /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
   const _exactEligible=_isExact&&state.phase==='drawing'&&p.id!==state.drawerId&&!state.guessed.includes(p.id)&&!(state.endsAt&&_now>=state.endsAt); /* BUILD 400 drawer/guessed exact spam cooldown bypass */
   if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible&&!_isSecret)return; /* BUILD 286: spam 4/sec -> ~1.4/sec, sahi guess/secret bypass waisa hi */
-  _guessCooldown[p.id]=_now;
+  if(!_isSecret)_guessCooldown[p.id]=_now; /* BUILD 414 12345 ke turant baad wala guess chup-chaap drop hota tha */
   /* Secret reveal (Mohit): chat me exact '12345' (ya 'one two three four five')
      likhne wale ko SIRF usi ki screen par current word private dikhega.
      Code wali line chat me broadcast NAHI hoti, word kisi aur ko
@@ -2922,7 +2928,7 @@ function handleGuess(p,text,replyConn){
   /* BUILD 317 chhota word (cat/egg) 'cats'/'catx' likh kar chat me leak
      hota tha — token word se shuru + <=2 extra letters bhi block. */
   const _tokLeak=_wFlat&&_normGuess.split(' ').some(t=>t===_wFlat||t===_wFlat+'s'||t===_wFlat+'es'||(_wFlat.length<=3&&t.startsWith(_wFlat)&&t.length<=_wFlat.length+2));
-  const _containsWord=_wordNorm&&((' '+_normGuess+' ').includes(' '+_wordNorm+' ')||_tokLeak||(_wFlat.length>=4&&_normGuess.replace(/ /g,'').includes(_wFlat))||(_normGuess.includes(' ')&&_normGuess.replace(/ /g,'').includes(_wFlat))); /* BUILD 311 icecreamcone; BUILD 335 'c a t s' spaced leak */
+  const _containsWord=_wordNorm&&((' '+_normGuess+' ').includes(' '+_wordNorm+' ')||_tokLeak||(_wFlat.length>=4&&_normGuess.replace(/ /g,'').includes(_wFlat))||(_normGuess.split(' ').length>1&&_normGuess.split(' ').every(t=>t.length<=2)&&_normGuess.replace(/ /g,'').startsWith(_wFlat))) /* BUILD 414 'nice drawing'/'my catalog' innocent chat block + oracle */; /* BUILD 311 icecreamcone; BUILD 335 'c a t s' spaced leak */
   const _exactGuess=_wordNorm&&_pluralEq(_normGuess.replace(/ /g,''),_wFlat);
   if(inGame&&_containsWord&&!_exactGuess){
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
@@ -2933,7 +2939,7 @@ function handleGuess(p,text,replyConn){
   if(state.phase==='choosing'&&(state.choices||[]).some(w=>{ /* BUILD 310 hyphen choice space se leak */
       const _cw=String(w).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:a|an|the) (?=.)/,''); /* BUILD 412 choosing me 'the lion' ka 'lion' chat leak */
       const _cf=_cw.replace(/ /g,'');
-      return _cw&&((' '+_normGuess+' ').includes(' '+_cw+' ')||_normGuess.split(' ').some(t=>t===_cf||t===_cf+'s'||t===_cf+'es'||(_cf.length<=3&&t.startsWith(_cf)&&t.length<=_cf.length+2))||(_cf.length>=4&&_normGuess.replace(/ /g,'').includes(_cf))||(_normGuess.includes(' ')&&_normGuess.replace(/ /g,'').includes(_cf)))})) /* BUILD 311/317/335 spaced choice leak */{
+      return _cw&&((' '+_normGuess+' ').includes(' '+_cw+' ')||_normGuess.split(' ').some(t=>t===_cf||t===_cf+'s'||t===_cf+'es'||(_cf.length<=3&&t.startsWith(_cf)&&t.length<=_cf.length+2))||(_cf.length>=4&&_normGuess.replace(/ /g,'').includes(_cf))||(_normGuess.split(' ').length>1&&_normGuess.split(' ').every(t=>t.length<=2)&&_normGuess.replace(/ /g,'').startsWith(_cf)))})) /* BUILD 414 choosing innocent chat */ /* BUILD 311/317/335 spaced choice leak */{
     sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Do not write the word in chat!'}},replyConn);return;
   }
   if(inGame&&_exactGuess&&state.endsAt&&Date.now()>=state.endsAt){ /* BUILD 299: deadline ke baad exact guess chat me broadcast hokar word leak karta tha */
@@ -3885,14 +3891,14 @@ function emitAction(action){
    host ko sync karta hai. Ek-aadh stroke message gir bhi jaye to host
    aur baaki players ka canvas 1.5s ke andar theek ho jata hai. */
 let _syncSig='',_syncAt=0;
-function _actionsSig(list){let h=0;for(const a of list||[]){const t=(a.strokeId||a.kind||'')+':'+((a.pts||[]).length)+':'+(a.colour||'')+':'+(a.size||'')+':'+(a.pt?a.pt.x+','+a.pt.y:'')+':'+((a.pts&&a.pts.length)?a.pts[a.pts.length-1].join(','):'');for(let i=0;i<t.length;i++)h=((h*31)+t.charCodeAt(i))>>>0}return (list?list.length:0)+'|'+h} /* BUILD 411 unchanged canvas ka sasta signature, full resync sirf mismatch par */
+function _actionsSig(list){let h=0;for(const a of list||[]){const t=(a.strokeId||a.kind||'')+':'+((a.pts||[]).length)+':'+(a.colour||'')+':'+(a.size||'')+':'+(a.pt?a.pt.x+','+a.pt.y:'')+':'+((a.pts&&a.pts.length)?a.pts[a.pts.length-1].join(','):'')+':'+(a.src||'')+'|'+(a.flip||'')+'|'+(a.scale||'')+'|'+(a.bpGroup||''); /* BUILD 414 6789 variant badle par sig same = desync heal kabhi nahi */for(let i=0;i<t.length;i++)h=((h*31)+t.charCodeAt(i))>>>0}return (list?list.length:0)+'|'+h} /* BUILD 411 unchanged canvas ka sasta signature, full resync sirf mismatch par */
 setInterval(()=>{
   /* BUILD 283 load fix: drawing badli ho to 1.5s sync, na badli ho to
      full-actions resend sirf har 6s (dropped message heal bhi rahe,
      aur 8-player room me host har 1.5s poori drawing 7 guests ko
      dobara na bheje). */
   const _last=actions[actions.length-1];
-  const _sig=actions.length+'|'+(_last?(_last.strokeId||_last.kind||'')+'|'+((_last.pts||[]).length):'');
+  const _sig=actions.length+'|'+(_last?(_last.strokeId||_last.kind||'')+'|'+((_last.pts||[]).length)+'|'+(_last.src||'')+'|'+(_last.flip||'')+'|'+(_last.scale||'')+'|'+(_last.bpGroup||''):''); /* BUILD 414 */
   const _now=Date.now();
   if(_now-_syncAt<(_sig===_syncSig?15000:3000))return; /* BUILD 410 unchanged canvas full resync 6s->15s, 8-player load kam; badli drawing 3s heal waisa hi */ /* BUILD 293: full-canvas resync 1.5s->3s (badli drawing), load aadha */
   /* BUILD 317 khaali canvas bhi sync ho — undo-to-empty ka dropped
@@ -5614,7 +5620,7 @@ function setupVoiceOut(call){
   /* Outgoing call par aayi stream KABHI play nahi: dusre ki awaaz sirf
      uski apni one-way call se aayegi, warna do copy = echo. */
   call.on('stream',()=>{});
-  const done=()=>{if(voiceOut[call.peer]===call)delete voiceOut[call.peer]};
+  const done=()=>{if(voiceOut[call.peer]!==call)return;delete voiceOut[call.peer]; /* BUILD 414 call mic-state se pehle pahunchi to reject, lobby me retry kabhi nahi — mic ON par awaaz dead */ if(micOn&&inRoom&&state&&(_voiceRetry[call.peer]||0)<3){const _pl=state.players.find(x=>x.id!==myId&&x.connected!==false&&voiceTargetId(x)===call.peer);if(_pl){_voiceRetry[call.peer]=(_voiceRetry[call.peer]||0)+1;setTimeout(()=>{if(micOn&&inRoom)callVoice(_pl)},1500)}}};
   call.on('close',done);call.on('error',done);
 }
 function answerVoice(call){
