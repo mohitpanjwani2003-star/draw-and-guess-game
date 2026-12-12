@@ -2852,7 +2852,7 @@ function sendSecretTo(pl,conn){
 }
 function handleSecretOff(p,conn){
   if(!p)return;
-  if(state&&state._creatorReclaiming&&isHost){const _qn=Date.now();if(!p._cdReplyAt||_qn-p._cdReplyAt>2500){p._cdReplyAt=_qn;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please try again in a moment.'}},conn)}return} /* BUILD554 reclaim freeze me secret-off snapshot se resurrect hota tha */
+  if(state&&state._creatorReclaiming&&isHost){sendTo(p.id,{type:'secret-off-rejected'},conn);const _qn=Date.now();if(!p._cdReplyAt||_qn-p._cdReplyAt>2500){p._cdReplyAt=_qn;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please try again in a moment.'}},conn)}return} /* BUILD555 reclaim secret-off reject ack, client banner/flags restore, toggle ulta nahi */
   if(conn){const _was=secretMirrorConns.delete(conn);if(conn._mirrorSession)secretMirrorWanted.delete(conn._mirrorSession);sendTo(p.id,{type:'secret-word-off'},conn);if(_was&&isHost&&state)broadcastState();return} /* BUILD522 mirror off backup fresh, flood par broadcast band */
   const _had=secretRevealKeys.delete(p.friendCode||p.id);
   sendTo(p.id,{type:'secret-word-off'});if(_had&&isHost&&state)broadcastState(); /* BUILD522 holder na ho to secret-off flood full-state broadcast amplification band */
@@ -3156,7 +3156,7 @@ function handleGuess(p,text,replyConn){
     return false}; /* BUILD 338/325 bu!=bus, new!=news, ga!=gas, len!=lens */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
   const _gSecret=_gNorm.replace(/^(the|a|an) /,'');const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gSecret)||['12345','6789'].includes(_gSecret.replace(/ /g,'')); /* BUILD478 */ /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
-  if(_isSecret){const _sk=p.id+':'+((_gSecret.replace(/ /g,'')==='6789'||_gSecret==='six seven eight nine')?'6789':'12345'); /* BUILD487 spaced 6 7 8 9 alag cooldown */if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'secret-cooldown'},replyConn);sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn)}return} /* BUILD554 cooldown reply flood band */ /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
+  if(_isSecret){const _sk=p.id+':'+((_gSecret.replace(/ /g,'')==='6789'||_gSecret==='six seven eight nine')?'6789':'12345'); /* BUILD487 spaced 6 7 8 9 alag cooldown */if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){sendTo(p.id,{type:'secret-cooldown'},replyConn);if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn)}return} /* BUILD555 functional ack hamesha, chat throttle */ /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
   const _exactEligible=_isExact&&state.phase==='drawing'&&p.id!==state.drawerId&&!state.guessed.includes(p.id)&&!(state.endsAt&&_now>=state.endsAt); /* BUILD 400 drawer/guessed exact spam cooldown bypass */
   if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible&&!_isSecret){_guessCooldown[p.id]=_now;if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏳ Please wait a moment…'}},replyConn)}return} /* BUILD554 */ /* BUILD 417 spam par private feedback, sahi guess hamesha bypass */
   if(!_isSecret)_guessCooldown[p.id]=_now; /* BUILD 414 12345 ke turant baad wala guess chup-chaap drop hota tha */
@@ -3607,8 +3607,8 @@ function recheckKickVotes(){ /* BUILD 474 migration grace me sab connected=false
       {const _ks=state;setTimeout(()=>{if(conn)try{conn.close()}catch(e){}if(state===_ks){if(playerById(target.id)===target)hostOnLeave(target.id,true);forgetScore(state,target);broadcastState()}},300)} /* BUILD 469 kick ke 300ms me room badal jaye to nayi room ka score/row na ude; audit: kicked guest ka leave pehle aa jaye to forgetScore skip ho jata tha */
     }
   });
+  {const _abs=Object.keys(kickVotes).filter(k=>!playerById(k)&&!state.players.some(x=>normalizeShortCode(x.friendCode)===k));while(_abs.length>8)delete kickVotes[_abs.shift()]} /* BUILD555 absent cap asal me chale, live votes 16-truncation me na khoyein */
 }
-{const _abs=Object.keys(kickVotes).filter(k=>!playerById(k)&&!(state&&state.players.some(x=>normalizeShortCode(x.friendCode)===k)));while(_abs.length>16)delete kickVotes[_abs.shift()]} /* BUILD554 absent vote entry unbounded band */
 /* ---------- host migration ---------- */
 function stopMigrationReconnect(){
   if(migrationReconnectTimer){clearInterval(migrationReconnectTimer);migrationReconnectTimer=null}
@@ -3967,6 +3967,7 @@ function guestOnData(data,conn){
     if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}
     renderState(state)}
   else if(data.type==='secret-cooldown'){if(window._secretPendingPrev!==undefined){_secretOffLocal=window._secretPendingPrev;window._secretPendingPrev=undefined;_secretOnLocal=!!window._secretPendingOn&&!_secretOffLocal;window._secretPendingOn=undefined}} /* BUILD538 */
+  else if(data.type==='secret-off-rejected'){_secretOffLocal=false;_secretOnLocal=true;const _sb=$('secretWordBanner');if(_sb)_sb.classList.remove('hidden')} /* BUILD555 */
   else if(data.type==='secret-word'){
     if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0)))return;lastHostPong=Date.now();if(hostLostSince)cancelHostLost();window._secretPendingPrev=undefined; /* BUILD 474 purane turn ka word naye turn par na dikhe */
     _secretOnLocal=true; /* BUILD539 */ if(_secretOffLocal)return; /* FINAL Off ke baad stale resend ignore, 12345 dobara likhne par hi on */
