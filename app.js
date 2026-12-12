@@ -353,10 +353,10 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   /* BUILD 294: podiumSnapshot raw innerHTML me jata tha — malicious host XSS; customWords/photo/object caps */
   if(Array.isArray(st.podiumSnapshot))st.podiumSnapshot=st.podiumSnapshot.filter(x=>x&&_idOk(x.id)).slice(0,8).map(x=>({id:x.id,name:String(x.name||'Player').slice(0,24),score:n(x.score),style:Math.min(31,Math.max(0,n(x.style))),photo:cleanAvatar({photo:x.photo}).photo,friendCode:String(x.friendCode||'').slice(0,16)})); /* BUILD 470 style cap 15->31 (32 styles), photo snapshot sanitize; BUILD 306 */else st.podiumSnapshot=null;
   if(st.settings)st.settings.customWords=String(st.settings.customWords||'').slice(0,20000);
-  if(st.scoreMemory&&typeof st.scoreMemory==='object'&&!Array.isArray(st.scoreMemory))st.scoreMemory=Object.fromEntries(Object.entries(st.scoreMemory).filter(([,v])=>v&&typeof v==='object').slice(0,32).map(([k,v])=>[String(k).slice(0,64),{gameId:typeof v.gameId==='string'?v.gameId.slice(0,64):'',uid:typeof v.uid==='string'?v.uid.slice(0,16):'',name:typeof v.name==='string'?v.name.slice(0,24):'',oldId:typeof v.oldId==='string'?v.oldId.slice(0,64):'',score:n(v.score),wins:n(v.wins),likes:n(v.likes),dislikes:n(v.dislikes),guessedKey:typeof v.guessedKey==='string'?v.guessedKey.slice(0,96):'',ratedKey:typeof v.ratedKey==='string'?v.ratedKey.slice(0,96):'',ratedVote:(v.ratedVote==='up'||v.ratedVote==='down')?v.ratedVote:'',tp:n(v.tp),tpKey:typeof v.tpKey==='string'?v.tpKey.slice(0,96):''}]));else st.scoreMemory={}; /* audit: string score rejoin par concat hota tha */
+  if(st.scoreMemory&&typeof st.scoreMemory==='object'&&!Array.isArray(st.scoreMemory))st.scoreMemory=Object.fromEntries(Object.entries(st.scoreMemory).filter(([,v])=>v&&typeof v==='object').slice(-32).map(([k,v])=>[String(k).slice(0,64),{gameId:typeof v.gameId==='string'?v.gameId.slice(0,64):'',uid:typeof v.uid==='string'?v.uid.slice(0,16):'',name:typeof v.name==='string'?v.name.slice(0,24):'',oldId:typeof v.oldId==='string'?v.oldId.slice(0,64):'',score:n(v.score),wins:n(v.wins),likes:n(v.likes),dislikes:n(v.dislikes),guessedKey:typeof v.guessedKey==='string'?v.guessedKey.slice(0,96):'',ratedKey:typeof v.ratedKey==='string'?v.ratedKey.slice(0,96):'',ratedVote:(v.ratedVote==='up'||v.ratedVote==='down')?v.ratedVote:'',tp:n(v.tp),tpKey:typeof v.tpKey==='string'?v.tpKey.slice(0,96):''}]));else st.scoreMemory={}; /* audit: string score rejoin par concat hota tha */
   if(st.rated&&typeof st.rated==='object'&&!Array.isArray(st.rated))st.rated=Object.fromEntries(Object.entries(st.rated).filter(([k,v])=>_idOk(k)&&(v==='up'||v==='down')).slice(0,32));else st.rated={};
   if(Array.isArray(st.drawnKeys))st.drawnKeys=st.drawnKeys.filter(_idOk).slice(0,16);else st.drawnKeys=[];
-  if(Array.isArray(st.participantKeys))st.participantKeys=st.participantKeys.filter(_idOk).slice(0,32);else st.participantKeys=[]; /* BUILD 416 */
+  if(Array.isArray(st.participantKeys))st.participantKeys=st.participantKeys.filter(_idOk).slice(-32);else st.participantKeys=[]; /* BUILD 416 */
   if(st._lastPodium&&typeof st._lastPodium==='object')st._lastPodium={gameId:/^[A-Za-z0-9_-]{1,64}$/.test(String(st._lastPodium.gameId||''))?String(st._lastPodium.gameId):'',snapshot:(Array.isArray(st._lastPodium.snapshot)?st._lastPodium.snapshot:[]).filter(x=>x&&_idOk(x.id)).slice(0,8).map(x=>({id:x.id,score:n(x.score),friendCode:String(x.friendCode||'').slice(0,16)})),keys:(Array.isArray(st._lastPodium.keys)?st._lastPodium.keys:[]).filter(_idOk).slice(0,32)};else st._lastPodium=null; /* BUILD 421 */
   st.round=n(st.round);st.totalRounds=n(st.totalRounds);
   /* BUILD 299: word/hint/settings caps — 1MB word hint DOM freeze karta tha */
@@ -896,6 +896,7 @@ function rememberScore(st,pl){
   const k2=scoreMemoryKey('',pl.name);
   if(k1)st.scoreMemory[k1]=entry;
   if(k2&&k2!==k1)st.scoreMemory[k2]=entry;
+  const _mk=Object.keys(st.scoreMemory);while(_mk.length>64)delete st.scoreMemory[_mk.shift()]; /* BUILD493 scoreMemory unbounded band, newest rakho */
 }
 function recalledScore(st,friendCode,name){
   if(!st||!st.gameId||!st.scoreMemory)return null;
@@ -2228,7 +2229,7 @@ function hostOnData(conn,data){
   const _vidOk=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v)&&v!=='__proto__'&&v!=='constructor'&&v!=='prototype'; /* audit: join/mic voiceId '__proto__' voiceOut/voiceIn maps ka prototype badal deta tha (sanitizeState guests par band tha, host state me nahi) */
   if(!state||!data||(conn&&conn._dgStale))return; /* audit: leave/promote ke baad delayed-close purani conn ka data nayi room/host state me na ghuse (send phir bhi chalega, migrate resend ke liye) */
   if(data.type!=='join'&&(kickedKeys.has(conn._playerId)||kickedKeys.has(conn.peer))){const _kn=Date.now();if(!conn._kickReplyAt||_kn-conn._kickReplyAt>3000){conn._kickReplyAt=_kn;try{conn.send({type:'kicked'})}catch(e){}}return} /* BUILD491 kicked ping silent drop se split-room host band */ /* BUILD 476 kick ke 300ms me guess/draw/chat band */
-  lastSeenAt[conn._playerId||conn.peer]=Date.now();
+  lastSeenAt[conn._playerId||conn.peer]=Date.now();if(conn._mirror)conn._mirrorLastSeen=Date.now(); /* BUILD493 dead mirror prune ke liye */
   if(data.type==='ping'){ /* BUILD 291: wapas aaya player ping karta raha par 60s grace timer use kick kar deta tha, lobby freeze */
     const _pp=playerById(conn._playerId||conn.peer);
     if(_pp&&!_pp.host&&!conn._mirror&&_pp.connected===false){
@@ -2351,7 +2352,7 @@ function hostOnData(conn,data){
       /* BUILD 213: pehle ye tab sirf ek state lekar atak jati thi (koi
          update nahi — lobby stuck + blank canvas). Ab mirror list me
          rakho: har state/chat/action/tick milega, word hamesha hidden. */
-      if(!mirrorConns.includes(conn)){mirrorConns.push(conn);
+      conn._mirrorLastSeen=Date.now();if(!mirrorConns.includes(conn)){mirrorConns.push(conn);
         const _drop=()=>{mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn)};
         conn.on('close',_drop);conn.on('error',_drop)}
       try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
@@ -2529,7 +2530,7 @@ function hostOnData(conn,data){
   else if(data.type==='action'&&!conn._mirror&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000))applyAction(data.action,true); /* BUILD488 expiry ke baad canvas change band */ /* BUILD482 mirror canvas hijack band */
   else if(data.type==='request-actions'){const _ra=Date.now();if(p._reqActAt&&_ra-p._reqActAt<2000)return;p._reqActAt=_ra; /* BUILD 415 full-canvas resend spam throttle */ try{conn.send({type:'actions',actions:actions,seq:++actionsSeq, /* BUILD 413 same seq = guest dedupe heal drop kar deta tha, canvas hamesha desync */heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
   else if(data.type==='actions-sig-sync'&&!conn._mirror&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000)) /* BUILD491 */{if(data.sig!==_actionsSig(actions)){try{conn.send({type:'request-actions-sync'})}catch(e){}}} /* BUILD 411 guest drawer unchanged sig match = relay band */
-  else if(data.type==='actions-sync'&&!conn._mirror&&!(state&&state._creatorReclaiming)&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000)&&Array.isArray(data.actions)) /* BUILD491 */{ /* BUILD482 mirror full-canvas replace band */
+  else if(data.type==='actions-sync'&&!conn._mirror&&!(state&&state._creatorReclaiming)&&state.drawerId===p.id&&(state.phase==='drawing'||state.phase==='turnEnd')&&(!state.endsAt||Date.now()<=state.endsAt+1000)&&Array.isArray(data.actions)) /* BUILD491 */{ /* BUILD482 mirror full-canvas replace band */
     /* Drawer ke individual stroke messages transport par gir jayein to
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
@@ -3140,6 +3141,7 @@ function endTurn(reason){
   if(timedOut)broadcastChat({kind:'system',text:"⏰ Time up!"});
   else if(state.word)broadcastChat({kind:'system',text:"✅ Turn complete!"});
   if(!timedOut)sfx.end();
+  broadcastActions(true); /* BUILD493 final stroke summary me pakka */
   broadcastState();
 }
 function nextTurn(){
@@ -3212,6 +3214,7 @@ setInterval(()=>{
       const p=playerById(id);
       if(p&&p.connected!==false&&lastSeenAt[id]&&Date.now()-lastSeenAt[id]>30000)hostOnLeave(id);
     });
+    mirrorConns=mirrorConns.filter(c=>{const _alive=c&&!c._closed&&(!c._mirrorLastSeen||Date.now()-c._mirrorLastSeen<=90000);if(!_alive)secretMirrorConns.delete(c);return _alive}); /* BUILD493 dead mirror ko state/secret/backup bhejna band */
   }else if(roomConfirmed){
     if(hostConn&&hostConn.open){try{hostConn.send({type:'ping'})}catch(e){}}
     /* BUILD 224: host heartbeat aa raha ho par state/tick band ho
@@ -4108,7 +4111,9 @@ setInterval(()=>{
   const _unchanged=_sig===_syncSig;
   if(isHost){if(inRoom&&!intentionalLeave&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;if(_unchanged){const _m={type:'actions-sig',sig:_actionsSig(actions)};Object.values(guestConns).forEach(c=>{try{c.send(_m)}catch(e){}});mirrorConns.forEach(c=>{try{c.send(_m)}catch(e){}})}else broadcastActions(true)}return} /* BUILD 411 unchanged par 7 guests ko poori drawing na bhejo, sirf sig */
   if(!inRoom||intentionalLeave)return;
-  if(typeof canDraw!=='function'||!canDraw())return;
+  const _finalSync=state&&state.phase==='turnEnd'&&state.drawerId===myId&&(!state.endsAt||Date.now()<=state.endsAt);
+  if((typeof canDraw!=='function'||!canDraw())&&!_finalSync)return;
+  if(_finalSync){if(sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_syncSigOf(actions);_syncAt=_now}return} /* BUILD493 guest drawer final canvas heal */
   if(_unchanged){if(sendToHostQuiet({type:'actions-sig-sync',sig:_actionsSig(actions)})){_syncAt=_now}return}
   if(sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_sig;_syncAt=_now}
 },1500);
