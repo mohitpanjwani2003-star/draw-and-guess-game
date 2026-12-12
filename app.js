@@ -655,7 +655,7 @@ async function setAvatarPhoto(file){
     if(url.length>24000){toast('Photo could not load — please try another photo');return} /* BUILD 287: warna photo chup-chaap gayab hota tha */
     if(_gen!==_photoGen)return; /* BUILD 335 Cancel/X ke baad photo wapas na aaye */
     avatar=cleanAvatar(avatar);avatar.photo=url;const _saved=identitySnapshot?true:store.set('avatar',avatar);saveProfile(); /* BUILD 420 popup photo Save se pehle persist nahi */renderAvatar();
-    toast(_saved?'Photo avatar saved 📷':'Photo set for now — device storage is full, it may not stay after reload'); /* BUILD 338 */
+    toast(identitySnapshot?'Photo selected — tap Save to keep it 📷':_saved?'Photo avatar saved 📷':'Photo set for now — device storage is full, it may not stay after reload'); /* BUILD 338 */
   }catch(e){toast('Photo could not load — please try another photo')}
 }
 {const inp=$('avatarPhotoInput');
@@ -1483,6 +1483,7 @@ function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 rest
       if(client._dgProbeBound)return;client._dgProbeBound=true;
       client.on('message',(topic,payload)=>{
         try{
+          if(!String(topic).endsWith('/host'))return; /* BUILD495 to-host forged heartbeat knownHostEpoch poison band */
           const env=JSON.parse(payload.toString());
           const m=env&&env.msg;
           if(m&&m.type==='host-heartbeat'&&m.instanceId!==myInstanceId&&isFinite(Number(m.ts))&&Date.now()-Number(m.ts)<20000&&Number(m.ts)<=Date.now()+5000&& /* audit: future-ts retained heartbeat dead room ko existent dikhati thi */
@@ -2566,7 +2567,7 @@ function hostOnData(conn,data){
     if(p._profAt&&_now2-p._profAt<1000){clearTimeout(p._profTimer);p._profTimer=setTimeout(_applyProf,1050-(_now2-p._profAt));return} /* BUILD 405 throttle par latest profile queue, permanent desync band */
     clearTimeout(p._profTimer);_applyProf()} /* BUILD482 queued purana profile naye immediate profile ko overwrite karta tha */
   else if(data.type==='rate'){if(!conn._mirror)handleRate(p,data.up)} /* BUILD 477 mirror host rate hijack band */
-  else if(data.type==='votekick'){if(!conn._mirror)handleVoteKick(p,data.targetId)} /* BUILD 477 mirror direct kick band */
+  else if(data.type==='votekick'){if(!conn._mirror){const _vkOk=handleVoteKick(p,data.targetId);sendTo(p.id,{type:'votekick-ack',ok:!!_vkOk},conn)}} /* BUILD495 duplicate vote false-success band */ /* BUILD 477 mirror direct kick band */
 }
 function hostOnLeave(id,immediate){
   if(!state||!playerById(id))return;
@@ -2665,6 +2666,7 @@ function sanitizedState(forId,hideWord){
 }
 function broadcastState(){
   if(!isHost||!state)return;
+  armAllGuessedGrace(); /* BUILD495 */
   if(state.phase!=='lobby'&&state.phase!=='podium'){state.participantKeys=state.participantKeys||[];state.players.forEach(pl=>{const k=normalizeShortCode(pl.friendCode)||pl.id;if(k&&((state.order||[]).includes(pl.id)||(state.drawnKeys||[]).includes(k)||(pl.score||0)>0)&&!state.participantKeys.includes(k))state.participantKeys.push(k)})} /* BUILD 416 draw karke rejoin wala participant summary/podium/Record se gayab nahi; fresh podium joiner add nahi hota */
   scheduleHostSnapshot();
   state._seq=(state._seq||0)+1;
@@ -3110,6 +3112,13 @@ function handleGuess(p,text,replyConn){
 function allGuessed(){
   const guessers=state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false);
   return guessers.length>0&&guessers.every(p=>state.guessed.includes(p.id));
+}
+function armAllGuessedGrace(){ /* BUILD495 restore/rejoin par 12s grace kho jata tha, turn full timer atka */
+  if(!isHost||!state||state.phase!=='drawing'||!allGuessed())return;
+  if(!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))return;
+  if(state._allGuessedDeadline&&Date.now()<state._allGuessedDeadline)return;
+  const _ts=state.turnSeq,_st=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;
+  state._allGuessedTimer=setTimeout(()=>{if(isHost&&state===_st&&state.phase==='drawing'&&state.turnSeq===_ts&&Date.now()>=state._allGuessedDeadline-50&&allGuessed())endTurn()},12000);
 }
 /* BUILD 332 Skribbl jaisa point system (Mohit):
    Guesser: time bacha + order — pehla guesser max 500, der se guess kam.
@@ -3796,6 +3805,7 @@ function guestOnData(data,conn){
   else if(data.type==='rejected'){if(data.reasonCode==='already-open'&&roomConfirmed&&state)return; /* BUILD 474 andar hote hue duplicate-transport reject home na bheje */
     if(data.reasonCode==='already-open'&&!quickPlayJoining&&inRoom&&!isHost&&_scheduleAoRetry(roomCode))return; /* BUILD 474 refresh retry, active session clear nahi */
     if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();const r=data.reason||'Could not join';_clearAoRetry();leaveRoom(true);if(data.reasonCode==='already-open'||data.reasonCode==='removed'){quickPlayJoining=false;quickPlayQueue=[]} /* BUILD 420 QP already-open/removed ko chup-chaap dusri room me daal deta tha, wajah gayab */ else if(quickPlayFallback())return;screenStack=[];showScreen('home',false);toast(r)} /* BUILD 405 */ /* BUILD 314 dual-transport duplicate rejected fallback room ko na mare */
+  else if(data.type==='votekick-ack'){toast(data.ok?'Vote kick sent 🗳️':'Already voted 🗳️')} /* BUILD495 */
   else if(data.type==='kicked'){sfx.kick();quickPlayJoining=false; /* BUILD494 */quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */;toast(data.reason==='host'?'The host removed you from the room':'You were voted out of the room')} /* BUILD 405 */
   else if(data.type==='room-closed'){if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();leaveRoom(true);if(quickPlayFallback())return; /* BUILD 314 duplicate guard */quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('Host left — room closed')} /* BUILD 312 QP guest seedha home nahi, agla room try */
 }
@@ -5423,7 +5433,7 @@ function renderState(s){
   const sorted=s.players.filter(p=>p.connected!==false).slice().sort((a,b)=>effScore(b)-effScore(a));
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=i+1}); /* BUILD 415 tie par dono #1 dikhte the (live test) — Mohit: #1,#2,#3 sequence */
   const ul=$('playersList');
-  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.deafened,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style,p.likes||0,p.dislikes||0])) /* BUILD 401 like count sync */+s.drawerId+s.guessed.join(',')+s.phase;
+  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.deafened,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style,p.likes||0,p.dislikes||0])) /* BUILD 401 like count sync */+s.drawerId+s.guessed.join(',')+s.phase+myId+(isMirrorTab?'m':''); /* BUILD495 (You) stale band */
   if(renderState._psig===sig){/* keep bubbles */}
   else{renderState._psig=sig;
   /* BUILD 293: lobby/naya game par purane rank arrows carry hote the */
@@ -5656,7 +5666,7 @@ $('profileKick').onclick=()=>{
   if(profilePlayer){const _t=state&&playerById(profilePlayer.id);
     if(!_t||_t.host||_t.id===myId)toast('That player is no longer in the room');
     else{const _ok=sendToHost({type:'votekick',targetId:profilePlayer.id});
-      toast(_ok?(isHost?'Player kicked 🚫':'Vote kick sent 🗳️'):(isHost?'Could not kick that player':'Could not send — check connection'))}} /* BUILD 405 stale profile par jhootha success toast band */
+      if(isHost)toast(_ok?'Player kicked 🚫':'Could not kick that player');else if(!_ok)toast('Could not send — check connection') /* BUILD495 guest ack par toast */}} /* BUILD 405 stale profile par jhootha success toast band */
   $('profileModal').classList.add('hidden');
 };
 /* ---------- voice chat (WebRTC mesh, one-way per direction) ----------

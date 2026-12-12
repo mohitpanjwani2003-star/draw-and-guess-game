@@ -2816,3 +2816,15 @@ background-color:rgba(88,60,180,.20)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.42)!important;border-radius:22px;padding:9px 10px;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 24px rgba(255,255,255,.08)!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* BUILD495 audit: solid pills/bars glass20 blur40, lobby sticky see-through
+   band, settings popup bg blur 30%, toast popup dim ke upar.
+   Dropdown opaque exception, Guess untouched. */
+.rate-box button,.blueprint-btn,.chat-new-btn,#lobbyPanel .lobby-actions{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
+.victory-actions,#optionsDone{background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#screen-settings::before{background:rgba(10,8,40,.18)!important;
+-webkit-backdrop-filter:blur(12px) saturate(140%)!important;backdrop-filter:blur(12px) saturate(140%)!important}
+.toast{z-index:96!important}
