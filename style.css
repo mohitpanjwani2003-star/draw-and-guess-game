@@ -3603,3 +3603,17 @@ body:not(.in-game-screen) .chat-new-btn{display:none!important}
    nahi, parent glass ka blur40 hi kaafi (tint waisa hi). */
 .play-panel-head,#optionsDone,#lobbyPanel .lobby-actions{
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* BUILD514 asli specificity fix: checker par lobby phir bhi cut tha.
+   Cache nahi tha — purana rule
+   #screen-game:has(#lobbyPanel:not(.hidden)){height:auto!important}
+   specificity (2 ID) me 512/513 ke body.in-lobby #screen-game
+   (1 ID) se jeet raha tha, isliye height kabhi lagi hi nahi.
+   Ab wahi :has selector + body.in-lobby, sabse zyada specificity.
+   Reserve bhi asal chrome: topnav margin8+height58+main pad6=72,
+   Guess margin8+height54+margin10=72, kul 144 + safe areas;
+   148 rakha taaki 4px slack rahe. Guess bar untouched. */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)){
+height:calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+min-height:0!important;padding-bottom:0!important}}
