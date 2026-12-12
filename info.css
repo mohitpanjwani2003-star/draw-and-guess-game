@@ -208,3 +208,12 @@ env(safe-area-inset-right))}
 header a,footer a{display:inline-block;
 margin-block:calc(4px - (100vw - 640px)*.04);
 margin-right:calc(12px + (100vw - 640px)*.04)}}
+
+/* BUILD580 audit: info header/footer >=885px par margin auto tha —
+   landscape notch (safe-area 47-59px) par W885-980 me auto margin
+   notch se chhota padta tha, bar notch ke neeche ja sakti thi.
+   Margin kam-se-kam safe-area, bina notch ke bilkul waisa hi. */
+@media(min-width:885px){
+header,footer{
+margin-left:max(calc((100% - 860px)/2),env(safe-area-inset-left));
+margin-right:max(calc((100% - 860px)/2),env(safe-area-inset-right))}}

@@ -6765,3 +6765,115 @@ and (min-height:761px) and (max-height:840px){
 #screen-settings .card{
 padding:calc(14px + 2px*max(calc((100vw - 700px)/100px),
 calc((100svh - 760px)/80px)))!important}}
+
+/* BUILD580 layout audit definite fixes (actual-element cascade audit,
+   home/lobby/drawer/guesser/secret/test-mode probes, boundary pairs).
+   Glass purple 20% + blur40 barkarar, Guess bar bilkul untouched,
+   Players/Chat height auto, avatar perfect circle, toolbar order
+   colours>tools>brush waisa hi. Sab ramp, endpoints asal.
+   1) Lobby status flex-basis short-landscape island: 701-800/H<=560
+      me 120, dono kinaro (W700/W801) 84 aur H561 par 84.5 — 36px
+      jump. Trapezoid shrink ramp, beech (750/H<=480) 120 waisa hi.
+   2) Rate Good/Bad W801-900/H431-560: W800 par padding-block 0 /
+      min-width 44, W801 par 6*rf / icon-basis; H480->481 par
+      W>=801 padding 6->0, min-width 0->44. 2D ramp dono kinaro se.
+   3) Canvas-panel padding 701-800 ramp 0->10 tha, W801 short-height
+      par seedha 6 girta tha (lobby+in-game). 801-900/H<=640 ramp.
+   4) Glass-select padding-inline landscape H561-640: W<=700 par
+      H560->561 me 3->7/8 jump, W700->701 par 7/8->3 drop.
+      Height+width blend, H640/W800 endpoint waisa hi.
+   5) Lobby status min-height portrait H620->621 par 0->20 jump
+      (W<=600). H621-660 ramp, W601-700 wala asal start barkarar.
+   6) Victory button font W700->701 par 16->19 jump; victory-points
+      font 16 se 14.02 dip karke 800 par wapas 16. Dono ramp.
+   7) Fold glass-select W340->341 portrait H<=700: font 9->11,
+      padding-inline 1->4 jump (H701+ ramp pehle se tha).
+      341-390 ramp, endpoint waisa hi. */
+/* 1) lobby status basis trapezoid */
+@media(orientation:landscape) and (min-width:701px)
+and (max-width:800px) and (max-height:560px){
+#lobbyPanel .lobby-actions .status{
+flex-basis:calc(84px + 36px*min(
+clamp(0,calc((100vw - 700px)/50px),1),
+clamp(0,calc((801px - 100vw)/50px),1),
+clamp(0,calc((561px - 100svh)/80px),1)))!important}}
+/* 2) rate padding/min-width 2D ramp */
+@media(orientation:landscape) and (min-width:801px)
+and (max-width:900px) and (min-height:431px) and (max-height:560px){
+#screen-game .canvas-wrap .rate-box button{
+--rf2:clamp(0,calc((100svh - 430px)/50px),1);
+--ra:calc((100vw - 800px)/100px);
+--rb:clamp(0,calc((100svh - 480px)/80px),1);
+--rbase:calc(34px*(1 - var(--rf2)*var(--rf2)));
+padding-block:calc(6px*var(--rf2)*var(--ra)*(1 - var(--rb)))!important;
+min-width:calc(var(--rbase) + (44px - var(--rbase))
+*max(calc(var(--rf2)*(1 - var(--ra))),var(--rb)))!important}}
+/* 3) canvas-panel padding 801-900 short-height ramp */
+@media(min-width:801px) and (max-width:900px) and (max-height:640px){
+#screen-game .canvas-panel:has(>#canvasWrap:not(.hidden)){
+padding:calc(10px - 4px*min(
+clamp(0,calc((100vw - 800px)/50px),1),
+clamp(0,calc((901px - 100vw)/50px),1),
+clamp(0,calc((641px - 100svh)/80px),1)))!important}}
+/* 4) glass-select padding-inline landscape blend */
+@media(orientation:landscape) and (max-width:700px)
+and (min-height:561px) and (max-height:640px){
+#lobbyPanel .glass-select-btn{
+--gh:calc((100svh - 560px)/80px);
+padding-left:calc(3px + 4px*var(--gh))!important;
+padding-right:calc(3px + 5px*var(--gh))!important}}
+@media(orientation:landscape) and (min-width:701px)
+and (max-width:800px) and (min-height:561px) and (max-height:640px){
+#lobbyPanel .glass-select-btn{
+--gh:calc((100svh - 560px)/80px);
+--gw:calc((100vw - 700px)/100px);
+padding-left:calc(3px + 3px*var(--gh)
++ 1px*var(--gh)*(1 - var(--gw)))!important;
+padding-right:calc(3px + 3px*var(--gh)
++ 2px*var(--gh)*(1 - var(--gw)))!important}}
+/* 5) lobby status min-height portrait ramp */
+@media(orientation:portrait) and (max-width:700px)
+and (min-height:621px) and (max-height:660px){
+#lobbyPanel .lobby-actions .status{
+min-height:calc(20px*max(
+clamp(0,calc((100svh - 620px)/40px),1),
+clamp(0,calc((100vw - 600px)/100px),1)*.75))!important}}
+/* 6) victory font ramps */
+@media(min-width:701px) and (max-width:800px){
+.victory-actions .menu-btn{
+font-size:calc(16px + 3px*((100vw - 700px)/100px))}
+.victory-points{
+font-size:calc(16px - 4px*((100vw - 700px)/100px)
+*(1 - (100vw - 700px)/100px))}}
+/* 7) fold glass-select ramp */
+@media(orientation:portrait) and (min-width:341px)
+and (max-width:390px) and (max-height:700px){
+#lobbyPanel .glass-select-btn{
+font-size:calc(9px + 2px*((100vw - 340px)/50px))!important;
+padding-inline:calc(1px + 3px*((100vw - 340px)/50px))!important}}
+
+/* BUILD580 rate kinare aur: W>900 par bhi H480->481 ramp, aur
+   701-800/H431 par min-width 34->44 height jump band. */
+@media(orientation:landscape) and (min-width:901px)
+and (min-height:431px) and (max-height:560px){
+#screen-game .canvas-wrap .rate-box button{
+--rf2:clamp(0,calc((100svh - 430px)/50px),1);
+--rb:clamp(0,calc((100svh - 480px)/80px),1);
+--rbase:calc(34px*(1 - var(--rf2)*var(--rf2)));
+padding-block:calc(6px*var(--rf2)*(1 - var(--rb)))!important;
+min-width:calc(var(--rbase)
++ (44px - var(--rbase))*var(--rb))!important}}
+@media(min-width:701px) and (max-width:800px)
+and (min-height:431px) and (max-height:480px){
+#screen-game .canvas-wrap .rate-box button{
+--rf2:clamp(0,calc((100svh - 430px)/50px),1);
+--rbase:calc(34px*(1 - var(--rf2)*var(--rf2)));
+min-width:calc(var(--rbase) + (44px - var(--rbase))
+*((100vw - 700px)/100px)*var(--rf2))!important}}
+
+/* BUILD580 lobby canvas padding endpoint 6 hai (in-game 10 se alag):
+   lobby me 801-900 ek-tarfa ramp, 901 par 6 waisa hi. */
+@media(min-width:801px) and (max-width:900px) and (max-height:640px){
+body.in-lobby #screen-game .canvas-panel:has(>#canvasWrap:not(.hidden)){
+padding:calc(10px - 4px*((100vw - 800px)/100px)
+*clamp(0,calc((641px - 100svh)/80px),1))!important}}
