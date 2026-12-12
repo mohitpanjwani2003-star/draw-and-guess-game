@@ -4760,3 +4760,20 @@ body.in-lobby #screen-game .canvas-panel{background:transparent!important;overfl
   #screen-game .word-choices{flex-direction:row!important}
   #screen-game .word-choices button{flex:1 1 140px!important;max-width:280px!important}
 }
+
+/* BUILD 392: chhote phone par choose-word teeno ek saath bina cut;
+   player naam kata (ellipsis) nahi — 2 line wrap, avatar/badges chhote. */
+@media(max-width:1024px){
+  #screen-game .overlay{gap:6px!important;padding:8px!important}
+  #screen-game .overlay h2{font-size:clamp(16px,4.5vw,22px)!important;margin:0!important}
+  #screen-game .word-choices{gap:6px!important}
+  #screen-game .word-choices button{min-height:42px!important;padding:7px 10px!important}
+  #screen-game .player-row .p-name,#screen-game .p-name,#screen-game .player-name{
+    white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+    overflow-wrap:anywhere!important;line-height:1.15!important}
+  #screen-game .p-avatar{width:30px!important;height:30px!important}
+}
+@media(max-width:1024px) and (max-height:700px){
+  #screen-game .word-choices button{min-height:38px!important;font-size:15px!important}
+  #screen-game .overlay h2{font-size:16px!important}
+}

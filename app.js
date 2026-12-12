@@ -1354,8 +1354,13 @@ function createRoom(codeOverride,opts){
          creator khud force-takeover kare (state/score preserve, epoch+1)
          — Create dabane wala hi host, har haal me. */
       const _rc=roomCode;
-      setTimeout(()=>{if(inRoom&&!isHost&&roomCode===_rc&&state&&
+      setTimeout(()=>{if(inRoom&&!isHost&&!isMirrorTab&&roomCode===_rc&&state&&
         state.players&&state.players.some(p=>p.id===myId)){
+        /* BUILD 392: mirror tab (same person, dusri tab) force-takeover
+           karke chalti turn maar deti thi — host apna hi ho to ruk jao,
+           takeover sirf tab jab host koi AUR player ho. */
+        const _h=state.players.find(p=>p.host);
+        if(_h&&normalizeShortCode(_h.friendCode)&&normalizeShortCode(_h.friendCode)===normalizeShortCode(friendCode))return;
         promoteToHost();toast('You are the host 👑')}},5000);
       return;
     }
@@ -1732,6 +1737,7 @@ function clearRoomUrlParam(){
   }catch(e){}
 }
 function leaveRoom(silent){
+  _secretOffLocal=false; /* BUILD 392 nayi room me purana Off chipka na rahe */
   try{if(typeof bpHide==='function')bpHide()}catch(e){} /* BUILD 362 purana 6789 blueprint agli room me na aaye */
   if(!silent)_createReclaim=false; /* BUILD 338 ek Create ke baad har join host-reclaim na kare (silent internal leave reclaim-join ko na tode) */
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 stale reconnect timer nayi game me na ghuse */
@@ -2385,7 +2391,7 @@ function hostOnData(conn,data){
   else if(data.type==='profile'){const _now2=Date.now();if(p._profAt&&_now2-p._profAt<1000)return;p._profAt=_now2;
     /* BUILD 317 drawer/guessed naam badal kar hint leak kar sakta tha
        (chat band tha, player list khuli thi) — turn khatam tak defer. */
-    if((state.phase==='choosing'||state.phase==='drawing')&&(p.id===state.drawerId||state.guessed.includes(p.id))){p._pendingProfile={name:data.name,avatar:data.avatar};return}
+    if((state.phase==='choosing'||state.phase==='drawing')&&(p.id===state.drawerId||state.guessed.includes(p.id)||_nameLeaksWord(data.name))){p._pendingProfile={name:data.name,avatar:data.avatar};return} /* BUILD 392 koi bhi guesser rename se word leak na kare */
     const _n=String(data.name||'').trim().slice(0,16);if(_n)p.name=_n;if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()}
   else if(data.type==='rate')handleRate(p,data.up);
   else if(data.type==='votekick')handleVoteKick(p,data.targetId);
@@ -2755,6 +2761,11 @@ function editDistance(a,b){
   return dp[m][n];
 }
 const _guessCooldown={};const _secretCooldown={}; /* BUILD 317 */
+function _nameLeaksWord(name){ /* BUILD 392 rename karke word player-list me leak band */
+  if(!state||(state.phase!=='choosing'&&state.phase!=='drawing'))return false;
+  const _n=String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!_n)return false;
+  return [state.word,...(state.choices||[])].some(w=>{const _w=String(w||'').toLowerCase().replace(/[^a-z0-9]/g,'');return _w&&_n.includes(_w)});
+}
 function handleGuess(p,text,replyConn){
   text=String(text||'').trim().slice(0,60);if(!text)return;
   const _now=Date.now();
@@ -2841,7 +2852,7 @@ function handleGuess(p,text,replyConn){
   if(inGame&&!isDrawer&&!state.guessed.includes(p.id)&&_exactGuess&&!(state.endsAt&&Date.now()>=state.endsAt)){ /* BUILD 294: deadline ke baad guess par points nahi */
     state.guessed.push(p.id);
     const _rem=state.endsAt?Math.max(0,(state.endsAt-Date.now())/1000):Math.max(0,state.timeLeft);
-    const _orderBonus=state.guessed.length===1?100:(state.guessed.length===2?50:0); /* pehla guesser sabse zyada */
+    const _orderBonus=[100,50,25,12,6,3,1][state.guessed.length-1]||0; /* BUILD 392 har agla guesser kam — 3rd/4th tie band, pehla sabse zyada */
     const pts=50+Math.round(350*Math.min(1,_rem/state.settings.drawTime))+_orderBonus; /* BUILD 332 Skribbl: 50-500, jaldi+pehle = zyada */
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
     broadcastChat({kind:'correct',text:p.name+' has guessed the word!',pointsSuffix:' +'+pts+' pts!',announceName:p.name,guesserId:p.id}); /* BUILD 316 guessed message me points dikhein */
@@ -3118,7 +3129,7 @@ function handleVoteKick(voter,targetId){
   const _vk=normalizeShortCode(voter.friendCode)||voter.id; /* BUILD 299: leave+rejoin nayi id se dusra vote nahi */
   if(kickVotes[targetId].has(_vk)&&!voter.host)return; /* BUILD 362 vote karne wala host bane to direct kick chalega */
   kickVotes[targetId].add(_vk);
-  const _n=state.players.filter(x=>x.connected!==false).length;const need=voter.host?1:(_n<=2?1:Math.floor(_n/2)+1); /* BUILD 348 host direct kick, vote nahi (Mohit) */
+  const _elig=state.players.filter(x=>x.connected!==false&&!x.host&&x.id!==targetId).length;const need=voter.host?1:Math.max(1,Math.floor(_elig/2)+1); /* BUILD 392: need eligible guest voters se — pehle host+target ginne se 3-4p me vote-kick namumkin tha */ /* BUILD 348 host direct kick */
   broadcastChat({kind:'system',text:voter.host?('👑 Host kicked '+target.name):(voter.name+' is voting to kick '+target.name+' ('+kickVotes[targetId].size+'/'+need+')')});
   if(kickVotes[targetId].size>=need){
     kickedKeys.add(normalizeShortCode(target.friendCode)||targetId);kickedKeys.add(targetId);
@@ -3508,7 +3519,7 @@ function sendToHost(msg){
     else if(msg.type==='rate')handleRate(me,msg.up);
     else if(msg.type==='votekick')handleVoteKick(me,msg.targetId);
     else if(msg.type==='secret-off')handleSecretOff(me);
-    else if(msg.type==='profile'){if(state&&(state.phase==='choosing'||state.phase==='drawing')&&(me.id===state.drawerId||state.guessed.includes(me.id))){me._pendingProfile={name:msg.name,avatar:msg.avatar};return true} /* BUILD 317 rename hint-leak defer */
+    else if(msg.type==='profile'){if(state&&(state.phase==='choosing'||state.phase==='drawing')&&(me.id===state.drawerId||state.guessed.includes(me.id)||_nameLeaksWord(msg.name))){me._pendingProfile={name:msg.name,avatar:msg.avatar};return true} /* BUILD 317 rename hint-leak defer */
       const _n=String(msg.name||'').trim().slice(0,16);if(_n)me.name=_n;if(msg.avatar)me.avatar=cleanAvatar(msg.avatar);broadcastState()}
     return true;
   }
@@ -5212,7 +5223,7 @@ $('guessForm').addEventListener('submit',e=>{
   if(inRoom&&state&&!_isSecretCode&&_nowMs-($('guessForm')._lastSend||0)<750 /* BUILD 338 host 700ms cooldown se align, 650-700 window silent drop tha */){toast('Please wait a moment…');return} /* BUILD 335 rapid guess chup-chaap drop + input clear hota tha */
   $('guessForm')._lastSend=_nowMs;
   if(Date.now()-lastPointerSoundAt>600){beep(988,.07,'triangle',0,.5);beep(1319,.09,'triangle',.06,.45)} /* BUILD 310 Enter guess silent tha */
-  if(v.replace(/[^0-9]/g,'')==='12345')_secretOffLocal=false;
+  if(v.replace(/[^0-9]/g,'')==='12345'||v.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()==='one two three four five')_secretOffLocal=false; /* BUILD 392 phrase variant se bhi Off ke baad dobara on ho */
   if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… guess yahin rakha hai, dobara Send karo');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
   if(inRoom&&state){if(!sendToHost({type:'guess',text:v}))return}
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
@@ -5582,14 +5593,14 @@ document.addEventListener('visibilitychange',()=>{
       menu.style.position='fixed';menu.style.zIndex='300';menu.style.right='auto';menu.style.bottom='auto';
       menu.style.width=Math.max(_r.width,150)+'px';
       menu.style.left=Math.max(8,Math.min(_r.left,window.innerWidth-Math.max(_r.width,150)-8))+'px';
-      menu.style.setProperty('max-height','384px','important');menu.style.top='0px'; /* BUILD 306 CSS !important inline ko hara raha tha */menu.style.visibility='hidden';
+      menu.style.setProperty('max-height',Math.max(72,window.innerHeight-16)+'px','important'); /* BUILD 392 384 cap se Draw Time/Rounds 10 options scroll me katte the */menu.style.top='0px'; /* BUILD 306 CSS !important inline ko hara raha tha */menu.style.visibility='hidden';
       var _content=menu.scrollHeight||200;
       var _below=window.innerHeight-_r.bottom-14,_above=_r.top-14;
-      var _up=_below<Math.min(_content,384)&&_above>_below;
+      var _up=_below<Math.min(_content,window.innerHeight-16)&&_above>_below;
       /* BUILD 391: menu height sirf viewport se cap — neeche jagah kam ho to
          top clamp menu ko upar shift karke saare options dikhayega (Players
          ka '8' 1365x647 par bottom edge par kata tha, scroll ke peeche). */
-      var _h=Math.min(_content,384,Math.max(72,window.innerHeight-16));
+      var _h=Math.min(_content,Math.max(72,window.innerHeight-16)); /* BUILD 392 saare options ek frame me, sirf viewport cap */
       menu.style.setProperty('max-height',_h+'px','important'); /* BUILD 306 chhoti screen par menu viewport ke bahar nikal jata tha */
       menu.style.top=Math.max(8,Math.min(_up?_r.top-6-_h:_r.bottom+6,window.innerHeight-_h-8))+'px'; /* BUILD 309 */
       menu.style.visibility='';
