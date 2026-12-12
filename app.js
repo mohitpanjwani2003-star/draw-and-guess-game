@@ -1484,7 +1484,7 @@ function createRoom(codeOverride,opts){
         promoteToHost();toast('You are the host 👑')}},5000);
       return;
     }
-    try{const _own=store.get('ownRooms',[]);const _ownArr=Array.isArray(_own)?_own:[];if(!_ownArr.includes(roomCode)){_ownArr.push(roomCode);store.set('ownRooms',_ownArr.slice(-12))}}catch(e){} /* BUILD 273 apni rooms yaad rakho — audit: sirf asal me banayi room */
+    try{const _own=store.get('ownRooms',[]);const _ownArr=Array.isArray(_own)?_own:[];if(!_ownArr.includes(roomCode))_ownArr.push(roomCode);{const _derived=roomCodeForUid(friendCode);const _others=_ownArr.filter(c=>c!==_derived);store.set('ownRooms',(_ownArr.includes(_derived)?[_derived]:[]).concat(_others.slice(-11)))} /* BUILD526 creator room ownRooms se kabhi evict nahi (QP random rooms 59583 ko bahar kar dete the) */}catch(e){} /* BUILD 273 apni rooms yaad rakho — audit: sirf asal me banayi room */
     startMqttHost(probeClients); // probe clients reuse, reconnect nahi
     confirmHostRoom(false);
     setConnStatus('');
@@ -1601,7 +1601,8 @@ function joinRoom(code){
   if(!ensureName())return;
   const clean=extractRoomCode(code); /* BUILD 330 */
   if(!isShortCode(clean)){toast('Enter the 5-character room code or invite link');return}
-  if(clean===roomCodeForUid(friendCode)&&!demotingHost){
+  const _isOwnRoomCode=clean===roomCodeForUid(friendCode)||(()=>{try{const _o=store.get('ownRooms',[]);return Array.isArray(_o)&&_o.includes(clean)}catch(e){return false}})(); /* BUILD526 creator room hamesha exist: ownRooms wala code bhi apna room, UID badal jaye tab bhi not-exist nahi */
+  if(_isOwnRoomCode&&!demotingHost){
     /* Apna code Join Friend se dala: room pehle se chal raha hai (dusri
        tab/device par host hai) to guest bankar join karo, host bankar
        pehli tab ko kick mat karo. Room band hai to creator host bano. */
@@ -1676,6 +1677,7 @@ function joinRoom(code){
         const _ji=$('joinCodeInput');if(_ji)_ji.value='';renderRecentJoinCode();
         clearRoomUrlParam();
         if(quickPlayFallback())return; /* BUILD 286 */
+        {const _ownF=(()=>{try{const _o=store.get('ownRooms',[]);return Array.isArray(_o)&&_o.includes(clean)}catch(e){return false}})();if(_ownF||clean===roomCodeForUid(friendCode)){createRoom(clean,{restore:true});return}} /* BUILD526 creator room dead ho to host recreate, not-exist kabhi nahi */
         toast('This room does not exist — taking you home',4500);showScreen('home',false)}
     },1600);
   };
@@ -5582,6 +5584,7 @@ function renderState(s){
   $('roundText').textContent=s.phase==='lobby'?'Waiting':('Round '+s.round+' of '+s.settings.rounds);
   document.body.classList.toggle('in-lobby',s.phase==='lobby');
   document.body.classList.toggle('in-podium',s.phase==='podium'); /* BUILD523 winner header word/timer hatao */
+  if(s.creatorCode&&normalizeShortCode(s.creatorCode)===normalizeShortCode(friendCode)&&roomCode&&renderState._ownSavedFor!==roomCode){renderState._ownSavedFor=roomCode;try{const _o=store.get('ownRooms',[]);const _arr=Array.isArray(_o)?_o:[];if(!_arr.includes(roomCode)){_arr.push(roomCode);store.set('ownRooms',_arr.slice(-12))}}catch(e){}} /* BUILD526 creator room ownRooms me wapas save (evict/clear recovery), dead hone par recreate hoga */
   $('roomCodeText').textContent='Room '+roomCode;
   $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';
   {const _il=$('inviteLinkInput'),_rl=roomLink();
