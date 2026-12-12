@@ -2004,3 +2004,29 @@ background-image:none!important;border:1px solid rgba(255,255,255,.24)!important
 #lobbyPanel .lobby-actions{background:transparent!important;background-image:none!important;
 border:0!important;box-shadow:none!important}
 body.in-lobby #startGameBtn{background:linear-gradient(145deg,rgba(70,150,255,.48),rgba(110,90,240,.44))!important}
+
+/* BUILD 467 glitch fix: ek glass layer, guess keyboard, lobby page-scroll */
+/* Chhoti wide bars par texture stretch hota tha — sirf bade panel par texture */
+#screen-game .game-top,.site-links,.toast{background-image:linear-gradient(145deg,rgba(150,120,235,.20),rgba(90,140,255,.16) 55%,rgba(190,130,235,.18))!important}
+/* Toolbar canvas-panel glass ke andar hai — doosri glass layer band */
+#screen-game .toolbar,.toolbar{background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Dropdown lobby glass ke andar — nested blur/texture band, readable tint */
+.glass-select-menu{background:rgba(70,52,160,.88)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Guess desktop par chat-panel glass ke andar — doosri layer band */
+@media(min-width:701px){
+.guess-form{position:static!important;background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+/* Guess phone par fixed (465 sticky ne keyboard par guess gira diya tha) */
+@media(max-width:700px){
+body.in-game-screen>.guess-form,body.in-game-screen .guess-form{
+position:fixed!important;left:6px!important;right:6px!important;
+bottom:calc(6px + env(safe-area-inset-bottom));z-index:55!important;width:auto!important}
+body:not(.in-game-screen)>.guess-form{display:none!important}
+/* Lobby scroll PAGE par, glass ke andar nahi (Mohit) */
+#screen-game .canvas-panel:has(>#lobbyPanel:not(.hidden)){overflow:visible!important}
+#lobbyPanel{overflow:visible!important;flex:none!important}
+#screen-game:has(#lobbyPanel:not(.hidden)){height:auto!important}}
