@@ -1378,6 +1378,7 @@ function createRoom(codeOverride,opts){
         /* BUILD 392: mirror tab (same person, dusri tab) force-takeover
            karke chalti turn maar deti thi — host apna hi ho to ruk jao,
            takeover sirf tab jab host koi AUR player ho. */
+        const _cc2=normalizeShortCode(state.creatorCode||'');if(_cc2&&_cc2!==normalizeShortCode(friendCode)&&state.players.some(x=>normalizeShortCode(x.friendCode)===_cc2&&x.connected!==false))return; /* BUILD 409 collision par force-takeover nahi */
         const _h=state.players.find(p=>p.host);
         if(_h&&normalizeShortCode(_h.friendCode)&&normalizeShortCode(_h.friendCode)===normalizeShortCode(friendCode))return;
         promoteToHost();toast('You are the host 👑')}},5000);
@@ -2157,7 +2158,8 @@ function hostOnData(conn,data){
        creator guest nahi banega. Poori state/score/canvas ke saath
        host-migrate creator ko do, purana host guest bankar rejoin
        karega (demotingHost override UID, apni row/score reclaim). */
-    const _isCreator=validCode&&(roomCodeForUid(validCode)===roomCode||data.ownRoom===true||data.createIntent===true||normalizeShortCode(state.creatorCode||'')===validCode); /* BUILD 329 UID badal jaye/room purani UID se bana ho tab bhi creator pehchano: device ki ownRooms list + state.creatorCode */
+    const _cc=normalizeShortCode(state.creatorCode||'');const _creatorPresent=_cc&&_cc!==validCode&&state.players.some(x=>normalizeShortCode(x.friendCode)===_cc&&x.connected!==false); /* BUILD 409 code-collision: asli creator room me present ho to dusra Create dabane wala host nahi cheenega */
+    const _isCreator=validCode&&(normalizeShortCode(state.creatorCode||'')===validCode||(!_creatorPresent&&(roomCodeForUid(validCode)===roomCode||data.ownRoom===true||data.createIntent===true))); /* BUILD 329 UID badal jaye/room purani UID se bana ho tab bhi creator pehchano: device ki ownRooms list + state.creatorCode */
     if(_isCreator&&state._creatorReclaiming){
       /* BUILD 328: dusra transport pehle 'joined' laaye to creator winner
          transport band kar deta tha aur host-migrate hamesha ke liye kho
@@ -2474,7 +2476,9 @@ function hostOnLeave(id,immediate){
     graceTimers[id]=setTimeout(()=>hostOnLeave(id,true),60000); // grace: phone lock/background se wapas aane ka time
     /* BUILD 299: akela guesser disconnect (tab close/net) — drawer poora timer/60s akela atka rehta tha; immediate-leave jaisa turn khatam */
     if(state.phase==='drawing'&&state.drawerId!==id&&
-       (allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn(); /* BUILD 338 choosing me guesser disconnect par drawer ka turn waste nahi — choosing clock/grace decide karega */
+       (allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false))){
+      /* BUILD 409 grace disconnect (phone lock 5s) par turn turant na mare — 12s me wapas na aaye tabhi end, explicit leave par turant (neeche) */
+      const _ts2=state.turnSeq;setTimeout(()=>{if(isHost&&state&&state.phase==='drawing'&&state.turnSeq===_ts2&&state.drawerId!==id&&(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn()},12000)} /* BUILD 338 choosing me guesser disconnect par drawer ka turn waste nahi */
     return;
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
@@ -2555,7 +2559,7 @@ function broadcastState(){
      badlav par bhejo (hash), har broadcast par nahi. */
   /* BUILD 378 backup pehle 3 successors ko — rank-0 bhi gaya ho to
      rank-1 custom words/12345/6789/kicked kho deta tha */
-  const _succs=state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open).slice(0,3);
+  const _succs=state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open); /* BUILD 409 backup sab successors ko, 5th promote par custom words na khoyein */
   if(_succs.length){
     const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word), /* BUILD 305 successor guesser ko current word backup se leak nahi */
       secretKeys:[...secretRevealKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer}; /* BUILD 312 */
@@ -2626,7 +2630,7 @@ function applySettingsToUI(s){
   $('setMaxPlayers').value=String(s.maxPlayers);$('setLanguage').value=s.language;
   $('setDrawTime').value=String(s.drawTime);$('setRounds').value=String(s.rounds);
   $('setGameMode').value=['Easy','Medium','Hard'].includes(s.gameMode)?s.gameMode:'Medium';$('setWordCount').value=String(s.wordCount);
-  $('setHints').value=String(s.hints);$('setCustomWords').value=s.customWords||'';
+  $('setHints').value=String(s.hints);$('setCustomWords').value=s.customWords||'';$('setCustomWords').placeholder=(!isHost&&s.customOnly&&!s.customWords)?'Custom words hidden by host':''; /* BUILD 409 guest ko khali box broken na lage */
   $('setCustomOnly').checked=!!s.customOnly;
   if(!isHost)showCustomWordsError(''); /* BUILD 405 purani room ka error guest lobby me na dikhe */
   /* BUILD 156: programmatic value set par 'change' fire nahi hota, isliye
@@ -2645,7 +2649,7 @@ function applySettingsToUI(s){
       toast('Player limit cannot be below '+_connN+' — that many players are already in the room')} /* BUILD 335 5/2 lobby na bane */
     saveRoomSettings();
     showCustomWordsError(validateCustomWords(state.settings.customWords,state.settings.customOnly).error);
-    broadcastState();
+    broadcastState();publishPublicRoom(); /* BUILD 409 announce stale na rahe */
   }
 }));
 $('setCustomWords').addEventListener('input',()=>{
@@ -2671,6 +2675,7 @@ $('startGameBtn').onclick=()=>{
   _skipReconnectWait=false;_choosingWaitTries=0; /* BUILD 315 */
   state.round=1;state.turnIdx=0;state.winnerCounted=false;state.podiumSnapshot=null;state.gameId=Date.now()+'-'+Math.random().toString(36).slice(2,7);
   broadcastChat({kind:'system',text:'Game started! Round 1 of '+state.settings.rounds});
+  publishPublicRoom(); /* BUILD 409 full/started room Quick Play ko na dikhe */
   startChoosing();
 };
 function _modePools(){
@@ -2790,7 +2795,7 @@ function chooseWord(p,word,force){
        ho rahe hote hain (sab connected=false) — drawer word choose kare to
        turn turant marna galat tha. Migration pending ho to drawing chalne do;
        12s me koi na aaye to turn khatam. */
-    if(Date.now()<_migrationPendingUntil&&state.players.some(x=>x.id!==p.id)){
+    if((Date.now()<_migrationPendingUntil||state.players.some(x=>x.id!==p.id&&x.connected===false))&&state.players.some(x=>x.id!==p.id)){ /* BUILD 409 guesser grace me ho to drawer ka turn turant waste na ho */
       const _ts=state.turnSeq;
       setTimeout(()=>{if(isHost&&state&&state.phase==='drawing'&&state.turnSeq===_ts&&
         !state.players.some(x=>x.id!==state.drawerId&&x.connected!==false))endTurn()},12000);
@@ -2839,7 +2844,7 @@ function handleGuess(p,text,replyConn){
   /* BUILD 213: sahi guess cooldown me silently drop nahi hoga —
      points/message hamesha turant. Secret codes bhi bypass. */
   const _gNorm=_guessNorm(text).replace(/^(?:a|an|the) (?=.)/,''); /* BUILD 404 'a cat'/'the cat' sahi guess hai, leak-warning nahi */
-  const _wNorm=state.word?_guessNorm(state.word):'';
+  const _wNorm=state.word?_guessNorm(state.word).replace(/^(?:a|an|the) (?=.)/,''):''; /* BUILD 409 custom 'the lion' guessable ho, leak na ho */
   const _pluralEq=(g,w)=>{ /* BUILD 404 plural niyam seedha: cates/buss/glasss/glasse galat, sunglass->sunglasses sahi */
     if(g===w)return true;
     if(g===w+'s')return !/s$/.test(w);
@@ -2903,7 +2908,7 @@ function handleGuess(p,text,replyConn){
   const inGame=state.phase==='drawing';
   const isDrawer=p.id===state.drawerId;
   const _normGuess=_guessNorm(text).replace(/^(?:a|an|the) (?=.)/,''); /* BUILD 404 article wala sahi guess */
-  const _wordNorm=state.word?_guessNorm(state.word):'';
+  const _wordNorm=state.word?_guessNorm(state.word).replace(/^(?:a|an|the) (?=.)/,''):''; /* BUILD 409 */
   const _wFlat=_wordNorm.replace(/ /g,'');
   /* BUILD 317 chhota word (cat/egg) 'cats'/'catx' likh kar chat me leak
      hota tha — token word se shuru + <=2 extra letters bhi block. */
@@ -2964,7 +2969,7 @@ function drawerPoints(){
   if(!state||!state.guessed.length)return 0;
   const _sum=state.guessed.reduce((a,id)=>a+((state.turnPoints&&state.turnPoints[id])||0)+((state._tpSettled&&state._tpSettled[id])||0),0); /* BUILD 334 rejoin guesser ke settled points bhi drawer avg me */
   const _avg=_sum/state.guessed.length;
-  const _total=Math.max(state.guessed.length,_drawerTotalOverride!=null?_drawerTotalOverride:state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false).length);
+  const _connIds=new Set(state.players.filter(p=>p.connected!==false).map(p=>p.id));const _total=Math.max(state.guessed.length,_drawerTotalOverride!=null?_drawerTotalOverride:state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false).length+state.guessed.filter(id=>!_connIds.has(id)).length); /* BUILD 409 guess karke gaya player denominator se gayab na ho */
   const _minG=Math.min.apply(null,state.guessed.map(id=>((state.turnPoints&&state.turnPoints[id])||0)+((state._tpSettled&&state._tpSettled[id])||0)));
   return Math.max(0,Math.min(200,_minG-1,Math.round(_avg*0.5*(state.guessed.length/_total)))); /* BUILD 362 drawer har guesser se kam (Mohit), late guesser se zyada nahi */
 }
@@ -2999,7 +3004,7 @@ function nextRoundOrPodium(){
     /* BUILD 285: final round me akela bacha player podium/win le leta tha
        (BUILD 261 solo guard sirf startChoosing me tha). Rows bache hon to
        reconnect wait, phir lobby — solo winner kabhi nahi. */
-    if(state.players.filter(p=>p.connected!==false).length<2){
+    if(state.players.filter(p=>p.connected!==false&&((state.order||[]).includes(p.id)||(p.score||0)>0)).length<2){ /* BUILD 409 podium-wait fresh joiner solo winner trigger na kare */
       if(state.players.length>=2&&_choosingWaitTries<20&&!_skipReconnectWait){ /* BUILD 364 final-round returnee ka podium/Record credit bache */
         _choosingWaitTries++;state._waitReconnect='podium'; /* BUILD 301 */
         if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
@@ -5274,7 +5279,7 @@ function renderOverlay(s){
   }else if(s.phase==='turnEnd'){
     ov.classList.remove('hidden');ov.classList.remove('victory');
     const _extraRows=Object.keys(s.turnPoints||{}).filter(id=>s.turnPoints[id]>0&&!s.players.some(p=>p.id===id)&&!s.players.some(p=>p.name===((s._tpNames&&s._tpNames[id])||'')&&((s.turnPoints&&s.turnPoints[p.id])||0)===s.turnPoints[id])) /* BUILD 324 rejoin duplicate row band */.map(id=>({id,name:(s._tpNames&&s._tpNames[id])||'Player',avatar:(s._tpAvatars&&s._tpAvatars[id])||{style:0},score:0,connected:true})); /* BUILD 334 departed scorer ka avatar */ /* BUILD 324 explicit leaver summary row */
-    const rows=s.players.filter(p=>p.connected!==false||((s.turnPoints&&s.turnPoints[p.id])||0)>0||((s._tpSettled&&s._tpSettled[p.id])||0)>0) /* BUILD 334 rejoin+disconnect summary row gayab thi */.concat(_extraRows) /* BUILD 306 disconnected/just-joined 0-wale turn-end list me dikhte the, player list me nahi */
+    const rows=s.players.filter(p=>((s.turnPoints&&s.turnPoints[p.id])||0)>0||((s._tpSettled&&s._tpSettled[p.id])||0)>0||(p.connected!==false&&((s.order||[]).includes(p.id)||p.id===s.drawerId))) /* BUILD 409 summary ke beech join karne wala 0 row na dikhe */ /* BUILD 334 rejoin+disconnect summary row gayab thi */.concat(_extraRows) /* BUILD 306 disconnected/just-joined 0-wale turn-end list me dikhte the, player list me nahi */
       .slice().sort((a,b)=>((((s.turnPoints&&s.turnPoints[b.id])||0)+((s._tpSettled&&s._tpSettled[b.id])||0))-(((s.turnPoints&&s.turnPoints[a.id])||0)+((s._tpSettled&&s._tpSettled[a.id])||0)))||((b.score||0)-(a.score||0)))
       .map(p=>{
       const pts=((s.turnPoints&&s.turnPoints[p.id])||0)+((s._tpSettled&&s._tpSettled[p.id])||0); /* BUILD 325 */
