@@ -4900,3 +4900,68 @@ and (min-width:431px) and (max-width:620px){
 body.in-lobby #screen-game .game-grid{
 grid-template-columns:clamp(132px,24vw,160px) minmax(0,1fr)
 clamp(160px,30vw,186px)!important}}
+
+/* BUILD560: 640x480 title cut fix + layout audit definite fixes.
+   Logic audit: koi definite bug nahi. Glass20 blur40 same,
+   Guess bar bilkul untouched, Players/Chat auto height same.
+   1) 640x480 "Room Lobby" title cut/gayab: BUILD546 ka
+      landscape <=560 lobby-head display:none 480 height par
+      over-broad tha (<=430 ke liye alag hide rule pehle se hai).
+      431-560 height par title + room-code wapas, compact ek
+      line; panel andar scroll + Start sticky, kuch cut nahi.
+      Home artwork title pehle se safe tha (crop x13-87%,
+      title x41-58%).
+   2) Lobby landscape Players/Chat unequal + 620->621 centre
+      cliff: BUILD559 431-620 columns 132-160 vs 160-186
+      unequal the, 621 par dono 176 hokar centre ~16px shrink.
+      Ab har landscape band me dono barabar aur boundary par
+      continuous: <=430 dono clamp(104,30vw,132), 431-620 dono
+      clamp(129,27vw,167), 621+ floor 176->167 (26vw ramp se
+      677 par 176, aage base jaisa hi).
+   3) Palette height 560->561 cliff: 13x2 sirf <=560 height par
+      tha, 561 par 26-col hokar swatch 24->~16px chhota.
+      Landscape <=1350 width par har height 13x2, swatch 24px
+      cap par; >1350 par 26-col me bhi cap milta hai.
+   4) Fold <=319 mic/deafen 32px, Invite/Leave 30px unequal
+      the. Chaaro icon button 32x32 barabar; header total
+      48+54+4*32+gaps 280px ke andar fit.
+   5) 280-281 short portrait swatch 15.85x16 oval: forced
+      height hata, aspect-ratio 1/1 se perfect circle. */
+@media(orientation:landscape) and (min-height:431px)
+and (max-height:560px){
+#lobbyPanel .lobby-head{display:flex!important;flex-wrap:wrap;
+align-items:center;justify-content:space-between;gap:4px 8px;
+padding:0 2px}
+#lobbyPanel .lobby-head h2{font-size:15px;line-height:1.15;
+white-space:nowrap}
+#lobbyPanel .lobby-room-code{padding:2px 8px;font-size:11px;
+white-space:nowrap}}
+@media(orientation:landscape) and (max-height:560px)
+and (max-width:430px){
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:clamp(104px,30vw,132px) minmax(0,1fr)
+clamp(104px,30vw,132px)!important}}
+@media(orientation:landscape) and (max-height:560px)
+and (min-width:431px) and (max-width:620px){
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:clamp(129px,27vw,167px) minmax(0,1fr)
+clamp(129px,27vw,167px)!important}}
+@media(orientation:landscape) and (max-height:560px)
+and (min-width:621px){
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:clamp(167px,26vw,240px) minmax(0,1fr)
+clamp(167px,26vw,240px)!important}}
+@media(orientation:landscape) and (max-width:1350px){
+#screen-game #toolbar .palette{
+grid-template-columns:repeat(13,minmax(0,1fr))!important}}
+@media(max-width:319px){
+header.topnav #micBtn,header.topnav #deafenBtn,
+header.topnav .nav-actions #inviteInGameBtn,
+header.topnav .nav-actions #leaveRoomBtn{
+flex-basis:32px!important;width:32px!important;
+min-width:32px!important;max-width:32px!important;
+height:32px!important;min-height:32px!important}}
+@media(max-width:700px) and (orientation:portrait)
+and (max-height:749px){
+body:not(.in-lobby) #screen-game #toolbar .swatch{
+height:auto!important;min-height:0!important}}
