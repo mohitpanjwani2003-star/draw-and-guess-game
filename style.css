@@ -3559,3 +3559,47 @@ min-height:56px!important;padding:5px 6px!important}
 @media(min-width:701px){
 #screen-game .canvas-wrap:has(>.rate-box:not([style*="none"])){justify-content:flex-end}
 .toast{bottom:136px!important}}
+
+/* BUILD513 responsive-checker lobby fit asli fix + audit cuts.
+   Glass purple 20% blur40 same, Guess bar bilkul untouched. */
+@media(max-width:700px) and (orientation:portrait){
+/* 512 me screen height sirf 64px reserve karti thi, chrome asal me
+   68px+safeTop aur Guess block 68px+safeBottom hai — Guess har phone
+   par fold ke neeche tha. Poora chrome+Guess reserve karo. */
+body.in-lobby #screen-game{height:calc(100dvh - 136px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+/* Tall phone par 280px cap se panels ke neeche khaali jagah rehti thi;
+   leftover height poori panels ko do, chat andar scroll. */
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{max-height:none;align-self:stretch}}
+/* Chhota phone (320x568): <=340 wala 3-col rule short-height 4-col ko
+   hara raha tha, Players/Chat crush. Short height par 4-col jeete,
+   tiles compact, status chhota, custom-words khulne par page scroll
+   (Mohit rule) par panels title-only na hon. */
+@media(max-width:700px) and (orientation:portrait) and (max-height:700px){
+#lobbyPanel .settings-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#lobbyPanel .settings-grid>label,#lobbyPanel .settings-grid>.custom-words{
+min-height:48px!important;padding:4px 4px!important}
+#lobbyPanel .glass-select-btn{min-height:30px!important;padding:3px 4px;font-size:11px}
+#lobbyPanel .settings-grid .custom-words summary{min-height:30px;font-size:11px}
+#lobbyPanel .settings-grid .set-label{font-size:8px}
+#lobbyPanel .lobby-actions .status{flex-basis:84px;font-size:10px}
+#lobbyPanel #startGameBtn{min-height:38px}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{min-height:96px!important}}
+/* Tablet keyboard par toast keyboard ke peeche dab raha tha (512 rule
+   ne --kb offset maar diya tha). */
+@media(min-width:701px){
+.toast{bottom:calc(136px + var(--kb,0px) + env(safe-area-inset-bottom))!important}}
+/* Options khula ho to choosing/summary overlay uske upar na aaye,
+   peeche dim bhi na rahe — wapas game par overlay waisa hi. */
+body:has(#screen-settings:not(.hidden)) .overlay{display:none!important}
+body:has(#screen-settings:not(.hidden))::before{content:none!important;pointer-events:none} /* overlay dim Options ke upar na rahe; Options ka apna blur #screen-settings::before par hai */
+/* Chat-new pill Home/Options par bhatakta tha; sirf game screen par. */
+body:not(.in-game-screen) .chat-new-btn{display:none!important}
+/* Brush row bade screen par khaali gaps; centre + fixed gap. */
+@media(min-width:701px){
+#screen-game #toolbar .brush-row{justify-content:center!important;gap:14px}}
+/* Nested double-blur band: andar wale element par alag backdrop blur
+   nahi, parent glass ka blur40 hi kaafi (tint waisa hi). */
+.play-panel-head,#optionsDone,#lobbyPanel .lobby-actions{
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
