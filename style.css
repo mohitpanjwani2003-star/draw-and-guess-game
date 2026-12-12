@@ -1712,3 +1712,42 @@ body.in-lobby .lobby-panel .settings-grid label,
 .modal,body:has(.home-popup:not(.hidden))::after,#screen-settings::before{
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important}
+
+/* BUILD 457 (Mohit 3:49 vs 3:30 + colour kam): purple opacity kam,
+   zyada transparent, blur strong soft blue-purple glow. Texture sirf
+   outer glass border par dikhe — andar ke buttons apna purple glass
+   lekar texture ko dhak denge, hearts/leaves button ke andar nahi.
+   Menu/music dark glass wapas (purple nahi). */
+:root{--dg-glass-tint:rgba(88,60,180,.38);--dg-glass-blur:blur(28px) saturate(180%)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:rgba(88,60,180,.38)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;
+  box-shadow:0 18px 60px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 40px rgba(90,140,255,.28),inset 0 0 26px rgba(255,255,255,.10)!important}
+/* andar ke buttons/rows: apna soft purple-blue glass, texture andar nahi */
+.home-popup .menu-btn,.home-popup .big-btn,.modal-card .menu-btn,
+.menu-drawer button,.icon-btn,.pill-btn,.small-btn,.tool-btn,
+.rate-box button,.menu-btn,.big-btn,.glass-select-btn,
+input,select,textarea,.player-row,.msg,.timer-box,.profile-chip,
+body.in-lobby .lobby-panel .settings-grid label,.custom-words,
+#screen-game .word-choices button,#screen-game .refresh-words-btn{
+  background:linear-gradient(145deg,rgba(140,110,230,.78),rgba(90,110,230,.68))!important;
+  background-image:linear-gradient(145deg,rgba(140,110,230,.78),rgba(90,110,230,.68))!important;
+  border:1px solid rgba(255,255,255,.36)!important;color:#fff!important}
+/* Menu + music: dark glass wapas, purple nahi, texture nahi */
+.topnav,header.topnav{
+  background:rgba(14,19,38,.55)!important;background-image:none!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(160%)!important;
+  backdrop-filter:blur(20px) saturate(160%)!important}
+#menuBtn,#musicBtn{
+  background:rgba(14,19,38,.62)!important;background-image:none!important;
+  border:1px solid rgba(255,255,255,.32)!important;color:#fff!important}
