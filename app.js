@@ -912,7 +912,7 @@ let quickPlayQueue=[],quickPlayJoining=false; /* BUILD 286: Quick Play fallback 
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
 function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const out=saved?Object.assign(base,saved):base;if(!['Easy','Medium','Hard'].includes(out.gameMode))out.gameMode='Medium';out.wordCount=3;if(![15,30,45,60,80,90,120,150,180,240].includes(+out.drawTime))out.drawTime=80;else out.drawTime=+out.drawTime;if(![1,2,3,4,5,6,7,8,9,10].includes(+out.rounds))out.rounds=3;else out.rounds=+out.rounds;if(![0,1,2,3,4,5].includes(+out.hints))out.hints=2;else out.hints=+out.hints;if(!['English','Spanish','French','German','Portuguese','Italian'].includes(out.language))out.language='English';out.customOnly=!!out.customOnly; /* BUILD 310 purani/corrupt saved setting se drawTime 0 + NaN points */out.maxPlayers=[2,3,4,5,6,7,8].includes(+out.maxPlayers)?+out.maxPlayers:8;out.customWords=String(out.customWords||'').slice(0,20000);return out} /* BUILD 400 maxPlayers 2.5 / customWords uncapped */
-function saveRoomSettings(){if(state&&state.settings)store.set('roomSettings_'+friendCode,state.settings)}
+function saveRoomSettings(){if(state&&state.settings&&normalizeShortCode(state.creatorCode||'')===normalizeShortCode(friendCode))store.set('roomSettings_'+friendCode,state.settings)} /* BUILD533 promoted guest creator ke custom words apne storage me le jata tha */
 function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,wins:0,likes:0,dislikes:0,host:isHost,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',connected:true}}
 function newState(){
   return{phase:'lobby',players:[mePlayer()],settings:defaultSettings(),round:0,order:[],turnIdx:0,hostEpoch:0,hostId:myId,creatorCode:friendCode,
@@ -1286,7 +1286,7 @@ function bindMqttHostClient(client){
         if(topic.indexOf(mqttBase()+'/to-host/')!==0)return; /* audit: leave ke baad 2.1s zinda purane MQTT client ka dusri room ka join nayi room me ghus jata tha */
         if(typeof env.from!=='string'||env.from==='__proto__'||env.from==='constructor'||env.from==='prototype'||!/^[A-Za-z0-9_-]{1,64}$/.test(env.from))return; /* BUILD481 proto id maps todta tha */
         let conn=mqttHostConns[env.from];
-        if((!conn||conn._closed)&&Object.keys(mqttHostConns).length>=64)return; /* BUILD525 unjoined adapter flood cap */
+        if(!conn||conn._closed){for(const _k in mqttHostConns)if(mqttHostConns[_k]&&mqttHostConns[_k]._closed)delete mqttHostConns[_k];if(Object.keys(mqttHostConns).length>=64)return} /* BUILD533 closed adapter leak se 64 cap par naye join ignore */ /* BUILD525 unjoined adapter flood cap */
         if(!conn||conn._closed){
           /* audit: clients+topic adapter ban-te waqt capture karo — leaveRoom
              mqttHostClients=[] kar deta hai, isliye host-leave migrate ke
@@ -2356,7 +2356,7 @@ function hostOnData(conn,data){
   if(data.type==='tab-closing'){if(conn._playerId&&!_staleConn)hostOnLeave(conn._playerId);return}
   if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
   if(data.type==='join'){
-    const _jn=Date.now();if(conn._lastJoinAt&&_jn-conn._lastJoinAt<900&&conn._playerId)return;conn._lastJoinAt=_jn; /* BUILD513 join-resend flood: har join full broadcast+canvas bhejta tha */
+    const _jn=Date.now();if(data.confirm!==true&&conn._lastJoinAt&&_jn-conn._lastJoinAt<900&&conn._playerId)return;conn._lastJoinAt=_jn; /* BUILD533 confirm-join throttle se drop hokar lobby freeze hota tha */ /* BUILD513 join-resend flood: har join full broadcast+canvas bhejta tha */
     const code=normalizeShortCode(data.friendCode);
     const _legacyKick=normalizeShortCode(data.legacyCode);
     if(kickedKeys.has(code)||(_legacyKick&&kickedKeys.has(_legacyKick))||kickedKeys.has(conn.peer)){try{conn.send({type:'rejected',reasonCode:'removed',reason:'You were removed from this room'}) /* BUILD 405 */}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return} /* BUILD 299; audit: purane letter-UID par kick hua player naye numeric UID+legacyCode se ban evade kar leta tha */
@@ -2647,7 +2647,7 @@ function hostOnData(conn,data){
   if(data.type==='guess'){if(data.turnSeq==null||!state||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))handleGuess(p,data.text,conn._mirror?conn:null)} /* BUILD517 delayed guess agle turn points na de, purana client accept */
   else if(data.type==='choose'){if(!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0))))chooseWord(p,data.word)} /* audit: delayed choose agle turn ka word na chune */ /* BUILD482 mirror spectator host drawer ka word choose na kare */
   else if(data.type==='refreshWords'){if(!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0))))refreshWords(p)} /* audit: delayed refresh agle turn ka refresh na jalaye */ /* BUILD482 */
-  else if(data.type==='action'&&!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000)){ /* BUILD513 drawer action flood budget: human/6789 se bahut upar, script flood phone freeze karta tha */
+  else if(data.type==='action'&&!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt)){ /* BUILD513 drawer action flood budget: human/6789 se bahut upar, script flood phone freeze karta tha */
     const _an=Date.now();if(!p._actWin||_an-p._actWin>=1000){p._actWin=_an;p._actMsgs=0;p._actPts=0}
     const _ap=data.action&&Array.isArray(data.action.pts)?data.action.pts.length:2;
     if(++p._actMsgs>300||(p._actPts+=_ap)>30000)return;
@@ -3164,7 +3164,7 @@ function handleGuess(p,text,replyConn){
       secretRevealKeys.delete(_key);
       sendTo(p.id,{type:'secret-word-off'});
     }else{
-      secretRevealKeys.add(_key);secretEverKeys.add(_key);while(secretRevealKeys.size>32)secretRevealKeys.delete(secretRevealKeys.values().next().value);while(secretEverKeys.size>32)secretEverKeys.delete(secretEverKeys.values().next().value); /* BUILD525 cap backup jaisa */
+      secretRevealKeys.add(_key);secretEverKeys.add(_key);for(const _sk of[...secretRevealKeys])if(!state.players.some(x=>(x.friendCode||x.id)===_sk))secretRevealKeys.delete(_sk);while(secretRevealKeys.size>32)secretRevealKeys.delete(secretRevealKeys.values().next().value);while(secretEverKeys.size>32)secretEverKeys.delete(secretEverKeys.values().next().value); /* BUILD525 cap backup jaisa */
       if(!sendSecretTo(p))
         sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 You will see the word here as soon as it is chosen.'}});
     }
@@ -4052,7 +4052,7 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
   tool=b.dataset.tool;
   document.querySelectorAll('[data-tool]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))}); /* BUILD 311 */
 });
-function canDraw(){return !isMirrorTab&&state&&state.phase==='drawing'&&state.drawerId===myId&&(!state.endsAt||Date.now()<state.endsAt+1000)}
+function canDraw(){return !isMirrorTab&&state&&state.phase==='drawing'&&state.drawerId===myId&&(!state.endsAt||Date.now()<state.endsAt)} /* BUILD533 time-up ke baad 1s draw band */
 let boardRect=null;
 addEventListener('resize',()=>{boardRect=null});
 addEventListener('scroll',()=>{boardRect=null},{passive:true});
