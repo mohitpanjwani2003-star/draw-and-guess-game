@@ -812,3 +812,133 @@ grid-template-rows:minmax(0,1fr) 118px}
 .settings-grid label,.settings-grid .custom-words{min-height:44px}}
 .settings-grid .set-label{flex:0 0 56px;min-width:0;line-height:1.2}
 @media(max-width:380px){.settings-grid .set-label{flex-basis:48px}}
+
+/* ===== BUILD 437: guess full-width / 320 lobby+menu / summary / options /
+   dialog dim / canvas margins / tablet squeeze ===== */
+/* dialog backdrop dim: popup/overlay khula ho to peeche pakka dim
+   (box-shadow kuch ancestors ke overflow se clip ho sakta tha) */
+body:has(.home-popup:not(.hidden))::before,
+body:has(.overlay:not(.hidden))::before{content:"";position:fixed;inset:0;z-index:65;
+background:rgba(6,8,36,.62);pointer-events:none}
+body:has(#screen-settings:not(.hidden))::before{content:"";position:fixed;inset:0;z-index:1;
+background:rgba(6,8,36,.45);pointer-events:none}
+#screen-settings .card{position:relative;z-index:2}
+.modal{background:rgba(6,8,36,.68)}
+.glass-select-menu{background:rgba(14,19,31,.92)}
+/* summary: naam vertical letters me na tute — ek line, points alag fixed */
+.turn-points{width:100%;text-align:left}
+.turn-points>div{gap:12px}
+.tp-name{flex:1 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;text-align:left}
+.tp-name .msg-avatar{flex:none}
+.turn-points .plus,.turn-points .zero{flex:none;white-space:nowrap}
+.overlay h2{overflow-wrap:normal;word-break:normal;line-height:1.25}
+.victory-rest .rest-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+/* Options: Done sticky nahi (checkboxes uske neeche dabte the), card compact
+   taaki sab ek frame me aaye, Done checkboxes ke BAAD dikhe */
+#optionsDone{position:static;box-shadow:none;min-height:46px;margin:8px 0 0}
+#screen-settings .card{max-height:calc(100dvh - 84px);padding:16px 18px}
+body.test-mode #screen-settings .card{max-height:calc(100dvh - 120px)}
+#screen-settings h2{font-size:26px;margin-bottom:6px}
+#screen-settings .profile-heading{margin:6px 0 4px}
+#screen-settings label{margin:7px 0}
+#screen-settings .avatar-preview{width:84px;height:84px;margin:4px auto}
+#screen-settings .avatar-controls{margin:6px 0}
+#screen-settings .avatar-controls button{min-height:40px}
+#screen-settings .check-row{min-height:40px;margin:4px 0}
+@media(max-width:700px){
+#screen-settings .card{width:min(94vw,440px);padding:14px}
+#screen-settings .avatar-preview{width:72px;height:72px}}
+/* tablet squeeze: players patle, chat row chhoti, canvas ko jagah zyada */
+@media(min-width:701px) and (max-width:1100px){
+.game-grid{grid-template-columns:clamp(175px,25vw,225px) minmax(0,1fr);
+grid-template-rows:minmax(0,1fr) minmax(150px,24dvh);gap:8px}
+.players-panel,.chat-panel{padding:8px}
+.canvas-panel{padding:6px}
+.p-avatar{width:34px;height:34px}
+.player-row{gap:6px;padding:4px 6px;min-height:46px}
+.p-name{font-size:13px}
+.game-top{padding:7px 12px;gap:8px}}
+@media(min-width:1101px){
+.game-grid{grid-template-columns:clamp(200px,18vw,250px) minmax(0,1fr) clamp(270px,23vw,330px)}}
+.canvas-wrap{width:100%}
+@media(max-width:700px){
+/* guess box: chat ke aadhe hisse me tang nahi — poori width ki row neeche,
+   Send compact, input ko saari jagah */
+#screen-game{padding-bottom:58px}
+.guess-form{position:fixed;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));
+z-index:55;margin:0;padding:4px;gap:5px;width:auto}
+.guess-form input{flex:1 1 auto;min-width:0;padding:9px 10px;font-size:16px}
+.guess-form .small-btn{flex:none;min-height:40px;padding:8px 14px;font-size:14px}
+.chat-panel{padding-bottom:6px}
+/* canvas margins kam: guess bahar gaya to canvas ko height zyada,
+   panels row thodi chhoti (andar scroll) */
+.game-grid{grid-template-rows:auto minmax(128px,1fr)}
+.canvas-panel{padding:6px}
+#screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+height:min(calc((100vw - 24px)*.75),calc(100dvh - 405px));min-height:120px}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{
+height:min(calc((100vw - 24px)*.75),calc(100dvh - 345px));min-height:140px}
+body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+height:min(calc((100vw - 24px)*.75),calc(100dvh - 441px))}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
+height:min(calc((100vw - 24px)*.75),calc(100dvh - 381px))}
+/* header/menu cut band: sab nowrap shrink-fit viewport ke andar */
+.topnav{flex-wrap:nowrap;width:calc(100vw - 10px);max-width:calc(100vw - 10px)}
+#backBtn,#menuBtn{flex:none;white-space:nowrap}
+.nav-actions{flex:none;flex-wrap:nowrap}
+.game-top{flex-wrap:nowrap;overflow:hidden}
+.room-box{flex:none;flex-wrap:nowrap}
+.room-box .small-btn{white-space:nowrap}
+/* lobby compact: Hints/Custom fold ke neeche gayab nahi */
+#screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+grid-template-rows:minmax(0,1fr) 118px}
+.lobby-panel{gap:5px}
+.lobby-head h2{font-size:17px}
+.lobby-room-code{padding:4px 9px;font-size:12px}
+.lobby-share-row input{padding:8px 9px}
+.lobby-share-row .big-btn{min-height:38px;padding:8px 11px}
+.settings-grid{gap:5px}
+.settings-grid label{min-height:44px;padding:5px 6px}
+.settings-grid .custom-words{min-height:44px;padding:5px 7px}
+.settings-grid .custom-words summary{min-height:36px}
+.glass-select-btn{min-height:38px}
+.lobby-actions{padding:6px}
+.lobby-actions .big-btn{min-height:42px}
+.lobby-actions .status{font-size:11px;margin-top:3px}}
+@media(max-width:380px){
+/* 320/360: header + game-top dono poore fit, Menu kata nahi */
+.topnav{width:calc(100vw - 8px);max-width:calc(100vw - 8px);padding:4px 5px;gap:3px}
+#backBtn,#menuBtn{padding:0 6px;font-size:11px;height:38px;min-width:0}
+.voice-btn{width:34px;height:38px}.mic-ico{width:17px;height:17px}
+.nav-actions{gap:3px}
+.game-top{padding:6px 8px;gap:5px}
+.clock{display:none}
+.timer-box{font-size:16px;gap:3px}
+.round-box{font-size:11px}
+.hint-text{font-size:15px}
+.room-box{gap:4px}
+.room-box .small-btn{padding:6px 7px;font-size:11px;min-height:36px}
+.settings-grid .set-label{flex-basis:44px}
+.settings-grid label{font-size:9px;padding:4px 5px;gap:4px}
+.glass-select-btn{font-size:12px;padding:6px 5px}
+.settings-grid .custom-words summary{font-size:11px;white-space:normal;line-height:1.2}}
+@media(max-width:700px) and (max-height:680px){
+/* chhoti height (320x568): lobby ek frame — Hints/Custom/Start sab dikhe */
+#screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+grid-template-rows:minmax(0,1fr) 96px}
+.settings-grid label,.settings-grid .custom-words{min-height:42px}
+.lobby-head h2{font-size:16px}
+.lobby-share-row .big-btn{min-height:36px}
+.lobby-actions .big-btn{min-height:40px}}
+@media(max-width:700px) and (max-height:680px){
+/* 320x568 lobby hisaab: panel ~276px, content ~267px — sab ek frame */
+#screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+grid-template-rows:minmax(0,1fr) 88px}
+.lobby-head{display:none}
+.settings-grid label,.settings-grid .custom-words{min-height:38px}
+.glass-select-btn{min-height:34px}
+.settings-grid .custom-words summary{min-height:32px}
+.lobby-actions{display:flex;align-items:center;gap:8px}
+.lobby-actions .big-btn{flex:1 1 auto}
+.lobby-actions .status{flex:0 1 96px;margin:0;text-align:left;line-height:1.25}}
