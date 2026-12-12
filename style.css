@@ -4865,3 +4865,38 @@ height:calc(100svh - 122px - env(safe-area-inset-top)
 body.test-mode:not(.in-lobby) #screen-game{
 height:calc(100svh - 108px - env(safe-area-inset-top)
 - env(safe-area-inset-bottom))!important}}
+
+/* BUILD559 layout audit definite fixes (logic audit: koi definite bug nahi).
+   1) Short-landscape palette 26 colours ek row me thi — canvas column
+      ~420-450px par swatch sirf 13.8-17.5px, tap target brush button
+      ka aadha. Portrait jaise 13x2 rows; swatch apne 18/24px cap par.
+      Short-landscape page-scroll hai, extra row canvas crush nahi karti.
+   2) Desktop >=1251 badges slot auto-width tha — badge aate hi slot
+      0->40px badh kar naam/points khisak jate the (space shift).
+      Slot hamesha 40px fixed, badges andar wrap.
+   3) <=319px avatar 32px tha, phone-40 rule tootta tha — 40px wapas,
+      perfect circle waisa hi.
+   4) <=520 landscape brush button 22px par inner dots 15 vs 16px cap —
+      size 4/5 ek jaise dikhte the. Dots 4/6/8/11/16 alag-alag.
+   5) Lobby landscape 620->621px column cliff: chat 161->186, canvas
+      chaudi screen par bhi ~23px shrink. 431-620 columns boundary
+      par continuous (<=430 wala chhota rule waisa hi).
+   Glass20 blur40 same, Guess bar bilkul untouched. */
+@media(orientation:landscape) and (max-height:560px){
+#screen-game #toolbar .palette{grid-template-columns:repeat(13,minmax(0,1fr))!important}}
+@media(min-width:1251px){
+#screen-game .p-badges{flex:0 0 40px!important;max-width:40px!important}}
+@media(max-width:319px){
+#screen-game .p-avatar{width:40px!important;height:40px!important;
+min-width:40px!important;max-width:40px!important;flex-basis:40px!important}}
+@media(max-width:520px) and (orientation:landscape){
+#screen-game #brushSizes .brush-dot:nth-child(1) i{width:4px!important;height:4px!important}
+#screen-game #brushSizes .brush-dot:nth-child(2) i{width:6px!important;height:6px!important}
+#screen-game #brushSizes .brush-dot:nth-child(3) i{width:8px!important;height:8px!important}
+#screen-game #brushSizes .brush-dot:nth-child(4) i{width:11px!important;height:11px!important}
+#screen-game #brushSizes .brush-dot:nth-child(5) i{width:16px!important;height:16px!important}}
+@media(orientation:landscape) and (max-height:560px)
+and (min-width:431px) and (max-width:620px){
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:clamp(132px,24vw,160px) minmax(0,1fr)
+clamp(160px,30vw,186px)!important}}
