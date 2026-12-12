@@ -398,12 +398,12 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   if(Array.isArray(st.usedWords))st.usedWords=st.usedWords.slice(-2000).filter(x=>typeof x==='string').slice(-1000).map(x=>x.slice(0,40));else st.usedWords=[];
   if(!Array.isArray(st.hintParts))st.hintParts=null;
   /* BUILD 294: podiumSnapshot raw innerHTML me jata tha — malicious host XSS; customWords/photo/object caps */
-  if(Array.isArray(st.podiumSnapshot))st.podiumSnapshot=st.podiumSnapshot.slice(0,32).filter(x=>x&&_idOk(x.id)).slice(0,8).map(x=>({id:x.id,name:String(x.name||'Player').slice(0,24),score:_cap(x.score,1000000),style:Math.min(31,Math.max(0,Math.round(n(x.style)))),photo:cleanAvatar({photo:x.photo}).photo,friendCode:_code5(x.friendCode)})); /* BUILD 470 style cap 15->31 (32 styles), photo snapshot sanitize; BUILD 306 */else st.podiumSnapshot=null;
+  if(Array.isArray(st.podiumSnapshot))st.podiumSnapshot=st.podiumSnapshot.slice(0,32).filter(x=>x&&_idOk(x.id)).slice(0,16) /* BUILD543 creator-reclaim 9/8 game me 9th player podium se gayab tha */.map(x=>({id:x.id,name:String(x.name||'Player').slice(0,24),score:_cap(x.score,1000000),style:Math.min(31,Math.max(0,Math.round(n(x.style)))),photo:cleanAvatar({photo:x.photo}).photo,friendCode:_code5(x.friendCode)})); /* BUILD 470 style cap 15->31 (32 styles), photo snapshot sanitize; BUILD 306 */else st.podiumSnapshot=null;
   if(st.scoreMemory&&typeof st.scoreMemory==='object'&&!Array.isArray(st.scoreMemory))st.scoreMemory=Object.fromEntries(Object.entries(st.scoreMemory).slice(-64).filter(([,v])=>v&&typeof v==='object').slice(-64) /* BUILD503 cap rememberScore 64 jaisa */.map(([k,v])=>[String(k).slice(0,64),{gameId:typeof v.gameId==='string'?v.gameId.slice(0,64):'',uid:_code5(v.uid),name:typeof v.name==='string'?v.name.slice(0,24):'',oldId:_idOk(v.oldId)?v.oldId:'',score:_cap(v.score,1000000),wins:_cap(v.wins,1000000),likes:_cap(v.likes,1000000),dislikes:_cap(v.dislikes,1000000),guessedKey:typeof v.guessedKey==='string'?v.guessedKey.slice(0,96):'',ratedKey:typeof v.ratedKey==='string'?v.ratedKey.slice(0,96):'',ratedVote:(v.ratedVote==='up'||v.ratedVote==='down')?v.ratedVote:'',tp:_cap(v.tp,10000),tpKey:typeof v.tpKey==='string'?v.tpKey.slice(0,96):''}]));else st.scoreMemory={}; /* audit: string score rejoin par concat hota tha */
   if(st.rated&&typeof st.rated==='object'&&!Array.isArray(st.rated))st.rated=Object.fromEntries(Object.entries(st.rated).slice(0,64).filter(([k,v])=>_idOk(k)&&(v==='up'||v==='down')).slice(0,32));else st.rated={};
   if(Array.isArray(st.drawnKeys))st.drawnKeys=_uniq(st.drawnKeys.slice(0,64).filter(_idOk)).slice(0,16);else st.drawnKeys=[];
   if(Array.isArray(st.participantKeys))st.participantKeys=_uniq(st.participantKeys.slice(-64).filter(_idOk)).slice(-32);else st.participantKeys=[]; /* BUILD 416 */
-  if(st._lastPodium&&typeof st._lastPodium==='object')st._lastPodium={gameId:/^[A-Za-z0-9_-]{1,64}$/.test(String(st._lastPodium.gameId||''))&&!['__proto__','constructor','prototype'].includes(String(st._lastPodium.gameId))?String(st._lastPodium.gameId):'',snapshot:(Array.isArray(st._lastPodium.snapshot)?st._lastPodium.snapshot.slice(0,32):[]).filter(x=>x&&_idOk(x.id)).slice(0,8).map(x=>({id:x.id,score:_cap(x.score,1000000),friendCode:_code5(x.friendCode)})),keys:_uniq((Array.isArray(st._lastPodium.keys)?st._lastPodium.keys.slice(0,64):[]).filter(_idOk)).slice(0,32)};else st._lastPodium=null; /* BUILD 421 */
+  if(st._lastPodium&&typeof st._lastPodium==='object')st._lastPodium={gameId:/^[A-Za-z0-9_-]{1,64}$/.test(String(st._lastPodium.gameId||''))&&!['__proto__','constructor','prototype'].includes(String(st._lastPodium.gameId))?String(st._lastPodium.gameId):'',snapshot:(Array.isArray(st._lastPodium.snapshot)?st._lastPodium.snapshot.slice(0,32):[]).filter(x=>x&&_idOk(x.id)).slice(0,16) /* BUILD543 9/8 game ka 9th snapshot bhi */.map(x=>({id:x.id,score:_cap(x.score,1000000),friendCode:_code5(x.friendCode)})),keys:_uniq((Array.isArray(st._lastPodium.keys)?st._lastPodium.keys.slice(0,64):[]).filter(_idOk)).slice(0,32)};else st._lastPodium=null; /* BUILD 421 */
   st.round=Math.min(10,Math.max(0,Math.round(n(st.round))));st.totalRounds=Math.min(10,Math.max(0,Math.round(n(st.totalRounds))));
   /* BUILD 299: word/hint/settings caps — 1MB word hint DOM freeze karta tha */
   st.word=typeof st.word==='string'?st.word.slice(0,40):'';st.lastWord=typeof st.lastWord==='string'?st.lastWord.slice(0,40):'';
@@ -3410,10 +3410,19 @@ setInterval(()=>{
      second aata hai, 4.5s band matlab conn mapping atki hai:
      confirm-join resend (3s throttle) host ko row isi conn par
      switch + fresh state bhejne par majboor karega. */
-  if(state&&['choosing','drawing','turnEnd','podium'].includes(state.phase)&&
-     lastStateAt&&Date.now()-lastStateAt>4500&&hostConn&&hostConn._sendJoin&&
+  if(state&&['lobby','choosing','drawing','turnEnd','podium'].includes(state.phase)&&
+     lastStateAt&&Date.now()-lastStateAt>(state.phase==='lobby'?15000:4500)&&hostConn&&hostConn._sendJoin&&
      Date.now()-(hostConn._staleJoinAt||0)>3000){
     hostConn._staleJoinAt=Date.now();hostConn._sendJoin(true);
+    /* BUILD543 winner transport chup-chaap mar jaye (MQTT broker drop par
+       adapter open hi rehta hai, PeerJS conn band ho chuka hota hai) to
+       confirm-join usi mare transport par ghumta rehta tha aur fallback
+       election (35s) tak start hi nahi hota tha — rank-0 guest host
+       zinda hote hue bhi promote ho sakta tha. Stale state par dusra
+       transport bhi chalao; host confirm-join se row zinda conn par
+       switch kar dega. Lobby me host resync 12s ka hai, isliye 15s. */
+    if(hostConn===mqttGuestConn){if(peerGuestConn&&peerGuestConn.open&&!peerGuestConn._closed&&peerGuestConn._sendJoin)peerGuestConn._sendJoin(true);else connectToHost(false)}
+    else if(hostConn===peerGuestConn){if(mqttGuestConn&&mqttGuestConn.open&&!mqttGuestConn._closed&&mqttGuestConn._sendJoin)mqttGuestConn._sendJoin(true);else startMqttGuest(true)}
   }
 },1000);
 /* BUILD 207: guest tab band/refresh ho to host ko turant batao taaki
@@ -6107,10 +6116,10 @@ function answerVoice(call){
   /* BUILD 293: sirf room ke current player ki call answer ho — host peer id
      predictable hai, pehle koi bhi (kicked/full/not-joined) call karke
      room me suna ja sakta tha. voiceId state me aane se pehle ki race ke
-     liye metadata.from player id se match bhi chalega. Cap 7 incoming. */
+     liye metadata.from player id se match bhi chalega. Cap 8 incoming (creator-reclaim 9/8 room samet). */
   const _ok=inRoom&&state&&state.players.some(p=>p.connected!==false&&
     (p.voiceId===call.peer||p.id===call.peer)); /* BUILD502 mic-state race par call reject band, mesh prune mic-off par band karega; stale host peer fallback band */ /* BUILD 406 metadata.from spoof/mute-bypass band, sirf authenticated peer id + mic on */
-  if(!_ok||Object.keys(voiceIn).filter(k=>k!==call.peer).length>=7){try{call.close()}catch(e){}return} /* BUILD 301: full room me mic re-toggle apni stale entry se reject hota tha */
+  if(!_ok||Object.keys(voiceIn).filter(k=>k!==call.peer).length>=8){try{call.close()}catch(e){}return} /* BUILD543 creator-reclaim 9/8 room me 8th caller ki awaaz cap-7 se hamesha band thi */ /* BUILD 301: full room me mic re-toggle apni stale entry se reject hota tha */
   /* Bina stream answer: meri awaaz meri apni outgoing call se jayegi. */
   try{call.answer(undefined,{sdpTransform:opusSdp})}catch(e){try{call.answer()}catch(_){}}
   setupVoiceIn(call);
