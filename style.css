@@ -4762,3 +4762,27 @@ backdrop-filter:blur(40px) saturate(180%)!important}
 #connStatus{top:calc(200px + env(safe-area-inset-top))!important}}
 @media(max-width:340px){
 #screen-settings .card{width:min(92vw,300px,100%)!important}}
+
+/* BUILD554 audit: lobby sticky blur sirf sticky state me (static par double
+   blur band), rate/blueprint nested blur band dark surface, landscape
+   lobby tile 621-900 crush band, secret banner header overlap band,
+   toast hint dhakna band, chat-new tablet keyboard anchor, conn notch.
+   Glass20 blur40, Guess untouched, Players/Chat auto untouched. */
+#lobbyPanel .lobby-actions{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(orientation:landscape) and (max-height:560px){
+body.in-lobby #lobbyPanel .lobby-actions{-webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}}
+@media(min-width:701px){
+.rate-box button,.blueprint-btn{background-color:rgba(24,16,64,.72)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:900px){
+#lobbyPanel .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-height:430px) and (orientation:landscape){
+#secretWordBanner{top:calc(124px + env(safe-area-inset-top))!important}}
+@media(min-width:701px) and (max-height:430px) and (orientation:landscape){
+#secretWordBanner{top:calc(152px + env(safe-area-inset-top))!important}}
+body:has(#guessInput:focus) .toast{top:auto!important}
+@media(pointer:coarse) and (min-width:701px){
+body:has(#guessInput:focus)>.chat-new-btn{top:auto!important;
+bottom:calc(84px + var(--kb,0px) + env(safe-area-inset-bottom))!important}}
+#connStatus{left:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right))/2);
+max-width:min(calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)),560px)}

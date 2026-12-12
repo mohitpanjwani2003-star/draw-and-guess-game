@@ -2327,7 +2327,7 @@ function hostOnData(conn,data){
   if(!state||!data||(conn&&conn._dgStale))return; /* audit: leave/promote ke baad delayed-close purani conn ka data nayi room/host state me na ghuse (send phir bhi chalega, migrate resend ke liye) */
   if(data.type!=='join'&&(kickedKeys.has(conn._playerId)||kickedKeys.has(conn.peer))){const _kn=Date.now();if(!conn._kickReplyAt||_kn-conn._kickReplyAt>3000){conn._kickReplyAt=_kn;try{conn.send({type:'kicked'})}catch(e){}}return} /* BUILD491 kicked ping silent drop se split-room host band */ /* BUILD 476 kick ke 300ms me guess/draw/chat band */
   if(data.type!=='join'&&!conn._mirror){const _hp=playerById(conn._playerId||conn.peer);if(_hp&&_hp.host)return} /* BUILD535 host row sirf mirror conn se, guest conn host bankar action na kare */
-  lastSeenAt[conn._playerId||conn.peer]=Date.now();if(conn._mirror)conn._mirrorLastSeen=Date.now(); /* BUILD493 dead mirror prune ke liye */
+  if(conn._mirror||playerById(conn._playerId||conn.peer))lastSeenAt[conn._playerId||conn.peer]=Date.now();if(conn._mirror)conn._mirrorLastSeen=Date.now(); /* BUILD554 fake join lastSeen leak band */ /* BUILD493 dead mirror prune ke liye */
   const _curConn0=conn._playerId?guestConns[conn._playerId]:null;const _staleConn=!!(_curConn0&&_curConn0!==conn&&_curConn0.open&&!_curConn0._closed); /* BUILD522 delayed purani transport ka leave/ping reconnected player ko na mare */
   if(data.type==='ping'){ /* BUILD 291: wapas aaya player ping karta raha par 60s grace timer use kick kar deta tha, lobby freeze */
     const _pp=playerById(conn._playerId||conn.peer);
@@ -2361,7 +2361,7 @@ function hostOnData(conn,data){
      (connected=false) lekin grace/score/rejoin waisa hi. Pehle host
      ko 30s heartbeat tak pata nahi chalta tha, ghost dikhta tha. */
   if(data.type==='tab-closing'){if(conn._playerId&&!_staleConn)hostOnLeave(conn._playerId);return}
-  if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
+  if(data.type==='pong'){if(conn._playerId&&playerById(conn._playerId))lastSeenAt[conn._playerId]=Date.now();return} /* BUILD554 */
   if(data.type==='join'){
     const _jn=Date.now();if(conn._playerId&&conn._lastJoinAt&&_jn-conn._lastJoinAt<900&&!(data.confirm===true&&conn._lastConfirmAt!==conn._lastJoinAt))return;conn._lastJoinAt=_jn;if(data.confirm===true)conn._lastConfirmAt=_jn; /* BUILD534 confirm flag se join flood bypass band, asli confirm-join ek baar throttle paar */ /* BUILD513 join-resend flood */
     const code=(typeof data.friendCode==='string'&&/^[A-Za-z0-9]{5}$/.test(data.friendCode))?normalizeShortCode(data.friendCode):''; /* audit: lamba/malformed friendCode truncate hokar dusre player/creator ke UID se takra jata tha, asli client hamesha exact 5-char UID bhejta hai */
@@ -2852,6 +2852,7 @@ function sendSecretTo(pl,conn){
 }
 function handleSecretOff(p,conn){
   if(!p)return;
+  if(state&&state._creatorReclaiming&&isHost){const _qn=Date.now();if(!p._cdReplyAt||_qn-p._cdReplyAt>2500){p._cdReplyAt=_qn;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please try again in a moment.'}},conn)}return} /* BUILD554 reclaim freeze me secret-off snapshot se resurrect hota tha */
   if(conn){const _was=secretMirrorConns.delete(conn);if(conn._mirrorSession)secretMirrorWanted.delete(conn._mirrorSession);sendTo(p.id,{type:'secret-word-off'},conn);if(_was&&isHost&&state)broadcastState();return} /* BUILD522 mirror off backup fresh, flood par broadcast band */
   const _had=secretRevealKeys.delete(p.friendCode||p.id);
   sendTo(p.id,{type:'secret-word-off'});if(_had&&isHost&&state)broadcastState(); /* BUILD522 holder na ho to secret-off flood full-state broadcast amplification band */
@@ -3133,7 +3134,7 @@ function _displayName(name){return _nameLeaksWord(name)?'Player':name} /* BUILD 
 function _safeJoinName(name,fallback){const _n=String(name||fallback||'Player').slice(0,16);return _nameLeaksWord(_n)?String(fallback||'Player').slice(0,16):_n} /* BUILD 412 join/rejoin naam se word leak band */
 function _pruneGraceRows(){while(state&&state.players.length>=16){const _g=state.players.find(x=>x.connected===false&&!x.host&&x.id!==state.drawerId);if(!_g)break;if((state.phase==='drawing'||state.phase==='choosing')&&state.turnPoints&&state.turnPoints[_g.id])_g.score+=state.turnPoints[_g.id]; /* BUILD 427 prune par pending points score me settle, rejoin par gayab na hon */ if(state._tpSettled&&state._tpSettled[_g.id]){state.turnPoints=state.turnPoints||{};state.turnPoints[_g.id]=(state.turnPoints[_g.id]||0)+state._tpSettled[_g.id];delete state._tpSettled[_g.id]} /* BUILD 469 prune par settled points summary/drawer-avg/rejoin se gayab the (hostOnLeave jaisa merge) */ if(state.turnPoints&&state.turnPoints[_g.id]>0){state._tpNames=state._tpNames||{};state._tpNames[_g.id]=_g.name;state._tpAvatars=state._tpAvatars||{};state._tpAvatars[_g.id]=_g.avatar} /* BUILD 421 prune par summary 'Player' dikhta tha */rememberScore(state,_g);const _oi=state.order.indexOf(_g.id);state.players=state.players.filter(x=>x.id!==_g.id);state.order=state.order.filter(id=>id!==_g.id);if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 419 */ /* BUILD 417 reconnect-wait drawer repeat nahi */delete lastSeenAt[_g.id]; /* BUILD546 votes bache */if(graceTimers[_g.id]) /* audit: prune hue player ka lastSeenAt hamesha leak rehta tha */{clearTimeout(graceTimers[_g.id]);delete graceTimers[_g.id]}}} /* BUILD 412 grace rows 16 se upar = naye connected guest list se gayab */
 function handleGuess(p,text,replyConn){
-  if(state&&state._creatorReclaiming){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please send your guess again in a moment.'}},replyConn);return} /* BUILD 420 */
+  if(state&&state._creatorReclaiming){const _rn=Date.now();if(!p._reclaimReplyAt||_rn-p._reclaimReplyAt>2500){p._reclaimReplyAt=_rn;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please send your guess again in a moment.'}},replyConn)}return} /* BUILD554 reclaim reply flood band */
   text=String(text||'').trim().slice(0,60);if(!text)return;
   const _now=Date.now();
   if(Object.keys(_guessCooldown).length>256)Object.keys(_guessCooldown).forEach(k=>{if(_now-_guessCooldown[k]>=700)delete _guessCooldown[k]}); /* audit: join/leave spam se cooldown map poori room-life badhta tha */
@@ -3155,9 +3156,9 @@ function handleGuess(p,text,replyConn){
     return false}; /* BUILD 338/325 bu!=bus, new!=news, ga!=gas, len!=lens */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
   const _gSecret=_gNorm.replace(/^(the|a|an) /,'');const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gSecret)||['12345','6789'].includes(_gSecret.replace(/ /g,'')); /* BUILD478 */ /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
-  if(_isSecret){const _sk=p.id+':'+((_gSecret.replace(/ /g,'')==='6789'||_gSecret==='six seven eight nine')?'6789':'12345'); /* BUILD487 spaced 6 7 8 9 alag cooldown */if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){sendTo(p.id,{type:'secret-cooldown'},replyConn);sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn);return} /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
+  if(_isSecret){const _sk=p.id+':'+((_gSecret.replace(/ /g,'')==='6789'||_gSecret==='six seven eight nine')?'6789':'12345'); /* BUILD487 spaced 6 7 8 9 alag cooldown */if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'secret-cooldown'},replyConn);sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn)}return} /* BUILD554 cooldown reply flood band */ /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
   const _exactEligible=_isExact&&state.phase==='drawing'&&p.id!==state.drawerId&&!state.guessed.includes(p.id)&&!(state.endsAt&&_now>=state.endsAt); /* BUILD 400 drawer/guessed exact spam cooldown bypass */
-  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible&&!_isSecret){_guessCooldown[p.id]=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏳ Please wait a moment…'}},replyConn);return} /* BUILD 417 spam par private feedback, sahi guess hamesha bypass */
+  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible&&!_isSecret){_guessCooldown[p.id]=_now;if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏳ Please wait a moment…'}},replyConn)}return} /* BUILD554 */ /* BUILD 417 spam par private feedback, sahi guess hamesha bypass */
   if(!_isSecret)_guessCooldown[p.id]=_now; /* BUILD 414 12345 ke turant baad wala guess chup-chaap drop hota tha */
   /* Secret reveal (Mohit): chat me exact '12345' (ya 'one two three four five')
      likhne wale ko SIRF usi ki screen par current word private dikhega.
@@ -3584,13 +3585,13 @@ function handleVoteKick(voter,targetId){
 
 
 function recheckKickVotes(){ /* BUILD 474 migration grace me sab connected=false hote hain, threshold 1 par girkar ek vote se reconnecting player kick ho jata tha — grace khatam hone tak freeze, phir dobara recheck */
-  if(isHost&&state&&Date.now()<_migrationPendingUntil){clearTimeout(_kickRecheckTimer);_kickRecheckTimer=setTimeout(()=>{_kickRecheckTimer=null;recheckKickVotes()},Math.max(250,_migrationPendingUntil-Date.now()+250));return}
+  if(isHost&&state&&(Date.now()<_migrationPendingUntil||state._creatorReclaiming)){clearTimeout(_kickRecheckTimer);_kickRecheckTimer=setTimeout(()=>{_kickRecheckTimer=null;recheckKickVotes()},Math.max(250,_migrationPendingUntil-Date.now()+250,1000));return} /* BUILD554 reclaim freeze me vote-kick snapshot resurrect band */
   /* BUILD 418 player leave/disconnect par threshold dobara check — pehle votes pure hone par bhi kick dobara click bina nahi hota tha, stale voter votes bhi bache rehte the */
   if(!isHost||!state)return;
   const _live=new Set(state.players.map(x=>normalizeShortCode(x.friendCode)||x.id)); /* BUILD 467 */
   Object.keys(kickVotes).forEach(targetId=>{
     const target=playerById(targetId)||state.players.find(x=>normalizeShortCode(x.friendCode)===targetId); /* BUILD546 friendCode key */
-    if(!target){kickVotes[targetId]=new Set([...kickVotes[targetId]].filter(k=>_live.has(k)));if(!kickVotes[targetId].size)delete kickVotes[targetId];return} /* BUILD546 leave par votes bache, rejoin par recheck; voter prune */
+    if(!target){kickVotes[targetId]=new Set([...kickVotes[targetId]].filter(k=>_live.has(k)));if(!kickVotes[targetId].size)delete kickVotes[targetId];return} /* BUILD554 absent cap neeche */ /* BUILD546 leave par votes bache, rejoin par recheck; voter prune */
     if(target.host||(normalizeShortCode(target.friendCode)&&normalizeShortCode(target.friendCode)===normalizeShortCode(state.creatorCode||''))){delete kickVotes[targetId];return} /* BUILD544 creator kick nahi */
     /* BUILD 472 grace target vote threshold pura ho to kick ban, evade nahi */
     kickVotes[targetId]=new Set([...kickVotes[targetId]].filter(k=>_live.has(k)));
@@ -3607,6 +3608,7 @@ function recheckKickVotes(){ /* BUILD 474 migration grace me sab connected=false
     }
   });
 }
+{const _abs=Object.keys(kickVotes).filter(k=>!playerById(k)&&!(state&&state.players.some(x=>normalizeShortCode(x.friendCode)===k)));while(_abs.length>16)delete kickVotes[_abs.shift()]} /* BUILD554 absent vote entry unbounded band */
 /* ---------- host migration ---------- */
 function stopMigrationReconnect(){
   if(migrationReconnectTimer){clearInterval(migrationReconnectTimer);migrationReconnectTimer=null}
