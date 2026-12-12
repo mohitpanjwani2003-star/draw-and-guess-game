@@ -659,15 +659,17 @@ $('pauseModal').addEventListener('click',e=>{if(e.target.id==='pauseModal'){e.ta
 document.addEventListener('click',e=>{if(!$('menuDrawer').contains(e.target)){$('menuDrawer').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}}); /* BUILD 406 */
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{showScreen(b.dataset.nav)});
 document.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{
+  if(typeof isMirrorTab!=='undefined'&&isMirrorTab&&inRoom){toast('Edit profile in your other tab');return} /* audit: mirror avatar edit host reject karta tha par local preview/storage badal jata tha (BUILD563 naam guard ka bacha hua hissa) */
   const k=b.dataset.av,max={face:FACE.length,eyes:4,mouth:4,hat:5,bg:AVBG.length}[k];
   try{_photoGen++}catch(e){} avatar=cleanAvatar(avatar);avatar.photo='';avatar[k]=(avatar[k]+1)%max; /* BUILD 400 */saveProfile();renderAvatar();
 });
-function applyAvatarStyle(i){try{_photoGen++}catch(e){} /* BUILD 400 pending photo Random choice overwrite karta tha */
+function applyAvatarStyle(i){if(typeof isMirrorTab!=='undefined'&&isMirrorTab&&inRoom){toast('Edit profile in your other tab');return} /* audit: mirror Random avatar false-success band */ try{_photoGen++}catch(e){} /* BUILD 400 pending photo Random choice overwrite karta tha */
   const st=AVATAR_STYLES[((i%AVATAR_STYLES.length)+AVATAR_STYLES.length)%AVATAR_STYLES.length];
   avatar=Object.assign({},st,{style:((i%AVATAR_STYLES.length)+AVATAR_STYLES.length)%AVATAR_STYLES.length,photo:''});
   saveProfile();renderAvatar();
 }
 document.querySelectorAll('[data-avatar-photo]').forEach(b=>b.onclick=()=>{
+  if(typeof isMirrorTab!=='undefined'&&isMirrorTab&&inRoom){toast('Edit profile in your other tab');return} /* audit: mirror photo avatar false-success band */
   const inp=$('avatarPhotoInput');if(inp)inp.click()});
 /* Custom photo: centre-crop to a tiny square JPEG before saving/sending,
    so other players see it without any joining delay. */
@@ -697,6 +699,7 @@ async function setAvatarPhoto(file){
     try{if(bmp&&bmp.close)bmp.close()}catch(e){} /* BUILD 404 ImageBitmap release, saare render ke baad */
     if(url.length>24000){toast('Photo could not load — please try another photo');return} /* BUILD 287: warna photo chup-chaap gayab hota tha */
     if(_gen!==_photoGen)return; /* BUILD 335 Cancel/X ke baad photo wapas na aaye */
+    if(typeof isMirrorTab!=='undefined'&&isMirrorTab&&inRoom){toast('Edit profile in your other tab');return} /* audit: photo picker khule me tab mirror ban jaye to bhi false-success band */
     avatar=cleanAvatar(avatar);avatar.photo=url;const _saved=identitySnapshot?true:store.set('avatar',avatar);saveProfile(); /* BUILD 420 popup photo Save se pehle persist nahi */renderAvatar();
     toast(identitySnapshot?'Photo selected — tap Save to keep it 📷':_saved?'Photo avatar saved 📷':'Photo set for now — device storage is full, it may not stay after reload'); /* BUILD 338 */
   }catch(e){toast('Photo could not load — please try another photo')}
@@ -3900,6 +3903,7 @@ function guestOnData(data,conn){
     secretKeys:Array.isArray(_bk2.secretKeys)?_bk2.secretKeys.filter(k=>typeof k==='string').slice(0,32).map(k=>k.slice(0,64)):undefined,
     secretEverKeys:Array.isArray(_bk2.secretEverKeys)?_bk2.secretEverKeys.filter(k=>typeof k==='string').slice(0,32).map(k=>k.slice(0,64)):undefined, /* BUILD516 backup receiver ever-secret drop karta tha */
     kickedKeys:Array.isArray(_bk2.kickedKeys)?_bk2.kickedKeys.filter(k=>typeof k==='string').slice(0,512).map(k=>k.slice(0,64)):undefined,
+    guessedIds:Array.isArray(_bk2.guessedIds)?_bk2.guessedIds.filter(k=>typeof k==='string').slice(0,16).map(k=>k.slice(0,64)):undefined, /* audit: BUILD563 guessedIds sender/promote me tha par receiver reconstruction use drop kar deta tha — mirror turnEnd promotion par guessed status/summary kho jata tha */
     pendingBlueprintDrawer:typeof _bk2.pendingBlueprintDrawer==='string'?_bk2.pendingBlueprintDrawer.slice(0,64):undefined,
     turnWord:(_bk2.turnWord&&typeof _bk2.turnWord==='object')?{word:typeof _bk2.turnWord.word==='string'?_bk2.turnWord.word.slice(0,40):null,choices:Array.isArray(_bk2.turnWord.choices)?_bk2.turnWord.choices.filter(w=>typeof w==='string').slice(0,3).map(w=>w.slice(0,40)):[],gameId:typeof _bk2.turnWord.gameId==='string'?_bk2.turnWord.gameId.slice(0,64):null,turnSeq:isFinite(Number(_bk2.turnWord.turnSeq))?Math.max(0,Number(_bk2.turnWord.turnSeq)):0,drawerId:typeof _bk2.turnWord.drawerId==='string'?_bk2.turnWord.drawerId.slice(0,64):null}:undefined, /* BUILD507 */
     kickVotes:(_bk2.kickVotes&&typeof _bk2.kickVotes==='object')?Object.fromEntries(Object.entries(_bk2.kickVotes).filter(([k,v])=>/^[A-Za-z0-9_-]{1,64}$/.test(k)&&!['__proto__','constructor','prototype'].includes(k)&&Array.isArray(v)).slice(0,16).map(([k,v])=>[k,v.filter(x=>typeof x==='string').slice(0,8)])):undefined};return} /* audit: NaN/huge seq _lastBackupSeq poison karke asal backup hamesha drop karta tha */ /* multi-broker delayed purana backup (secret/kicked/custom) naye par na chadhe */
