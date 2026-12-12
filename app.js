@@ -2576,7 +2576,7 @@ function sanitizedState(forId,hideWord){
   /* BUILD 285: usedWords history + customWords pool guesser ko bhejne se
      bache hue words deduce ho jate the (custom-only game me poora pool
      sabko dikhta tha). Sirf host/drawer ko asli values; baakiyon ko khali. */
-  if(hideWord||(forId!==state.drawerId&&!(state.players.find(x=>x.id===forId)||{}).host)){
+  if(hideWord||!(state.players.find(x=>x.id===forId)||{}).host){
     s.usedWords=[];if(s.settings)s.settings.customWords='';} /* BUILD 314 mirror tab ko usedWords/custom pool leak band */
   if(hideWord&&!_ended)s.lastWord=null; /* BUILD 314 */
   if(hideWord||forId!==state.drawerId)s.choices=[];
@@ -2710,7 +2710,7 @@ $('startGameBtn').onclick=()=>{
   if(customCheck.error){toast(customCheck.error);$('lobbyStatus').textContent=customCheck.error;broadcastState();return}
   const _connPlayers=state.players.filter(p=>p.connected!==false);if(_connPlayers.length>state.settings.maxPlayers){toast('Player limit is '+state.settings.maxPlayers+' but '+_connPlayers.length+' players are in the room');return}
   state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});
-  kickVotes={};state.usedWords=[];state.choices=[];state.wordRefreshUsed=false;state.revealed=[];state.rated={};
+  kickVotes={};state.drawnKeys=[];state.usedWords=[];state.choices=[];state.wordRefreshUsed=false;state.revealed=[];state.rated={};
   state.scoreMemory={}; // naya game: purana score carry nahi hoga
   state.order=state.players.filter(p=>p.connected!==false).map(p=>p.id);state.participantKeys=state.players.filter(p=>p.connected!==false).map(p=>normalizeShortCode(p.friendCode)||p.id); /* BUILD 416 */
   // shuffle first drawer order, then it repeats each round
@@ -3242,7 +3242,7 @@ setInterval(()=>{
     if(Date.now()>=state.endsAt){
       if(state.phase==='choosing'){
         const drawer=playerById(state.drawerId);
-        if(drawer&&drawer.connected!==false&&state.choices.length)chooseWord(drawer,state.choices[0],true);else endTurn(drawer&&drawer.connected===false?'drawerLeft':undefined); /* BUILD 299/301: absent drawer ke liye auto-pick = blank drawing turn */
+        if(drawer&&drawer.connected!==false&&state.choices.length)chooseWord(drawer,state.choices[ri(state.choices.length)],true);else endTurn(drawer&&drawer.connected===false?'drawerLeft':undefined); /* BUILD 299/301: absent drawer ke liye auto-pick = blank drawing turn */
       }
       else if(state.phase==='drawing')endTurn('timeout');
       else if(state.phase==='turnEnd'){if(state._waitReconnect==='choosing')startChoosing();else if(state._waitReconnect==='podium')nextRoundOrPodium();else nextTurn()} /* BUILD 301: reconnect-wait me clock nextTurn karke agle drawer ka turn skip karta tha */
@@ -3753,7 +3753,7 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
   tool=b.dataset.tool;
   document.querySelectorAll('[data-tool]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))}); /* BUILD 311 */
 });
-function canDraw(){return !isMirrorTab&&state&&state.phase==='drawing'&&state.drawerId===myId}
+function canDraw(){return !isMirrorTab&&state&&state.phase==='drawing'&&state.drawerId===myId&&(!state.endsAt||Date.now()<state.endsAt+1000)}
 let boardRect=null;
 addEventListener('resize',()=>{boardRect=null});
 addEventListener('scroll',()=>{boardRect=null},{passive:true});
