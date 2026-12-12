@@ -949,3 +949,65 @@ grid-template-rows:minmax(0,1fr) 88px}
 body:not(.in-game-screen)>.guess-form{display:none}
 body>.guess-form{box-shadow:0 10px 34px rgba(0,0,0,.45)}
 }
+
+/* ===== BUILD 439: guess full-width pass =====
+   Canvas dark margins: wrap ki height canvas ke aspect se (panel fit),
+   Players/Chat compact naam+pts right, home footer overlap band,
+   lobby labels fit, 320 Menu cut band. */
+@media(max-width:700px){
+/* canvas panel height = canvas + toolbar, khali dark band nahi */
+.canvas-panel{align-self:start;width:100%}
+.canvas-wrap{container-type:inline-size;aspect-ratio:4/3;height:auto;min-height:0;
+margin-inline:auto;width:min(100%,calc((100dvh - 405px)*4/3))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 345px)*4/3))}
+body.test-mode .canvas-wrap{width:min(100%,calc((100dvh - 441px)*4/3))}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 381px)*4/3))}
+canvas#board{width:100%;height:100%;max-width:none;max-height:none}
+/* Players: ek compact row — naam ellipsis, pts right, badges uske baad */
+.players-panel,.chat-panel{padding:7px 6px}
+.player-row{min-height:38px;padding:3px 5px;gap:4px}
+.p-rank{min-width:15px;font-size:11px}
+.p-avatar{width:25px;height:25px}
+.p-info{flex:1 1 auto;min-width:0;flex-direction:row;align-items:center;gap:5px}
+.p-name{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.2;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.you-tag{display:none}
+.p-likes{display:none}
+.p-score{flex:none;margin-left:auto;font-size:11px;text-align:right}
+.p-badges{flex:none;font-size:11px;letter-spacing:0}
+.players-list{gap:4px}
+/* Chat: naam/message kata nahi, compact */
+.msg{gap:5px;padding:4px 6px;font-size:12px;line-height:1.35}
+.msg-avatar{width:20px;height:20px}
+.msg-text{min-width:0;overflow-wrap:anywhere}
+.panel-title{font-size:13px;margin-bottom:4px}
+/* home: popup panel footer/chip se overlap na kare, height cap */
+.home-popup,.play-panel{max-height:calc(100dvh - 118px);padding:16px}
+body.test-mode .home-popup,body.test-mode .play-panel{max-height:calc(100dvh - 154px)}
+.profile-chip{max-width:40vw;min-height:44px;padding:5px 10px 5px 5px}
+.chip-avatar{width:32px;height:32px}
+.chip-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:24vw}
+.site-links{bottom:calc(10px + env(safe-area-inset-bottom));right:8px;left:auto;transform:none;
+max-width:56vw;justify-content:flex-end;font-size:10px;padding:5px 8px;gap:2px 5px;line-height:1.5}
+/* lobby labels: label chhota fixed, value ko jagah poori */
+.settings-grid label{gap:4px;padding:5px 6px;font-size:10px;line-height:1.15}
+.settings-grid .set-label{flex:0 0 44px;overflow-wrap:normal;word-break:normal}
+.glass-select-btn{font-size:13px;padding:6px 7px}
+.settings-grid .custom-words summary{font-size:12px;line-height:1.2;white-space:normal}
+/* header 320: Menu right edge ke andar pakka */
+.topnav{width:calc(100vw - 10px);max-width:calc(100vw - 10px);margin-inline:auto;overflow:hidden}
+.nav-actions{flex:1 1 auto;min-width:0;justify-content:flex-end}
+#backBtn,#menuBtn{min-width:0;flex:none}
+}
+@media(max-width:380px){
+.topnav{width:calc(100vw - 8px);max-width:calc(100vw - 8px);padding:4px;gap:3px}
+#backBtn,#menuBtn{padding:0 5px;font-size:11px;height:37px}
+.voice-btn{width:33px;height:37px}
+.nav-actions{gap:3px}
+.settings-grid .set-label{flex-basis:40px}
+.settings-grid label{font-size:9px;padding:4px 5px}
+.glass-select-btn{font-size:12px;padding:6px 5px}
+.p-avatar{width:23px;height:23px}
+.p-name{font-size:11px}.p-score{font-size:10px}
+.site-links{max-width:54vw;font-size:9px}
+}
