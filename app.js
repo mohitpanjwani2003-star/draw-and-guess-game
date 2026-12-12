@@ -257,10 +257,11 @@ function setUsername(name,announce){
 function saveProfile(force){ if(identitySnapshot&&!force)return; /* BUILD 420 Edit Profile Cancel/reload se pehle avatar save+room sync ho jata tha */ store.set('name',myName); store.set('avatar',avatar); store.set('friendCode',friendCode); syncProfileToRoom(); }
 /* BUILD 183: lobby/game me naam ya avatar badlo to player list turant
    update ho — pehle naya naam sirf leave/rejoin par dikhta tha. */
-let _profileSyncTimer=null;
+let _profileSyncTimer=null,_profileResyncNeeded=false; /* BUILD494 migration par deferred profile kho na jaye */
 function syncProfileToRoom(){
   try{
     if(!inRoom||!myName)return;
+    if(state&&(state.phase==='choosing'||state.phase==='drawing'))_profileResyncNeeded=true;
     clearTimeout(_profileSyncTimer);
     _profileSyncTimer=setTimeout(()=>{if(!inRoom)return;try{sendToHost({type:'profile',name:myName,avatar:cleanAvatar(avatar)})}catch(e){}},400); /* BUILD 405 leave ke baad home par Reconnecting toast band */
   }catch(e){}
@@ -325,9 +326,10 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   st.turnEndReason=typeof st.turnEndReason==='string'?st.turnEndReason.slice(0,32):'';
   st._waitReconnect=typeof st._waitReconnect==='string'?st._waitReconnect.slice(0,32):null;
   st.publicRoom=!!st.publicRoom;st.winnerCounted=!!st.winnerCounted;st.wordRefreshUsed=!!st.wordRefreshUsed;
+  delete st._allGuessedTimer; /* BUILD494 page-local timer ID serialize nahi */
   if(!Array.isArray(st.players))st.players=[];
   st.players=st.players.filter(pl=>pl&&typeof pl==='object'&&_idOk(pl.id)).slice(0,16);
-  st.players.forEach(pl=>{pl.score=n(pl.score);pl.likes=n(pl.likes);pl.dislikes=n(pl.dislikes);pl.wins=n(pl.wins);
+  st.players.forEach(pl=>{delete pl._micTimer;delete pl._profTimer;pl.score=n(pl.score);pl.likes=n(pl.likes);pl.dislikes=n(pl.dislikes);pl.wins=n(pl.wins);
     pl.name=String(pl.name==null?'Player':pl.name).slice(0,24);pl.id=String(pl.id==null?'':pl.id).slice(0,64);
     pl.friendCode=typeof pl.friendCode==='string'?pl.friendCode.slice(0,16):'';
     pl.legacyCode=typeof pl.legacyCode==='string'?pl.legacyCode.slice(0,16):undefined;
@@ -533,6 +535,7 @@ const sfx={
   like:()=>playSfx('like',()=>{beep(784,.08,'sine',0,.55);beep(988,.1,'sine',.07,.55)}),
   dislike:()=>playSfx('dislike',()=>{beep(392,.09,'triangle',0,.5);beep(311,.12,'triangle',.08,.5)}),
   leave:()=>playSfx('leave',()=>{beep(587,.09,'sine',0,.55);beep(440,.12,'sine',.08,.55)}),
+kick:()=>playSfx('kick',()=>{beep(523,.1,'triangle',0,.65);beep(349,.14,'triangle',.09,.65);beep(233,.18,'triangle',.2,.6)}), /* BUILD494 kick alag sound */
   settings:()=>beep(880,.07,'triangle',0,.58),
   start:()=>playSfx('start',()=>{[523,659,784].forEach((f,i)=>beep(f,.11,'triangle',i*.08,.65))})
 };
@@ -2643,7 +2646,7 @@ function sanitizedState(forId,hideWord){
     });
     s.hintDisplay=s.hintParts.map(x=>x.chars.join(' ')).join('   ')+'  '+s.hintParts.map(x=>x.count).join(' ');
   }
-  s.players.forEach(p=>{delete p.sessionId;delete p.instanceId;delete p._pendingProfile;if(!canSeeWord&&_nameLeaksWord(p.name))p.name='Player' /* BUILD 472 apna naam bhi mask */}); /* BUILD 414 pehle se rakha naam hi word ho to player-list se leak */ /* BUILD 317 deferred naam state me leak na ho */
+  delete s._allGuessedTimer;s.players.forEach(p=>{delete p.sessionId;delete p.instanceId;delete p._pendingProfile;delete p._micTimer;delete p._profTimer; /* BUILD494 foreign timer ID clear nahi */if(!canSeeWord&&_nameLeaksWord(p.name))p.name='Player' /* BUILD 472 apna naam bhi mask */}); /* BUILD 414 pehle se rakha naam hi word ho to player-list se leak */ /* BUILD 317 deferred naam state me leak na ho */
   if(!canSeeWord){s.word=null;s.lastWord=null; /* BUILD 416 scoreMemory/_tpNames se naam=word leak; audit: recycled word lastWord se, purana podiumSnapshot naam=word se leak hota tha */
     if(Array.isArray(s.podiumSnapshot))s.podiumSnapshot.forEach(x=>{if(x&&_nameLeaksWord(x.name))x.name='Player'});
     if(s._tpNames)Object.keys(s._tpNames).forEach(k=>{if(_nameLeaksWord(s._tpNames[k]))s._tpNames[k]='Player'});
@@ -2883,7 +2886,7 @@ function startChoosing(keepRefresh){ /* BUILD 364 choosing-repair me drawer ko d
       if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
       state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState(); /* host clock baar-baar nextTurn na kare */
       clearTimeout(_choosingWaitTimer);
-      _choosingWaitTimer=setTimeout(()=>{if(isHost&&state&&state.phase!=='lobby'&&state.phase!=='podium')startChoosing()},3000);
+      _choosingWaitTimer=setTimeout(()=>{if(isHost&&state&&state.phase!=='lobby'&&state.phase!=='podium')startChoosing(keepRefresh)},3000); /* BUILD494 repair par doosra Refresh nahi */
       return}
     _choosingWaitTries=0;_skipReconnectWait=false;
     broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
@@ -3793,7 +3796,7 @@ function guestOnData(data,conn){
   else if(data.type==='rejected'){if(data.reasonCode==='already-open'&&roomConfirmed&&state)return; /* BUILD 474 andar hote hue duplicate-transport reject home na bheje */
     if(data.reasonCode==='already-open'&&!quickPlayJoining&&inRoom&&!isHost&&_scheduleAoRetry(roomCode))return; /* BUILD 474 refresh retry, active session clear nahi */
     if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();const r=data.reason||'Could not join';_clearAoRetry();leaveRoom(true);if(data.reasonCode==='already-open'||data.reasonCode==='removed'){quickPlayJoining=false;quickPlayQueue=[]} /* BUILD 420 QP already-open/removed ko chup-chaap dusri room me daal deta tha, wajah gayab */ else if(quickPlayFallback())return;screenStack=[];showScreen('home',false);toast(r)} /* BUILD 405 */ /* BUILD 314 dual-transport duplicate rejected fallback room ko na mare */
-  else if(data.type==='kicked'){quickPlayJoining=false;quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */;toast(data.reason==='host'?'The host removed you from the room':'You were voted out of the room')} /* BUILD 405 */
+  else if(data.type==='kicked'){sfx.kick();quickPlayJoining=false; /* BUILD494 */quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */;toast(data.reason==='host'?'The host removed you from the room':'You were voted out of the room')} /* BUILD 405 */
   else if(data.type==='room-closed'){if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();leaveRoom(true);if(quickPlayFallback())return; /* BUILD 314 duplicate guard */quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('Host left — room closed')} /* BUILD 312 QP guest seedha home nahi, agla room try */
 }
 function sendToHostQuiet(msg){ /* BUILD 317 strokes/mic badge: live transport fallback, toast nahi */
@@ -4095,7 +4098,7 @@ function emitAction(action){
 /* Blank-canvas safety net: guest drawer har 1.5s apni poori drawing
    host ko sync karta hai. Ek-aadh stroke message gir bhi jaye to host
    aur baaki players ka canvas 1.5s ke andar theek ho jata hai. */
-let _syncSig='',_syncAt=0;
+let _syncSig='',_syncAt=0,_finalSyncKey='';
 function _syncSigOf(list){const _l=list&&list[list.length-1];return (list?list.length:0)+'|'+(_l?(_l.strokeId||_l.kind||'')+'|'+((_l.pts||[]).length)+'|'+(_l.src||'')+'|'+(_l.flip||'')+'|'+(_l.scale||'')+'|'+(_l.bpGroup||''):'')} /* BUILD 470 ek hi sig formula — request-sync wala purana sig src/flip/scale/bpGroup miss karta tha */
 function _actionsSig(list){let h=0;for(const a of list||[]){const t=(a.strokeId||a.kind||'')+':'+((a.pts||[]).length)+':'+(a.colour||'')+':'+(a.size||'')+':'+(a.pt?a.pt.x+','+a.pt.y:'')+':'+((a.pts&&a.pts.length)?a.pts[a.pts.length-1].join(','):'')+':'+(a.src||'')+'|'+(a.flip||'')+'|'+(a.scale||'')+'|'+(a.bpGroup||''); /* BUILD 414 6789 variant badle par sig same = desync heal kabhi nahi */for(let i=0;i<t.length;i++)h=((h*31)+t.charCodeAt(i))>>>0}return (list?list.length:0)+'|'+h} /* BUILD 411 unchanged canvas ka sasta signature, full resync sirf mismatch par */
 setInterval(()=>{
@@ -4105,15 +4108,16 @@ setInterval(()=>{
      dobara na bheje). */
   const _sig=_syncSigOf(actions); /* BUILD 470/414 */
   const _now=Date.now();
-  if(_now-_syncAt<(_sig===_syncSig?15000:3000))return; /* BUILD 410 unchanged canvas full resync 6s->15s, 8-player load kam; badli drawing 3s heal waisa hi */ /* BUILD 293: full-canvas resync 1.5s->3s (badli drawing), load aadha */
+  const _finalSync=!isHost&&inRoom&&!intentionalLeave&&state&&state.phase==='turnEnd'&&state.drawerId===myId&&(!state.endsAt||Date.now()<=state.endsAt+1000); /* BUILD494 final heal throttle se pehle */
+  const _finalKey=_finalSync?(state.gameId||'')+'|'+(state.turnSeq||0)+'|'+_sig:'';
+  if(_now-_syncAt<(_sig===_syncSig?15000:3000)&&!(_finalSync&&_finalSyncKey!==_finalKey))return; /* BUILD 410 unchanged canvas full resync 6s->15s, 8-player load kam; badli drawing 3s heal waisa hi */ /* BUILD 293: full-canvas resync 1.5s->3s (badli drawing), load aadha */
   /* BUILD 317 khaali canvas bhi sync ho — undo-to-empty ka dropped
      message heal ho, guessers purani drawing na dekhte rahein. */
   const _unchanged=_sig===_syncSig;
   if(isHost){if(inRoom&&!intentionalLeave&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;if(_unchanged){const _m={type:'actions-sig',sig:_actionsSig(actions)};Object.values(guestConns).forEach(c=>{try{c.send(_m)}catch(e){}});mirrorConns.forEach(c=>{try{c.send(_m)}catch(e){}})}else broadcastActions(true)}return} /* BUILD 411 unchanged par 7 guests ko poori drawing na bhejo, sirf sig */
   if(!inRoom||intentionalLeave)return;
-  const _finalSync=state&&state.phase==='turnEnd'&&state.drawerId===myId&&(!state.endsAt||Date.now()<=state.endsAt);
   if((typeof canDraw!=='function'||!canDraw())&&!_finalSync)return;
-  if(_finalSync){if(sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_syncSigOf(actions);_syncAt=_now}return} /* BUILD493 guest drawer final canvas heal */
+  if(_finalSync){if(sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_sig;_syncAt=_now;_finalSyncKey=_finalKey}return} /* BUILD493/494 guest drawer final canvas heal, ek baar per turn/sig */
   if(_unchanged){if(sendToHostQuiet({type:'actions-sig-sync',sig:_actionsSig(actions)})){_syncAt=_now}return}
   if(sendToHostQuiet({type:'actions-sync',actions:actions})){_syncSig=_sig;_syncAt=_now}
 },1500);
@@ -5331,6 +5335,7 @@ function addChat(msg){
     else if(/is drawing now|Your turn to draw|^✏️ Draw /.test(t))sfx.turn();
     else if(/^⏰ Time up/.test(t))sfx.timeUp();
     else if(/^The word was|Turn complete/.test(t))sfx.end();
+    else if(/kicked|voting to kick|Vote passed/.test(t))sfx.kick(); /* BUILD494 */
     else sfx.chat();
   }
   if(msg.kind==='correct'){sfx.correct();
@@ -5490,6 +5495,7 @@ function renderState(s){
     $('lobbyStatus').textContent=_connCount+(_connCount===1?' player':' players')+' in room'+(isHost?(_connCount<2?' — share the room link to start.':' — ready, press Start.'):(isMirrorTab?' — you are the host in your other tab.':' — host will start the game.'));
   }
   if(s.phase==='drawing')$('overlay').classList.add('hidden');
+  try{const _me=s.players.find(p=>p.id===myId);if(_me&&!isMirrorTab){if(_me.name===myName&&JSON.stringify(cleanAvatar(_me.avatar))===JSON.stringify(cleanAvatar(avatar)))_profileResyncNeeded=false;else if(_profileResyncNeeded&&s.phase!=='choosing'&&s.phase!=='drawing')syncProfileToRoom()}}catch(e){} /* BUILD494 deferred profile turn ke baad resync, leak nahi */
   trackMyRecord(s);
   renderOverlay(s);
   updateUndoRedoBtns();

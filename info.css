@@ -159,3 +159,11 @@ header,footer{background-color:rgba(88,60,180,.34)!important;
   backdrop-filter:blur(28px) saturate(180%)!important}
 .play{background:linear-gradient(145deg,rgba(70,150,255,.72),rgba(110,90,240,.68))!important;
   border:1px solid rgba(255,255,255,.38)!important;color:#fff!important}
+
+/* BUILD494: info pages bhi glass20 blur40, gradient band, texture sirf card border */
+header,footer,.card{background-color:rgba(88,60,180,.20)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+header,footer{background-image:none!important}
+.card{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3C/g%3E%3C/svg%3E")!important;background-size:100% 100%!important;
+background-position:center!important;background-repeat:no-repeat!important}
