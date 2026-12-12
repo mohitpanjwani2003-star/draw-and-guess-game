@@ -2,8 +2,8 @@
    Ek glass layer, width-only breakpoints, koi patch cascade nahi. */
 *{box-sizing:border-box}
 :root{--ink:#f4f7fb;--muted:rgba(235,242,255,.75);--accent:#0a84ff;--green:#30d158;
---red:#ff453a;--gold:#ffd60a;--glass:rgba(24,18,64,.74);--glass-strong:rgba(18,14,52,.94);
---field:rgba(255,255,255,.15);--border:rgba(255,255,255,.28);--radius:20px}
+--red:#ff453a;--gold:#ffd60a;--glass:rgba(18,24,38,.52);--glass-strong:rgba(14,19,31,.74);
+--field:rgba(255,255,255,.08);--border:rgba(255,255,255,.18);--radius:20px}
 html{color-scheme:dark}
 html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
 body{min-height:100dvh;color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -31,7 +31,7 @@ main{width:100%;max-width:1400px;margin:0 auto;padding:8px}
 #screen-game .game-top,#screen-game .players-panel,#screen-game .canvas-panel,#screen-game .chat-panel{
 background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);
 box-shadow:0 10px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);
--webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
 .modal-card,.home-popup,.menu-drawer{background:var(--glass-strong)}
 /* topnav */
 .topnav{position:relative;z-index:40;display:flex;align-items:center;gap:8px;
@@ -417,7 +417,7 @@ opacity:0;pointer-events:none;border:0}
 .glass-select-btn{color:#fff}
 .glass-select-btn::after{content:"▾";flex:none;font-size:15px;color:var(--muted)}
 .glass-select-btn>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.glass-select-menu{max-height:min(260px,52dvh);z-index:300;background:rgba(18,14,52,.97)}
+.glass-select-menu{max-height:min(260px,52dvh);z-index:300;background:rgba(14,19,31,.82)}
 /* lobby sticky Start bar: settings/custom-words ke upar overlap nahi */
 .lobby-panel{scroll-padding-bottom:96px;padding-bottom:4px}
 .lobby-actions{margin-top:auto;background:rgba(18,14,52,.92);border:1px solid var(--border);

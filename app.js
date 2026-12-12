@@ -133,7 +133,7 @@ function cleanAvatar(a){
     /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.photo))?a.photo:'';
   return{face:num(a.face,FACE.length),eyes:num(a.eyes,4),mouth:num(a.mouth,4),
     hat:num(a.hat,5),bg:num(a.bg,AVBG.length),hair:num(a.hair,6),
-    style:num(a.style,16),photo:photo};
+    style:num(a.style,32),photo:photo};
 }
 /* Anime avatars: 8 male + 8 female styles. Random me saare
    aate hain. Style index hi dusre players ko bheja jata hai, isliye
@@ -156,7 +156,23 @@ const AVATAR_STYLES=[
   {g:'f',hairStyle:4,hairCol:'#0e7490',eyeCol:'#0891b2',skin:'#f1c27d',bg:5,outfit:'#0f766e',acc:2},
   {g:'f',hairStyle:5,hairCol:'#dc2626',eyeCol:'#d97706',skin:'#ffe0bd',bg:1,outfit:'#111827',acc:0},
   {g:'f',hairStyle:6,hairCol:'#c0c7d1',eyeCol:'#db2777',skin:'#ffe0bd',bg:0,outfit:'#7c3aed',acc:1},
-  {g:'f',hairStyle:7,hairCol:'#5b3a1e',eyeCol:'#92400e',skin:'#e0ac69',bg:3,outfit:'#f97316',acc:2}];
+  {g:'f',hairStyle:7,hairCol:'#5b3a1e',eyeCol:'#92400e',skin:'#e0ac69',bg:3,outfit:'#f97316',acc:2},
+  {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:0,outfit:'#2563eb',acc:0},
+  {g:'m',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:1,outfit:'#2563eb',acc:0},
+  {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:2,outfit:'#2563eb',acc:0},
+  {g:'m',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:3,outfit:'#2563eb',acc:0},
+  {g:'m',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:4,outfit:'#2563eb',acc:0},
+  {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:5,outfit:'#2563eb',acc:0},
+  {g:'m',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:0,outfit:'#2563eb',acc:0},
+  {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:1,outfit:'#2563eb',acc:0},
+  {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:2,outfit:'#2563eb',acc:0},
+  {g:'m',hairStyle:4,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:3,outfit:'#2563eb',acc:0},
+  {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:4,outfit:'#2563eb',acc:0},
+  {g:'m',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:5,outfit:'#2563eb',acc:0},
+  {g:'m',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:0,outfit:'#2563eb',acc:0},
+  {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:1,outfit:'#2563eb',acc:0},
+  {g:'m',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:2,outfit:'#2563eb',acc:0},
+  {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:3,outfit:'#2563eb',acc:0}];
 /* BUILD 256: asli avatar animation (Mohit: sirf shake nahi chahiye).
    Har anime avatar ke real frames hain: normal, aankh band (blink),
    sir left tilt, sir right tilt (baal bhi saath hilte hain). Frames
@@ -165,8 +181,9 @@ let _avPhase=0;
 function avatarSVG(a,size,_static,_seed){
   a=cleanAvatar(a||avatar);
   if(a.photo){let _h=0;const _p=String(a.photo);for(let i=0;i<_p.length;i+=97)_h=(_h*31+_p.charCodeAt(i))%600;return `<span class="dg-av-photo" style="animation-delay:-${(_h/100).toFixed(2)}s"><img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}></span>`} /* BUILD 315 har photo avatar ka alag phase, sab ek saath na hilein */
-  const s=((a.style%16)+16)%16;let _sh=s*137;if(_seed){const _ss=String(_seed);for(let i=0;i<_ss.length;i++)_sh=(_sh*31+_ss.charCodeAt(i))%700}const ph=(_sh%700)/100; /* BUILD 427 same-style players ek saath blink na karein */ /* BUILD 314 phase deterministic — list rebuild par blink/tilt jump band */
+  const s=((a.style%32)+32)%32;let _sh=s*137;if(_seed){const _ss=String(_seed);for(let i=0;i<_ss.length;i++)_sh=(_sh*31+_ss.charCodeAt(i))%700}const ph=(_sh%700)/100; /* BUILD 427 same-style players ek saath blink na karein */ /* BUILD 314 phase deterministic — list rebuild par blink/tilt jump band */
   if(_static)return `<span class="dg-av"><img class="avatar-photo" loading="lazy" decoding="async" src="assets/avatar-${s}.jpg" alt=""></span>`; /* BUILD 404 chat me 4 animated frame x200 msg = phone lag; chat static, player list animated waisa hi */
+  if(s>=16)return `<span class="dg-av"><img class="avatar-photo" loading="lazy" decoding="async" src="assets/avatar-${s}.jpg" alt=""></span>`;
   return `<span class="dg-av" data-frame="normal" data-phase="${ph}" style="--ph:-${ph}s">`
     +`<img class="avatar-photo dg-f-normal" src="assets/avatar-${s}.jpg" alt="">`
     +`<img class="avatar-photo dg-f-left" decoding="async" src="assets/avatar-${s}-left.jpg" alt="" aria-hidden="true">`
@@ -612,7 +629,7 @@ async function setAvatarPhoto(file){
 }
 {const inp=$('avatarPhotoInput');
  if(inp)inp.addEventListener('change',()=>{setAvatarPhoto(inp.files&&inp.files[0]);inp.value=''})}
-function randomAvatar(){let i=ri(AVATAR_STYLES.length);if(i===(cleanAvatar(avatar).style%AVATAR_STYLES.length))i=(i+1+ri(AVATAR_STYLES.length-1))%AVATAR_STYLES.length;applyAvatarStyle(i)}
+function randomAvatar(){const cur=cleanAvatar(avatar).style%AVATAR_STYLES.length;const cg=AVATAR_STYLES[cur].g;const pool=AVATAR_STYLES.map((st,i)=>i).filter(i=>AVATAR_STYLES[i].g!==cg);applyAvatarStyle(pool[ri(pool.length)])} /* Mohit: Random male-female-male-female alternate, lagatar same gender nahi */
 function ri(n){return Math.floor(Math.random()*n)}
 $('avatarRandom').onclick=randomAvatar;$('avatarRandom2').onclick=randomAvatar;
 function bindName(input){
@@ -6065,7 +6082,7 @@ document.addEventListener('visibilitychange',()=>{
   function move(e){
     const card=e.target.closest&&e.target.closest(
       '.home-popup,#screen-settings .card,.home-art-stage');
-    if(document.body.classList.contains('on-home'))sparkle(e.clientX,e.clientY);
+    if(document.body.classList.contains('on-home')&&!(e.target.closest&&e.target.closest('.home-popup,.modal-card,.menu-drawer,.card,button,input,select,textarea,a')))sparkle(e.clientX,e.clientY);
     if(!card||card.classList.contains('home-art-stage'))return;
     const r=card.getBoundingClientRect();
     const px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
