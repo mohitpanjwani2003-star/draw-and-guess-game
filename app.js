@@ -2296,7 +2296,7 @@ function hostOnData(conn,data){
           _cr.id=conn.peer;
         }
         if(data.name&&_nameLeaksWord(data.name))_cr._pendingProfile={name:String(data.name).slice(0,16),avatar:data.avatar};else{_cr.name=String(data.name||_cr.name).slice(0,16);delete _cr._pendingProfile} /* BUILD 477 purana deferred profile naye ko overwrite karta tha */
-        if(data.avatar)_cr.avatar=cleanAvatar(data.avatar);_cr.mic=!!data.mic;_cr.deafened=!!data.deafened;if(_vidOk(data.voiceId))_cr.voiceId=data.voiceId;if(data.sessionId)_cr.sessionId=String(data.sessionId).slice(0,64);if(data.instanceId)_cr.instanceId=String(data.instanceId).slice(0,64);[_oid,conn.peer].forEach(_id=>{[ _id,_id+'-drawer'].forEach(_k=>{if(graceTimers[_k]){clearTimeout(graceTimers[_k]);delete graceTimers[_k]}})}); /* BUILD 477 reclaim stale voice/session/grace */
+        clearTimeout(_cr._micTimer);clearTimeout(_cr._profTimer);if(data.avatar)_cr.avatar=cleanAvatar(data.avatar);_cr.mic=!!data.mic;_cr.deafened=!!data.deafened;_cr.voiceId=_vidOk(data.voiceId)?data.voiceId:''; /* BUILD488 queued timer/stale voiceId rejoin overwrite band */if(data.sessionId)_cr.sessionId=String(data.sessionId).slice(0,64);if(data.instanceId)_cr.instanceId=String(data.instanceId).slice(0,64);[_oid,conn.peer].forEach(_id=>{[ _id,_id+'-drawer'].forEach(_k=>{if(graceTimers[_k]){clearTimeout(graceTimers[_k]);delete graceTimers[_k]}})}); /* BUILD 477 reclaim stale voice/session/grace */
         const _crWasDisc=_cr.connected===false; /* BUILD 402 */
         _cr.connected=true;
         if(state.phase!=='lobby'&&state.phase!=='podium'&&!state.order.includes(conn.peer)&&!(state.drawnKeys||[]).includes(validCode))state.order.push(conn.peer); /* BUILD 400 reclaim existing row order me nahi -> turn miss */
@@ -2434,7 +2434,7 @@ function hostOnData(conn,data){
       if(data.sessionId)existing.sessionId=String(data.sessionId).slice(0,64);
       if(data.instanceId)existing.instanceId=String(data.instanceId).slice(0,64); /* BUILD 287 */
       const _wasDisconnected=existing.connected===false;
-      existing.mic=!!data.mic;existing.deafened=!!data.deafened; /* BUILD 423 */if(_vidOk(data.voiceId))existing.voiceId=data.voiceId;existing.connected=true;
+      clearTimeout(existing._micTimer);clearTimeout(existing._profTimer);existing.mic=!!data.mic;existing.deafened=!!data.deafened;existing.voiceId=_vidOk(data.voiceId)?data.voiceId:'';existing.connected=true; /* BUILD488 */
       guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();conn._playerId=conn.peer;
       /* BUILD 285: grace-reconnect player Round 1 ke order se bahar reh
          jata tha (order sirf connected ka bana tha) — mid-game wapas aaye
@@ -2526,7 +2526,7 @@ function hostOnData(conn,data){
   if(data.type==='guess')handleGuess(p,data.text,conn._mirror?conn:null);
   else if(data.type==='choose'){if(!conn._mirror)chooseWord(p,data.word)} /* BUILD482 mirror spectator host drawer ka word choose na kare */
   else if(data.type==='refreshWords'){if(!conn._mirror)refreshWords(p)} /* BUILD482 */
-  else if(data.type==='action'&&!conn._mirror&&state.drawerId===p.id&&state.phase==='drawing')applyAction(data.action,true); /* BUILD482 mirror canvas hijack band */
+  else if(data.type==='action'&&!conn._mirror&&state.drawerId===p.id&&state.phase==='drawing'&&(!state.endsAt||Date.now()<=state.endsAt+1000))applyAction(data.action,true); /* BUILD488 expiry ke baad canvas change band */ /* BUILD482 mirror canvas hijack band */
   else if(data.type==='request-actions'){const _ra=Date.now();if(p._reqActAt&&_ra-p._reqActAt<2000)return;p._reqActAt=_ra; /* BUILD 415 full-canvas resend spam throttle */ try{conn.send({type:'actions',actions:actions,seq:++actionsSeq, /* BUILD 413 same seq = guest dedupe heal drop kar deta tha, canvas hamesha desync */heal:!actions.length&&state&&state.phase==='drawing'})}catch(e){}} /* BUILD 411 sig mismatch wala guest hi full canvas maange */
   else if(data.type==='actions-sig-sync'&&!conn._mirror&&state.drawerId===p.id&&state.phase==='drawing'){if(data.sig!==_actionsSig(actions)){try{conn.send({type:'request-actions-sync'})}catch(e){}}} /* BUILD 411 guest drawer unchanged sig match = relay band */
   else if(data.type==='actions-sync'&&!conn._mirror&&!(state&&state._creatorReclaiming)&&state.drawerId===p.id&&state.phase==='drawing'&&Array.isArray(data.actions)){ /* BUILD482 mirror full-canvas replace band */
@@ -3544,7 +3544,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
     ((playerById(state.drawerId)||{}).connected===false||
      (oldHost&&state.drawerId===oldHost.id)));
   state.players.forEach(p=>{
-    if(p.id===myId){p.host=true;p.connected=true;p.mic=false;p.deafened=false} /* BUILD 261: cleanupVoice ke baad stale mic badge nahi */
+    if(p.id===myId){p.host=true;p.connected=true;p.mic=false;p.deafened=false;p.voiceId=''} /* BUILD488 dead guest peer id */ /* BUILD 261: cleanupVoice ke baad stale mic badge nahi */
     else if(p.host){p.host=false;p.connected=false}
     else p.connected=false; // baaki naye host se reconnect karke true honge
   });
