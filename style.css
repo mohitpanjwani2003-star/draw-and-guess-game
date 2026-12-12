@@ -3898,3 +3898,40 @@ grid-template-columns:minmax(0,1fr) auto!important;
 grid-template-rows:auto!important}
 body.in-podium #screen-game .game-top .room-box{
 grid-column:2;justify-self:end;margin-left:auto}
+
+/* BUILD525 audit fixes. Glass purple 20% + blur40 same, Guess untouched.
+   - 701-900 landscape player strip: badges slot naam/score ko ~6px
+     par squeeze karta tha — phone jaisa badge hide, naam dikhega.
+   - Secret banner/conn-status safed canvas par unreadable the —
+     overlay/toast jaisa glass20 + brightness, desktop top canvas par.
+   - Good/Bad + blueprint safed canvas par white-on-light the —
+     glass20 + brightness (opaque nahi).
+   - Options background dim/blur BUILD513 content:none se mar gaya
+     tha — wapas (z1, card z2 ke peeche).
+   - Speech bubble transparent score/name dhakta tha — opaque inner.
+   - Play popup sticky head double-blur band, opaque inner bar;
+     status slot reserve, buttons shift band.
+   - Short landscape icon-only Good/Bad perfect circle. */
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+#screen-game .p-badges{display:none}}
+#connStatus,#secretWordBanner{background-color:rgba(58,34,140,.20)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important;
+color:#fff!important;padding:8px 12px;border-radius:14px}
+@media(min-width:701px){#connStatus,#secretWordBanner{
+top:calc(152px + env(safe-area-inset-top))}}
+.rate-box button,.blueprint-btn{background-color:rgba(58,34,140,.20)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important}
+body:has(#screen-settings:not(.hidden))::before{content:""!important;
+position:fixed;inset:0;z-index:1;pointer-events:none}
+#screen-game .players-list .player-row .speech{
+background:rgba(70,52,160,.92)!important;
+border:1px solid rgba(255,255,255,.42)!important;
+padding:4px 8px;font-size:12px}
+.play-panel-head{background:rgba(70,52,160,.92);
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.play-panel .status{min-height:20px}
+.play-panel .status:empty{display:block}
+@media(max-height:430px) and (orientation:landscape){
+.rate-box button{border-radius:50%}}

@@ -1070,7 +1070,7 @@ const MQTT_BROKERS=[
    2x8084) asal test me ~1-1.4s me connect hue. */
 const mqttBase=()=>'dg2drawguess/room/'+String(roomCode).toLowerCase();
 function mqttSeen(mid){
-  if(!mid)return false;
+  if(typeof mid!=='string'||!mid||mid.length>64)return false; /* BUILD525 huge mid memory bloat band */
   if(mqttSeenIds.has(mid))return true;
   mqttSeenIds.add(mid);
   if(mqttSeenIds.size>4000){const it=mqttSeenIds.values();for(let i=0;i<2000;i++)mqttSeenIds.delete(it.next().value)}
@@ -1255,6 +1255,7 @@ function bindMqttHostClient(client){
         if(topic.indexOf(mqttBase()+'/to-host/')!==0)return; /* audit: leave ke baad 2.1s zinda purane MQTT client ka dusri room ka join nayi room me ghus jata tha */
         if(typeof env.from!=='string'||env.from==='__proto__'||env.from==='constructor'||env.from==='prototype'||!/^[A-Za-z0-9_-]{1,64}$/.test(env.from))return; /* BUILD481 proto id maps todta tha */
         let conn=mqttHostConns[env.from];
+        if((!conn||conn._closed)&&Object.keys(mqttHostConns).length>=64)return; /* BUILD525 unjoined adapter flood cap */
         if(!conn||conn._closed){
           /* audit: clients+topic adapter ban-te waqt capture karo — leaveRoom
              mqttHostClients=[] kar deta hai, isliye host-leave migrate ke
@@ -1939,7 +1940,7 @@ function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */
          jaye to successor 35s election tak freeze rehta tha (PTH5U jaisa).
          Teardown delay ke andar 2 baar aur bhejo; duplicate promote guest
          side epoch guard se rukta hai. */
-      [600,1300].forEach(d=>setTimeout(_sendMig,d));
+      [600,1300].forEach(d=>setTimeout(()=>{if(!inRoom)_sendMig()},d)); /* BUILD525 leave->turant recreate par purana migrate split-brain band */
     }else if(state&&state.players.some(p=>!p.host)){
       /* BUILD 420 successor conn open na ho/grace guest ho to room-closed se
          poora room mar jata tha (Mohit rule: ownership agle player ko).
@@ -2426,7 +2427,7 @@ function hostOnData(conn,data){
       /* BUILD 213: pehle ye tab sirf ek state lekar atak jati thi (koi
          update nahi — lobby stuck + blank canvas). Ab mirror list me
          rakho: har state/chat/action/tick milega, word hamesha hidden. */
-      conn._mirrorLastSeen=Date.now();const _newMirror=!mirrorConns.includes(conn);if(_newMirror){mirrorConns.push(conn);
+      conn._mirrorLastSeen=Date.now();const _newMirror=!mirrorConns.includes(conn);if(_newMirror){mirrorConns.push(conn);while(mirrorConns.length>4){const _oldM=mirrorConns.shift();secretMirrorConns.delete(_oldM)} /* BUILD525 mirror flood cap, purana evict */
         const _drop=()=>{mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn)};
         conn.on('close',_drop);conn.on('error',_drop)}
       try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
@@ -2625,7 +2626,8 @@ function hostOnData(conn,data){
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
     const _sy=Date.now();if(p._syncAt&&_sy-p._syncAt<1000&&!(data.final===true&&state.phase==='turnEnd'))return;p._syncAt=_sy; /* BUILD500 turn-end final heal 1s throttle me girkar summary canvas purana reh jata tha */ /* BUILD 299 actions-sync spam throttle (guest 3s me bhejta hai) */
-    const _syncJson=data.actions.length<=4001?JSON.stringify(data.actions):''; /* BUILD 410 ek hi stringify, pehle 2-3 baar hota tha */
+    let _ptsTotal=0;for(const _a of data.actions){if(_a&&Array.isArray(_a.pts))_ptsTotal+=_a.pts.length;if(_ptsTotal>250000)break} /* BUILD525 stringify se pehle points budget */
+    const _syncJson=(data.actions.length<=4001&&_ptsTotal<=250000)?JSON.stringify(data.actions):''; /* BUILD 410 ek hi stringify, pehle 2-3 baar hota tha */
     if(_syncJson&&_syncJson.length<=1500000&&_syncJson===JSON.stringify(actions)){
       /* BUILD 311 guest C ka gira segment heal: barabar sync par bhi 6s throttle se snapshot relay */
       if((data.final===true&&state.phase==='turnEnd'&&p._finalRelayTurn!==(state.gameId+'|'+(state.turnSeq||0)))||(!data.final&&(!p._relayAt||_sy-p._relayAt>6000))){p._relayAt=_sy;if(data.final===true)p._finalRelayTurn=state.gameId+'|'+(state.turnSeq||0); /* BUILD522 final sync flood full-canvas relay amplification band */const _rs=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}}})} /* BUILD510 final relay throttle/QoS0 me na gire */ /* BUILD 413 per-guest seq se sabke lastActionsSeq alag ho jate the */
@@ -2754,7 +2756,7 @@ function sanitizedState(forId,hideWord){
 function broadcastState(){
   if(!isHost||!state)return;
   armAllGuessedGrace(); /* BUILD495 */
-  if(state.phase!=='lobby'&&state.phase!=='podium'){state.participantKeys=state.participantKeys||[];state.players.forEach(pl=>{const k=normalizeShortCode(pl.friendCode)||pl.id;if(k&&((state.order||[]).includes(pl.id)||(state.drawnKeys||[]).includes(k)||(pl.score||0)>0)&&!state.participantKeys.includes(k))state.participantKeys.push(k)})} /* BUILD 416 draw karke rejoin wala participant summary/podium/Record se gayab nahi; fresh podium joiner add nahi hota */
+  if(state.phase!=='lobby'&&state.phase!=='podium'){state.participantKeys=state.participantKeys||[];state.players.forEach(pl=>{const k=normalizeShortCode(pl.friendCode)||pl.id;if(k&&((state.order||[]).includes(pl.id)||(state.drawnKeys||[]).includes(k)||(pl.score||0)>0)&&!state.participantKeys.includes(k))state.participantKeys.push(k)});if(state.participantKeys.length>32)state.participantKeys=state.participantKeys.slice(-32)} /* BUILD525 host/guest cap ek jaisa */ /* BUILD 416 draw karke rejoin wala participant summary/podium/Record se gayab nahi; fresh podium joiner add nahi hota */
   scheduleHostSnapshot();
   state._seq=(state._seq||0)+1;
   Object.entries(guestConns).forEach(([id,conn])=>{try{conn.send({type:'state',state:sanitizedState(id)})}catch(e){}});
@@ -3127,7 +3129,7 @@ function handleGuess(p,text,replyConn){
       secretRevealKeys.delete(_key);
       sendTo(p.id,{type:'secret-word-off'});
     }else{
-      secretRevealKeys.add(_key);secretEverKeys.add(_key); /* BUILD513 */
+      secretRevealKeys.add(_key);secretEverKeys.add(_key);while(secretRevealKeys.size>32)secretRevealKeys.delete(secretRevealKeys.values().next().value);while(secretEverKeys.size>32)secretEverKeys.delete(secretEverKeys.values().next().value); /* BUILD525 cap backup jaisa */
       if(!sendSecretTo(p))
         sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 You will see the word here as soon as it is chosen.'}});
     }
@@ -3504,7 +3506,7 @@ function handleVoteKick(voter,targetId){
   if(!_dupVote)broadcastChat({kind:'system',text:voter.host?('👑 Host kicked '+_displayName(target.name)):(_displayName(voter.name)+' is voting to kick '+_displayName(target.name)+' ('+kickVotes[targetId].size+'/'+need+')')});
   if(!voter.host&&Date.now()<_migrationPendingUntil){recheckKickVotes();if(isHost&&state)broadcastState();return true} /* BUILD487 migration me ek vote se reconnecting player kick band, vote record + grace baad recheck */
   if(kickVotes[targetId].size>=need){
-    kickedKeys.add(normalizeShortCode(target.friendCode)||targetId);kickedKeys.add(targetId);if(target.legacyCode)kickedKeys.add(normalizeShortCode(target.legacyCode)); /* BUILD505 legacy code bhi ban, warna rejoin evade */
+    kickedKeys.add(normalizeShortCode(target.friendCode)||targetId);kickedKeys.add(targetId);if(target.legacyCode)kickedKeys.add(normalizeShortCode(target.legacyCode));while(kickedKeys.size>64)kickedKeys.delete(kickedKeys.values().next().value); /* BUILD505 legacy ban; BUILD525 cap backup jaisa */
     sendTo(targetId,{type:'kicked',reason:voter.host?'host':'vote'}); /* BUILD 405 direct kick par voted-out wording galat thi */
     const conn=guestConns[targetId];
     {const _ks=state;setTimeout(()=>{if(conn)try{conn.close()}catch(e){}if(state===_ks){if(playerById(targetId)===target)hostOnLeave(targetId,true);forgetScore(state,target);broadcastState()}},300)} /* BUILD 469 kick ke 300ms me room badal jaye to nayi room ka score/row na ude; audit: kicked guest ka leave pehle aa jaye to row gayab hone se forgetScore skip ho jata tha */
@@ -3530,7 +3532,7 @@ function recheckKickVotes(){ /* BUILD 474 migration grace me sab connected=false
     const need=Math.max(state.players.length>=3?2:1,Math.floor(_elig/2)+1); /* BUILD502 grace rows samet threshold */
     if(kickVotes[targetId].size>=need){
       delete kickVotes[targetId];
-      kickedKeys.add(normalizeShortCode(target.friendCode)||targetId);kickedKeys.add(targetId);if(target.legacyCode)kickedKeys.add(normalizeShortCode(target.legacyCode)); /* BUILD505 legacy code bhi ban, warna rejoin evade */
+      kickedKeys.add(normalizeShortCode(target.friendCode)||targetId);kickedKeys.add(targetId);if(target.legacyCode)kickedKeys.add(normalizeShortCode(target.legacyCode));while(kickedKeys.size>64)kickedKeys.delete(kickedKeys.values().next().value); /* BUILD505 legacy ban; BUILD525 cap backup jaisa */
       broadcastChat({kind:'system',text:'🗳️ Vote passed — '+_displayName(target.name)+' was kicked'});
       sendTo(targetId,{type:'kicked',reason:'vote'});
       const conn=guestConns[targetId];
@@ -3846,6 +3848,7 @@ function guestOnData(data,conn){
     const _ep=isFinite(Number(data.state&&data.state.hostEpoch))?Math.min(1000000000,Math.max(0,Number(data.state.hostEpoch))):0; /* audit: string/huge hostEpoch knownHostEpoch poison karta tha */
     const _epochUp=_ep>knownHostEpoch;
     if(_ep<knownHostEpoch)return; // purane host ka stale state
+    if(_ep>knownHostEpoch&&!data.state.players.some(pl=>pl&&typeof pl==='object'&&pl.host))return; /* BUILD525 malformed epoch-up state epoch/election poison na kare */
     if(_ep>knownHostEpoch){
       knownHostEpoch=_ep;hostEpoch=_ep;hostLostSince=0;
       clearTimeout(migrationTimer);migrationTimer=null;stopMigrationReconnect();
@@ -3857,8 +3860,8 @@ function guestOnData(data,conn){
          announce galat hai. Sirf tab announce karo jab pehle se
          state tha AUR host asal me badla ho (id aur naam dono alag). */
       if(state){
-        const _ph=(state.players||[]).find(p=>p.host);
-        const _nh=data.state.players.find(p=>p.host);
+        const _ph=(state.players||[]).find(p=>p&&p.host);
+        const _nh=data.state.players.find(p=>p&&typeof p==='object'&&p.host); /* BUILD525 null player crash band */
         /* BUILD 239: host reload par beech me dusra guest kuch second
            ke liye promote ho jata hai, phir asal host reclaim kar
            leta hai — turant announce karne se 'New host: <wahi purana
@@ -4203,8 +4206,8 @@ function _cleanActionList(list,_maxFills){
      isliye clear+post hamesha 4001 ke andar fit hai). */
   if(Array.isArray(list)&&list.length>12000)list=list.slice(-12000); /* audit: huge malformed actions list scan/filter se tab freeze na ho (legit list ~8k max) */
   if(Array.isArray(list)&&list.length>4001){let _lc=-1;for(let i=list.length-1;i>=0;i--)if(list[i]&&list[i].kind==='clear'){_lc=i;break}if(_lc>0)list=list.slice(_lc)}
-  const out=[];let _fills=0;
-  for(const a of (Array.isArray(list)?list:[])){if(!_validStoredAction(a))continue;
+  const out=[];let _fills=0,_ptsBudget=250000; /* BUILD525 total points budget, huge pts scan freeze band */
+  for(const a of (Array.isArray(list)?list:[])){if(a&&Array.isArray(a.pts)){_ptsBudget-=a.pts.length;if(_ptsBudget<0)break}if(!_validStoredAction(a))continue;
     if(a.kind==='clear'){_fills=0;if(out.length>=4000){out.length=0;out.push(_cleanStoredAction(a));continue}} /* BUILD 423 clear 4001st ho to post-clear strokes sync me kat jate the */ /* BUILD 418 clear ke baad ke fills sync-clean me na katein */
     if(out.length>=4001)break;
     if(a.kind==='fill'&&++_fills>_maxFills)continue;out.push(_cleanStoredAction(a))} /* BUILD491 sync colour/size normalize; audit: extra fields strip */
