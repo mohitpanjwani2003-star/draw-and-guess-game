@@ -6672,3 +6672,96 @@ and (max-width:700px){
 body.test-mode:not(.in-lobby) #screen-game{
 height:calc(100svh - 108px - (100vw - 600px)*.14
 - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}}
+
+/* BUILD579 layout audit definite fixes (post-BUILD578 actual-element cascade).
+   Glass purple 20% + blur40 barkarar, Guess bar bilkul untouched,
+   Players/Chat height auto, avatar perfect circle, toolbar order
+   colours>tools>brush waisa hi. Sab ramp, endpoints asal.
+   1) BUILD578 rate endpoint galat tha: #screen-game wala pill/
+      padding6/min-width0 rule sirf <=700 hai, >=801 asal radius12/
+      padding-block0/min-width44 hai. 701-800 flat pill rakhne se
+      W800->801 par corner pill->12, padding 6->0, min-width 0->44
+      jump tha. BUILD577 wala interpolating ramp wapas.
+   2) Lobby status font landscape H561-640 W901+: BUILD578 ramp
+      W1000 par H560->561 me 11->16 jump banata tha, aur W>1000
+      par bhi asal inherited 16 se wahi jump tha. Ab height factor
+      se 11->16 (H640 par 16, H641 inherited 16 waisa hi), width
+      901-1000 me purani curve se blend.
+   3) Lobby status font landscape H641-720 W701-900: purana ramp
+      H720 par 16 karke H721 par asal 11+(W-700)*.05 (W760 par
+      14) par girta tha. Ab target wahi asal H721 value hai.
+   4) Joining h2/status default margin/font: compact band
+      (portrait W<=700/H<=749, landscape H<=560) me margin0/
+      font19/13 tha, bahar default h2 24px+margin~20 aur status
+      16px+margin16/min-height20 ek step me aa jata tha (padding/
+      Cancel ramp the, ye nahi). Portrait W701-800/H750-850 aur
+      landscape H561-640 me ek hi factor se ramp, gap 5->7 saath.
+   5) Settings card padding H760->761: W431-700 par 14->16 aur
+      W701-800 par width-ramp ke bawjud ~14->16 jump tha.
+      H761-840 ramp, W800/H840 par 16 endpoint waisa hi. */
+/* 1) rate asal endpoint ramp wapas */
+@media(min-width:701px) and (max-width:800px) and (min-height:431px){
+#screen-game .canvas-wrap .rate-box button{
+border-radius:calc(21px - (100vw - 700px)*.09)}}
+@media(min-width:701px) and (max-width:800px) and (min-height:481px){
+#screen-game .canvas-wrap .rate-box button{
+padding-block:calc(6px - (100vw - 700px)*.06);
+min-width:calc((100vw - 700px)*.44)}}
+@media(min-width:701px) and (max-width:800px)
+and (min-height:431px) and (max-height:480px){
+#screen-game .canvas-wrap .rate-box button{
+padding-block:calc(6px*var(--rf)
+*(1 - (100vw - 700px)/100px))!important;
+min-width:calc(34px*(1 - var(--rf)*var(--rf))
++ (44px - 34px*(1 - var(--rf)*var(--rf)))
+*((100vw - 700px)/100px))!important}}
+/* 2) lobby status font W901+ H561-640 2D ramp */
+@media(orientation:landscape) and (min-width:901px)
+and (min-height:561px) and (max-height:640px){
+#lobbyPanel .lobby-actions .status{
+--st:calc(11px + (100svh - 560px)*.03125);
+--tg:calc(11px + (100svh - 560px)*.0625);
+font-size:calc(var(--st) + (var(--tg) - var(--st))
+*clamp(0,calc((100vw - 900px)/100px),1))}}
+/* 3) lobby status font H641-720 asal target */
+@media(orientation:landscape) and (min-width:701px)
+and (max-width:900px) and (min-height:641px)
+and (max-height:720px){
+#lobbyPanel .lobby-actions .status{
+--sb:min(calc(11px + (100vw - 700px)*.025),13.5px);
+--st2:min(calc(11px + (100vw - 700px)*.05),16px);
+font-size:calc(var(--sb) + (var(--st2) - var(--sb))
+*((100svh - 640px)/80px))}}
+/* 4) joining h2/status/gap factor ramp */
+@media(orientation:portrait) and (max-width:800px){
+#joiningPanel{--jf:max(clamp(0,calc((100vw - 700px)/100px),1),
+clamp(0,calc((100svh - 749px)/101px),1));
+gap:calc(5px + 2px*var(--jf))}
+#joiningPanel h2{margin-block:calc(19.92px*var(--jf));
+font-size:calc(19px + 5px*var(--jf));
+line-height:calc(1.15 + .05*var(--jf))}
+#joiningPanel .status{margin-block:calc(16px*var(--jf));
+min-height:calc(20px*var(--jf));
+font-size:calc(13px + 3px*var(--jf));
+line-height:calc(1.3 - .1*var(--jf))}}
+@media(orientation:landscape) and (min-height:561px)
+and (max-height:640px){
+#joiningPanel{--jf:calc((100svh - 560px)/80px);
+gap:calc(5px + 2px*var(--jf))}
+#joiningPanel h2{margin-block:calc(19.92px*var(--jf));
+font-size:calc(19px + 5px*var(--jf));
+line-height:calc(1.15 + .05*var(--jf))}
+#joiningPanel .status{margin-block:calc(16px*var(--jf));
+min-height:calc(20px*var(--jf));
+font-size:calc(13px + 3px*var(--jf));
+line-height:calc(1.3 - .1*var(--jf))}}
+/* 5) settings card padding H761-840 ramp */
+@media(min-width:431px) and (max-width:700px)
+and (min-height:761px) and (max-height:840px){
+#screen-settings .card{
+padding:calc(14px + (100svh - 760px)*.025)!important}}
+@media(min-width:701px) and (max-width:800px)
+and (min-height:761px) and (max-height:840px){
+#screen-settings .card{
+padding:calc(14px + 2px*max(calc((100vw - 700px)/100px),
+calc((100svh - 760px)/80px)))!important}}
