@@ -2286,9 +2286,10 @@ function hostOnData(conn,data){
   if(!state||!data||(conn&&conn._dgStale))return; /* audit: leave/promote ke baad delayed-close purani conn ka data nayi room/host state me na ghuse (send phir bhi chalega, migrate resend ke liye) */
   if(data.type!=='join'&&(kickedKeys.has(conn._playerId)||kickedKeys.has(conn.peer))){const _kn=Date.now();if(!conn._kickReplyAt||_kn-conn._kickReplyAt>3000){conn._kickReplyAt=_kn;try{conn.send({type:'kicked'})}catch(e){}}return} /* BUILD491 kicked ping silent drop se split-room host band */ /* BUILD 476 kick ke 300ms me guess/draw/chat band */
   lastSeenAt[conn._playerId||conn.peer]=Date.now();if(conn._mirror)conn._mirrorLastSeen=Date.now(); /* BUILD493 dead mirror prune ke liye */
+  const _curConn0=conn._playerId?guestConns[conn._playerId]:null;const _staleConn=!!(_curConn0&&_curConn0!==conn&&_curConn0.open&&!_curConn0._closed); /* BUILD522 delayed purani transport ka leave/ping reconnected player ko na mare */
   if(data.type==='ping'){ /* BUILD 291: wapas aaya player ping karta raha par 60s grace timer use kick kar deta tha, lobby freeze */
     const _pp=playerById(conn._playerId||conn.peer);
-    if(_pp&&!_pp.host&&!conn._mirror&&_pp.connected===false){
+    if(_pp&&!_pp.host&&!conn._mirror&&!_staleConn&&_pp.connected===false){
       if(!revivePlayer(_pp)){try{conn.send({type:'rejected',reason:'Room is full'})}catch(e){}return} /* BUILD 312 9th player revive band */
       guestConns[_pp.id]=conn;conn._playerId=_pp.id;
       if(graceTimers[_pp.id]){clearTimeout(graceTimers[_pp.id]);delete graceTimers[_pp.id]}
@@ -2301,7 +2302,7 @@ function hostOnData(conn,data){
     /* audit: mic/deafen toggle ka ek message gir jaye to badge hamesha stale rehta tha
        aur dusre guests voiceIn prune kar dete the — heartbeat ping se self-heal.
        Mirror ping host badge hijack na kare, purane guest ke ping me field hi nahi hoga. */
-    if(_pp&&!_pp.host&&!conn._mirror&&typeof data.mic==='boolean'){
+    if(_pp&&!_pp.host&&!conn._mirror&&!_staleConn&&typeof data.mic==='boolean'){
       const _pvid=_vidOk(data.voiceId)?data.voiceId:_pp.voiceId;
       if(_pp.mic!==data.mic||_pp.deafened!==!!data.deafened||_pp.voiceId!==_pvid){
         _pp.mic=data.mic;_pp.deafened=!!data.deafened;_pp.voiceId=_pvid;clearTimeout(_pp._badgeTimer);_pp._badgeTimer=setTimeout(()=>{if(state&&playerById(_pp.id)===_pp)broadcastState()},800)}} /* BUILD509 ping badge spam full-state broadcast band */
@@ -2313,11 +2314,11 @@ function hostOnData(conn,data){
      tab 'Players 0/8' khali lobby me atak jate the. */
   if(conn._mirror&&(data.type==='leave'||data.type==='tab-closing')){
     mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn);return}
-  if(data.type==='leave'){if(conn._playerId)hostOnLeave(conn._playerId,true);return} /* BUILD478 impersonation */ /* BUILD 285 adopted conn leave ghost fix */
+  if(data.type==='leave'){if(conn._playerId&&!_staleConn)hostOnLeave(conn._playerId,!(state&&state._creatorReclaiming));return} /* BUILD522 reclaim freeze me leave sirf disconnect, snapshot rollback se resurrect band */ /* BUILD478 impersonation */ /* BUILD 285 adopted conn leave ghost fix */
   /* BUILD 207: guest tab band/refresh — player turant list se hide
      (connected=false) lekin grace/score/rejoin waisa hi. Pehle host
      ko 30s heartbeat tak pata nahi chalta tha, ghost dikhta tha. */
-  if(data.type==='tab-closing'){if(conn._playerId)hostOnLeave(conn._playerId);return}
+  if(data.type==='tab-closing'){if(conn._playerId&&!_staleConn)hostOnLeave(conn._playerId);return}
   if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
   if(data.type==='join'){
     const _jn=Date.now();if(conn._lastJoinAt&&_jn-conn._lastJoinAt<900&&conn._playerId)return;conn._lastJoinAt=_jn; /* BUILD513 join-resend flood: har join full broadcast+canvas bhejta tha */
@@ -2412,6 +2413,7 @@ function hostOnData(conn,data){
       /* BUILD 420 timed demote hata diya: creator promote hue bina purana host demote hokar room orphan kar deta tha. Demote ab creator ke higher-epoch heartbeat (handleHostHeartbeat) se hoga. */
       return;
     }
+    if(state._creatorReclaiming&&creatorMigratePayload)return; /* BUILD522 freeze me naya join snapshot rollback se row kho deta tha; join-resend promote/timeout ke baad chalega */
     if(validCode&&_hostRow&&normalizeShortCode(_hostRow.friendCode)===validCode){
       conn._playerId=_hostRow.id;conn._mirror=true;
       try{conn.send({type:'joined'})}catch(e){}
@@ -2423,10 +2425,11 @@ function hostOnData(conn,data){
       /* BUILD 213: pehle ye tab sirf ek state lekar atak jati thi (koi
          update nahi — lobby stuck + blank canvas). Ab mirror list me
          rakho: har state/chat/action/tick milega, word hamesha hidden. */
-      conn._mirrorLastSeen=Date.now();if(!mirrorConns.includes(conn)){mirrorConns.push(conn);
+      conn._mirrorLastSeen=Date.now();const _newMirror=!mirrorConns.includes(conn);if(_newMirror){mirrorConns.push(conn);
         const _drop=()=>{mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn)};
         conn.on('close',_drop);conn.on('error',_drop)}
       try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
+      if(_newMirror)broadcastState(); /* BUILD522 naya mirror full host-backup turant paye, host turant mare to word/custom/secret na khoye */
       return;
     }
     /* DEDUPE by UID + session identity: a refresh/rejoin must reclaim the
@@ -2624,7 +2627,7 @@ function hostOnData(conn,data){
     const _syncJson=data.actions.length<=4001?JSON.stringify(data.actions):''; /* BUILD 410 ek hi stringify, pehle 2-3 baar hota tha */
     if(_syncJson&&_syncJson.length<=1500000&&_syncJson===JSON.stringify(actions)){
       /* BUILD 311 guest C ka gira segment heal: barabar sync par bhi 6s throttle se snapshot relay */
-      if(data.final===true&&state.phase==='turnEnd'||!p._relayAt||_sy-p._relayAt>6000){p._relayAt=_sy;const _rs=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}}})} /* BUILD510 final relay throttle/QoS0 me na gire */ /* BUILD 413 per-guest seq se sabke lastActionsSeq alag ho jate the */
+      if((data.final===true&&state.phase==='turnEnd'&&p._finalRelayTurn!==(state.gameId+'|'+(state.turnSeq||0)))||(!data.final&&(!p._relayAt||_sy-p._relayAt>6000))){p._relayAt=_sy;if(data.final===true)p._finalRelayTurn=state.gameId+'|'+(state.turnSeq||0); /* BUILD522 final sync flood full-canvas relay amplification band */const _rs=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}}})} /* BUILD510 final relay throttle/QoS0 me na gire */ /* BUILD 413 per-guest seq se sabke lastActionsSeq alag ho jate the */
     }
     else if(state.phase==='turnEnd'&&!(data.final===true&&p._finalSyncTurn!==(state.gameId+'|'+(state.turnSeq||0)))){return} /* BUILD513 summary me canvas replace sirf ek final heal, baar-baar text/erase band */
     else if(_syncJson&&_syncJson.length<=1500000){if(state.phase==='turnEnd')p._finalSyncTurn=state.gameId+'|'+(state.turnSeq||0); /* BUILD513 */ /* BUILD 294: unbounded actions-sync relay band */
@@ -2636,14 +2639,14 @@ function hostOnData(conn,data){
     }
   }
   else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
-  else if(data.type==='deafen'){if(conn._mirror)return;const _df=!!data.on;if(p.deafened!==_df){p.deafened=_df;clearTimeout(p._badgeTimer);p._badgeTimer=setTimeout(()=>{if(state&&playerById(p.id)===p)broadcastState()},800)}} /* BUILD509 deafen spam coalesce */ /* BUILD 423 deafen badge sabko sync */
-  else if(data.type==='mic'){if(conn._mirror)return; /* BUILD 406 mirror tab host mic badge hijack band */ const _mic=!!data.on,_vid=_vidOk(data.voiceId)?data.voiceId:p.voiceId; /* BUILD 291: voiceId uncapped + spam par har baar full broadcast */
+  else if(data.type==='deafen'){if(conn._mirror||(state&&state._creatorReclaiming))return; /* BUILD522 freeze rollback band */const _df=!!data.on;if(p.deafened!==_df){p.deafened=_df;clearTimeout(p._badgeTimer);p._badgeTimer=setTimeout(()=>{if(state&&playerById(p.id)===p)broadcastState()},800)}} /* BUILD509 deafen spam coalesce */ /* BUILD 423 deafen badge sabko sync */
+  else if(data.type==='mic'){if(conn._mirror||(state&&state._creatorReclaiming))return; /* BUILD522 */ /* BUILD 406 mirror tab host mic badge hijack band */ const _mic=!!data.on,_vid=_vidOk(data.voiceId)?data.voiceId:p.voiceId; /* BUILD 291: voiceId uncapped + spam par har baar full broadcast */
     clearTimeout(p._micTimer); /* BUILD 477 voiceId badalne par purana queued mic-off naye mic-on ko band karta tha */
     if(p.mic!==_mic||p.voiceId!==_vid){const _mn=Date.now();
-      if(p._micAt&&_mn-p._micAt<800&&p.voiceId===_vid){ /* BUILD 312 throttle par drop nahi, latest state queue — badge stale rehta tha */
-        clearTimeout(p._micTimer);p._micTimer=setTimeout(()=>{if(state&&playerById(p.id)===p&&p.mic!==_mic){p._micAt=Date.now();p.mic=_mic;broadcastState()}},850);return}
+      if(p._micAt&&_mn-p._micAt<800){ /* BUILD522 voiceId badal-badal kar throttle bypass band */ /* BUILD 312 throttle par drop nahi, latest state queue — badge stale rehta tha */
+        clearTimeout(p._micTimer);p._micTimer=setTimeout(()=>{if(state&&playerById(p.id)===p&&(p.mic!==_mic||p.voiceId!==_vid)){p._micAt=Date.now();p.mic=_mic;p.voiceId=_vid;broadcastState()}},850);return}
       p._micAt=_mn;p.mic=_mic;p.voiceId=_vid;broadcastState()}} /* BUILD 294 mic toggle spam */
-  else if(data.type==='profile'){if(conn._mirror)return; /* BUILD498 mirror tab host profile badalna band */ const _now2=Date.now();
+  else if(data.type==='profile'){if(conn._mirror||(state&&state._creatorReclaiming))return; /* BUILD522 ping/profile resync baad me self-heal */ /* BUILD498 mirror tab host profile badalna band */ const _now2=Date.now();
     const _applyProf=()=>{if(!state||playerById(p.id)!==p)return;p._profAt=Date.now();
       if((state.phase==='choosing'||state.phase==='drawing')&&(p.id===state.drawerId||state.guessed.includes(p.id)||_isEverSecret(p,p.friendCode||p.id)||_nameLeaksWord(data.name))){p._pendingProfile= /* BUILD513 off ke baad photo/name leak band */{name:String(data.name||'').slice(0,16),avatar:cleanAvatar(data.avatar)} /* BUILD505 raw bada avatar host state/snapshot me na ghuse */;return} /* BUILD500 12345 holder rename/avatar se hint leak band, drawer/guessed jaisa defer */ /* BUILD 317/392 rename hint-leak defer */
       const _n=String(data.name||'').replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim().slice(0,16);if(_n)p.name=_n;delete p._pendingProfile; /* BUILD 477 */if(data.avatar)p.avatar=cleanAvatar(data.avatar);broadcastState()};
@@ -2789,23 +2792,29 @@ function secretPayload(){
     return{type:'secret-word',choices:state.choices.slice(),gameId:state.gameId||null,turnSeq:state.turnSeq||0};
   return null;
 }
+let _sendingSecretHolders=false;
 function sendSecretTo(pl,conn){
   const m=secretPayload();if(!m||!pl)return false;
-  secretEverKeys.add(pl.friendCode||pl.id); /* BUILD513 word dekh liya to off ke baad bhi leak band */
-  sendTo(pl.id,m,conn);return true;
+  const _ek=pl.friendCode||pl.id,_newEver=!secretEverKeys.has(_ek);
+  secretEverKeys.add(_ek); /* BUILD513 word dekh liya to off ke baad bhi leak band */
+  sendTo(pl.id,m,conn);
+  if(_newEver&&isHost&&state&&!_sendingSecretHolders)broadcastState(); /* BUILD522 ever-key successor backup me turant, host mare to leak-protection na khoye */
+  return true;
 }
 function handleSecretOff(p,conn){
   if(!p)return;
-  if(conn){secretMirrorConns.delete(conn);sendTo(p.id,{type:'secret-word-off'},conn);return}
-  secretRevealKeys.delete(p.friendCode||p.id);
-  sendTo(p.id,{type:'secret-word-off'});if(isHost&&state)broadcastState(); /* BUILD 472 successor backup fresh */
+  if(conn){const _was=secretMirrorConns.delete(conn);sendTo(p.id,{type:'secret-word-off'},conn);if(_was&&isHost&&state)broadcastState();return} /* BUILD522 mirror off backup fresh, flood par broadcast band */
+  const _had=secretRevealKeys.delete(p.friendCode||p.id);
+  sendTo(p.id,{type:'secret-word-off'});if(_had&&isHost&&state)broadcastState(); /* BUILD522 holder na ho to secret-off flood full-state broadcast amplification band */
 }
 function sendSecretToHolders(){
   if(!state)return;
+  const _everBefore=secretEverKeys.size;_sendingSecretHolders=true;
   state.players.forEach(pl=>{
     if(pl.id!==state.drawerId&&secretRevealKeys.has(pl.friendCode||pl.id))sendSecretTo(pl); /* BUILD 415 drawer ko apna secret banner nahi */
   });
   secretMirrorConns.forEach(c=>{const m=secretPayload();if(m){const _h=state.players.find(x=>x.host);if(_h)secretEverKeys.add(_h.friendCode||_h.id);try{c.send(m)}catch(e){}}}); /* BUILD517 mirror holder ever-secret har turn refresh, primary tab leak band */
+  _sendingSecretHolders=false;if(secretEverKeys.size!==_everBefore&&isHost)broadcastState(); /* BUILD522 ever-key backup turant fresh */
 }
 function validateCustomWords(raw,customOnly){
   raw=String(raw||'');
@@ -5529,7 +5538,7 @@ function showBubble(playerId,text){
 function hintHTML(s){
   if(s.phase==='turnEnd')return 'Next turn soon…'; /* BUILD 281: word sirf overlay me, header duplicate nahi */
   if(s.phase==='choosing'){const d=s.players.find(p=>p.id===s.drawerId);return esc(!isMirrorTab&&s.drawerId===myId?'Your turn to draw':((d?d.name:'Someone')+' is choosing a word')) /* BUILD 280: header + panel dono 'Choose a word' duplicate tha */}
-  const group=(chars,count)=>'<span class="hint-word">'+chars.map(esc).join(' ')+
+  const group=(chars,count)=>'<span class="hint-word">'+chars.map(ch=>'<span class="hint-char">'+esc(ch)+'</span>').join('')+ /* BUILD522 reveal par hint centre na khiske */
     '<sup class="hint-count">'+count+'</sup></span>';
   if(s.word){
     let idx=0;
@@ -5665,7 +5674,7 @@ function renderState(s){
     /* BUILD 250: mirror tab (host ki dusri tab) par crown/(You) dikhta hai
        lekin button 'Waiting for host…' bolta tha — host khud user hai,
        controls pehli tab me hain, wahi sach batao. */
-    $('startGameBtn').textContent=isHost?(s.players.filter(p=>p.connected!==false).length<2?'Need 2+ players':'▶ Start Game'):(isMirrorTab?'Host controls are in your other tab':'Waiting for host…');
+    $('startGameBtn').textContent=isHost?(s.players.filter(p=>p.connected!==false).length<2?'Need 2+ players':'▶ Start Game'):(isMirrorTab?'Host controls: other tab':'Waiting for host…');
     /* BUILD 153: status bhi connected count par — disconnected ghost ke
        saath 'ready' aur button par 'Need 2+ players' ek saath nahi. */
     const _connCount=s.players.filter(p=>p.connected!==false).length;
@@ -5772,7 +5781,7 @@ function renderOverlay(s){
         '<button id="victoryHomeBtn" class="menu-btn small grey" type="button">🏠 Home</button>'+
       '</div>';
     const _va=$('victoryAgainBtn');
-    if(!isHost){_va.disabled=true;_va.textContent=isMirrorTab?'Host controls are in your other tab':'Waiting for host…'}
+    if(!isHost){_va.disabled=true;_va.textContent=isMirrorTab?'Host controls: other tab':'Waiting for host…'}
     _va.onclick=()=>{if(isHost)backToLobby()};
     $('victoryHomeBtn').onclick=()=>{
 

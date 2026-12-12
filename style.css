@@ -3801,3 +3801,81 @@ header.topnav .nav-actions #inviteInGameBtn,
 header.topnav .nav-actions #leaveRoomBtn{height:42px;min-height:42px}}
 @media(max-width:700px) and (orientation:landscape){
 #screen-game #toolbar .swatch{width:min(100%,18px)}}
+
+/* BUILD522 Mohit "Space kyo change ho rhe h" — spacing stability.
+   Glass purple 20% + blur40 same, Guess bar bilkul untouched.
+   - Speech bubble in-flow tha: har guess par row ~33-90px badh kar
+     neeche wale khisak jate the. Ab row ke andar overlay, height fix.
+   - Secret banner + conn-status in-flow the: aate hi poora grid
+     27-62px khisak/shrink hota tha. Ab fixed overlay; short-phone
+     canvas shrink formula banner par bhi waisa hi (300/200).
+   - Good/Bad dikhne par >=701 canvas 48px shrink + re-anchor hota
+     tha. Reserve ab hamesha, role/phase se canvas size nahi badlega.
+   - Copy/Invite hidden hone par slot gayab tha, lobby->game aur
+     room-confirm par sab khisakta tha. Slot reserve (visibility).
+   - Player row naam/badge/score se height-width badalti thi.
+     Row height fix, naam 2-line reserve+clamp, score ellipsis,
+     badges slot fix, landscape strip row width fix.
+   - Hint letter reveal par proportional width se centre khisakta
+     tha. Har char fixed-width slot (app.js hintHTML span).
+   - Hint-box height word length se 766-1100/phone par badalti thi.
+   - Lobby status/start wrap se actions height + panels resize hote
+     the player join par. Dono fixed height.
+   - Round 10 of 10 reserve se bahar tha; timer digit left se
+     khisakta tha. Round min-width 72, timer right-align.
+   - Baaki scroll boxes par scrollbar-gutter stable. */
+#screen-game .players-list .player-row .speech{position:absolute;
+left:6px;right:6px;bottom:2px;top:auto;z-index:5;flex:none;
+width:auto;max-width:none;margin:0;transform:none;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+pointer-events:none}
+#connStatus,#secretWordBanner{position:fixed;left:50%;
+transform:translateX(-50%);
+top:calc(124px + env(safe-area-inset-top));z-index:58;
+width:fit-content;max-width:min(92vw,560px);pointer-events:none}
+#secretWordBanner .secret-off-btn{pointer-events:auto}
+@media(max-width:700px) and (orientation:portrait)
+and (max-height:749px){
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-wrap{
+width:min(100%,calc((100svh - 300px - clamp(118px,19svh,150px))*4/3))!important}
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar.hidden) .canvas-wrap{
+width:min(100%,calc((100svh - 200px - clamp(118px,19svh,150px))*4/3))!important}}
+@media(min-width:701px){
+#screen-game .canvas-wrap{justify-content:flex-end}
+#screen-game .canvas-wrap:has(>canvas#board) canvas#board{
+width:min(100cqw,calc((100cqh - 48px)*4/3))!important;
+max-height:calc(100% - 48px)!important}}
+body.in-game-screen #copyRoomLinkBtn.hidden,
+body.in-game-screen #inviteInGameBtn.hidden{
+display:grid!important;visibility:hidden}
+#screen-game .player-row{height:60px;min-height:60px;overflow:hidden}
+#screen-game .p-info{min-width:0}
+#screen-game .p-name{min-height:2.4em;display:-webkit-box;
+-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+white-space:normal;overflow-wrap:anywhere}
+#screen-game .p-score{overflow:hidden;text-overflow:ellipsis;
+font-variant-numeric:tabular-nums}
+@media(max-width:700px){
+#screen-game .player-row{height:56px;min-height:56px}}
+@media(min-width:701px){
+#screen-game .p-badges{flex:0 0 52px}}
+@media(max-width:900px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .player-row{
+flex:0 0 150px;width:150px}}
+.hint-char{display:inline-block;width:.78em;text-align:center}
+#screen-game .hint-text{letter-spacing:0}
+@media(min-width:766px) and (max-width:1100px){
+#screen-game .hint-box{min-height:48px;display:flex;
+flex-direction:column;justify-content:center}}
+@media(max-width:700px){
+#screen-game .hint-box{height:38px;display:flex;
+align-items:center;justify-content:center}
+#lobbyPanel .lobby-actions .status{flex:0 0 118px;height:44px;
+display:flex;align-items:center;overflow:hidden}
+#lobbyPanel #startGameBtn{height:44px;overflow:hidden}}
+#screen-game .round-box{min-width:72px}
+#timerText{text-align:right}
+#joiningText,#lobbyStatus{font-variant-numeric:tabular-nums}
+.overlay,.modal-card,.home-popup,.play-panel,
+#screen-settings .card,.glass-select-menu,.toast{
+scrollbar-gutter:stable}
