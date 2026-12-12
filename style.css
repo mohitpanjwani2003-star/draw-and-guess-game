@@ -71,7 +71,7 @@ body.on-home main{padding:0;margin:0;max-width:none}
 .home-art{position:absolute;inset:0;overflow:hidden;background:#141b45}
 .home-art-stage{position:absolute;left:50%;top:50%;--px:0px;--py:0px;--bulb-x:88%;--bulb-y:9%;
 transform:translate(calc(-50% + var(--px)),calc(-50% + var(--py))) scale(1.02);
-width:max(100vw,56.5dvh);aspect-ratio:1184/2096;
+width:max(100%,56.5dvh);aspect-ratio:1184/2096;
 background:url("assets/home-phone.jpg") center/100% 100% no-repeat}
 .hotspot{position:absolute;background:transparent;padding:0;margin:0;border-radius:999px;overflow:hidden;
 -webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .18s,box-shadow .18s}
@@ -97,7 +97,7 @@ background:radial-gradient(ellipse at center,rgba(255,240,200,.5),transparent 70
 background:radial-gradient(circle at var(--bulb-x) var(--bulb-y),rgba(12,10,44,.62),rgba(8,6,36,.4) 60%)}
 .home-art-stage.bulb-off .bulb-dim{opacity:1}
 @media(min-aspect-ratio:1/1){
-.home-art-stage{width:max(100vw,177dvh);aspect-ratio:2096/1184;background-image:url("assets/home-pc.jpg");--bulb-x:90%;--bulb-y:13%}
+.home-art-stage{width:max(100%,177dvh);aspect-ratio:2096/1184;background-image:url("assets/home-pc.jpg");--bulb-x:90%;--bulb-y:13%}
 .hs-play{left:39.3%;top:40.4%;width:21.1%;height:13.8%}.hs-how{left:38.8%;top:56.4%;width:21.6%;height:7.8%}
 .hs-record{left:38.8%;top:65.4%;width:21.7%;height:7.8%}.hs-options{left:38.7%;top:74.4%;width:21.7%;height:7.9%}
 .zone-pens{width:25%;height:31%}.zone-bulb{left:83%;width:14%;height:27%}
@@ -471,7 +471,7 @@ canvas#board{width:min(100%,calc((100dvh - 460px)*4/3))}
 
 /* ===== test-mode screenshot fixes 430 ===== */
 /* header phone: Menu edge se bahar nahi; sab shrink-fit */
-.topnav{max-width:calc(100vw - 12px)}
+.topnav{max-width:calc(100% - 12px)}
 #menuBtn,#backBtn{color:#fff;background:rgba(18,14,52,.82);border:1px solid var(--border);
 box-shadow:0 4px 16px rgba(0,0,0,.35)}
 body.on-home #menuBtn{background:rgba(18,14,52,.88);color:#fff}
@@ -485,7 +485,7 @@ body.on-home #menuBtn{background:rgba(18,14,52,.88);color:#fff}
 /* footer: opaque pill, chip/artwork par overlap readable nahi to stacked clear */
 .site-links{background:rgba(18,14,52,.92);border:1px solid var(--border);color:#fff}
 @media(max-width:700px){.site-links{left:auto;right:8px;transform:none;justify-content:flex-end;
-bottom:calc(68px + env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}}
+bottom:calc(68px + env(safe-area-inset-bottom));max-width:calc(100% - 16px)}}
 /* Play dialog: title/subtitle alag line, panel content-height (half empty nahi) */
 .home-popup,.play-panel{height:fit-content}
 .play-option>span{display:block;font-size:19px;line-height:1.25}
@@ -553,7 +553,7 @@ line-height:1.2;max-width:52vw}
 /* container-size canvas-wrap phone par collapse na ho: height explicit */
 .canvas-wrap{flex:1 1 auto;min-height:0}
 @media(max-width:700px){
-.canvas-wrap{flex:none;height:min(calc((100vw - 32px)*.75 + 54px),calc(100dvh - 431px));min-height:170px}
+.canvas-wrap{flex:none;height:min(calc((100% - 32px)*.75 + 54px),calc(100dvh - 431px));min-height:170px}
 #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-wrap{display:none}}
 
 /* ===== BUILD 431: test bar / canvas fill / lobby / choose / winner / menu ===== */
@@ -570,7 +570,7 @@ body.test-mode #screen-game{height:calc(100dvh - 112px)}
 .topnav{box-sizing:border-box;margin-left:auto;margin-right:auto;overflow:visible}
 .logo{min-width:0}.nav-actions{min-width:0}
 @media(max-width:700px){
-.topnav{width:calc(100vw - 12px);max-width:calc(100vw - 12px)}
+.topnav{width:calc(100% - 12px);max-width:calc(100% - 12px)}
 #backBtn,#menuBtn{padding:0 8px;font-size:12px}
 .voice-btn{width:38px;height:38px}.logo{font-size:13px}}
 @media(max-width:380px){#backBtn{padding:0 6px}.voice-btn{width:35px}}
@@ -590,7 +590,7 @@ canvas#board{width:min(100cqw,calc(100cqh*4/3));max-height:100%}
 .tool-btn{min-height:38px;padding:0 10px;font-size:14px;flex:none}
 .brush-dot{width:36px;height:36px;flex:none}.tool-label{flex:none}}
 @media(max-width:700px){
-.canvas-wrap{height:min(calc((100vw - 24px)*.75),calc(100dvh - 392px));min-height:190px}
+.canvas-wrap{height:min(calc((100% - 24px)*.75),calc(100dvh - 392px));min-height:190px}
 .swatch{height:22px}.tool-btn{min-height:38px}}
 /* lobby phone: settings 4-col 2 row (Hints akela displaced nahi),
    Custom words + Start ek frame me; Players/Chat kata nahi */
@@ -681,7 +681,7 @@ border:1px solid rgba(255,255,255,.14);min-width:0}
 .current-colour{order:2;grid-column:span 2;justify-self:center;width:38px;height:32px}
 .tools-row .tool-btn{order:3;min-width:0;width:100%;min-height:44px;padding:3px 1px;
 font-size:11px;line-height:1.15;white-space:normal;text-align:center}
-.canvas-wrap{height:min(calc((100vw - 24px)*.75),calc(100dvh - 425px));min-height:120px}
+.canvas-wrap{height:min(calc((100% - 24px)*.75),calc(100dvh - 425px));min-height:120px}
 .swatch{height:20px;min-height:20px}}
 @media(max-width:380px){.brush-dot{width:31px}.tools-row .tool-btn{font-size:10px}}
 /* choose/summary/winner: full-screen khali modal nahi, content-size glass card */
@@ -735,9 +735,9 @@ padding:5px 7px;font-size:10px;letter-spacing:.2px;line-height:1.15;min-height:5
 .brush-dot{width:34px;height:34px}
 .tools-row .tool-btn{min-height:42px}
 #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-height:min(calc((100vw - 24px)*.75),calc(100dvh - 500px));min-height:110px}
+height:min(calc((100% - 24px)*.75),calc(100dvh - 500px));min-height:110px}
 #screen-game:has(#toolbar.hidden) .canvas-wrap{
-height:min(calc((100vw - 24px)*.75),calc(100dvh - 400px));min-height:140px}}
+height:min(calc((100% - 24px)*.75),calc(100dvh - 400px));min-height:140px}}
 @media(max-width:380px){
 .glass-select-btn{font-size:13px;padding:7px 6px}
 .settings-grid label{font-size:9px;padding:5px 6px}
@@ -778,13 +778,13 @@ body.test-mode #screen-settings .card{max-height:calc(100dvh - 132px)}
 body.test-mode #screen-game{height:calc(100dvh - 108px)}
 /* canvas bada: dark margins kam, toolbar+panels ko jagah bachi */
 #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-height:min(calc((100vw - 24px)*.75),calc(100dvh - 440px));min-height:120px}
+height:min(calc((100% - 24px)*.75),calc(100dvh - 440px));min-height:120px}
 #screen-game:has(#toolbar.hidden) .canvas-wrap{
-height:min(calc((100vw - 24px)*.75),calc(100dvh - 385px));min-height:140px}
+height:min(calc((100% - 24px)*.75),calc(100dvh - 385px));min-height:140px}
 body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-height:min(calc((100vw - 24px)*.75),calc(100dvh - 476px))}
+height:min(calc((100% - 24px)*.75),calc(100dvh - 476px))}
 body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
-height:min(calc((100vw - 24px)*.75),calc(100dvh - 421px))}
+height:min(calc((100% - 24px)*.75),calc(100dvh - 421px))}
 /* Players/Chat: row cut nahi, list/chat andar scroll, Guess hamesha dikhe */
 .game-grid{grid-template-rows:auto minmax(150px,1fr)}
 .players-panel,.chat-panel{min-height:0;overflow:hidden}
@@ -876,15 +876,15 @@ z-index:55;margin:0;padding:4px;gap:5px;width:auto}
 .game-grid{grid-template-rows:auto minmax(128px,1fr)}
 .canvas-panel{padding:6px}
 #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-height:min(calc((100vw - 24px)*.75),calc(100dvh - 405px));min-height:120px}
+height:min(calc((100% - 24px)*.75),calc(100dvh - 405px));min-height:120px}
 #screen-game:has(#toolbar.hidden) .canvas-wrap{
-height:min(calc((100vw - 24px)*.75),calc(100dvh - 345px));min-height:140px}
+height:min(calc((100% - 24px)*.75),calc(100dvh - 345px));min-height:140px}
 body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
-height:min(calc((100vw - 24px)*.75),calc(100dvh - 441px))}
+height:min(calc((100% - 24px)*.75),calc(100dvh - 441px))}
 body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
-height:min(calc((100vw - 24px)*.75),calc(100dvh - 381px))}
+height:min(calc((100% - 24px)*.75),calc(100dvh - 381px))}
 /* header/menu cut band: sab nowrap shrink-fit viewport ke andar */
-.topnav{flex-wrap:nowrap;width:calc(100vw - 10px);max-width:calc(100vw - 10px)}
+.topnav{flex-wrap:nowrap;width:calc(100% - 10px);max-width:calc(100% - 10px)}
 #backBtn,#menuBtn{flex:none;white-space:nowrap}
 .nav-actions{flex:none;flex-wrap:nowrap}
 .game-top{flex-wrap:nowrap;overflow:hidden}
@@ -908,7 +908,7 @@ grid-template-rows:minmax(0,1fr) 118px}
 .lobby-actions .status{font-size:11px;margin-top:3px}}
 @media(max-width:380px){
 /* 320/360: header + game-top dono poore fit, Menu kata nahi */
-.topnav{width:calc(100vw - 8px);max-width:calc(100vw - 8px);padding:4px 5px;gap:3px}
+.topnav{width:calc(100% - 8px);max-width:calc(100% - 8px);padding:4px 5px;gap:3px}
 #backBtn,#menuBtn{padding:0 6px;font-size:11px;height:38px;min-width:0}
 .voice-btn{width:34px;height:38px}.mic-ico{width:17px;height:17px}
 .nav-actions{gap:3px}
@@ -995,12 +995,12 @@ max-width:56vw;justify-content:flex-end;font-size:10px;padding:5px 8px;gap:2px 5
 .glass-select-btn{font-size:13px;padding:6px 7px}
 .settings-grid .custom-words summary{font-size:12px;line-height:1.2;white-space:normal}
 /* header 320: Menu right edge ke andar pakka */
-.topnav{width:calc(100vw - 10px);max-width:calc(100vw - 10px);margin-inline:auto;overflow:hidden}
+.topnav{width:calc(100% - 10px);max-width:calc(100% - 10px);margin-inline:auto;overflow:hidden}
 .nav-actions{flex:1 1 auto;min-width:0;justify-content:flex-end}
 #backBtn,#menuBtn{min-width:0;flex:none}
 }
 @media(max-width:380px){
-.topnav{width:calc(100vw - 8px);max-width:calc(100vw - 8px);padding:4px;gap:3px}
+.topnav{width:calc(100% - 8px);max-width:calc(100% - 8px);padding:4px;gap:3px}
 #backBtn,#menuBtn{padding:0 5px;font-size:11px;height:37px}
 .voice-btn{width:33px;height:37px}
 .nav-actions{gap:3px}
@@ -1017,7 +1017,7 @@ max-width:56vw;justify-content:flex-end;font-size:10px;padding:5px 8px;gap:2px 5
    margins, Players sirf 1 visible, lobby320 label overlap, home footer. */
 @media(max-width:700px){
 /* topnav: Back/Menu pakka fit, Menu kata nahi */
-.topnav{width:calc(100vw - 12px);max-width:calc(100vw - 12px);padding:5px 6px;gap:5px;overflow:visible}
+.topnav{width:calc(100% - 12px);max-width:calc(100% - 12px);padding:5px 6px;gap:5px;overflow:visible}
 #backBtn{flex:none;padding:0 10px;height:40px;font-size:13px}
 .nav-actions{flex:none;margin-left:auto;gap:5px;justify-content:flex-end}
 .voice-btn{width:38px;height:40px;flex:none}
@@ -1061,7 +1061,7 @@ justify-content:center;font-size:10px;padding:6px 10px;gap:2px 6px;line-height:1
 .profile-chip{max-width:56vw}
 .chip-name{max-width:36vw}}
 @media(max-width:380px){
-.topnav{width:calc(100vw - 8px);max-width:calc(100vw - 8px);padding:4px 5px;gap:4px}
+.topnav{width:calc(100% - 8px);max-width:calc(100% - 8px);padding:4px 5px;gap:4px}
 #backBtn,#menuBtn{padding:0 8px;height:38px;font-size:12px}
 .voice-btn{width:35px;height:38px}.nav-actions{gap:4px}
 .game-top{gap:5px;padding:6px}
@@ -1083,3 +1083,57 @@ white-space:nowrap;overflow:hidden;line-height:1.15}
 grid-template-rows:auto minmax(160px,1fr)}
 .canvas-wrap{width:min(100%,calc((100dvh - 430px)*4/3))}
 #screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 380px)*4/3))}}
+
+/* ===== BUILD 441: iframe scrollbar cut band (100vw -> 100% phone),
+   header fit, canvas panel transparent pakka, tools visible, players height.
+   100vw iframe me scrollbar ki width bhi gin leta tha, isliye right edge
+   (Menu/tools) kata dikhta tha. Ab width parent ke 100% se hai. ===== */
+@media(max-width:700px){
+/* header: parent ke andar poora fit, Menu kata nahi */
+.topnav{box-sizing:border-box;width:calc(100% - 12px);max-width:calc(100% - 12px);
+margin-inline:auto;flex-wrap:nowrap;overflow:visible}
+#backBtn,#menuBtn,.voice-btn{flex:none;min-width:0}
+.nav-actions{flex:none;min-width:0;margin-left:auto;flex-wrap:nowrap}
+.site-links{max-width:calc(100% - 16px)}
+/* canvas panel transparent: direct child selector bhi (verify kiya —
+   #canvasWrap canvas-panel ke andar hai, lobby me hidden rehta hai,
+   game me hidden hat-te hi panel transparent, sirf canvas+toolbar glass) */
+.canvas-panel:has(>#canvasWrap:not(.hidden)),
+#screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel{
+background:transparent;border:0;box-shadow:none;padding:0;overflow:visible;
+-webkit-backdrop-filter:none;backdrop-filter:none}
+/* canvas height purani vw-height rules se nahi — width+aspect se,
+   taaki toolbar ke liye jagah pakki bache */
+.canvas-wrap,
+#screen-game:has(#toolbar:not(.hidden)) .canvas-wrap,
+#screen-game:has(#toolbar.hidden) .canvas-wrap,
+body.test-mode .canvas-wrap,
+body.test-mode #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap,
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{
+height:auto;min-height:0;aspect-ratio:4/3;margin-inline:auto}
+.canvas-wrap{width:min(100%,calc((100dvh - 470px)*4/3))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 400px)*4/3))}
+body.test-mode .canvas-wrap{width:min(100%,calc((100dvh - 506px)*4/3))}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 436px)*4/3))}
+canvas#board{width:100%;height:100%}
+/* tools: Undo/Redo/Clear samet 6 tool dusri row me hamesha visible,
+   panel overflow se clip nahi */
+.toolbar{flex:none;width:100%;max-width:100%;box-sizing:border-box}
+.tools-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;overflow:visible}
+.tools-row .tool-btn{order:3;min-width:0;width:100%;min-height:42px;white-space:normal}
+#undoBtn,#redoBtn,#clearBtn{visibility:visible;opacity:1}
+/* players/chat height: row ko bachi hui poori height, list andar scroll */
+#screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
+grid-template-rows:auto minmax(132px,1fr)}
+.players-panel,.chat-panel{height:100%;min-height:0;overflow:hidden}
+.players-list{flex:1 1 auto;min-height:0;overflow-y:auto}
+.chat-wrap{flex:1 1 auto;min-height:0}}
+@media(max-width:380px){
+.topnav{width:calc(100% - 8px);max-width:calc(100% - 8px)}}
+@media(max-width:700px) and (max-height:680px){
+.canvas-wrap{width:max(190px,min(100%,calc((100dvh - 410px)*4/3)))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{width:max(210px,min(100%,calc((100dvh - 350px)*4/3)))}
+body.test-mode .canvas-wrap{width:max(190px,min(100%,calc((100dvh - 446px)*4/3)))}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:max(210px,min(100%,calc((100dvh - 386px)*4/3)))}
+#screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
+grid-template-rows:auto minmax(118px,1fr)}}
