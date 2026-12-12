@@ -314,6 +314,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   ['scoreMemory','rated'].forEach(k=>{if(st[k]&&typeof st[k]==='object'){const ks=Object.keys(st[k]);if(ks.length>32)ks.slice(32).forEach(x=>delete st[k][x])}else st[k]={}});
   if(Array.isArray(st.drawnKeys))st.drawnKeys=st.drawnKeys.slice(0,16).map(x=>String(x).slice(0,64));else st.drawnKeys=[];
   if(Array.isArray(st.participantKeys))st.participantKeys=st.participantKeys.slice(0,32).map(x=>String(x).slice(0,64));else st.participantKeys=[]; /* BUILD 416 */
+  if(st._lastPodium&&typeof st._lastPodium==='object')st._lastPodium={gameId:String(st._lastPodium.gameId||'').slice(0,64),snapshot:(Array.isArray(st._lastPodium.snapshot)?st._lastPodium.snapshot:[]).slice(0,8).map(x=>({id:String(x&&x.id||'').slice(0,64),score:n(x&&x.score),friendCode:String(x&&x.friendCode||'').slice(0,16)})),keys:(Array.isArray(st._lastPodium.keys)?st._lastPodium.keys:[]).slice(0,32).map(x=>String(x).slice(0,64))};else st._lastPodium=null; /* BUILD 421 */
   st.round=n(st.round);st.totalRounds=n(st.totalRounds);
   /* BUILD 299: word/hint/settings caps — 1MB word hint DOM freeze karta tha */
   st.word=String(st.word||'').slice(0,40);st.lastWord=String(st.lastWord||'').slice(0,40);
@@ -1230,7 +1231,7 @@ function startMqttGuest(force){
   setConnStatus('🔄 Connecting…');
   ensureMqtt(()=>{
     if(!inRoom||isHost){mqttGuestActive=false;return}
-    const guestId='mq-'+effectiveFriendCode()+'-'+String(mySessionId||'').slice(1,7);
+    const guestId='mq-'+effectiveFriendCode()+'-'+String(myInstanceId||mySessionId||'').slice(1,9); /* BUILD 421 Duplicate Tab session copy se same guestId: already-open rejection original tab ko bhi jaakar use home bhejti thi */
     mqttGuestId=guestId;if(!myId)myId=guestId;
     let opened=false;
     const conn=mqttAdapter(roomPeerId(roomCode),obj=>{
@@ -1909,10 +1910,18 @@ $('howtoBtn').onclick=()=>{toggleHowto()};
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
   $('howtoBtn').setAttribute('aria-expanded','false');try{$('hsHow').focus()}catch(e){}}; /* BUILD 406 hidden button par focus band */
 /* ===== Your Record: apni detail, isi device par save ===== */
-function myRecord(){let r=store.get('myRecord',{});if(!r||typeof r!=='object'||Array.isArray(r))r={};const n=v=>{v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0};const _ldRaw=(r._ld&&typeof r._ld==='object'&&!Array.isArray(r._ld))?r._ld:null;const _ld=_ldRaw?Object.fromEntries(Object.entries(_ldRaw).slice(-8).map(([k,v])=>[k,[n(Array.isArray(v)?v[0]:0),n(Array.isArray(v)?v[1]:0)]])): /* BUILD 420 corrupt _ld NaN se likes wipe */(typeof r._g==='string'&&r._g?{[r._g]:[n(r._l),n(r._d)]}:{});return{games:Math.max(n(r.games),n(r.wins)),wins:n(r.wins),likes:n(r.likes),dislikes:n(r.dislikes),_ld:_ld,_counted:Array.isArray(r._counted)?r._counted.filter(x=>typeof x==='string').slice(-8):(typeof r._counted==='string'&&r._counted?[r._counted]:[])} /* BUILD 405 negative/fractional record + do-tab double-count band */} /* BUILD 287 */
+function myRecord(){let r=store.get('myRecord',{});if(!r||typeof r!=='object'||Array.isArray(r))r={};const n=v=>{v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0};const _ldRaw=(r._ld&&typeof r._ld==='object'&&!Array.isArray(r._ld))?r._ld:null;const _ld=_ldRaw?Object.fromEntries(Object.entries(_ldRaw).slice(-8).map(([k,v])=>[k,[n(Array.isArray(v)?v[0]:0),n(Array.isArray(v)?v[1]:0)]])): /* BUILD 420 corrupt _ld NaN se likes wipe */(typeof r._g==='string'&&r._g?{[r._g]:[n(r._l),n(r._d)]}:{});return{games:Math.max(n(r.games),n(r.wins)),wins:n(r.wins),likes:n(r.likes),dislikes:n(r.dislikes),_ld:_ld,_counted:Array.isArray(r._counted)?r._counted.filter(x=>typeof x==='string').slice(-32): /* BUILD 421 _lastPodium late credit double na ho */(typeof r._counted==='string'&&r._counted?[r._counted]:[])} /* BUILD 405 negative/fractional record + do-tab double-count band */} /* BUILD 287 */
 function trackMyRecord(s){
   if(!s||!s.players||!myId)return;
   const me=s.players.find(p=>p.id===myId);if(!me)return;
+  /* BUILD 421 podium miss (phone lock/Play Again) par Record games/wins kho jata tha */
+  if(s.phase!=='podium'&&s._lastPodium&&s._lastPodium.gameId&&String(s._lastPodium.gameId)!==String(s.gameId||'')){
+    const _lp=s._lastPodium,_r=myRecord(),_myKey=normalizeShortCode(me.friendCode)||myId;
+    if(!_r._counted.includes(String(_lp.gameId))&&((_lp.keys||[]).includes(_myKey)||(_lp.keys||[]).includes(myId)||(_lp.snapshot||[]).some(x=>x.id===myId||(x.friendCode&&me.friendCode&&x.friendCode===me.friendCode)))){
+      _r._counted.push(String(_lp.gameId));_r._counted=_r._counted.slice(-32);_r.games+=1;
+      const _snap=_lp.snapshot||[];if(_snap.length){const _top=_snap[0].score||0;
+        if(_top>0&&_snap.some(x=>(x.score||0)===_top&&(x.id===myId||(x.friendCode&&me.friendCode&&x.friendCode===me.friendCode))))_r.wins+=1}
+      store.set('myRecord',_r)}}
   const gid=String(s.gameId||'');if(!gid)return;
   const r=myRecord();let changed=false;
   const _base=r._ld[gid];
@@ -1925,7 +1934,7 @@ function trackMyRecord(s){
   {const _ks=Object.keys(r._ld);if(_ks.length>4){_ks.filter(k=>k!==gid).slice(0,_ks.length-4).forEach(k=>delete r._ld[k]);changed=true}}
   if(s.phase==='podium'&&!r._counted.includes(gid)&&((s.order||[]).includes(myId)||(me.score||0)>0||(s.participantKeys||[]).includes(normalizeShortCode(me.friendCode)||myId)||(s.participantKeys||[]).includes(myId)) /* BUILD 416 */){
     /* BUILD 286/405: podium joiner count nahi; counted list se do-tab double games/wins band */
-    r._counted.push(gid);r._counted=r._counted.slice(-8);r.games+=1;
+    r._counted.push(gid);r._counted=r._counted.slice(-32);r.games+=1;
     /* BUILD 317: win frozen podiumSnapshot se — crown/chat/Record ek hi
        winner. Pehle live players max tha: disconnected top-scorer ke
        hote hue crowned winner ko Record win nahi milta tha, aur podium
@@ -1934,8 +1943,8 @@ function trackMyRecord(s){
     if(_snap.length){const _top=_snap[0].score||0;
       const _mine=_snap.some(x=>(x.score||0)===_top&&_top>0&&(x.id===myId||(x.friendCode&&me.friendCode&&x.friendCode===me.friendCode)));
       if(_mine)r.wins+=1;}
-    else{const top=Math.max.apply(null,s.players.map(p=>p.score||0));
-      if((me.score||0)>=top&&top>0)r.wins+=1;}
+    else{const _pool=s.players.filter(p=>p.connected!==false&&((s.order||[]).includes(p.id)||(p.score||0)>0||(s.participantKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id)));const top=_pool.length?Math.max.apply(null,_pool.map(p=>p.score||0)):0; /* BUILD 421 overlay/Record winner alag tha */
+      if(_pool.some(p=>p.id===myId)&&(me.score||0)>=top&&top>0)r.wins+=1;}
     changed=true;
   }
   if(changed)store.set('myRecord',r);
@@ -2291,7 +2300,7 @@ function hostOnData(conn,data){
          (same session) aur purani dead tab ka takeover pehle jaisa. */
       if(existing.connected!==false&& /* BUILD 420 Chrome Duplicate-tab sessionStorage copy karta hai, same sessionId se row ping-pong hoti thi */
          data.instanceId&&existing.instanceId&&data.instanceId!==existing.instanceId&&
-         lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<15000){
+         ((_oc&&_oc.open&&!_oc._closed)||(lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<15000))){ /* BUILD 421 backgrounded 16-29s par duplicate row chheen leta tha */
         try{conn.send({type:'rejected',reasonCode:'already-open',reason:'This room is already open in another tab'})}catch(e){}
         setTimeout(()=>{try{conn.close()}catch(e){}},300);return}
       // Remove every other duplicate ghost row + close its old connection.
@@ -2864,7 +2873,7 @@ function _nameLeaksWord(name){ /* BUILD 392 rename karke word player-list me lea
 const _guessNorm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); /* BUILD 400 ápple/fullwidth guess word leak, points nahi */
 function _displayName(name){return _nameLeaksWord(name)?'Player':name} /* BUILD 416 naam=word chat leak */
 function _safeJoinName(name,fallback){const _n=String(name||fallback||'Player').slice(0,16);return _nameLeaksWord(_n)?String(fallback||'Player').slice(0,16):_n} /* BUILD 412 join/rejoin naam se word leak band */
-function _pruneGraceRows(){while(state&&state.players.length>=16){const _g=state.players.find(x=>x.connected===false&&!x.host&&x.id!==state.drawerId);if(!_g)break;rememberScore(state,_g);const _oi=state.order.indexOf(_g.id);state.players=state.players.filter(x=>x.id!==_g.id);state.order=state.order.filter(id=>id!==_g.id);if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 419 */ /* BUILD 417 reconnect-wait drawer repeat nahi */delete kickVotes[_g.id];if(graceTimers[_g.id]){clearTimeout(graceTimers[_g.id]);delete graceTimers[_g.id]}}} /* BUILD 412 grace rows 16 se upar = naye connected guest list se gayab */
+function _pruneGraceRows(){while(state&&state.players.length>=16){const _g=state.players.find(x=>x.connected===false&&!x.host&&x.id!==state.drawerId);if(!_g)break;if(state.turnPoints&&state.turnPoints[_g.id]>0){state._tpNames=state._tpNames||{};state._tpNames[_g.id]=_g.name;state._tpAvatars=state._tpAvatars||{};state._tpAvatars[_g.id]=_g.avatar} /* BUILD 421 prune par summary 'Player' dikhta tha */rememberScore(state,_g);const _oi=state.order.indexOf(_g.id);state.players=state.players.filter(x=>x.id!==_g.id);state.order=state.order.filter(id=>id!==_g.id);if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 419 */ /* BUILD 417 reconnect-wait drawer repeat nahi */delete kickVotes[_g.id];if(graceTimers[_g.id]){clearTimeout(graceTimers[_g.id]);delete graceTimers[_g.id]}}} /* BUILD 412 grace rows 16 se upar = naye connected guest list se gayab */
 function handleGuess(p,text,replyConn){
   if(state&&state._creatorReclaiming)return; /* BUILD 420 */
   text=String(text||'').trim().slice(0,60);if(!text)return;
@@ -3043,7 +3052,7 @@ function nextRoundOrPodium(){
        (BUILD 261 solo guard sirf startChoosing me tha). Rows bache hon to
        reconnect wait, phir lobby — solo winner kabhi nahi. */
     if(state.players.filter(p=>p.connected!==false&&((state.order||[]).includes(p.id)||(p.score||0)>0||(state.participantKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id))).length<2 /* BUILD 416 */){ /* BUILD 409 podium-wait fresh joiner solo winner trigger na kare */
-      if(state.players.length>=2&&_choosingWaitTries<20&&!_skipReconnectWait){ /* BUILD 364 final-round returnee ka podium/Record credit bache */
+      if(state.players.some(p=>p.connected===false&&((state.order||[]).includes(p.id)||(p.score||0)>0||(state.participantKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id)))&&_choosingWaitTries<20&&(!state._waitUntil||Date.now()<state._waitUntil)&&!_skipReconnectWait){ /* BUILD 421 fresh joiner akela 60s wait zinda rakhta tha; host migration par deadline reset */ if(!state._waitUntil)state._waitUntil=Date.now()+60000;
         _choosingWaitTries++;state._waitReconnect='podium'; /* BUILD 301 */
         if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
         state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState();
@@ -3053,7 +3062,7 @@ function nextRoundOrPodium(){
       _choosingWaitTries=0;_skipReconnectWait=false;
       broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
       backToLobby();return}
-    _choosingWaitTries=0;_skipReconnectWait=false;state._waitReconnect=null;clearTimeout(_choosingWaitTimer);showPodium();return} /* BUILD 305 */
+    _choosingWaitTries=0;_skipReconnectWait=false;state._waitReconnect=null;state._waitUntil=null;clearTimeout(_choosingWaitTimer);showPodium();return} /* BUILD 305 */
   state.round++;state.turnIdx=0;state.drawnKeys=[]; /* BUILD 294 */
   state.order=state.order.filter(id=>playerById(id));
   // include anyone who joined mid-game at the end of order
@@ -3075,6 +3084,7 @@ function showPodium(){
   /* BUILD 293: podium order freeze — podium ke beech disconnect/rejoin par
      overlay winner flip ho jata tha (chat/wins purane, crown naya). */
   state.podiumSnapshot=sorted.map(p=>({id:p.id,name:p.name,score:p.score,style:p.avatar&&typeof p.avatar.style==='number'?p.avatar.style:0,friendCode:p.friendCode||''})); /* BUILD 306 winner rejoin/leave par podium avatar viewer ka apna ban jata tha */
+  state._lastPodium={gameId:state.gameId,snapshot:state.podiumSnapshot.map(x=>({id:x.id,score:x.score,friendCode:x.friendCode})),keys:(state.participantKeys||[]).slice()}; /* BUILD 421 backToLobby/startGame ise clear nahi karte, agla podium replace karega */
   if(_tops.length&&sorted[0].score>0){
     if(!state.winnerCounted){state.winnerCounted=true;_tops.forEach(p=>p.wins=(p.wins||0)+1)}
     broadcastChat({kind:'winner',text:_tops.map(p=>p.name).join(' & ')+' won with a score of '+sorted[0].score+'!'});
@@ -3085,7 +3095,7 @@ function backToLobby(){
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 */
   _skipReconnectWait=false;_choosingWaitTries=0;pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 315/321 stale flag/6789 queue agli game me na aaye */
   delete state._creatorReclaiming;creatorMigratePayload=null; /* BUILD 417 */ state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
-  state._waitReconnect=null;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];state.participantKeys=[];kickVotes={};state.gameId=null; /* BUILD 416 */actions=[];redoStack=[];broadcastActions();broadcastState();
+  state._waitReconnect=null;state._waitUntil=null;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];state.participantKeys=[];kickVotes={};state.gameId=null; /* BUILD 416 */actions=[];redoStack=[];broadcastActions();broadcastState();
 }
 /* heartbeat: detect drops fast, auto-reconnect instead of kicking */
 setInterval(()=>{
@@ -5373,7 +5383,7 @@ function renderOverlay(s){
     if(renderOverlay._chooseFor!==s.gameId+'|'+s.round+'|'+s.turnSeq+'|'+s.drawerId){renderOverlay._chooseFor=s.gameId+'|'+s.round+'|'+s.turnSeq+'|'+s.drawerId;sfx.choose()} /* BUILD 417 choosing sound */
   }else if(s.phase==='turnEnd'){ /* BUILD 417 CRITICAL: alag if-chain choosing overlay ko turant hidden kar deti thi, 3 words dikhte hi nahi the */
     ov.classList.remove('hidden');ov.classList.remove('victory');
-    const _extraRows=Object.keys(s.turnPoints||{}).filter(id=>s.turnPoints[id]>0&&!s.players.some(p=>p.id===id)&&!s.players.some(p=>p.name===((s._tpNames&&s._tpNames[id])||'')&&((s.turnPoints&&s.turnPoints[p.id])||0)===s.turnPoints[id])) /* BUILD 324 rejoin duplicate row band */.map(id=>({id,name:(s._tpNames&&s._tpNames[id])||'Player',avatar:(s._tpAvatars&&s._tpAvatars[id])||{style:0},score:0,connected:true})); /* BUILD 334 departed scorer ka avatar */ /* BUILD 324 explicit leaver summary row */
+    const _extraRows=Object.keys(s.turnPoints||{}).filter(id=>s.turnPoints[id]>0&&!s.players.some(p=>p.id===id)) /* BUILD 421 same-naam departed scorer summary se gayab tha; rejoin duplicate oldId cleanup se saaf hota hai */.map(id=>({id,name:(s._tpNames&&s._tpNames[id])||'Player',avatar:(s._tpAvatars&&s._tpAvatars[id])||{style:0},score:0,connected:true})); /* BUILD 334 departed scorer ka avatar */ /* BUILD 324 explicit leaver summary row */
     const rows=s.players.filter(p=>((s.turnPoints&&s.turnPoints[p.id])||0)>0||((s._tpSettled&&s._tpSettled[p.id])||0)>0||(p.connected!==false&&((s.order||[]).includes(p.id)||p.id===s.drawerId||(s.participantKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id)||(s.participantKeys||[]).includes(p.id))) /* BUILD 416 */) /* BUILD 409 summary ke beech join karne wala 0 row na dikhe */ /* BUILD 334 rejoin+disconnect summary row gayab thi */.concat(_extraRows) /* BUILD 306 disconnected/just-joined 0-wale turn-end list me dikhte the, player list me nahi */
       .slice().sort((a,b)=>((((s.turnPoints&&s.turnPoints[b.id])||0)+((s._tpSettled&&s._tpSettled[b.id])||0))-(((s.turnPoints&&s.turnPoints[a.id])||0)+((s._tpSettled&&s._tpSettled[a.id])||0)))||((b.score||0)-(a.score||0)))
       .map(p=>{
