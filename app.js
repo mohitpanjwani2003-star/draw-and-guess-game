@@ -2359,7 +2359,7 @@ function hostOnData(conn,data){
     const _jn=Date.now();if(conn._playerId&&conn._lastJoinAt&&_jn-conn._lastJoinAt<900&&!(data.confirm===true&&conn._lastConfirmAt!==conn._lastJoinAt))return;conn._lastJoinAt=_jn;if(data.confirm===true)conn._lastConfirmAt=_jn; /* BUILD534 confirm flag se join flood bypass band, asli confirm-join ek baar throttle paar */ /* BUILD513 join-resend flood */
     const code=normalizeShortCode(data.friendCode);
     const _legacyKick=normalizeShortCode(data.legacyCode);
-    if(kickedKeys.has(code)||(_legacyKick&&kickedKeys.has(_legacyKick))||kickedKeys.has(conn.peer)){try{conn.send({type:'rejected',reasonCode:'removed',reason:'You were removed from this room'}) /* BUILD 405 */}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return} /* BUILD 299; audit: purane letter-UID par kick hua player naye numeric UID+legacyCode se ban evade kar leta tha */
+    if(code!==normalizeShortCode(state.creatorCode||'')&&(kickedKeys.has(code)||(_legacyKick&&kickedKeys.has(_legacyKick))||kickedKeys.has(conn.peer))){try{conn.send({type:'rejected',reasonCode:'removed',reason:'You were removed from this room'}) /* BUILD544 creator apne room se ban nahi hoga, reclaim hamesha */ /* BUILD 405 */}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return} /* BUILD 299; audit: purane letter-UID par kick hua player naye numeric UID+legacyCode se ban evade kar leta tha */
     const validCode=isShortCode(code)?code:'';
     if(!validCode){try{conn.send({type:'rejected',reason:'Could not join this room'})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return} /* BUILD513 bina UID join: kick-ban/vote-kick conn-id par tha, reconnect se evade ho jata tha; asli client hamesha UID bhejta hai */
     /* BUILD 153: host ke same UID wala join = creator ki purani tab.
@@ -2809,7 +2809,7 @@ function broadcastState(){
   if(_succs.length||mirrorConns.length){ /* BUILD481 mirror successor ko full backup */
     const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word&&!(state.choices||[]).includes(w)), /* BUILD 417 unchosen choices bhi leak the */
       secretKeys:[...secretRevealKeys],secretEverKeys:[...secretEverKeys],kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]])),turnWord: /* BUILD513 */(state.phase==='drawing'||state.phase==='choosing')?{word:state.word||null,choices:(state.choices||[]).slice(0,3),gameId:state.gameId||null,turnSeq:state.turnSeq||0,drawerId:state.drawerId||null}:null}; /* BUILD507 host drop par successor ke paas word/choices nahi the, turn kat jata tha — sirf full backup (rank-0/mirror), lite me nahi */
-    const _lite={customWords:'',usedWords:[],secretKeys:[],secretEverKeys:[],kickedKeys:_bk.kickedKeys /* BUILD513 lite me 12345 holder list bhi nahi */ /* BUILD502 rank-1 promote par 12345 holders na khoyein */,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
+    const _lite={customWords:'',usedWords:[],secretKeys:[],secretEverKeys:_bk.secretEverKeys /* BUILD544 lite promote par 12345 ever-secret leak-protection na khoye, word/choices phir bhi nahi */,kickedKeys:_bk.kickedKeys /* BUILD513 lite me 12345 holder list bhi nahi */ /* BUILD502 rank-1 promote par 12345 holders na khoyein */,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
     const _h=[..._fullBkIds].join(',')+'|'+_succs.map(p=>p.id).join(',')+'|m'+mirrorConns.map(c=>c.peer||c._playerId||'').join(',')+'|'+JSON.stringify(_bk); /* BUILD487 replacement mirror backup miss band */ /* BUILD484 naya mirror backup miss na kare */
     if(_h!==_lastBackupHash||Date.now()-_lastBackupAt>60000){_lastBackupHash=_h;_lastBackupAt=Date.now();_bk.seq=state._seq||0;_lite.seq=state._seq||0;_bk.epoch=hostEpoch;_lite.epoch=hostEpoch; /* BUILD509 purana backup naye host ke baad na chadhe */ /* seq hash ke baad — warna har broadcast backup bhejta; audit: ek dropped backup kabhi resend nahi hota tha, election par custom/12345/kicked kho jata tha */
       _succs.forEach(p=>{try{guestConns[p.id].send({type:'host-backup',backup:_fullBkIds.has(p.id)?_bk:_lite})}catch(e){}}) /* BUILD508 rank-0 conn stale/host+rank0 drop par rank-1 ko bhi word backup */;mirrorConns.forEach(c=>{try{c.send({type:'host-backup',backup:_bk})}catch(e){}})}
@@ -3537,6 +3537,7 @@ function handleVoteKick(voter,targetId){
   if(state&&state._creatorReclaiming)return 'host-transfer'; /* BUILD520 freeze me jhootha Already voted band */
   const target=playerById(targetId);
   if(!target||target.host||voter.id===targetId)return false;
+  if(normalizeShortCode(target.friendCode)&&normalizeShortCode(target.friendCode)===normalizeShortCode(state.creatorCode||''))return false; /* BUILD544 creator ko kick/ban nahi, apna room reclaim hamesha */
   if(kickedKeys.has(targetId)||kickedKeys.has(normalizeShortCode(target.friendCode))){delete kickVotes[targetId];return false} /* BUILD 477 300ms removal window me dobara kick band */ /* BUILD 405 jhootha kicked toast band */
   kickVotes[targetId]=kickVotes[targetId]||new Set();
   /* BUILD 301: chale gaye voters ke vote hamesha gine jate the — 4 vote
@@ -3570,7 +3571,7 @@ function recheckKickVotes(){ /* BUILD 474 migration grace me sab connected=false
   const _live=new Set(state.players.map(x=>normalizeShortCode(x.friendCode)||x.id)); /* BUILD 467 */
   Object.keys(kickVotes).forEach(targetId=>{
     const target=playerById(targetId);
-    if(!target||target.host){delete kickVotes[targetId];return}
+    if(!target||target.host||(normalizeShortCode(target.friendCode)&&normalizeShortCode(target.friendCode)===normalizeShortCode(state.creatorCode||''))){delete kickVotes[targetId];return} /* BUILD544 creator kick nahi */
     /* BUILD 472 grace target vote threshold pura ho to kick ban, evade nahi */
     kickVotes[targetId]=new Set([...kickVotes[targetId]].filter(k=>_live.has(k)));
     if(!kickVotes[targetId].size){delete kickVotes[targetId];return}
