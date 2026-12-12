@@ -5438,3 +5438,162 @@ and (min-height:761px) and (max-height:840px){
 #screen-settings .avatar-preview{
 width:clamp(72px,calc(72px + (100svh - 760px)*.05),76px)!important;
 height:clamp(72px,calc(72px + (100svh - 760px)*.05),76px)!important}}
+
+/* BUILD568 audit definite fixes.
+   Glass purple 20% + blur40 barkarar, Guess bar bilkul
+   untouched, Players/Chat auto height untouched, avatar circle.
+   Sab ramp shrink-only/interpolating hain: ramp zone me value dono
+   endpoints ke beech, current se bada kabhi nahi.
+   1) Game-top Invite/Copy/Leave 340->341 par 32->38 jump tha
+      (header topnav ramp tha, room-box copy nahi). 341-380 ramp;
+      lobby portrait Copy 34 higher-specificity rule se waisa hi.
+   2) Fold 319->320: Play menu-btn 48->56/font16->19, word-choice
+      46->50/font15->17, overlay/popup padding ek step me badal
+      jata tha. 320-370 ramp, play-panel sticky head margin/padding
+      popup padding ke saath sync (warna head misalign hota).
+      .menu-btn.small/.victory-actions higher specificity se bache.
+   3) Joining portrait 700->701 padding 8/14 (ya height-ramp value)
+      se seedha 26 ho jata tha. 701-800 padding = max(height ramp,
+      width ramp): har kinare (700/701, 800/801, 749/750, 850/851)
+      continuous.
+   4) Options avatar 700x850 par 76, 701x850 par width-ramp 72.04
+      — bada screen, chhota avatar. Size = max(width ramp, height
+      ramp), perfect circle waisa hi.
+   5) Secret banner max-width 700->701 par 210->240 jump (top
+      header height ke saath badhta hai, wo chhua nahi). Width ramp
+      + short-landscape height factor, 430/431 par bhi continuous.
+   6) Blueprint bar/btn compact (<=380 ya landscape h<=430) se
+      bahar nikalte hi 32->38/font12->16 jump. Factor =
+      min(width factor, height factor) taaki dono kinare aur
+      430/431 width kinara landscape me bhi continuous rahe.
+      Rate Good/Bad icon-only deliberate hai, chhua nahi.
+   7) Lobby portrait height tiers 620->621, 700->701, 860->861 par
+      tile/select/share/head ek step me jump karte the (content
+      height min-height ko harata tha, isliye select+padding bhi
+      ramp). Column-count badlav deliberate, chhua nahi.
+   8) 700->701 par overlay h2 font24->28, lobby h2 16->21,
+      popup padding16->20 jump. 701-800 ramp, play head sync.
+      Landscape lobby h2 height-ramp higher specificity se bacha. */
+@media(min-width:341px) and (max-width:380px){
+#screen-game .game-top .room-box #inviteInGameBtn,
+#screen-game .game-top .room-box #copyRoomLinkBtn,
+#screen-game .game-top .room-box #leaveRoomBtn{
+--rb:clamp(32px,calc(32px + (100vw - 340px)*.15),38px);
+flex-basis:var(--rb);width:var(--rb);min-width:var(--rb);
+max-width:var(--rb);height:var(--rb);min-height:var(--rb)}}
+@media(min-width:320px) and (max-width:370px){
+.menu-btn{min-height:clamp(48px,calc(48px + (100vw - 319px)*.157),56px);
+font-size:clamp(16px,calc(16px + (100vw - 319px)*.059),19px);
+margin-block:clamp(8px,calc(8px + (100vw - 319px)*.039),10px)}
+.word-choices button{
+min-height:clamp(46px,calc(46px + (100vw - 319px)*.078),50px);
+font-size:clamp(15px,calc(15px + (100vw - 319px)*.039),17px);
+padding-block:clamp(10px,calc(10px + (100vw - 319px)*.02),11px);
+padding-inline:clamp(10px,calc(10px + (100vw - 319px)*.118),16px)}
+.overlay{padding-block:clamp(12px,calc(12px + (100vw - 319px)*.078),16px);
+padding-inline:clamp(10px,calc(10px + (100vw - 319px)*.078),14px)}
+.home-popup,.play-panel{
+padding:clamp(14px,calc(14px + (100vw - 319px)*.039),16px)}
+.play-panel-head{
+margin-inline:clamp(-16px,calc(-14px - (100vw - 319px)*.039),-14px);
+padding-inline:clamp(14px,calc(14px + (100vw - 319px)*.039),16px)}}
+@media(min-width:701px) and (max-width:800px) and (orientation:portrait){
+#joiningPanel{padding:
+calc(8px + max(clamp(0px,calc((100svh - 749px)*.18),18px),
+clamp(0px,calc((100vw - 700px)*.18),18px)))
+calc(14px + max(clamp(0px,calc((100svh - 749px)*.12),12px),
+clamp(0px,calc((100vw - 700px)*.12),12px)))!important}}
+@media(min-width:701px) and (max-width:800px){
+#screen-settings .avatar-preview{
+--av:max(clamp(72px,calc(72px + (100vw - 700px)*.04),76px),
+clamp(72px,calc(72px + (100svh - 760px)*.05),76px));
+width:var(--av)!important;height:var(--av)!important}}
+@media(min-width:701px) and (max-width:800px) and (min-height:481px){
+#secretWordBanner{
+max-width:clamp(210px,calc(210px + (100vw - 700px)*.3),240px)}}
+@media(min-width:701px) and (max-width:800px)
+and (min-height:431px) and (max-height:480px){
+#secretWordBanner{max-width:calc(210px
++ (100vw - 700px)*.3*((100svh - 430px)/50px))}}
+@media(min-width:381px) and (max-width:430px) and (orientation:portrait),
+(min-width:381px) and (max-width:430px) and (min-height:481px){
+.blueprint-bar,.blueprint-btn{--bf:calc((100vw - 380px)/50px)}}
+@media(min-width:381px) and (orientation:landscape)
+and (min-height:431px) and (max-height:480px){
+.blueprint-bar,.blueprint-btn{
+--bf:min(clamp(0,calc((100vw - 380px)/50px),1),
+calc((100svh - 430px)/50px))}}
+@media(min-width:381px) and (max-width:430px) and (orientation:portrait),
+(min-width:381px) and (max-width:430px) and (min-height:481px),
+(min-width:381px) and (orientation:landscape)
+and (min-height:431px) and (max-height:480px){
+.blueprint-bar{top:calc(6px + 2px*var(--bf));
+left:calc(6px + 2px*var(--bf));gap:calc(4px + 2px*var(--bf))}
+.blueprint-btn{min-height:calc(32px + 6px*var(--bf));
+padding-block:calc(5px + 2px*var(--bf));
+padding-inline:calc(8px + 5px*var(--bf));
+font-size:calc(12px + 4px*var(--bf))}}
+@media(max-width:700px) and (orientation:portrait)
+and (min-height:621px) and (max-height:660px){
+#lobbyPanel .settings-grid>label,
+#lobbyPanel .settings-grid>.custom-words{
+min-height:calc(40px + (100svh - 620px)*.2)!important;
+padding-block:calc(3px + (100svh - 620px)*.025)!important}
+#lobbyPanel .glass-select-btn,
+#lobbyPanel .settings-grid .custom-words summary{
+min-height:calc(27px + (100svh - 620px)*.075)!important}
+#lobbyPanel .lobby-share-row input,#lobbyPanel #copyInviteBtn{
+min-height:calc(30px + (100svh - 620px)*.1);
+padding-block:calc(4px + (100svh - 620px)*.05)}
+#lobbyPanel .lobby-share-row input{
+padding-inline:calc(8px + (100svh - 620px)*.025)}
+#lobbyPanel #copyInviteBtn{
+padding-inline:calc(8px + (100svh - 620px)*.05)}
+#lobbyPanel .lobby-head h2{
+font-size:calc(15px + (100svh - 620px)*.025)}}
+@media(min-width:341px) and (max-width:700px) and (orientation:portrait)
+and (min-height:621px) and (max-height:660px){
+#lobbyPanel .glass-select-btn{
+padding-block:calc(2px + (100svh - 620px)*.025)}}
+@media(max-width:700px) and (orientation:portrait)
+and (min-height:701px) and (max-height:740px){
+#lobbyPanel .settings-grid{gap:calc(4px + (100svh - 700px)*.05)!important}
+#lobbyPanel .settings-grid>label,
+#lobbyPanel .settings-grid>.custom-words{
+min-height:calc(48px + (100svh - 700px)*.2)!important;
+padding-block:calc(4px + (100svh - 700px)*.025)!important;
+/* padding-inline asal 3px hai (BUILD517 longhand !important
+   shorthand 4px ko harata hai), isliye ramp 3 se shuru */
+padding-inline:calc(3px + (100svh - 700px)*.075)!important}
+#lobbyPanel .glass-select-btn,
+#lobbyPanel .settings-grid .custom-words summary{
+min-height:calc(30px + (100svh - 700px)*.1)!important}
+#lobbyPanel .settings-grid .set-label{
+font-size:calc(8px + (100svh - 700px)*.025)}}
+@media(min-width:341px) and (max-width:700px) and (orientation:portrait)
+and (min-height:701px) and (max-height:740px){
+#lobbyPanel .glass-select-btn{
+padding-block:calc(3px + (100svh - 700px)*.025)}}
+@media(max-width:700px) and (orientation:portrait)
+and (min-height:861px) and (max-height:900px){
+#lobbyPanel .settings-grid>label,
+#lobbyPanel .settings-grid>.custom-words{
+min-height:calc(56px + (100svh - 860px)*.15)!important;
+padding-block:calc(5px + (100svh - 860px)*.025)!important;
+padding-inline:calc(6px + (100svh - 860px)*.05)!important;
+gap:calc(2px + (100svh - 860px)*.025)}
+#lobbyPanel .glass-select-btn,
+#lobbyPanel .settings-grid .custom-words summary{
+min-height:calc(34px + (100svh - 860px)*.05)!important}
+#lobbyPanel .settings-grid .set-label{
+font-size:calc(9px + (100svh - 860px)*.025)}}
+@media(min-width:701px) and (max-width:800px){
+.overlay h2{font-size:min(clamp(24px,4vw,34px),
+calc(24px + (100vw - 700px)*.08))}
+.lobby-head h2{font-size:min(clamp(20px,3vw,28px),
+calc(16px + (100vw - 700px)*.08))}
+.home-popup,.play-panel{
+padding:clamp(16px,calc(16px + (100vw - 700px)*.04),20px)}
+.play-panel-head{
+margin-inline:clamp(-20px,calc(-16px - (100vw - 700px)*.04),-16px);
+padding-inline:clamp(16px,calc(16px + (100vw - 700px)*.04),20px)}}

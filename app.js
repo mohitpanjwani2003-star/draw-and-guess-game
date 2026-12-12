@@ -393,7 +393,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   /* BUILD 291: malicious host hintParts.count innerHTML me raw jata tha (XSS) */
   if(Array.isArray(st.hintParts))st.hintParts=st.hintParts.slice(0,16).map(x=>({count:Math.min(32,Math.max(0,n(x&&x.count))), /* BUILD 400 lambe custom word ka hint guest par kata */
     chars:Array.isArray(x&&x.chars)?x.chars.slice(0,32).map(ch=>String(ch).slice(0,1)):[]}));
-  if(Array.isArray(st.revealed))st.revealed=st.revealed.slice(0,64).map(v=>Math.min(64,Math.max(0,Math.round(n(v)))));else st.revealed=[];st._turnGuesserTotal=Math.min(16,Math.max(0,Math.round(n(st._turnGuesserTotal)))); /* BUILD 418 */
+  if(Array.isArray(st.revealed))st.revealed=_uniq(st.revealed.slice(0,64).map(v=>Math.min(64,Math.max(0,Math.round(n(v))))));else st.revealed=[]; /* audit: duplicate revealed index hintSchedule ki length gin kar baaki hints kha jata tha (migrate/restore par kam hint) */st._turnGuesserTotal=Math.min(16,Math.max(0,Math.round(n(st._turnGuesserTotal)))); /* BUILD 418 */
   if(Array.isArray(st.order))st.order=_uniq(st.order.slice(0,64).filter(_idOk)).slice(0,16);else st.order=[];
   if(Array.isArray(st.choices))st.choices=[...new Map(st.choices.slice(0,16).filter(x=>typeof x==='string').map(x=>x.slice(0,40)).map(x=>[x.toLowerCase().replace(/[^a-z0-9]/g,''),x])).values()].slice(0,3);else st.choices=[]; /* audit: 'ice cream'+'ice-cream' do alag choices nahi */
   if(Array.isArray(st.usedWords))st.usedWords=st.usedWords.slice(-2000).filter(x=>typeof x==='string').slice(-1000).map(x=>x.slice(0,40));else st.usedWords=[];
@@ -2881,7 +2881,7 @@ function handleSecretOff(p,conn){
   if(!p)return;
   if(state&&state._creatorReclaiming&&isHost){sendTo(p.id,{type:'secret-off-rejected'},conn);const _qn=Date.now();if(!p._cdReplyAt||_qn-p._cdReplyAt>2500){p._cdReplyAt=_qn;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please try again in a moment.'}},conn)}return} /* BUILD555 reclaim secret-off reject ack, client banner/flags restore, toggle ulta nahi */
   if(conn){const _was=secretMirrorConns.delete(conn);const _wasW=conn._mirrorSession?secretMirrorWanted.delete(conn._mirrorSession):false;sendTo(p.id,{type:'secret-word-off'},conn);if((_was||_wasW)&&isHost&&state)broadcastState();return} /* BUILD565 wanted-only off par bhi backup fresh, warna resurrect */ /* BUILD522 mirror off backup fresh, flood par broadcast band */
-  const _had=secretRevealKeys.delete(p.friendCode||p.id);
+  const _had=[p.friendCode,normalizeShortCode(p.friendCode),p.id,p.legacyCode?normalizeShortCode(p.legacyCode):null].map(k=>k?secretRevealKeys.delete(k):false).includes(true); /* audit: backup/legacy variant key Off ke baad bachi rehti thi, hostOnLeave/prune jaisa saara variant saaf */
   sendTo(p.id,{type:'secret-word-off'});if(_had&&isHost&&state)broadcastState(); /* BUILD522 holder na ho to secret-off flood full-state broadcast amplification band */
 }
 function sendSecretToHolders(){
@@ -3070,6 +3070,7 @@ function startChoosing(keepRefresh){ /* BUILD 364 choosing-repair me drawer ko d
     broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
     backToLobby();return}
   /* BUILD 419 repair drawer grace: 12s tak drawer reconnect ka wait, phir order ke end par (turn is round me bache) */
+  if(state._repairDrawerId&&state.order[state.turnIdx]!==state._repairDrawerId){delete state._repairDrawerId;delete state._repairWaitTries} /* audit: repair drawer reconnect karke word choose kar le to stale repair agle round usi player ke turn par purani tries ke saath grace/skip badal deta tha */
   if(state._repairDrawerId&&state.order[state.turnIdx]===state._repairDrawerId){const _rp=playerById(state._repairDrawerId);
     if(_rp&&_rp.connected===false&&(state._repairWaitTries=(state._repairWaitTries||0)+1)<=4){state._waitReconnect='choosing';state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState();clearTimeout(_choosingWaitTimer);_choosingWaitTimer=setTimeout(()=>{if(isHost&&state&&state.phase==='choosing'&&state._waitReconnect==='choosing')startChoosing(true)},3000);return}
     if(_rp&&_rp.connected===false){const _di2=state.turnIdx;if(_di2<state.order.length-1){state.order.splice(_di2,1);state.order.push(_rp.id)}const _dk2=normalizeShortCode(_rp.friendCode)||_rp.id;state.drawnKeys=(state.drawnKeys||[]).filter(k=>k!==_dk2)}
@@ -3103,7 +3104,7 @@ function chooseWord(p,word,force){
   if(!isHost||state.phase!=='choosing'||state.drawerId!==p.id)return;
   /* BUILD 427 expiry ke baad bhi phase choosing hai to drawer ki tap accept karo (host clock 250ms me auto-pick karega; uske baad phase badal jata hai) — 14.8s tap network delay se chup-chaap dusra word milta tha */
   if(!state.choices.includes(word))return;
-  clearTimeout(_choosingWaitTimer);state._waitReconnect=null; /* BUILD505 reconnect-wait timer live drawing turn na mare */
+  clearTimeout(_choosingWaitTimer);state._waitReconnect=null;delete state._repairDrawerId;delete state._repairWaitTries; /* BUILD505 reconnect-wait timer live drawing turn na mare; audit: repair wait me drawer wapas aakar choose kare to stale repair agle round na ghuse */
   state.word=word;state.phase='drawing';state.usedWords=state.usedWords||[];
   (state.choices||[word]).forEach(w=>{if(!state.usedWords.includes(w))state.usedWords.push(w)}); /* BUILD 335 unchosen options agle turn repeat na hon (refresh jaisa) */
   state.endsAt=Date.now()+state.settings.drawTime*1000;state.timeLeft=state.settings.drawTime;
@@ -3342,7 +3343,7 @@ function endTurn(reason){
   if(state.phase!=='choosing'&&state.phase!=='drawing')return; /* audit: stale timer lobby me endTurn karke podium/points kharab na kare */
   _choosingWaitTries=0; /* audit: reconnect-wait tries turn ke paar cumulative the — ek turn 57s wait ke baad agle turn naya disconnect sirf ~3s wait par lobby bhej deta tha, har turn fresh 60s wait */
   state.players.forEach(p=>{if(p._pendingProfile){const _n=String(p._pendingProfile.name||'').trim().slice(0,16);if(_n)p.name=_n;if(p._pendingProfile.avatar)p.avatar=cleanAvatar(p._pendingProfile.avatar);delete p._pendingProfile}}); /* BUILD 317 deferred rename turn ke baad lage */
-  pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 284: bina word choose kiye turn khatam ho to stale 6789 queue agle turn par auto-blueprint na de */
+  pendingBlueprintDrawer=null;pendingBlueprintConn=null;delete state._repairDrawerId;delete state._repairWaitTries; /* BUILD 284: bina word choose kiye turn khatam ho to stale 6789 queue agle turn par auto-blueprint na de; audit: turn khatam = repair bhi khatam, stale repair agle round na ghuse */
   if(state.phase==='choosing')(state.choices||[]).forEach(w=>{state.usedWords=state.usedWords||[];if(!state.usedWords.includes(w))state.usedWords.push(w)}); /* BUILD 416 drawer choosing me gaya to choices agle drawer ko repeat/secret fayda nahi */
   const timedOut=reason==='timeout'&&state.phase==='drawing';
   // drawer bonus
@@ -3418,7 +3419,7 @@ function backToLobby(){
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 */
   _skipReconnectWait=false;_choosingWaitTries=0;pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 315/321 stale flag/6789 queue agli game me na aaye */
   delete state._creatorReclaiming;creatorMigratePayload=null; /* BUILD 417 */ state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
-  state._waitReconnect=null;state._waitUntil=null;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];state.participantKeys=[];kickVotes={};state.gameId=null; /* BUILD 416 */actions=[];redoStack=[];broadcastChat({kind:'clear'});broadcastActions();broadcastState();
+  state._waitReconnect=null;state._waitUntil=null;delete state._repairDrawerId;delete state._repairWaitTries;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];state.participantKeys=[];kickVotes={};state.gameId=null; /* BUILD 416 */actions=[];redoStack=[];broadcastChat({kind:'clear'});broadcastActions();broadcastState();
 }
 /* heartbeat: detect drops fast, auto-reconnect instead of kicking */
 setInterval(()=>{
@@ -4400,7 +4401,7 @@ function emitAction(action){
    aur baaki players ka canvas 1.5s ke andar theek ho jata hai. */
 let _syncSig='',_syncAt=0,_finalSyncKey='';
 function _syncSigOf(list){const _l=list&&list[list.length-1];return (list?list.length:0)+'|'+(_l?(_l.strokeId||_l.kind||'')+'|'+((_l.pts||[]).length)+'|'+(_l.src||'')+'|'+(_l.flip||'')+'|'+(_l.scale||'')+'|'+(_l.bpGroup||'')+'|'+(_l.colour||'')+'|'+(_l.size||'')+'|'+(_l.pt?_l.pt.x+','+_l.pt.y:'')+'|'+(_l.a?_l.a.x+','+_l.a.y:'')+'|'+(_l.b?_l.b.x+','+_l.b.y:''):'')} /* BUILD 470 ek hi sig formula — request-sync wala purana sig src/flip/scale/bpGroup miss karta tha; audit: undo+doosri jagah fill sig same = heal 15s late */
-function _actionsSig(list){let h=0;for(const a of list||[]){const t=(a.strokeId||a.kind||'')+':'+((a.pts||[]).length)+':'+(a.colour||'')+':'+(a.size||'')+':'+(a.pt?a.pt.x+','+a.pt.y:'')+':'+((a.pts&&a.pts.length)?a.pts[a.pts.length-1].join(','):'')+':'+(a.src||'')+'|'+(a.flip||'')+'|'+(a.scale||'')+'|'+(a.bpGroup||''); /* BUILD 414 6789 variant badle par sig same = desync heal kabhi nahi */for(let i=0;i<t.length;i++)h=((h*31)+t.charCodeAt(i))>>>0}return (list?list.length:0)+'|'+h} /* BUILD 411 unchanged canvas ka sasta signature, full resync sirf mismatch par */
+function _actionsSig(list){let h=0;for(const a of list||[]){const _p=a.pts||[];const _pj=i=>(_p[i]&&_p[i].join)?_p[i].join(','):'';const t=(a.strokeId||a.kind||'')+':'+_p.length+':'+(a.colour||'')+':'+(a.size||'')+':'+(a.pt?a.pt.x+','+a.pt.y:'')+':'+(a.a?a.a.x+','+a.a.y:'')+':'+(a.b?a.b.x+','+a.b.y:'')+':'+_pj(0)+'/'+_pj(_p.length>>1)+'/'+_pj(_p.length-1)+':'+(a.src||'')+'|'+(a.flip||'')+'|'+(a.scale||'')+'|'+(a.bpGroup||''); /* BUILD 414 6789 variant badle par sig same = desync heal kabhi nahi; audit: seg ke a/b aur stroke ke pehle/beech wale point sig me nahi the — undo karke utne hi point/last-point wala dusra stroke bana do to sig same, gira action heal kabhi nahi hota tha */for(let i=0;i<t.length;i++)h=((h*31)+t.charCodeAt(i))>>>0}return (list?list.length:0)+'|'+h} /* BUILD 411 unchanged canvas ka sasta signature, full resync sirf mismatch par */
 setInterval(()=>{
   /* BUILD 283 load fix: drawing badli ho to 1.5s sync, na badli ho to
      full-actions resend sirf har 6s (dropped message heal bhi rahe,
@@ -5467,8 +5468,9 @@ async function bpAutoDraw(){
      (auto se pehle wali) kabhi clear nahi hoti. */
   if(actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-')))){emitAction({kind:'undo-bp'});await _bpSleep(90); /* BUILD563 */if(token!==bpAutoToken||!bpOn||!canDraw()||bpWord!==word)return} /* BUILD508 Refresh/Off sleep ke beech bpDrawing stuck na ho */ /* BUILD 316 */ /* BUILD 312 clear manual drawing bhi mita deta tha */
   bpAutoDrawn=false;bpDrawing=true; /* BUILD563 accepted stroke par hi true */const _bpGroup='bp'+Date.now()+'-'+Math.random().toString(36).slice(2,6); /* BUILD 321 */
+  let _bpCapped=false; /* audit: cap par reject hue batch ke baad bhi loop local-only stroke banata + sleep karta rehta tha, drawer ko synced se zyada drawing dikhti thi */
   for(const s of strokes){
-    if(token!==bpAutoToken||!canDraw()||bpWord!==word)break;
+    if(_bpCapped||token!==bpAutoToken||!canDraw()||bpWord!==word)break;
     const pts=[];
     for(let i=1;i<s.p.length;i++){
       const a=s.p[i-1],b=s.p[i];
@@ -5486,6 +5488,7 @@ async function bpAutoDraw(){
       for(let j=1;j<batch.length;j++)
         drawSegment({x:batch[j-1][0],y:batch[j-1][1]},{x:batch[j][0],y:batch[j][1]},s.c,s.w);
       if(emitAction({kind:'segs',strokeId:strokeId,pts:batch,colour:s.c,size:s.w,bp:1,bpGroup:_bpGroup})===true)bpAutoDrawn=true; /* BUILD563 */
+      else{_bpCapped=true;break} /* audit: cap reject = ruk jao, baaki template sirf local canvas par na bane */
       await _bpSleep(35);
     }
     /* BUILD 321 guard sirf word par tha — custom 'icecream'/'ice-cream'
@@ -5493,11 +5496,12 @@ async function bpAutoDraw(){
        tha. Ab resolved template key par bhi guard. */
     const _tplKey=String(opts[bpVariantIdx%opts.length].label||'').replace(' dusri','');
     const _openFill=['moon','giraffe','watermelon','nose','foot','muffin','noodle','sink','spaghetti','wineglass','broom','bowl','earthquake','sunrise','valley','carousel','easel','constellation','dog','ice cream','icecream','horse','cookie'].some(k=>k===String(word).toLowerCase()||k===_tplKey||k.replace(/ /g,'')===String(word).toLowerCase().replace(/[^a-z]/g,''));
-    if(s.f&&!_openFill&&token===bpAutoToken&&canDraw()){ /* BUILD 318 open-shape fill poora canvas flood na kare */
+    if(s.f&&!_openFill&&!_bpCapped&&token===bpAutoToken&&canDraw()){ /* BUILD 318 open-shape fill poora canvas flood na kare */
       if(emitAction({kind:'fill',pt:{x:s.f[1]/100,y:s.f[2]/100},colour:s.f[0],bp:1,bpGroup:_bpGroup})===true)bpAutoDrawn=true; /* BUILD563 */ /* BUILD 316 Draw Again par purane template fill blobs na bachein */
       await _bpSleep(60);
     }
   }
+  if(_bpCapped&&token===bpAutoToken&&bpOn)redrawAll(); /* audit: reject hue batch ka local segment canvas se hatao, synced drawing hi dikhe */
   if(token===bpAutoToken){bpDrawing=false; /* BUILD 427 purana loop naye auto-draw ka guard na khole */
   if(els&&els.auto){els.auto.disabled=false;
     els.auto.textContent=bpAutoDrawn?'✨ Draw Again':'✨ Auto Draw'}}
