@@ -4319,3 +4319,43 @@ body:not(.in-lobby) #screen-game .player-row{flex:0 0 176px;width:176px}}
 #joiningPanel h2{font-size:16px}
 #joiningPanel .status{font-size:12px}
 #joiningPanel .big-btn{min-height:40px}}
+
+/* BUILD540 definite layout fixes (static cascade audit).
+   - Phone landscape me Guess reserve double tha: screen padding-bottom
+     64 + chat-panel padding-bottom 64 = 128px, Guess sirf ~54px.
+     Landscape me screen reserve hata diya, chat ke andar 64 reserve
+     barkarar — canvas/players ko height wapas, Guess bar untouched.
+   - Narrow landscape (<=560) lobby grid ke min column 132+176+gap16
+     =324px centre ko crush/overflow karte the; min chhote kiye,
+     <=430 par settings 1 column (lobby andar scroll hota hai).
+   - Toast max-height none + overflow visible tha: lamba toast poori
+     screen gher sakta tha. Cap + andar scroll, text cut nahi.
+   - Portrait lobby Players/Chat height:100% fixed-stretch tha jabki
+     in-game BUILD531 se auto hai: ab lobby bhi auto (barabar stretch,
+     cap 34svh phone-height hisaab se, andar scroll).
+   Glass purple 20% + blur40 same, Guess bar untouched. */
+@media(max-width:700px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game{
+padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:560px){
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:clamp(104px,24vw,132px) minmax(0,1fr)
+clamp(140px,32vw,176px)!important}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:430px){
+#lobbyPanel .settings-grid{grid-template-columns:minmax(0,1fr)!important}}
+.toast{max-height:min(32svh,170px)!important;overflow-y:auto!important;
+overscroll-behavior:contain}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+height:auto!important;min-height:0!important;max-height:34svh!important;
+align-self:stretch!important;overflow:hidden!important}
+body.in-lobby #screen-game .players-list{
+flex:0 1 auto!important;min-height:0;
+max-height:calc(34svh - 46px);overflow-y:auto!important;
+overscroll-behavior:contain;scrollbar-width:thin}
+body.in-lobby #screen-game .chat-wrap{flex:0 1 auto!important;min-height:0}
+body.in-lobby #screen-game .chat-box{
+flex:0 1 auto!important;min-height:0;
+max-height:calc(34svh - 118px)!important;overflow-y:auto!important;
+overscroll-behavior:contain;scrollbar-width:thin}}
