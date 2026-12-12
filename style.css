@@ -2638,3 +2638,10 @@ height:calc(100svh - 122px - env(safe-area-inset-top)
 body.test-mode:not(.in-lobby) #screen-game{
 height:calc(100svh - 104px - env(safe-area-inset-top)
 - env(safe-area-inset-top))!important}}
+
+/* BUILD487: tablet kb-float chat-panel backdrop containing-block spill;
+   identity modal iOS keyboard Save/Cancel; popup dim ke neeche dead controls.
+   Glass purple 20% blur40 same, sirf kb-float ke time chat blur off. */
+@media(min-width:701px){body:has(.guess-form.kb-float) #screen-game .chat-panel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media(pointer:coarse){.modal:has(input:focus) .modal-card{max-height:min(calc(100dvh - 28px),calc(100dvh - 280px))!important;overflow-y:auto}}
+body:has(.home-popup:not(.hidden)) .menu-drawer,body:has(.home-popup:not(.hidden)) #musicBtn,body:has(.home-popup:not(.hidden)) .profile-chip{visibility:hidden!important}
