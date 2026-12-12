@@ -1989,3 +1989,18 @@ body:has(.modal:not(.hidden)) .home-art-stage{background-image:url("assets/bg-ga
 .guess-form{position:sticky!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;z-index:40}
 .guess-form input{min-width:0!important;font-size:16px!important}
 #screen-game .canvas-wrap,#screen-game canvas#board{background:#fff!important}
+
+/* BUILD 466: lobby solid bright band — Players/Chat jaisa transparent.
+   Root cause: lobbyPanel canvas-panel glass ke ANDAR doosri glass layer
+   tha, dono purple jud kar solid bright. Ab sirf bahari canvas-panel
+   glass hai, lobby andar transparent. */
+#screen-game .lobby-panel,body.in-lobby .lobby-panel,#lobbyPanel{
+background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#lobbyPanel .glass-select-btn,#lobbyPanel input,#lobbyPanel .custom-words,
+#lobbyPanel .invite-row input{background:rgba(255,255,255,.08)!important;
+background-image:none!important;border:1px solid rgba(255,255,255,.24)!important}
+#lobbyPanel .lobby-actions{background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important}
+body.in-lobby #startGameBtn{background:linear-gradient(145deg,rgba(70,150,255,.48),rgba(110,90,240,.44))!important}
