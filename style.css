@@ -4504,3 +4504,34 @@ clamp(140px,32vw,176px)!important}}
 @media(min-width:701px){
 #screen-game .canvas-panel .toolbar{
 background-color:rgba(255,255,255,.08)!important}}
+
+/* BUILD545 audit + name bottom clip.
+   Name clip cause: player-row fixed height 56/60 + overflow:hidden,
+   p-name 2-line clamp line-height1.15 — descender (g/y/p) bottom
+   edge cut. Row height auto (min-height), name line-height1.35 +
+   padding-bottom, score saath fit. Avatar bada circle waisa.
+   Players/Chat auto height >=701 lobby bhi, landscape strip empty
+   glass band, narrow landscape lobby centre crush band, custom-open
+   auto, lobby-actions double blur band.
+   Glass20 blur40, Guess untouched. */
+#screen-game .player-row{height:auto!important;min-height:60px!important;overflow:hidden}
+#screen-game .p-name{line-height:1.35!important;padding-bottom:2px}
+@media(max-width:700px){#screen-game .player-row{min-height:58px!important}}
+@media(min-width:701px){
+body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel{
+height:auto!important;min-height:0!important;max-height:44svh!important;align-self:stretch!important;overflow:hidden!important}}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .players-panel{height:auto!important;min-height:0!important}}
+@media(min-width:701px) and (max-height:560px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .chat-panel{min-height:0!important}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:620px){
+body.in-lobby #screen-game .game-grid{grid-template-columns:clamp(132px,24vw,160px) minmax(0,1fr) clamp(132px,24vw,160px)!important}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:430px){
+body.in-lobby #screen-game .game-grid{grid-template-columns:clamp(104px,26vw,132px) minmax(0,1fr) clamp(104px,26vw,132px)!important}}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(.custom-words[open]) .players-panel,
+body.in-lobby #screen-game:has(.custom-words[open]) .chat-panel,
+body.in-lobby #screen-game:has(#setCustomWords:focus) .players-panel,
+body.in-lobby #screen-game:has(#setCustomWords:focus) .chat-panel{
+height:auto!important;max-height:34svh!important}}
+#lobbyPanel .lobby-actions{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

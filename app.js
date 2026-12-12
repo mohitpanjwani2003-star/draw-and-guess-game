@@ -2365,6 +2365,7 @@ function hostOnData(conn,data){
     /* BUILD 153: host ke same UID wala join = creator ki purani tab.
        Use dusra player mat banao (duplicate row + host confusion);
        sirf joined/state de do, player list me ek hi creator rahega. */
+    if(code&&code===normalizeShortCode(state.creatorCode||'')){kickedKeys.delete(code);if(_legacyKick)kickedKeys.delete(_legacyKick);kickedKeys.delete(conn.peer);const _cr=state.players.find(x=>normalizeShortCode(x.friendCode)===code);if(_cr)kickedKeys.delete(_cr.id)} /* BUILD545 purani creator ban entry saaf, non-join gate creator ko na roke */
     const _hostRow=state.players.find(p=>p.host);
     /* BUILD 327 (Mohit): room creator wapas aaye to host WAHI hoga —
        migrated host (dusra player) ke paas room chal raha ho tab bhi
@@ -3537,7 +3538,7 @@ function handleVoteKick(voter,targetId){
   if(state&&state._creatorReclaiming)return 'host-transfer'; /* BUILD520 freeze me jhootha Already voted band */
   const target=playerById(targetId);
   if(!target||target.host||voter.id===targetId)return false;
-  if(normalizeShortCode(target.friendCode)&&normalizeShortCode(target.friendCode)===normalizeShortCode(state.creatorCode||''))return false; /* BUILD544 creator ko kick/ban nahi, apna room reclaim hamesha */
+  if(normalizeShortCode(target.friendCode)&&normalizeShortCode(target.friendCode)===normalizeShortCode(state.creatorCode||''))return 'creator-immune'; /* BUILD545 creator kick nahi, sahi reason */
   if(kickedKeys.has(targetId)||kickedKeys.has(normalizeShortCode(target.friendCode))){delete kickVotes[targetId];return false} /* BUILD 477 300ms removal window me dobara kick band */ /* BUILD 405 jhootha kicked toast band */
   kickVotes[targetId]=kickVotes[targetId]||new Set();
   /* BUILD 301: chale gaye voters ke vote hamesha gine jate the — 4 vote
@@ -4010,7 +4011,7 @@ function guestOnData(data,conn){
   else if(data.type==='rejected'){if(data.reasonCode==='already-open'&&roomConfirmed&&state&&lastStateAt&&Date.now()-lastStateAt<15000)return; /* BUILD520 superseded tab stale UI me frozen na rahe */ /* BUILD 474 andar hote hue duplicate-transport reject home na bheje */
     if(data.reasonCode==='already-open'&&!quickPlayJoining&&inRoom&&!isHost&&_scheduleAoRetry(roomCode))return; /* BUILD 474 refresh retry, active session clear nahi */
     if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();const r=data.reason||'Could not join';_clearAoRetry();leaveRoom(true);if(data.reasonCode==='already-open'||data.reasonCode==='removed'){quickPlayJoining=false;quickPlayQueue=[]} /* BUILD 420 QP already-open/removed ko chup-chaap dusri room me daal deta tha, wajah gayab */ else if(quickPlayFallback())return;screenStack=[];showScreen('home',false);toast(r)} /* BUILD 405 */ /* BUILD 314 dual-transport duplicate rejected fallback room ko na mare */
-  else if(data.type==='votekick-ack'){toast(data.ok?'Vote kick sent 🗳️':data.reason==='host-transfer'?'Host transfer in progress — try again in a moment':'Already voted 🗳️')} /* BUILD495 */
+  else if(data.type==='votekick-ack'){toast(data.ok?'Vote kick sent 🗳️':data.reason==='host-transfer'?'Host transfer in progress — try again in a moment':data.reason==='creator-immune'?'Room creator cannot be kicked':'Already voted 🗳️')} /* BUILD495 */
   else if(data.type==='kicked'){sfx.kick();quickPlayJoining=false; /* BUILD494 */quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */;toast(data.reason==='host'?'The host removed you from the room':'You were voted out of the room')} /* BUILD 405 */
   else if(data.type==='room-closed'){if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();leaveRoom(true);if(quickPlayFallback())return; /* BUILD 314 duplicate guard */quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('Host left — room closed')} /* BUILD 312 QP guest seedha home nahi, agla room try */
 }
@@ -5878,7 +5879,7 @@ function openProfile(p){
   $('profileMeta').textContent=((p.score||0)+((state&&state.phase==='drawing'&&state.turnPoints&&state.turnPoints[p.id])||0))+' points' /* BUILD497 list jaisa score */+(p.host?' · Host 👑':'');
   $('profileMute').textContent=(mutedPlayers.has(p.id)||mutedPlayers.has(normalizeShortCode(p.friendCode)||p.id))?'🔊 Unmute':'🔇 Mute'; /* BUILD 305 */
   $('profileMute').style.display=p.id===myId?'none':'';
-  $('profileKick').style.display=(isMirrorTab||p.id===myId||p.host)?'none':''; /* BUILD481 mirror kick false-success */$('profileKick').textContent=isHost?'🚫 Kick':'🗳️ Vote Kick';
+  $('profileKick').style.display=(isMirrorTab||p.id===myId||p.host||(normalizeShortCode(p.friendCode)&&normalizeShortCode(p.friendCode)===normalizeShortCode(state&&state.creatorCode||'')))?'none':''; /* BUILD545 creator par Kick button hi nahi */ /* BUILD481 mirror kick false-success */$('profileKick').textContent=isHost?'🚫 Kick':'🗳️ Vote Kick';
   $('profileModal').classList.remove('hidden');
 
 }
@@ -5897,7 +5898,7 @@ $('profileKick').onclick=()=>{
   if(profilePlayer){const _t=state&&playerById(profilePlayer.id);
     if(!_t||_t.host||_t.id===myId)toast('That player is no longer in the room');
     else{const _ok=sendToHost({type:'votekick',targetId:profilePlayer.id});
-      if(isHost)toast(_ok===true?'Player kicked 🚫':_ok==='host-transfer'?'Host transfer in progress — try again in a moment':'Could not kick that player');else if(!_ok)toast('Could not send — check connection') /* BUILD495 guest ack par toast */}} /* BUILD 405 stale profile par jhootha success toast band */
+      if(isHost)toast(_ok===true?'Player kicked 🚫':_ok==='host-transfer'?'Host transfer in progress — try again in a moment':_ok==='creator-immune'?'Room creator cannot be kicked':'Could not kick that player');else if(!_ok)toast('Could not send — check connection') /* BUILD495 guest ack par toast */}} /* BUILD 405 stale profile par jhootha success toast band */
   $('profileModal').classList.add('hidden');
 };
 /* ---------- voice chat (WebRTC mesh, one-way per direction) ----------
