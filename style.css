@@ -4148,3 +4148,40 @@ grid-template-columns:clamp(132px,22vw,160px) minmax(0,1fr)
    narrow players column me — 1250px tak badges chhupao, naam dikhe. */
 @media(max-width:1250px){#screen-game .p-badges{display:none!important}}
 @media(max-width:700px){#screen-game .p-rank{min-width:22px}}
+
+/* BUILD535 desktop name/points clipped + checker layout fixes.
+   - >1250px badges 52px slot wapas aakar 250px column me naam ~44-64px
+     par kat raha tha: badges auto (khaali=0), rank 22, column 300 tak.
+   - Landscape lobby >700 dead 80px + panels stretch; <=700 Start clip.
+   - Portrait Players/Chat stretch khaali glass: align start, auto height.
+   - Home chip/site-links overlap; speech bubble points na dhake.
+   Glass20 blur40 same, Guess untouched, avatar bada circle same. */
+@media(min-width:701px){
+#screen-game .p-badges{flex:0 1 auto!important;max-width:40px}
+#screen-game .p-rank{flex:0 0 22px;min-width:22px}
+#screen-game .player-row{gap:6px}
+#screen-game .p-info{flex:1 1 auto;min-width:0}}
+@media(min-width:1101px){
+body #screen-game .game-grid{grid-template-columns:clamp(250px,20vw,300px) minmax(0,1fr) clamp(270px,23vw,330px)!important}}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .player-row{flex:0 0 190px;width:190px}}
+@media(orientation:landscape) and (max-height:560px) and (min-width:701px){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)){
+height:calc(100dvh - 80px - env(safe-area-inset-top)
+ - env(safe-area-inset-bottom))!important}}
+@media(orientation:landscape) and (max-height:560px){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{height:100%!important;
+align-self:stretch!important}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:700px){
+#lobbyPanel .lobby-actions .status{flex-basis:76px}
+#lobbyPanel #startGameBtn{font-size:14px;padding:6px}}
+@media(max-width:700px) and (orientation:portrait){
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{align-self:start!important}
+.profile-chip{max-width:42vw}
+.profile-chip .chip-name{max-width:calc(42vw - 52px)!important}
+.site-links{max-width:54vw!important}}
+#screen-game .players-list .player-row .speech{right:auto;width:76px}
+@media(max-width:700px){
+#screen-game .players-list .player-row .speech{width:68px}}
