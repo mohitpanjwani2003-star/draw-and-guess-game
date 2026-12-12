@@ -4872,7 +4872,7 @@ function rateDrawing(up){
   if(state&&state.phase!=='drawing'){toast('Too late — turn ended');return} /* BUILD 326 late like par false Liked toast band */
   if(state&&state.endsAt&&Date.now()>=state.endsAt){toast('Too late — turn ended');return} /* BUILD 326 host deadline drop karta tha, client Liked dikha deta tha */
   const _vote=up?'up':'down';
-  if(ratedThisTurn===_vote){toast(up?'👍 Already liked':'👎 Already disliked');return}
+  if(ratedThisTurn===_vote){try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} /* BUILD 398 already-rated silent tha */ toast(up?'👍 Already liked':'👎 Already disliked');return}
   _lastRateAt=Date.now();ratedThisTurn=_vote;paintRateBtns(); /* BUILD 301 */
   if(up)sfx.like();else sfx.dislike();
   if(!sendToHost({type:'rate',up:up})){ratedThisTurn=null;paintRateBtns();return}
@@ -5137,7 +5137,7 @@ function renderOverlay(s){
       });
       const refreshBtn=ov.querySelector('.refresh-words-btn');
       if(refreshBtn)refreshBtn.onclick=()=>{
-        if(s.wordRefreshUsed){toast('Refresh already used this turn');return}
+        if(s.wordRefreshUsed){try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} /* BUILD 398 Refresh-used silent tha */ toast('Refresh already used this turn');return}
         refreshBtn.disabled=true;refreshBtn.textContent='Refresh used';
         sfx.click();sendToHost({type:'refreshWords'});
       };

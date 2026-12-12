@@ -4814,3 +4814,6 @@ body.in-game-screen main,body.in-lobby main{width:100%!important;align-self:stre
   #screen-game .tools-row{gap:4px!important}
   #screen-game .tool-btn{min-height:32px!important;padding:4px 8px!important}
 }
+
+/* BUILD 398: podium par lamba naam ellipsis se kata dikhta tha (Mohit naam-kata rule) */
+.podium-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.15!important}
