@@ -1819,3 +1819,415 @@ body.on-home .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .ca
 .topnav,header.topnav{
   background:rgba(14,19,38,.55)!important;background-image:none!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* BUILD 459: popup open = home menu/card gayab, sirf background artwork.
+   Menu home photo me baked hai, isliye clean artwork (wahi elements,
+   bina card/PLAY/buttons) swap; glass blur layer bhi clean wali,
+   warna baked menu glass ke andar readable rehta tha. Glass waisa hi. */
+body:has(.home-popup:not(.hidden)) .home-art-stage,
+body:has(.modal:not(.hidden)) .home-art-stage{
+  background-image:url("assets/bg-dark-tall.jpg")!important;
+  background-size:cover!important;background-position:center!important}
+body:has(.home-popup:not(.hidden)) .hotspot,
+body:has(.home-popup:not(.hidden)) .hero.menu-scene,
+body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.modal:not(.hidden)) .hotspot,
+body:has(.modal:not(.hidden)) .hero.menu-scene,
+body:has(.modal:not(.hidden)) .site-links{visibility:hidden!important}
+body:has(.home-popup:not(.hidden)) .home-popup,
+body:has(.modal:not(.hidden)) .modal-card{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(255,255,255,.14),rgba(160,120,255,.10) 45%,rgba(255,170,230,.10))!important;
+  background-size:100% 100%,100% 100%!important;
+  background-position:center,center!important;background-repeat:no-repeat!important;
+  border:1px solid rgba(255,255,255,.48)!important;
+  box-shadow:0 18px 50px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 26px rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+  backdrop-filter:blur(18px) saturate(160%)!important}
+.home-popup .menu-btn,.home-popup .big-btn,.modal-card .menu-btn,.menu-drawer button{
+  background:rgba(255,255,255,.14)!important;
+  border:1px solid rgba(255,255,255,.36)!important;color:#fff!important}
+/* Popup open: peeche home menu/artwork card/footer hide, sirf popup dikhe.
+   Popup hero ke andar hai isliye hero hidden + popup visible. */
+body:has(.home-popup:not(.hidden)) .home-art,
+body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.home-popup:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
+body:has(.home-popup:not(.hidden)) .home-popup{visibility:visible!important}
+body:has(.modal:not(.hidden)) .home-art,
+body:has(.modal:not(.hidden)) .site-links,
+body:has(.modal:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
+
+/* BUILD 454 (Mohit): FULL website glass purple — panels/modals/lobby/
+   players/chat/toolbar/dropdowns sab ek purple frosted, old texture */
+:root{--dg-glass-tint:rgba(88,60,180,.55);--dg-glass-blur:blur(18px) saturate(160%);
+--dg-glass-border:rgba(255,255,255,.48);--dg-inner-bg:rgba(255,255,255,.14);
+--dg-inner-border:rgba(255,255,255,.36);--dg-text:#fff;--dg-muted:rgba(245,240,255,.82)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.topnav,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,.toolbar,
+#screen-game .overlay,.overlay.victory{
+  background-color:rgba(88,60,180,.55)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(255,255,255,.14),rgba(160,120,255,.10) 45%,rgba(255,170,230,.10))!important;
+  background-size:100% 100%,100% 100%!important;
+  background-position:center,center!important;background-repeat:no-repeat!important;
+  border:1px solid rgba(255,255,255,.48)!important;color:#fff!important;
+  box-shadow:0 18px 50px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 26px rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+  backdrop-filter:blur(18px) saturate(160%)!important}
+.icon-btn,.pill-btn,.small-btn,.tool-btn,.rate-box button,.menu-btn,.big-btn,
+.glass-select-btn,input,select,textarea,.player-row,.msg,
+body.in-lobby .lobby-panel .settings-grid label,.custom-words,.timer-box,
+#screen-game .word-choices button,#screen-game .refresh-words-btn,.profile-chip{
+  background:rgba(255,255,255,.14)!important;
+  border:1px solid rgba(255,255,255,.36)!important;color:#fff!important}
+.player-row:nth-child(even),.msg:nth-child(even){background:rgba(255,255,255,.20)!important}
+.panel-title,.popup-title,.hint-text,.p-name,.msg,.player-row{color:#fff!important}
+.hint-label,.sub,.tiny,.status,.counter,.p-score{color:rgba(245,240,255,.82)!important}
+select option{background:#583cb4;color:#fff}
+#screen-game .canvas-wrap,#screen-game canvas#board{background:#fff!important}
+
+/* BUILD 455 (Mohit photos 3:43 vs 3:30): popup khule to background
+   artwork photo dikhta rahe, sirf home card hide. 453 me .home-art
+   hide karne se pura background dark gayab ho gaya tha — home-art hi
+   background photo hai (menu usi me baked hai), hero card pehle se
+   display:none hai. Dim bhi triple tha (::before .62 + ::after blur
+   .42 + popup shadow 100vmax .62) — ab ek halka dim, backdrop par
+   blur nahi, blur sirf purple glass ke andar (3:30 jaisa soft). */
+body:has(.home-popup:not(.hidden)) .home-art,
+body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.modal:not(.hidden)) .home-art,
+body:has(.modal:not(.hidden)) .site-links{visibility:visible!important}
+body:has(.home-popup:not(.hidden))::before,
+body:has(.overlay:not(.hidden))::before{
+  background:rgba(10,8,40,.22)!important}
+body:has(.home-popup:not(.hidden))::after{
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.home-popup,.play-panel{
+  box-shadow:0 18px 60px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 26px rgba(255,255,255,.10)!important}
+.modal{background:rgba(10,8,40,.25)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* BUILD 456 (Mohit: blur match nahi kar raha koi browser): EK hi blur
+   poori site, har browser same — -webkit- prefix (Safari/iPhone) +
+   standard, dono same value. Sirf bahari glass surface par blur;
+   andar ke button/input/row par backdrop BAND (nested blur Safari me
+   alag dikhta tha). Purple glass strong soft blur photo jaisa. */
+:root{--dg-glass-blur:blur(20px) saturate(160%)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.topnav,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  -webkit-backdrop-filter:blur(20px) saturate(160%)!important;
+  backdrop-filter:blur(20px) saturate(160%)!important}
+/* andar wale controls: nested backdrop band, sirf halka white glass */
+.icon-btn,.pill-btn,.small-btn,.tool-btn,.rate-box button,.menu-btn,.big-btn,
+.glass-select-btn,input,select,textarea,.player-row,.msg,.timer-box,
+.avatar-controls button,.brush-dot,.recent-chip,.chat-new-btn,.popup-close,
+.wood-x,.profile-chip,.custom-words,
+body.in-lobby .lobby-panel .settings-grid label,
+#screen-game .word-choices button,#screen-game .refresh-words-btn,
+.modal-card .menu-btn,.pause-card button,
+.modal,body:has(.home-popup:not(.hidden))::after,#screen-settings::before{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important}
+
+/* BUILD 457 (Mohit 3:49 vs 3:30 + colour kam): purple opacity kam,
+   zyada transparent, blur strong soft blue-purple glow. Texture sirf
+   outer glass border par dikhe — andar ke buttons apna purple glass
+   lekar texture ko dhak denge, hearts/leaves button ke andar nahi.
+   Menu/music dark glass wapas (purple nahi). */
+:root{--dg-glass-tint:rgba(88,60,180,.38);--dg-glass-blur:blur(28px) saturate(180%)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:rgba(88,60,180,.38)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;
+  box-shadow:0 18px 60px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 40px rgba(90,140,255,.28),inset 0 0 26px rgba(255,255,255,.10)!important}
+/* andar ke buttons/rows: apna soft purple-blue glass, texture andar nahi */
+.home-popup .menu-btn,.home-popup .big-btn,.modal-card .menu-btn,
+.menu-drawer button,.icon-btn,.pill-btn,.small-btn,.tool-btn,
+.rate-box button,.menu-btn,.big-btn,.glass-select-btn,
+input,select,textarea,.player-row,.msg,.timer-box,.profile-chip,
+body.in-lobby .lobby-panel .settings-grid label,.custom-words,
+#screen-game .word-choices button,#screen-game .refresh-words-btn{
+  background:linear-gradient(145deg,rgba(140,110,230,.78),rgba(90,110,230,.68))!important;
+  background-image:linear-gradient(145deg,rgba(140,110,230,.78),rgba(90,110,230,.68))!important;
+  border:1px solid rgba(255,255,255,.36)!important;color:#fff!important}
+/* Menu + music: dark glass wapas, purple nahi, texture nahi */
+.topnav,header.topnav{
+  background:rgba(14,19,38,.55)!important;background-image:none!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(160%)!important;
+  backdrop-filter:blur(20px) saturate(160%)!important}
+#menuBtn,#musicBtn{
+  background:rgba(14,19,38,.62)!important;background-image:none!important;
+  border:1px solid rgba(255,255,255,.32)!important;color:#fff!important}
+
+/* BUILD 458 (Mohit: blur match nahi koi browser + colour light,
+   opacity bahut kam ~.22, peeche saaf soft dikhe):
+   backdrop-filter band — har browser usey alag render karta tha.
+   Technique: background photo ki PRE-BLURRED copy (blur28 jaisi,
+   saturate badha kar) alpha ~0.59 ke saath glass ke andar layer hai,
+   upar halka purple .22 aur border texture. Blur image me baked hai
+   isliye Safari/Chrome/Firefox sab me bilkul same soft blur, aur
+   alpha ki wajah se peeche ka asli background bhi soft dikhta hai. */
+:root{--dg-glass-tint:rgba(140,110,225,.22);--dg-glass-blur:none}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
+    url("assets/glass-blur-tall.webp")!important;
+  background-size:100% 100%,cover,cover!important;
+  background-position:center,center,center!important;
+  background-repeat:no-repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(min-aspect-ratio:1/1){
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
+    url("assets/glass-blur-game.webp")!important;
+  background-size:100% 100%,cover,cover!important;
+  background-position:center,center,center!important;
+  background-repeat:no-repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+body.on-home .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card, .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel, #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel, #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel, body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel, body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top, #screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar, .toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
+    url("assets/glass-blur-tall.webp")!important;}
+@media(min-aspect-ratio:1/1){
+body:has(.home-popup:not(.hidden)) .home-art-stage,
+body:has(.modal:not(.hidden)) .home-art-stage{
+  background-image:url("assets/bg-game.jpg")!important}
+body:has(.home-popup:not(.hidden)) .home-popup,
+body:has(.modal:not(.hidden)) .modal-card{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(255,255,255,.14),rgba(160,120,255,.10) 45%,rgba(255,170,230,.10))!important;
+  background-size:100% 100%,100% 100%!important;
+  background-position:center,center!important;background-repeat:no-repeat!important;
+  border:1px solid rgba(255,255,255,.48)!important;
+  box-shadow:0 18px 50px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 26px rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+  backdrop-filter:blur(18px) saturate(160%)!important}
+.home-popup .menu-btn,.home-popup .big-btn,.modal-card .menu-btn,.menu-drawer button{
+  background:rgba(255,255,255,.14)!important;
+  border:1px solid rgba(255,255,255,.36)!important;color:#fff!important}
+/* Popup open: peeche home menu/artwork card/footer hide, sirf popup dikhe.
+   Popup hero ke andar hai isliye hero hidden + popup visible. */
+body:has(.home-popup:not(.hidden)) .home-art,
+body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.home-popup:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
+body:has(.home-popup:not(.hidden)) .home-popup{visibility:visible!important}
+body:has(.modal:not(.hidden)) .home-art,
+body:has(.modal:not(.hidden)) .site-links,
+body:has(.modal:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
+
+/* BUILD 454 (Mohit): FULL website glass purple — panels/modals/lobby/
+   players/chat/toolbar/dropdowns sab ek purple frosted, old texture */
+:root{--dg-glass-tint:rgba(88,60,180,.55);--dg-glass-blur:blur(18px) saturate(160%);
+--dg-glass-border:rgba(255,255,255,.48);--dg-inner-bg:rgba(255,255,255,.14);
+--dg-inner-border:rgba(255,255,255,.36);--dg-text:#fff;--dg-muted:rgba(245,240,255,.82)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.topnav,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,.toolbar,
+#screen-game .overlay,.overlay.victory{
+  background-color:rgba(88,60,180,.55)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(255,255,255,.14),rgba(160,120,255,.10) 45%,rgba(255,170,230,.10))!important;
+  background-size:100% 100%,100% 100%!important;
+  background-position:center,center!important;background-repeat:no-repeat!important;
+  border:1px solid rgba(255,255,255,.48)!important;color:#fff!important;
+  box-shadow:0 18px 50px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 26px rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+  backdrop-filter:blur(18px) saturate(160%)!important}
+.icon-btn,.pill-btn,.small-btn,.tool-btn,.rate-box button,.menu-btn,.big-btn,
+.glass-select-btn,input,select,textarea,.player-row,.msg,
+body.in-lobby .lobby-panel .settings-grid label,.custom-words,.timer-box,
+#screen-game .word-choices button,#screen-game .refresh-words-btn,.profile-chip{
+  background:rgba(255,255,255,.14)!important;
+  border:1px solid rgba(255,255,255,.36)!important;color:#fff!important}
+.player-row:nth-child(even),.msg:nth-child(even){background:rgba(255,255,255,.20)!important}
+.panel-title,.popup-title,.hint-text,.p-name,.msg,.player-row{color:#fff!important}
+.hint-label,.sub,.tiny,.status,.counter,.p-score{color:rgba(245,240,255,.82)!important}
+select option{background:#583cb4;color:#fff}
+#screen-game .canvas-wrap,#screen-game canvas#board{background:#fff!important}
+
+/* BUILD 455 (Mohit photos 3:43 vs 3:30): popup khule to background
+   artwork photo dikhta rahe, sirf home card hide. 453 me .home-art
+   hide karne se pura background dark gayab ho gaya tha — home-art hi
+   background photo hai (menu usi me baked hai), hero card pehle se
+   display:none hai. Dim bhi triple tha (::before .62 + ::after blur
+   .42 + popup shadow 100vmax .62) — ab ek halka dim, backdrop par
+   blur nahi, blur sirf purple glass ke andar (3:30 jaisa soft). */
+body:has(.home-popup:not(.hidden)) .home-art,
+body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.modal:not(.hidden)) .home-art,
+body:has(.modal:not(.hidden)) .site-links{visibility:visible!important}
+body:has(.home-popup:not(.hidden))::before,
+body:has(.overlay:not(.hidden))::before{
+  background:rgba(10,8,40,.22)!important}
+body:has(.home-popup:not(.hidden))::after{
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.home-popup,.play-panel{
+  box-shadow:0 18px 60px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 26px rgba(255,255,255,.10)!important}
+.modal{background:rgba(10,8,40,.25)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* BUILD 456 (Mohit: blur match nahi kar raha koi browser): EK hi blur
+   poori site, har browser same — -webkit- prefix (Safari/iPhone) +
+   standard, dono same value. Sirf bahari glass surface par blur;
+   andar ke button/input/row par backdrop BAND (nested blur Safari me
+   alag dikhta tha). Purple glass strong soft blur photo jaisa. */
+:root{--dg-glass-blur:blur(20px) saturate(160%)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.topnav,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  -webkit-backdrop-filter:blur(20px) saturate(160%)!important;
+  backdrop-filter:blur(20px) saturate(160%)!important}
+/* andar wale controls: nested backdrop band, sirf halka white glass */
+.icon-btn,.pill-btn,.small-btn,.tool-btn,.rate-box button,.menu-btn,.big-btn,
+.glass-select-btn,input,select,textarea,.player-row,.msg,.timer-box,
+.avatar-controls button,.brush-dot,.recent-chip,.chat-new-btn,.popup-close,
+.wood-x,.profile-chip,.custom-words,
+body.in-lobby .lobby-panel .settings-grid label,
+#screen-game .word-choices button,#screen-game .refresh-words-btn,
+.modal-card .menu-btn,.pause-card button,
+.modal,body:has(.home-popup:not(.hidden))::after,#screen-settings::before{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important}
+
+/* BUILD 457 (Mohit 3:49 vs 3:30 + colour kam): purple opacity kam,
+   zyada transparent, blur strong soft blue-purple glow. Texture sirf
+   outer glass border par dikhe — andar ke buttons apna purple glass
+   lekar texture ko dhak denge, hearts/leaves button ke andar nahi.
+   Menu/music dark glass wapas (purple nahi). */
+:root{--dg-glass-tint:rgba(88,60,180,.38);--dg-glass-blur:blur(28px) saturate(180%)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:rgba(88,60,180,.38)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;
+  box-shadow:0 18px 60px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 40px rgba(90,140,255,.28),inset 0 0 26px rgba(255,255,255,.10)!important}
+/* andar ke buttons/rows: apna soft purple-blue glass, texture andar nahi */
+.home-popup .menu-btn,.home-popup .big-btn,.modal-card .menu-btn,
+.menu-drawer button,.icon-btn,.pill-btn,.small-btn,.tool-btn,
+.rate-box button,.menu-btn,.big-btn,.glass-select-btn,
+input,select,textarea,.player-row,.msg,.timer-box,.profile-chip,
+body.in-lobby .lobby-panel .settings-grid label,.custom-words,
+#screen-game .word-choices button,#screen-game .refresh-words-btn{
+  background:linear-gradient(145deg,rgba(140,110,230,.78),rgba(90,110,230,.68))!important;
+  background-image:linear-gradient(145deg,rgba(140,110,230,.78),rgba(90,110,230,.68))!important;
+  border:1px solid rgba(255,255,255,.36)!important;color:#fff!important}
+/* Menu + music: dark glass wapas, purple nahi, texture nahi */
+.topnav,header.topnav{
+  background:rgba(14,19,38,.55)!important;background-image:none!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(160%)!important;
+  backdrop-filter:blur(20px) saturate(160%)!important}
+#menuBtn,#musicBtn{
+  background:rgba(14,19,38,.62)!important;background-image:none!important;
+  border:1px solid rgba(255,255,255,.32)!important;color:#fff!important}
+
+/* BUILD 458 (Mohit: blur match nahi koi browser + colour light,
+   opacity bahut kam ~.22, peeche saaf soft dikhe):
+   backdrop-filter band — har browser usey alag render karta tha.
+   Technique: background photo ki PRE-BLURRED copy (blur28 jaisi,
+   saturate badha kar) alpha ~0.59 ke saath glass ke andar layer hai,
+   upar halka purple .22 aur border texture. Blur image me baked hai
+   isliye Safari/Chrome/Firefox sab me bilkul same soft blur, aur
+   alpha ki wajah se peeche ka asli background bhi soft dikhta hai. */
+:root{--dg-glass-tint:rgba(140,110,225,.22);--dg-glass-blur:none}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
+    url("assets/glass-blur-tall.webp")!important;
+  background-size:100% 100%,cover,cover!important;
+  background-position:center,center,center!important;
+  background-repeat:no-repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(min-aspect-ratio:1/1){
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,
+.toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
+    url("assets/glass-blur-game.webp")!important;
+  background-size:100% 100%,cover,cover!important;
+  background-position:center,center,center!important;
+  background-repeat:no-repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+body.on-home .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card, .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel, #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel, #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel, body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel, body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top, #screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar, .toolbar,#screen-game .overlay,.overlay.victory,.site-links{
+  background-color:transparent!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
+    url("assets/glass-blur-game.webp")!important;}
+}
