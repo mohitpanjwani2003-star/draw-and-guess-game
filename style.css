@@ -3459,3 +3459,39 @@ body.in-lobby>.chat-new-btn{left:calc(75% + (env(safe-area-inset-left) - env(saf
 width:min(100cqw,calc((100cqh - 48px)*4/3))!important;max-height:calc(100% - 48px)!important}}
 body:has(#screen-settings:not(.hidden)) .site-links{visibility:hidden!important}
 body:has(#guessInput:focus) .toast{top:calc(62px + env(safe-area-inset-top))!important;bottom:auto!important}
+
+/* Layout audit, definite fixes only (parent will bump the build;
+   purple glass 20% + blur40 unchanged, Guess bar untouched):
+   - Options card was 88vw/92vw inside main+screen padding, so at
+     280-340px it was wider than its container and both glass edges
+     were cut. Cap it at the container width, same small popup size.
+   - Topnav lost its 1400px cap to a later max-width rule, so on
+     ultrawide it stretched past the 1400px game column and the menu
+     drawer no longer sat under the Menu button.
+   - Close/back buttons were 42x42 but the coarse-pointer
+     button{min-height:44px} rule made them 42x44 ellipses.
+     Make them true 44px circles.
+   - Icon-only Good/Bad was 34x34 but min-width:44px/min-height:36px
+     made it a 44x36 rectangle in short landscape (34x36 on phones).
+   - Brush dots in 701-1100 landscape were 26px wide with a leftover
+     min-height:30px, so the premium circles were 26x30 ovals.
+   - Current-colour stayed 26px in tall 901-1100 landscape while the
+     brush circles are 36px there; match the row height.
+   - Fold portrait: a long profile name wraps to 3 lines and the
+     taller chip reached the site-links pill; lift the pill clear. */
+#screen-settings .card{width:min(88vw,380px,100%)!important}
+@media(max-width:340px){
+#screen-settings .card{width:min(92vw,380px,100%)!important}}
+.topnav{max-width:min(1400px,calc(100% - 12px))}
+.popup-close,.wood-x,.modal-x,.play-back-arrow{
+width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px}
+@media(max-width:380px),(max-height:430px) and (orientation:landscape){
+.rate-box button{min-width:34px!important;min-height:34px!important}}
+@media(min-width:701px) and (max-width:1100px) and (orientation:landscape){
+#screen-game #toolbar .brush-dot{min-height:26px!important}}
+@media(min-width:901px) and (max-width:1100px)
+and (orientation:landscape) and (min-height:501px){
+#screen-game #toolbar .brush-row .current-colour{
+width:36px!important;height:36px!important}}
+@media(max-width:319px) and (orientation:portrait){
+.site-links{bottom:calc(76px + env(safe-area-inset-bottom))!important}}

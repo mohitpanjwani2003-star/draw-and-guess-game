@@ -1392,9 +1392,11 @@ function createRoom(codeOverride,opts){
     actionsSeq=Math.max(actionsSeq,Number(_snap.actionsSeq)||0);pendingBlueprintDrawer=typeof _snap.pendingBlueprintDrawer==='string'?_snap.pendingBlueprintDrawer.slice(0,64):null;kickVotes={};if(_snap.kickVotes&&typeof _snap.kickVotes==='object')Object.entries(_snap.kickVotes).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v)&&/^[A-Za-z0-9_-]{1,64}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')kickVotes[k]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* audit: snapshot kickVotes proto key */ /* BUILD 419 */ /* BUILD 313 */
     if(!state.players.length){state=newState();state.publicRoom=roomPublic;actions=[];secretRevealKeys=new Set();kickedKeys=new Set();pendingBlueprintDrawer=null;kickVotes={};clearHostSnapshot()} /* audit: sanitize ke baad khaali players = _me undefined crash; corrupt snapshot par fresh room */
     hostEpoch=knownHostEpoch=(state.hostEpoch||0)+1;roomPublic=!!state.publicRoom;state.publicRoom=roomPublic; /* BUILD 313 epoch 0 par guests restore host ignore karte the, public room QP se gayab */
-    const _age=Math.min(Date.now()-_snap.ts,120000);
+    const _age=Math.max(0,Math.min(Date.now()-_snap.ts,120000)); /* audit: future-ts snapshot (60s tak allowed) negative age se endsAt/deadline peeche dhakel kar turn chhota kar deta tha */
     if(['choosing','drawing','turnEnd','podium'].includes(state.phase)&&state.endsAt>_snap.ts)
       state.endsAt+=_age;
+    if(state._allGuessedDeadline&&state._allGuessedDeadline>_snap.ts)state._allGuessedDeadline+=_age; /* audit: endsAt shift hota tha par grace deadline nahi — host refresh ke baad pehle broadcast par arm turant turn kaat deta tha */
+    if(state._waitUntil&&state._waitUntil>_snap.ts)state._waitUntil+=_age; /* audit: podium-wait deadline bhi refresh age se shift, warna restore par turant lobby/score-wipe */
     const _me=state.players.find(p=>p.host)||state.players[0];
     const _oldId=_me.id;
     if(_oldId!==myId){
@@ -2663,7 +2665,7 @@ function hostOnLeave(id,immediate){
     if(state.phase==='drawing'&&state.drawerId!==id&&
        (allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false))){
       /* BUILD 409 grace disconnect (phone lock 5s) par turn turant na mare — 12s me wapas na aaye tabhi end, explicit leave par turant (neeche) */
-      const _ts2=state.turnSeq,_st2=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;state._allGuessedTimer=setTimeout(()=>{_st2._allGuessedTimer=null;if(isHost&&state===_st2&&state.phase==='drawing'&&state.turnSeq===_ts2&&state.drawerId!==id&&Date.now()>=state._allGuessedDeadline-50&&(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn()},12000) /* BUILD491 */} /* BUILD482 purani room timer nayi room turn na mare */ /* BUILD 338 choosing me guesser disconnect par drawer ka turn waste nahi */
+      const _ts2=state.turnSeq,_st2=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;state._allGuessedTimer=setTimeout(()=>{_st2._allGuessedTimer=null;if(isHost&&state===_st2&&state.phase==='drawing'&&state.turnSeq===_ts2&&state.drawerId!==id&&Date.now()>=state._allGuessedDeadline-50&&(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn();else _st2._allGuessedDeadline=null /* audit: grace timer bina endTurn fire ho (guesser wapas aaya, guess nahi kiya) to purani deadline stale rehkar agle disconnect/sahi-guess par turn turant kaat deti thi, 12s grace milta hi nahi tha */},12000) /* BUILD491 */} /* BUILD482 purani room timer nayi room turn na mare */ /* BUILD 338 choosing me guesser disconnect par drawer ka turn waste nahi */
     return;
   }
   if(graceTimers[id]){clearTimeout(graceTimers[id]);delete graceTimers[id]}
@@ -2694,7 +2696,7 @@ function hostOnLeave(id,immediate){
     if(state.drawerId===id){broadcastChat({kind:'system',text:'The drawer left the game!'});endTurn('drawerLeft')}
     /* BUILD 275: akela guesser chala gaya to drawer akela poora timer
        atka rehta tha — koi guesser bacha hi nahi to turn khatam. */
-    else if(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)){/* BUILD 411 explicit leave/kick par bhi grace-disconnected guesser ka 12s mauka na mare (409/410 ka teesra path) */if(state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id))){const _ts4=state.turnSeq,_st4=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;state._allGuessedTimer=setTimeout(()=>{_st4._allGuessedTimer=null;if(isHost&&state===_st4&&state.phase==='drawing'&&state.turnSeq===_ts4&&Date.now()>=state._allGuessedDeadline-50&&(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn()},12000) /* BUILD491 */} /* BUILD482 */else endTurn()}
+    else if(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)){/* BUILD 411 explicit leave/kick par bhi grace-disconnected guesser ka 12s mauka na mare (409/410 ka teesra path) */if(state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id))){const _ts4=state.turnSeq,_st4=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;state._allGuessedTimer=setTimeout(()=>{_st4._allGuessedTimer=null;if(isHost&&state===_st4&&state.phase==='drawing'&&state.turnSeq===_ts4&&Date.now()>=state._allGuessedDeadline-50&&(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn();else _st4._allGuessedDeadline=null /* audit: grace timer bina endTurn fire ho (guesser wapas aaya, guess nahi kiya) to purani deadline stale rehkar agle disconnect/sahi-guess par turn turant kaat deti thi, 12s grace milta hi nahi tha */},12000) /* BUILD491 */} /* BUILD482 */else endTurn()}
   }
   broadcastState();recheckKickVotes(); /* BUILD 418 */
 }
@@ -3168,7 +3170,7 @@ function handleGuess(p,text,replyConn){
     broadcastState();
     if(allGuessed()){ /* BUILD 410 grace guesser disconnect pehle, sahi guess baad me — turn turant mar jata tha, wapas aane ka mauka nahi (409 grace ka ulta order bypass) */
       if(state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id))){
-        const _ts3=state.turnSeq,_st3=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;state._allGuessedTimer=setTimeout(()=>{_st3._allGuessedTimer=null;if(isHost&&state===_st3&&state.phase==='drawing'&&state.turnSeq===_ts3&&allGuessed()&&Date.now()>=state._allGuessedDeadline-50)endTurn()},12000); /* BUILD491 grace timer stack band */
+        const _ts3=state.turnSeq,_st3=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;state._allGuessedTimer=setTimeout(()=>{_st3._allGuessedTimer=null;if(isHost&&state===_st3&&state.phase==='drawing'&&state.turnSeq===_ts3&&allGuessed()&&Date.now()>=state._allGuessedDeadline-50)endTurn();else _st3._allGuessedDeadline=null /* audit: grace timer bina endTurn fire ho (guesser wapas aaya, guess nahi kiya) to purani deadline stale rehkar agle disconnect/sahi-guess par turn turant kaat deti thi, 12s grace milta hi nahi tha */},12000); /* BUILD491 grace timer stack band */
       }else endTurn();
     }
     return;
@@ -3206,7 +3208,7 @@ function armAllGuessedGrace(){ /* BUILD495 restore/rejoin par 12s grace kho jata
   const _remain=state._allGuessedDeadline?Math.min(12000,state._allGuessedDeadline-_now):0;
   const _delay=_remain>0?_remain:12000; /* audit: restore par deadline future tha par timer kho chuka tha — purana code return karke kabhi arm hi nahi karta tha */
   const _ts=state.turnSeq,_st=state;state._allGuessedDeadline=_now+_delay;
-  state._allGuessedTimer=setTimeout(()=>{_st._allGuessedTimer=null;if(isHost&&state===_st&&state.phase==='drawing'&&state.turnSeq===_ts&&Date.now()>=state._allGuessedDeadline-50&&allGuessed())endTurn()},_delay);
+  state._allGuessedTimer=setTimeout(()=>{_st._allGuessedTimer=null;if(isHost&&state===_st&&state.phase==='drawing'&&state.turnSeq===_ts&&Date.now()>=state._allGuessedDeadline-50&&allGuessed())endTurn();else _st._allGuessedDeadline=null /* audit: grace timer bina endTurn fire ho (guesser wapas aaya, guess nahi kiya) to purani deadline stale rehkar agle disconnect/sahi-guess par turn turant kaat deti thi, 12s grace milta hi nahi tha */},_delay);
 }
 /* BUILD 332 Skribbl jaisa point system (Mohit):
    Guesser: time bacha + order — pehla guesser max 500, der se guess kam.
@@ -3224,6 +3226,7 @@ function drawerPoints(){
 function endTurn(reason){
   if(state._creatorReclaiming)return; /* audit: freeze me drawer-grace/all-guessed/hostOnLeave timer endTurn karke points/phase badal deta tha, creator snapshot promote par poora turn rollback hota tha; promote/timeout par turn band hoga */
   if(state.phase!=='choosing'&&state.phase!=='drawing')return; /* audit: stale timer lobby me endTurn karke podium/points kharab na kare */
+  _choosingWaitTries=0; /* audit: reconnect-wait tries turn ke paar cumulative the — ek turn 57s wait ke baad agle turn naya disconnect sirf ~3s wait par lobby bhej deta tha, har turn fresh 60s wait */
   state.players.forEach(p=>{if(p._pendingProfile){const _n=String(p._pendingProfile.name||'').trim().slice(0,16);if(_n)p.name=_n;if(p._pendingProfile.avatar)p.avatar=cleanAvatar(p._pendingProfile.avatar);delete p._pendingProfile}}); /* BUILD 317 deferred rename turn ke baad lage */
   pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 284: bina word choose kiye turn khatam ho to stale 6789 queue agle turn par auto-blueprint na de */
   if(state.phase==='choosing')(state.choices||[]).forEach(w=>{state.usedWords=state.usedWords||[];if(!state.usedWords.includes(w))state.usedWords.push(w)}); /* BUILD 416 drawer choosing me gaya to choices agle drawer ko repeat/secret fayda nahi */
@@ -3650,6 +3653,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
   const _preNonHostConnected=state.players.filter(p=>p.id!==myId&&!p.host&&p.connected!==false).length;
   const _preGuesserTotal=state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false).length; /* BUILD 364 */
   _migrationPendingUntil=Date.now()+20000; /* BUILD 364 */ /* BUILD 306: neeche sab connected=false ho jata hai, solo check uske BAAD hamesha true tha — 3+ player me drawer ka turn chhin jata tha */
+  clearTimeout(state._allGuessedTimer);state._allGuessedTimer=null;state._allGuessedDeadline=null; /* audit: purane host ki all-guessed deadline election me guzar chuki hoti thi — pehle broadcast par arm turant endTurn karke transfer ke baad wala fresh 12s grace (BUILD412) kabhi milta hi nahi tha */
   const _drawerWasGone=!!(state.drawerId&&state.drawerId!==myId&&
     ((playerById(state.drawerId)||{}).connected===false||
      (oldHost&&state.drawerId===oldHost.id)));
@@ -3721,6 +3725,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
     /* BUILD 301: wait ke beech host drop — clock nextTurn karke agle
        drawer ko skip kar deta tha. Wait wahi se resume karo. */
     addChat({kind:'system',text:'Host changed — you are the host now, the game continues!'});
+    state._waitUntil=null; /* audit: purane host ki podium-wait deadline election (35s+) me guzar chuki hoti thi — naya host reconnect ka fresh wait diye bina turant lobby/score-wipe kar deta tha */
     if(state._waitReconnect==='podium')nextRoundOrPodium();else startChoosing();
   }else{
     if(['choosing','drawing','turnEnd','podium'].includes(state.phase))
@@ -3748,7 +3753,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
       graceTimers[p.id]=setTimeout(()=>{const cur=playerById(p.id);
         if(state===_pst&&cur&&cur.connected===false)hostOnLeave(p.id,true)},60000);
   });
-  if(state.phase==='drawing'&&allGuessed()&&state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id))){const _ts5=state.turnSeq,_st5=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;state._allGuessedTimer=setTimeout(()=>{_st5._allGuessedTimer=null;if(isHost&&state===_st5&&state.phase==='drawing'&&state.turnSeq===_ts5&&Date.now()>=state._allGuessedDeadline-50&&allGuessed())endTurn()},12000) /* BUILD491 */} /* BUILD482 */ /* BUILD 412 host transfer par all-guessed 12s deadline kho jata tha, turn atka rehta tha */
+  if(state.phase==='drawing'&&allGuessed()&&state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id))){const _ts5=state.turnSeq,_st5=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;state._allGuessedTimer=setTimeout(()=>{_st5._allGuessedTimer=null;if(isHost&&state===_st5&&state.phase==='drawing'&&state.turnSeq===_ts5&&Date.now()>=state._allGuessedDeadline-50&&allGuessed())endTurn();else _st5._allGuessedDeadline=null /* audit: grace timer bina endTurn fire ho (guesser wapas aaya, guess nahi kiya) to purani deadline stale rehkar agle disconnect/sahi-guess par turn turant kaat deti thi, 12s grace milta hi nahi tha */},12000) /* BUILD491 */} /* BUILD482 */ /* BUILD 412 host transfer par all-guessed 12s deadline kho jata tha, turn atka rehta tha */
   publishHostHeartbeat();
   /* BUILD 229: promote ke turant baad heartbeat repeat karo taaki
      rank-1 guest ki election uske timer (3.5s baad) se pehle radd ho. */

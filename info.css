@@ -180,3 +180,10 @@ header,footer{width:auto;
 margin-left:max(12px,env(safe-area-inset-left));
 margin-right:max(12px,env(safe-area-inset-right))}
 @media(min-width:885px){header,footer{margin-left:auto;margin-right:auto}}
+
+/* Layout audit: the safe-area rule set main side padding to 18px,
+   overriding the phone 12px padding and misaligning the card with
+   the 12px header/footer margins on phones. Glass unchanged. */
+@media(max-width:640px){
+main{padding-left:max(12px,env(safe-area-inset-left));
+padding-right:max(12px,env(safe-area-inset-right))}}
