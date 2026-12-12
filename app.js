@@ -260,7 +260,7 @@ let _profileSyncTimer=null,_profileResyncNeeded=false; /* BUILD494 migration par
 function syncProfileToRoom(){
   try{
     if(!inRoom||!myName)return;
-    if(state&&(state.phase==='choosing'||state.phase==='drawing'))_profileResyncNeeded=true;
+    _profileResyncNeeded=true; /* BUILD518 lobby/turnEnd profile bhi rollback/disconnect par resync */
     clearTimeout(_profileSyncTimer);
     _profileSyncTimer=setTimeout(()=>{if(!inRoom)return;try{sendToHost({type:'profile',name:myName,avatar:cleanAvatar(avatar)})}catch(e){}},400); /* BUILD 405 leave ke baad home par Reconnecting toast band */
   }catch(e){}
@@ -502,8 +502,8 @@ function buttonSound(el){
 document.addEventListener('pointerdown',e=>{if(e.button&&e.button!==0)return; /* BUILD 416 right/middle click sound nahi */if(muted||volume<=0)return;const _t=e.target.closest&&e.target.closest('.el-zone,.hotspot,button,a,summary,[role="button"]') /* BUILD 364 trailing comma = invalid selector, har pointerdown throw, home element tap sound dead tha */ /* BUILD 338 slider/checkbox ka sound change handler se — label/direct tap ek jaisa, lamba drag double nahi */; /* BUILD 309 custom-words summary silent tha */if(!_t||_t.disabled||_t.id==='bulbZone'||_t.id==='micBtn'||_t.id==='deafenBtn')return; /* BUILD 417 mirror deafen jhootha ON sound nahi */ /* BUILD 362 disabled/guest control par beep nahi */ /* BUILD 313 mic sound permission result ke baad, pehle nahi */if(_t.closest&&_t.closest('.word-choices,.refresh-words-btn,#rateUpBtn,#rateDownBtn,.player-row'))return; /* BUILD 306 player-row ka apna beep hai, global se double sound tha */ /* BUILD 270: inka apna sfx click par hai, double sound nahi */ /* BUILD 261 bulb: toggleBulb ka apna sound, double nahi */lastPointerSoundAt=Date.now();lastPointerSoundEl=_t;const _gw=_t.classList&&_t.classList.contains('glass-select-btn')?_t.closest('.glass-select'):null;if(_gw&&_gw.classList.contains('open'))beep((+_t.dataset.note||831)*.67,.08,'triangle',0,.45);else buttonSound(_t)},{capture:true}); /* BUILD 427 dropdown band = descending sound, open wala nahi */
 document.addEventListener('click',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio);
-function beep(freq,dur,type,delay,gainScale){
-  if(muted||volume<=0)return;
+function beep(freq,dur,type,delay,gainScale,bypass){ /* BUILD518 mute confirmation sirf apni beep bypass, global muted/volume nahi badlega */
+  if(!bypass&&(muted||volume<=0))return;
   try{
     unlockAudio();
     if(!audioCtx)return;
@@ -511,7 +511,7 @@ function beep(freq,dur,type,delay,gainScale){
       try{
         const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type=type||'sine';o.frequency.value=freq;
-        g.gain.setValueAtTime(Math.min(1,volume/100*1.05*(gainScale||1)),t);
+        g.gain.setValueAtTime(Math.min(1,(bypass&&volume<=0?60:volume)/100*1.05*(gainScale||1)),t); /* BUILD518 */
         g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(masterGain||audioCtx.destination);
         o.start(t);o.stop(t+dur+0.02);
       }catch(e){}
@@ -570,7 +570,7 @@ document.addEventListener('click',e=>{
 /* BUILD 378 disabled/dead button par sound band (Mohit: khali/dead jagah sound nahi) */
 document.addEventListener('change',e=>{
   if(e.target.matches&&e.target.matches('select,input[type="checkbox"],input[type="range"]')&&
-     Date.now()-lastPointerSoundAt>=600&&!(lastPointerSoundEl&&lastPointerSoundEl.classList&&lastPointerSoundEl.classList.contains('glass-select-option'))){window._muteBypassToken=(window._muteBypassToken||0)+1;const _sid=e.target.id||''; /* BUILD 416 */const _sf=/mute/i.test(_sid)?392:/voice/i.test(_sid)?523:/custom/i.test(_sid)?659:/music/i.test(_sid)?784:/volume/i.test(_sid)?988:880;const _bypass=(/mute/i.test(_sid)&&e.target.checked)||(/volume/i.test(_sid)&&+e.target.value<=0);const _wasM=muted,_wasV=volume;if(_bypass){muted=false;if(volume<=0)volume=60} /* BUILD 412 mute-on/volume-0 confirmation beep gate se mar jata tha */if(e.target.type==='checkbox'&&!e.target.checked){beep(_sf*1.33,.07,'triangle',0,.58);beep(_sf,.09,'triangle',.06,.5)}else{beep(_sf,.07,'triangle',0,.58);beep(_sf*1.33,.09,'triangle',.06,.5)} /* BUILD 310 checkbox on/off alag */if(_bypass){const _bt=window._muteBypassToken=(window._muteBypassToken||0)+1;setTimeout(()=>{if(window._muteBypassToken===_bt){muted=_wasM;volume=_wasV}},450)} /* BUILD 416 450ms ke andar toggle par purana restore nayi value na kuchle */} /* BUILD 307 har setting alag sound */
+     Date.now()-lastPointerSoundAt>=600&&!(lastPointerSoundEl&&lastPointerSoundEl.classList&&lastPointerSoundEl.classList.contains('glass-select-option'))){window._muteBypassToken=(window._muteBypassToken||0)+1;const _sid=e.target.id||''; /* BUILD 416 */const _sf=/mute/i.test(_sid)?392:/voice/i.test(_sid)?523:/custom/i.test(_sid)?659:/music/i.test(_sid)?784:/volume/i.test(_sid)?988:880;const _bypass=(/mute/i.test(_sid)&&e.target.checked)||(/volume/i.test(_sid)&&+e.target.value<=0); /* BUILD518 global unmute window me music/button sound baj jata tha — bypass sirf confirmation beep ko */if(e.target.type==='checkbox'&&!e.target.checked){beep(_sf*1.33,.07,'triangle',0,.58,_bypass);beep(_sf,.09,'triangle',.06,.5,_bypass)}else{beep(_sf,.07,'triangle',0,.58,_bypass);beep(_sf*1.33,.09,'triangle',.06,.5,_bypass)} /* BUILD 310 checkbox on/off alag */} /* BUILD 307 har setting alag sound */
 });
 let lastTickSecond=null,lastTickPhase='';
 function timerTickSound(left,phase){
@@ -2242,7 +2242,7 @@ function quickPlay(){
               /* Fresh valid room mila: dusre broker se behtar (zyada
                  players wala) room aane ke liye chhota grace, phir join.
                  Stale retained par early finish NAHI. */
-              if(validRoom(r)&&!graceTimer)graceTimer=setTimeout(finish,800);
+              if(validRoom(r)&&!graceTimer)graceTimer=setTimeout(()=>{graceTimer=null;if([...found.values()].some(validRoom))finish() /* BUILD518 grace me room clear ho jaye to search deadline tak chale, solo room turant nahi */},800);
             }
           }catch(e){const _m=/public\/([A-Za-z0-9]{5})$/.exec(topic||'');if(_m)found.delete(normalizeShortCode(_m[1]))} /* BUILD 406 cleared room QP me doomed join band */
         });
@@ -4200,8 +4200,8 @@ function _cleanActionList(list,_maxFills){
     if(a.kind==='fill'&&++_fills>_maxFills)continue;out.push(_cleanStoredAction(a))} /* BUILD491 sync colour/size normalize; audit: extra fields strip */
   return out;
 }
-function applyAction(action,fromGuest){
-  if(state&&state._creatorReclaiming&&isHost)return; /* BUILD 420 host snapshot ke baad ke strokes rollback na hon; guest relay chale */
+function applyAction(action,fromGuest,localOnly){ /* BUILD518 host drawer ke apne strokes reclaim me local preserve, relay/snapshot nahi */
+  if(state&&state._creatorReclaiming&&isHost&&!localOnly)return; /* BUILD 420 host snapshot ke baad ke strokes rollback na hon; guest relay chale */
   if(!action||typeof action!=='object')return;
   /* BUILD 299: kharab action (fill bina pt / seg bina a-b) actions me ghus kar har redrawAll crash karta tha — pehle validate, phir push/relay */
   if(!['seg','segs','fill','clear','undo','redo','image','undo-bp'].includes(action.kind))return; /* BUILD 470 unknown kind drop; BUILD 312 */
@@ -4246,7 +4246,7 @@ function applyAction(action,fromGuest){
     if(!(action.kind==='segs'&&state&&state.drawerId===myId))renderAction(action);
   }
   updateUndoRedoBtns();
-  if(isHost){
+  if(isHost&&!localOnly){ /* BUILD518 reclaim local action baad me sync heal karega */
     /* BUILD 213: guest-drawer ke strokes par bhi snapshot schedule —
        pehle host refresh par canvas purana/blank restore hota tha. */
     scheduleHostSnapshot();
@@ -4260,7 +4260,7 @@ function applyAction(action,fromGuest){
 }
 function emitAction(action){
   if(action.kind==='fill'&&_countSinceClear('fill')>=250){toast('Fill limit reached — undo or clear to fill more');return} /* BUILD 418 */ /* BUILD 407 251st fill sync par guessers se gayab ho jata tha */
-  if(isHost)applyAction(action,false);
+  if(isHost)applyAction(action,false,!!(state&&state._creatorReclaiming&&state.drawerId===myId)); /* BUILD518 */
   else{ // guest drawer: draw locally now, host relays (host echo would double-draw segments harmlessly; skip echo by stroke id check not needed for lines)
     if(action.kind==='undo'||action.kind==='redo'||action.kind==='undo-bp'){applyAction(action,false)} /* BUILD 312 */
     else{ /* BUILD 364 guest drawer cap ke baad local draw karta tha, baakiyon ko kabhi nahi dikhta tha */

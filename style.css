@@ -3662,3 +3662,24 @@ height:clamp(190px,34svh,300px)!important}}
 .victory-actions{background-color:rgba(88,60,180,.20)!important;
 background-image:none!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* BUILD518 layout: chat-new iOS keyboard ke upar, short landscape
+   >=701 Players/Chat fixed-height andar scroll, 901-1100 landscape
+   lobby Players/Chat side-by-side. Glass20 blur40, Guess untouched. */
+@media(max-width:700px) and (orientation:portrait){
+body:has(#guessInput:focus)>.chat-new-btn{
+bottom:calc(84px + var(--kb,0px) + env(safe-area-inset-bottom))!important}}
+@media(max-width:700px) and (orientation:landscape){
+body.in-lobby:has(#guessInput:focus)>.chat-new-btn{
+bottom:calc(72px + var(--kb,0px) + env(safe-area-inset-bottom))!important}}
+@media(min-width:701px) and (max-height:560px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .chat-panel{
+height:clamp(220px,60svh,340px)!important}}
+@media(min-width:901px) and (max-height:560px) and (orientation:landscape){
+body:not(.in-lobby) #screen-game .players-panel{
+height:clamp(220px,60svh,340px)!important}}
+@media(min-width:901px) and (max-width:1100px) and (orientation:landscape){
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:clamp(190px,20vw,230px) minmax(0,1fr) clamp(260px,27vw,310px)!important;
+grid-template-rows:auto!important;
+grid-template-areas:"players canvas chat"!important}}
