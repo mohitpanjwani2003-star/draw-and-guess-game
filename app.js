@@ -1231,7 +1231,7 @@ function bindMqttHostClient(client){
         let env=null;try{env=JSON.parse(payload.toString())}catch(e){return}
         if(!env||!env.msg||mqttSeen(env.mid))return;
         if(topic===mqttBase()+'/host'){handleHostHeartbeat(env.msg);return}
-        if(!env.from)return;
+        if(typeof env.from!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(env.from))return; /* BUILD478 proto/long id */
         let conn=mqttHostConns[env.from];
         if(!conn||conn._closed){
           conn=mqttAdapter(env.from,obj=>{
@@ -2240,11 +2240,11 @@ function hostOnData(conn,data){
      tab 'Players 0/8' khali lobby me atak jate the. */
   if(conn._mirror&&(data.type==='leave'||data.type==='tab-closing')){
     mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn);return}
-  if(data.type==='leave'){hostOnLeave(conn._playerId||conn.peer,true);return} /* BUILD 285 adopted conn leave ghost fix */
+  if(data.type==='leave'){if(conn._playerId)hostOnLeave(conn._playerId,true);return} /* BUILD478 impersonation */ /* BUILD 285 adopted conn leave ghost fix */
   /* BUILD 207: guest tab band/refresh — player turant list se hide
      (connected=false) lekin grace/score/rejoin waisa hi. Pehle host
      ko 30s heartbeat tak pata nahi chalta tha, ghost dikhta tha. */
-  if(data.type==='tab-closing'){hostOnLeave(conn._playerId||conn.peer);return}
+  if(data.type==='tab-closing'){if(conn._playerId)hostOnLeave(conn._playerId);return}
   if(data.type==='pong'){lastSeenAt[conn.peer]=Date.now();return}
   if(data.type==='join'){
     const code=normalizeShortCode(data.friendCode);
@@ -2984,7 +2984,7 @@ function handleGuess(p,text,replyConn){
     if(w===g+'s')return !/s$/.test(g)&&!/(?:ies|ves)$/.test(w)&&!/(?:us|is|ws|as|ns)$/.test(w); /* BUILD 419 dres->dress, babie->babies, wolve->wolves non-word sahi guess bante the */
     return false}; /* BUILD 338/325 bu!=bus, new!=news, ga!=gas, len!=lens */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
-  const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gNorm)||['12345','6789'].includes(_gNorm.replace(/ /g,'')); /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
+  const _gSecret=_gNorm.replace(/^(the|a|an) /,'');const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gSecret)||['12345','6789'].includes(_gSecret.replace(/ /g,'')); /* BUILD478 */ /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
   if(_isSecret){const _sk=p.id+':'+((_gNorm.includes('6789')||_gNorm.includes('six'))?'6789':'12345');if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn);return} /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
   const _exactEligible=_isExact&&state.phase==='drawing'&&p.id!==state.drawerId&&!state.guessed.includes(p.id)&&!(state.endsAt&&_now>=state.endsAt); /* BUILD 400 drawer/guessed exact spam cooldown bypass */
   if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible&&!_isSecret){_guessCooldown[p.id]=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏳ Please wait a moment…'}},replyConn);return} /* BUILD 417 spam par private feedback, sahi guess hamesha bypass */
@@ -4045,9 +4045,9 @@ function applyAction(action,fromGuest){
   }else if(action.kind==='redo'){
     const _local=redoStack.pop(); /* BUILD 374 group action ke saath aaye to wahi use karo — undo ke baad join karne wale ke paas redoStack khaali hota tha, canvas desync rehta tha */
     /* BUILD 404 group cap+validate: asli group (stroke/clear/bp) chhota hota hai; 500 fill wala nakli group replay freeze karta tha */
-    const group=(Array.isArray(action.group)&&action.group.length&&action.group.length<=600)?_cleanActionList(action.group,20):_local;
+    let group=(Array.isArray(action.group)&&action.group.length&&action.group.length<=600)?_cleanActionList(action.group,20):_local;if(group){let _rp=0;group=group.filter(a=>{_rp+=(a.pts?a.pts.length:1);return _rp<=6000})} /* BUILD478 redo points cap */
     if(group&&_countSinceClear()+group.length>4001)group.length=Math.max(0,4001-_countSinceClear()); /* BUILD 418 */
-    if(group&&group.length){actions.splice(Math.min((group._redoIndex==null?action.idx:group._redoIndex)==null?actions.length:(group._redoIndex==null?action.idx:group._redoIndex),actions.length),0,...group);redrawAll()} /* BUILD 321 redo purani jagah par, manual strokes ke upar nahi */
+    if(group&&group.length){actions.splice(Math.max(0,Math.min((group._redoIndex==null?action.idx:group._redoIndex)==null?actions.length:(group._redoIndex==null?action.idx:group._redoIndex),actions.length)),0,...group);redrawAll()} /* BUILD 321 redo purani jagah par, manual strokes ke upar nahi */
   }else{
     redoStack=[]; // a new stroke/fill/clear clears the redo stack
     _pushActionMerged(action);if(action.kind==='clear')_compactActions(); /* BUILD 418 */
@@ -4852,16 +4852,16 @@ headband:[_bpS('#ec4899',10,_bpA(50,58,32,3.3,6.1)),_bpS('#f472b6',6,_bpC(50,24,
    Pehle pehla word pakadta tha, isiliye unrelated drawing aati thi. */
 function bpKeyFor(token){
   if(!token)return null;
-  if(BP_TEMPLATES[token])return token;
-  {let _a=token;for(let _i=0;_i<3;_i++){_a=BP_ALIASES[_a];if(!_a)break;if(BP_TEMPLATES[_a])return _a}} /* BUILD 312 alias chain (opera->microphone->megaphone) */
+  if(Object.prototype.hasOwnProperty.call(BP_TEMPLATES,token)&&Array.isArray(BP_TEMPLATES[token]))return token;
+  {let _a=token;for(let _i=0;_i<3;_i++){_a=BP_ALIASES[_a];if(!_a)break;if(Object.prototype.hasOwnProperty.call(BP_TEMPLATES,_a)&&Array.isArray(BP_TEMPLATES[_a]))return _a}} /* BUILD 312 alias chain (opera->microphone->megaphone) */
   const tries=[];
   if(token.endsWith('ies')&&token.length>4)tries.push(token.slice(0,-3)+'y');
   if(token.endsWith('es')&&token.length>4)tries.push(token.slice(0,-2));
   if(token.endsWith('s')&&token.length>3)tries.push(token.slice(0,-1));
   tries.push(token+'s');
   for(const t of tries){
-    if(BP_TEMPLATES[t])return t;
-    {let _a=t;for(let _i=0;_i<3;_i++){_a=BP_ALIASES[_a];if(!_a)break;if(BP_TEMPLATES[_a])return _a}}
+    if(Object.prototype.hasOwnProperty.call(BP_TEMPLATES,t)&&Array.isArray(BP_TEMPLATES[t]))return t;
+    {let _a=t;for(let _i=0;_i<3;_i++){_a=BP_ALIASES[_a];if(!_a)break;if(Object.prototype.hasOwnProperty.call(BP_TEMPLATES,_a)&&Array.isArray(BP_TEMPLATES[_a]))return _a}}
   }
   return null;
 }
@@ -4869,7 +4869,7 @@ function bpCandidates(word){
   const w=String(word||'').toLowerCase().trim();
   const flat=w.replace(/[^a-z]/g,'');
   const keys=[],seen=new Set();
-  const push=k=>{if(k&&BP_TEMPLATES[k]&&!seen.has(BP_TEMPLATES[k])){seen.add(BP_TEMPLATES[k]);keys.push(k)}};
+  const push=k=>{if(k&&Object.prototype.hasOwnProperty.call(BP_TEMPLATES,k)&&Array.isArray(BP_TEMPLATES[k])&&!seen.has(BP_TEMPLATES[k])){seen.add(BP_TEMPLATES[k]);keys.push(k)}};
   push(bpKeyFor(flat));
   const parts=w.split(/[^a-z]+/).filter(p=>p&&!['of','the','a','an','in','on','under'].includes(p));
   for(let i=parts.length-1;i>=0;i--)push(bpKeyFor(parts[i]));

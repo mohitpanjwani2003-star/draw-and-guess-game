@@ -2363,3 +2363,24 @@ body.on-home header.topnav{background:transparent!important;background-image:non
 @media(min-width:701px){#lobbyPanel .glass-select-btn{padding:8px 6px;font-size:13px}body:has(.guess-form.kb-float) #screen-game .chat-panel{padding-bottom:64px}}
 @media(max-width:700px){#screen-game .canvas-panel:has(>#canvasWrap:not(.hidden)){padding:0!important}#screen-game .toolbar{padding:6px 0}}
 .modal{padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+
+/* BUILD 478 Mohit: all glass colors 20%, transparency sahi, readable text.
+   Ek hi purple tint .20 sab outer glass par; andar halka white glass.
+   Layout definite: landscape bottom cut, modal/popup safe-area,
+   footer safe-right, summary name wrap. */
+:root{--dg-glass-tint:rgba(88,60,180,.20);--glass:rgba(88,60,180,.20);--glass-strong:rgba(88,60,180,.20)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,.toolbar,.overlay,.overlay.victory,.site-links,.profile-chip,.speech,.timer-box{
+background-color:rgba(88,60,180,.20)!important;color:#fff!important;
+text-shadow:0 1px 3px rgba(10,4,40,.55)}
+.glass-select-menu,.toast,.rate-box button,.blueprint-btn,.guess-form.kb-float,.chat-new-btn{
+background-color:rgba(88,60,180,.20)!important;
+-webkit-backdrop-filter:blur(28px) saturate(180%)!important;backdrop-filter:blur(28px) saturate(180%)!important}
+.icon-btn,.pill-btn,.small-btn,.tool-btn,.menu-btn,.big-btn,.glass-select-btn,input,select,textarea,.player-row,.msg,.custom-words,#screen-game .word-choices button,#screen-game .refresh-words-btn{
+background:rgba(255,255,255,.10)!important;color:#fff!important;text-shadow:0 1px 3px rgba(10,4,40,.55)}
+@media(max-width:900px) and (orientation:landscape){#screen-game{height:calc(100svh - 76px)}body.test-mode #screen-game{height:calc(100svh - 112px)}}
+@media(max-width:700px) and (orientation:landscape){#screen-game{height:calc(100svh - 62px)}body.test-mode #screen-game{height:calc(100svh - 98px)}}
+.modal-card{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.home-popup:has(input:focus),.play-panel:has(input:focus){max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.overlay{max-height:calc(100svh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.site-links{right:calc(12px + env(safe-area-inset-right))}
+.tp-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
