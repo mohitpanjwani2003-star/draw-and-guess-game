@@ -19,9 +19,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212-474">
+<link rel="stylesheet" href="style.css?v=20261212-475">
 <script>
-window.BUILD_VERSION='20261212-474';
+window.BUILD_VERSION='20261212-475';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -187,7 +187,7 @@ window.BUILD_VERSION='20261212-474';
             <div class="join-box">
               <label class="join-label" for="joinCodeInput">Friend's room code or link</label>
               <div class="join-row">
-                <input id="joinCodeInput" placeholder="Room code or invite link" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" name="dg-room-code">
+                <input id="joinCodeInput" placeholder="Room code or invite link" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-lpignore="true" name="dg-room-code">
                 <button id="joinRoomBtn" class="big-btn blue" type="button">Join</button>
               </div>
               <button id="recentJoinChip" class="recent-chip hidden" type="button"></button>
@@ -234,7 +234,7 @@ window.BUILD_VERSION='20261212-474';
       <h2>⚙️ Options</h2>
       <h3 class="profile-heading">👤 Profile</h3>
       <label>Your username
-        <input id="settingsNameInput" maxlength="16" placeholder="Your username">
+        <input id="settingsNameInput" maxlength="16" placeholder="Your username" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
       </label>
       <div class="avatar-box">
         <div id="avatarPreview2" class="avatar-preview"></div>
@@ -352,7 +352,7 @@ window.BUILD_VERSION='20261212-474';
           <button id="chatNewBtn" class="chat-new-btn hidden" type="button">↓ New messages</button>
         </div>
         <form id="guessForm" class="guess-form">
-          <input id="guessInput" aria-label="Type your guess" maxlength="60" placeholder="Guess…" autocomplete="off">
+          <input id="guessInput" aria-label="Type your guess" maxlength="60" placeholder="Guess…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
           <span id="guessCounter" class="counter">0/60</span>
           <button type="submit" class="small-btn">Send</button>
         </form>
@@ -366,7 +366,7 @@ window.BUILD_VERSION='20261212-474';
     <button id="identityClose" class="icon-btn modal-x" aria-label="Close">×</button>
     <h3 id="identityTitle">Set your username</h3>
     <label class="username-label">Username
-      <input id="nameInput" maxlength="16" placeholder="Your username" autocomplete="nickname">
+      <input id="nameInput" maxlength="16" placeholder="Your username" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
     </label>
     <h4 class="create-avatar-title">Create Avatar</h4>
     <div class="avatar-box">
@@ -416,6 +416,6 @@ window.BUILD_VERSION='20261212-474';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">✕ Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261212-474"></script>
+<script src="app.js?v=20261212-475"></script>
 </body>
 </html>

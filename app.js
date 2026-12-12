@@ -117,8 +117,8 @@ function scheduleHostSnapshot(){
 function loadHostSnapshot(code){
   try{const v=JSON.parse(sessionStorage.getItem('dg2_hostSnap')||'null');
     if(v&&normalizeShortCode(v.code)===normalizeShortCode(code)&&
-       Date.now()-v.ts<10*60*1000&&v.state&&Array.isArray(v.state.players)&&
-       v.state.players.length)return v}catch(e){}
+       typeof v.ts==='number'&&isFinite(v.ts)&&Date.now()-v.ts<10*60*1000&&v.state&&Array.isArray(v.state.players)&&
+       v.state.players.some(p=>p&&typeof p==='object'))return v}catch(e){} /* audit: corrupt snapshot restore crash/NaN timer */
   return null;
 }
 function clearHostSnapshot(){try{sessionStorage.removeItem('dg2_hostSnap')}catch(e){}}
@@ -309,39 +309,62 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 /* BUILD 287: peer/host state par bharosa nahi — numeric fields innerHTML me jate hain,
    string score se XSS/crash hota tha. Numbers coerce, players/name cap, defaults. */
 function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=Number(v);return isFinite(v)?v:0};
-  if(!Array.isArray(st.players))st.players=[];st.players=st.players.slice(0,16);
-  st.players.forEach(pl=>{if(!pl||typeof pl!=='object')return;pl.score=n(pl.score);pl.likes=n(pl.likes);pl.dislikes=n(pl.dislikes);
-    pl.name=String(pl.name==null?'Player':pl.name).slice(0,24);pl.id=String(pl.id==null?'':pl.id).slice(0,64)});
+  /* audit: null player rows / galat type fields render+promote crash karte the
+     (turnSeq/wins string par +1 concatenation, order/revealed string par push crash) */
+  if(!['lobby','choosing','drawing','turnEnd','podium'].includes(st.phase))st.phase='lobby';
+  st.endsAt=Math.max(0,n(st.endsAt));st.timeLeft=Math.min(300,Math.max(0,n(st.timeLeft)));
+  st.turnIdx=Math.max(0,Math.round(n(st.turnIdx)));st.turnSeq=Math.max(0,Math.round(n(st.turnSeq)));
+  st.hostEpoch=Math.max(0,n(st.hostEpoch));st._seq=Math.max(0,n(st._seq));
+  st.drawerId=typeof st.drawerId==='string'?st.drawerId.slice(0,64):null;
+  st.hostId=typeof st.hostId==='string'?st.hostId.slice(0,64):'';
+  st.creatorCode=typeof st.creatorCode==='string'?st.creatorCode.slice(0,16):'';
+  st.gameId=typeof st.gameId==='string'&&st.gameId?st.gameId.slice(0,64):null;
+  st.turnEndReason=typeof st.turnEndReason==='string'?st.turnEndReason.slice(0,32):'';
+  st._waitReconnect=typeof st._waitReconnect==='string'?st._waitReconnect.slice(0,32):null;
+  st.publicRoom=!!st.publicRoom;st.winnerCounted=!!st.winnerCounted;st.wordRefreshUsed=!!st.wordRefreshUsed;
+  if(!Array.isArray(st.players))st.players=[];
+  st.players=st.players.filter(pl=>pl&&typeof pl==='object').slice(0,16);
+  st.players.forEach(pl=>{pl.score=n(pl.score);pl.likes=n(pl.likes);pl.dislikes=n(pl.dislikes);pl.wins=n(pl.wins);
+    pl.name=String(pl.name==null?'Player':pl.name).slice(0,24);pl.id=String(pl.id==null?'':pl.id).slice(0,64);
+    pl.friendCode=typeof pl.friendCode==='string'?pl.friendCode.slice(0,16):'';
+    pl.legacyCode=typeof pl.legacyCode==='string'?pl.legacyCode.slice(0,16):undefined;
+    pl.voiceId=typeof pl.voiceId==='string'?pl.voiceId.slice(0,64):'';
+    pl.host=!!pl.host;pl.connected=pl.connected!==false;pl.mic=!!pl.mic;pl.deafened=!!pl.deafened;
+    if(!pl.avatar||typeof pl.avatar!=='object')pl.avatar={style:0,photo:''};
+    pl.avatar.style=Math.min(31,Math.max(0,Math.round(n(pl.avatar.style))));
+    pl.avatar.photo=typeof pl.avatar.photo==='string'?pl.avatar.photo.slice(0,24000):''});
   if(!st.settings||typeof st.settings!=='object')st.settings={};st.settings.maxPlayers=Math.min(8,Math.max(2,Math.round(n(st.settings.maxPlayers))||8)); /* BUILD 335 fractional settings dropdown blank/2.5 dikhate the */
   if(!Array.isArray(st.guessed))st.guessed=[];st.guessed=st.guessed.slice(0,16).map(x=>String(x).slice(0,64));
-  if(st.turnPoints&&typeof st.turnPoints==='object')Object.keys(st.turnPoints).forEach(k=>st.turnPoints[k]=n(st.turnPoints[k]));else st.turnPoints={};
-  if(st._tpSettled&&typeof st._tpSettled==='object')Object.keys(st._tpSettled).forEach(k=>st._tpSettled[k]=n(st._tpSettled[k]));else st._tpSettled={}; /* BUILD 325 */
+  ['turnPoints','_tpSettled'].forEach(k=>{if(st[k]&&typeof st[k]==='object'&&!Array.isArray(st[k]))st[k]=Object.fromEntries(Object.entries(st[k]).slice(0,32).map(([kk,v])=>[String(kk).slice(0,64),n(v)]));else st[k]={}}); /* BUILD 325; audit: unbounded keys cap */
   if(st._tpNames&&typeof st._tpNames==='object'){const ks=Object.keys(st._tpNames).slice(0,16);const o={};ks.forEach(k=>o[String(k).slice(0,64)]=String(st._tpNames[k]==null?'Player':st._tpNames[k]).slice(0,24));st._tpNames=o}else st._tpNames={}; /* BUILD 324 */
   if(st._tpAvatars&&typeof st._tpAvatars==='object'){const ks=Object.keys(st._tpAvatars).slice(0,16);const o={};ks.forEach(k=>o[String(k).slice(0,64)]=cleanAvatar(st._tpAvatars[k]));st._tpAvatars=o}else st._tpAvatars={}; /* BUILD 334 */
   if(Array.isArray(st.turnEndPoints))st.turnEndPoints=st.turnEndPoints.slice(0,16).map(x=>x&&typeof x==='object'?Object.assign(x,{points:n(x.points),score:n(x.score)}):x);
   /* BUILD 291: malicious host hintParts.count innerHTML me raw jata tha (XSS) */
   if(Array.isArray(st.hintParts))st.hintParts=st.hintParts.slice(0,16).map(x=>({count:Math.min(32,Math.max(0,n(x&&x.count))), /* BUILD 400 lambe custom word ka hint guest par kata */
     chars:Array.isArray(x&&x.chars)?x.chars.slice(0,32).map(ch=>String(ch).slice(0,1)):[]}));
-  if(Array.isArray(st.revealed))st.revealed=st.revealed.slice(0,64).map(n);st._turnGuesserTotal=Math.min(16,Math.max(0,Math.round(n(st._turnGuesserTotal)))); /* BUILD 418 */
-  if(Array.isArray(st.order))st.order=st.order.slice(0,16).map(x=>String(x).slice(0,64));
-  if(Array.isArray(st.choices))st.choices=st.choices.slice(0,3).map(x=>String(x).slice(0,40));
+  if(Array.isArray(st.revealed))st.revealed=st.revealed.slice(0,64).map(n);else st.revealed=[];st._turnGuesserTotal=Math.min(16,Math.max(0,Math.round(n(st._turnGuesserTotal)))); /* BUILD 418 */
+  if(Array.isArray(st.order))st.order=st.order.slice(0,16).map(x=>String(x).slice(0,64));else st.order=[];
+  if(Array.isArray(st.choices))st.choices=st.choices.filter(x=>typeof x==='string').slice(0,3).map(x=>x.slice(0,40));else st.choices=[];
+  if(Array.isArray(st.usedWords))st.usedWords=st.usedWords.filter(x=>typeof x==='string').slice(-1000).map(x=>x.slice(0,40));else st.usedWords=[];
+  if(!Array.isArray(st.hintParts))st.hintParts=null;
   /* BUILD 294: podiumSnapshot raw innerHTML me jata tha — malicious host XSS; customWords/photo/object caps */
   if(Array.isArray(st.podiumSnapshot))st.podiumSnapshot=st.podiumSnapshot.slice(0,8).map(x=>({id:String(x&&x.id||'').slice(0,64),name:String(x&&x.name||'Player').slice(0,24),score:n(x&&x.score),style:Math.min(31,Math.max(0,n(x&&x.style))),photo:cleanAvatar({photo:x&&x.photo}).photo,friendCode:String(x&&x.friendCode||'').slice(0,16)})); /* BUILD 470 style cap 15->31 (32 styles), photo snapshot sanitize; BUILD 306 */else st.podiumSnapshot=null;
   if(st.settings)st.settings.customWords=String(st.settings.customWords||'').slice(0,20000);
-  st.players.forEach(pl=>{if(pl&&pl.avatar&&typeof pl.avatar==='object'&&typeof pl.avatar.photo==='string')pl.avatar.photo=pl.avatar.photo.slice(0,24000)});
-  ['scoreMemory','rated'].forEach(k=>{if(st[k]&&typeof st[k]==='object'){const ks=Object.keys(st[k]);if(ks.length>32)ks.slice(32).forEach(x=>delete st[k][x])}else st[k]={}});
+  if(st.scoreMemory&&typeof st.scoreMemory==='object'&&!Array.isArray(st.scoreMemory))st.scoreMemory=Object.fromEntries(Object.entries(st.scoreMemory).filter(([,v])=>v&&typeof v==='object').slice(0,32).map(([k,v])=>[String(k).slice(0,64),{gameId:typeof v.gameId==='string'?v.gameId.slice(0,64):'',uid:typeof v.uid==='string'?v.uid.slice(0,16):'',name:typeof v.name==='string'?v.name.slice(0,24):'',oldId:typeof v.oldId==='string'?v.oldId.slice(0,64):'',score:n(v.score),wins:n(v.wins),likes:n(v.likes),dislikes:n(v.dislikes),guessedKey:typeof v.guessedKey==='string'?v.guessedKey.slice(0,96):'',ratedKey:typeof v.ratedKey==='string'?v.ratedKey.slice(0,96):'',ratedVote:(v.ratedVote==='up'||v.ratedVote==='down')?v.ratedVote:'',tp:n(v.tp),tpKey:typeof v.tpKey==='string'?v.tpKey.slice(0,96):''}]));else st.scoreMemory={}; /* audit: string score rejoin par concat hota tha */
+  if(st.rated&&typeof st.rated==='object'&&!Array.isArray(st.rated))st.rated=Object.fromEntries(Object.entries(st.rated).filter(([,v])=>v==='up'||v==='down').slice(0,32));else st.rated={};
   if(Array.isArray(st.drawnKeys))st.drawnKeys=st.drawnKeys.slice(0,16).map(x=>String(x).slice(0,64));else st.drawnKeys=[];
   if(Array.isArray(st.participantKeys))st.participantKeys=st.participantKeys.slice(0,32).map(x=>String(x).slice(0,64));else st.participantKeys=[]; /* BUILD 416 */
   if(st._lastPodium&&typeof st._lastPodium==='object')st._lastPodium={gameId:String(st._lastPodium.gameId||'').slice(0,64),snapshot:(Array.isArray(st._lastPodium.snapshot)?st._lastPodium.snapshot:[]).slice(0,8).map(x=>({id:String(x&&x.id||'').slice(0,64),score:n(x&&x.score),friendCode:String(x&&x.friendCode||'').slice(0,16)})),keys:(Array.isArray(st._lastPodium.keys)?st._lastPodium.keys:[]).slice(0,32).map(x=>String(x).slice(0,64))};else st._lastPodium=null; /* BUILD 421 */
   st.round=n(st.round);st.totalRounds=n(st.totalRounds);
   /* BUILD 299: word/hint/settings caps — 1MB word hint DOM freeze karta tha */
-  st.word=String(st.word||'').slice(0,40);st.lastWord=String(st.lastWord||'').slice(0,40);
+  st.word=typeof st.word==='string'?st.word.slice(0,40):'';st.lastWord=typeof st.lastWord==='string'?st.lastWord.slice(0,40):'';
   if(st.hintDisplay!=null)st.hintDisplay=String(st.hintDisplay).slice(0,80);
   st.settings.drawTime=[15,30,45,60,80,90,120,150,180,240].includes(Math.round(n(st.settings.drawTime)))?Math.round(n(st.settings.drawTime)):80; /* BUILD 335 */
   st.settings.rounds=Math.min(10,Math.max(1,Math.round(n(st.settings.rounds))||1));
   st.settings.hints=Math.min(5,Math.max(0,Math.round(n(st.settings.hints))));
   if(!['English','Hindi','Spanish','French','German','Portuguese','Italian'].includes(st.settings.language))st.settings.language='English';
   if(!['Easy','Medium','Hard'].includes(st.settings.gameMode))st.settings.gameMode='Medium';
+  st.settings.wordCount=3;st.settings.customOnly=!!st.settings.customOnly;
   return st}
 let toastTimer=null;
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),ms||3200)}
@@ -1326,9 +1349,9 @@ function createRoom(codeOverride,opts){
   const _snap=(opts&&opts.restore)?loadHostSnapshot(roomCode):null;
   if(!_snap)clearHostSnapshot();
   if(_snap){
-    state=_snap.state;actions=Array.isArray(_snap.actions)?_snap.actions:[];
-    secretRevealKeys=new Set(Array.isArray(_snap.secretKeys)?_snap.secretKeys:[]);kickedKeys=new Set(Array.isArray(_snap.kickedKeys)?_snap.kickedKeys:[]); /* BUILD 312 */
-    actionsSeq=Math.max(actionsSeq,_snap.actionsSeq||0);pendingBlueprintDrawer=_snap.pendingBlueprintDrawer||null;kickVotes={};Object.entries(_snap.kickVotes||{}).forEach(([k,v])=>{if(Array.isArray(v))kickVotes[k]=new Set(v)}); /* BUILD 419 */ /* BUILD 313 */
+    state=sanitizeState(_snap.state);delete state._creatorReclaiming;delete state.mirror;creatorMigratePayload=null;actions=_cleanActionList(_snap.actions,250); /* audit: purana/corrupt snapshot bina jaanch ke authoritative na bane; reclaim flag snapshot me atka ho to refresh ke baad clock/guess hamesha band */
+    secretRevealKeys=new Set(Array.isArray(_snap.secretKeys)?_snap.secretKeys.filter(k=>typeof k==='string').slice(0,32):[]);kickedKeys=new Set(Array.isArray(_snap.kickedKeys)?_snap.kickedKeys.filter(k=>typeof k==='string').slice(0,64):[]); /* BUILD 312 */
+    actionsSeq=Math.max(actionsSeq,Number(_snap.actionsSeq)||0);pendingBlueprintDrawer=typeof _snap.pendingBlueprintDrawer==='string'?_snap.pendingBlueprintDrawer.slice(0,64):null;kickVotes={};if(_snap.kickVotes&&typeof _snap.kickVotes==='object')Object.entries(_snap.kickVotes).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v))kickVotes[String(k).slice(0,64)]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* BUILD 419 */ /* BUILD 313 */
     hostEpoch=knownHostEpoch=(state.hostEpoch||0)+1;roomPublic=!!state.publicRoom;state.publicRoom=roomPublic; /* BUILD 313 epoch 0 par guests restore host ignore karte the, public room QP se gayab */
     const _age=Math.min(Date.now()-_snap.ts,120000);
     if(['choosing','drawing','turnEnd','podium'].includes(state.phase)&&state.endsAt>_snap.ts)
@@ -2609,7 +2632,8 @@ function sanitizedState(forId,hideWord){
     s.hintDisplay=s.hintParts.map(x=>x.chars.join(' ')).join('   ')+'  '+s.hintParts.map(x=>x.count).join(' ');
   }
   s.players.forEach(p=>{delete p.sessionId;delete p.instanceId;delete p._pendingProfile;if(!canSeeWord&&_nameLeaksWord(p.name))p.name='Player' /* BUILD 472 apna naam bhi mask */}); /* BUILD 414 pehle se rakha naam hi word ho to player-list se leak */ /* BUILD 317 deferred naam state me leak na ho */
-  if(!canSeeWord){s.word=null; /* BUILD 416 scoreMemory/_tpNames se naam=word leak */
+  if(!canSeeWord){s.word=null;s.lastWord=null; /* BUILD 416 scoreMemory/_tpNames se naam=word leak; audit: recycled word lastWord se, purana podiumSnapshot naam=word se leak hota tha */
+    if(Array.isArray(s.podiumSnapshot))s.podiumSnapshot.forEach(x=>{if(x&&_nameLeaksWord(x.name))x.name='Player'});
     if(s._tpNames)Object.keys(s._tpNames).forEach(k=>{if(_nameLeaksWord(s._tpNames[k]))s._tpNames[k]='Player'});
     if(s.scoreMemory)Object.keys(s.scoreMemory).forEach(k=>{const e=s.scoreMemory[k];if(k.startsWith('name:')&&_nameLeaksWord(k.slice(5)))delete s.scoreMemory[k];else if(e&&_nameLeaksWord(e.name))e.name='Player'})}
   /* BUILD 285: usedWords history + customWords pool guesser ko bhejne se
@@ -3431,6 +3455,14 @@ function cancelHostLost(){
 function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,kv){
   if(isHost||!inRoom||intentionalLeave)return;
   if(!state&&!fullState){hostLostSince=0;return} /* BUILD 309 state hi nahi aaya to election dobara try ho, guest hamesha atka rehta tha */
+  /* audit: host-migrate payload bina jaanch ke authoritative state ban jata tha
+     (null players crash, nakli actions/secretKeys, string epoch) */
+  if(fullState){fullState=sanitizeState(fullState);if(!fullState.players.length)return}
+  if(fullActions)fullActions=_cleanActionList(fullActions,250);
+  if(secretKeys)secretKeys=Array.isArray(secretKeys)?secretKeys.filter(k=>typeof k==='string').slice(0,32):[];
+  if(kicked)kicked=Array.isArray(kicked)?kicked.filter(k=>typeof k==='string').slice(0,64):[];
+  if(pendingBp)pendingBp=typeof pendingBp==='string'?pendingBp.slice(0,64):null;
+  epoch=Number(epoch);if(!isFinite(epoch)||epoch<0)epoch=0;
   /* BUILD 275: guest ka actionsSeq ~0 rehta hai; promoted host wahi seq
      bheje to guests purane host ke bade seq ke kaaran strokes/snapshot
      drop kar dete the — canvas blank/freeze. Seq aage se shuru karo. */
@@ -3455,20 +3487,20 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
   if(secretKeys)secretRevealKeys=new Set(secretKeys);
   if(pendingBp)pendingBlueprintDrawer=pendingBp;
   if(Array.isArray(kicked))kicked.forEach(k=>kickedKeys.add(k)); /* BUILD 312 vote-kick ban host transfer par bhi */
-  if(kv&&typeof kv==='object')Object.entries(kv).forEach(([k,v])=>{if(Array.isArray(v))kickVotes[k]=new Set(v.map(String).slice(0,8))}); /* BUILD 412 */
+  if(kv&&typeof kv==='object')Object.entries(kv).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v))kickVotes[String(k).slice(0,64)]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* BUILD 412 */
   /* BUILD 286: net-drop election (fullState nahi) par host-backup se
      customWords/usedWords/12345 keys/6789 queue wapas lao. */
   if(!fullState&&hostBackup){
-    if(hostBackup.customWords&&state.settings&&!state.settings.customWords)
-      state.settings.customWords=hostBackup.customWords;
+    if(typeof hostBackup.customWords==='string'&&hostBackup.customWords&&state.settings&&!state.settings.customWords)
+      state.settings.customWords=hostBackup.customWords.slice(0,20000);
     if(Array.isArray(hostBackup.usedWords)&&hostBackup.usedWords.length&&!(state.usedWords||[]).length)
-      state.usedWords=hostBackup.usedWords.slice();
+      state.usedWords=hostBackup.usedWords.filter(w=>typeof w==='string').slice(-1000).map(w=>w.slice(0,40));
     if(Array.isArray(hostBackup.secretKeys))
-      hostBackup.secretKeys.forEach(k=>secretRevealKeys.add(k));
-    if(hostBackup.pendingBlueprintDrawer&&!pendingBlueprintDrawer)
-      pendingBlueprintDrawer=hostBackup.pendingBlueprintDrawer;
-    if(Array.isArray(hostBackup.kickedKeys))hostBackup.kickedKeys.forEach(k=>kickedKeys.add(k)); /* BUILD 312 */
-    if(hostBackup.kickVotes&&typeof hostBackup.kickVotes==='object')Object.entries(hostBackup.kickVotes).forEach(([k,v])=>{if(Array.isArray(v))kickVotes[k]=new Set(v.map(String).slice(0,8))}); /* BUILD 412 */
+      hostBackup.secretKeys.filter(k=>typeof k==='string').slice(0,32).forEach(k=>secretRevealKeys.add(k));
+    if(typeof hostBackup.pendingBlueprintDrawer==='string'&&hostBackup.pendingBlueprintDrawer&&!pendingBlueprintDrawer)
+      pendingBlueprintDrawer=hostBackup.pendingBlueprintDrawer.slice(0,64);
+    if(Array.isArray(hostBackup.kickedKeys))hostBackup.kickedKeys.filter(k=>typeof k==='string').slice(0,64).forEach(k=>kickedKeys.add(k)); /* BUILD 312 */
+    if(hostBackup.kickVotes&&typeof hostBackup.kickVotes==='object')Object.entries(hostBackup.kickVotes).slice(0,16).forEach(([k,v])=>{if(Array.isArray(v))kickVotes[String(k).slice(0,64)]=new Set(v.filter(x=>typeof x==='string').slice(0,8))}); /* BUILD 412 */
   }
   if(!secretKeys){
     /* Apna 12345 reveal on tha to naye host ke roop me bhi on rakho. */
@@ -4671,7 +4703,7 @@ const BP_ALIASES={sailboat:'boat',sunflower:'flower',starfish:'fish',jellyfish:'
 goldfish:'fish',swordfish:'fish',cupcake:'cake',pancake:'cake',snowball:'ball',
 eyeglasses:'glasses',sunglasses:'glasses',handbag:'bag',seashell:'shell',
 gingerbread:'bread',houseboat:'boat',treehouse:'house',dollhouse:'house',
-wizard:'wizardhat',witch:'witchhat',hippo:'hippopotamus',teddybear:'bear',
+wizard:'wizardhat',witch:'wizardhat',hippo:'hippopotamus',teddybear:'bear',
 telephone:'phone',refrigerator:'fridge',icecreamcone:'icecream',
 vanillaicecream:'icecream',hotairballoon:'balloon',piggybank:'pig',
 giftbox:'gift',presentbox:'gift',rocketship:'rocket',fishtank:'fish',
@@ -4681,7 +4713,7 @@ raincoat:'coat',wintercoat:'coat',chest:'treasure',bulb:'lightbulb',
 seaturtle:'turtle',golfcart:'golf',schoolbus:'bus',birthdaycake:'cake',
 weddingcake:'cake',hotchocolate:'chocolate',christmastree:'christmastree',
 trafficlight:'trafficlight',icecream:'icecream',wizardhat:'wizardhat',
-witchhat:'witchhat',soccerball:'ball',firetruck:'truck',ambulance:'truck',
+witchhat:'wizardhat',soccerball:'ball',firetruck:'truck',ambulance:'truck',
 present:'gift',sock:'socks',plane:'airplane',cycle:'bicycle',
 television:'tv',grape:'grapes',chick:'duck',cub:'bear',joey:'kangaroo',
 kitten:'cat',puppy:'dog',bunny:'rabbit',pony:'horse',lamb:'sheep',
@@ -6296,7 +6328,7 @@ document.addEventListener('visibilitychange',()=>{
   renderState(state);
   /* sample drawing taaki canvas khali na lage (guessing/summary/winner) */
   if(view==='drawing'||view==='guessing'||view==='summary'){
-    var seg=function(x1,y1,x2,y2,c,s){return{kind:'seg',a:{x:x1,y:y1},b:{x:x2,y:y2},colour:c,size:s||8}};
+    var seg=function(x1,y1,x2,y2,c,s){return{kind:'seg',a:{x:x1/800,y:y1/600},b:{x:x2/800,y:y2/600},colour:c,size:s||8}}; /* audit: seg coords 0-1 hote hain, pixel coords canvas se bahar the — sample drawing dikhti hi nahi thi */
     actions=[
       seg(250,420,250,260,'#333333'),seg(250,260,400,150,'#333333'),
       seg(400,150,550,260,'#333333'),seg(550,260,550,420,'#333333'),

@@ -2298,3 +2298,47 @@ margin:10px 0 0;box-shadow:0 -10px 24px rgba(10,12,44,.55)}
 body.test-mode .home-popup,body.test-mode .play-panel{max-height:min(calc(100svh - 154px),calc(100dvh - 154px))!important}
 body:has(.home-popup:not(.hidden)) .site-links,
 body:has(.modal:not(.hidden)) .site-links{visibility:hidden!important}
+
+/* Layout audit fixes (version bump parent karega; design/glass same):
+   - toast/Good-Bad/blueprint/kb-float glass panels ke upar doosri
+     backdrop-blur layer the (473/471) — dropdown jaisa purple tint,
+     blur nahi. Selected Good/Bad green rule zyada specific hai, bacha.
+   - menu drawer top safe-area bina tha: notch phone par topnav ke
+     upar overlap. Right bhi safe-area se.
+   - modal-card 94vw + modal padding 14px: phone par card container
+     se bada, dono side border/shadow kata.
+   - username/invite inputs label se 14px/12px inherit — iOS focus
+     par auto-zoom, layout shift/cut. Sab text inputs 16px.
+   - Settings card ke andar scroll tha — ab page scroll (glass andar
+     scroll nahi), Done sticky bottom phir bhi hamesha dikhega.
+   - Quick Play cancel chip/site-links ke upar overlap karta tha.
+   - landscape notch: fixed guess/chip/popup/overlay safe-area andar.
+   - phone toast chat-new/site-links ke upar chadhta tha. */
+.toast,.rate-box button,.blueprint-btn,.guess-form.kb-float{
+background:rgba(70,52,160,.88)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.menu-drawer{top:calc(70px + env(safe-area-inset-top));
+right:calc(12px + env(safe-area-inset-right))}
+body.test-mode .menu-drawer{top:calc(106px + env(safe-area-inset-top))}
+.modal-card{width:min(100%,400px)}
+input:not([type=range]):not([type=checkbox]),textarea{font-size:16px!important}
+#screen-settings .card,body.test-mode #screen-settings .card{
+max-height:none!important;overflow:visible!important}
+body:has(#qpCancelBtn:not(.hidden)) .site-links,
+body:has(#qpCancelBtn:not(.hidden)) .profile-chip{visibility:hidden!important}
+.profile-chip{left:calc(12px + env(safe-area-inset-left))}
+.home-popup,.play-panel{width:min(430px,calc(100% - 24px
+  - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+.overlay{width:min(500px,calc(100% - 24px
+  - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+.toast{max-width:calc(100% - 24px
+  - env(safe-area-inset-left) - env(safe-area-inset-right))}
+@media(max-width:700px){
+body.in-game-screen>.guess-form,body.in-game-screen .guess-form{
+left:calc(6px + env(safe-area-inset-left))!important;
+right:calc(6px + env(safe-area-inset-right))!important}
+.toast{bottom:calc(112px + env(safe-area-inset-bottom))}}
+@media(max-width:700px) and (orientation:landscape){
+body.in-game-screen:not(.in-lobby) .guess-form{
+right:calc(6px + env(safe-area-inset-right))!important;
+width:calc(clamp(190px,32vw,250px) - 12px)!important}}
