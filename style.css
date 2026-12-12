@@ -2963,3 +2963,31 @@ body:has(#guessInput:focus) .toast{
 top:calc(62px + env(safe-area-inset-top))!important;bottom:auto!important}}
 .home-popup>.popup-close,.modal-card>.modal-x,#screen-settings .wood-x{
 position:sticky;top:12px;float:right;z-index:2;margin:-8px -8px 0 0}
+
+/* Layout audit (parent bump karega; glass20 blur40, Guess untouched):
+   - Pause modal ka close .wood-x hai, .modal-x nahi — BUILD500 sticky
+     close rule uspar lagti hi nahi thi, scroll par x gayab hota tha.
+   - 901-1100 short landscape (932x430) toolbar 2-row wrap hokar canvas
+     crush karta tha (701-900 par compact tha, isse bade par nahi);
+     wahi compact tools row, glass waisa hi.
+   - 701-1100 landscape keyboard (height <=380) fixed-height grid me
+     canvas/toolbar overflow-hidden ke andar cut tha, page scroll bhi
+     nahi tha; <=700 wali rescue jaisa page-scroll, canvas 4/3 wapas.
+   - Choose-word >=701 par 3 buttons flex-basis150 se 2+1 wrap hote the
+     (overlay content 464px); ab teeno barabar ek row me. */
+.modal-card>.wood-x{position:sticky;top:12px;float:right;z-index:2;margin:-8px -8px 0 0}
+@media(min-width:901px) and (max-width:1100px) and (orientation:landscape) and (max-height:500px){
+#screen-game .canvas-panel .toolbar{padding:6px 8px!important}
+#screen-game .toolbar .swatch{height:16px!important;min-height:16px!important}
+#screen-game .tools-row{display:grid!important;grid-template-columns:repeat(4,26px) repeat(6,minmax(0,1fr)) 26px!important;gap:3px!important;align-items:center!important;margin-top:4px!important}
+#screen-game .brush-sizes{display:contents!important}
+#screen-game .brush-dot{width:26px!important;height:30px!important;min-height:30px!important}
+#screen-game .tools-row .tool-btn{min-width:0!important;width:100%!important;min-height:32px!important;padding:2px 1px!important;font-size:10px!important;line-height:1.1!important;white-space:normal!important}
+#screen-game .current-colour{width:26px!important;height:26px!important;justify-self:center!important}}
+@media(min-width:701px) and (max-width:1100px) and (orientation:landscape) and (max-height:380px){
+body:not(.in-lobby) #screen-game{height:auto!important}
+body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:auto auto!important}
+body:not(.in-lobby) #screen-game .canvas-wrap{flex:none!important;aspect-ratio:4/3!important;width:100%!important}
+body:not(.in-lobby) #screen-game canvas#board{width:100%!important;height:100%!important;max-height:none!important}
+body:not(.in-lobby) #screen-game .chat-panel{min-height:220px!important}}
+@media(min-width:701px){.word-choices button{flex:1 1 0}}
