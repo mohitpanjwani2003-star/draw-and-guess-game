@@ -1626,3 +1626,38 @@ body:has(.home-popup:not(.hidden)) .home-popup{visibility:visible!important}
 body:has(.modal:not(.hidden)) .home-art,
 body:has(.modal:not(.hidden)) .site-links,
 body:has(.modal:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
+
+/* BUILD 454 (Mohit): FULL website glass purple — panels/modals/lobby/
+   players/chat/toolbar/dropdowns sab ek purple frosted, old texture */
+:root{--dg-glass-tint:rgba(88,60,180,.55);--dg-glass-blur:blur(18px) saturate(160%);
+--dg-glass-border:rgba(255,255,255,.48);--dg-inner-bg:rgba(255,255,255,.14);
+--dg-inner-border:rgba(255,255,255,.36);--dg-text:#fff;--dg-muted:rgba(245,240,255,.82)}
+.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.menu-drawer,.wood-panel,.topnav,.home-dock,.toast,.glass,.card,.play-panel,
+#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
+#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
+body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
+#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,.toolbar,
+#screen-game .overlay,.overlay.victory{
+  background-color:rgba(88,60,180,.55)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,rgba(255,255,255,.14),rgba(160,120,255,.10) 45%,rgba(255,170,230,.10))!important;
+  background-size:100% 100%,100% 100%!important;
+  background-position:center,center!important;background-repeat:no-repeat!important;
+  border:1px solid rgba(255,255,255,.48)!important;color:#fff!important;
+  box-shadow:0 18px 50px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 26px rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+  backdrop-filter:blur(18px) saturate(160%)!important}
+.icon-btn,.pill-btn,.small-btn,.tool-btn,.rate-box button,.menu-btn,.big-btn,
+.glass-select-btn,input,select,textarea,.player-row,.msg,
+body.in-lobby .lobby-panel .settings-grid label,.custom-words,.timer-box,
+#screen-game .word-choices button,#screen-game .refresh-words-btn,.profile-chip{
+  background:rgba(255,255,255,.14)!important;
+  border:1px solid rgba(255,255,255,.36)!important;color:#fff!important}
+.player-row:nth-child(even),.msg:nth-child(even){background:rgba(255,255,255,.20)!important}
+.panel-title,.popup-title,.hint-text,.p-name,.msg,.player-row{color:#fff!important}
+.hint-label,.sub,.tiny,.status,.counter,.p-score{color:rgba(245,240,255,.82)!important}
+select option{background:#583cb4;color:#fff}
+#screen-game .canvas-wrap,#screen-game canvas#board{background:#fff!important}
