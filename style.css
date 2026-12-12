@@ -4641,7 +4641,7 @@ html,body,body.in-game-screen,body.in-lobby{height:auto!important;min-height:100
   overflow-wrap:normal!important;word-break:normal!important;min-width:0!important}
 #screen-game .p-info{min-width:0!important;flex:1 1 auto!important}
 #screen-game .p-avatar{flex:none!important}
-#screen-game .overlay{background:rgba(16,20,58,.97)!important;backdrop-filter:blur(14px)!important;
+#screen-game .overlay{background:rgba(16,20,58,.97)!important;backdrop-filter:blur(14px) saturate(160%)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important; /* BUILD 396 overlay blur baaki glass jaisa */
   z-index:20!important;overflow-y:auto!important;justify-content:safe center!important}
 #screen-game .word-choices{display:flex!important;flex-wrap:wrap!important;gap:8px!important;justify-content:center!important;width:100%}
 #screen-game .word-choices button{flex:1 1 140px!important;max-width:280px;min-height:48px;white-space:normal}

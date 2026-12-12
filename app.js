@@ -404,7 +404,7 @@ function buttonSound(el){
   else if(/glass-select/.test(t)){beep(831,.07,'triangle',0,.5);beep(1109,.09,'triangle',.06,.45)} /* BUILD 294: option se pehle, warna har dropdown pick = Options sound */
   else if(/option/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=840+(_h%12)*30;beep(_f,.07,'sine',0,.55);beep(_f*1.33,.1,'sine',.06,.5)} /* BUILD 309 duplicate buttons alag */
   else if(/record|board/.test(t)){beep(466,.08,'triangle',0,.55);beep(699,.11,'triangle',.07,.55)} /* BUILD 334 How-to-Play sound jaisa tha */ /* BUILD 317 correct-guess sound se alag */
-  else if(/save/.test(t)){beep(659,.08,'sine',0,.6);beep(880,.12,'sine',.07,.6)}
+  else if(/save/.test(t)){beep(587,.08,'sine',0,.6);beep(1175,.12,'sine',.07,.6)} /* BUILD 396 save sound join sfx (660/880) jaisa tha */
   else if(/photo/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=900+(_h%12)*30;beep(_f,.07,'sine',0,.55);beep(_f*1.33,.1,'sine',.06,.5)} /* BUILD 309 duplicate buttons alag */
   else if(/random/.test(t)){const _h=[...(el.id||t)].reduce((a,c)=>a+c.charCodeAt(0),0),_f=800+(_h%12)*30;beep(_f,.07,'sine',0,.55);beep(_f*1.33,.1,'sine',.06,.5)} /* BUILD 309 duplicate buttons alag */
   else if(/avatar/.test(t)){beep(988,.07,'sine',0,.5);beep(740,.1,'sine',.06,.5)} /* BUILD 334 Brush sound jaisa tha */ /* BUILD 304: How-to-Play sound tha */
@@ -5023,7 +5023,7 @@ function renderState(s){
     hintEl.parentElement.classList.toggle('hint-xlong',hintLen>16);
   }
   hintEl.innerHTML=s.phase==='lobby'?'Waiting for players':hintHTML(s);
-  if(s.phase==='lobby'||s.phase==='turnEnd'||s.phase==='podium'){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
+  if(s.phase==='lobby'||s.phase==='turnEnd'||s.phase==='podium'||s.drawerId===myId){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')} /* BUILD 396 drawer ko apni screen par 12345 banner faltu dikhta tha; toggle on rehta hai, guesser turn par host dobara bhejta hai */
   if(typeof bpSyncVisibility==='function')bpSyncVisibility(s);
   $('playerCount').textContent='('+s.players.filter(p=>p.connected!==false).length+'/'+s.settings.maxPlayers+')';
   // players: score ke hisaab se order (#1 sabse upar). Points badalne
@@ -5132,7 +5132,7 @@ function renderOverlay(s){
       const box=ov.querySelector('.word-choices');
       (s.choices||[]).forEach((w,_wi)=>{
         const b=document.createElement('button');b.textContent=w;
-        b.onclick=()=>{try{beep(659+_wi*165,.09,'triangle',0,.6);beep(988+_wi*165,.11,'triangle',.06,.55)}catch(e){} /* BUILD 309 teeno word alag sound */ sendToHost({type:'choose',word:w})};
+        b.onclick=()=>{try{beep(698+_wi*147,.09,'triangle',0,.6);beep(1047+_wi*147,.11,'triangle',.06,.55) /* BUILD 396 pehla word-choice Create Invite (659/988) jaisa tha */}catch(e){} /* BUILD 309 teeno word alag sound */ sendToHost({type:'choose',word:w})};
         box.appendChild(b);
       });
       const refreshBtn=ov.querySelector('.refresh-words-btn');
