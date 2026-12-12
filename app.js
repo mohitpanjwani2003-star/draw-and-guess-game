@@ -368,7 +368,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   if(!Array.isArray(st.hintParts))st.hintParts=null;
   /* BUILD 294: podiumSnapshot raw innerHTML me jata tha — malicious host XSS; customWords/photo/object caps */
   if(Array.isArray(st.podiumSnapshot))st.podiumSnapshot=st.podiumSnapshot.slice(0,32).filter(x=>x&&_idOk(x.id)).slice(0,8).map(x=>({id:x.id,name:String(x.name||'Player').slice(0,24),score:_cap(x.score,1000000),style:Math.min(31,Math.max(0,Math.round(n(x.style)))),photo:cleanAvatar({photo:x.photo}).photo,friendCode:_code5(x.friendCode)})); /* BUILD 470 style cap 15->31 (32 styles), photo snapshot sanitize; BUILD 306 */else st.podiumSnapshot=null;
-  if(st.scoreMemory&&typeof st.scoreMemory==='object'&&!Array.isArray(st.scoreMemory))st.scoreMemory=Object.fromEntries(Object.entries(st.scoreMemory).slice(-64).filter(([,v])=>v&&typeof v==='object').slice(-32).map(([k,v])=>[String(k).slice(0,64),{gameId:typeof v.gameId==='string'?v.gameId.slice(0,64):'',uid:_code5(v.uid),name:typeof v.name==='string'?v.name.slice(0,24):'',oldId:_idOk(v.oldId)?v.oldId:'',score:_cap(v.score,1000000),wins:_cap(v.wins,1000000),likes:_cap(v.likes,1000000),dislikes:_cap(v.dislikes,1000000),guessedKey:typeof v.guessedKey==='string'?v.guessedKey.slice(0,96):'',ratedKey:typeof v.ratedKey==='string'?v.ratedKey.slice(0,96):'',ratedVote:(v.ratedVote==='up'||v.ratedVote==='down')?v.ratedVote:'',tp:_cap(v.tp,10000),tpKey:typeof v.tpKey==='string'?v.tpKey.slice(0,96):''}]));else st.scoreMemory={}; /* audit: string score rejoin par concat hota tha */
+  if(st.scoreMemory&&typeof st.scoreMemory==='object'&&!Array.isArray(st.scoreMemory))st.scoreMemory=Object.fromEntries(Object.entries(st.scoreMemory).slice(-64).filter(([,v])=>v&&typeof v==='object').slice(-64) /* BUILD503 cap rememberScore 64 jaisa */.map(([k,v])=>[String(k).slice(0,64),{gameId:typeof v.gameId==='string'?v.gameId.slice(0,64):'',uid:_code5(v.uid),name:typeof v.name==='string'?v.name.slice(0,24):'',oldId:_idOk(v.oldId)?v.oldId:'',score:_cap(v.score,1000000),wins:_cap(v.wins,1000000),likes:_cap(v.likes,1000000),dislikes:_cap(v.dislikes,1000000),guessedKey:typeof v.guessedKey==='string'?v.guessedKey.slice(0,96):'',ratedKey:typeof v.ratedKey==='string'?v.ratedKey.slice(0,96):'',ratedVote:(v.ratedVote==='up'||v.ratedVote==='down')?v.ratedVote:'',tp:_cap(v.tp,10000),tpKey:typeof v.tpKey==='string'?v.tpKey.slice(0,96):''}]));else st.scoreMemory={}; /* audit: string score rejoin par concat hota tha */
   if(st.rated&&typeof st.rated==='object'&&!Array.isArray(st.rated))st.rated=Object.fromEntries(Object.entries(st.rated).slice(0,64).filter(([k,v])=>_idOk(k)&&(v==='up'||v==='down')).slice(0,32));else st.rated={};
   if(Array.isArray(st.drawnKeys))st.drawnKeys=_uniq(st.drawnKeys.slice(0,64).filter(_idOk)).slice(0,16);else st.drawnKeys=[];
   if(Array.isArray(st.participantKeys))st.participantKeys=_uniq(st.participantKeys.slice(-64).filter(_idOk)).slice(-32);else st.participantKeys=[]; /* BUILD 416 */
@@ -1902,7 +1902,7 @@ function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */
        guest ko full state ke saath do, baakiyon ko naye host se
        reconnect karne ko bolo. Koi guest na ho tabhi room-closed. */
     if(state)rememberScore(state,playerById(myId));
-    const _succ=state?state.players.find(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open&&!guestConns[p.id]._closed):null;
+    const _succ=state?state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open&&!guestConns[p.id]._closed).sort((a,b)=>(lastSeenAt[b.id]||0)-(lastSeenAt[a.id]||0))[0]||null:null; /* BUILD503 dead successor (MQTT open stale) ki jagah sabse recent heartbeat wala */
     if(_succ){
       const _epoch=hostEpoch+1;
       const _full=JSON.parse(JSON.stringify(state));
@@ -2319,7 +2319,7 @@ function hostOnData(conn,data){
       {const _ex=state.players.find(p=>normalizeShortCode(p.friendCode)===validCode);
        if((!_ex||_ex.connected===false)&&state.players.filter(p=>p.connected!==false).length>=(state.settings.maxPlayers||8)){
          try{conn.send({type:'rejected',reason:'Room is full'})}catch(e){} return;}} /* BUILD 400 creator reclaim maxPlayers bypass -> 9/8, Start blocked */
-      state._creatorReclaiming=true;
+      state._creatorReclaiming=true;const _crFreezeAt=Date.now(); /* BUILD503 freeze duration timeout par timer me wapas */
       let _cr=state.players.find(p=>normalizeShortCode(p.friendCode)===validCode);
       if(_cr){
         const _oid=_cr.id;
@@ -2379,7 +2379,7 @@ function hostOnData(conn,data){
       /* BUILD 328: creator promote hi na ho (tab band) to flag hamesha
          atka rehta tha — 25s baad saaf, agli koshish phir reclaim karegi. */
       const _crConn=conn;const _crState=state;const _crPayload=creatorMigratePayload;const _crResend=setInterval(()=>{if(state!==_crState||!state._creatorReclaiming||creatorMigratePayload!==_crPayload){clearInterval(_crResend);return}try{_crConn.send(_crPayload)}catch(e){}},2000); /* BUILD481 purani room timer nayi room creator na mare */ /* BUILD 420 khoya migrate dobara jaye */
-      setTimeout(()=>{clearInterval(_crResend);if(state===_crState&&state._creatorReclaiming&&creatorMigratePayload===_crPayload){delete state._creatorReclaiming;creatorMigratePayload=null;const _g=playerById(_crConn.peer);if(_g&&_g.id!==myId)hostOnLeave(_g.id); /* BUILD 427 ghost row hamesha connected=false, drawer grace/removal kabhi arm nahi hota tha */ /* audit: freeze me ruka drawer-left/all-guessed endTurn timeout par chalao, turn poora timer na atke */ if(state.phase==='drawing'||state.phase==='choosing'){const _dr2=playerById(state.drawerId);if(!_dr2)endTurn('drawerLeft');else if(_dr2.connected===false){const _dst2=state,_dts2=state.turnSeq,_did2=_dr2.id;graceTimers[_did2+'-drawer']=setTimeout(()=>{const _cur2=playerById(_did2);if(isHost&&state===_dst2&&state.turnSeq===_dts2&&_cur2&&_cur2.connected===false&&state.drawerId===_did2&&(state.phase==='drawing'||state.phase==='choosing'))endTurn('drawerLeft')},10000)}else if(state.phase==='drawing'&&allGuessed()&&!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))endTurn()}}},25000); /* BUILD 420 creator na aaye to ghost row saaf, purana host host hi rahe */
+      setTimeout(()=>{clearInterval(_crResend);if(state===_crState&&state._creatorReclaiming&&creatorMigratePayload===_crPayload){delete state._creatorReclaiming;creatorMigratePayload=null;if((state.phase==='choosing'||state.phase==='drawing')&&state.endsAt)state.endsAt+=Date.now()-_crFreezeAt; /* BUILD503 freeze me turn timer na khaye, creator na aaye to bacha time wapas */const _g=playerById(_crConn.peer);if(_g&&_g.id!==myId)hostOnLeave(_g.id); /* BUILD 427 ghost row hamesha connected=false, drawer grace/removal kabhi arm nahi hota tha */ /* audit: freeze me ruka drawer-left/all-guessed endTurn timeout par chalao, turn poora timer na atke */ if(state.phase==='drawing'||state.phase==='choosing'){const _dr2=playerById(state.drawerId);if(!_dr2)endTurn('drawerLeft');else if(_dr2.connected===false){const _dst2=state,_dts2=state.turnSeq,_did2=_dr2.id;graceTimers[_did2+'-drawer']=setTimeout(()=>{const _cur2=playerById(_did2);if(isHost&&state===_dst2&&state.turnSeq===_dts2&&_cur2&&_cur2.connected===false&&state.drawerId===_did2&&(state.phase==='drawing'||state.phase==='choosing'))endTurn('drawerLeft')},10000)}else if(state.phase==='drawing'&&allGuessed()&&!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))endTurn()}}},25000); /* BUILD 420 creator na aaye to ghost row saaf, purana host host hi rahe */
       /* BUILD 420 timed demote hata diya: creator promote hue bina purana host demote hokar room orphan kar deta tha. Demote ab creator ke higher-epoch heartbeat (handleHostHeartbeat) se hoga. */
       return;
     }
@@ -2434,7 +2434,7 @@ function hostOnData(conn,data){
          (same session) aur purani dead tab ka takeover pehle jaisa. */
       if(existing.connected!==false&& /* BUILD 420 Chrome Duplicate-tab sessionStorage copy karta hai, same sessionId se row ping-pong hoti thi */
          data.instanceId&&existing.instanceId&&data.instanceId!==existing.instanceId&&
-         ((_oc&&_oc.open&&!_oc._closed)||(lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<15000))){ /* BUILD 421 backgrounded 16-29s par duplicate row chheen leta tha */
+         (lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<30000)){ /* BUILD503 MQTT adapter open stale rehta tha, dead tab 30s+ reject; sirf recent heartbeat = zinda tab */
         try{conn.send({type:'rejected',reasonCode:'already-open',reason:'This room is already open in another tab'})}catch(e){}
         setTimeout(()=>{try{conn.close()}catch(e){}},300);return}
       // Remove every other duplicate ghost row + close its old connection.
@@ -2865,7 +2865,7 @@ function wordPool(){
   const mode=['Easy','Medium','Hard'].includes(state.settings.gameMode)?state.settings.gameMode:'Medium';
   const _mp=_modePools();
   const base=mode==='Easy'?_mp.easy:mode==='Hard'?_mp.medium.concat(_mp.hard):_mp.medium;
-  return custom.length>=10?base.concat(custom):base;
+  return (custom.length>=10&&mode!=='Easy')?base.concat(custom):base; /* BUILD503 Easy me sirf easy, hard custom na ghuse */
 }
 function pickWordChoices(exclude){
   const count=3;
@@ -4195,7 +4195,7 @@ setInterval(()=>{
   const _now=Date.now();
   const _finalSync=!isHost&&inRoom&&!intentionalLeave&&state&&state.phase==='turnEnd'&&state.drawerId===myId&&(!state.endsAt||Date.now()<=state.endsAt+1000); /* BUILD494 final heal throttle se pehle */
   const _finalKey=_finalSync?(state.gameId||'')+'|'+(state.turnSeq||0)+'|'+_sig:'';
-  if(_now-_syncAt<(_sig===_syncSig?15000:3000)&&!(_finalSync&&_finalSyncKey!==_finalKey))return; /* BUILD 410 unchanged canvas full resync 6s->15s, 8-player load kam; badli drawing 3s heal waisa hi */ /* BUILD 293: full-canvas resync 1.5s->3s (badli drawing), load aadha */
+  if(_now-_syncAt<(_sig===_syncSig?15000:1500) /* BUILD503 dropped stroke heal 3s->1.5s */&&!(_finalSync&&_finalSyncKey!==_finalKey))return; /* BUILD 410 unchanged canvas full resync 6s->15s, 8-player load kam; badli drawing 3s heal waisa hi */ /* BUILD 293: full-canvas resync 1.5s->3s (badli drawing), load aadha */
   /* BUILD 317 khaali canvas bhi sync ho — undo-to-empty ka dropped
      message heal ho, guessers purani drawing na dekhte rahein. */
   const _unchanged=_sig===_syncSig;
@@ -5612,7 +5612,7 @@ function renderOverlay(s){
       const refreshBtn=ov.querySelector('.refresh-words-btn');
       if(refreshBtn)refreshBtn.onclick=()=>{
         if(s.wordRefreshUsed){try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} /* BUILD 398 Refresh-used silent tha */ toast('Refresh already used this turn');return}
-        if(sendToHost({type:'refreshWords'})){refreshBtn.disabled=true;refreshBtn.textContent='Refresh used';sfx.click()} /* BUILD 467 failed send par Refresh used nahi */
+        if(sendToHost({type:'refreshWords'})){refreshBtn.textContent='Refreshing…';sfx.click();setTimeout(()=>{if(refreshBtn.isConnected&&refreshBtn.textContent==='Refreshing…')refreshBtn.textContent='🔄 Refresh words (1 time)'},4000)} /* BUILD503 no-ack par Refresh burn nahi, state confirm par hi used; host guard double rokega */
         else toast('Connection lost — try Refresh again');
       };
     }else if(s.drawerId===myId){
@@ -5699,7 +5699,8 @@ function renderOverlay(s){
  const _place=()=>{if(_mq.matches){if(_gf.parentElement!==document.body)document.body.appendChild(_gf)}
   else if(_gf.parentElement!==_ph.parentNode)_ph.parentNode.insertBefore(_gf,_ph.nextSibling)};
  _place();if(_mq.addEventListener)_mq.addEventListener('change',_place);else if(_mq.addListener)_mq.addListener(_place);
- const _ov=$('overlay');if(_ov&&_ov.parentElement!==document.body)document.body.appendChild(_ov)}
+ const _ov=$('overlay');if(_ov&&_ov.parentElement!==document.body)document.body.appendChild(_ov);
+ const _cn=$('chatNewBtn');if(_cn&&_cn.parentElement!==document.body)document.body.appendChild(_cn)} /* BUILD503 chat-new chat glass backdrop containing-block me fasa tha, body portal; Guess untouched */
 /* guess form */
 $('guessInput').addEventListener('input',e=>$('guessCounter').textContent=e.target.value.length+'/60');
 $('guessForm').addEventListener('submit',e=>{
@@ -6471,7 +6472,7 @@ var kb=(coarse&&document.activeElement===gi)?Math.max(0,window.innerHeight-vv.he
 var cn=document.getElementById('chatNewBtn'),tt=document.getElementById('toast'); /* BUILD 474 keyboard par chat-new/toast guess ke peeche na dabein */
 if(kb>40){f.style.bottom=(kb+6)+'px';if(window.innerWidth>700)f.classList.add('kb-float');
 if(tt)tt.style.bottom=(kb+128)+'px';
-if(cn&&window.innerWidth<=700&&window.innerHeight>window.innerWidth)cn.style.bottom=(kb+70)+'px'}
+if(cn&&window.innerHeight>window.innerWidth)cn.style.bottom=(kb+70)+'px'} /* BUILD503 tablet portrait keyboard ke peeche chat-new na dabe */
 else{f.style.bottom='';f.classList.remove('kb-float');if(tt)tt.style.bottom='';if(cn)cn.style.bottom=''}}
 visualViewport.addEventListener('resize',function(){adj();try{boardRect=null}catch(e){}});
 visualViewport.addEventListener('scroll',adj);

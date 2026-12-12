@@ -2995,3 +2995,44 @@ body:not(.in-lobby) #screen-game .chat-panel{min-height:220px!important}}
 /* BUILD502 phone frames: landscape toolbar 5 brush dots (12 items), current-colour last; tablet-landscape keyboard rescue sirf asli keyboard height par; Settings popup bg blur30% dead selector fix. Glass20 blur40, Guess untouched. */
 @media(orientation:landscape) and (max-width:1100px){#screen-game .current-colour{order:4}}
 body:has(#screen-settings:not(.hidden))::before{background:rgba(10,8,40,.18)!important;-webkit-backdrop-filter:blur(12px) saturate(140%)!important;backdrop-filter:blur(12px) saturate(140%)!important}
+
+/* BUILD503 phone frames: short landscape 261-380 canvas crush rescue,
+   choose 3-in-row landscape, winner/Options double-blur band (opaque
+   tint), chat-new body portal glass20 blur40, fold brush/Language fit.
+   Glass20 blur40, Guess untouched. */
+@media(max-width:700px) and (max-height:380px) and (orientation:landscape){
+body:not(.in-lobby):not(.test-mode) #screen-game{height:auto!important}
+body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:auto auto!important}
+body:not(.in-lobby) #screen-game .canvas-wrap{flex:none!important;aspect-ratio:4/3!important}
+body:not(.in-lobby) #screen-game canvas#board{width:100%!important;height:100%!important}
+body:not(.in-lobby) #screen-game .chat-panel{min-height:220px!important}}
+@media(min-width:701px) and (max-width:1100px) and (orientation:landscape) and (max-height:380px){
+body:not(.in-lobby):not(.test-mode) #screen-game{height:auto!important}
+body:not(.in-lobby) #screen-game .game-grid{grid-template-rows:auto auto!important}
+body:not(.in-lobby) #screen-game .canvas-wrap{flex:none!important;aspect-ratio:4/3!important;width:100%!important}
+body:not(.in-lobby) #screen-game canvas#board{width:100%!important;height:100%!important;max-height:none!important}
+body:not(.in-lobby) #screen-game .chat-panel{min-height:220px!important}}
+@media(max-width:700px) and (orientation:landscape){
+.word-choices{flex-direction:row!important}
+.word-choices button{flex:1 1 0;min-width:0}}
+.victory-actions,#optionsDone{background-color:rgba(70,52,160,.92)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body>.chat-new-btn{background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+@media(max-width:700px){body>.chat-new-btn{position:fixed;left:50%;transform:translateX(-50%);
+bottom:calc(70px + env(safe-area-inset-bottom));z-index:56}}
+@media(max-width:700px) and (orientation:landscape){
+body>.chat-new-btn{left:calc(100% - env(safe-area-inset-right) - clamp(190px,32vw,250px)/2)!important;
+bottom:calc(64px + env(safe-area-inset-bottom))!important}
+body:not(.in-lobby):has(#guessInput:focus)>.chat-new-btn{
+left:calc(50% - clamp(190px,32vw,250px)/2)!important;top:6px;bottom:auto!important}}
+@media(pointer:coarse) and (min-width:701px){
+body:has(#guessInput:focus)>.chat-new-btn{top:auto}}
+@media(max-width:319px){
+#screen-game .brush-dot{width:28px!important}
+#screen-game .brush-sizes{gap:2px!important}
+#lobbyPanel .glass-select-btn{font-size:11px!important;padding:4px!important}}
+@media(min-width:701px){body>.chat-new-btn{position:fixed;left:auto;transform:none;
+right:max(calc(24px + env(safe-area-inset-right)),calc((100vw - 1400px)/2 + 24px));
+bottom:calc(84px + env(safe-area-inset-bottom));z-index:56}}
