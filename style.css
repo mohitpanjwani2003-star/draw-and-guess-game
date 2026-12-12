@@ -1011,3 +1011,75 @@ max-width:56vw;justify-content:flex-end;font-size:10px;padding:5px 8px;gap:2px 5
 .p-name{font-size:11px}.p-score{font-size:10px}
 .site-links{max-width:54vw;font-size:9px}
 }
+
+/* ===== BUILD 440: enlarged-check defects =====
+   Header/game-top squeezed, elephant Copy-link overlap, canvas dark
+   margins, Players sirf 1 visible, lobby320 label overlap, home footer. */
+@media(max-width:700px){
+/* topnav: Back/Menu pakka fit, Menu kata nahi */
+.topnav{width:calc(100vw - 12px);max-width:calc(100vw - 12px);padding:5px 6px;gap:5px;overflow:visible}
+#backBtn{flex:none;padding:0 10px;height:40px;font-size:13px}
+.nav-actions{flex:none;margin-left:auto;gap:5px;justify-content:flex-end}
+.voice-btn{width:38px;height:40px;flex:none}
+#menuBtn{flex:none;padding:0 10px;height:40px;font-size:13px}
+/* game-top: grid — timer | round | hint(minmax0, kata/ellipsis) | icons.
+   Elephant jaisa lamba word Copy link par nahi chadhega. */
+.game-top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;
+align-items:center;gap:6px;padding:7px 8px;overflow:hidden}
+.timer-box{flex:none}.round-box{flex:none;font-size:12px}
+.hint-box{min-width:0;overflow:hidden;text-align:center}
+.hint-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:1px}
+.hint-word{white-space:nowrap}
+.room-box{flex:none;display:flex;gap:5px;align-items:center}
+#roomCodeText{display:none}
+/* Invite/Copy/Leave phone par icon-only chhote square */
+.room-box .small-btn{width:40px;height:40px;min-height:40px;padding:0;flex:none;
+display:grid;place-items:center;font-size:17px;border-radius:12px}
+.room-box .btn-label{display:none}
+.room-box .invite-btn{display:grid}
+/* canvas: panel transparent, dark margins band, canvas poori width */
+#screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel{background:transparent;border:0;box-shadow:none;
+-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+.canvas-wrap{width:min(100%,calc((100dvh - 500px)*4/3))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 410px)*4/3))}
+body.test-mode .canvas-wrap{width:min(100%,calc((100dvh - 536px)*4/3))}
+body.test-mode #screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 446px)*4/3))}
+canvas#board{width:100%;height:100%}
+.toolbar{background:var(--glass);border:1px solid var(--border);border-radius:16px;
+padding:6px;margin-top:6px;
+-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+/* Players/Chat row badi (canvas chhota balance): 3-4 player dikhein */
+#screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
+grid-template-rows:auto minmax(170px,1fr)}
+.players-list{overflow-y:auto;min-height:0}
+.chat-box{overflow-y:auto;min-height:0}
+/* home footer: profile chip ke upar ek line, overlap nahi */
+.site-links{left:50%;right:auto;transform:translateX(-50%);
+bottom:calc(64px + env(safe-area-inset-bottom));
+width:max-content;max-width:96vw;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;
+justify-content:center;font-size:10px;padding:6px 10px;gap:2px 6px;line-height:1.4}
+.profile-chip{max-width:56vw}
+.chip-name{max-width:36vw}}
+@media(max-width:380px){
+.topnav{width:calc(100vw - 8px);max-width:calc(100vw - 8px);padding:4px 5px;gap:4px}
+#backBtn,#menuBtn{padding:0 8px;height:38px;font-size:12px}
+.voice-btn{width:35px;height:38px}.nav-actions{gap:4px}
+.game-top{gap:5px;padding:6px}
+.round-box{font-size:11px}.timer-box{font-size:16px}
+.hint-text{font-size:15px}
+.room-box{gap:4px}
+.room-box .small-btn{width:37px;height:38px;min-height:38px;font-size:16px}
+/* lobby320: LANGUAGE label value par overlap nahi — label ko poori jagah,
+   chhota font nowrap, select shrink-fit */
+.settings-grid label{gap:4px;padding:4px 5px}
+.settings-grid .set-label{flex:0 0 49px;font-size:8px;letter-spacing:0;
+white-space:nowrap;overflow:hidden;line-height:1.15}
+.settings-grid .glass-select{flex:1 1 auto;min-width:0}
+.glass-select-btn{font-size:12px;padding:6px 4px;gap:2px;min-width:0}
+.glass-select-btn>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site-links{font-size:9px;padding:5px 8px;gap:2px 4px}}
+@media(max-width:700px) and (max-height:680px){
+#screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
+grid-template-rows:auto minmax(160px,1fr)}
+.canvas-wrap{width:min(100%,calc((100dvh - 430px)*4/3))}
+#screen-game:has(#toolbar.hidden) .canvas-wrap{width:min(100%,calc((100dvh - 380px)*4/3))}}
