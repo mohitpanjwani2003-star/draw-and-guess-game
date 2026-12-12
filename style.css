@@ -1661,3 +1661,26 @@ body.in-lobby .lobby-panel .settings-grid label,.custom-words,.timer-box,
 .hint-label,.sub,.tiny,.status,.counter,.p-score{color:rgba(245,240,255,.82)!important}
 select option{background:#583cb4;color:#fff}
 #screen-game .canvas-wrap,#screen-game canvas#board{background:#fff!important}
+
+/* BUILD 455 (Mohit photos 3:43 vs 3:30): popup khule to background
+   artwork photo dikhta rahe, sirf home card hide. 453 me .home-art
+   hide karne se pura background dark gayab ho gaya tha — home-art hi
+   background photo hai (menu usi me baked hai), hero card pehle se
+   display:none hai. Dim bhi triple tha (::before .62 + ::after blur
+   .42 + popup shadow 100vmax .62) — ab ek halka dim, backdrop par
+   blur nahi, blur sirf purple glass ke andar (3:30 jaisa soft). */
+body:has(.home-popup:not(.hidden)) .home-art,
+body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.modal:not(.hidden)) .home-art,
+body:has(.modal:not(.hidden)) .site-links{visibility:visible!important}
+body:has(.home-popup:not(.hidden))::before,
+body:has(.overlay:not(.hidden))::before{
+  background:rgba(10,8,40,.22)!important}
+body:has(.home-popup:not(.hidden))::after{
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.home-popup,.play-panel{
+  box-shadow:0 18px 60px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 0 26px rgba(255,255,255,.10)!important}
+.modal{background:rgba(10,8,40,.25)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
