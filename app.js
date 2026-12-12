@@ -1957,7 +1957,7 @@ document.addEventListener('keydown',e=>{
   const _im=$('identityModal');
   if(_im&&!_im.classList.contains('hidden')){closeIdentityPopup();closed=true}
   if(!closed)for(const id of ['profileModal','inviteModal','pauseModal','recordPanel','howtoCard','playPanel','menuDrawer']){
-    const el=$(id);if(el&&!el.classList.contains('hidden')){el.classList.add('hidden');closed=true;break}}
+    const el=$(id);if(el&&!el.classList.contains('hidden')){if(id==='playPanel')closePlayPanel(); /* BUILD 410 Escape par join-check cancel bhi ho, probe baad me room me na kheenche */ else el.classList.add('hidden');closed=true;break}}
   if(closed)['playBtn','howtoBtn','homeRecordBtn','menuBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')})
   /* BUILD 292: Options screen par Escape kuch nahi karta tha (live test fail) */
   if(!closed){const _ss=$('screen-settings');if(_ss&&!_ss.classList.contains('hidden'))returnFromSettings()}
@@ -2426,11 +2426,12 @@ function hostOnData(conn,data){
        uski periodic full sync canvas wapas le aati hai (blank canvas fix).
        Sirf current drawer ki sync accept hoti hai. */
     const _sy=Date.now();if(p._syncAt&&_sy-p._syncAt<1000)return;p._syncAt=_sy; /* BUILD 299 actions-sync spam throttle (guest 3s me bhejta hai) */
-    if(data.actions.length<=4001&&JSON.stringify(data.actions).length<=1500000&&JSON.stringify(data.actions)===JSON.stringify(actions)){
+    const _syncJson=data.actions.length<=4001?JSON.stringify(data.actions):''; /* BUILD 410 ek hi stringify, pehle 2-3 baar hota tha */
+    if(_syncJson&&_syncJson.length<=1500000&&_syncJson===JSON.stringify(actions)){
       /* BUILD 311 guest C ka gira segment heal: barabar sync par bhi 6s throttle se snapshot relay */
       if(!p._relayAt||_sy-p._relayAt>6000){p._relayAt=_sy;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:++actionsSeq})}catch(e){}}})}
     }
-    else if(data.actions.length<=4001&&JSON.stringify(data.actions).length<=1500000){ /* BUILD 294: unbounded actions-sync relay band */
+    else if(_syncJson&&_syncJson.length<=1500000){ /* BUILD 294: unbounded actions-sync relay band */
       /* BUILD 244: redoStack clear mat karo — host ka redo mirror guest
          drawer ke relayed Redo ke liye chahiye; periodic sync (1.5s)
          use mita deta tha, isliye Redo fail hota tha. */
@@ -2937,7 +2938,11 @@ function handleGuess(p,text,replyConn){
     state.turnPoints[p.id]=(state.turnPoints[p.id]||0)+pts;
     broadcastChat({kind:'correct',text:p.name+' has guessed the word!',pointsSuffix:' +'+pts+' pts!',announceName:p.name,guesserId:p.id}); /* BUILD 316 guessed message me points dikhein */
     broadcastState();
-    if(allGuessed())endTurn();
+    if(allGuessed()){ /* BUILD 410 grace guesser disconnect pehle, sahi guess baad me — turn turant mar jata tha, wapas aane ka mauka nahi (409 grace ka ulta order bypass) */
+      if(state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id))){
+        const _ts3=state.turnSeq;setTimeout(()=>{if(isHost&&state&&state.phase==='drawing'&&state.turnSeq===_ts3&&allGuessed())endTurn()},12000);
+      }else endTurn();
+    }
     return;
   }
   /* BUILD 286: drawer/guessed player ki chat hint ban sakti thi
@@ -3874,7 +3879,7 @@ setInterval(()=>{
   const _last=actions[actions.length-1];
   const _sig=actions.length+'|'+(_last?(_last.strokeId||_last.kind||'')+'|'+((_last.pts||[]).length):'');
   const _now=Date.now();
-  if(_now-_syncAt<(_sig===_syncSig?6000:3000))return; /* BUILD 293: full-canvas resync 1.5s->3s (badli drawing), load aadha */
+  if(_now-_syncAt<(_sig===_syncSig?15000:3000))return; /* BUILD 410 unchanged canvas full resync 6s->15s, 8-player load kam; badli drawing 3s heal waisa hi */ /* BUILD 293: full-canvas resync 1.5s->3s (badli drawing), load aadha */
   /* BUILD 317 khaali canvas bhi sync ho — undo-to-empty ka dropped
      message heal ho, guessers purani drawing na dekhte rahein. */
   if(isHost){if(inRoom&&!intentionalLeave&&typeof canDraw==='function'&&canDraw()){_syncSig=_sig;_syncAt=_now;broadcastActions(true)}return}
@@ -5484,7 +5489,7 @@ function processMicStream(raw){
       else if(open&&rms<closeAt&&now>holdUntil)open=false;
       gate.gain.setTargetAtTime(open?1:.06,ctx.currentTime,open?.008:.12);
     },25);
-    micProc={ctx,timer,ownCtx,src};
+    micProc={ctx,timer,ownCtx,src,nodes:[src,hp,lp,gate,comp,dest,an]}; /* BUILD 410 saare nodes band karne ke liye */
     return dest.stream;
   }catch(e){return raw}
 }
@@ -5494,7 +5499,7 @@ function applyMicDuck(){
   try{if(masterGain)masterGain.gain.setTargetAtTime(micOn?.35:1.15,audioCtx.currentTime,.1)}catch(e){}
 }
 function stopLocalMic(){
-  if(micProc){clearInterval(micProc.timer);try{micProc.src.disconnect()}catch(e){}if(micProc.ownCtx)try{micProc.ctx.close()}catch(e){}micProc=null}
+  if(micProc){clearInterval(micProc.timer);(micProc.nodes||[micProc.src]).forEach(n=>{try{n.disconnect()}catch(e){}});if(micProc.ownCtx)try{micProc.ctx.close()}catch(e){}micProc=null} /* BUILD 410 har mic toggle par dead node chain leak band */
   if(rawMicStream){try{rawMicStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}catch(e){}rawMicStream=null}
   if(localStream){try{localStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}catch(e){}}
   localStream=null;
@@ -5988,6 +5993,7 @@ document.addEventListener('visibilitychange',()=>{
       if(typeof volume!=='undefined'&&volume<=0){volume=70;try{store.set('volume',70);var _vi=document.getElementById('volumeInput');if(_vi)_vi.value=70}catch(e){}try{volLabel()}catch(e){}}
       if(document.body.classList.contains('on-home'))startMusic();
       var _mi=document.getElementById('musicInput');if(_mi){_mi.value=musicVolume;_mi.style.setProperty('--fill',musicVolume+'%')} /* BUILD 369 */
+      try{buttonSound(btn)}catch(e){} /* BUILD 410 muted/volume-0 se music on par distinct beep gate me dab jata tha */
       syncBtn();return;
     }
     if(musicVolume>0){
