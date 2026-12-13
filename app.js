@@ -638,7 +638,6 @@ function showScreen(name,push){
   $('menuDrawer').classList.add('hidden');
   ['howtoCard','playPanel','recordPanel'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
   ['playBtn','howtoBtn','homeRecordBtn','menuBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')}); /* BUILD 405 aria-expanded stale band */
-  $('menuLeaveBtn').classList.toggle('hidden',!inRoom);
   window.scrollTo({top:0});
   if(name==='settings'){const c=document.querySelector('#screen-settings .card');if(c)c.scrollTop=0} /* BUILD596 Options reopen par purana scroll title chhupa deta tha */
   /* BUILD 301: Options/game se home wapas aane par music khud resume
@@ -646,16 +645,13 @@ function showScreen(name,push){
   if(name==='home')try{if(musicVolume>0&&!musicTimer)startMusic()}catch(e){} /* TDZ guard */
   if(name==='game')try{stopMusic()}catch(e){} /* BUILD 378 music game me 400ms bleed band, turant off */
 }
-$('backBtn').onclick=()=>{if(inRoom){showScreen('game',false);return} /* BUILD 309 room me Back se home gir jata tha, game peeche chalta tha */ let prev=screenStack.pop();if(prev==='game'&&!inRoom)prev='home';showScreen(prev||'home',false)}; /* BUILD 405 */
+$('backBtn').onclick=()=>{if(inRoom&&currentScreen==='game'){quickPlayJoining=false;quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false);return} /* BUILD606 Back hi Leave hai: game/lobby se wahi leave flow (host transfer/score/secret clear leaveRoom me) */ if(inRoom){showScreen('game',false);return} let prev=screenStack.pop();if(prev==='game'&&!inRoom)prev='home';showScreen(prev||'home',false)};
 $('menuBtn').onclick=e=>{e.stopPropagation();setTimeout(()=>$('menuBtn').setAttribute('aria-expanded',String(inRoom?!$('pauseModal').classList.contains('hidden'):!$('menuDrawer').classList.contains('hidden'))),0); /* BUILD 311 */
   if(inRoom){$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')}
-  else{$('menuDrawer').classList.toggle('hidden');$('menuLeaveBtn').classList.toggle('hidden',!inRoom)}};
+  else{$('menuDrawer').classList.toggle('hidden')}};
 $('pauseClose').onclick=()=>{$('pauseModal').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}; /* BUILD 405 */
 $('pauseResumeBtn').onclick=()=>{$('pauseModal').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}; /* BUILD 405 */
 $('pauseOptionsBtn').onclick=()=>{$('pauseModal').classList.add('hidden');showScreen('settings')};
-$('pauseQuitBtn').onclick=()=>{$('pauseModal').classList.add('hidden');
-  quickPlayJoining=false;quickPlayQueue=[]; /* BUILD 382 pause-quit par stale QP fallback manual join hijack / quit ke baad room resurrect karta tha */
-  leaveRoom();showScreen('home',false)};
 $('pauseModal').addEventListener('click',e=>{if(e.target.id==='pauseModal'){e.target.classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}}); /* BUILD 406 */
 document.addEventListener('click',e=>{if(!$('menuDrawer').contains(e.target)){$('menuDrawer').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}}); /* BUILD 406 */
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{showScreen(b.dataset.nav)});
@@ -856,7 +852,7 @@ function openInviteModal(){
   $('inviteRoomCode').textContent=roomCode||'';
   $('inviteModal').classList.remove('hidden');
 }
-$('inviteInGameBtn').onclick=openInviteModal;
+/* BUILD606 upar wala duplicate Invite hata diya — ek hi invite: game-top/lobby Copy link */
 $('inviteClose').onclick=()=>$('inviteModal').classList.add('hidden');
 $('inviteModal').addEventListener('click',e=>{if(e.target===$('inviteModal'))$('inviteModal').classList.add('hidden')});
 $('inviteCopyLinkBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
@@ -890,8 +886,7 @@ function setRoomConfirmed(v){
      room (99999) bhi 'Recent' chip me dikhta tha. */
   if(roomConfirmed&&inRoom&&roomCode&&typeof saveRecentJoinCode==='function')saveRecentJoinCode(roomCode);
   if(roomConfirmed){_clearAoRetry();quickPlayJoining=false;quickPlayQueue=[];createIntent=false; /* BUILD 474 */ /* BUILD 286 */clearTimeout(joinDeadlineTimer);joinDeadlineTimer=null;if(typeof stopJoinProgress==='function')stopJoinProgress()}
-  const inv=$('inviteInGameBtn'),copy=$('copyRoomLinkBtn'),jp=$('joiningPanel');
-  if(inv)inv.classList.toggle('hidden',!roomConfirmed);
+  const copy=$('copyRoomLinkBtn'),jp=$('joiningPanel');
   /* BUILD 240: lobby me share-row wala Copy link pehle se hai — top bar
      wala duplicate Copy link lobby me chhupao, game me dikhao. */
   if(copy)copy.classList.toggle('hidden',!roomConfirmed||(state&&state.phase==='lobby'));
@@ -2080,7 +2075,6 @@ function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */const 
 }
 $('joinRoomBtn').onclick=()=>{requireIdentity(()=>{joinRoom($('joinCodeInput').value)})};
 $('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)requireIdentity(()=>{joinRoom($('joinCodeInput').value)})}); /* BUILD 406 IME */
-$('leaveRoomBtn').onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */}; /* BUILD 311 stale QP manual join hijack */
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
   if(exceptId!=='playPanel')cancelJoinCheck(); /* BUILD 467 dusra popup khulne par join probe peeche se room me na le jaye */
@@ -2347,7 +2341,6 @@ function quickPlay(){
 }
 $('quickMatchBtn').onclick=quickPlay;
 {const jc=$('joiningCancelBtn');if(jc)jc.onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home',false)}} /* BUILD 291: cancel ke baad stale fallback manual join ko hijack karta tha */
-$('menuLeaveBtn').onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */};
 $('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
 $('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 
@@ -6696,13 +6689,6 @@ document.addEventListener('visibilitychange',()=>{
   },true);
 })();
 
-/* BUILD 20261210-134: Invite/Leave ko upar wale glass (topnav) me rakho */
-(function(){
-  var nav=document.querySelector('.topnav .nav-actions');
-  var inv=document.getElementById('inviteInGameBtn');
-  var leave=document.getElementById('leaveRoomBtn');
-  if(nav&&inv&&leave){nav.insertBefore(leave,nav.firstChild);nav.insertBefore(inv,nav.firstChild);}
-})();
 
 /* BUILD 301: ek hi music system. Pehle do alag pad engine the (Options
    slider wala + relax button wala) — dono ek saath baj sakte the,

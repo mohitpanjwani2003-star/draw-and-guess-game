@@ -19,9 +19,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261213-605">
+<link rel="stylesheet" href="style.css?v=20261213-606">
 <script>
-window.BUILD_VERSION='20261213-605';
+window.BUILD_VERSION='20261213-606';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -89,7 +89,6 @@ window.BUILD_VERSION='20261213-605';
 <nav id="menuDrawer" class="menu-drawer glass hidden" aria-label="Menu">
   <button data-nav="home">🏠 Home</button>
   <button data-nav="settings">⚙️ Settings</button>
-  <button id="menuLeaveBtn" class="hidden">🚪 Leave Room</button>
 </nav>
 
 <main>
@@ -266,9 +265,7 @@ window.BUILD_VERSION='20261213-605';
       </div>
       <div class="room-box">
         <span id="roomCodeText"></span>
-        <button id="inviteInGameBtn" class="small-btn invite-btn" aria-label="Invite" title="Invite">🎮<span class="btn-label"> Invite</span></button>
         <button id="copyRoomLinkBtn" class="small-btn" aria-label="Copy link" title="Copy link">🔗<span class="btn-label"> Copy link</span></button>
-        <button id="leaveRoomBtn" class="small-btn danger" aria-label="Leave" title="Leave">🚪<span class="btn-label">Leave</span></button>
       </div>
     </div>
 
@@ -390,7 +387,6 @@ window.BUILD_VERSION='20261213-605';
     <h3 id="pauseTitle">⏸️ Paused</h3>
     <button id="pauseResumeBtn" class="menu-btn small green">▶ Resume</button>
     <button id="pauseOptionsBtn" class="menu-btn small options">⚙️ Options</button>
-    <button id="pauseQuitBtn" class="menu-btn small danger">🚪 Leave / Quit</button>
   </div>
 </div>
 
@@ -418,6 +414,6 @@ window.BUILD_VERSION='20261213-605';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">✕ Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261213-605"></script>
+<script src="app.js?v=20261213-606"></script>
 </body>
 </html>
