@@ -6528,6 +6528,25 @@ document.addEventListener('visibilitychange',()=>{
       /* BUILD 274: toggle open-class se (Escape ke baad hidden/open mismatch se band nahi hota tha) */
       if(wrap.classList.contains('open')&&!menu.hidden)close();else open();
     });
+    /* BUILD 619: lambi list (Players 2-10) ka fixed menu viewport clamp se
+       apne hi button ke upar aa jata tha — dusra click button par nahi menu
+       par padta tha, dropdown band hi nahi hota tha (sirf Escape). Button
+       wali jagah par click = toggle band, chahe menu upar ho. */
+    var _suppressClickUntil=0;
+    document.addEventListener('pointerdown',function(ev){
+      if(menu.hidden||!wrap.classList.contains('open'))return;
+      if(ev.target===btn||btn.contains(ev.target))return;
+      var r=btn.getBoundingClientRect();
+      if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){
+        _suppressClickUntil=Date.now()+500;close();
+        try{beep((+btn.dataset.note||831)*.67,.08,'triangle',0,.45)}catch(e){}
+        ev.preventDefault();ev.stopPropagation();
+      }
+    },true);
+    document.addEventListener('click',function(ev){
+      if(Date.now()<_suppressClickUntil){ev.preventDefault();ev.stopPropagation()}
+    },true);
+    menu.addEventListener('click',function(ev){if(ev.target===menu)close()});
     btn.addEventListener('keydown',function(ev){
       if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();
         try{beep(+btn.dataset.note||831,.07,'triangle',0,.5)}catch(e){}
