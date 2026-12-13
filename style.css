@@ -10619,3 +10619,24 @@ justify-content:flex-start!important;overflow-y:auto!important}
 margin-top:8px!important;min-height:44px!important;flex:none!important}
 #screen-settings .card::after{content:""!important;display:block!important;
 flex:none!important;height:2px!important}}
+
+/* BUILD658 10-repo applicable improvement (meshoptimizer asset-payload
+   principle + GameFactory/Scenario asset QA + ozz frame-blend concept):
+   home/background JPG ke same-dimension WebP (q82) image-set se,
+   JPG fallback waisa hi. Payload: home-phone -31%, home-pc -33%,
+   bg-game -19%, bg-dark-tall -22%. Sirf background-image badla —
+   layout/responsive/lobby/Options size/glass/menu purple/Guess
+   style sab untouched. Avatar hidden frames lazy+low priority
+   (app.js), crossfade animation waisi hi. Unity/Unreal/Godot code
+   run nahi hua. */
+.bg{background-image:linear-gradient(rgba(8,10,32,.18),rgba(8,10,32,.3)),image-set(url("assets/bg-dark-tall.webp") type("image/webp"),url("assets/bg-dark-tall.jpg") type("image/jpeg"))}
+.home-art-stage{background-image:image-set(url("assets/home-phone.webp") type("image/webp"),url("assets/home-phone.jpg") type("image/jpeg"))}
+body:has(.home-popup:not(.hidden)) .home-art-stage,
+body:has(.modal:not(.hidden)) .home-art-stage{
+background-image:image-set(url("assets/bg-dark-tall.webp") type("image/webp"),url("assets/bg-dark-tall.jpg") type("image/jpeg"))!important}
+@media(min-aspect-ratio:1/1){
+.bg{background-image:linear-gradient(rgba(8,10,32,.18),rgba(8,10,32,.3)),image-set(url("assets/bg-game.webp") type("image/webp"),url("assets/bg-game.jpg") type("image/jpeg"))}
+.home-art-stage{background-image:image-set(url("assets/home-pc.webp") type("image/webp"),url("assets/home-pc.jpg") type("image/jpeg"))}
+body:has(.home-popup:not(.hidden)) .home-art-stage,
+body:has(.modal:not(.hidden)) .home-art-stage{
+background-image:image-set(url("assets/bg-game.webp") type("image/webp"),url("assets/bg-game.jpg") type("image/jpeg"))!important}}
