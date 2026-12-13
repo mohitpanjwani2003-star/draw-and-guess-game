@@ -13106,3 +13106,28 @@ scrollbar-width:none!important;scrollbar-gutter:auto!important}
 body.in-lobby #screen-game .players-list .player-row,
 body.in-lobby #screen-game .chat-box .msg{
 max-width:100%!important;min-width:0!important;box-sizing:border-box!important}}
+
+/* BUILD704: winner short-height overlap fix (live check 13 Dec, 1365x647):
+   card viewport se lamba tha, sticky Play Again/Home bar #4 row ko
+   dhak raha tha aur scrollbar dikhta tha. Short height par victory
+   compact budget — sab ek frame me, koi row buttons ke peeche nahi.
+   Theme/glass/Options size/Guess untouched, ek Invite. */
+#overlay.victory{scrollbar-width:none!important;scrollbar-gutter:auto!important}
+#overlay.victory::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+@media(max-height:740px){
+#overlay.victory{gap:4px!important;padding-top:10px!important;padding-bottom:10px!important}
+#overlay.victory .victory-trophy{font-size:26px!important;line-height:1!important}
+#overlay.victory .victory-title{font-size:22px!important;line-height:1.15!important}
+#overlay.victory .victory-crown{font-size:18px!important;line-height:1!important}
+#overlay.victory .victory-avatar{width:52px!important;height:52px!important}
+#overlay.victory .victory-name{font-size:18px!important;line-height:1.2!important}
+#overlay.victory .victory-points{font-size:14px!important}
+#overlay.victory .podium-avatar{width:36px!important;height:36px!important}
+#overlay.victory .podium-name{font-size:13px!important;line-height:1.15!important}
+#overlay.victory .podium-score{font-size:12px!important}
+#overlay.victory .podium-step.rank-1 .podium-block{min-height:40px!important}
+#overlay.victory .podium-step.rank-2 .podium-block{min-height:32px!important}
+#overlay.victory .podium-step.rank-3 .podium-block{min-height:24px!important}
+#overlay.victory .victory-rest{margin-top:2px!important}
+#overlay.victory .victory-actions{position:static!important;margin-top:4px!important;padding:0!important}
+#overlay.victory .victory-actions .menu-btn{min-height:44px!important}}
