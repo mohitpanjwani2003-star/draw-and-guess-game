@@ -2409,8 +2409,8 @@ function quickPlay(){
 }
 $('quickMatchBtn').onclick=quickPlay;
 {const jc=$('joiningCancelBtn');if(jc)jc.onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home',false)}} /* BUILD 291: cancel ke baad stale fallback manual join ko hijack karta tha */
-$('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
-$('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
+$('copyRoomLinkBtn').onclick=()=>openInviteModal(); /* BUILD663 game andar link click = code + Copy link dikhe */
+$('copyInviteBtn').onclick=()=>openInviteModal(); /* BUILD663 Invite click = code + Copy link dikhe */
 $('inviteCodeBtn').onclick=()=>{if(roomCode)copyText(roomCode,'Room code copied!')}; /* BUILD642 code chip click = code copy, code hamesha saaf dikhe */
 $('inviteLinkInput').addEventListener('click',e=>{try{e.target.select();e.target.setSelectionRange(0,e.target.value.length)}catch(_){}openInviteModal()}); /* BUILD650 Mohit: invite link click par invite open ho, code dikhe + copy */
 {const _icc=$('inviteCopyCodeBtn');if(_icc)_icc.onclick=()=>{if(roomCode)copyText(roomCode,'Room code copied!')}}

@@ -10773,3 +10773,24 @@ display:flex!important;flex-wrap:nowrap!important;gap:0!important}
 body.in-lobby #lobbyPanel #copyInviteBtn{
 flex:1 1 100%!important;width:100%!important;min-height:44px!important;
 height:44px!important;margin:0!important}
+
+/* BUILD663 Mohit: game andar link click par invite modal (code +
+   Copy room link + Copy room code). Lobby right-top duplicate
+   room code/copy hatao. Invite button bada full-width nahi,
+   normal shape, solid clean border, dash-dash nahi.
+   Options avatar centre Random Photo, Game Room upar
+   Players/Chat neeche crown side, menu purple, Guess untouched. */
+body.in-lobby #screen-game .room-box,
+body.in-lobby #lobbyPanel .lobby-room-code{display:none!important}
+#screen-game .room-box #roomCodeText{display:none!important}
+body.in-lobby #lobbyPanel .lobby-share-row{
+display:flex!important;justify-content:center!important;
+align-items:center!important;gap:0!important;padding:2px 0!important;
+border:0!important;outline:0!important;background:transparent!important;
+box-shadow:none!important}
+body.in-lobby #lobbyPanel #copyInviteBtn{
+flex:0 0 auto!important;width:auto!important;min-width:132px!important;
+max-width:180px!important;height:40px!important;min-height:40px!important;
+margin:0 auto!important;padding:0 20px!important;
+border:1px solid rgba(255,255,255,.5)!important;border-radius:12px!important;
+outline:0!important;box-shadow:none!important;font-size:15px!important}
