@@ -15049,3 +15049,12 @@ top:86.3%!important;height:8.6%!important;width:21.2%!important}
 top:85.8%!important;height:9.6%!important;width:22%!important}
 #screen-home .hs-create{left:28.7%!important}
 #screen-home .hs-join{left:50.9%!important}}
+
+/* BUILD740 checker739: Create Room neeche-left patla orange
+   sliver bacha. Desktop Create/Join neeche tak bade, sliver
+   dhaka. Logic/Invite/Options/Guess untouched. */
+@media(min-width:701px){
+#screen-home .hs-create,#screen-home .hs-join{
+top:85.6%!important;height:10.8%!important;width:22.4%!important}
+#screen-home .hs-create{left:28.4%!important}
+#screen-home .hs-join{left:50.8%!important}}
