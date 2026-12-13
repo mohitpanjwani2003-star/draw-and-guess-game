@@ -12281,3 +12281,20 @@ display:block!important}}
 @media(min-width:701px){
 body:not(.in-lobby) #screen-game #toolbar:not(.hidden){
 display:flex!important;flex-direction:column!important}}
+/* BUILD691 checker320 word-select/game-over overlay overflow fix:
+   320 par teesra word button panel ke bahar Players/Chat par girta tha,
+   game-over panel right offset + buttons chat par. Overlay content
+   panel ke andar scroll-fit, centre pakka; glass/theme/Guess untouched */
+@media(max-width:430px){
+#overlay{left:50%!important;right:auto!important;
+transform:translate(-50%,-50%)!important;
+width:min(430px,94vw)!important;max-width:94vw!important;
+max-height:calc(100svh - 24px)!important;
+overflow-y:auto!important;overflow-x:hidden!important;
+justify-content:safe center!important;box-sizing:border-box!important}
+#overlay .word-choices{width:100%!important;min-width:0!important;
+box-sizing:border-box!important}
+#overlay .word-choices button{min-width:0!important;
+overflow-wrap:anywhere!important}
+#overlay.victory .victory-actions{width:100%!important;
+box-sizing:border-box!important}}
