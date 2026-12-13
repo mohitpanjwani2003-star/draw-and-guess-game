@@ -658,7 +658,7 @@ $('menuBtn').onclick=e=>{e.stopPropagation();setTimeout(()=>$('menuBtn').setAttr
   if(inRoom){$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')}
   else{try{closeHomePopups()}catch(e){} $('menuDrawer').classList.toggle('hidden')}}; /* BUILD611 ek khule to dusra band: Menu ke saath home popup open nahi rahega */
 $('pauseClose').onclick=()=>{$('pauseModal').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}; /* BUILD 405 */
-$('pauseResumeBtn').onclick=()=>{$('pauseModal').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}; /* BUILD 405 */
+$('pauseResumeBtn').onclick=()=>{$('pauseModal').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false');if(inRoom&&currentScreen!=='game')showScreen('game',false)}; /* BUILD617 Options par Menu se khula pause: Back to game sach me game par le jaye, Options par atka na rahe */
 $('pauseOptionsBtn').onclick=()=>{$('pauseModal').classList.add('hidden');showScreen('settings')};
 $('pauseModal').addEventListener('click',e=>{if(e.target.id==='pauseModal'){e.target.classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}}); /* BUILD 406 */
 document.addEventListener('click',e=>{if(!$('menuDrawer').contains(e.target)){$('menuDrawer').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}}); /* BUILD 406 */
