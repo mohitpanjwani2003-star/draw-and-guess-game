@@ -14530,3 +14530,120 @@ grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
 body.in-game-screen #screen-game #toolbar .tools-row .tool-btn{
 font-size:12.5px!important;min-height:42px!important;padding:4px 2px!important;
 white-space:nowrap!important;overflow:visible!important}}
+
+/* BUILD723 checker722 defects. Drawing PASS untouched.
+   Home: photo stage par real profile/music pill photo avatar/
+   music ke upar overlap tha; Record popup edges screen/dock
+   se takra rahe the. Mobile lobby: sticky topnav+game-top
+   naam/ROOM LOBBY/Invite ko settings ke upar dhak rahe the,
+   Players/Chat bottom par tab jaise cut, new-message pill
+   chat dhak raha tha, 320 settings labels/values cut.
+   Guesser naam truncate. Extra nahi, logic/ek Invite/
+   Options size untouched. */
+/* Home desktop photo stage: pill nahi, photo hi dikhe,
+   click hotspot photo avatar/music ke exact upar */
+@media(min-width:701px),(orientation:landscape){
+body.on-home #profileChip{background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;opacity:0!important;color:transparent!important}
+body.on-home #profileChip .chip-avatar,body.on-home #profileChip .chip-name{opacity:0!important}
+body.on-home #musicBtn{background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;opacity:0!important;color:transparent!important;
+left:calc((100vw - var(--stage-w))/2 + var(--stage-w)*.886)!important;right:auto!important;
+top:calc((100dvh - var(--stage-w)*.6667)/2 + var(--stage-w)*.0147)!important;
+width:calc(var(--stage-w)*.094)!important;height:calc(var(--stage-w)*.0827)!important}
+body.on-home #profileChip:focus-visible,body.on-home #musicBtn:focus-visible{
+opacity:1!important;outline:4px solid #fde68a!important;outline-offset:2px!important}}
+/* Home phone: profile/music pill aapas me overlap nahi */
+@media(max-width:700px) and (orientation:portrait){
+body.on-home #profileChip{max-width:calc(100vw - 92px)!important;min-width:0!important;
+overflow:hidden!important;box-sizing:border-box!important}
+body.on-home #profileChip .chip-avatar{flex:none!important}
+body.on-home #profileChip .chip-name{min-width:0!important}
+body.on-home #musicBtn{flex:none!important}}
+/* Record edges: popup screen ke andar margin ke saath,
+   rows/dock button kinare se bahar/overlap nahi */
+body #recordPanel{width:min(92vw,520px)!important;max-width:92vw!important;
+box-sizing:border-box!important;margin-inline:auto!important;
+max-height:calc(100svh - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important}
+body #recordPanel .record-rows,body #recordPanel .record-row{
+width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+body #recordPanel .popup-close{top:10px!important;right:10px!important;flex:none!important}
+#screen-home .home-dock .dock-btn{min-width:0!important;max-width:100%!important;
+box-sizing:border-box!important;overflow:hidden!important}
+#screen-home .home-dock .dock-btn span{display:block!important;min-width:0!important;
+max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.15!important}
+/* Mobile lobby: sticky bars lobby head/invite/settings
+   ko nahi dhakenge — lobby me game-top sticky band,
+   scroll-margin pakka, head/share row poori dikhe */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game .game-top{position:static!important}
+body.in-lobby #screen-game .canvas-panel{scroll-margin-top:calc(112px + env(safe-area-inset-top))!important}
+body.in-lobby #screen-game #lobbyPanel{position:relative!important;z-index:1!important;
+width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+overflow:visible!important;padding-top:4px!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-head{
+display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;
+width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+overflow:visible!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-head h2{
+flex:1 1 auto!important;min-width:0!important;font-size:clamp(24px,7.4vw,34px)!important;
+white-space:normal!important;overflow:visible!important;line-height:1.1!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-room-code{flex:none!important;white-space:nowrap!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-share-row{
+display:grid!important;grid-template-columns:minmax(0,auto) minmax(0,1fr)!important;
+grid-template-areas:"code invite" "link link"!important;gap:7px!important;
+width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+overflow:visible!important;margin:8px 0!important}
+body.in-lobby #screen-game #lobbyPanel #inviteCodeBtn{grid-area:code!important;
+min-width:0!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important}
+body.in-lobby #screen-game #lobbyPanel #copyInviteBtn{grid-area:invite!important;
+min-width:0!important;width:100%!important;max-width:100%!important;white-space:nowrap!important}
+body.in-lobby #screen-game #lobbyPanel #inviteLinkInput{grid-area:link!important;
+width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+/* Players/Chat bottom tab nahi: poori height, guess ke
+   upar reserve, page scroll se poora dikhe */
+body.in-lobby main{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+height:clamp(220px,44svh,340px)!important;min-height:220px!important;max-height:none!important;
+scroll-margin-bottom:calc(28px + env(safe-area-inset-bottom))!important;
+scroll-margin-top:calc(112px + env(safe-area-inset-top))!important}
+body.in-lobby #screen-game .game-grid{padding-bottom:6px!important}
+/* New message pill chat nahi dhakega: chat ke neeche
+   apni row me, absolute overlap band */
+body.in-game-screen #screen-game .chat-wrap{position:relative!important}
+body.in-game-screen #screen-game #chatNewBtn:not(.hidden){
+position:static!important;left:auto!important;right:auto!important;bottom:auto!important;
+transform:none!important;flex:none!important;align-self:center!important;
+width:auto!important;max-width:100%!important;margin:6px auto 0!important;
+white-space:nowrap!important;box-sizing:border-box!important}
+/* 320 settings: ROUNDS/Game Mode/Language label+value poore */
+body.in-lobby #screen-game #lobbyPanel .settings-grid>label{
+min-width:0!important;max-width:100%!important;overflow:visible!important}
+body.in-lobby #screen-game #lobbyPanel .set-label{
+display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+overflow-wrap:anywhere!important;line-height:1.2!important}
+body.in-lobby #screen-game #lobbyPanel .glass-select-btn,
+body.in-lobby #screen-game #lobbyPanel select{
+width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+overflow:hidden!important}
+body.in-lobby #screen-game #lobbyPanel .glass-select-btn>span{
+min-width:0!important;max-width:100%!important;white-space:normal!important;
+overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.2!important}}
+@media(max-width:380px) and (orientation:portrait){
+body.in-lobby #screen-game #lobbyPanel .settings-grid{gap:6px!important}
+body.in-lobby #screen-game #lobbyPanel .settings-grid>label{padding:7px!important}
+body.in-lobby #screen-game #lobbyPanel .set-label{font-size:11.5px!important;letter-spacing:0!important}
+body.in-lobby #screen-game #lobbyPanel .glass-select-btn,
+body.in-lobby #screen-game #lobbyPanel input{font-size:13.5px!important;padding-inline:8px!important}}
+/* Guesser naam truncate nahi: wrap poora, badges neeche */
+body.in-game-screen:not(.in-lobby) #screen-game .players-list .player-row{
+height:auto!important;max-height:none!important;flex-wrap:wrap!important;overflow:visible!important}
+body.in-game-screen:not(.in-lobby) #screen-game .players-list .p-info{
+flex:1 1 64px!important;min-width:0!important;overflow:visible!important}
+body.in-game-screen:not(.in-lobby) #screen-game .players-list .p-name,
+body.in-game-screen:not(.in-lobby) #screen-game .players-list .p-name-text{
+white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+overflow-wrap:anywhere!important;word-break:break-word!important;line-height:1.25!important;
+-webkit-line-clamp:unset!important;max-height:none!important}
