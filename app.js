@@ -3672,7 +3672,12 @@ function _mirrorReclaim(){
   const _now=Date.now();if(_now-_lastMirrorReclaimAt<10000)return;_lastMirrorReclaimAt=_now;
   _reclaimIntent=true;setTimeout(()=>{_reclaimIntent=false},15000);
   const _conns=[hostConn,mqttGuestConn,peerGuestConn].filter((c,i,a)=>c&&c._sendJoin&&a.indexOf(c)===i);
-  if(_conns.length)_conns.forEach(c=>{try{c._sendJoin(true)}catch(e){}});
+  if(_conns.length){_conns.forEach(c=>{try{c._sendJoin(true)}catch(e){}});
+    /* BUILD630 stale-bg/pageshow mirror confirm-join ke turant baad reclaim
+       join host ke 900ms throttle me drop ho jata tha aur retry nahi tha —
+       visible frame mirror atka rehta tha. 1.1s baad ek retry, sirf tab
+       jab reclaim abhi tak na hua ho (host ban gaye to no-op). */
+    setTimeout(()=>{if(isMirrorTab&&!isHost&&inRoom&&!intentionalLeave&&_reclaimIntent)_conns.forEach(c=>{try{if(c.open!==false)c._sendJoin(true)}catch(e){}})},1100)}
   else if(typeof scheduleGuestReconnect==='function')scheduleGuestReconnect();
 }
 window.addEventListener('focus',_mirrorReclaim);
