@@ -14647,3 +14647,131 @@ body.in-game-screen:not(.in-lobby) #screen-game .players-list .p-name-text{
 white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
 overflow-wrap:anywhere!important;word-break:break-word!important;line-height:1.25!important;
 -webkit-line-clamp:unset!important;max-height:none!important}
+
+/* BUILD725 checker723 purple rectangle root fix. Roots:
+   opacity-0 desktop profile/music hotspot par purana glass
+   backdrop-filter/filter rectangle bana raha tha; lobby top,
+   Invite dialog aur mobile COLORS/TOOLS par panel gradient-
+   highlight + inset/outer shadow + modal backdrop-blur ki
+   dusri parat checker scaled frame me bright rectangle (55-
+   75%) dikhti thi. Fix: har structural surface ek solid
+   layer — backdrop-filter, gradient-highlight, shadow,
+   filter aur pseudo parat sab band. Saath me 320 panel
+   title wrap, fixed Guess ka START/Players/brush overlap
+   (Guess chat ke andar static), toast ka settings overlap
+   (neeche apni reserve lane). Extra nahi, logic/ek Invite/
+   Options size untouched. */
+/* Ek solid layer: koi backdrop/gradient/shadow parat nahi */
+body .card,body .home-popup,body .modal-card,body .players-panel,
+body .chat-panel,body .canvas-panel,body .game-top,body .menu-drawer,
+body #overlay:not(.hidden),body .toolbar,body .wood-panel,
+body #screen-settings .card,body #inviteModal .invite-card,
+body #pauseModal .pause-card,body #playPanel,
+body.in-game-screen #screen-game .canvas-panel,
+body.in-game-screen #screen-game .players-panel,
+body.in-game-screen #screen-game .chat-panel,
+body.in-game-screen #screen-game #toolbar:not(.hidden){
+background:#5b21b6!important;background-color:#5b21b6!important;
+background-image:none!important;border:3px solid #a78bfa!important;
+box-shadow:none!important;filter:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.in-game-screen #screen-game #toolbar:not(.hidden),
+body #lobbyPanel,body #joiningPanel{
+background:transparent!important;background-color:transparent!important;
+background-image:none!important;border:0!important;box-shadow:none!important;
+filter:none!important;-webkit-backdrop-filter:none!important;
+backdrop-filter:none!important}
+body .panel-title,body .popup-title,
+body.in-game-screen #screen-game .panel-title{
+background:#4c1d95!important;background-image:none!important;
+border:0!important;box-shadow:none!important;filter:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.in-lobby #screen-game #lobbyPanel .settings-grid>label,
+body.in-lobby #screen-game #lobbyPanel .custom-words,
+body .guess-form,body #toast,body #connStatus,
+body #secretWordBanner,body #chatNewBtn:not(.hidden){
+background:#4c1d95!important;background-color:#4c1d95!important;
+background-image:none!important;box-shadow:none!important;filter:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body .guess-form{border:3px solid #a78bfa!important}
+body #toast{border:2px solid #a78bfa!important;color:#fff!important}
+/* Modal: ek solid backdrop, card solid — nested parat nahi */
+body .modal:not(.hidden),body #inviteModal:not(.hidden),
+body #pauseModal:not(.hidden),body #identityModal:not(.hidden),
+body #profileModal:not(.hidden){
+background:rgba(24,3,61,.88)!important;background-image:none!important;
+box-shadow:none!important;filter:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body:has(.home-popup:not(.hidden))::before,
+body:has(.overlay:not(.hidden))::before,
+body:has(.modal:not(.hidden))::before,
+body::after{
+content:none!important;display:none!important;background:none!important;
+background-image:none!important;box-shadow:none!important;filter:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Pseudo parat band (labels wale ::before chhod kar) */
+body .card::before,body .card::after,body .home-popup::before,
+body .home-popup::after,body .modal-card::before,body .modal-card::after,
+body .players-panel::before,body .players-panel::after,
+body .chat-panel::before,body .chat-panel::after,
+body .canvas-panel::before,body .canvas-panel::after,
+body .game-top::before,body .game-top::after,
+body #toolbar::before,body #toolbar::after,
+body #lobbyPanel::before,body #lobbyPanel::after,
+body #inviteModal .invite-card::before,
+body #inviteModal .invite-card::after,
+body #screen-settings .card::before,body #screen-settings .card::after,
+body #profileChip::before,body #profileChip::after,
+body #musicBtn::before,body #musicBtn::after{
+content:none!important;display:none!important;background:none!important;
+box-shadow:none!important;filter:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Desktop home profile/music: saaf hotspot, khaali rectangle nahi */
+@media(min-width:701px),(orientation:landscape){
+body.on-home #profileChip,body.on-home #musicBtn{
+background:transparent!important;background-color:transparent!important;
+background-image:none!important;border:0!important;box-shadow:none!important;
+filter:none!important;-webkit-backdrop-filter:none!important;
+backdrop-filter:none!important;opacity:0!important}
+body.on-home #profileChip *,body.on-home #musicBtn *{
+background:transparent!important;background-image:none!important;
+box-shadow:none!important;filter:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.on-home #profileChip:focus-visible,body.on-home #musicBtn:focus-visible{
+opacity:1!important;background:#4c1d95!important;
+outline:4px solid #fde68a!important;outline-offset:2px!important}}
+/* 320 labels: PLAYERS ek line, akshar wrap nahi */
+body.in-game-screen #screen-game .panel-title{
+white-space:nowrap!important;overflow:hidden!important;
+text-overflow:clip!important;overflow-wrap:normal!important;
+word-break:normal!important;letter-spacing:0!important}
+body.in-game-screen #screen-game .panel-title #playerCount{
+white-space:nowrap!important}
+@media(max-width:380px) and (orientation:portrait){
+body.in-game-screen #screen-game .panel-title{
+font-size:12px!important;padding:7px 2px!important}
+body.in-game-screen #screen-game .players-panel .panel-title::before,
+body.in-game-screen #screen-game .chat-panel .panel-title::before{
+content:none!important;display:none!important}}
+/* Guess overlap band: phone par chat ke andar static,
+   START/Players/brush ke upar fixed parat nahi */
+@media(max-width:700px) and (orientation:portrait){
+body.in-game-screen #screen-game .chat-panel .guess-form{
+position:static!important;left:auto!important;right:auto!important;
+bottom:auto!important;width:100%!important;max-width:100%!important;
+flex:none!important;margin-top:6px!important;box-sizing:border-box!important;
+z-index:auto!important}
+body.in-game-screen main{
+padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;
+scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+body.in-game-screen #screen-game .players-panel,
+body.in-game-screen #screen-game .chat-panel,
+body.in-game-screen #screen-game .canvas-panel{
+scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+/* Toast settings ke upar nahi: neeche reserve lane me */
+body #toast:not(.hidden){
+left:50%!important;right:auto!important;top:auto!important;
+bottom:calc(12px + env(safe-area-inset-bottom))!important;
+transform:translateX(-50%)!important;width:max-content!important;
+max-width:calc(100vw - 24px)!important;max-height:72px!important;
+overflow-y:auto!important;box-sizing:border-box!important;z-index:95!important}}
