@@ -12102,3 +12102,82 @@ body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden))
 #screen-game .chat-box .msg.winner{
 flex:0 0 auto!important;min-height:fit-content!important;
 line-height:1.45!important;overflow:visible!important}}
+
+/* BUILD689 checker688 remaining: 320 panel seam, ROUNDS clip,
+   Invite clip, chat hidden lines, desktop chat seam. Roots:
+   panel sheen gradient + bahari dark shadow kinare par alag
+   vertical strip/seam banata tha (desktop chat par bhi);
+   320 par settings tile/label aur Invite min-width140 row se
+   bade the isliye ROUNDS/Invite kinare se clip; chat-wrap/
+   chat-box flex min-height auto se panel ke andar sikudne ke
+   bajaye lines chhupa deta tha. Repos technique: GameFactory
+   ek material token (ek purple glass20 blur40, andar flat,
+   gradient/shadow seam nahi) + meshoptimizer budget (har
+   cheez minmax(0,1fr)/min-width:0 ke andar). Ek Invite,
+   Options no scroll size untouched, Guess style untouched. */
+/* Ek purple glass clean: gradient strip / dark seam nahi */
+#screen-game .canvas-panel,#screen-game .players-panel,
+#screen-game .chat-panel,#screen-game .game-top,
+body.in-lobby #lobbyPanel{
+background-color:rgba(88,60,180,.20)!important;
+background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important;
+box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
+body.in-lobby #lobbyPanel{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important;width:100%!important}
+#screen-game .chat-wrap,#screen-game .chat-box,
+#screen-game .players-list,#screen-game .panel-title{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important}
+/* Chat lines chhupe nahi: wrap/box panel ke andar shrink + scroll */
+#screen-game .chat-panel{display:flex!important;flex-direction:column!important;
+min-height:0!important;overflow:hidden!important}
+#screen-game .chat-panel .chat-wrap{
+flex:1 1 auto!important;min-height:0!important;min-width:0!important;
+display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#screen-game .chat-panel .chat-box{
+flex:1 1 auto!important;min-height:0!important;height:auto!important;
+max-height:none!important;min-width:0!important;box-sizing:border-box!important;
+overflow-y:auto!important;overflow-x:hidden!important;
+padding-bottom:10px!important;scroll-padding-bottom:10px!important}
+#screen-game .chat-box .msg{flex:0 0 auto!important;min-width:0!important;
+max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}
+#screen-game .chat-box .msg:last-child{margin-bottom:10px!important}
+#screen-game .chat-panel .guess-form{flex:none!important}
+/* 320: ROUNDS + Invite panel ke andar, clip nahi */
+@media(max-width:430px) and (orientation:portrait){
+body.in-lobby #lobbyPanel .settings-grid{
+grid-template-columns:repeat(3,minmax(0,1fr))!important;
+column-gap:8px!important;width:100%!important;box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .settings-grid>label{
+min-width:0!important;width:100%!important;box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+width:100%!important;max-width:100%!important;min-width:0!important;
+font-size:clamp(8.5px,2.6vw,10px)!important;letter-spacing:0!important;
+padding:0!important;text-align:center!important;white-space:nowrap!important;
+overflow:visible!important;text-overflow:clip!important}
+body.in-lobby #lobbyPanel .glass-select,
+body.in-lobby #lobbyPanel .glass-select-btn{
+width:100%!important;min-width:0!important;max-width:100%!important;
+box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .glass-select-btn{padding:0 5px!important;gap:2px!important}
+body.in-lobby #lobbyPanel .glass-select-btn>span{
+min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.in-lobby #lobbyPanel .lobby-share-row{
+display:flex!important;flex-wrap:wrap!important;gap:6px!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important}
+body.in-lobby #lobbyPanel #inviteCodeBtn,
+body.in-lobby #lobbyPanel #copyInviteBtn{
+flex:1 1 0!important;min-width:0!important;max-width:100%!important;
+box-sizing:border-box!important;padding:0 8px!important;
+white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.in-lobby #lobbyPanel #inviteLinkInput{
+flex:1 1 100%!important;min-width:0!important;width:100%!important;
+max-width:100%!important;box-sizing:border-box!important}}
