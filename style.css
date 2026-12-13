@@ -15015,3 +15015,15 @@ backdrop-filter:blur(40px) saturate(180%)!important;
 border:1px solid rgba(245,208,254,.55)!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important;color:#fff!important}
 body #quickMatchBtn small,body #playWithFriendBtn small{color:rgba(255,255,255,.92)!important}
+
+/* BUILD737 checker736: desktop home Create/Join baked artwork ke
+   orange/blue button the, hotspot transparent tha isliye BUILD735
+   glass dikha nahi. Ab hotspot khud purple glass + apna text,
+   baked rang dhaka. Logic/Invite/Options/Guess untouched. */
+@media(min-width:701px){
+#screen-home .hs-create,#screen-home .hs-join{
+display:grid!important;place-items:center!important;opacity:1!important;
+border-radius:18px!important;color:#fff!important;font-weight:900!important;
+font-size:16px!important;text-shadow:0 1px 2px rgba(42,10,94,.7)!important}
+#screen-home .hs-create::after{content:"＋ Create Room"}
+#screen-home .hs-join::after{content:"Join Room"}}
