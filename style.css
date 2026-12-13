@@ -10600,3 +10600,22 @@ box-shadow:0 16px 44px rgba(20,8,60,.30),inset 0 1px 0 rgba(255,255,255,.22)!imp
 #menuDrawer::before,#menuDrawer::after{
 content:none!important;background:none!important;background-image:none!important;
 border:0!important;box-shadow:none!important}
+
+/* BUILD657 checker desktop 1365x647: Options Done aadha clip tha,
+   scroll se bhi poora nahi dikhta tha. Root: BUILD650 gap12/padding18
+   ke baad content chhoti desktop height par card se bada. Short
+   desktop par andar compact (gap/padding/avatar/check/range), Done
+   static flow me poora dikhe, overlap nahi. Options size untouched,
+   nested glass nahi, menu purple, Guess untouched. */
+@media(min-width:701px) and (max-height:720px){
+#screen-settings .card{gap:6px!important;padding:14px 18px!important;
+justify-content:flex-start!important;overflow-y:auto!important}
+#screen-settings .card>*{flex:none!important}
+#screen-settings .avatar-preview{width:48px!important;height:48px!important}
+#screen-settings .card label{gap:4px!important}
+#screen-settings .card input[type="range"]{height:18px!important}
+#screen-settings .check-row{min-height:28px!important}
+#screen-settings .card #optionsDone{position:static!important;
+margin-top:8px!important;min-height:44px!important;flex:none!important}
+#screen-settings .card::after{content:""!important;display:block!important;
+flex:none!important;height:2px!important}}
