@@ -2296,7 +2296,8 @@ document.addEventListener('keydown',e=>{
 /* Quick Play: MQTT retained public-lobby announcements se available
    public room dhoondo; na mile to apna public waiting room banao.
    Ye fake recent-room join nahi hai. */
-let quickPlaySearching=false;let _qpCancel=null; /* BUILD 294 */
+let quickPlaySearching=false;let _qpCancel=null;let _qpCancelWanted=false; /* BUILD 294 */ /* BUILD696 cancel intermittent ignore: pointerdown par hi cancel + finish cancel-flag maane */
+document.addEventListener('pointerdown',e=>{if(e.target&&e.target.id==='qpCancelBtn'){_qpCancelWanted=true;if(_qpCancel)_qpCancel()}},true);
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&_qpCancel){e.preventDefault();e.stopPropagation();_qpCancel()}},true); /* BUILD 295 */
 /* BUILD 286: Quick Play join fail (full/stale/timeout) par agla public
    room try karo; queue khatam ho to apna public waiting room banao —
@@ -2321,7 +2322,7 @@ function quickPlay(){
   if(quickPlaySearching){toast('⚡ Quick Play: already looking for a public room…');return}
   requireIdentity(()=>{
     if(quickPlaySearching)return;
-    quickPlaySearching=true;
+    quickPlaySearching=true;_qpCancelWanted=false; /* BUILD696 nayi search purana cancel-flag na maane */
     closePlayPanel();
     setRoomBusy(true,'⚡ Finding a game…');
     /* BUILD 294: search ke dauran cancel hi nahi tha (live FAIL) — button + Escape dono se cancel */
@@ -2349,7 +2350,8 @@ function quickPlay(){
       clients.forEach(c=>{try{c.end(true)}catch(e){}});setRoomBusy(false);
       const _cb=$('qpCancelBtn');if(_cb)_cb.classList.add('hidden');toast('Quick Play search cancelled')};
     const finish=()=>{
-      if(done)return;done=true;_qpCancel=null;
+      if(done)return;if(_qpCancelWanted){_qpCancelWanted=false;if(_qpCancel)_qpCancel();return} /* BUILD696 cancel click finish se pehle aaya ho to lobby mat kholo */
+      done=true;_qpCancel=null;
       quickPlaySearching=false;
       {const _cb=$('qpCancelBtn');if(_cb)_cb.classList.add('hidden')}
       clients.forEach(c=>{try{c.end(true)}catch(e){}});
