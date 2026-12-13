@@ -308,20 +308,27 @@ function openIdentityPopup(action){
   $('identityTitle').textContent=identitySet&&myName?'Edit Profile':'Set your username';
   renderIdentity();
   $('identityModal').classList.remove('hidden');
-  setTimeout(()=>{try{$('nameInput').focus()}catch(e){}},60);
+  /* BUILD608 phone par autofocus keyboard khol kar card shrink kar deta
+     tha, Cancel keyboard ke peeche chala jata tha — sirf fine pointer. */
+  if(window.matchMedia&&matchMedia('(pointer:fine)').matches)
+    setTimeout(()=>{try{$('nameInput').focus()}catch(e){}},60);
 }
 function closeIdentityPopup(){
   try{_photoGen++}catch(e){} /* BUILD 335 pending photo cancel */
-  /* Cancel/X/backdrop: avatar/name changes revert, kuch save nahi rehta. */
-  if(identitySnapshot){
-    avatar=cleanAvatar(identitySnapshot.avatar);
-    if(identitySnapshot.name)myName=identitySnapshot.name;
-    identitySnapshot=null;saveProfile();renderAvatar();renderIdentity(); /* BUILD 420 */
-    $('nameInput').value=myName;$('settingsNameInput').value=myName;
+  try{
+    /* Cancel/X/backdrop: avatar/name changes revert, kuch save nahi rehta. */
+    if(identitySnapshot){
+      avatar=cleanAvatar(identitySnapshot.avatar);
+      if(identitySnapshot.name)myName=identitySnapshot.name;
+      identitySnapshot=null;saveProfile();renderAvatar();renderIdentity(); /* BUILD 420 */
+      $('nameInput').value=myName;$('settingsNameInput').value=myName;
+    }
+    if(pendingIdentityAction){try{clearRoomUrlParam();const _hs=$('homeStatus');if(_hs)_hs.textContent=''}catch(e){}} /* BUILD 406 invite cancel par ?room= atka, update/re-prompt band */
+  }catch(e){}finally{
+    /* BUILD608 revert/render error par bhi Cancel band karega hi. */
+    pendingIdentityAction=null;
+    $('identityModal').classList.add('hidden');
   }
-  if(pendingIdentityAction){try{clearRoomUrlParam();const _hs=$('homeStatus');if(_hs)_hs.textContent=''}catch(e){}} /* BUILD 406 invite cancel par ?room= atka, update/re-prompt band */
-  pendingIdentityAction=null;
-  $('identityModal').classList.add('hidden');
 }
 function requireIdentity(action){
   if(identitySet&&myName){if(action)action();return true}

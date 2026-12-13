@@ -8946,3 +8946,90 @@ align-self:auto!important;flex:none!important}
 body:has(#qpCancelBtn:not(.hidden)) .toast{top:calc(70px + env(safe-area-inset-top))!important;bottom:auto!important}
 /* BUILD607: dropdown chevron font glyph (tofu) ki jagah CSS triangle */
 .glass-select-btn::after,#lobbyPanel .settings-grid .custom-words>summary::after{content:""!important;width:0!important;height:0!important;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid rgba(255,255,255,.75);flex:none}
+
+/* BUILD608 checker BUILD604 defects current par fix: lobby sticky
+   actions transparent specificity (note Need button ke peeche dikhta
+   tha), Custom expanded Players/Chat squeeze + Guess reserve, lobby
+   tall empty stretch, Copy link 375 card edge, chat-new pill overlap,
+   desktop canvas bottom centre card bahar, Options Done 320 clip/gap
+   (size untouched), Edit Profile Cancel 393 keyboard ke peeche,
+   top bar notch safe-area. A-Z same purple glass20 blur40, Guess bar
+   style untouched, canvas frame-fill, Players/Chat auto height,
+   page scroll. Play/How/Record pehle jaise, Options size same. */
+/* sticky actions opaque same-purple (specificity barabar, order jeeta) */
+body.in-lobby #lobbyPanel .lobby-actions{
+background:rgba(43,32,96,.92)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.26)!important;border-radius:16px!important;
+box-shadow:0 -10px 28px rgba(10,12,44,.45),
+  inset 0 1px 0 rgba(255,255,255,.16)!important;
+padding:8px!important;z-index:5!important;box-sizing:border-box!important;
+max-width:100%!important}
+/* lobby tall empty: tiles content jitne, stretch/distribute band */
+body.in-lobby #lobbyPanel{height:auto!important;min-height:0!important;
+max-width:100%!important;overflow-x:clip!important;box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .settings-grid{flex:none!important;
+grid-auto-rows:auto!important;align-content:start!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{
+justify-content:flex-start!important;min-height:0!important}
+body.in-lobby #lobbyPanel .lobby-actions{margin-top:8px!important}
+@media(min-width:701px){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+align-self:start!important;height:auto!important;
+max-height:calc(100dvh - 140px)!important}
+body.in-lobby #screen-game .canvas-panel{align-self:start!important}}
+/* Custom expanded phone: Players/Chat asli height, Guess reserve */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(.custom-words[open]){
+padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+body.in-lobby #screen-game:has(.custom-words[open]) .players-panel,
+body.in-lobby #screen-game:has(.custom-words[open]) .chat-panel{
+height:auto!important;min-height:min(190px,32svh)!important;
+max-height:36svh!important;align-self:stretch!important;
+overflow:hidden!important;display:flex!important;flex-direction:column!important}
+body.in-lobby #screen-game:has(.custom-words[open]) .players-list{
+flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+body.in-lobby #screen-game:has(.custom-words[open]) .chat-wrap{
+flex:1 1 auto!important;min-height:0!important;display:flex!important}
+body.in-lobby #screen-game:has(.custom-words[open]) .chat-box{
+flex:1 1 auto!important;min-height:min(84px,16svh)!important;
+height:auto!important;max-height:none!important;overflow-y:auto!important}}
+/* Copy link 375: row card ke andar, button shrinkable */
+#lobbyPanel .lobby-share-row{box-sizing:border-box!important;
+width:100%!important;max-width:100%!important;min-width:0!important}
+#lobbyPanel .lobby-share-row input{flex:1 1 auto!important;
+min-width:0!important;width:auto!important;box-sizing:border-box!important}
+#lobbyPanel .lobby-share-row .big-btn,#lobbyPanel #copyInviteBtn{
+flex:0 1 auto!important;min-width:0!important;max-width:46%!important;
+white-space:nowrap!important;overflow:hidden!important;
+text-overflow:ellipsis!important;box-sizing:border-box!important}
+/* chat-new pill: right side, Guess bar ke upar, beech overlap band */
+body>.chat-new-btn,body.in-lobby>.chat-new-btn{
+left:auto!important;right:max(12px,env(safe-area-inset-right))!important;
+transform:none!important;
+bottom:calc(76px + env(safe-area-inset-bottom))!important;z-index:56!important}
+/* desktop canvas centre card ke andar hi */
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+.canvas-panel{overflow:hidden!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+.canvas-wrap{overflow:hidden!important;min-height:0!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+canvas#board{max-height:100%!important;max-width:100%!important}}
+/* Options Done 320: sticky bottom + margin auto, size bilkul same */
+#screen-settings .card{justify-content:flex-start!important}
+#screen-settings .card #optionsDone{position:sticky!important;
+bottom:0!important;margin-top:auto!important;z-index:3!important}
+/* Edit Profile Cancel hamesha dikhe (keyboard shrink par bhi) */
+#identityModal .identity-card{overflow-y:auto!important;
+overflow-x:hidden!important}
+#identityCancel{position:sticky!important;bottom:0!important;z-index:2!important;
+background:rgba(70,52,160,.96)!important;background-image:none!important;
+box-shadow:0 -10px 24px rgba(10,12,44,.5)!important}
+/* top bar notch: safe-area margin wapas (3892 wala 8px jeet raha tha) */
+header.topnav{margin-top:calc(8px + env(safe-area-inset-top))!important;
+box-sizing:border-box!important}
+body.on-home header.topnav{margin-top:0!important}
