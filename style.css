@@ -7019,3 +7019,93 @@ body:not(.in-lobby) #screen-game .game-top{
 padding-inline:calc(6px + 2px*max(
 clamp(0,calc((100vw - 380px)/50px),1),
 clamp(0,calc((800px - 100svh)/50px),1)))!important}}
+
+/* BUILD583 layout audit definite fixes (actual-element cascade audit,
+   boundary pairs, diagonal orientation flips aur structural
+   breakpoints chhode). Glass purple 20% + blur40 barkarar, Guess bar
+   bilkul untouched, Players/Chat height auto, avatar/brush perfect
+   circle, toolbar order waisa hi. Sab ramp, endpoints asal,
+   kahin bhi current se bada nahi.
+   1) Joining gap spike H640->641 narrow portrait: BUILD582 2D ramp
+      W390/H641 par 5->6.96 uchhalta tha, H690 par wapas 5.
+      Diagonal factor: landscape kinare par asal 7, narrow
+      portrait par 5 flat.
+   2) Room-code padding-inline landscape W801-900 H721-800:
+      H720 par 9.04, H721 par seedha 13. W800 asal base se
+      W900/H800 par 13 tak ramp.
+   3) Custom-words portrait W701-800 endpoint overshoot: BUILD578
+      ramp W800 par 10/8, jabki W801 asal 8/6. Target 8/6 wapas.
+   4) Tall-narrow W340->341 H901+: BUILD582 H-fade ke baad label/
+      custom padding 6->8 aur glass-select min-height 34->36
+      W-cliff reh gaya tha. W341-390 shrink ramp, H factor cap.
+   5) Fold W319->320: topnav/nav-actions gap 2->4, Players panel/
+      row portrait padding-inline 2->4, site-links padding/font
+      6/4/8->8/5/9. W320 se ramp, asal endpoint par khatam.
+   6) W380->381: mic/deafen icon 17->19, site-links padding/font/
+      gap 8/5/9/4->10/6/10/6. W381-430 ramp. */
+/* 1) joining panel gap spike band (diagonal factor) */
+@media(max-width:800px)
+and (min-height:641px) and (max-height:749px){
+#joiningPanel{
+--jg:calc(5px + 2px*max(
+clamp(0,calc((100vw - 700px)/50px),1),
+clamp(0,calc((100vw - 100svh + 60px)/60px),1)
+*clamp(0,calc((690px - 100svh)/50px),1)));
+row-gap:var(--jg)!important;column-gap:var(--jg)!important}}
+/* 2) room-code padding landscape H721-800 ramp */
+@media(orientation:landscape) and (min-width:801px)
+and (max-width:900px) and (min-height:721px)
+and (max-height:800px){
+#lobbyPanel .lobby-room-code{
+--rcb2:calc(9px + 4px
+*clamp(0,calc((100svh - 720px)/80px),1));
+padding-inline:calc(var(--rcb2) + (13px - var(--rcb2))
+*((100vw - 800px)/100px))!important}}
+/* 3) custom-words portrait asal endpoint 8/6 */
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px){
+#lobbyPanel .settings-grid>.custom-words{
+--cwi:calc(clamp(3px,calc(3px + (100svh - 700px)*.075),6px)
++ clamp(0px,calc((100svh - 860px)*.05),2px));
+--cwb:calc(clamp(4px,calc(4px + (100svh - 700px)*.025),5px)
++ clamp(0px,calc((100svh - 860px)*.025),1px));
+padding-inline:calc(var(--cwi) + (8px - var(--cwi))
+*((100vw - 700px)/100px))!important;
+padding-block:calc(var(--cwb) + (6px - var(--cwb))
+*((100vw - 700px)/100px))!important}}
+/* 4) tall-narrow W341-390 H901+ shrink ramp */
+@media(min-width:341px) and (max-width:390px)
+and (min-height:901px){
+#lobbyPanel .settings-grid>label,
+#lobbyPanel .settings-grid>.custom-words{
+padding-inline:calc(8px - 2px
+*clamp(0,calc((100svh - 900px)/50px),1)
+*(1 - (100vw - 340px)/50px))!important}
+#lobbyPanel .glass-select-btn{
+min-height:calc(36px - 2px
+*clamp(0,calc((100svh - 900px)/50px),1)
+*(1 - (100vw - 340px)/50px))!important}}
+/* 5) fold W320 ramp: topnav gap, Players padding, site-links */
+@media(min-width:320px) and (max-width:370px){
+header.topnav,header.topnav .nav-actions{
+row-gap:calc(2px + (100vw - 320px)*.04)!important;
+column-gap:calc(2px + (100vw - 320px)*.04)!important}}
+@media(orientation:portrait) and (min-width:320px)
+and (max-width:370px){
+#screen-game .players-panel,#screen-game .player-row{
+padding-inline:calc(2px + (100vw - 320px)*.04)!important}}
+@media(min-width:320px) and (max-width:360px){
+.site-links{
+padding-inline:calc(6px + (100vw - 320px)*.05)!important;
+padding-block:calc(4px + (100vw - 320px)*.025)!important;
+font-size:calc(8px + (100vw - 320px)*.025)!important}}
+/* 6) W381-430 ramp: mic/deafen icon, site-links */
+@media(min-width:381px) and (max-width:430px){
+header.topnav .mic-ico{
+width:calc(17px + (100vw - 380px)*.04)!important;
+height:calc(17px + (100vw - 380px)*.04)!important}
+.site-links{
+padding-inline:calc(8px + (100vw - 380px)*.04)!important;
+padding-block:calc(5px + (100vw - 380px)*.02)!important;
+font-size:calc(9px + (100vw - 380px)*.02)!important;
+column-gap:calc(4px + (100vw - 380px)*.04)!important}}
