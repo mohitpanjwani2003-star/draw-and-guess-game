@@ -4114,7 +4114,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
   }else{
     if(['choosing','drawing','turnEnd','podium'].includes(state.phase))
       state.endsAt=(state.phase==='choosing'||state.phase==='drawing')?Date.now()+Math.max(5000,(state.timeLeft||0)*1000):Math.min(Math.max(state.endsAt||0,Date.now()+(state.phase==='podium'?8000:5000)),Date.now()+(state.phase==='podium'?8000:5000)); /* BUILD 362/412 purane host ki aage ki clock summary/podium freeze na kare */
-    addChat({kind:'system',text:'Host changed — you are the host now, the game continues!'});
+    if(_preConnected>1)addChat({kind:'system',text:'Host changed — you are the host now, the game continues!'}); /* BUILD750 akela player/mirror-tab host flip par jhootha Host changed message band; asli 2+ transfer par message waisa hi */
     broadcastState();
   }
   /* audit: reclaim freeze me all-guessed endTurn ruka tha — promote ke
