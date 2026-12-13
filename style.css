@@ -10053,3 +10053,36 @@ body.in-lobby #lobbyPanel #startGameBtn{min-height:48px!important}}
 body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-panel{overflow:visible!important}
 body.in-lobby #lobbyPanel .settings-grid>label,
 body.in-lobby #lobbyPanel .settings-grid>.custom-words{overflow:visible!important}
+
+/* BUILD641 Mohit voice 13 Dec: draw panel ke peeche wala glass aur
+   colour toolbar ka glass gayab tha (nested-glass removal me toolbar
+   transparent, phone par canvas-panel transparent ho gaya tha).
+   Dono glass wapas: same purple20 blur40 premium, canvas aur toolbar
+   ke beech clean gap, kuch chipka nahi. Lobby BUILD639 clean spacing
+   waisa hi. Options size untouched, Play/How/Record previous, ek
+   Back Resume, ek Invite, Guess bar style untouched. */
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.42)!important;border-radius:22px!important;
+box-shadow:0 18px 50px rgba(20,8,60,.28),inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 28px rgba(255,255,255,.07)!important;
+padding:12px!important;display:flex!important;flex-direction:column!important;
+gap:12px!important;box-sizing:border-box!important}
+body:not(.in-lobby) #screen-game #toolbar:not(.hidden){
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.42)!important;border-radius:20px!important;
+box-shadow:0 12px 36px rgba(20,8,60,.25),inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 24px rgba(255,255,255,.08)!important;
+padding:12px!important;margin:0!important;box-sizing:border-box!important}
+body:not(.in-lobby) #screen-game #toolbar #palette{gap:6px!important;margin:0!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row{
+gap:8px!important;margin-top:10px!important}
+body:not(.in-lobby) #screen-game #toolbar .brush-row{
+gap:8px!important;margin-top:10px!important}
+@media(max-width:700px){
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel{
+padding:10px!important;gap:10px!important;border-radius:20px!important}
+body:not(.in-lobby) #screen-game #toolbar:not(.hidden){
+padding:10px!important;border-radius:18px!important}}
