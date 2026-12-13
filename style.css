@@ -10855,3 +10855,43 @@ background-image:none!important;border-left:0!important;box-shadow:none!importan
 #menuDrawer button,.menu-drawer button{
 width:100%!important;margin-left:0!important;margin-right:0!important;
 background-image:none!important}}
+
+/* BUILD665 Mohit: Options me scroll button kyo dala — scrollbar
+   hatao, content compact karke bina scroll fit. Music ke baad hi
+   usi line me slider, Sound ke baad hi usi line me slider.
+   Mute + Voice do cheez ke liye lamba box nahi — dono compact
+   ek hi line me side-by-side. Avatar centre Random/Photo neeche,
+   Done dikhe overlap nahi, Options size untouched, nested glass
+   nahi. Invite solid dash nahi modal code, Game Room upar
+   Players/Chat neeche crown side, Guess untouched. */
+#screen-settings .card{
+scrollbar-width:none!important;-ms-overflow-style:none!important;
+gap:8px!important}
+#screen-settings .card::-webkit-scrollbar{display:none!important;
+width:0!important;height:0!important}
+#screen-settings .card label:has(>input[type="range"]){
+display:flex!important;flex-direction:row!important;
+flex-wrap:nowrap!important;align-items:center!important;
+gap:10px!important;min-height:36px!important;margin:0!important;
+white-space:nowrap!important}
+#screen-settings .card label:has(>input[type="range"]) input[type="range"]{
+flex:1 1 auto!important;min-width:0!important;width:auto!important;
+margin:0!important}
+#screen-settings .check-pair{
+display:flex!important;flex-direction:row!important;
+flex-wrap:nowrap!important;align-items:center!important;
+gap:8px!important;margin:0!important;padding:0!important;
+background:transparent!important;border:0!important;box-shadow:none!important}
+#screen-settings .check-pair .check-row{
+flex:1 1 0!important;min-width:0!important;min-height:34px!important;
+margin:0!important;padding:4px 6px!important;gap:6px!important;
+font-size:13px!important;line-height:1.2!important;
+background:transparent!important;border:0!important;box-shadow:none!important;
+white-space:normal!important}
+#screen-settings .check-pair .check-row input[type="checkbox"]{
+width:20px!important;height:20px!important;flex:none!important;margin:0!important}
+@media(max-width:360px){
+#screen-settings .card{gap:6px!important}
+#screen-settings .card label:has(>input[type="range"]){gap:8px!important;min-height:32px!important}
+#screen-settings .check-pair{gap:6px!important}
+#screen-settings .check-pair .check-row{font-size:12px!important;min-height:32px!important;padding:3px 4px!important}}

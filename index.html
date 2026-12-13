@@ -21,9 +21,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" type="image/webp" href="assets/home-phone.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="preload" as="image" type="image/webp" href="assets/home-pc.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=20261213-664">
+<link rel="stylesheet" href="style.css?v=20261213-665">
 <script>
-window.BUILD_VERSION='20261213-664';
+window.BUILD_VERSION='20261213-665';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -250,8 +250,10 @@ window.BUILD_VERSION='20261213-664';
       <label>🔊 Sound <span id="volumeLabel"></span>
         <input id="volumeInput" type="range" min="0" max="100" step="5">
       </label>
-      <label class="check-row"><input id="muteInput" type="checkbox"> Mute sounds</label>
-      <label class="check-row"><input id="voiceAnnounceInput" type="checkbox"> 🗣️ Voice announcements</label>
+      <div class="check-pair">
+        <label class="check-row"><input id="muteInput" type="checkbox"> Mute sounds</label>
+        <label class="check-row"><input id="voiceAnnounceInput" type="checkbox"> 🗣️ Voice announcements</label>
+      </div>
       <button id="optionsDone" class="big-btn blue" type="button">Done</button>
     </div>
   </section>
@@ -419,6 +421,6 @@ window.BUILD_VERSION='20261213-664';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">× Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261213-664"></script>
+<script src="app.js?v=20261213-665"></script>
 </body>
 </html>
