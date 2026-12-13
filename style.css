@@ -9890,3 +9890,36 @@ body:not(.in-lobby) #screen-game #toolbar .current-colour{
 width:19px!important;height:19px!important;min-width:19px!important;
 min-height:19px!important;max-width:19px!important;max-height:19px!important;
 border-radius:50%!important}}
+
+/* BUILD632 checker BUILD629 remaining: 320 Menu Options button card ke
+   bottom edge par clip/overlap, home footer chip se touch/gayab.
+   Fix: pause card natural height flex column (button kabhi edge par
+   nahi), chhote phone par compact padding; home portrait footer aur
+   profile alag lane pakki + popup band ho to footer/chip visible
+   pakka (popup khula ho to purana hide behaviour same). Options size
+   untouched, Play/How/Record previous, ek Back Resume, ek Invite,
+   glass purple20 blur40 same, Guess bar style untouched. */
+#pauseModal .pause-card{
+height:fit-content!important;max-height:calc(100svh - 24px)!important;
+display:flex!important;flex-direction:column!important;
+overflow-y:auto!important;overflow-x:hidden!important}
+#pauseModal .pause-card .menu-btn{
+flex:none!important;width:100%!important;margin:6px 0 0!important}
+@media(max-width:360px){
+#pauseModal .pause-card{padding:16px 14px!important;width:min(92vw,340px)!important}
+#pauseModal .pause-card h2{margin:0 0 6px!important;font-size:20px!important}
+#pauseModal .pause-card .menu-btn{min-height:44px!important;font-size:15px!important}}
+body.on-home:not(:has(.home-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .site-links{
+display:flex!important;visibility:visible!important;opacity:1!important}
+body.on-home:not(:has(.home-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .profile-chip{
+visibility:visible!important;opacity:1!important}
+@media(max-width:700px) and (orientation:portrait){
+body.on-home .site-links{
+bottom:calc(54px + env(safe-area-inset-bottom))!important;
+right:8px!important;left:auto!important;transform:none!important;
+width:min(64vw,270px)!important;max-width:min(64vw,270px)!important;
+z-index:46!important}
+body.on-home .profile-chip{
+bottom:calc(8px + env(safe-area-inset-bottom))!important;
+left:8px!important;max-width:30vw!important;max-height:40px!important;
+z-index:45!important}}

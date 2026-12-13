@@ -349,6 +349,39 @@ function saveIdentityFromPopup(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 /* BUILD 287: peer/host state par bharosa nahi — numeric fields innerHTML me jate hain,
    string score se XSS/crash hota tha. Numbers coerce, players/name cap, defaults. */
+/* BUILD632 duplicate Player590 reconnect: same friendCode (UID) ki do
+   rows (host+guest / reclaim ghost) list me 3 players bana deti thi.
+   Sanitize sirf id dedupe karta tha. Ab code se ek row: host > connected
+   > zyada score; score/wins/likes max merge, order/guessed/drawer remap.
+   Naam se dedupe NAHI (alag players same naam rakh sakte hain). */
+function _dedupePlayersByCode(st){
+  if(!st||!Array.isArray(st.players))return st;
+  const byCode=new Map(),remap={};
+  st.players.forEach(pl=>{
+    const c=pl&&normalizeShortCode(pl.friendCode);if(!c)return;
+    const old=byCode.get(c);if(!old){byCode.set(c,pl);return}
+    const keep=((pl.host&&!old.host)||
+      (!!pl.host===!!old.host&&pl.connected!==false&&old.connected===false)||
+      (!!pl.host===!!old.host&&(pl.connected!==false)===(old.connected!==false)&&(pl.score||0)>(old.score||0)))?pl:old;
+    const drop=keep===pl?old:pl;
+    ['score','wins','likes','dislikes'].forEach(k=>{keep[k]=Math.max(keep[k]||0,drop[k]||0)});
+    if(drop.id&&keep.id&&drop.id!==keep.id)remap[drop.id]=keep.id;
+    byCode.set(c,keep);
+  });
+  const drops=Object.keys(remap);if(!drops.length)return st;
+  st.players=st.players.filter(pl=>!remap[pl.id]);
+  const R=id=>remap[id]||id;
+  if(Array.isArray(st.order))st.order=[...new Set(st.order.map(R))];
+  if(Array.isArray(st.guessed))st.guessed=[...new Set(st.guessed.map(R))];
+  if(st.drawerId)st.drawerId=R(st.drawerId);
+  if(st.hostId)st.hostId=R(st.hostId);
+  if(st.youId)st.youId=R(st.youId);
+  ['turnPoints','_tpSettled','rated','_tpNames','_tpAvatars'].forEach(k=>{
+    if(st[k]&&typeof st[k]==='object'&&!Array.isArray(st[k]))
+      drops.forEach(d=>{if(st[k][d]!=null&&st[k][remap[d]]==null)st[k][remap[d]]=st[k][d];delete st[k][d]});
+  });
+  return st;
+}
 function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=Number(v);return isFinite(v)?v:0};
   const _cap=(v,hi)=>Math.max(0,Math.min(hi,n(v)));const _code5=v=>typeof v==='string'&&/^[A-Za-z0-9]{5}$/.test(v)?v.toUpperCase():''; /* audit: huge score/epoch/endsAt record+timer+points poison karte the; 6-char friendCode truncate hokar dusre UID se takrata tha */
   const _uniq=a=>[...new Set(a)]; /* audit: duplicate player/order/guessed rows drawer repeat + drawer-points double-count karte the */
@@ -388,6 +421,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   {const _hostRow=st.players.find(pl=>pl.id===st.hostId)||st.players.find(pl=>pl.host);
    st.players.forEach(pl=>{pl.host=pl===_hostRow}); /* audit: do host rows election/leave se hamesha bahar rehti thi */
    if(_hostRow)st.hostId=_hostRow.id}
+  _dedupePlayersByCode(st); /* BUILD632 same-UID duplicate row guest list me na aaye */
   if(!st.settings||typeof st.settings!=='object')st.settings={};
   st.settings={maxPlayers:Math.min(8,Math.max(2,Math.round(n(st.settings.maxPlayers))||8)), /* BUILD 335 fractional settings dropdown blank/2.5 dikhate the */
     language:st.settings.language,drawTime:st.settings.drawTime,rounds:st.settings.rounds,
@@ -1771,7 +1805,7 @@ function _scheduleAoRetry(code){
   if(now>=_aoRetry.until)return false;
   if(_aoRetry.timer)return true; /* dual-transport duplicate reject: ek hi retry */
   _aoRetry.attempt++;
-  const _r=_aoRetry,_delay=Math.min(8000,1500*Math.pow(2,_r.attempt-1));
+  const _r=_aoRetry,_delay=Math.min(4000,1000*Math.pow(2,_r.attempt-1)); /* BUILD632 retry jaldi: 1/2/4s, Joining zyada der khaali na rahe */
   _r.timer=setTimeout(()=>{if(_aoRetry!==_r||intentionalLeave||roomConfirmed)return;_r.timer=null;
     const _sess=loadActiveRoomSession();
     setRoomBusy(false);
@@ -1809,7 +1843,7 @@ function startJoinRoom(code){
   $('overlay').classList.add('hidden');renderOverlay._sig=null;
   {const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
   {const rb=document.querySelector('.rate-box');if(rb)rb.style.display='none'}
-  $('playersList').innerHTML='';$('playerCount').textContent='';renderState._psig=null;renderState._prevRankIdx={};
+  $('playersList').innerHTML='<div class="player-row joining-row"><span class="p-name">Joining…</span></div>';$('playerCount').textContent='…'; /* BUILD632 Joining par player list bilkul khaali na dikhe */renderState._psig=null;renderState._prevRankIdx={};
   const jt=$('joiningText');if(jt)jt.textContent='Joining room '+code+'…';
   $('lobbyStatus').textContent=createIntent?'Waiting for players…':'Joining room '+code+'…';
   setRoomBusy(true,'Joining…');setConnStatus('Joining room…');
@@ -2522,7 +2556,7 @@ function hostOnData(conn,data){
       /* BUILD 420 timed demote hata diya: creator promote hue bina purana host demote hokar room orphan kar deta tha. Demote ab creator ke higher-epoch heartbeat (handleHostHeartbeat) se hoga. */
       return;
     }
-    if(state._creatorReclaiming&&creatorMigratePayload)return; /* BUILD522 freeze me naya join snapshot rollback se row kho deta tha; join-resend promote/timeout ke baad chalega */
+    if(state._creatorReclaiming&&creatorMigratePayload){try{conn.send({type:'join-wait'})}catch(e){}return} /* BUILD632 freeze me silent return se Joining empty list atka lagta tha; join-wait se wajah dikhe, resend promote/timeout par chalega (BUILD522 rollback guard same) */
     if(validCode&&_hostRow&&(normalizeShortCode(_hostRow.friendCode)===validCode||_mirrorJoin||(data.mirror===true&&state.players.some(x=>normalizeShortCode(x.friendCode)===validCode)))){ /* BUILD566 successor-host ki mirror tab creator-reclaim ke baad row claim karke primary tab ko already-open lock-out kar deti thi — mirror hamesha spectator, row primary ki */
       const _crRow=state.players.find(x=>normalizeShortCode(x.friendCode)===validCode);conn._playerId=_crRow?_crRow.id:conn.peer; /* BUILD558 successor-host mirror guess/secret successor row par score na kare */conn._mirror=true;conn._mirrorSession=String(data.sessionId||'').slice(0,64); /* BUILD536 */
       try{conn.send({type:'joined'})}catch(e){}
@@ -2579,7 +2613,7 @@ function hostOnData(conn,data){
       if(existing.connected!==false&& /* BUILD513 Duplicate-tab same sessionId copy karta hai par instance alag + purani conn zinda = ping-pong; refresh me purani conn band hoti hai, wo chalega */
          (!data.instanceId||!existing.instanceId||data.instanceId!==existing.instanceId)&&
          _liveOc&&_liveOc!==conn&&_liveOc.open&&!_liveOc._closed&&
-         (lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<30000)){ /* BUILD503 MQTT adapter open stale rehta tha, dead tab 30s+ reject; sirf recent heartbeat = zinda tab */
+         (lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<12000)){ /* BUILD632 ping har 5s hai, 12s=2+ miss; reload/resize par purani conn ka 30s window Joining empty list atka deta tha (BUILD503 stale-open guard same, sirf window chhota) */
         try{conn.send({type:'rejected',reasonCode:'already-open',reason:'This room is already open in another tab'})}catch(e){}
         setTimeout(()=>{try{conn.close()}catch(e){}},300);return}
       // Remove every other duplicate ghost row + close its old connection.
@@ -2876,6 +2910,7 @@ function sanitizedState(forId,hideWord){
 }
 function broadcastState(){
   if(!isHost||!state)return;
+  _dedupePlayersByCode(state); /* BUILD632 host list me bhi duplicate UID row na dikhe */
   armAllGuessedGrace(); /* BUILD495 */
   if(state.phase!=='lobby'&&state.phase!=='podium'){state.participantKeys=state.participantKeys||[];state.players.forEach(pl=>{const k=normalizeShortCode(pl.friendCode)||pl.id;if(k&&((state.order||[]).includes(pl.id)||(state.drawnKeys||[]).includes(k)||(pl.score||0)>0)&&!state.participantKeys.includes(k))state.participantKeys.push(k)});if(state.participantKeys.length>32)state.participantKeys=state.participantKeys.slice(-32)} /* BUILD525 host/guest cap ek jaisa */ /* BUILD 416 draw karke rejoin wala participant summary/podium/Record se gayab nahi; fresh podium joiner add nahi hota */
   scheduleHostSnapshot();
@@ -4123,6 +4158,7 @@ function guestOnData(data,conn){
       if(((isFinite(Number(data.seq))&&Number(data.seq)>lastStateSeq)||(data.phase&&data.phase!==state.phase))&&hostConn&&hostConn._sendJoin&&Date.now()-(hostConn._staleJoinAt||0)>3000){hostConn._staleJoinAt=Date.now();hostConn._sendJoin(true)}}
     return;
   }
+  if(data.type==='join-wait'){lastHostPong=Date.now();const _jw=$('joiningText');if(_jw&&!roomConfirmed)_jw.textContent='Host transfer in progress — joining in a moment…';const _ls=$('lobbyStatus');if(_ls&&!roomConfirmed)_ls.textContent='Host transfer in progress…';return} /* BUILD632 */
   if(data.type==='joined'){lastStateAt=Date.now();reconnectAttempts=0;if(!roomConfirmed){if(conn)winTransport(conn);else{setRoomConfirmed(true);setConnStatus('');setRoomBusy(false)}}}
   else if(data.type==='state'){
     const _ep=isFinite(Number(data.state&&data.state.hostEpoch))?Math.min(1000000000,Math.max(0,Number(data.state.hostEpoch))):0; /* audit: string/huge hostEpoch knownHostEpoch poison karta tha */
