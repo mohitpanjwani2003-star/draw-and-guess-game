@@ -10495,3 +10495,108 @@ box-sizing:border-box!important}
 body:not(.in-lobby) #screen-game #toolbar .tools-row,
 body:not(.in-lobby) #screen-game #toolbar .brush-row{
 flex-wrap:wrap!important;min-width:0!important;max-width:100%!important}}
+
+/* BUILD656 checker BUILD653 remaining: dropdown numeric arrows value
+   se chipke, labels (Draw Time/Word Count) wrap, Custom words cut,
+   Guess bar values/Start container overlap, 320 HOST gayab name/chat
+   clip, desktop menu left bright stripe. Root: phone par label row
+   (label+dropdown side-by-side) dropdown ko squeeze karta tha — ab
+   label upar ek line, dropdown poori tile width, value left arrow
+   right saaf gap. Custom full-width row. Start sticky overlay band:
+   static + page reserve, Guess ke upar scroll-end par poora dikhe,
+   kisi value/Custom ko dhake nahi. Sab fluid clamp(vw) — bade phone
+   par bada. Options Done BUILD655 static waisa hi, Options size
+   untouched nested glass nahi, menu purple, colour toolbar glass,
+   invite code, host equal, Guess bar style untouched (sirf reserve). */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel .settings-grid>label{
+display:flex!important;flex-direction:column!important;
+align-items:stretch!important;justify-content:flex-start!important;
+gap:6px!important;min-width:0!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+flex:none!important;width:100%!important;min-width:0!important;
+font-size:clamp(11px,3.4vw,14px)!important;line-height:1.3!important;
+white-space:nowrap!important;overflow:visible!important;
+text-overflow:clip!important;text-align:left!important}
+body.in-lobby #lobbyPanel .glass-select{width:100%!important;min-width:0!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+display:flex!important;align-items:center!important;
+justify-content:space-between!important;width:100%!important;
+gap:10px!important;padding-inline:clamp(12px,3.6vw,16px)!important;
+box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .glass-select-btn>span{
+flex:1 1 auto!important;min-width:0!important;text-align:left!important;
+white-space:nowrap!important;overflow:visible!important;
+text-overflow:clip!important}
+body.in-lobby #lobbyPanel .glass-select-btn::after{
+flex:0 0 auto!important;margin-left:auto!important}
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{
+grid-column:1/-1!important;min-width:0!important;width:100%!important;
+box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary{
+display:flex!important;align-items:center!important;gap:10px!important;
+width:100%!important;box-sizing:border-box!important;
+white-space:nowrap!important;overflow:visible!important;
+padding-inline:clamp(12px,3.6vw,16px)!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary::after{
+margin-left:auto!important;flex:0 0 auto!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+position:static!important;bottom:auto!important;z-index:auto!important;
+margin-top:2px!important}
+body.in-lobby #screen-game{
+padding-bottom:calc(122px + env(safe-area-inset-bottom))!important;
+scroll-padding-bottom:calc(122px + env(safe-area-inset-bottom))!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words,
+body.in-lobby #lobbyPanel .lobby-actions{
+scroll-margin-bottom:calc(122px + env(safe-area-inset-bottom))!important}
+body.in-lobby #lobbyPanel .lobby-share-row{
+display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+body.in-lobby #lobbyPanel #inviteCodeBtn,
+body.in-lobby #lobbyPanel #copyInviteBtn{
+flex:1 1 0!important;min-width:0!important}
+body.in-lobby #lobbyPanel #inviteLinkInput{
+order:3!important;flex:1 1 100%!important;min-width:0!important;
+width:100%!important;box-sizing:border-box!important}}
+/* 320 chhota phone: HOST pill dikhe, name/chat clip nahi */
+@media(max-width:380px){
+#screen-game .players-list .player-row{
+gap:6px!important;padding:8px!important;min-height:52px!important}
+#screen-game .players-list .p-avatar{
+flex-basis:30px!important;width:30px!important;height:30px!important;
+min-width:30px!important;max-width:30px!important}
+#screen-game .players-list .p-rank{
+flex:0 0 auto!important;min-width:14px!important;font-size:11px!important}
+#screen-game .players-list .p-info{flex:1 1 auto!important;min-width:0!important}
+#screen-game .players-list .p-name{
+font-size:12px!important;line-height:1.25!important;
+white-space:normal!important;overflow:visible!important;
+text-overflow:clip!important;overflow-wrap:break-word!important}
+#screen-game .players-list .p-score{font-size:11px!important;white-space:nowrap!important}
+#screen-game .players-list .p-badges{
+display:flex!important;flex:0 0 auto!important;align-items:center!important;
+visibility:visible!important;opacity:1!important}
+#screen-game .players-list .host-pill{
+display:inline-flex!important;align-items:center!important;
+height:18px!important;min-height:18px!important;max-height:18px!important;
+padding:0 5px!important;font-size:9px!important;line-height:18px!important;
+white-space:nowrap!important}
+#screen-game .chat-panel{overflow:hidden!important;min-width:0!important}
+#screen-game .chat-box{overflow-x:hidden!important;min-width:0!important}
+#screen-game .chat-box .msg{
+max-width:100%!important;width:auto!important;box-sizing:border-box!important;
+overflow-wrap:anywhere!important;word-break:normal!important;
+white-space:normal!important}}
+/* Desktop menu: left bright stripe band — ek uniform purple glass,
+   koi texture/gradient/border-image nahi, andar flat */
+#pauseModal .pause-card,#menuDrawer,.menu-drawer{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.32)!important;border-image:none!important;
+outline:none!important;
+box-shadow:0 16px 44px rgba(20,8,60,.30),inset 0 1px 0 rgba(255,255,255,.22)!important}
+#pauseModal .pause-card::before,#pauseModal .pause-card::after,
+#menuDrawer::before,#menuDrawer::after{
+content:none!important;background:none!important;background-image:none!important;
+border:0!important;box-shadow:none!important}
