@@ -121,7 +121,7 @@ try{mySessionId=sessionStorage.getItem('dg2_sessionId')||''}catch(e){}
 if(!mySessionId){mySessionId='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   try{sessionStorage.setItem('dg2_sessionId',mySessionId)}catch(e){}}
 /* Refresh auto-rejoin: remember the active room for this tab session. */
-function saveActiveRoomSession(host){try{sessionStorage.setItem('dg2_activeRoom',JSON.stringify({code:roomCode,host:!!host,ts:Date.now()}))}catch(e){}}
+function saveActiveRoomSession(host){if(typeof intentionalLeave!=='undefined'&&intentionalLeave)return; /* BUILD648 leave ke baad delayed conn session wapas save karke auto-rejoin karta tha */ try{sessionStorage.setItem('dg2_activeRoom',JSON.stringify({code:roomCode,host:!!host,ts:Date.now()}))}catch(e){}}
 function clearActiveRoomSession(){try{sessionStorage.removeItem('dg2_activeRoom')}catch(e){}}
 function loadActiveRoomSession(){try{const v=JSON.parse(sessionStorage.getItem('dg2_activeRoom')||'null');
   if(v&&isShortCode(normalizeShortCode(v.code))&&v.ts<=Date.now()&&Date.now()-v.ts<2*60*60*1000)return v /* BUILD561 future ts session hamesha valid rehta tha */}catch(e){}return null}
@@ -1922,6 +1922,7 @@ function startGuestPeer(){
 function _otherWinnerFresh(conn){ /* BUILD552 winner transport zinda ho to der se khula loser transport confirm-join bhejkar host row chheen leta tha; phir state loser-filter me girta, guess host par drop hota aur dono transport ping-pong switch karte rehte the. Loser idle fallback rahega — stale-heal/migration use explicit _sendJoin se jagayega. */
   return !!(roomConfirmed&&hostConn&&hostConn!==conn&&hostConn.open&&!hostConn._closed&&!hostLostSince&&!(migrationTargetEpoch>knownHostEpoch)&&Math.max(lastStateAt||0,lastHostPong||0)&&Date.now()-Math.max(lastStateAt||0,lastHostPong||0)<12000)}
 function onHostConnOpen(conn,first){
+  if(!inRoom||intentionalLeave||conn._dgStale||conn._closed)return; /* BUILD648 leave ke baad khula delayed transport join/session resurrect na kare */
   const _loserIdle=_otherWinnerFresh(conn); /* BUILD552 lastHostPong reset se pehle pakdo, warna loser khud ko fresh winner samjhega */
   /* BUILD 378 election/migration ke dauraan MQTT subscribe par ye reset
      host wapas aaya jaisa lagta tha — election cancel, ~75s freeze.
@@ -2137,7 +2138,7 @@ function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */const 
     const _cw=$('canvasWrap');if(_cw&&_ov.parentElement===document.body)_cw.appendChild(_ov);
     renderOverlay._sig='';['pauseModal','inviteModal','profileModal'].forEach(id=>{const m=$(id);if(m)m.classList.add('hidden')})}catch(e){}
   const jp=$('joiningPanel');if(jp)jp.classList.add('hidden');
-  try{$('chatBox').innerHTML='';$('guessInput').value='';$('guessCounter').textContent='0/60'}catch(e){}
+  try{$('chatBox').innerHTML='';for(const _k in _chatSameAt)delete _chatSameAt[_k];$('guessInput').value='';$('guessCounter').textContent='0/60'}catch(e){}
   if(was&&!silent)toast('Left the room');
 }
 $('joinRoomBtn').onclick=()=>{requireIdentity(()=>{joinRoom($('joinCodeInput').value)})};
@@ -2703,7 +2704,7 @@ function hostOnData(conn,data){
       /* Join resend / transport-switch par 'reconnected!' spam nahi:
          sirf jab player asal me disconnected tha tab announce karo. */
       _lastBackupHash='';broadcastState(); /* BUILD553 dropped host-backup confirm-join par resend */
-      if(_wasDisconnected)
+      if(_wasDisconnected&&_announceOk('join:'+(normalizeShortCode(existing.friendCode)||existing.name)))
         broadcastChat({kind:'join',fromId:conn.peer,text:_displayName(existing.name)+' reconnected!'});
       try{conn.send({type:'joined'})}catch(e){}
       try{conn.send({type:'actions',actions:actions,seq:++actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe; audit: seq na badhe to reconnect guest lastActionsSeq dedupe se snapshot drop kar deta tha, canvas blank */)}catch(e){}
@@ -2747,7 +2748,7 @@ function hostOnData(conn,data){
      if(_rec&&state.phase==='turnEnd'&&_rec.tpKey===_tk&&_rec.tp){state.turnPoints[conn.peer]=_rec.tp;if(_rec.oldId&&_rec.oldId!==conn.peer){delete state.turnPoints[_rec.oldId];if(state._tpNames)delete state._tpNames[_rec.oldId]}} /* BUILD 326 turnEnd rejoin duplicate extra row band */
      if(_rec&&state.phase==='drawing'&&_rec.tpKey===_tk&&_rec.tp){state._tpSettled=state._tpSettled||{};state._tpSettled[conn.peer]=_rec.tp;if(_rec.oldId){delete state.turnPoints[_rec.oldId];if(state._tpNames&&_rec.oldId!==conn.peer)delete state._tpNames[_rec.oldId]}else{Object.keys(state.turnPoints||{}).forEach(k=>{if(k!==conn.peer&&state.turnPoints[k]===_rec.tp&&state._tpNames&&state._tpNames[k]===String(data.name||'Player').slice(0,16)){delete state.turnPoints[k];delete state._tpNames[k]}})}}} /* BUILD 325/326 drawing-rejoin summary duplicate row band, score double nahi (display-only) */
     broadcastState(); /* BUILD 334 chat se pehle state, warna guests ko join avatar nahi dikhta tha */
-    broadcastChat({kind:'join',fromId:conn.peer,text:_joinName+' joined the room!'}); /* BUILD 287/412 */
+    if(_announceOk('join:'+(validCode||_joinName)))broadcastChat({kind:'join',fromId:conn.peer,text:_joinName+' joined the room!'}); /* BUILD648 flap rejoin spam band */
     try{conn.send({type:'joined'})}catch(e){}
     conn.send({type:'actions',actions:actions,seq:++actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338; audit: snapshot seq advance (upar) */);
     {const _np=playerById(conn.peer);if(_np&&_deferJoin)_np._pendingProfile={name:String(data.name||_joinName).slice(0,16),avatar:cleanAvatar(data.avatar)}; /* BUILD 412 */
@@ -2838,7 +2839,7 @@ function hostOnLeave(id,immediate){
     // Grace period: keep their score/place while they auto-reconnect.
     if(p.connected===false)return;
     p.connected=false;
-    broadcastChat({kind:'leave',text:_displayName(p.name)+' disconnected — reconnecting…'});
+    if(_announceOk('leave:'+(normalizeShortCode(p.friendCode)||p.name)))broadcastChat({kind:'leave',text:_displayName(p.name)+' disconnected — reconnecting…'});
     broadcastState();recheckKickVotes(); /* BUILD 418 */
     const _gst=state;graceTimers[id]=setTimeout(()=>{if(state===_gst)hostOnLeave(id,true)},60000); /* BUILD537 drawer shortcut par bhi 60s ghost-removal timer */
     if(state.drawerId===id&&state.phase==='drawing'&&allGuessed()&&!state.players.some(x=>x.id!==id&&x.connected===false&&!state.guessed.includes(x.id))){broadcastChat({kind:'system',text:'The drawer disconnected!'});endTurn('drawerLeft');return} /* BUILD535 sab guess ho gaya, drawer disconnect par 10s murda turn band */
@@ -2887,7 +2888,7 @@ function hostOnLeave(id,immediate){
   if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 318 wait me upcoming drawer hate to previous repeat nahi */
   /* guessed se mat hatao: rejoin karke dobara guess/points na mile. */
   /* BUILD 324 turnPoints[id] summary ke liye rakho, agle turn reset hoga */ delete lastSeenAt[id]; /* BUILD546 kickVotes friendCode key leave par bache */
-  broadcastChat({kind:'leave',text:_displayName(p.name)+' left the room!'});
+  if(_announceOk('leave:'+(normalizeShortCode(p.friendCode)||p.name)))broadcastChat({kind:'leave',text:_displayName(p.name)+' left the room!'});
   if(state.phase==='drawing'||state.phase==='choosing'){
     if(state.drawerId===id){broadcastChat({kind:'system',text:'The drawer left the game!'});endTurn('drawerLeft')}
     /* BUILD 275: akela guesser chala gaya to drawer akela poora timer
@@ -2959,7 +2960,10 @@ function broadcastState(){
   }
   renderState(sanitizedState(myId));
 }
+let _chatSeq=Date.now();const _announceAt={};
+function _announceOk(key){const _n=Date.now();if(_announceAt[key]&&_n-_announceAt[key]<30000)return false;_announceAt[key]=_n;for(const _k in _announceAt)if(_n-_announceAt[_k]>120000)delete _announceAt[_k];return true} /* BUILD648 reconnect flap joined/host/leave spam 30s me ek baar */
 function broadcastChat(msg){
+  if(msg&&msg.kind!=='clear'&&!msg._cid)msg._cid='c'+(++_chatSeq).toString(36)+'-'+(roomCode||''); /* BUILD648 dual transport/mirror duplicate chat dedupe */
   Object.values(guestConns).forEach(c=>{try{c.send({type:'chat',msg:msg})}catch(e){}});
   mirrorConns.forEach(c=>{try{c.send({type:'chat',msg:msg})}catch(e){}});
   addChat(msg);
@@ -3059,7 +3063,7 @@ $('setCustomWords').addEventListener('input',e=>{
 $('startGameBtn').onclick=()=>{
   if(state&&state._creatorReclaiming){toast('Host transfer in progress — one moment…');return} /* BUILD 427 snapshot rollback band */
   if(!roomConfirmed){toast(isHost?'Room is still being created…':'Join not confirmed yet — please wait a moment');return}
-  if(!isHost){toast('Only the host can start the game');return}
+  if(!isHost){if(isMirrorTab&&typeof _mirrorReclaim==='function'){_mirrorReclaim();toast('Taking over as host — press Start again in a moment')}else toast('Only the host can start the game');return} /* BUILD648 Start other tab dead-end band */
   if(!state){toast('Room is not ready');return}
   if(state.phase!=='lobby'&&state.phase!=='podium'){toast('Game is already running');return}
   if(state.players.filter(p=>p.connected!==false).length<2){ /* BUILD 408: 407 ka order/score filter fresh lobby me count 0 kar deta tha, game start hi nahi hota tha; solo-winner pool showPodium me alag se filtered hai */toast('At least 2 players needed — share the link!');return}
@@ -5846,14 +5850,16 @@ $('chatBox').addEventListener('scroll',()=>{
   updateChatNewBtn();
 });
 $('chatNewBtn').onclick=scrollChatToBottom;
-const _chatRate=[];
+const _chatRate=[];const _chatSeen=new Set();const _chatSameAt={};
 function addChat(msg){
   if(!msg||typeof msg!=='object')return;
-  if(msg.kind==='clear'){$('chatBox').innerHTML='';chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();return} /* nayi game/lobby: purani chat sab ke paas saaf */ /* BUILD 287: huge peer chat DOM/broadcast DoS cap */
+  if(msg.kind==='clear'){$('chatBox').innerHTML='';for(const _k in _chatSameAt)delete _chatSameAt[_k];chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();return} /* nayi game/lobby: purani chat sab ke paas saaf */ /* BUILD 287: huge peer chat DOM/broadcast DoS cap */
   if(!['guess','system','correct','close','join','leave','winner'].includes(msg.kind))msg.kind='system'; /* BUILD 404 kind='modal' chat div ko full-screen overlay bana deta tha */
   {const _cn=Date.now();while(_chatRate.length&&_cn-_chatRate[0]>1000)_chatRate.shift();
    if(_chatRate.length>=20)return;_chatRate.push(_cn)} /* BUILD 404 chat flood par phone freeze band (asli chat kabhi 20/sec nahi) */
-  msg.text=String(msg.text==null?'':msg.text).slice(0,500);msg.name=String(msg.name==null?'':msg.name).slice(0,24);msg.announceName=String(msg.announceName==null?'':msg.announceName).slice(0,24);msg.pointsSuffix=String(msg.pointsSuffix==null?'':msg.pointsSuffix).slice(0,24); /* BUILD 324 correct-msg caps */
+  msg.text=String(msg.text==null?'':msg.text).slice(0,500);
+  {const _cid=typeof msg._cid==='string'?msg._cid.slice(0,64):'';if(_cid){if(_chatSeen.has(_cid))return;_chatSeen.add(_cid);if(_chatSeen.size>500)_chatSeen.delete(_chatSeen.values().next().value)}
+   if(['system','join','leave'].includes(msg.kind)&&/joined the room|reconnected!|disconnected — reconnecting|left the room!|^New host:|^Host changed|^Host is leaving/.test(msg.text)){const _sk=msg.kind+'|'+msg.text,_sn=Date.now();if(_chatSameAt[_sk]&&_sn-_chatSameAt[_sk]<20000)return;_chatSameAt[_sk]=_sn;for(const _k in _chatSameAt)if(_sn-_chatSameAt[_k]>120000)delete _chatSameAt[_k]}} /* BUILD648 joined/host 78 spam: same system/join/leave 20s me ek baar, guess/chat untouched */msg.name=String(msg.name==null?'':msg.name).slice(0,24);msg.announceName=String(msg.announceName==null?'':msg.announceName).slice(0,24);msg.pointsSuffix=String(msg.pointsSuffix==null?'':msg.pointsSuffix).slice(0,24); /* BUILD 324 correct-msg caps */
   {const _mid=msg.fromId||msg.guesserId;if(_mid&&['guess','system','correct','join'].includes(msg.kind)){const _mp=state&&state.players?state.players.find(x=>x.id===_mid):null;const _mk=_mp?(normalizeShortCode(_mp.friendCode)||_mp.id):_mid;if(mutedPlayers.has(_mid)||mutedPlayers.has(_mk))return}} /* BUILD 417 muted ka correct-guess message/sound/voice + join bhi band (points state se update hote rahenge) */
   const box=$('chatBox'),div=document.createElement('div');
   div.className='msg '+(msg.kind==='guess'?'':msg.kind);
@@ -6046,11 +6052,11 @@ function renderState(s){
     const dis=!isHost;
     ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
       .forEach(id=>$(id).disabled=dis);
-    $('startGameBtn').disabled=!isHost||!roomConfirmed||s.players.filter(p=>p.connected!==false).length<2; /* BUILD624 solo lobby me Start bright/enabled dikhta tha, click par sirf toast — disabled state text 'Need 2+ players' se match kare */
+    $('startGameBtn').disabled=(!isHost&&!isMirrorTab)||!roomConfirmed||s.players.filter(p=>p.connected!==false).length<2; /* BUILD648 mirror visible tab Start dabaye to host reclaim, other-tab dead-end nahi */ /* BUILD624 solo lobby me Start bright/enabled dikhta tha, click par sirf toast — disabled state text 'Need 2+ players' se match kare */
     /* BUILD 250: mirror tab (host ki dusri tab) par crown/(You) dikhta hai
        lekin button 'Waiting for host…' bolta tha — host khud user hai,
        controls pehli tab me hain, wahi sach batao. */
-    $('startGameBtn').textContent=isHost?(s.players.filter(p=>p.connected!==false).length<2?'Need 2+ players':'▶ Start Game'):(isMirrorTab?'Start from your other tab':'Waiting for host…');
+    $('startGameBtn').textContent=isHost?(s.players.filter(p=>p.connected!==false).length<2?'Need 2+ players':'▶ Start Game'):(isMirrorTab?'▶ Start Game':'Waiting for host…');
     /* BUILD 153: status bhi connected count par — disconnected ghost ke
        saath 'ready' aur button par 'Need 2+ players' ek saath nahi. */
     const _connCount=s.players.filter(p=>p.connected!==false).length;
