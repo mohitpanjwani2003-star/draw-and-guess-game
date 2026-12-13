@@ -6643,7 +6643,7 @@ document.addEventListener('visibilitychange',()=>{
       menu.style.setProperty('max-height',Math.max(72,window.innerHeight-16-_saT-_saB)+'px','important');menu.style.top='0px';menu.style.visibility='hidden';
       var _content=menu.scrollHeight||200;
       var _below=window.innerHeight-_saB-_r.bottom-14,_above=_r.top-_saT-14;
-      var _up=_below<120&&_above>_below; /* BUILD650 dropdown header cover band: neeche pehle, upar sirf jagah bilkul na ho */
+      var _up=(_below<120&&_above>_below)||(_below<_content&&_above>=_content); /* BUILD699 chhoti list (Game Mode 3 option) neeche clip ho to poori upar khule; lambi list BUILD650 rule par */
       /* BUILD 391: menu height sirf viewport se cap — neeche jagah kam ho to
          top clamp menu ko upar shift karke saare options dikhayega (Players
          ka '8' 1365x647 par bottom edge par kata tha, scroll ke peeche). */
