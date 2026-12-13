@@ -11781,3 +11781,64 @@ body.in-lobby #lobbyPanel .settings-grid{row-gap:7px!important}
 body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
 body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
 height:118px!important;min-height:118px!important}}
+
+/* BUILD683 checker682 remaining: ROUNDS/HINTS dropdown right
+   overflow 320/375, Players/Chat fold, Back status ke neeche.
+   Roots: menu width min150 tile se bada, left clamp sirf formula
+   width par tha asal measured width par nahi (app.js BUILD683:
+   width viewport-cap + measured clamp); lobby vertical budget
+   fold se bada; topnav margin 6px checker status/notch ke neeche
+   Back ko dhakta tha. Repos technique: meshoptimizer vertical
+   budget + GameFactory ek material token. Lobby clean ek Invite,
+   Options no scroll size untouched, glass20 blur40, Guess style
+   untouched. */
+/* Dropdown menu: kinara viewport ke andar pakka, right overflow nahi */
+.glass-select-menu,body>.glass-select-menu{
+max-width:calc(100vw - 16px - env(safe-area-inset-left)
+  - env(safe-area-inset-right))!important;
+box-sizing:border-box!important;overflow-x:hidden!important}
+.glass-select-menu .glass-select-option{
+max-width:100%!important;box-sizing:border-box!important;
+white-space:nowrap!important;overflow:hidden!important;
+text-overflow:ellipsis!important}
+@media(max-width:700px) and (orientation:portrait){
+/* Back status ke neeche nahi: status/notch se neeche poora dikhe */
+body:not(.on-home) header.topnav{
+margin-top:calc(24px + env(safe-area-inset-top))!important;
+padding:3px 6px!important;overflow:visible!important}
+header.topnav #backBtn{
+min-height:34px!important;height:34px!important}
+/* Players/Chat fold: lobby budget compact, panels upar aayein */
+body.in-lobby #lobbyPanel{gap:3px!important;padding:6px!important;
+padding-bottom:56px!important}
+body.in-lobby #lobbyPanel .lobby-head h2{
+font-size:17px!important;line-height:1.1!important}
+body.in-lobby #lobbyPanel #copyInviteBtn{
+height:34px!important;min-height:34px!important}
+body.in-lobby #lobbyPanel .settings-grid{
+column-gap:10px!important;row-gap:7px!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+font-size:clamp(8.5px,2.5vw,10px)!important;line-height:1.15!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:32px!important;height:32px!important;padding:0 6px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary{
+min-height:32px!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+padding:4px!important;gap:2px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+min-height:38px!important;height:38px!important;max-height:38px!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{
+font-size:9.5px!important;line-height:1.2!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+row-gap:6px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:clamp(106px,30vw,148px)!important;
+min-height:clamp(106px,30vw,148px)!important;
+padding:8px!important;box-sizing:border-box!important}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:760px){
+body.in-lobby #lobbyPanel .lobby-mode-note{display:none!important}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:640px){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:102px!important;min-height:102px!important}}

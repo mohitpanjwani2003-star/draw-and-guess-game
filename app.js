@@ -6590,7 +6590,7 @@ document.addEventListener('visibilitychange',()=>{
     function close(){
       const _hadFocus=menu.contains(document.activeElement);
       menu.hidden=true;wrap.classList.remove('open');wrap.classList.remove('open-up');btn.setAttribute('aria-expanded','false');
-      menu.style.position='';menu.style.top='';menu.style.left='';menu.style.width='';menu.style.maxHeight=''; /* BUILD 297 */
+      menu.style.position='';menu.style.top='';menu.style.left='';menu.style.right='';menu.style.bottom='';menu.style.width='';menu.style.maxHeight=''; /* BUILD 297/683 */
       if(menu.parentNode!==wrap)wrap.appendChild(menu); /* BUILD 298 wapas */
       if(_hadFocus)try{btn.focus()}catch(e){} /* BUILD 406 resize/scroll close par focus body par band */
     }
@@ -6610,9 +6610,15 @@ document.addEventListener('visibilitychange',()=>{
          andar top/left/max-height JS se set. */
       var _r=btn.getBoundingClientRect();
       menu.style.position='fixed';menu.style.zIndex='300';menu.style.right='auto';menu.style.bottom='auto';
-      menu.style.width=Math.max(_r.width,150)+'px';
+      /* BUILD683 ROUNDS/HINTS menu right overflow: width viewport se cap,
+         left asal measured width se clamp — kinara kabhi bahar nahi */
       var _saT=0,_saB=0,_saL=0,_saR=0;try{var _probe=document.createElement('div');_probe.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(_probe);var _pcs=getComputedStyle(_probe);_saT=parseFloat(_pcs.paddingTop)||0;_saB=parseFloat(_pcs.paddingBottom)||0;_saL=parseFloat(_pcs.paddingLeft)||0;_saR=parseFloat(_pcs.paddingRight)||0;_probe.remove()}catch(e){} /* BUILD 423 left/right notch bhi */
-      menu.style.left=Math.max(8+_saL,Math.min(_r.left,window.innerWidth-Math.max(_r.width,150)-8-_saR))+'px';
+      var _mw=Math.min(Math.max(_r.width,150),Math.max(96,window.innerWidth-16-_saL-_saR));
+      menu.style.width=_mw+'px';
+      var _ml=Math.max(8+_saL,Math.min(_r.left,window.innerWidth-_mw-8-_saR));
+      menu.style.left=_ml+'px';
+      var _actual=menu.offsetWidth||_mw; /* CSS min-width/padding ka asal size */
+      if(_ml+_actual>window.innerWidth-8-_saR)menu.style.left=Math.max(8+_saL,window.innerWidth-_actual-8-_saR)+'px';
       menu.style.setProperty('max-height',Math.max(72,window.innerHeight-16-_saT-_saB)+'px','important');menu.style.top='0px';menu.style.visibility='hidden';
       var _content=menu.scrollHeight||200;
       var _below=window.innerHeight-_saB-_r.bottom-14,_above=_r.top-_saT-14;
