@@ -10716,3 +10716,23 @@ outline-offset:2px!important}
 button{transition:none!important}
 button:active{transform:none!important}
 .dg-av .avatar-photo{transition:none!important}}
+
+/* BUILD661 Mohit correction: Players me HOST likha hata do, sirf
+   crown name ke side same line. Crown p-name ke andar flex row me,
+   name ellipsis ho sakta hai par crown kabhi neeche nahi jayega.
+   Host card/avatar equal waisa hi, lobby order BUILD660 waisa hi,
+   Options avatar bada, menu purple, Guess untouched. */
+#screen-game .players-list .p-name{
+display:flex!important;align-items:center!important;gap:4px!important;
+min-width:0!important;white-space:nowrap!important}
+#screen-game .players-list .p-name-text{
+min-width:0!important;overflow:hidden!important;
+text-overflow:ellipsis!important;white-space:nowrap!important}
+#screen-game .players-list .host-crown{
+flex:none!important;display:inline-flex!important;align-items:center!important;
+font-size:15px!important;line-height:1!important;margin:0!important;
+padding:0!important;background:transparent!important;border:0!important;
+box-shadow:none!important}
+#screen-game .players-list .host-pill{display:none!important}
+@media(max-width:380px){
+#screen-game .players-list .host-crown{font-size:13px!important}}
