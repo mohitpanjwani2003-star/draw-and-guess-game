@@ -5841,7 +5841,8 @@ function scrollChatToBottom(){
 window.addEventListener('scroll',()=>{ /* BUILD 473 page-scroll par chat
   bottom dikhte hi unread saaf (chat-box scroll event phone par aata nahi) */
   const box=$('chatBox');if(!box||!chatPageMode(box))return;
-  if(chatNearBottom(box)){chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn()}
+  const _last=box.lastElementChild,_lr=_last?_last.getBoundingClientRect():null;
+  if(chatNearBottom(box)||(_lr&&_lr.height>0&&_lr.top<window.innerHeight&&_lr.bottom>0)){chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn()} /* BUILD649 last message dikhte hi pill saaf */
 },{passive:true});
 $('chatBox').addEventListener('scroll',()=>{
   const box=$('chatBox');
@@ -5880,8 +5881,10 @@ function addChat(msg){
   box.appendChild(div);
   while(box.children.length>200){const _rm=box.firstChild,_rh=_rm.offsetHeight||0;box.removeChild(_rm);
     if(!wasNearBottom&&!chatPinnedToBottom)box.scrollTop=Math.max(0,box.scrollTop-_rh)} /* BUILD 404 purani chat padhte waqt view jump na kare */
-  if(wasNearBottom||(msg.fromId===myId&&!chatPageMode(box))||(chatPinnedToBottom&&!chatPageMode(box)))scrollChatToBottom();
-  else if(msg.fromId!==myId){chatPinnedToBottom=false;unreadChatCount++;updateChatNewBtn()} /* BUILD 473 phone par canvas dekhte waqt page yank nahi (apni guess par bhi nahi), fixed new-message button */
+  {const _vr=div.getBoundingClientRect();const _msgVisible=_vr.height>0&&_vr.top<window.innerHeight&&_vr.bottom>0;
+   if(wasNearBottom||(msg.fromId===myId&&!chatPageMode(box))||(chatPinnedToBottom&&!chatPageMode(box)))scrollChatToBottom();
+   else if(_msgVisible){chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn()} /* BUILD649 message screen par dikh raha hai to stale 'new message' pill nahi */
+   else if(msg.fromId!==myId){chatPinnedToBottom=false;unreadChatCount++;updateChatNewBtn()}} /* BUILD 473 phone par canvas dekhte waqt page yank nahi (apni guess par bhi nahi), fixed new-message button */
   if(msg.kind==='guess'&&msg.fromId)showBubble(msg.fromId,msg.text);
   // Sab me sounds (Mohit): har mode, har event.
   if(msg.kind==='join')sfx.join();
