@@ -9067,3 +9067,72 @@ margin-right:calc(5px + env(safe-area-inset-right))!important}}
 #screen-settings h2{min-height:34px!important}}
 body.in-lobby #screen-game:has(.custom-words[open]) #lobbyPanel .lobby-actions{
 margin-top:8px!important;position:static!important}
+
+/* BUILD610 checker BUILD609 remaining: lobby phone Players/Chat
+   guess bar ke peeche (card tall + reserve kam), Custom expanded
+   Start/note peeche, Copy li truncate 320, Waiting label clip,
+   in-game panels bottom guess shadow overlap, new pill truncate,
+   393 panels neeche empty. Fix: lobby compact phone (settings
+   tile/share/head/actions chhote, label-dropdown chipke waisa hi),
+   page reserve 96 (guess+shadow+gap) scroll-end par Players/Chat
+   poori tarah guess ke upar, in-game reserve 84 restore, pill
+   cap hata, tall phone panels bachi height lein internal scroll.
+   Options size untouched, Play/How/Record pehle jaise, ek Back
+   no Leave, ek Invite, glass purple20 blur40, Guess style
+   untouched (sirf reserve/scroll), timer no glass. */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)){
+padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+body.in-lobby #screen-game:has(.custom-words[open]){
+padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+body.in-lobby #screen-game .game-top{overflow:visible!important;
+margin-bottom:8px!important;position:relative!important;z-index:3!important;
+padding-bottom:6px!important}
+body.in-lobby #screen-game .round-box{line-height:1.3!important;
+padding-bottom:2px!important;overflow:visible!important}
+body.in-lobby #lobbyPanel{padding:8px!important;gap:6px!important}
+body.in-lobby #lobbyPanel .lobby-head{gap:6px!important}
+body.in-lobby #lobbyPanel .lobby-head h2{font-size:18px!important;
+line-height:1.15!important;margin:0!important}
+body.in-lobby #lobbyPanel .lobby-share-row{gap:6px!important}
+body.in-lobby #lobbyPanel .lobby-share-row input{
+min-height:38px!important;height:38px!important;padding:6px 8px!important}
+body.in-lobby #lobbyPanel #copyInviteBtn{
+flex:0 0 auto!important;max-width:none!important;min-height:38px!important;
+padding:6px 10px!important;font-size:13px!important;white-space:nowrap!important;
+overflow:visible!important;text-overflow:clip!important}
+body.in-lobby #lobbyPanel .settings-grid{gap:4px!important}
+body.in-lobby #lobbyPanel .settings-grid>label{
+padding:4px 6px!important;gap:2px!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+font-size:10px!important;line-height:1.2!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:34px!important;padding-block:4px!important;font-size:13px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words summary{
+min-height:34px!important;padding:5px 10px!important;font-size:13px!important}
+body.in-lobby #lobbyPanel .custom-words[open] textarea{
+height:40px!important;min-height:40px!important}
+body.in-lobby #lobbyPanel .custom-words[open] .check-row{
+min-height:26px!important;font-size:12px!important}
+body.in-lobby #lobbyPanel .lobby-mode-note{
+font-size:10px!important;line-height:1.3!important;margin:2px 0 0!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+padding:6px!important;margin-top:4px!important;gap:6px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+min-height:40px!important;padding:6px 12px!important;font-size:14px!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+min-height:min(170px,30svh)!important;max-height:34svh!important}
+body:not(.in-lobby) #screen-game{
+padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}}
+body>.chat-new-btn{
+max-width:calc(100vw - 24px - env(safe-area-inset-left)
+  - env(safe-area-inset-right))!important}
+@media(max-width:700px) and (orientation:portrait) and (min-height:750px){
+body:not(.in-lobby) #screen-game .game-grid{
+flex:1 1 auto!important;grid-template-rows:auto minmax(0,1fr)!important;
+align-content:stretch!important}
+body:not(.in-lobby) #screen-game .players-panel,
+body:not(.in-lobby) #screen-game .chat-panel{
+max-height:none!important;height:100%!important}}
