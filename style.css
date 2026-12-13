@@ -12930,3 +12930,14 @@ border-radius:50%!important}
 body:has(#toolbar:not(.hidden)) main{
 padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;
 box-sizing:border-box!important}}
+
+/* BUILD702: dropdown arrow ▾ glyph kuch browser/font me tofu box dikhta tha
+   (live check 13 Dec) — font-independent CSS triangle, theme/size same,
+   Options size/Guess untouched */
+body.in-lobby #lobbyPanel .glass-select-btn::after,
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary::after,
+.glass-select-btn::after{
+content:""!important;width:0!important;height:0!important;flex:0 0 auto!important;
+border-left:5px solid transparent!important;border-right:5px solid transparent!important;
+border-top:6px solid rgba(255,255,255,.65)!important;border-bottom:0!important;
+background:none!important;box-shadow:none!important;margin:0 0 0 auto!important;padding:0!important}
