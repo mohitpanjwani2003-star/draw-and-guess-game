@@ -2412,7 +2412,8 @@ $('quickMatchBtn').onclick=quickPlay;
 $('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
 $('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
 $('inviteCodeBtn').onclick=()=>{if(roomCode)copyText(roomCode,'Room code copied!')}; /* BUILD642 code chip click = code copy, code hamesha saaf dikhe */
-$('inviteLinkInput').addEventListener('click',e=>{try{e.target.select();e.target.setSelectionRange(0,e.target.value.length)}catch(_){}}); /* BUILD642 invite link click par poora link select, code wala hissa bhi dikhe */
+$('inviteLinkInput').addEventListener('click',e=>{try{e.target.select();e.target.setSelectionRange(0,e.target.value.length)}catch(_){}openInviteModal()}); /* BUILD650 Mohit: invite link click par invite open ho, code dikhe + copy */
+{const _icc=$('inviteCopyCodeBtn');if(_icc)_icc.onclick=()=>{if(roomCode)copyText(roomCode,'Room code copied!')}}
 
 /* ---------- host authoritative logic ---------- */
 function hostOnConnection(conn){
@@ -6595,7 +6596,7 @@ document.addEventListener('visibilitychange',()=>{
       menu.style.setProperty('max-height',Math.max(72,window.innerHeight-16-_saT-_saB)+'px','important');menu.style.top='0px';menu.style.visibility='hidden';
       var _content=menu.scrollHeight||200;
       var _below=window.innerHeight-_saB-_r.bottom-14,_above=_r.top-_saT-14;
-      var _up=_below<Math.min(_content,window.innerHeight-16-_saT-_saB)&&_above>_below;
+      var _up=_below<120&&_above>_below; /* BUILD650 dropdown header cover band: neeche pehle, upar sirf jagah bilkul na ho */
       /* BUILD 391: menu height sirf viewport se cap — neeche jagah kam ho to
          top clamp menu ko upar shift karke saare options dikhayega (Players
          ka '8' 1365x647 par bottom edge par kata tha, scroll ke peeche). */
@@ -6605,7 +6606,7 @@ document.addEventListener('visibilitychange',()=>{
          button ke neeche/uper ki asal jagah tak, bachi list menu ke andar
          scroll (selected option neeche center me dikhta hai). */
       var _avail=_up?_above:_below;
-      var _h=Math.min(_content,380,Math.max(72,_avail));
+      var _h=Math.min(_content,280,Math.max(72,_avail)); /* BUILD650 menu tall opaque header-cover band */
       menu.style.setProperty('max-height',_h+'px','important');
       menu.style.top=(_up?Math.max(8+_saT,_r.top-6-_h):_r.bottom+6)+'px';
       menu.style.visibility='';

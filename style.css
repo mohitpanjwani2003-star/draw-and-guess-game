@@ -10238,3 +10238,101 @@ border:1px solid rgba(255,255,255,.42)!important;color:#fff!important}
 background:rgba(120,84,220,.45)!important}
 #screen-game #toolbar .tool-btn.active{
 background:rgba(120,84,220,.55)!important;background-image:none!important}
+
+/* BUILD650 Mohit voice: Options andar sab chipka + har cheez glass
+   ke andar glass nested. Ek hi glass layer: sirf bahar wala card/
+   panel purple20 blur40, andar ke label/tile/row bilkul flat
+   transparent (no blur/border/shadow), input/button halka flat.
+   Clean gap har jagah. Options size waisa hi (width/height bound
+   untouched). Lobby tiles bhi flat, sirf dropdown glass. Host
+   crown/card bada nahi: sab player card/avatar/crown equal.
+   Menu purple, colour toolbar glass, join/QP/5min single delete/
+   reconnect spam waisa hi. Play/How/Record previous, ek Back
+   Resume, ek Invite, Guess style untouched. */
+/* --- Options: ek glass, clean gap --- */
+#screen-settings .card{gap:12px!important;padding:18px!important}
+#screen-settings .card label,#screen-settings .profile-heading,
+#screen-settings .avatar-box,#screen-settings .check-row{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important;margin:0!important}
+#screen-settings .card label{display:flex!important;flex-direction:column!important;gap:6px!important}
+#screen-settings .check-row{flex-direction:row!important;align-items:center!important;gap:10px!important;min-height:34px!important}
+#screen-settings #settingsNameInput{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:1px solid rgba(255,255,255,.30)!important;box-shadow:none!important;
+min-height:42px!important;height:42px!important;padding:8px 12px!important;margin:0!important}
+#screen-settings .avatar-box{gap:12px!important;padding:2px 0!important}
+#screen-settings .avatar-controls{gap:8px!important}
+#screen-settings .avatar-controls button{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:1px solid rgba(255,255,255,.30)!important;box-shadow:none!important;
+min-height:38px!important;padding:6px 14px!important}
+#screen-settings .card input[type="range"]{
+background:transparent!important;-webkit-backdrop-filter:none!important;
+backdrop-filter:none!important;border:0!important;box-shadow:none!important;
+height:24px!important;margin:0!important;padding:0!important}
+#screen-settings .card #optionsDone{margin-top:auto!important;min-height:46px!important}
+@media(max-width:360px){
+#screen-settings .card{gap:10px!important;padding:14px!important}
+#screen-settings .avatar-box{gap:9px!important}}
+/* --- Lobby: tile flat, sirf dropdown glass, clean gap --- */
+body.in-lobby #lobbyPanel .settings-grid{gap:12px!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important;padding:2px!important;gap:7px!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.42)!important;box-shadow:none!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .player-row,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-box .msg{
+background:rgba(255,255,255,.08)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+box-shadow:none!important}
+body.in-lobby #lobbyPanel .lobby-share-row{gap:10px!important}
+body.in-lobby #lobbyPanel #inviteLinkInput{cursor:pointer!important}
+/* invite modal: ek glass card, andar flat button gap */
+#inviteModal .invite-card{display:flex!important;flex-direction:column!important;gap:12px!important}
+#inviteModal .invite-card .sub{margin:0!important;line-height:1.55!important}
+#inviteModal .invite-card .big-btn{margin:0!important;width:100%!important;min-height:46px!important}
+/* --- Host equal: crown/card/avatar sab barabar --- */
+#screen-game .players-list .player-row{min-height:58px!important;padding:9px 10px!important}
+#screen-game .players-list .p-avatar{
+flex:0 0 36px!important;width:36px!important;height:36px!important;
+min-width:36px!important;max-width:36px!important;border-radius:50%!important}
+#screen-game .players-list .p-badges{font-size:12px!important;line-height:1!important}
+#screen-game .players-list .host-pill{
+height:20px!important;min-height:20px!important;max-height:20px!important;
+padding:0 7px!important;font-size:10px!important;line-height:20px!important;
+box-sizing:border-box!important}
+@media(max-width:360px){
+#screen-game .players-list .p-avatar{
+flex-basis:32px!important;width:32px!important;height:32px!important;
+min-width:32px!important;max-width:32px!important}
+#screen-game .players-list .player-row{min-height:54px!important}}
+/* BUILD650 extra checker: Start tall empty frame, dropdown header
+   cover opaque, chat bubble ek letter/line card tall, invite link
+   truncate code gayab, nested glass (upar). */
+body.in-lobby #lobbyPanel{align-content:start!important;justify-content:flex-start!important;height:auto!important;min-height:0!important}
+body.in-lobby #lobbyPanel .settings-grid{grid-auto-rows:auto!important;align-content:start!important}
+body.in-lobby #lobbyPanel .lobby-actions{flex:none!important;height:auto!important;min-height:0!important}
+body.in-lobby #lobbyPanel #startGameBtn{height:50px!important;min-height:50px!important;max-height:50px!important;flex:none!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-panel{align-self:start!important;height:auto!important;min-height:0!important}
+.glass-select-menu,body>.glass-select-menu{
+background-color:rgba(70,52,160,.92)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+max-height:280px!important;overflow-y:auto!important}
+#screen-game .players-list .player-row .speech{
+flex:0 0 100%!important;width:100%!important;min-width:0!important;
+word-break:normal!important;overflow-wrap:break-word!important;
+white-space:normal!important}
+body.in-lobby #lobbyPanel #inviteLinkInput{
+direction:rtl!important;text-align:left!important;
+text-overflow:clip!important;overflow:hidden!important;white-space:nowrap!important}
