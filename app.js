@@ -3677,7 +3677,7 @@ function _mirrorReclaim(){
        join host ke 900ms throttle me drop ho jata tha aur retry nahi tha —
        visible frame mirror atka rehta tha. 1.1s baad ek retry, sirf tab
        jab reclaim abhi tak na hua ho (host ban gaye to no-op). */
-    setTimeout(()=>{if(isMirrorTab&&!isHost&&inRoom&&!intentionalLeave&&_reclaimIntent)_conns.forEach(c=>{try{if(c.open!==false)c._sendJoin(true)}catch(e){}})},1100)}
+    setTimeout(()=>{if(isMirrorTab&&!isHost&&inRoom&&!intentionalLeave&&_reclaimIntent&&document.visibilityState==='visible'&&document.hasFocus())_conns.forEach(c=>{try{if(c.open!==false&&!c._dgStale&&!c._closed)c._sendJoin(true)}catch(e){}})},1100) /* BUILD631 hidden tab retry host reclaim na kare — user primary tab par wapas gaya to uska switch undo na ho */}
   else if(typeof scheduleGuestReconnect==='function')scheduleGuestReconnect();
 }
 window.addEventListener('focus',_mirrorReclaim);
