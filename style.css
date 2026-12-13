@@ -10122,3 +10122,42 @@ white-space:nowrap!important}
 @media(max-width:700px){
 body.in-lobby #lobbyPanel .lobby-share-row input{order:3!important;flex:1 1 100%!important}
 body.in-lobby #lobbyPanel #copyInviteBtn{flex:1 1 auto!important}}
+
+/* BUILD643 Mohit 16:00 lobby aur kharab: BUILD639 spacing ke baad
+   lobby bahut lamba ho gaya, sticky Start bar transparent tha isliye
+   peeche settings text overlap/chipka dikh raha tha. Ab compact
+   lekin clean: gap har jagah 10-11px, kuch chipka nahi, Start bar
+   opaque same purple blur40, invite code+Copy ek row link dusri row
+   saaf, Players/Chat side-by-side. Colour toolbar glass waisa hi,
+   draw panel glass nahi. Options size untouched, Play/How/Record
+   previous, ek Back Resume, ek Invite, Guess untouched. */
+body.in-lobby #lobbyPanel{gap:11px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-panel{padding:12px!important}
+body.in-lobby #lobbyPanel .lobby-head h2{font-size:20px!important}
+body.in-lobby #lobbyPanel .settings-grid{gap:10px!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{
+padding:10px!important;gap:6px!important;border-radius:14px!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{font-size:11.5px!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:44px!important;padding:8px 11px!important;font-size:14.5px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words summary{
+min-height:44px!important;font-size:13.5px!important}
+body.in-lobby #lobbyPanel .lobby-mode-note{font-size:12px!important;line-height:1.5!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+background-color:rgba(70,52,160,.92)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.42)!important;
+padding:10px!important;gap:8px!important;bottom:8px!important}
+body.in-lobby #lobbyPanel #startGameBtn{min-height:50px!important;padding:10px 16px!important}
+body.in-lobby #lobbyPanel #inviteCodeBtn,
+body.in-lobby #lobbyPanel #copyInviteBtn{min-height:46px!important}
+body.in-lobby #lobbyPanel .lobby-share-row input{
+min-height:44px!important;font-size:13px!important;padding:9px 12px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{padding:12px!important}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+min-height:184px!important;max-height:36svh!important}}
