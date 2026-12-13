@@ -15213,3 +15213,10 @@ body.in-lobby #lobbyPanel .settings-grid::-webkit-scrollbar-thumb{
 background:rgba(192,132,252,.8)!important;border-radius:999px!important}
 body.in-lobby #lobbyPanel .settings-grid::-webkit-scrollbar-button{
 display:none!important;width:0!important;height:0!important}
+
+/* BUILD751 Quick Play search ke dauraan Cancel pill Create/Join Room ke upar
+   overlap karta tha — search state me home dock + Create/Join hotspots hide
+   (site-links/profile-chip jaisa hi pattern), cancel ke baad wapas. Logic/Guess untouched. */
+body:has(#qpCancelBtn:not(.hidden)) #screen-home .home-dock,
+body:has(#qpCancelBtn:not(.hidden)) #screen-home .hs-create,
+body:has(#qpCancelBtn:not(.hidden)) #screen-home .hs-join{visibility:hidden!important}
