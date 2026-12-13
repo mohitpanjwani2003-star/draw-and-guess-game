@@ -9146,3 +9146,37 @@ max-height:none!important;height:100%!important}}
 #playPanel .play-view{margin-top:8px!important}
 #screen-settings .card label{background:rgba(70,52,160,.55)!important;
 border:1px solid rgba(255,255,255,.22)!important;border-radius:14px!important}
+
+/* BUILD612 lobby audit residual (BUILD610 ke upar): 393 tall phone
+   par settings 3-col + tile min-height56 card tall kar raha tha,
+   Players row guess peeche; Waiting status actions wrap me dusri
+   row card edge clip; collapsed chat squeeze. Fix phone portrait:
+   settings 4-col har height, tile min-height0 label chhota select
+   30, Start+Waiting ek row nowrap, Players/Chat collapsed bhi
+   asli height barabar chat-box min. Reserve96 BUILD610 waisa hi.
+   Options size untouched, ek Back no Leave, ek Invite, glass
+   purple20 blur40, Guess style untouched. */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel .settings-grid{
+grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{
+min-height:0!important;padding:3px 4px!important;gap:1px!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+font-size:clamp(7.5px,2.4vw,9px)!important;letter-spacing:0!important;
+white-space:nowrap!important;line-height:1.05!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:30px!important;padding:2px 4px!important;font-size:12px!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+flex:1 1 auto!important;width:auto!important;min-width:0!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{
+flex:0 1 104px!important;min-width:0!important;margin:0!important;
+font-size:11px!important;line-height:1.25!important;
+overflow-wrap:anywhere!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+min-height:min(136px,26svh)!important;max-height:34svh!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-box{
+min-height:min(64px,13svh)!important}}
