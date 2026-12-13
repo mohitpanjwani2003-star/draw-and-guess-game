@@ -10086,3 +10086,39 @@ body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel{
 padding:10px!important;gap:10px!important;border-radius:20px!important}
 body:not(.in-lobby) #screen-game #toolbar:not(.hidden){
 padding:10px!important;border-radius:18px!important}}
+
+/* BUILD642 correction Mohit: draw panel glass NAHI, sirf colour
+   toolbar glass. Canvas panel transparent wapas (frame-fill), toolbar
+   purple20 blur40 premium waisa hi, canvas-toolbar clean gap.
+   Invite: code chip hamesha saaf dikhe (truncate/chipka nahi), click
+   par code copy; invite link full-width row phone par, Copy link
+   kaam kare. Lobby BUILD639 spacing waisa hi, Options size
+   untouched, Play/How/Record previous, ek Back Resume, ek Invite,
+   Guess bar style untouched. */
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important;border-radius:0!important;
+padding:0!important;gap:12px!important}
+@media(max-width:700px){
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel{
+padding:0!important;gap:10px!important}}
+body.in-lobby #lobbyPanel .lobby-share-row{
+display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:stretch!important}
+body.in-lobby #lobbyPanel #inviteCodeBtn{
+flex:none!important;min-height:48px!important;padding:10px 16px!important;
+background-color:rgba(88,60,180,.20)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.42)!important;border-radius:14px!important;
+color:#fff!important;font-size:16px!important;font-weight:800!important;
+letter-spacing:.04em!important;white-space:nowrap!important;cursor:pointer!important}
+body.in-lobby #lobbyPanel .lobby-share-row input{
+flex:1 1 220px!important;min-width:0!important;min-height:48px!important;
+padding:10px 12px!important;font-size:14px!important;box-sizing:border-box!important}
+body.in-lobby #lobbyPanel #copyInviteBtn{
+flex:none!important;min-height:48px!important;padding:10px 16px!important;
+white-space:nowrap!important}
+@media(max-width:700px){
+body.in-lobby #lobbyPanel .lobby-share-row input{order:3!important;flex:1 1 100%!important}
+body.in-lobby #lobbyPanel #copyInviteBtn{flex:1 1 auto!important}}

@@ -2406,6 +2406,8 @@ $('quickMatchBtn').onclick=quickPlay;
 {const jc=$('joiningCancelBtn');if(jc)jc.onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home',false)}} /* BUILD 291: cancel ke baad stale fallback manual join ko hijack karta tha */
 $('copyRoomLinkBtn').onclick=()=>copyText(roomLink(),'Room link copied!');
 $('copyInviteBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
+$('inviteCodeBtn').onclick=()=>{if(roomCode)copyText(roomCode,'Room code copied!')}; /* BUILD642 code chip click = code copy, code hamesha saaf dikhe */
+$('inviteLinkInput').addEventListener('click',e=>{try{e.target.select();e.target.setSelectionRange(0,e.target.value.length)}catch(_){}}); /* BUILD642 invite link click par poora link select, code wala hissa bhi dikhe */
 
 /* ---------- host authoritative logic ---------- */
 function hostOnConnection(conn){
@@ -5794,7 +5796,7 @@ $('rateDownBtn').onclick=()=>rateDrawing(false);
 function enterGameUI(){
   showScreen('game');
   $('roomCodeText').textContent='Room '+roomCode;
-  $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';
+  $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';{const _ic=$('inviteCodeBtn');if(_ic)_ic.textContent='Code: '+(roomCode||'—')}
   {const _il=$('inviteLinkInput'),_lk=roomLink();if(_il.value!==_lk&&document.activeElement!==_il){_il.value=_lk;try{_il.scrollLeft=0;_il.setSelectionRange(0,0)}catch(e){}}} /* BUILD 400 har render par invite selection reset hota tha */
   $('chatBox').innerHTML='';
   chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn();
@@ -5946,7 +5948,7 @@ function renderState(s){
   document.body.classList.toggle('in-podium',s.phase==='podium'); /* BUILD523 winner header word/timer hatao */
   if(s.creatorCode&&normalizeShortCode(s.creatorCode)===normalizeShortCode(friendCode)&&roomCode&&renderState._ownSavedFor!==roomCode){try{const _o=store.get('ownRooms',[]);const _arr=Array.isArray(_o)?_o:[];if(_arr.includes(roomCode))renderState._ownSavedFor=roomCode;else{_arr.push(roomCode);const _derived=roomCodeForUid(friendCode);const _others=_arr.filter(c=>c!==_derived);const _next=(_arr.includes(_derived)?[_derived]:[]).concat(_others.slice(-11));if(store.set('ownRooms',_next))renderState._ownSavedFor=roomCode}}catch(e){}} /* BUILD526 creator room recovery; BUILD534 derived room evict nahi, save fail par retry */
   $('roomCodeText').textContent='Room '+roomCode;
-  $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';
+  $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';{const _ic=$('inviteCodeBtn');if(_ic)_ic.textContent='Code: '+(roomCode||'—')}
   {const _il=$('inviteLinkInput'),_rl=roomLink();
    if(_il.value!==_rl){_il.value=_rl;try{_il.scrollLeft=0;_il.setSelectionRange(0,0)}catch(e){}}} /* BUILD 404 har broadcast invite-link selection mita deta tha */
   const label=$('hintLabel');
