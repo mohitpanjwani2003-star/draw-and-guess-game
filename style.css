@@ -7109,3 +7109,119 @@ padding-inline:calc(8px + (100vw - 380px)*.04)!important;
 padding-block:calc(5px + (100vw - 380px)*.02)!important;
 font-size:calc(9px + (100vw - 380px)*.02)!important;
 column-gap:calc(4px + (100vw - 380px)*.04)!important}}
+
+/* BUILD584 layout audit definite fixes (actual-element cascade audit,
+   home/lobby/game/choosing/victory probes, boundary pairs, diagonal
+   orientation flips aur structural breakpoints chhode). Glass purple
+   20% + blur40 barkarar, Guess bar bilkul untouched, Players/Chat
+   height auto, avatar/brush perfect circle, toolbar order waisa hi.
+   Sab ramp interpolating/shrink, endpoints asal values.
+   1) W700->701: main padding 6->8, Menu gap 3->6, brush-sizes
+      gap 3->5, overlay gap 10->12, victory padding-top 10->12.
+      701-800 shrink ramp, W800 par asal value wapas.
+   2) Player-row gap/padding W700->701 par 4->6 (lobby short-
+      landscape me 4 hi tha, height factor se wahi barkarar,
+      gap H560->561 kinara bhi ramp); Chat padding aur
+      player-row padding-inline W1100->1101 par 8/6->10/8.
+      701-800 / 1101-1200 shrink ramp.
+   3) Players-panel padding-inline W430->431 portrait 4->6 aur
+      landscape 4->7/6 corner cliff. Diagonal factor se dono
+      kinare continuous, W480 par asal 6/7 endpoint.
+   4) Glass-select gap 2->4 do kinaro par (W380 landscape,
+      W700 portrait) ek step me jump karta tha. 2D factor ramp.
+   5) Lobby-head padding-top island (landscape H<=430 / H>=561
+      par 2, beech/portrait 0) aur lobby-actions gap island
+      (landscape H<=560 par 6, warna 8) — diagonal+height ramp.
+   6) Palette gap landscape 701-900 island me 2, dono kinaro
+      aur portrait par 4. Trapezoid ramp, grid minmax(0,1fr)
+      hai isliye swatch clip nahi, sirf halka squeeze.
+   7) Invite/Leave/Copy min-height W700->701 par 38->40 aur
+      Invite/Leave height W1100->1101 par 40->42 jump tha. */
+/* 1) W701-800 main/menu/brush/overlay shrink ramp */
+@media(min-width:701px) and (max-width:800px){
+body:not(.on-home) main{
+padding-top:calc(6px + (100vw - 700px)*.02)!important;
+padding-inline:calc(6px + (100vw - 700px)*.02)!important}
+header.topnav #menuBtn{
+gap:calc(3px + (100vw - 700px)*.03)!important}
+#screen-game #toolbar #brushSizes{
+gap:calc(3px + (100vw - 700px)*.02)!important}
+#overlay:not(.victory){
+gap:calc(10px + (100vw - 700px)*.02)!important}
+#overlay.victory{
+padding-top:calc(10px + (100vw - 700px)*.02)!important}}
+/* 2) player-row gap/padding + chat padding ramps */
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game .player-row{
+gap:calc(4px + 2px
+*clamp(0,calc((100vw - 700px)/100px),1))!important}
+body.in-lobby #screen-game .player-row{
+gap:calc(4px + 2px
+*clamp(0,calc((100vw - 700px)/100px),1)
+*clamp(0,calc((100svh - 560px)/50px),1))!important}}
+@media(min-width:701px) and (max-width:1100px){
+body:not(.in-lobby) #screen-game .player-row{
+--pr:calc(4px + clamp(0px,calc((100vw - 100svh)*.02),1px));
+padding-inline:calc(var(--pr) + (6px - var(--pr))
+*clamp(0,calc((100vw - 700px)/100px),1))!important}}
+@media(min-width:701px) and (max-width:1100px)
+and (min-height:561px){
+body.in-lobby #screen-game .player-row{
+--pr:calc(4px + clamp(0px,calc((100vw - 100svh)*.02),1px));
+padding-inline:calc(var(--pr) + (6px - var(--pr))
+*clamp(0,calc((100vw - 700px)/100px),1))!important}}
+@media(min-width:1101px) and (max-width:1200px){
+#screen-game .chat-panel{
+padding-top:calc(8px + (100vw - 1100px)*.02)!important;
+padding-inline:calc(8px + (100vw - 1100px)*.02)!important}
+body:not(.in-lobby) #screen-game .player-row{
+padding-inline:calc(6px + (100vw - 1100px)*.02)!important}}
+@media(min-width:1101px) and (max-width:1200px)
+and (min-height:561px){
+body.in-lobby #screen-game .player-row{
+padding-inline:calc(6px + (100vw - 1100px)*.02)!important}}
+/* 3) players-panel padding-inline W431 corner ramp */
+@media(min-width:431px) and (max-width:480px){
+body:not(.in-lobby) #screen-game .players-panel{
+--pp:calc(4px + (100vw - 430px)*.04);
+padding-inline:calc(var(--pp) + (7px - var(--pp))
+*clamp(0,calc((100vw - 100svh)/50px),1))!important}
+body.in-lobby #screen-game .players-panel{
+--pp:calc(4px + (100vw - 430px)*.04);
+padding-inline:calc(var(--pp) + (6px - var(--pp))
+*clamp(0,calc((100vw - 100svh)/50px),1))!important}}
+/* 4) glass-select gap 2D ramp */
+#lobbyPanel .glass-select-btn{
+gap:calc(2px + 2px*max(
+clamp(0,calc((100vw - 380px)/50px),1)
+*clamp(0,calc((100vw - 100svh)/50px),1),
+clamp(0,calc((100vw - 700px)/100px),1)))!important}
+/* 5) lobby-head padding-top + lobby-actions gap islands */
+#lobbyPanel .lobby-head{
+padding-top:calc(2px
+*clamp(0,calc((100vw - 100svh)/50px),1)
+*max(clamp(0,calc((480px - 100svh)/50px),1),
+clamp(0,calc((100svh - 560px)/50px),1)))!important}
+#lobbyPanel .lobby-actions{
+gap:calc(8px - 2px
+*clamp(0,calc((100vw - 100svh)/20px),1)
+*clamp(0,calc((611px - 100svh)/50px),1))!important}
+/* 6) palette gap island trapezoid ramp */
+@media(orientation:landscape) and (min-width:701px)
+and (max-width:900px){
+#screen-game #toolbar #palette{
+gap:calc(4px - 2px*min(
+clamp(0,calc((100vw - 700px)/100px),1),
+clamp(0,calc((901px - 100vw)/100px),1),
+clamp(0,calc((100vw - 100svh)/50px),1)))!important}}
+/* 7) invite/leave/copy min-height + invite/leave height ramps */
+@media(min-width:701px) and (max-width:800px){
+header.topnav .nav-actions #inviteInGameBtn,
+header.topnav .nav-actions #leaveRoomBtn,
+#screen-game .game-top .room-box #copyRoomLinkBtn{
+min-height:calc(38px + (100vw - 700px)*.02)!important}}
+@media(min-width:1101px) and (max-width:1200px){
+header.topnav .nav-actions #inviteInGameBtn,
+header.topnav .nav-actions #leaveRoomBtn{
+height:calc(40px + (100vw - 1100px)*.02)!important;
+min-height:calc(40px + (100vw - 1100px)*.02)!important}}
