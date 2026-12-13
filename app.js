@@ -1494,8 +1494,9 @@ function createRoom(codeOverride,opts){
      Lobby UI turant khul gayi hai, probe background me ~1s chalega;
      guest ka join har 3s resend hota hai isliye kuch nahi khoyega. */
   const _probeToken=++createProbeToken;
-  probeExistingHost(roomCode,_probeToken,(found,probeClients)=>{
+  let _cpRetry=0;const _createProbe=()=>probeExistingHost(roomCode,_probeToken,(found,probeClients,subCount)=>{
     if(_probeToken!==createProbeToken||!inRoom||!isHost)return;
+    if(!found&&!subCount&&_cpRetry<2){_cpRetry++;setTimeout(()=>{if(_probeToken===createProbeToken&&inRoom&&isHost)_createProbe()},2000);return} /* BUILD594 inconclusive probe (koi broker subscribe nahi) par duplicate-host risk — dobara probe */
     if(found){
       /* BUILD 306: chal raha room fresh state se takeover karne par
          poori game/score/canvas wipe ho jati thi (creator migrated
@@ -1542,7 +1543,7 @@ function createRoom(codeOverride,opts){
       if(_probeToken!==createProbeToken||!inRoom||!isHost)return;
       setRoomBusy(false);setConnStatus('');
       toast('Connection library failed to load — check your internet connection')});
-  },undefined,_snap?hostEpoch:null); /* BUILD 313 */
+  },undefined,_snap?hostEpoch:null);_createProbe(); /* BUILD 313 */
 }
 function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 restoreEpoch: apni purani retained heartbeat ignore */
   let done=false,clients=[],_subCount=0; /* audit: probe inconclusive (ek bhi broker subscribe nahi) vs conclusive no-host alag batao */
@@ -1573,12 +1574,15 @@ function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 rest
        waitMs se dobara chalta hai (retained heartbeat subscribe ke
        turant baad aata hai, der se judne wala broker timer badha dega)
        aur hard cap waisa hi hai — atka broker probe nahi rokega. */
-    const subscribed=new Set();let _nfTimer=null; /* BUILD534 ek broker ke reconnect subscribe gin kar baaki broker check hue bina no-host bol deta tha */
+    const subscribed=new Set();let _nfTimer=null,_firstSub=0; /* BUILD534 ek broker ke reconnect subscribe gin kar baaki broker check hue bina no-host bol deta tha */
     clients=mqttConnectAll(client=>{
       client.subscribe(base+'/host',{qos:1},err=>{
         if(err||done)return;
         subscribed.add(client);_subCount=subscribed.size;
-        clearTimeout(_nfTimer);_nfTimer=setTimeout(()=>finish(false),waitMs||400);
+        /* BUILD594 pehla broker subscribe + waitMs par hi no-host bol deta tha, chahe host wala broker abhi juda hi na ho (room does-not-exist / duplicate host). Deadline pehle subscribe+waitMs, late broker ko capped grace. */
+        const _now=Date.now();if(!_firstSub)_firstSub=_now;
+        const _dl=Math.max(_firstSub+(waitMs||400),Math.min(_now+400,_firstSub+(waitMs||400)+1500));
+        clearTimeout(_nfTimer);_nfTimer=setTimeout(()=>finish(false),Math.max(0,_dl-_now));
       });
       if(client._dgProbeBound)return;client._dgProbeBound=true;
       client.on('message',(topic,payload)=>{
@@ -1682,12 +1686,13 @@ function joinRoom(code){
        wait/retry karte raho, host sirf tab bano jab probe ko bhi
        koi host na mile (room sach me band hai). */
     const _ojg=_joinGen; /* audit: leave+rejoin same code par purana 8s fallback naye join ko beech me host bana deta tha */
-    const _ownCodeFallback=()=>{
+    let _ocRetry=0;const _ownCodeFallback=()=>{
       if(_ojg!==_joinGen||!inRoom||isHost||roomConfirmed||intentionalLeave||roomCode!==clean)return;
-      probeExistingHost(clean,-(++joinProbeSeq),(found,probeClients)=>{
+      probeExistingHost(clean,-(++joinProbeSeq),(found,probeClients,subCount)=>{
         if(probeClients)probeClients.forEach(c=>{try{c.end(true)}catch(e){}});
         if(_ojg!==_joinGen||!inRoom||isHost||roomConfirmed||intentionalLeave||roomCode!==clean)return;
         if(found){setTimeout(_ownCodeFallback,8000);return}
+        if(!subCount&&_ocRetry<2){_ocRetry++;setTimeout(_ownCodeFallback,4000);return} /* BUILD594 inconclusive par seedha host = duplicate host risk */
         setRoomBusy(false);createRoom(roomCode,{restore:true}); /* BUILD 309 refresh-restore snapshot wipe ho jata tha */
       },1600);
     };
@@ -3196,7 +3201,7 @@ const _leakFoldL=s=>_leakFoldBase(s,'l');
    innocent broadcast hi rahenge (alog/mil/s dictionary me nahi). */
 const _concatDict=new Set(['please','thanks','thank','hello','good','nice','cute','look','guess','guessing','drawing','drawn','answer','hint','yeah','okay','sorry','wait','really','very','much','again','this','that','with','from','your','what','when','where','there','here','just','like','love','funny','cool','great','awesome','amazing','beautiful','pretty','happy','easy','hard','fast','slow','small','red','blue','green','yellow','black','white','pink','purple','orange','brown','left','right','front','back','top','bottom','side','open','close','new','old','hot','cold','wet','dry','yes','wow','word','words','draw','paint','painting','picture','image','thing','things','animal','food','fruit','water','fire','earth','wind','king','queen','man','woman','boy','girl','baby','people','person','friend','friends','game','games','play','playing','win','winner','point','points','time','round','turn','chat','room','player','players','host','team','day','night','morning','evening','today','tomorrow','yesterday','home','house','door','window','table','chair','book','phone','car','bus','train','boat','plane','road','city','town','village','india','hindi','english','bhai','yaar','hai','nahi','kya','kaise','accha','bahut','matlab','samajh','gaya','gayi','raha','rahi','karo','karna','dekho','suno','bolo','arre','waah','sahi','galat','jaldi','dheere','upar','neeche','andar','bahar','peeche','aage']);
 [WORDS,HARD_WORDS,EASY_WORDS,...Object.values(WORDS_BY_LANGUAGE)].flat().forEach(w=>{String(w).toLowerCase().split(/[^a-z0-9]+/).forEach(t=>{if(t.length>=3)_concatDict.add(t)});const _flat=String(w).toLowerCase().replace(/[^a-z0-9]/g,'');if(_flat.length>=3)_concatDict.add(_flat)});
-['shine','bow','fly','case','place','land','way','work','room','head','sky','sea','hero','super','under','over','nap','walk','tail','light','man','woman','boy','girl','house','home','book','ball','fish','bird','tree','flower','cake','dog','cat','fire','water','rain','snow','sun','moon','star','earth','world','life','day','night','king','queen','door','key','lock','bell','ring','line','mark','board','paper','air','wind','beach','park','school','town','road','bridge','window','phone','car','bus','train','boat','plane'].forEach(w=>_concatDict.add(w)); /* audit: sunshine(sun)/rainbow(rain)/firefly(fire)/bookcase(book) compound part pool-token dictionary me nahi tha, word broadcast ho jata tha */
+['shine','bow','fly','case','place','land','way','work','room','head','sky','sea','hero','super','under','over','nap','walk','tail','light','man','woman','boy','girl','house','home','book','ball','fish','bird','tree','flower','cake','dog','cat','fire','water','rain','snow','sun','moon','star','earth','world','life','day','night','king','queen','door','key','lock','bell','ring','line','mark','board','paper','air','wind','beach','park','school','town','road','bridge','window','phone','car','bus','train','boat','plane','fall','jelly','works','mid','flash','note','pan','mail','motor','row','doll','shake','gull','flake','song','wild','berry','berries','stick','sticks','stone','stones','wood','woods','hill','hills','field','fields','port','gate','path','yard','pool','bank','shop','store','mart','land','scape','view','side','top','bottom','front','back','step','steps','way','ways','line','lines','drop','drops','flake','flakes','storm','cloud','wave','waves','tide','shore','coast','rock','rocks','sand','dust','smoke','flame','flames','spark','glow','beam','ray','rays','bolt','thunder','lightning','frost','ice','cream','cheese','butter','honey','sugar','salt','pepper','spice','soup','salad','bread','toast','pie','tart','jam','jelly','candy','cookie','cookies','donut','muffin','waffle','pancake'].forEach(w=>_concatDict.add(w)); /* BUILD594 waterfall/jellyfish/fireworks/midnight/flashlight/notebook/pancake/mailbox/motorcycle/rowboat/dollhouse/milkshake/seagull/snowflake compound leak */ /* audit: sunshine(sun)/rainbow(rain)/firefly(fire)/bookcase(book) compound part pool-token dictionary me nahi tha, word broadcast ho jata tha */
 
 /* BUILD590 emoji/reverse/braille/upside-down/NATO/morse/phonetic chat+naam
    leak: guesser '🐱'/'tac'/'⠉⠁⠞'/'ʇɐɔ'/'charlie alpha tango'/
@@ -3212,7 +3217,8 @@ function _leakDecode(s){let t=String(s||'');t=[...t].map(ch=>_emojiLabels[ch]?' 
   if(/[ɐɔǝɟƃɥıɾʞɯɹʇʌʍʎ]/.test(t))t=[...t].map(ch=>_upsideMap[ch]||ch).join('');return t}
 function _leakVariants(text){
   const _base=_guessNorm(text);const _dec=_guessNorm(_leakFold(_leakDecode(text)));
-  const _seeds=[_base,_guessNorm(_leakFold(text)),_guessNorm(_leakFoldL(text)),_dec];
+  const _ae=_guessNorm(String(text||'').toLowerCase().replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/œ/g,'oe')); /* BUILD594 æther(aether)/straße(strasse) leak; æ->a variant cæt ke liye barkarar */
+  const _seeds=[_base,_guessNorm(_leakFold(text)),_guessNorm(_leakFoldL(text)),_dec,_ae];
   const _vars=new Set(_seeds);
   const _nato={alpha:'a',bravo:'b',charlie:'c',delta:'d',echo:'e',foxtrot:'f',golf:'g',hotel:'h',india:'i',juliett:'j',juliet:'j',kilo:'k',lima:'l',mike:'m',november:'n',oscar:'o',papa:'p',quebec:'q',romeo:'r',sierra:'s',tango:'t',uniform:'u',victor:'v',whiskey:'w',xray:'x',yankee:'y',zulu:'z'};
   const _ltrs={ay:'a',bee:'b',see:'c',sea:'c',dee:'d',ee:'e',ef:'f',gee:'g',aitch:'h',eye:'i',jay:'j',kay:'k',el:'l',em:'m',en:'n',oh:'o',pee:'p',cue:'q',queue:'q',ar:'r',ess:'s',tee:'t',tea:'t',you:'u',vee:'v',doubleyou:'w',ex:'x',why:'y',zee:'z',zed:'z'};
@@ -3365,7 +3371,7 @@ function handleGuess(p,text,replyConn){
         if(c.length>f.length+2)break}}
     const _concat=t=>f.length>=3&&t.length>f.length+2&&((t.startsWith(f)&&_concatDict.has(t.slice(f.length)))||(t.endsWith(f)&&_concatDict.has(t.slice(0,-f.length)))); /* BUILD588 'catdog'/'dogcat'/'icecreamcone' concat leak; 'catalog'/'million' innocent rahenge */
     const _pad=t=>f.length>=3&&t.length>f.length&&t.length<=f.length+3&&t.includes(f)&&/^[xzq]+$/.test(t.replace(f,'')); /* BUILD590 xcat/xcatx padding leak; scream/scarf innocent */
-    const _morph=t=>f.length>=3&&new RegExp('^'+f+'(ess|ers|er|ing|ed|ly|ish|ine|ness|ful|less|ous|ic|ical|ity|esque|phobia|mania|ology|ist|ism|hood|ship|dom|wise|proof|shaped|sized|looking|themed|styled|style|type|based|related|friendly|erman|ermen|erwoman|erwomen)$').test(t); /* BUILD590 lioness/fishy; audit: elephantine/fisherman/kingdom jaisi derivative form word broadcast kar deti thi — business(bus+iness)/catalog/million innocent hi rahenge */
+    const _morph=t=>f.length>=3&&new RegExp('^'+f+'(ess|ers|er|ing|ed|ly|ish|ine|ness|ful|less|ous|ic|ical|ity|esque|phobia|mania|ology|ist|ism|hood|ship|dom|wise|proof|shaped|sized|looking|themed|styled|style|type|based|related|friendly|erman|ermen|erwoman|erwomen|let|ling|fest|athon|ette|kin|ian|ese|ary|ory|ive|ent|ance|ence|ment|age|ure|ster|borne|bound|wards|fold|some|scape|verse|core|punk)$' /* BUILD594 piglet/duckling/catfest/dogathon derivative leak */).test(t); /* BUILD590 lioness/fishy; audit: elephantine/fisherman/kingdom jaisi derivative form word broadcast kar deti thi — business(bus+iness)/catalog/million innocent hi rahenge */
     return _sp||(' '+g+' ').includes(' '+w+' ')||_toks.some(t=>t===f||t===f+'s'||t===f+'es'||(t.startsWith(f)&&t.length<=f.length+2)||_concat(t)||_pad(t)||_morph(t))||(_toks.length>1&&_toks.every(t=>t.length<=2)&&g.replace(/ /g,'').startsWith(f))}; /* BUILD513 'million' me 'lion' innocent block + oracle band; token-prefix leak ab bhi band */ /* BUILD 414 'nice drawing'/'my catalog' innocent chat block + oracle */ /* BUILD 311 icecreamcone; BUILD 335 'c a t s' spaced leak */
   const _containsParts=(g,w)=>{const _parts=String(w||'').split(' ').filter(t=>t.length>=3&&!['the','and','for'].includes(t));if(_parts.length<2)return false;if(_parts.some(t=>_containsNorm(g,t)))return true; /* BUILD587 'icecream'/'creamcone'/'icecone' space hata kar part-leak broadcast hota tha — token exact ordered-subsequence concat (plural s/es samet) bhi restricted; substring nahi, 'scream'/'catalog' innocent broadcast rahenge */ const _toks=String(g||'').split(' ');const _cat=new Set();for(let m=1;m<(1<<_parts.length);m++){let c='',n=0;for(let j=0;j<_parts.length;j++)if(m>>j&1){c+=_parts[j];n++}if(n>1)_cat.add(c)}return _toks.some(t=>_cat.has(t)||(t.endsWith('es')&&_cat.has(t.slice(0,-2)))||(t.endsWith('s')&&_cat.has(t.slice(0,-1)))||[..._cat].some(c=>t.length>c.length+2&&((t.startsWith(c)&&_concatDict.has(t.slice(c.length)))||(t.endsWith(c)&&_concatDict.has(t.slice(0,-c.length))))))}; /* BUILD588 'icecreamtruck' part-concat+word restricted */ /* BUILD535 'cream'/'cake' jaisa answer-part chat leak band */
   const _leakGuess=_guessNorm(_leakFold(text)).replace(/^(?:a|an|the) (?=.)/,'');
@@ -5808,7 +5814,7 @@ function renderState(s){
   if(!s)return;
   if(renderState._phase!==s.phase){const _prevPhase=renderState._phase;renderState._phase=s.phase;window.scrollTo({top:0});
     /* audit: turn khatam/lobby wapas aane par guess box me purana 'train' jaisa text atka rehta tha — phase badalte hi saaf (Guess bar design untouched, sirf value) */
-    if(s.phase==='turnEnd'||s.phase==='podium'||s.phase==='lobby'){try{$('guessInput').value='';$('guessCounter').textContent='0/60'}catch(e){}}
+    if(_prevPhase!==undefined){try{$('guessInput').value='';$('guessCounter').textContent='0/60'}catch(e){}} /* BUILD594 lobby/turnEnd me type kiya text choosing/drawing me atka rehkar galti se send = leak/galat guess; har phase change par saaf */
     /* BUILD 261: lobby me Settings khula ho aur host game start kar de to
        player settings par atka rehta tha, game peeche chalta tha. */
     if(_prevPhase==='lobby'&&s.phase!=='lobby'&&inRoom&&currentScreen!=='game')showScreen('game',false)} /* BUILD 309 home/settings dono se rescue */
