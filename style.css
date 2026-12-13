@@ -8422,3 +8422,10 @@ body{--menu-pop-w:min(380px,calc(100vw - 24px
   - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
 body.test-mode{--menu-pop-h:min(480px,calc(100dvh - 72px
   - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+
+/* BUILD597 Play popup head opaque .92 bar baaki teen popup se alag
+   dikhta tha — title area transparent, ek hi purple glass20 blur40
+   chaaro popup me same. Guess untouched. */
+.play-panel-head{background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

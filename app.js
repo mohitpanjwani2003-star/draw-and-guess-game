@@ -2095,6 +2095,7 @@ function showPlayView(view){
   $('friendPlayView').classList.toggle('hidden',view!=='friend');
   $('joinFriendView').classList.toggle('hidden',view!=='join');
   $('playPanelTitle').textContent=view==='main'?'Play':view==='friend'?'Play with Friend':'Join Friend';
+  $('playBackArrow').classList.toggle('hidden',view==='main'); /* BUILD597 main view par back arrow nahi (X hai, baaki popup jaisa); friend/join par hi */
   if(view==='join'){renderRecentJoinCode();setTimeout(()=>$('joinCodeInput').focus(),50)}
 }
 function closePlayPanel(){
