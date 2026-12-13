@@ -11629,3 +11629,34 @@ font-size:13px!important;line-height:1.3!important;text-align:center!important}
 background-image:linear-gradient(160deg,rgba(170,140,240,.15),rgba(120,100,230,.09) 55%,rgba(170,140,240,.13))!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%) brightness(.92)!important;
 backdrop-filter:blur(40px) saturate(180%) brightness(.92)!important}}
+
+/* BUILD680 checker672 remaining: desktop Menu panel translucent tha,
+   peeche lobby ka WORD COUNT Options button par padha ja raha tha.
+   Root: BUILD673 backdrop blur sirf 6px + tint .10, card glass20,
+   andar button flat white .10 — peeche ka text teeno parat se saaf
+   dikhta tha. Repos technique: GameFactory ek material token +
+   meshoptimizer budget — backdrop wahi purple tint zyada + blur18
+   (peeche ka text blur, solid indigo nahi), card glass20 blur40
+   waisa hi, andar button flat purple .38 (nested glass nahi).
+   Labels 320/375 verify: tile 320 par ~87px, 375 par ~105px;
+   label font clamp 9px/2.7vw se WORD COUNT tile ke andar fit,
+   overflow visible overlap nahi. Options size/no scroll untouched,
+   ek Invite, Guess style untouched. */
+.modal,#pauseModal,#inviteModal{
+background:rgba(58,34,140,.34)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+backdrop-filter:blur(18px) saturate(160%)!important}
+#screen-settings::before,
+body:has(#screen-settings:not(.hidden))::before{
+background:rgba(58,34,140,.34)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+backdrop-filter:blur(18px) saturate(160%)!important}
+#menuDrawer button,.menu-drawer button,
+#pauseModal .pause-card .menu-btn{
+background:rgba(88,60,180,.38)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:1px solid rgba(255,255,255,.34)!important;box-shadow:none!important;
+color:#fff!important}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+font-size:clamp(9px,2.7vw,11px)!important;max-width:100%!important}}
