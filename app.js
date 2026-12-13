@@ -1545,7 +1545,7 @@ function createRoom(codeOverride,opts){
   },undefined,_snap?hostEpoch:null); /* BUILD 313 */
 }
 function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 restoreEpoch: apni purani retained heartbeat ignore */
-  let done=false,clients=[];
+  let done=false,clients=[],_subCount=0; /* audit: probe inconclusive (ek bhi broker subscribe nahi) vs conclusive no-host alag batao */
   /* BUILD 75: probe pehle connect+subscribe ke baad 1s aur rukta tha,
      phir host saare broker dobara connect karta tha. Ab retained
      heartbeat ke liye 400ms kaafi hai (subscribe ke turant baad aata
@@ -1554,8 +1554,8 @@ function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 rest
   const finish=found=>{
     if(done)return;done=true;
     if(found||(token>0&&token!==createProbeToken)){
-      clients.forEach(c=>{try{c.end(true)}catch(e){}});cb(found);
-    }else cb(false,clients);
+      clients.forEach(c=>{try{c.end(true)}catch(e){}});cb(found,undefined,_subCount);
+    }else cb(false,clients,_subCount);
   };
   ensureMqtt(()=>{
     if(token>0&&token!==createProbeToken){finish(false);return}
@@ -1566,13 +1566,19 @@ function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 rest
        invite join / reload-rejoin ko chup-chaap home bhej deta tha
        (live test me 3 me se 2 invite join fail). Ab not-found tabhi
        jab SAARE broker subscribe ho chuke hon + wait; jo broker kabhi
-       na jude uske liye hard cap neeche hai. */
+       na jude uske liye hard cap neeche hai.
+       audit: ek broker (8084) kabhi subscribe hi na kare to har probe
+       hard cap (wait+3s) tak atka rehta tha, join me do probe = ~9s
+       'timeout' lagta tha. Ab har naye subscribe par not-found timer
+       waitMs se dobara chalta hai (retained heartbeat subscribe ke
+       turant baad aata hai, der se judne wala broker timer badha dega)
+       aur hard cap waisa hi hai — atka broker probe nahi rokega. */
     const subscribed=new Set();let _nfTimer=null; /* BUILD534 ek broker ke reconnect subscribe gin kar baaki broker check hue bina no-host bol deta tha */
     clients=mqttConnectAll(client=>{
       client.subscribe(base+'/host',{qos:1},err=>{
         if(err||done)return;
-        subscribed.add(client);
-        if(subscribed.size>=clients.length&&!_nfTimer)_nfTimer=setTimeout(()=>finish(false),waitMs||400);
+        subscribed.add(client);_subCount=subscribed.size;
+        clearTimeout(_nfTimer);_nfTimer=setTimeout(()=>finish(false),waitMs||400);
       });
       if(client._dgProbeBound)return;client._dgProbeBound=true;
       client.on('message',(topic,payload)=>{
@@ -1715,10 +1721,12 @@ function joinRoom(code){
      bhi chalao (broker subset/der se connect par pehla miss ho sakta
      hai). Dono miss hon tabhi room nonexistent mano. */
   const _probeJoin=attempt=>{
-    probeExistingHost(clean,-seq,(found,probeClients)=>{
+    probeExistingHost(clean,-seq,(found,probeClients,subCount)=>{
       if(probeClients)probeClients.forEach(c=>{try{c.end(true)}catch(e){}});
       if(seq!==joinProbeSeq)return;
       if(found){_joinChecking=false;setRoomBusy(false);startJoinRoom(clean)}
+      else if(!subCount){/* audit: ek bhi broker subscribe nahi hua = probe inconclusive, room nonexistent sabit nahi — PeerJS se host mil sakta hai, seedha join try karo (45s deadline error dega); pehle MQTT band network par har join 'room does not exist' timeout hota tha */
+        _joinChecking=false;setRoomBusy(false);startJoinRoom(clean)}
       else if(attempt<2)_probeJoin(attempt+1);
       else{_joinChecking=false;_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom='';setRoomBusy(false);if(recentJoinCode===clean)clearRecentJoinCode(); /* audit: probe fail ke baad stale reclaim agle join me na ghuse */
         /* BUILD 251: galat/nonexistent code Join input me pre-filled reh
@@ -2363,7 +2371,7 @@ function hostOnData(conn,data){
       if(graceTimers[_pp.id]){clearTimeout(graceTimers[_pp.id]);delete graceTimers[_pp.id]}
       if(graceTimers[_pp.id+'-drawer']){clearTimeout(graceTimers[_pp.id+'-drawer']);delete graceTimers[_pp.id+'-drawer']}
       try{conn.send({type:'state',state:sanitizedState(_pp.id)})}catch(e){}
-      try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
+      try{conn.send({type:'actions',actions:actions,seq:++actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe; audit: seq na badhe to reconnect guest lastActionsSeq dedupe se snapshot drop kar deta tha, canvas blank */)}catch(e){}
       if(_hasSecretKey(_pp)&&!sendSecretTo(_pp,conn))sendTo(_pp.id,{type:'secret-word-off',stale:true},conn); /* stale clear explicit Off nahi — warna agle turn reveal _secretOffLocal se hamesha dab jata tha */ /* BUILD 411 ping-revive par 12345 banner stale/purana word na dikhe */
       _lastBackupHash='';broadcastState();recheckKickVotes(); /* BUILD553 dropped host-backup ping-revive par resend, warna election par word kho jata tha */
     }
@@ -2412,7 +2420,8 @@ function hostOnData(conn,data){
        karega (demotingHost override UID, apni row/score reclaim). */
     const _cc=normalizeShortCode(state.creatorCode||'');const _creatorPresent=_cc&&_cc!==validCode&&state.players.some(x=>normalizeShortCode(x.friendCode)===_cc&&x.connected!==false); /* BUILD 409 code-collision: asli creator room me present ho to dusra Create dabane wala host nahi cheenega */
     const _isCreator=validCode&&(_cc===validCode||(!_cc&&!_creatorPresent&&(roomCodeForUid(validCode)===roomCode||data.ownRoom===true||data.createIntent===true))); /* BUILD505 creatorCode known+different ho to derived-code collision/ownRoom se host steal band */ /* BUILD 329 UID badal jaye/room purani UID se bana ho tab bhi creator pehchano: device ki ownRooms list + state.creatorCode */
-    const _mirrorJoin=data.mirror===true&&_isCreator; /* BUILD558 mirror spectator hi rahegi, successor host se reclaim nahi */
+    const _primaryAlive=!!(_hostRow&&normalizeShortCode(_hostRow.friendCode)===validCode)||state.players.some(x=>normalizeShortCode(x.friendCode)===validCode&&x.connected!==false&&guestConns[x.id]&&guestConns[x.id]!==conn&&guestConns[x.id].open&&!guestConns[x.id]._closed); /* audit: primary tab band ho chuki ho aur successor host ho to mirror-flag creator hamesha spectator atka rehta tha ('Host controls: other tab' jab dusri tab hai hi nahi) — primary zinda ho tabhi mirror, warna creator reclaim */
+    const _mirrorJoin=data.mirror===true&&_isCreator&&_primaryAlive; /* BUILD558 primary zinda ho to mirror spectator hi rahegi, successor host se reclaim nahi */
     if(_isCreator&&!_mirrorJoin&&state._creatorReclaiming&&creatorMigratePayload){
       try{conn.send({type:'joined'})}catch(e){}
       try{conn.send(creatorMigratePayload)}catch(e){}
@@ -2502,7 +2511,7 @@ function hostOnData(conn,data){
       conn._mirrorLastSeen=Date.now();const _newMirror=!mirrorConns.includes(conn);if(_newMirror){mirrorConns.push(conn);while(mirrorConns.length>4){const _oldM=mirrorConns.shift();secretMirrorConns.delete(_oldM);if(_oldM._mirrorSession)secretMirrorWanted.delete(_oldM._mirrorSession); /* BUILD565 evicted mirror ka wanted bacha rehta tha, rejoin par reveal khud wapas */_oldM._mirror=false;try{_oldM.send({type:'mirror-evicted'})}catch(e){}setTimeout(()=>{try{_oldM.close()}catch(e){}},300)} /* BUILD558 evicted mirror bina bataye close hoti thi, auto-reconnect karke agli mirror evict karti thi — ping-pong */ /* BUILD556 evicted mirror frozen tab guess/secret na kare */ /* BUILD525 mirror flood cap, purana evict */
         const _drop=()=>{mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn)};
         conn.on('close',_drop);conn.on('error',_drop)}
-      try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
+      try{conn.send({type:'actions',actions:actions,seq:++actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe; audit: seq na badhe to reconnect guest lastActionsSeq dedupe se snapshot drop kar deta tha, canvas blank */)}catch(e){}
       if(_newMirror&&conn._mirrorSession&&secretMirrorWanted.has(conn._mirrorSession)){secretMirrorConns.add(conn);const _sm=secretPayload();if(_sm)try{conn.send(_sm)}catch(e){}} /* BUILD535 refreshed mirror 12345 banner wapas */
       if(_newMirror)broadcastState(); /* BUILD522 naya mirror full host-backup turant paye, host turant mare to word/custom/secret na khoye */
       return;
@@ -2614,7 +2623,7 @@ function hostOnData(conn,data){
       if(_wasDisconnected)
         broadcastChat({kind:'join',fromId:conn.peer,text:_displayName(existing.name)+' reconnected!'});
       try{conn.send({type:'joined'})}catch(e){}
-      try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
+      try{conn.send({type:'actions',actions:actions,seq:++actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe; audit: seq na badhe to reconnect guest lastActionsSeq dedupe se snapshot drop kar deta tha, canvas blank */)}catch(e){}
       if(_hasSecretKey(existing))sendSecretTo(existing);
       if(_wasDisconnected)recheckKickVotes(); /* BUILD 469 */
       return;
@@ -2657,7 +2666,7 @@ function hostOnData(conn,data){
     broadcastState(); /* BUILD 334 chat se pehle state, warna guests ko join avatar nahi dikhta tha */
     broadcastChat({kind:'join',fromId:conn.peer,text:_joinName+' joined the room!'}); /* BUILD 287/412 */
     try{conn.send({type:'joined'})}catch(e){}
-    conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */);
+    conn.send({type:'actions',actions:actions,seq:++actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338; audit: snapshot seq advance (upar) */);
     {const _np=playerById(conn.peer);if(_np&&_deferJoin)_np._pendingProfile={name:String(data.name||_joinName).slice(0,16),avatar:cleanAvatar(data.avatar)}; /* BUILD 412 */
      if(_np&&_hasSecretKey(_np))sendSecretTo(_np);}
     recheckKickVotes(); /* audit: vote-kick target leave karke nayi row se rejoin kare to threshold pura hone par bhi kick fire hi nahi hota tha (recheck sirf grace-revive par tha) — BUILD546 friendCode votes ka evade yahi se band */
@@ -2681,7 +2690,7 @@ function hostOnData(conn,data){
     if(graceTimers[p.id]){clearTimeout(graceTimers[p.id]);delete graceTimers[p.id]}
     if(graceTimers[p.id+'-drawer']){clearTimeout(graceTimers[p.id+'-drawer']);delete graceTimers[p.id+'-drawer']}
     try{conn.send({type:'state',state:sanitizedState(p.id)})}catch(e){}
-    try{conn.send({type:'actions',actions:actions,seq:actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe */)}catch(e){}
+    try{conn.send({type:'actions',actions:actions,seq:++actionsSeq,heal:!actions.length&&state&&state.phase==='drawing'} /* BUILD 338 cleared canvas rejoin par stale drawing na dikhe; audit: seq na badhe to reconnect guest lastActionsSeq dedupe se snapshot drop kar deta tha, canvas blank */)}catch(e){}
     if(_hasSecretKey(p)&&!sendSecretTo(p,conn))sendTo(p.id,{type:'secret-word-off',stale:true},conn); /* BUILD 411 stale clear explicit Off nahi */
     _lastBackupHash='';broadcastState();recheckKickVotes(); /* BUILD553 dropped host-backup transport-adopt par resend */
   }
@@ -2709,7 +2718,7 @@ function hostOnData(conn,data){
     const _syncJson=(data.actions.length<=4001&&_ptsTotal<=250000)?JSON.stringify(data.actions):''; /* BUILD 410 ek hi stringify, pehle 2-3 baar hota tha */
     if(_syncJson&&_syncJson.length<=1500000&&_syncJson===JSON.stringify(actions)){
       /* BUILD 311 guest C ka gira segment heal: barabar sync par bhi 6s throttle se snapshot relay */
-      if((data.final===true&&state.phase==='turnEnd'&&p._finalRelayTurn!==(state.gameId+'|'+(state.turnSeq||0)))||(!data.final&&(!p._relayAt||_sy-p._relayAt>6000))){p._relayAt=_sy;if(data.final===true)p._finalRelayTurn=state.gameId+'|'+(state.turnSeq||0); /* BUILD522 final sync flood full-canvas relay amplification band */const _rs=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}}})} /* BUILD510 final relay throttle/QoS0 me na gire */ /* BUILD 413 per-guest seq se sabke lastActionsSeq alag ho jate the */
+      if((data.final===true&&state.phase==='turnEnd'&&p._finalRelayTurn!==(state.gameId+'|'+(state.turnSeq||0)))||(!data.final&&(!p._relayAt||_sy-p._relayAt>6000))){p._relayAt=_sy;if(data.final===true)p._finalRelayTurn=state.gameId+'|'+(state.turnSeq||0); /* BUILD522 final sync flood full-canvas relay amplification band */const _rs=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}}});mirrorConns.forEach(c=>{try{c.send({type:'actions',actions:actions,seq:_rs,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}}) /* audit: guest-drawer actions-sync relay mirror tab ko nahi jata tha — individual stroke gir jaye to mirror canvas blank/atka rehta tha */} /* BUILD510 final relay throttle/QoS0 me na gire */ /* BUILD 413 per-guest seq se sabke lastActionsSeq alag ho jate the */
     }
     else if(state.phase==='turnEnd'&&!(data.final===true&&p._finalSyncTurn!==(state.gameId+'|'+(state.turnSeq||0)))){return} /* BUILD513 summary me canvas replace sirf ek final heal, baar-baar text/erase band */
     else if(_syncJson&&_syncJson.length<=1500000){if(state.phase==='turnEnd')p._finalSyncTurn=state.gameId+'|'+(state.turnSeq||0); /* BUILD513 */ /* BUILD 294: unbounded actions-sync relay band */
@@ -2717,7 +2726,7 @@ function hostOnData(conn,data){
          drawer ke relayed Redo ke liye chahiye; periodic sync (1.5s)
          use mita deta tha, isliye Redo fail hota tha. */
       const _clean=_cleanActionList(data.actions,250);const _fills=_clean.reduce((n,a)=>n+(a.kind==='fill'?1:0),0);const _heavy=_fills>10||_syncJson.length>200000; /* BUILD561 actions-sync fill budget bypass: 250 flood-fill har 1s host+guest freeze karta tha, heavy sync 6s throttle (final turnEnd exempt) */ if(_heavy&&!(data.final===true&&state.phase==='turnEnd')&&p._heavySyncAt&&_sy-p._heavySyncAt<6000)return;if(_heavy)p._heavySyncAt=_sy;actions=_clean;redoStack=[];redrawAll(); /* BUILD508 sync replace par stale host redo galat stroke replay karta tha, drawer redo group bhejta hai */updateUndoRedoBtns();scheduleHostSnapshot(); /* BUILD 404 unvalidated sync relay band */
-      {const _rs2=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs2,heal:!actions.length,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}}})} /* BUILD 413 ek seq sabko */ /* BUILD 317 undo-to-empty heal guessers tak jaye */
+      {const _rs2=++actionsSeq;Object.entries(guestConns).forEach(([id,c])=>{if(id!==p.id){try{c.send({type:'actions',actions:actions,seq:_rs2,heal:!actions.length,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}}});mirrorConns.forEach(c=>{try{c.send({type:'actions',actions:actions,seq:_rs2,heal:!actions.length,final:data.final===true&&state.phase==='turnEnd'})}catch(e){}})} /* audit: mirror relay (upar wala) */ /* BUILD 413 ek seq sabko */ /* BUILD 317 undo-to-empty heal guessers tak jaye */
     }
   }
   else if(data.type==='secret-off')handleSecretOff(p,conn._mirror?conn:null);
@@ -3178,7 +3187,7 @@ const _leakFoldBase=(s,one)=>String(s||'').normalize('NFKD').replace(/[\u0300-\u
   .replace(/[\u{1F170}-\u{1F189}]/gu,c=>String.fromCharCode(97+c.codePointAt(0)-0x1F170))
   .replace(/[\u{1F150}-\u{1F169}]/gu,c=>String.fromCharCode(97+c.codePointAt(0)-0x1F150)) /* audit: negative-circled 🅒🅐🅣 fold se bahar tha (squared/neg-squared tha, ye range miss) — chat+naam leak */
   .replace(/[ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡʏᴢ]/g,c=>_smallCaps[c]||c)
-  .replace(/[@4]/g,'a').replace(/0/g,'o').replace(/[1!|]/g,one).replace(/2/g,'z').replace(/3/g,'e').replace(/5/g,'s').replace(/[69]/g,'g').replace(/7/g,'t').replace(/8/g,'b').replace(/\$/g,'s').replace(/\+/g,'t').replace(/€/g,'e').replace(/£/g,'l').replace(/©/g,'c').replace(/®/g,'r').replace(/ª/g,'a').replace(/º/g,'o').replace(/[аαɑ]/g,'a').replace(/[еε]/g,'e').replace(/[оο]/g,'o').replace(/[рρ]/g,'p').replace(/[сϲςσ]/g,'c') /* audit: ϲ/Ϲ NFKD me ς/σ ban jata hai, purana ϲ map kabhi match hi nahi hota tha — 'ϲατ' leak */.replace(/[хχ]/g,'x').replace(/у/g,'y').replace(/υ/g,'u').replace(/[іιı]/g,'i').replace(/ј/g,'j').replace(/[ѕſ]/g,'s').replace(/һ/g,'h').replace(/[кκ]/g,'k').replace(/м/g,'m').replace(/н/g,'h').replace(/η/g,'n').replace(/[тτ]/g,'t').replace(/[вβ]/g,'b').replace(/ɡ/g,'g').replace(/ν/g,'v').replace(/ω/g,'w').replace(/μ/g,'u').replace(/ƒ/g,'f').replace(/¢/g,'c').replace(/[ðđ]/g,'d').replace(/[ħһ]/g,'h').replace(/ł/g,'l').replace(/ŧ/g,'t').replace(/[øɵ]/g,'o').replace(/¥/g,'y').replace(/[ƈɕ]/g,'c').replace(/[əɘɇ]/g,'e').replace(/ŋ/g,'n').replace(/ʋ/g,'v').replace(/ƀ/g,'b').replace(/ƭ/g,'t').replace(/ƴ/g,'y').replace(/ɍ/g,'r').replace(/ɉ/g,'j').replace(/ʉ/g,'u') /* audit: ¢at/ðog/ħat/łamp/caŧ/øx/¥acht Latin-extended lookalike fold se bahar the — chat+naam leak */;
+  .replace(/æ/g,'a').replace(/œ/g,'oe').replace(/[@4]/g,'a').replace(/0/g,'o').replace(/[1!|]/g,one).replace(/2/g,'z').replace(/3/g,'e').replace(/5/g,'s').replace(/[69]/g,'g').replace(/7/g,'t').replace(/8/g,'b').replace(/\$/g,'s').replace(/\+/g,'t').replace(/€/g,'e').replace(/£/g,'l').replace(/©/g,'c').replace(/®/g,'r').replace(/ª/g,'a').replace(/º/g,'o').replace(/[аαɑ]/g,'a').replace(/[еε]/g,'e').replace(/[оο]/g,'o').replace(/[рρ]/g,'p').replace(/[сϲςσ]/g,'c') /* audit: ϲ/Ϲ NFKD me ς/σ ban jata hai, purana ϲ map kabhi match hi nahi hota tha — 'ϲατ' leak */.replace(/[хχ]/g,'x').replace(/у/g,'y').replace(/υ/g,'u').replace(/[іιı]/g,'i').replace(/ј/g,'j').replace(/[ѕſ]/g,'s').replace(/һ/g,'h').replace(/[кκ]/g,'k').replace(/м/g,'m').replace(/н/g,'h').replace(/η/g,'n').replace(/[тτ]/g,'t').replace(/[вβ]/g,'b').replace(/ɡ/g,'g').replace(/ν/g,'v').replace(/ω/g,'w').replace(/μ/g,'u').replace(/ƒ/g,'f').replace(/¢/g,'c').replace(/[ðđ]/g,'d').replace(/[ħһ]/g,'h').replace(/ł/g,'l').replace(/ŧ/g,'t').replace(/[øɵ]/g,'o').replace(/¥/g,'y').replace(/[ƈɕ]/g,'c').replace(/[əɘɇ]/g,'e').replace(/ŋ/g,'n').replace(/ʋ/g,'v').replace(/ƀ/g,'b').replace(/ƭ/g,'t').replace(/ƴ/g,'y').replace(/ɍ/g,'r').replace(/ɉ/g,'j').replace(/ʉ/g,'u') /* audit: ¢at/ðog/ħat/łamp/caŧ/øx/¥acht Latin-extended lookalike fold se bahar the — chat+naam leak */;
 const _leakFold=s=>_leakFoldBase(s,'i');
 const _leakFoldL=s=>_leakFoldBase(s,'l');
 /* BUILD588 'catdog'/'dogcat'/'icecreamcone' (word + asal dusra word jodkar)
@@ -3187,6 +3196,7 @@ const _leakFoldL=s=>_leakFoldBase(s,'l');
    innocent broadcast hi rahenge (alog/mil/s dictionary me nahi). */
 const _concatDict=new Set(['please','thanks','thank','hello','good','nice','cute','look','guess','guessing','drawing','drawn','answer','hint','yeah','okay','sorry','wait','really','very','much','again','this','that','with','from','your','what','when','where','there','here','just','like','love','funny','cool','great','awesome','amazing','beautiful','pretty','happy','easy','hard','fast','slow','small','red','blue','green','yellow','black','white','pink','purple','orange','brown','left','right','front','back','top','bottom','side','open','close','new','old','hot','cold','wet','dry','yes','wow','word','words','draw','paint','painting','picture','image','thing','things','animal','food','fruit','water','fire','earth','wind','king','queen','man','woman','boy','girl','baby','people','person','friend','friends','game','games','play','playing','win','winner','point','points','time','round','turn','chat','room','player','players','host','team','day','night','morning','evening','today','tomorrow','yesterday','home','house','door','window','table','chair','book','phone','car','bus','train','boat','plane','road','city','town','village','india','hindi','english','bhai','yaar','hai','nahi','kya','kaise','accha','bahut','matlab','samajh','gaya','gayi','raha','rahi','karo','karna','dekho','suno','bolo','arre','waah','sahi','galat','jaldi','dheere','upar','neeche','andar','bahar','peeche','aage']);
 [WORDS,HARD_WORDS,EASY_WORDS,...Object.values(WORDS_BY_LANGUAGE)].flat().forEach(w=>{String(w).toLowerCase().split(/[^a-z0-9]+/).forEach(t=>{if(t.length>=3)_concatDict.add(t)});const _flat=String(w).toLowerCase().replace(/[^a-z0-9]/g,'');if(_flat.length>=3)_concatDict.add(_flat)});
+['shine','bow','fly','case','place','land','way','work','room','head','sky','sea','hero','super','under','over','nap','walk','tail','light','man','woman','boy','girl','house','home','book','ball','fish','bird','tree','flower','cake','dog','cat','fire','water','rain','snow','sun','moon','star','earth','world','life','day','night','king','queen','door','key','lock','bell','ring','line','mark','board','paper','air','wind','beach','park','school','town','road','bridge','window','phone','car','bus','train','boat','plane'].forEach(w=>_concatDict.add(w)); /* audit: sunshine(sun)/rainbow(rain)/firefly(fire)/bookcase(book) compound part pool-token dictionary me nahi tha, word broadcast ho jata tha */
 
 /* BUILD590 emoji/reverse/braille/upside-down/NATO/morse/phonetic chat+naam
    leak: guesser '🐱'/'tac'/'⠉⠁⠞'/'ʇɐɔ'/'charlie alpha tango'/
@@ -3355,7 +3365,7 @@ function handleGuess(p,text,replyConn){
         if(c.length>f.length+2)break}}
     const _concat=t=>f.length>=3&&t.length>f.length+2&&((t.startsWith(f)&&_concatDict.has(t.slice(f.length)))||(t.endsWith(f)&&_concatDict.has(t.slice(0,-f.length)))); /* BUILD588 'catdog'/'dogcat'/'icecreamcone' concat leak; 'catalog'/'million' innocent rahenge */
     const _pad=t=>f.length>=3&&t.length>f.length&&t.length<=f.length+3&&t.includes(f)&&/^[xzq]+$/.test(t.replace(f,'')); /* BUILD590 xcat/xcatx padding leak; scream/scarf innocent */
-    const _morph=t=>f.length>=3&&new RegExp('^'+f+'(ess|ers|er|ing|ed|ly|ish)$').test(t); /* BUILD590 lioness/fishy */
+    const _morph=t=>f.length>=3&&new RegExp('^'+f+'(ess|ers|er|ing|ed|ly|ish|ine|ness|ful|less|ous|ic|ical|ity|esque|phobia|mania|ology|ist|ism|hood|ship|dom|wise|proof|shaped|sized|looking|themed|styled|style|type|based|related|friendly|erman|ermen|erwoman|erwomen)$').test(t); /* BUILD590 lioness/fishy; audit: elephantine/fisherman/kingdom jaisi derivative form word broadcast kar deti thi — business(bus+iness)/catalog/million innocent hi rahenge */
     return _sp||(' '+g+' ').includes(' '+w+' ')||_toks.some(t=>t===f||t===f+'s'||t===f+'es'||(t.startsWith(f)&&t.length<=f.length+2)||_concat(t)||_pad(t)||_morph(t))||(_toks.length>1&&_toks.every(t=>t.length<=2)&&g.replace(/ /g,'').startsWith(f))}; /* BUILD513 'million' me 'lion' innocent block + oracle band; token-prefix leak ab bhi band */ /* BUILD 414 'nice drawing'/'my catalog' innocent chat block + oracle */ /* BUILD 311 icecreamcone; BUILD 335 'c a t s' spaced leak */
   const _containsParts=(g,w)=>{const _parts=String(w||'').split(' ').filter(t=>t.length>=3&&!['the','and','for'].includes(t));if(_parts.length<2)return false;if(_parts.some(t=>_containsNorm(g,t)))return true; /* BUILD587 'icecream'/'creamcone'/'icecone' space hata kar part-leak broadcast hota tha — token exact ordered-subsequence concat (plural s/es samet) bhi restricted; substring nahi, 'scream'/'catalog' innocent broadcast rahenge */ const _toks=String(g||'').split(' ');const _cat=new Set();for(let m=1;m<(1<<_parts.length);m++){let c='',n=0;for(let j=0;j<_parts.length;j++)if(m>>j&1){c+=_parts[j];n++}if(n>1)_cat.add(c)}return _toks.some(t=>_cat.has(t)||(t.endsWith('es')&&_cat.has(t.slice(0,-2)))||(t.endsWith('s')&&_cat.has(t.slice(0,-1)))||[..._cat].some(c=>t.length>c.length+2&&((t.startsWith(c)&&_concatDict.has(t.slice(c.length)))||(t.endsWith(c)&&_concatDict.has(t.slice(0,-c.length))))))}; /* BUILD588 'icecreamtruck' part-concat+word restricted */ /* BUILD535 'cream'/'cake' jaisa answer-part chat leak band */
   const _leakGuess=_guessNorm(_leakFold(text)).replace(/^(?:a|an|the) (?=.)/,'');
@@ -3528,7 +3538,7 @@ function backToLobby(){
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 */
   _skipReconnectWait=false;_choosingWaitTries=0;pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 315/321 stale flag/6789 queue agli game me na aaye */
   delete state._creatorReclaiming;creatorMigratePayload=null; /* BUILD 417 */ state.phase='lobby';state.round=0;state.drawerId=null;state.word=null;state.guessed=[];state.turnPoints={};
-  state._waitReconnect=null;state._waitUntil=null;delete state._repairDrawerId;delete state._repairWaitTries;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];state.participantKeys=[];kickVotes={};state.gameId=null; /* BUILD 416 */actions=[];redoStack=[];broadcastChat({kind:'clear'});broadcastActions();broadcastState();
+  state._waitReconnect=null;state._waitUntil=null;delete state._repairDrawerId;delete state._repairWaitTries;state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});state.scoreMemory={}; /* BUILD 301 */state.podiumSnapshot=null;state.drawnKeys=[];state.participantKeys=[];kickVotes={};state.gameId=null; /* BUILD 416 */actions=[];redoStack=[];/* audit: lobby wapas aane par chat history clear ho jati thi — history room/session me bachi rahe (200-msg cap addChat me hai); clear sirf nayi game start par, purana word nayi game me leak na ho */broadcastActions();broadcastState();
 }
 /* heartbeat: detect drops fast, auto-reconnect instead of kicking */
 setInterval(()=>{
@@ -4157,7 +4167,7 @@ function guestOnData(data,conn){
     const _asq=isFinite(Number(data.seq))?Math.max(0,Number(data.seq)):0;if(_asq&&(_asq<=lastActionsSeq||_asq>lastActionsSeq+1000000))return; /* audit: huge canvas seq jump ke baad asal strokes drop */ lastHostPong=Date.now();if(hostLostSince)cancelHostLost();
     if(_asq)lastActionsSeq=_asq; /* audit: string seq lastActionsSeq poison, stale stroke hamesha accept */
     if(isMirrorTab||!(state&&state.drawerId===myId))applyAction(data.action,false)}
-  else if(data.type==='actions-sig'){const _asn=Date.now();if(window._actSigAt&&_asn-window._actSigAt<1000)return;window._actSigAt=_asn; /* audit: actions-sig flood har packet par poora canvas hash karata tha */ if(state&&state.phase==='drawing'&&state.drawerId!==myId&&data.sig!==_actionsSig(actions))sendToHostQuiet({type:'request-actions'})} /* BUILD 411 mismatch par hi full canvas */
+  else if(data.type==='actions-sig'){const _asn=Date.now();if(window._actSigAt&&_asn-window._actSigAt<1000)return;window._actSigAt=_asn; /* audit: actions-sig flood har packet par poora canvas hash karata tha */ if(state&&state.phase==='drawing'&&(state.drawerId!==myId||isMirrorTab)&&data.sig!==_actionsSig(actions))sendToHostQuiet({type:'request-actions'}) /* audit: mirror tab ka youId host id hai, host-drawer par sig heal skip hokar gira stroke kabhi heal nahi hota tha */} /* BUILD 411 mismatch par hi full canvas */
   else if(data.type==='request-actions-sync'){const _rsn=Date.now();if(window._reqSyncAt&&_rsn-window._reqSyncAt<1000)return;window._reqSyncAt=_rsn; /* audit: request flood drawer se har packet par poora canvas upload karata tha, asli sig-sync 1.5s cycle hai */ if(typeof canDraw==='function'&&canDraw()&&sendToHostQuiet({type:'actions-sync',actions:actions,gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0})){_syncSig=_syncSigOf(actions);_syncAt=Date.now()}} /* BUILD 470 ek hi sig helper */
   else if(data.type==='actions'){
     const _asq=isFinite(Number(data.seq))?Math.max(0,Number(data.seq)):0;if(_asq&&(_asq<=lastActionsSeq||_asq>lastActionsSeq+1000000))return; /* audit: huge canvas seq jump ke baad asal strokes drop */ lastHostPong=Date.now();if(hostLostSince)cancelHostLost();
@@ -5797,6 +5807,8 @@ function hintHTML(s){
 function renderState(s){
   if(!s)return;
   if(renderState._phase!==s.phase){const _prevPhase=renderState._phase;renderState._phase=s.phase;window.scrollTo({top:0});
+    /* audit: turn khatam/lobby wapas aane par guess box me purana 'train' jaisa text atka rehta tha — phase badalte hi saaf (Guess bar design untouched, sirf value) */
+    if(s.phase==='turnEnd'||s.phase==='podium'||s.phase==='lobby'){try{$('guessInput').value='';$('guessCounter').textContent='0/60'}catch(e){}}
     /* BUILD 261: lobby me Settings khula ho aur host game start kar de to
        player settings par atka rehta tha, game peeche chalta tha. */
     if(_prevPhase==='lobby'&&s.phase!=='lobby'&&inRoom&&currentScreen!=='game')showScreen('game',false)} /* BUILD 309 home/settings dono se rescue */
@@ -5917,7 +5929,7 @@ function renderState(s){
     /* BUILD 250: mirror tab (host ki dusri tab) par crown/(You) dikhta hai
        lekin button 'Waiting for host…' bolta tha — host khud user hai,
        controls pehli tab me hain, wahi sach batao. */
-    $('startGameBtn').textContent=isHost?(s.players.filter(p=>p.connected!==false).length<2?'Need 2+ players':'▶ Start Game'):(isMirrorTab?'Host controls: other tab':'Waiting for host…');
+    $('startGameBtn').textContent=isHost?(s.players.filter(p=>p.connected!==false).length<2?'Need 2+ players':'▶ Start Game'):(isMirrorTab?'Start from your other tab':'Waiting for host…');
     /* BUILD 153: status bhi connected count par — disconnected ghost ke
        saath 'ready' aur button par 'Need 2+ players' ek saath nahi. */
     const _connCount=s.players.filter(p=>p.connected!==false).length;
@@ -6024,7 +6036,7 @@ function renderOverlay(s){
         '<button id="victoryHomeBtn" class="menu-btn small grey" type="button">🏠 Home</button>'+
       '</div>';
     const _va=$('victoryAgainBtn');
-    if(!isHost){_va.disabled=true;_va.textContent=isMirrorTab?'Host controls: other tab':'Waiting for host…'}
+    if(!isHost){_va.disabled=true;_va.textContent=isMirrorTab?'Play Again in your other tab':'Waiting for host…'}
     _va.onclick=()=>{if(isHost)backToLobby()};
     $('victoryHomeBtn').onclick=()=>{
 

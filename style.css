@@ -7861,3 +7861,429 @@ body:not(.in-lobby) #screen-game .game-top{
 padding-block:calc(7px - 1px*((100svh - 850px)/50px))!important}}
 
 /* BUILD592 layout audit definite fixes: joining gap island, lobby settings-grid gap + glass-select padding-inline portrait ramps, glass-select landscape blend top edge, game-top padding-inline dip/W801, lobby panel row-gap landscape, players-panel padding diagonal, custom-words summary font dip, game-top padding-block fold; glass20 blur40 Guess untouched */
+
+/* Layout audit definite fixes (parent bump karega; actual-element
+   cascade audit coarse+fine, 17 state scenarios, numeric >0.45px
+   zero, grid-track/%/border/opacity/transform >1.05px sirf ye
+   bache the, endpoints asal values, shrink/interpolating ramps):
+   1) Site-links portrait W319 par centered thi (box 159.5, left
+      edge 79.75), W320 par seedha right:8 (left edge 152) —
+      72px position jump, jabki bottom/font/padding W320-380
+      pehle se ramp the. Right offset W320 par 80 (centered
+      jaisa) se W380 par asal 8 tak ramp; box width 50vw cap
+      dono taraf waisa hi.
+   2) Set-label line-height cliffs: landscape H560->561 par
+      1.05->1.15, portrait W<=700 H700->701 par 1.05->1.1,
+      portrait W700->701 (H>=701) par 1.1->1.15. Teeno
+      shrink-only ramp (zone me current se bada kabhi nahi),
+      endpoints asal 1.05/1.1/1.15.
+   Glass purple 20% + blur40 same, Guess bar bilkul untouched,
+   Players/Chat auto height untouched, avatar/brush circle same,
+   toolbar order waisa hi, dropdown opaque exception waisa hi. */
+/* 1) site-links portrait position W320-380 ramp */
+@media(orientation:portrait) and (min-width:320px)
+and (max-width:380px){
+.site-links{right:calc(8px + 72px
+*((380px - 100vw)/60px))!important}}
+/* 2a) set-label line-height landscape H561-640 ramp */
+@media(orientation:landscape) and (min-height:561px)
+and (max-height:640px){
+#lobbyPanel .settings-grid .set-label{
+line-height:calc(1.05 + .1*((100svh - 560px)/80px))}}
+/* 2b) set-label line-height portrait W<=700 H701-800 ramp */
+@media(orientation:portrait) and (max-width:700px)
+and (min-height:701px) and (max-height:800px){
+#lobbyPanel .settings-grid .set-label{
+line-height:calc(1.05 + .05*((100svh - 700px)/100px))}}
+/* 2c) set-label line-height portrait W701-800 ramp */
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px) and (min-height:701px){
+#lobbyPanel .settings-grid .set-label{
+--slh:calc(1.05 + .05*clamp(0,calc((100svh - 700px)/100px),1));
+line-height:calc(var(--slh) + (1.15 - var(--slh))
+*((100vw - 700px)/100px))}}
+
+/* ===== A-Z EK THEME + 4 MENU POPUP SAME SIZE + LOBBY/CANVAS FIX
+   (Mohit 13 Dec voice; parent bump karega)
+   ROOT CAUSE lobby teen defects: settings tile column flex hai,
+   par .set-label par purana row-layout flex-basis ~50px bacha tha
+   (381-430 par ramp se 50-58px). Column me basis = HEIGHT, isliye
+   label text upar, dropdown ~42px neeche, har tile ~102px (62 ki
+   jagah), settings grid itna lamba ki fixed-height screen me
+   Players/Chat row minmax(0,1fr) collapse: 360x740 par panels
+   ~15px, 320x568 par ~0, 412x915 par ~50px — chat/names gayab.
+   Fix: label basis auto, tile top-aligned compact, lobby screen
+   height auto (page scroll, glass panel scroll nahi), Players/
+   Chat row kam-se-kam 34svh (phone height se auto, fixed px nahi,
+   dono barabar, andar scroll).
+   CANVAS root cause: portrait width height-budget formula tha
+   (0.72H-300)*4/3, tall phone par aur -120px tak katauti —
+   375x667 par canvas 240px (frame 363 ka 66%), 390x844 par 297
+   (frame 378), 430x932 par 374 (frame 418). Ab width frame ka
+   100% fluid, height 4/3 aspect se; bada phone bada canvas.
+   THEME ek hi: outer purple glass 20% + blur40, border white .42,
+   radius 20 (pill 999), texture sirf bade popup/modal border par,
+   andar white .10 no-blur radius 14, primary ek hi blue-purple
+   gradient. Exceptions sirf readability: dropdown/sticky-head
+   opaque purple .92, canvas-upar overlay/toast/conn/secret/rate/
+   blueprint dark-purple 20% + brightness(.52) ek hi formula,
+   Good green / Bad red selected, danger red tint, guessed green.
+   Guess bar bilkul untouched, timer no glass, Round chota neeche,
+   avatar/brush circle, toolbar order waisa hi. */
+:root{
+--dg-glass-tint:rgba(88,60,180,.20);--glass:rgba(88,60,180,.20);
+--glass-strong:rgba(88,60,180,.20);
+--dg-glass-blur:blur(40px) saturate(180%);
+--dg-inner-bg:rgba(255,255,255,.10);
+--dg-inner-border:rgba(255,255,255,.26);
+--dg-text:#fff;--dg-muted:rgba(245,240,255,.82);
+--field:rgba(255,255,255,.10);--border:rgba(255,255,255,.26);
+--ink:#fff;--muted:rgba(245,240,255,.82);--radius:20px;
+--dg-texture:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E");
+--menu-pop-w:min(430px,calc(100vw - 24px
+  - env(safe-area-inset-left) - env(safe-area-inset-right)));
+--menu-pop-h:min(560px,calc(100dvh - 24px
+  - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+body.test-mode{--menu-pop-h:min(560px,calc(100dvh - 72px
+  - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+/* --- Tier A: outer glass, har jagah ek hi --- */
+.glass,.card,header.topnav,.topnav,#screen-game .game-top,
+#screen-game .players-panel,#screen-game .chat-panel,
+#screen-game .canvas-panel,.menu-drawer,.site-links,.profile-chip,
+#menuBtn,#musicBtn,.home-popup,.play-panel,.modal-card,
+#screen-settings .card,.chat-new-btn,.qp-cancel,
+#lobbyPanel .lobby-actions,#screen-game .toolbar,.toolbar,.test-nav{
+background-color:rgba(88,60,180,.20)!important;
+background-image:none!important;
+border:1px solid rgba(255,255,255,.42)!important;
+border-radius:20px!important;
+box-shadow:0 12px 36px rgba(20,8,60,.25),
+  inset 0 1px 0 rgba(255,255,255,.35)!important;
+color:#fff!important;text-shadow:0 1px 3px rgba(10,4,40,.55)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+header.topnav,.site-links,.profile-chip,#menuBtn,#musicBtn,
+.chat-new-btn,.qp-cancel,.test-nav{border-radius:999px!important}
+body.on-home header.topnav{background:transparent!important;
+background-image:none!important;border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* texture sirf bade popup/modal/hero border par, gradient nahi */
+.home-popup,.play-panel,.modal-card,#screen-settings .card,.card.hero,
+body:has(.home-popup:not(.hidden)) .home-popup,
+body:has(.modal:not(.hidden)) .modal-card{
+background-image:var(--dg-texture)!important;
+background-size:100% 100%!important;background-position:center!important;
+background-repeat:no-repeat!important}
+/* nested double glass band: andar ke container transparent */
+.home-dock,#lobbyPanel,#joiningPanel,.victory-actions,
+#lobbyPanel .settings-grid>label,
+#lobbyPanel .settings-grid>.custom-words{
+background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.timer-box,#screen-game .timer-box,#screen-game .round-box,.hint-box{
+background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* --- Tier B: andar ke controls, ek hi halka white glass --- */
+.icon-btn,.pill-btn,.small-btn,.menu-btn,.big-btn,.dock-btn,
+#screen-game #toolbar .tool-btn,.tool-btn,.glass-select-btn,
+#lobbyPanel .glass-select-btn,input:not(#guessInput),select,textarea,
+#inviteLinkInput,.player-row,#screen-game .players-panel .player-row,
+.msg,#screen-game .chat-panel .msg,.record-row,
+.word-choices button,.refresh-words-btn,.turn-points>div,
+.victory-rest>div,.menu-drawer button,.avatar-controls button,
+.popup-close,.modal-x,.wood-x,.play-back-arrow,.recent-chip,
+.lobby-room-code,.secret-off-btn,.test-nav button,.podium-block,
+.home-popup .menu-btn,.home-popup .big-btn,
+.modal-card .menu-btn,.modal-card .big-btn{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.26)!important;
+border-radius:14px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+color:#fff!important;text-shadow:0 1px 3px rgba(10,4,40,.55)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.icon-btn,.pill-btn,.small-btn,.dock-btn,.recent-chip,.lobby-room-code,
+.secret-off-btn,.test-nav button{border-radius:999px!important}
+.popup-close,.modal-x,.wood-x,.play-back-arrow{border-radius:50%!important}
+#lobbyPanel .settings-grid .custom-words summary{
+background:transparent!important;color:#fff!important}
+/* --- Primary: ek hi blue-purple gradient har jagah --- */
+.menu-btn.play,.big-btn.blue,.big-btn.green,.menu-btn.green,
+#optionsDone,#joinRoomBtn,#copyInviteBtn,#startGameBtn,
+#saveUsernameBtn,#screen-game #toolbar .tool-btn.active{
+background:linear-gradient(145deg,rgba(70,150,255,.72),
+  rgba(110,90,240,.68))!important;background-image:
+  linear-gradient(145deg,rgba(70,150,255,.72),
+  rgba(110,90,240,.68))!important;
+border:1px solid rgba(255,255,255,.38)!important;
+border-radius:14px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+color:#fff!important;text-shadow:0 1px 3px rgba(10,4,40,.55)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* danger ek hi red tint */
+.small-btn.danger,.menu-btn.danger,.big-btn.danger-btn,
+#leaveRoomBtn,#pauseQuitBtn,#profileKick{
+background:rgba(255,69,58,.16)!important;background-image:none!important;
+border:1px solid rgba(255,69,58,.40)!important;color:#ffc4c0!important}
+/* --- Opaque readable: dropdown + sticky play head, ek hi purple --- */
+.glass-select-menu,body>.glass-select-menu{
+background-color:rgba(70,52,160,.92)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.42)!important;border-radius:14px!important;
+box-shadow:0 12px 36px rgba(20,8,60,.25),
+  inset 0 1px 0 rgba(255,255,255,.35)!important;color:#fff!important;
+text-shadow:0 1px 3px rgba(10,4,40,.55)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+.play-panel-head{background:rgba(70,52,160,.92)!important;
+background-image:none!important;
+border:1px solid rgba(255,255,255,.42)!important;border-radius:14px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;color:#fff!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.glass-select-option{background:transparent!important;border:0!important;
+border-radius:10px!important;color:#fff!important;
+text-shadow:0 1px 3px rgba(10,4,40,.55)!important}
+.glass-select-option.sel,.glass-select-option[aria-selected="true"]{
+background:rgba(255,255,255,.18)!important}
+/* --- Canvas-upar dark readable, ek hi formula --- */
+#overlay,.overlay,.overlay.victory,.toast,#connStatus,
+#secretWordBanner,.rate-box button,.blueprint-btn{
+background-color:rgba(58,34,140,.20)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.42)!important;
+box-shadow:0 12px 36px rgba(20,8,60,.25),
+  inset 0 1px 0 rgba(255,255,255,.35)!important;color:#fff!important;
+text-shadow:0 1px 4px rgba(8,2,36,.8)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(.52)!important}
+#overlay,.overlay,.overlay.victory{border-radius:20px!important}
+.toast,.rate-box button,.blueprint-btn{border-radius:999px!important}
+#connStatus,#secretWordBanner{border-radius:14px!important}
+#rateUpBtn.rate-sel{
+background:linear-gradient(145deg,rgba(48,209,88,.78),
+  rgba(20,160,90,.72))!important;
+border:1px solid rgba(255,255,255,.55)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#rateDownBtn.rate-sel{
+background:linear-gradient(145deg,rgba(255,69,58,.78),
+  rgba(200,30,45,.72))!important;
+border:1px solid rgba(255,255,255,.55)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#screen-game .players-panel .player-row.guessed,
+#screen-game .chat-panel .msg.correct{
+background:rgba(48,209,88,.35)!important}
+#screen-game .chat-panel .msg.close{background:rgba(255,214,10,.30)!important}
+#screen-game .players-list .player-row .speech{
+background:rgba(88,60,180,.20)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.26)!important;border-radius:14px!important;
+box-shadow:none!important;color:#fff!important;
+text-shadow:0 1px 3px rgba(10,4,40,.55)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#screen-game #toolbar .swatch{border:1px solid rgba(255,255,255,.42)!important}
+#screen-game #toolbar .brush-dot{
+border:1px solid rgba(255,255,255,.42)!important}
+/* popup peeche dim/blur ek hi */
+.modal,body:has(.home-popup:not(.hidden))::before,
+body:has(.overlay:not(.hidden))::before,#screen-settings::before,
+body:has(#screen-settings:not(.hidden))::before{
+background:rgba(10,8,40,.18)!important;
+-webkit-backdrop-filter:blur(12px) saturate(140%)!important;
+backdrop-filter:blur(12px) saturate(140%)!important}
+.site-links a{color:rgba(255,255,255,.85)!important}
+.sub,.status,.lobby-mode-note,.p-score,.record-name{
+color:rgba(245,240,255,.82)!important}
+.popup-title,#screen-settings h2,#lobbyPanel h2{color:#fff!important;
+text-shadow:0 1px 3px rgba(10,4,40,.55)!important}
+/* --- CHAAR MENU POPUP: ek hi size formula, drift impossible --- */
+#playPanel,#howtoCard,#recordPanel,#screen-settings .card{
+width:var(--menu-pop-w)!important;max-width:var(--menu-pop-w)!important;
+height:var(--menu-pop-h)!important;max-height:var(--menu-pop-h)!important;
+min-height:0!important;padding:16px!important;box-sizing:border-box!important;
+overflow-y:auto!important;overflow-x:hidden!important;
+scrollbar-gutter:stable}
+#screen-settings{justify-content:center}
+#screen-settings .card{margin-inline:auto}
+#playPanel:has(input:focus),#screen-settings .card:has(input:focus){
+height:min(var(--menu-pop-h),max(170px,calc(100dvh
+  - var(--kb,280px) - 12px - env(safe-area-inset-top))))!important;
+max-height:min(var(--menu-pop-h),max(170px,calc(100dvh
+  - var(--kb,280px) - 12px - env(safe-area-inset-top))))!important}
+/* --- LOBBY fix: label-dropdown chipka, tile compact top-aligned --- */
+#lobbyPanel .settings-grid .set-label{
+flex:0 0 auto!important;flex-basis:auto!important}
+#lobbyPanel .settings-grid>label,
+#lobbyPanel .settings-grid>.custom-words{
+justify-content:flex-start!important}
+#lobbyPanel .settings-grid .glass-select{min-height:0!important}
+#lobbyPanel{overflow:visible!important}
+#copyInviteBtn,#startGameBtn{min-height:44px!important;
+font-size:15px!important;padding:8px 14px!important}
+#lobbyPanel .lobby-actions{position:sticky!important;
+bottom:calc(8px + env(safe-area-inset-bottom))!important;z-index:4}
+#screen-game .p-avatar{flex-basis:40px!important;min-width:40px!important;
+max-width:40px!important;width:40px!important;height:40px!important}
+body.in-lobby #screen-game .players-list,
+body.in-lobby #screen-game .chat-box{
+flex:1 1 auto!important;min-height:0!important;max-height:none!important;
+overflow-y:auto!important;overscroll-behavior:contain}
+body.in-lobby #screen-game .chat-wrap{
+flex:1 1 auto!important;min-height:0!important}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game{height:auto!important;
+min-height:calc(100dvh - 148px - env(safe-area-inset-top)
+  - env(safe-area-inset-bottom))!important}
+body.in-lobby #screen-game .game-grid{
+grid-template-rows:auto minmax(34svh,1fr)!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+height:auto!important;min-height:0!important;max-height:34svh!important;
+align-self:stretch!important;overflow:hidden!important}}
+@media(max-width:900px) and (orientation:landscape){
+body.in-lobby #screen-game{height:auto!important;min-height:0!important}
+body.in-lobby #screen-game .game-grid{grid-template-rows:auto!important}
+body.in-lobby #screen-game .canvas-panel{overflow:visible!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+height:auto!important;min-height:0!important;max-height:none!important;
+align-self:stretch!important;overflow:hidden!important}}
+/* --- CANVAS: frame ka 100% fluid, fixed chhota cap nahi --- */
+@media(max-width:700px) and (orientation:portrait){
+#screen-game .canvas-wrap{width:100%!important;
+max-width:100%!important;margin-inline:auto!important}}
+/* A-Z theme specificity patch: purane zyada-specific rules jeet rahe
+   the (play-option gradient, overlay inner dark, toolbar white .08,
+   home-dock .08, secret-off .16) — wahi tier, zyada specific naam. */
+.home-popup .menu-btn.play-option,.home-popup .menu-btn.play-option.quick,
+#overlay .word-choices button,#overlay .refresh-words-btn,
+#overlay .turn-points>div,#overlay .victory-rest>div,
+#secretWordBanner .secret-off-btn,#pauseModal .wood-x{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.26)!important;border-radius:14px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;color:#fff!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#secretWordBanner .secret-off-btn{border-radius:999px!important}
+#pauseModal .wood-x{border-radius:50%!important}
+#screen-home .home-dock{background:transparent!important;
+background-image:none!important;border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#screen-game .canvas-panel .toolbar{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.42)!important;border-radius:20px!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+/* Lobby/canvas specificity patch: :has wale purane rules jeet rahe
+   the — screen fixed height, canvas height-budget width, lobby
+   panel border .48, Start faded gradient. Wahi fix, zyada specific. */
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,
+body.in-lobby #screen-game .canvas-panel,
+body.in-lobby #screen-game .game-top{
+border:1px solid rgba(255,255,255,.42)!important;border-radius:20px!important}
+body.in-lobby #startGameBtn{
+background:linear-gradient(145deg,rgba(70,150,255,.72),
+  rgba(110,90,240,.68))!important}
+#lobbyPanel #copyInviteBtn,#lobbyPanel #startGameBtn{
+min-height:44px!important;font-size:15px!important;padding:8px 14px!important}
+body.in-lobby #lobbyPanel{overflow:visible!important;
+overflow-y:visible!important;overflow-x:hidden!important}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)){
+height:auto!important;
+min-height:calc(100dvh - 148px - env(safe-area-inset-top)
+  - env(safe-area-inset-bottom))!important}
+body:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap,
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-wrap{
+width:100%!important;max-width:100%!important;margin-inline:auto!important}}
+@media(max-width:900px) and (orientation:landscape){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)){
+height:auto!important;min-height:0!important}}
+@media(max-width:700px) and (orientation:portrait){
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-wrap,
+body:not(.in-lobby) #screen-game:has(#secretWordBanner:not(.hidden)):has(#toolbar.hidden) .canvas-wrap,
+body:not(.in-lobby) #screen-game:has(#secretWordBanner.hidden):has(#toolbar:not(.hidden)) .canvas-wrap,
+body:not(.in-lobby) #screen-game:has(#secretWordBanner.hidden):has(#toolbar.hidden) .canvas-wrap{
+width:100%!important;max-width:100%!important;margin-inline:auto!important}}
+/* Checker/room46006 fixes (phone-first): head/note gayab the,
+   custom boxless, invite code cut, counter gayab, speech truncate,
+   crown wrap, guessing canvas neeche + upar khaali gap, panels
+   khaali glass, toolbar nested fill. Theme wahi ek. */
+#lobbyPanel .lobby-head{display:flex!important;flex-wrap:wrap;
+align-items:center;gap:8px;min-width:0}
+#lobbyPanel .lobby-head h2{white-space:nowrap;overflow:visible}
+#lobbyPanel .lobby-room-code{flex:none;white-space:nowrap}
+#lobbyPanel .lobby-mode-note{display:block!important}
+#lobbyPanel .settings-grid>.custom-words{grid-column:1/-1!important;
+justify-content:flex-start!important}
+#lobbyPanel .settings-grid .custom-words summary{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.26)!important;border-radius:14px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;color:#fff!important;
+min-height:44px;padding:8px 12px;display:flex;align-items:center;
+width:100%;box-sizing:border-box;cursor:pointer}
+#inviteLinkInput{font-size:12px!important;letter-spacing:-.02em;
+text-align:right;text-overflow:clip}
+@media(min-width:701px){#inviteLinkInput{font-size:13px!important}}
+#guessCounter{display:block!important;flex:none;min-width:36px;
+text-align:right;visibility:visible!important;color:#fff!important}
+#lobbyPanel .lobby-actions{flex-wrap:wrap}
+#lobbyPanel #startGameBtn{flex:2 1 180px!important;width:auto!important}
+#lobbyPanel .lobby-actions .status{flex:1 1 150px!important;min-width:0}
+.glass-select-menu,body>.glass-select-menu{
+max-width:calc(100vw - 16px
+  - env(safe-area-inset-left) - env(safe-area-inset-right))!important;
+box-sizing:border-box!important;overflow-x:hidden!important}
+#screen-game .players-list .player-row{flex-wrap:wrap}
+#screen-game .p-info{min-width:0!important;flex:1 1 auto!important}
+#screen-game .p-badges{display:flex!important;flex:none!important;
+flex-wrap:nowrap!important;white-space:nowrap!important;max-width:none!important;
+align-items:center;gap:2px}
+#screen-game .players-list .player-row .speech{
+position:static!important;order:10;flex:1 1 100%!important;
+width:auto!important;max-width:100%!important;white-space:normal!important;
+overflow:visible!important;text-overflow:clip!important;
+overflow-wrap:anywhere;transform:none!important}
+#screen-game .toolbar,#screen-game .canvas-panel .toolbar{
+background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* guessing canvas: centre, frame-fill, upar khaali gap nahi */
+#screen-game .canvas-wrap{justify-content:center!important;
+align-items:center!important}
+@media(min-width:701px){
+#screen-game:has(#toolbar.hidden) .canvas-panel{align-self:start}
+#screen-game:has(#toolbar.hidden) canvas#board{
+width:100%!important;max-width:100%!important;height:auto!important;
+max-height:none!important;aspect-ratio:4/3}}
+/* Players/Chat content-auto height, khaali glass nahi; phone par
+   dono ek row me barabar (row = zyada content, cap 34svh) */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game .game-grid{
+grid-template-rows:auto auto!important}}
+@media(min-width:701px){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+align-self:start!important;height:auto!important;max-height:44svh!important}}
+@media(max-width:900px) and (orientation:landscape){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+align-self:start!important;height:auto!important;
+max-height:calc(100svh - 90px)!important}}
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game:has(#toolbar.hidden)
+.canvas-wrap:has(>canvas#board) canvas#board{
+width:100%!important;max-width:100%!important;height:auto!important;
+max-height:none!important;aspect-ratio:4/3}}
+#lobbyPanel #inviteLinkInput{font-size:12px!important}
+@media(min-width:701px){#lobbyPanel #inviteLinkInput{font-size:13px!important}}
+#screen-game .game-top{padding-inline:max(8px,env(safe-area-inset-left))
+  max(8px,env(safe-area-inset-right))}
+#screen-game .hint-box{min-width:0;overflow:hidden}
+#screen-game .room-box{flex:none;min-width:0}
+#screen-game .room-box .small-btn{flex:none}
+@media(min-width:701px) and (max-width:1100px) and (orientation:portrait){
+body.in-lobby #screen-game .game-grid{flex:1 1 auto!important;
+grid-template-rows:auto 1fr!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+align-self:stretch!important;max-height:none!important}}
+
+/* BUILD593: Mohit priority — A-Z ek same purple glass20 blur40 theme, chaar menu popup exactly same size, Room Lobby phone Players/Chat visible + label-dropdown chipke, canvas fluid frame-fill; Guess untouched */
