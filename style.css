@@ -11660,3 +11660,60 @@ color:#fff!important}
 @media(max-width:700px) and (orientation:portrait){
 body.in-lobby #lobbyPanel .settings-grid .set-label{
 font-size:clamp(9px,2.7vw,11px)!important;max-width:100%!important}}
+
+/* BUILD681 checker677 remaining: WORD COUNT/HINTS chipke, labels
+   touch, Players/Chat fold ke neeche, Invite truncate Connecting
+   state me. Root: BUILD677 compact budget ne BUILD664 ka clean
+   gap (14/16) ghata kar 7/7 kar diya aur short height par 4-col
+   tile ~62px me WORD COUNT label HINTS se chipak gaya; lobby
+   vertical budget zyada tha isliye Players/Chat fold ke neeche;
+   Connecting pill in-flow height jod kar Invite ko dhakelta tha.
+   Repos technique: meshoptimizer vertical budget + GameFactory
+   ek material token. Lobby pehle jaisi clean gap, ek Invite,
+   Options no scroll size untouched, glass20 blur40, Guess
+   style untouched. */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel{gap:5px!important;padding:7px!important;
+padding-bottom:78px!important}
+body.in-lobby #lobbyPanel .lobby-head h2{
+font-size:19px!important;line-height:1.15!important;margin:0!important}
+body.in-lobby #lobbyPanel #copyInviteBtn{
+min-width:140px!important;max-width:190px!important;height:38px!important;
+min-height:38px!important;padding:0 18px!important;
+white-space:nowrap!important;overflow:visible!important;
+text-overflow:clip!important}
+body.in-lobby #lobbyPanel .settings-grid{
+grid-template-columns:repeat(3,minmax(0,1fr))!important;
+column-gap:12px!important;row-gap:12px!important}
+body.in-lobby #lobbyPanel .settings-grid>label{
+gap:3px!important;padding:0!important;min-width:0!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+display:block!important;text-align:center!important;
+font-size:clamp(9.5px,2.8vw,11px)!important;line-height:1.2!important;
+letter-spacing:0!important;white-space:nowrap!important;
+max-width:100%!important;overflow:hidden!important;
+text-overflow:ellipsis!important;margin:0!important;padding:0 1px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+row-gap:8px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:clamp(134px,38vw,182px)!important;
+min-height:clamp(134px,38vw,182px)!important}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:640px){
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:36px!important;height:36px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary{
+min-height:36px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:132px!important;min-height:132px!important}}
+/* Connecting state: pill compact in-flow, Invite truncate/dhakel nahi */
+#connStatus{font-size:12px!important;padding:4px 12px!important;
+max-width:94vw!important;margin:0 auto 4px!important;
+white-space:normal!important;overflow-wrap:break-word!important}
+/* Invite modal 320 par truncate nahi */
+#inviteModal .invite-card{width:min(92vw,420px)!important;
+max-width:min(92vw,420px)!important;box-sizing:border-box!important}
+#inviteModal .invite-card h3,#inviteModal .invite-card .sub{
+white-space:normal!important;overflow-wrap:break-word!important;
+text-overflow:clip!important}
