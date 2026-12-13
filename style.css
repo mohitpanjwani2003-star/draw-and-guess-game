@@ -12059,3 +12059,46 @@ body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden))
 #screen-settings .check-pair .check-row{
 flex-direction:row!important;align-items:center!important;
 justify-content:flex-start!important;text-align:left!important}
+
+/* BUILD688 checker686 remaining: 320/375 dark seam, chat system
+   last line clip. Root: BUILD686 ka flat lobby-actions + Guess
+   reserve sirf max-height:640 par tha — 375x667 usse bahar, wahan
+   BUILD684 ka bordered glass20 actions box canvas glass ke andar
+   dark seam banata raha; panels ka bahari dark shadow bhi chhoti
+   width par seam dikhata tha. Chat system last line fixed Guess
+   bar/panel bottom ke peeche clip hoti thi kyunki reserve bhi
+   sirf short-height par tha. Ab dono 320/375 dono par (<=430
+   portrait, height band nahi). Repos technique: GameFactory ek
+   material token (ek purple glass, andar flat) + meshoptimizer
+   vertical budget (reserve sirf scroll space). Ek Invite,
+   Options no scroll size untouched, glass20 blur40, Guess style
+   untouched. */
+@media(max-width:430px) and (orientation:portrait){
+/* Ek glass clean: andar bordered box / dark shadow seam nahi */
+body.in-lobby #lobbyPanel .lobby-actions{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important;border-radius:0!important;
+padding:0!important}
+body.in-lobby #screen-game .canvas-panel,
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,
+body.in-lobby #screen-game .game-top{
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important}
+/* Chat system last line poori: Guess bar ke upar scroll reserve
+   har phone height par, last msg ke neeche asli jagah */
+body.in-lobby #screen-game{
+padding-bottom:calc(84px + env(safe-area-inset-bottom))!important;
+scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+padding-bottom:10px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-box{
+padding-bottom:12px!important;scroll-padding-bottom:12px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden))
+  .chat-box .msg:last-child{margin-bottom:12px!important}
+#screen-game .chat-box .msg.system,
+#screen-game .chat-box .msg.join,
+#screen-game .chat-box .msg.leave,
+#screen-game .chat-box .msg.winner{
+flex:0 0 auto!important;min-height:fit-content!important;
+line-height:1.45!important;overflow:visible!important}}
