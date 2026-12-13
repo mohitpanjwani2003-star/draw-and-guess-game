@@ -15230,3 +15230,14 @@ body:has(#qpCancelBtn:not(.hidden)) #screen-home .hs-create,
 body:has(#qpCancelBtn:not(.hidden)) #screen-home .hs-join{visibility:visible!important}
 body .qp-cancel{left:auto!important;right:calc(12px + env(safe-area-inset-right))!important;
 top:calc(12px + env(safe-area-inset-top))!important;bottom:auto!important;transform:none!important}
+
+/* BUILD753 desktop home profile hotspot baked avatar/name/pencil
+   se door top-left (10,10) par tha — visible profile click par
+   Edit Profile khulta hi nahi tha (1365x647 replay 3x fail).
+   Music hotspot jaisa hi stage-relative position photo profile
+   ke exact upar. Logic/Guess/Options size untouched. */
+@media(min-width:701px),(orientation:landscape){
+body.on-home #profileChip{left:calc((100vw - var(--stage-w))/2 + var(--stage-w)*.012)!important;
+top:calc((100dvh - var(--stage-w)*.6667)/2 + var(--stage-w)*.012)!important;
+width:calc(var(--stage-w)*.275)!important;max-width:none!important;
+height:calc(var(--stage-w)*.14)!important}}
