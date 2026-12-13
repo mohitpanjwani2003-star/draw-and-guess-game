@@ -6484,9 +6484,15 @@ document.addEventListener('visibilitychange',()=>{
       /* BUILD 391: menu height sirf viewport se cap — neeche jagah kam ho to
          top clamp menu ko upar shift karke saare options dikhayega (Players
          ka '8' 1365x647 par bottom edge par kata tha, scroll ke peeche). */
-      var _h=Math.min(_content,380,Math.max(72,window.innerHeight-16-_saT-_saB)); /* BUILD613 Players 2-8 poora fit, 260 cap par 8 kata tha; menu phir bhi screen cover nahi */
+      /* BUILD 620: menu apne button ko kabhi cover nahi karega — pehle height
+         viewport se cap + top clamp menu ko button ke upar le aata tha
+         (Rounds/Draw Time), dusra click toggle band nahi karta tha. Ab height
+         button ke neeche/uper ki asal jagah tak, bachi list menu ke andar
+         scroll (selected option neeche center me dikhta hai). */
+      var _avail=_up?_above:_below;
+      var _h=Math.min(_content,380,Math.max(72,_avail));
       menu.style.setProperty('max-height',_h+'px','important');
-      menu.style.top=Math.max(8+_saT,Math.min(_up?_r.top-6-_h:_r.bottom+6,window.innerHeight-_saB-_h-8))+'px'; /* BUILD 417 */
+      menu.style.top=(_up?Math.max(8+_saT,_r.top-6-_h):_r.bottom+6)+'px';
       menu.style.visibility='';
       wrap.classList.toggle('open-up',_up);
       var selected=menu.querySelector('[aria-selected="true"]');
