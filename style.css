@@ -15058,3 +15058,36 @@ top:85.8%!important;height:9.6%!important;width:22%!important}
 top:85.6%!important;height:10.8%!important;width:22.4%!important}
 #screen-home .hs-create{left:28.4%!important}
 #screen-home .hs-join{left:50.8%!important}}
+
+/* BUILD741 checker740 theme/nested/footer: How/Record/Play title
+   ke peeche solid band = nested glass tha, band hatao title seedha
+   popup glass par. Options slider pink + naam field safed + Done
+   pink, How dock teal — sab ek hi purple theme. Footer pill
+   desktop par Create/Join ke neeche kinare se takra raha tha,
+   pill patla + bilkul neeche. Options size/logic, Invite, Guess
+   untouched. */
+body .popup-title,body .panel-title,
+body.in-game-screen #screen-game .panel-title{
+background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body .home-popup .popup-title,body #screen-settings .card h2{
+color:#4c1d95!important;text-shadow:none!important}
+body #screen-settings input[type="range"]{accent-color:#7c3aed!important}
+body #screen-settings input[type="text"],
+body #screen-settings #settingsNameInput,body .modal-card input{
+background:linear-gradient(180deg,#c4b5fd,#a78bfa)!important;
+color:#2a0a5e!important}
+body #optionsDone{
+background:linear-gradient(180deg,#c084fc,#9333ea 55%,#6d28c9)!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 0 0 3px rgba(245,208,254,.85),0 6px 0 #4c1d95!important}
+body #howtoBtn{
+background:rgba(147,51,234,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(245,208,254,.55)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important;color:#fff!important}
+@media(min-width:701px){
+body.on-home:not(:has(.home-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .site-links{
+bottom:calc(2px + env(safe-area-inset-bottom))!important;
+padding:3px 10px!important;font-size:11px!important;line-height:1.25!important}}
