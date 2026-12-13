@@ -6711,12 +6711,12 @@ document.addEventListener('visibilitychange',()=>{
   });
   document.addEventListener('keydown',function(ev){
     /* BUILD 274: Escape par poora close (open class + aria bhi), sirf hidden nahi */
-    if(ev.key==='Escape')document.querySelectorAll('.glass-select.open').forEach(function(wrap){
+    if(ev.key==='Escape'&&document.querySelector('.glass-select.open')){ev.preventDefault();ev.stopPropagation(); /* BUILD654 ek Escape sirf dropdown band kare, neeche wala popup/modal bhi band ho jata tha (capture close ke baad bubble handler ko open nahi milta tha) */document.querySelectorAll('.glass-select.open').forEach(function(wrap){
       wrap.classList.remove('open');wrap.classList.remove('open-up');
       var m=wrap.querySelector('.glass-select-menu')||document.querySelector('body>.glass-select-menu');if(m){m.hidden=true;if(m.parentNode!==wrap)wrap.appendChild(m)} /* BUILD 298 */
       var b=wrap.querySelector('.glass-select-btn');if(b){b.setAttribute('aria-expanded','false');
         if(wrap.contains(document.activeElement)||(m&&m.contains(document.activeElement)))b.focus()} /* BUILD 287/299: focus body par na gire (portalled menu) */
-    });
+    });}
   },true);
 
   var fine=window.matchMedia&&window.matchMedia('(pointer:fine)').matches;
