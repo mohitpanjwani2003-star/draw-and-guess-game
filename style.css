@@ -14901,3 +14901,12 @@ body.in-game-screen:has(#toast:not(.hidden)) #screen-game .players-panel,
 body.in-game-screen:has(#toast:not(.hidden)) #screen-game .chat-panel,
 body.in-game-screen:has(#toast:not(.hidden)) #screen-game .canvas-panel{
 scroll-margin-bottom:calc(176px + env(safe-area-inset-bottom))!important}}
+
+/* BUILD727 checker725 duplicate music: artwork hotspot
+   (#homeMusicBtn, Options kholta tha) aur runtime #musicBtn
+   (toggle) ek hi jagah stacked the — upar wala toggle click
+   leta, hotspot unreachable, Tab me do invisible stops.
+   Ab hotspot pointer/Tab se bahar, sirf ek music button
+   (#musicBtn toggle) active. Logic/ek Invite/Options size/
+   Guess untouched. */
+#screen-home .hs-music{pointer-events:none!important}
