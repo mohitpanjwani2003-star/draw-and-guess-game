@@ -166,27 +166,27 @@ function cleanAvatar(a){
     hat:num(a.hat,5),bg:num(a.bg,AVBG.length),hair:num(a.hair,6),
     style:num(a.style,32),photo:photo};
 }
-/* Anime avatars: 8 male + 8 female styles. Random me saare
+/* BUILD623 g label asli avatar-N.jpg photo ke hisaab se (pehle 0-7=m/8-15=f tha, photo interleaved thi — Random male-male aa raha tha). Anime avatars: Random me saare
    aate hain. Style index hi dusre players ko bheja jata hai, isliye
    sabko wahi anime avatar dikhta hai. Custom photo alag se barkarar. */
 const AVATAR_STYLES=[
   // male
-  {g:'m',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:0,outfit:'#2563eb',acc:0},
+  {g:'f',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:0,outfit:'#2563eb',acc:0},
   {g:'m',hairStyle:1,hairCol:'#5b3a1e',eyeCol:'#16a34a',skin:'#f1c27d',bg:2,outfit:'#16a34a',acc:3},
-  {g:'m',hairStyle:2,hairCol:'#c0c7d1',eyeCol:'#7c3aed',skin:'#ffe0bd',bg:4,outfit:'#111827',acc:0},
+  {g:'f',hairStyle:2,hairCol:'#c0c7d1',eyeCol:'#7c3aed',skin:'#ffe0bd',bg:4,outfit:'#111827',acc:0},
   {g:'m',hairStyle:3,hairCol:'#b91c1c',eyeCol:'#d97706',skin:'#ffd9b3',bg:3,outfit:'#dc2626',acc:4},
   {g:'m',hairStyle:0,hairCol:'#0e7490',eyeCol:'#0891b2',skin:'#e0ac69',bg:5,outfit:'#0f766e',acc:0},
-  {g:'m',hairStyle:1,hairCol:'#111827',eyeCol:'#92400e',skin:'#c68642',bg:1,outfit:'#f59e0b',acc:3},
+  {g:'f',hairStyle:1,hairCol:'#111827',eyeCol:'#92400e',skin:'#c68642',bg:1,outfit:'#f59e0b',acc:3},
   {g:'m',hairStyle:2,hairCol:'#facc15',eyeCol:'#2563eb',skin:'#ffe0bd',bg:0,outfit:'#ffffff',acc:0},
-  {g:'m',hairStyle:3,hairCol:'#6d28d9',eyeCol:'#db2777',skin:'#ffd9b3',bg:4,outfit:'#4c1d95',acc:4},
+  {g:'f',hairStyle:3,hairCol:'#6d28d9',eyeCol:'#db2777',skin:'#ffd9b3',bg:4,outfit:'#4c1d95',acc:4},
   // female
   {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#db2777',skin:'#ffe0bd',bg:1,outfit:'#ec4899',acc:1},
   {g:'f',hairStyle:5,hairCol:'#f472b6',eyeCol:'#7c3aed',skin:'#ffe0bd',bg:4,outfit:'#ffffff',acc:2},
   {g:'f',hairStyle:6,hairCol:'#92400e',eyeCol:'#16a34a',skin:'#ffd9b3',bg:2,outfit:'#22c55e',acc:0},
-  {g:'f',hairStyle:7,hairCol:'#facc15',eyeCol:'#2563eb',skin:'#ffe0bd',bg:3,outfit:'#3b82f6',acc:1},
-  {g:'f',hairStyle:4,hairCol:'#0e7490',eyeCol:'#0891b2',skin:'#f1c27d',bg:5,outfit:'#0f766e',acc:2},
+  {g:'m',hairStyle:7,hairCol:'#facc15',eyeCol:'#2563eb',skin:'#ffe0bd',bg:3,outfit:'#3b82f6',acc:1},
+  {g:'m',hairStyle:4,hairCol:'#0e7490',eyeCol:'#0891b2',skin:'#f1c27d',bg:5,outfit:'#0f766e',acc:2},
   {g:'f',hairStyle:5,hairCol:'#dc2626',eyeCol:'#d97706',skin:'#ffe0bd',bg:1,outfit:'#111827',acc:0},
-  {g:'f',hairStyle:6,hairCol:'#c0c7d1',eyeCol:'#db2777',skin:'#ffe0bd',bg:0,outfit:'#7c3aed',acc:1},
+  {g:'m',hairStyle:6,hairCol:'#c0c7d1',eyeCol:'#db2777',skin:'#ffe0bd',bg:0,outfit:'#7c3aed',acc:1},
   {g:'f',hairStyle:7,hairCol:'#5b3a1e',eyeCol:'#92400e',skin:'#e0ac69',bg:3,outfit:'#f97316',acc:2},
   {g:'f',hairStyle:4,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:0,outfit:'#2563eb',acc:0},
   {g:'m',hairStyle:0,hairCol:'#1f2430',eyeCol:'#3b82f6',skin:'#ffd9b3',bg:1,outfit:'#2563eb',acc:0},
