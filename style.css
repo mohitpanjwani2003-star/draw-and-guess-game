@@ -10794,3 +10794,64 @@ max-width:180px!important;height:40px!important;min-height:40px!important;
 margin:0 auto!important;padding:0 20px!important;
 border:1px solid rgba(255,255,255,.5)!important;border-radius:12px!important;
 outline:0!important;box-shadow:none!important;font-size:15px!important}
+
+/* BUILD664 checker BUILD656 remaining: labels touch gap, arrow
+   overlap 120/English, Guess overlay lobby, Custom 320 overflow
+   Start, desktop menu stripe, Options Done 393 hidden. Invite
+   normal solid dash nahi modal code copy, avatar centre, Game
+   Room upar Players/Chat neeche crown side waisa hi. Options
+   size untouched, Guess style untouched (sirf lobby me static). */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel .settings-grid{
+column-gap:14px!important;row-gap:16px!important}
+body.in-lobby #lobbyPanel .settings-grid>label{
+gap:8px!important;padding:2px!important;min-width:0!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+display:block!important;margin:0 0 2px!important;padding:0 2px!important;
+line-height:1.35!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+position:relative!important;padding-right:38px!important;overflow:hidden!important}
+body.in-lobby #lobbyPanel .glass-select-btn>span{
+max-width:calc(100% - 22px)!important;overflow:hidden!important;
+text-overflow:ellipsis!important}
+body.in-lobby #lobbyPanel .glass-select-btn::after{
+position:absolute!important;right:14px!important;top:50%!important;
+transform:translateY(-50%)!important;margin:0!important}
+body.in-lobby #screen-game .chat-panel .guess-form,
+body.in-lobby .guess-form.kb-float{
+position:static!important;transform:none!important;left:auto!important;
+right:auto!important;top:auto!important;bottom:auto!important;
+width:auto!important;max-width:100%!important;z-index:auto!important;
+margin-top:8px!important}
+body.in-lobby #screen-game{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+body.in-lobby #lobbyPanel .settings-grid>.custom-words,
+body.in-lobby #lobbyPanel .custom-words textarea,
+body.in-lobby #lobbyPanel .custom-words summary{
+max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+overflow-wrap:break-word!important}
+body.in-lobby #lobbyPanel .custom-words textarea{width:100%!important;resize:vertical!important}}
+@media(max-width:360px) and (orientation:portrait){
+body.in-lobby #lobbyPanel .lobby-actions{
+flex-direction:column!important;align-items:stretch!important;
+max-height:none!important;gap:8px!important;padding:10px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+width:100%!important;min-height:52px!important;height:52px!important;
+max-height:52px!important;flex:none!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{
+flex:none!important;width:100%!important;text-align:center!important}}
+/* Options Done 393 par hidden nahi: card ke andar sticky bottom,
+   size waisa hi, content ke liye neeche jagah */
+#screen-settings .card{overflow-y:auto!important;scroll-padding-bottom:76px!important}
+#screen-settings .card #optionsDone{
+position:sticky!important;bottom:0!important;z-index:5!important;
+margin-top:12px!important;min-height:46px!important;flex:none!important;
+box-shadow:0 -10px 24px rgba(30,16,80,.28)!important}
+/* Desktop menu stripe: koi left band/gradient/border nahi */
+@media(min-width:701px){
+#menuDrawer,.menu-drawer{overflow:hidden!important;background-image:none!important;
+border-left:1px solid rgba(255,255,255,.28)!important}
+#menuDrawer>*,.menu-drawer>*{
+background-image:none!important;border-left:0!important;box-shadow:none!important}
+#menuDrawer button,.menu-drawer button{
+width:100%!important;margin-left:0!important;margin-right:0!important;
+background-image:none!important}}
