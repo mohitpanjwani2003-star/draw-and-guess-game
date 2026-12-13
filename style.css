@@ -11842,3 +11842,135 @@ body.in-lobby #lobbyPanel .lobby-mode-note{display:none!important}}
 body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
 body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
 height:102px!important;min-height:102px!important}}
+
+/* BUILD684 checker683 remaining: dark rectangle seam lobby, chat
+   line clip, desktop Start bottom clip, Players/Chat bottom cut
+   320. Roots: BUILD674 ne #lobbyPanel ko bhi glass20 de diya jabki
+   wo canvas-panel glass ke andar hai — do parat = dark rectangle
+   seam; sticky lobby-actions opaque .92 bhi alag dark rectangle;
+   lobby padding-bottom reserve 56 sticky ke neeche khali band
+   chhod kar Players/Chat ko 320 fold se neeche dhakelta tha.
+   Chat msg flex-shrink se line sikud/clip hoti thi, chat-box
+   bottom padding nahi tha. Desktop lobby budget (select48 +
+   gap16 + padding) 800px height me Start ko bottom par clip
+   karta tha. Repos technique: meshoptimizer vertical budget +
+   GameFactory ek material token — ek hi purple glass, andar
+   flat, har size budget ke andar. Ek Invite, Options no scroll
+   size untouched, glass20 blur40, Guess style untouched. */
+/* Ek glass: lobbyPanel/joining canvas glass ke andar flat, seam nahi */
+body.in-lobby #lobbyPanel,#screen-game #joiningPanel{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important;border-radius:0!important}
+body.in-lobby #lobbyPanel .lobby-share-row,
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important}
+/* Chat line clip nahi: msg sikude nahi, neeche saans ki jagah */
+#screen-game .chat-panel .chat-box,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-box,
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .chat-box{
+padding-bottom:8px!important;scroll-padding-bottom:8px!important;
+box-sizing:border-box!important;justify-content:flex-start!important}
+#screen-game .chat-box .msg,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-box .msg,
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .chat-box .msg{
+flex:0 0 auto!important;min-height:fit-content!important;
+overflow:visible!important;box-sizing:border-box!important}
+#screen-game .chat-box .msg-text{
+line-height:1.4!important;padding-block:1px!important;
+overflow:visible!important}
+/* Desktop Start bottom clip nahi: lobby budget compact, flow khula */
+@media(min-width:701px){
+body.in-lobby #screen-game{height:auto!important;min-height:0!important;
+padding-bottom:20px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-panel{
+align-self:start!important;height:auto!important;min-height:0!important;
+overflow:visible!important;padding:10px!important}
+body.in-lobby #lobbyPanel{height:auto!important;min-height:0!important;
+overflow:visible!important;gap:8px!important;padding:10px!important}
+body.in-lobby #lobbyPanel .lobby-head h2{
+font-size:22px!important;line-height:1.15!important;margin:0!important}
+body.in-lobby #lobbyPanel #copyInviteBtn{
+height:38px!important;min-height:38px!important}
+body.in-lobby #lobbyPanel .settings-grid{
+column-gap:14px!important;row-gap:10px!important}
+body.in-lobby #lobbyPanel .settings-grid>label{gap:4px!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+font-size:12px!important;line-height:1.25!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:42px!important;height:42px!important;padding:0 12px!important;
+font-size:14px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary{
+min-height:42px!important;padding:0 12px!important;font-size:14px!important}
+body.in-lobby #lobbyPanel .lobby-mode-note{
+font-size:11px!important;line-height:1.35!important;margin:0!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+position:static!important;background:transparent!important;
+background-image:none!important;border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+padding:0!important;gap:4px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+height:46px!important;min-height:46px!important;max-height:46px!important;
+flex:none!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{
+font-size:12px!important;line-height:1.3!important;margin:0!important}}
+@media(min-width:701px) and (max-height:760px){
+body.in-lobby #lobbyPanel{gap:6px!important;padding:8px!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:38px!important;height:38px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary{
+min-height:38px!important}
+body.in-lobby #lobbyPanel .settings-grid{row-gap:8px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+height:42px!important;min-height:42px!important;max-height:42px!important}}
+/* Phone lobby: reserve band hatao, sticky bar wahi purple glass */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel{padding-bottom:8px!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+background-color:rgba(88,60,180,.20)!important;
+background-image:linear-gradient(160deg,rgba(170,140,240,.15),
+  rgba(120,100,230,.09) 55%,rgba(170,140,240,.13))!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{
+text-shadow:0 1px 4px rgba(8,2,36,.55)!important}}
+/* 320 short: Players/Chat bottom cut nahi, poora fold budget me */
+@media(max-width:380px) and (orientation:portrait) and (max-height:640px){
+body.in-lobby #screen-game{
+padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;
+scroll-padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;
+gap:4px!important}
+body.in-lobby #screen-game .game-top{padding:3px 6px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-panel{
+padding:6px!important}
+body.in-lobby #lobbyPanel{gap:2px!important;padding:5px!important;
+padding-bottom:6px!important}
+body.in-lobby #lobbyPanel .lobby-head h2{
+font-size:16px!important;line-height:1.1!important}
+body.in-lobby #lobbyPanel #copyInviteBtn{
+height:32px!important;min-height:32px!important}
+body.in-lobby #lobbyPanel .settings-grid{
+column-gap:10px!important;row-gap:6px!important}
+body.in-lobby #lobbyPanel .settings-grid>label{gap:2px!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:30px!important;height:30px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary{
+min-height:30px!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+position:static!important;padding:4px!important;gap:2px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+min-height:36px!important;height:36px!important;max-height:36px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+row-gap:6px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:106px!important;min-height:106px!important;max-height:106px!important;
+padding:7px!important;box-sizing:border-box!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .panel-title{
+font-size:11px!important;line-height:1.15!important;margin:0 0 2px!important}
+body.in-lobby #screen-game .chat-panel .guess-form{margin-top:5px!important}}
