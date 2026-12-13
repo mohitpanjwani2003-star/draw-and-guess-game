@@ -15220,3 +15220,13 @@ display:none!important;width:0!important;height:0!important}
 body:has(#qpCancelBtn:not(.hidden)) #screen-home .home-dock,
 body:has(#qpCancelBtn:not(.hidden)) #screen-home .hs-create,
 body:has(#qpCancelBtn:not(.hidden)) #screen-home .hs-join{visibility:hidden!important}
+
+/* BUILD752 BUILD751 hiding se baked orange/blue artwork dikhne laga —
+   hide wapas lo, Cancel pill bottom-center se top-right (profile chip
+   search me pehle se hidden, jagah khali) taaki Create/Join/dock/logo
+   kisi par overlap na ho. Logic/Guess untouched. */
+body:has(#qpCancelBtn:not(.hidden)) #screen-home .home-dock,
+body:has(#qpCancelBtn:not(.hidden)) #screen-home .hs-create,
+body:has(#qpCancelBtn:not(.hidden)) #screen-home .hs-join{visibility:visible!important}
+body .qp-cancel{left:auto!important;right:calc(12px + env(safe-area-inset-right))!important;
+top:calc(12px + env(safe-area-inset-top))!important;bottom:auto!important;transform:none!important}
