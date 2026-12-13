@@ -15091,3 +15091,24 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important;color:#fff!important}
 body.on-home:not(:has(.home-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .site-links{
 bottom:calc(2px + env(safe-area-inset-bottom))!important;
 padding:3px 10px!important;font-size:11px!important;line-height:1.25!important}}
+
+/* BUILD742 checker741: slider thumb pink gradient + checkbox pink
+   accent bache the (accent-color se thumb nahi badla), title band
+   ID specificity se pakka hatao, footer pill aur patla taaki
+   Create/Join ke neeche kinare se bilkul alag rahe. Logic/Invite/
+   Options size/Guess untouched. */
+body input[type="range"]::-webkit-slider-thumb{
+background:linear-gradient(180deg,#c084fc,#7c3aed)!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 4px 0 #4c1d95!important}
+body input[type="range"]::-moz-range-thumb{
+background:linear-gradient(180deg,#c084fc,#7c3aed)!important;border:0!important}
+body input[type="checkbox"]{accent-color:#7c3aed!important}
+body #howtoCard .popup-title,body #recordPanel .popup-title,
+body #playPanel .popup-title,body #screen-settings .card h2{
+background:transparent!important;background-color:transparent!important;
+background-image:none!important;border:0!important;box-shadow:none!important;
+color:#4c1d95!important;text-shadow:none!important}
+@media(min-width:701px){
+body.on-home:not(:has(.home-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .site-links{
+bottom:calc(1px + env(safe-area-inset-bottom))!important;
+padding:2px 8px!important;font-size:10.5px!important;line-height:1.2!important}}
