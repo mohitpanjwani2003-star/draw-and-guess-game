@@ -9239,3 +9239,14 @@ right:calc(max(12px,(100vw - 1400px)/2 + 20px))!important}}
 @media(min-width:701px) and (pointer:fine){
 .guess-form.kb-float{position:static!important;width:auto!important;
 left:auto!important;right:auto!important;bottom:auto!important}}
+
+/* BUILD615 Edit Profile Cancel/Save desktop par band/save nahi hota tha:
+   nameInput autofocus par .modal:has(input:focus) card ko top par le
+   jata tha, Cancel par pointerdown se input blur hote hi card centre
+   par shift ho jata tha, pointerup dusri jagah padta tha aur click
+   Cancel par fire hi nahi hota tha (X backdrop click se band ho jata
+   tha). Desktop (fine pointer, keyboard shrink nahi) par card centre
+   hi rakho — koi shift nahi, Cancel/Save/X teeno click pakdein.
+   Phone coarse-pointer keyboard behaviour untouched. Glass/Guess same. */
+@media(pointer:fine){
+#identityModal:has(input:focus){place-items:center!important}}
