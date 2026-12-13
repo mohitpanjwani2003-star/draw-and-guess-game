@@ -14044,3 +14044,73 @@ body #lobbyPanel .lobby-head h2{color:#fde68a!important;font-size:clamp(26px,4.6
 body .guess-form::before{display:none!important}
 body .timer-box{padding:6px 16px!important}
 body #backBtn,body #copyRoomLinkBtn{padding:8px 14px!important}}
+
+/* BUILD719 approved glasses + checker716 defects. Background
+   photo-art (text/7/circles/START art) hata kar clean purple
+   world; asli panels/buttons hi photo jaise chunky glossy.
+   Koi extra content nahi, logic/ek Invite/Options size same. */
+body.in-game-screen,body.in-game-screen.in-lobby{background:radial-gradient(ellipse 55% 24% at 6% 82%,rgba(216,180,254,.55),transparent 70%),radial-gradient(ellipse 50% 22% at 96% 70%,rgba(192,132,252,.5),transparent 70%),radial-gradient(ellipse 55% 24% at 90% 4%,rgba(255,95,210,.32),transparent 70%),linear-gradient(180deg,#5b21b6,#3b0a7a 55%,#2a0a5e)!important;background-attachment:fixed!important}
+body.on-home .site-links{display:none!important}
+body.on-home #profileChip{opacity:0!important;box-shadow:none!important}
+/* Glasses: Options/How/Record/Play/Choose/Summary/Winner/modals */
+body .home-popup,body .modal-card,body #screen-settings .card,body #overlay:not(.hidden){
+background:linear-gradient(180deg,rgba(221,214,254,.88),rgba(167,139,250,.82) 55%,rgba(124,58,237,.88))!important;
+border:3px solid rgba(245,208,254,.95)!important;border-radius:28px!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.75),inset 0 -14px 28px rgba(76,29,149,.35),0 8px 0 rgba(42,10,94,.9),0 24px 48px rgba(20,2,50,.55)!important;
+color:#fff!important;backdrop-filter:blur(14px) saturate(150%)!important;-webkit-backdrop-filter:blur(14px) saturate(150%)!important}
+body .popup-title,body #screen-settings .card h2,body .modal-card h3,body #overlay h2{
+color:#e9d5ff!important;font-weight:900!important;letter-spacing:.01em!important;
+text-shadow:0 2px 0 #7c3aed,0 4px 0 #b45309,0 7px 14px rgba(20,2,50,.5)!important}
+body .home-popup ol li,body .record-row,body #overlay .turn-points>div{
+background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.12))!important;
+border:2px solid rgba(245,208,254,.75)!important;border-radius:18px!important;
+box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 rgba(42,10,94,.55)!important;color:#fff!important}
+body #optionsDone{background:linear-gradient(180deg,#ff7ad9,#ec4899 55%,#be185d)!important;color:#fff!important;border-radius:20px!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.65),inset 0 0 0 3px rgba(255,214,245,.8),0 6px 0 #831843!important}
+body #howtoCard .small-btn,body .word-choices button,body #overlay .victory-actions button{
+background:linear-gradient(180deg,#c084fc,#9333ea 55%,#6d28c9)!important;color:#fff!important;
+border-radius:999px!important;border:3px solid rgba(245,208,254,.9)!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 6px 0 #4c1d95!important;font-weight:900!important}
+body #overlay .victory-actions #victoryAgainBtn{background:linear-gradient(180deg,#fde68a,#f59e0b 55%,#d97706)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 6px 0 #92400e!important}
+body #overlay .victory-actions #victoryHomeBtn{background:linear-gradient(180deg,#38bdf8,#0284c7 55%,#075985)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 6px 0 #0c4a6e!important}
+body #overlay .turn-points .plus{background:#22c55e!important;color:#fff!important;border-radius:999px!important;padding:2px 10px!important;flex:none!important}
+body .popup-close,body .wood-x,body .modal-x{background:linear-gradient(180deg,#c084fc,#9333ea)!important;color:#fff!important;border:3px solid rgba(245,208,254,.9)!important;border-radius:50%!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.65),0 4px 0 #4c1d95!important}
+body #screen-settings label,body .modal-card label{color:#fff!important;font-weight:900!important;text-shadow:0 2px 0 rgba(76,29,149,.65)!important}
+body #screen-settings input[type="text"],body #screen-settings #settingsNameInput,body .modal-card input{background:linear-gradient(180deg,#ede9fe,#ddd6fe)!important;color:#2a0a5e!important;border-radius:16px!important}
+body #screen-settings input[type="range"]{accent-color:#ec4899!important}
+/* Asli gold START, koi art button nahi */
+body.in-lobby #lobbyPanel #startGameBtn,body #startGameBtn{
+background:linear-gradient(180deg,#fef08a,#facc15 45%,#f59e0b 75%,#d97706)!important;color:#fff!important;
+text-transform:uppercase!important;font-weight:900!important;letter-spacing:.03em!important;
+border:3px solid rgba(255,247,214,.95)!important;border-radius:22px!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.8),0 7px 0 #92400e,0 16px 30px rgba(20,2,50,.45)!important;
+width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+/* Ek hi timer, word saaf, labels poore */
+body .timer-box{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;line-height:1!important;flex:none!important}
+body .hint-box{background:linear-gradient(180deg,rgba(76,29,149,.96),rgba(42,10,94,.97))!important;border:3px solid rgba(221,180,255,.9)!important;border-radius:20px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 5px 0 #2a0a5e!important;padding:6px 14px!important;min-width:0!important}
+body .hint-text{color:#fde68a!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important}
+body .palette{width:100%!important;overflow:visible!important}
+body .palette::before{width:100%!important;flex:1 1 100%!important;order:-1!important}
+body .toolbar,body .canvas-panel,body .players-panel,body .chat-panel{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+body .canvas-wrap{overflow:hidden!important}
+body #board{display:block!important;margin-inline:auto!important}
+/* Player name/badge/Ready andar, cut nahi */
+body .player-row{display:flex!important;align-items:center!important;gap:7px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;padding:7px 8px!important}
+body .player-row .p-info{flex:1 1 auto!important;min-width:0!important}
+body .player-row .p-name{display:flex!important;align-items:center!important;gap:4px!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important}
+body .player-row .p-name-text{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body .player-row .you-tag,body .player-row .host-crown,body .player-row .p-badges{flex:none!important;white-space:nowrap!important}
+body .player-row .p-score{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* Guess/SEND poora */
+body .guess-form{min-width:0!important;overflow:hidden!important}
+body .guess-form::before{flex:none!important;font-size:13px!important}
+body .guess-form input{flex:1 1 0!important}
+body .guess-form button[type="submit"]{flex:0 0 auto!important;min-width:84px!important;white-space:nowrap!important;overflow:visible!important}
+@media(max-width:700px){
+body .player-row{gap:5px!important;padding:6px!important}
+body .panel-title{letter-spacing:0!important}
+body .guess-form button[type="submit"]{min-width:76px!important;padding-inline:12px!important}
+body #lobbyPanel .lobby-head{flex-wrap:wrap!important;gap:6px!important}
+body .lobby-share-row>*{max-width:100%!important}}
+@media(min-width:1024px){
+body #screen-game .game-grid{grid-template-columns:minmax(210px,270px) minmax(0,1fr) minmax(270px,350px)!important}
+body .canvas-panel{overflow:hidden!important}}
