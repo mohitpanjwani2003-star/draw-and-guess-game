@@ -13787,3 +13787,35 @@ body input[type="checkbox"]{accent-color:#e91eab!important;
 width:22px!important;height:22px!important;box-shadow:none!important}
 @media(prefers-reduced-motion:reduce){
 body button{transition:none!important}}
+
+/* BUILD714 checker game-flow: DRAW THIS label word ke peeche clip,
+   host/(You) player row me naam avatar ke neeche wrap, rows uneven.
+   Root: hint-box fixed height + badi hint-text line-height label ko
+   kaat ti thi; player-row flex-wrap/p-info min-width naam ko neeche
+   dhakel ta tha. Fix final cascade: hint label+word dono poori line,
+   row hamesha ek line rank/avatar/naam/points, naam ellipsis,
+   (You)/crown naam ke side. Theme/Guess/Options size/ek Invite
+   untouched. */
+body #screen-game .hint-box{display:flex!important;flex-direction:column!important;
+align-items:center!important;justify-content:center!important;gap:1px!important;
+height:auto!important;min-height:48px!important;overflow:visible!important}
+body #screen-game .hint-label{display:block!important;flex:none!important;
+line-height:1.25!important;white-space:nowrap!important;overflow:visible!important}
+body #screen-game .hint-text{flex:none!important;line-height:1.2!important;
+overflow:visible!important}
+@media(max-width:700px) and (orientation:portrait){
+body #screen-game .hint-box{min-height:40px!important}}
+body #screen-game .players-list .player-row{flex-wrap:nowrap!important;
+align-items:center!important}
+body #screen-game .players-list .p-info{min-width:0!important;flex:1 1 auto!important;
+overflow:hidden!important}
+body #screen-game .players-list .p-name{display:flex!important;flex-wrap:nowrap!important;
+align-items:center!important;gap:4px!important;min-width:0!important;
+max-width:100%!important;white-space:nowrap!important;overflow:hidden!important}
+body #screen-game .players-list .p-name-text{flex:0 1 auto!important;min-width:0!important;
+overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+body #screen-game .players-list .you-tag,
+body #screen-game .players-list .host-crown{flex:none!important;white-space:nowrap!important}
+body #screen-game .players-list .p-avatar,
+body #screen-game .players-list .p-rank,
+body #screen-game .players-list .p-badges{flex:none!important}
