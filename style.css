@@ -14910,3 +14910,35 @@ scroll-margin-bottom:calc(176px + env(safe-area-inset-bottom))!important}}
    (#musicBtn toggle) active. Logic/ek Invite/Options size/
    Guess untouched. */
 #screen-home .hs-music{pointer-events:none!important}
+
+/* BUILD729 checker728 timer: TIME label + clock + number
+   vertical stack gold pill jaisa lamba tha. Mohit order:
+   timer no glass, Round chota timer ke neeche. Ab timer
+   plain row (clock + number), safed, koi pill/glass nahi,
+   TIME label band, Round chota safed neeche hi.
+   Logic/ek Invite/Options size/Guess untouched. */
+body.in-game-screen #screen-game .timer-box{
+display:flex!important;flex-direction:row!important;
+align-items:center!important;justify-content:flex-start!important;
+gap:6px!important;background:transparent!important;
+background-image:none!important;border:0!important;
+border-radius:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+color:#fff!important;text-shadow:0 2px 0 rgba(42,10,94,.6)!important;
+font-size:22px!important;line-height:1.1!important;
+padding:2px 4px!important;min-width:0!important}
+body.in-game-screen #screen-game .timer-box::before{
+content:none!important;display:none!important}
+body.in-game-screen #screen-game .timer-box strong{
+color:#fff!important}
+body.in-game-screen #screen-game .round-box{
+background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+color:rgba(255,255,255,.85)!important;
+text-shadow:0 1px 0 rgba(42,10,94,.6)!important;
+font-size:11px!important;line-height:1.15!important;
+padding:0 4px!important}
+@media(max-width:700px) and (orientation:portrait){
+body.in-game-screen #screen-game .timer-box{font-size:18px!important}
+body.in-game-screen #screen-game .round-box{font-size:10px!important}}
