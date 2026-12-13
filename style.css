@@ -10208,3 +10208,33 @@ width:auto!important;max-width:100%!important;margin:2px 0 0!important;
 padding:8px 10px!important;line-height:1.45!important;
 white-space:normal!important;overflow-wrap:anywhere!important;
 box-sizing:border-box!important;transform:none!important}
+
+/* BUILD647 Mohit: menu andar glass purple theme, blue galat. Puri
+   website ek same purple glass20 blur40, blue glass kahin nahi.
+   Primary gradient bhi blue-purple se sirf purple. Colour toolbar
+   ke rang (swatch) waisi hi, Good green/Bad red/danger red semantic
+   waisa hi. Lobby/join/QP/5min single-player delete/toolbar glass/
+   tags clean sab waisa hi, Options size untouched, Play/How/Record
+   previous, ek Back Resume, ek Invite. */
+.menu-btn.play,.big-btn.blue,.big-btn.green,.menu-btn.green,
+#optionsDone,#screen-settings .card #optionsDone,#joinRoomBtn,
+#copyInviteBtn,body.in-lobby #startGameBtn,#startGameBtn,
+#saveUsernameBtn,#overlay .big-btn,.guess-form button[type=submit]{
+background:linear-gradient(145deg,rgba(132,92,232,.74),rgba(88,60,180,.70))!important;
+background-image:linear-gradient(145deg,rgba(132,92,232,.74),rgba(88,60,180,.70))!important;
+border:1px solid rgba(255,255,255,.42)!important;color:#fff!important}
+#menuDrawer,.menu-drawer,.home-popup,.play-panel,.modal-card{
+background-color:rgba(88,60,180,.20)!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important}
+#menuDrawer .menu-btn,.menu-drawer .menu-btn,
+.home-popup .menu-btn,.home-popup .big-btn:not(.blue):not(.green),
+.play-panel .menu-btn,.modal-card .menu-btn{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.42)!important;color:#fff!important}
+.glass-select-option:hover,.glass-select-option.sel{
+background:rgba(120,84,220,.45)!important}
+#screen-game #toolbar .tool-btn.active{
+background:rgba(120,84,220,.55)!important;background-image:none!important}
