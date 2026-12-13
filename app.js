@@ -3135,6 +3135,7 @@ function refreshWords(p){
 }
 let _choosingWaitTries=0,_choosingWaitTimer=null,_skipReconnectWait=false,_migrationPendingUntil=0; /* BUILD 284; 364 migration ke baad guessers reconnect ho rahe hon to drawer ka choose turn na mare */
 function startChoosing(keepRefresh){ /* BUILD 364 choosing-repair me drawer ko dusra free refresh nahi */
+  const _prevDrawerId=state?state.drawerId:null; /* BUILD 633 repair me drawer badle to purane drawer ka used Refresh naye drawer ko inherit na ho */
   if(state&&state._creatorReclaiming)return; /* audit: reclaim freeze me reconnect-wait timer turn aage badha deta tha, creator promote par snapshot rollback */
   /* BUILD 261: beech game me sirf 1 player bacha (host/drawer leave, room
      PTH5U) to podium/winner NAHI — chala gaya player winner ban jata tha.
@@ -3171,7 +3172,7 @@ function startChoosing(keepRefresh){ /* BUILD 364 choosing-repair me drawer ko d
   state.turnSeq=(state.turnSeq||0)+1;clearTimeout(state._allGuessedTimer);state._allGuessedTimer=null;state._allGuessedDeadline=null; /* BUILD 312 har turn ki alag pehchan; audit: purane turn ka grace deadline naye turn ka arm rokta tha */
   state.phase='choosing';state.word=null;state.guessed=[];state._turnGuesserTotal=state.players.filter(pl=>pl.id!==state.drawerId&&pl.connected!==false).length; /* BUILD 418 drawer fraction denominator turn-start par freeze — bina guess disconnect/leave wale denominator se gayab hokar drawer points inflate karte the */state.turnPoints={};state._tpNames={};state._tpAvatars={};state._tpSettled={};state.revealed=[];state.rated={}; /* BUILD 324 */
   state.usedWords=state.usedWords||[];
-  state.wordRefreshUsed=keepRefresh?!!state.wordRefreshUsed:false;
+  state.wordRefreshUsed=(keepRefresh&&_prevDrawerId&&_prevDrawerId===state.drawerId)?!!state.wordRefreshUsed:false; /* BUILD 633 Refresh per-drawer hai, per-turn nahi */
   state.choices=pickWordChoices([]);
   state.endsAt=Date.now()+15000;state.timeLeft=15;
   const drawer=playerById(state.drawerId);
