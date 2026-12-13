@@ -7750,3 +7750,114 @@ body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden))
 padding:max(calc(6px
 + clamp(0px,calc((100vw - 700px)*.04),4px)),
 calc(10px - (100svh - 640px)*.05))!important}}
+
+/* Layout audit definite fixes (parent bump karega; actual-element
+   cascade audit coarse+fine pointer, threshold 0.9px, boundary
+   pairs portrait+landscape, sab interpolating/shrink ramps,
+   endpoints asal values):
+   1) Joining screen gap landscape W701-800/H<=560 island 8 tha,
+      W700/W801 par 6 aur H561 par ramp 6.02 — BUILD585 general
+      gap ramp joining ke asal 6 ko hara raha tha. Asal 6 wapas.
+   2) Lobby settings-grid gap portrait W701 par 6.01 uchhalta tha
+      (W700 par H701 me 4.05, H720 me 5, H750+ me 6). W700 wale
+      asal start se W800 ke 7 tak ramp, H750+ par purana formula
+      hi banta hai.
+   3) Glass-select padding-inline portrait W701 par 4.8->6 jump
+      (H720; H700 par 4->6). W700 wale asal start se 6 tak ramp.
+   4) Glass-select padding-inline landscape blend H699 par
+      6.99/7.98, H700 par seedha 6/6 girta tha (W701). Blend
+      H641 par asal, H700 tak dheere-dheere 6 par fade (shrink).
+   5) Game-top padding-inline portrait H749 par 9.68 (W742),
+      H750 par 8.02 dip, phir H850 par wapas 9.68; W800->801
+      par H801 me 10.06->12 jump bhi tha. H700/H850 asal
+      endpoints ke beech V-fade ramp + W801-900 portrait ramp
+      12 tak, kahin current se bada nahi.
+   6) Lobby panel row-gap landscape H750+ par 7 tha jabki
+      column-gap ramp 5.98 (W766/H750) aur portrait row-gap
+      bhi wahi ramp — row-gap ramp H750+ tak extend, row=column.
+   7) Players-panel padding-inline W430/H400 par 7, W431 par
+      blend formula se 5.88 dip (lobby 6->5.26). Blend diagonal
+      formula W<=430 landscape tak extend (shrink), square par
+      4 se continuous, W431 par asal blend value.
+   8) Custom-words summary font portrait W701/H701 par 12->11.05
+      dip, W800 par 14. Asal endpoints 12->14 seedha ramp.
+   9) Game-top padding-block W<=380/H850 par 7.02, H851 par
+      seedha 6 girta tha. H851-900 fade 7->6.
+   Glass purple 20% + blur40 same, Guess bar bilkul untouched,
+   Players/Chat auto height untouched, avatar/brush circle same,
+   toolbar order waisa hi, dropdown opaque exception waisa hi. */
+/* 1) joining gap landscape island asal 6 */
+@media(orientation:landscape) and (min-width:701px)
+and (max-width:800px) and (max-height:560px){
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)){
+gap:6px!important}}
+/* 2) settings-grid gap portrait W701-800 */
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px) and (min-height:701px){
+#lobbyPanel .settings-grid{
+--sg:clamp(4px,calc(4px + (100svh - 700px)*.05),6px);
+gap:calc(var(--sg) + (7px - var(--sg))
+*((100vw - 700px)/100px))!important}}
+/* 3) glass-select padding-inline portrait W701-800 */
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px) and (min-height:700px)
+and (max-height:750px){
+#lobbyPanel .glass-select-btn{
+--gs0:calc(4px + 2px*clamp(0,calc((100svh - 700px)/50px),1));
+padding-inline:calc(var(--gs0) + (6px - var(--gs0))
+*((100vw - 700px)/100px))!important}}
+/* 4) glass-select padding-inline landscape blend H700 fade */
+@media(orientation:landscape) and (min-width:601px)
+and (max-width:800px) and (min-height:641px)
+and (max-height:699px){
+#lobbyPanel .glass-select-btn{
+--gsf:calc(clamp(0,calc((800px - 100vw)/100px),1)
+*clamp(0,calc((100vw - 100svh + 50px)/50px),1)
+*clamp(0,calc((700px - 100svh)/59px),1));
+padding-left:calc(6px + 1px*var(--gsf))!important;
+padding-right:calc(6px + 2px*var(--gsf))!important}}
+/* 5a) game-top padding-inline portrait V-fade W701-800 */
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px) and (min-height:700px)
+and (max-height:850px){
+#screen-game .game-top{
+--gtf:max(clamp(0,calc((750px - 100svh)/50px),1),
+clamp(0,calc((100svh - 750px)/100px),1));
+padding-inline:calc(8px + 4px*((100vw - 700px)/100px)
+*var(--gtf))!important}}
+/* 5b) game-top padding-inline portrait W801-900 ramp */
+@media(orientation:portrait) and (min-width:801px)
+and (max-width:900px) and (max-height:850px){
+#screen-game .game-top{
+--gtf:clamp(0,calc((100svh - 750px)/100px),1);
+--gt0:calc(8px + 4px*var(--gtf));
+padding-inline:calc(var(--gt0) + (12px - var(--gt0))
+*((100vw - 800px)/100px))!important}}
+/* 6) lobby panel row-gap ramp H750+ extend (column jaisa) */
+@media(min-width:701px) and (max-width:800px)
+and (min-height:750px){
+#lobbyPanel{
+--lg:clamp(4px,calc(5px - (100svh - 680px)*.025),5px);
+row-gap:calc(var(--lg) + (7px - var(--lg))
+*((100vw - 700px)/100px))!important}}
+/* 7) players-panel padding-inline diagonal blend W<=430 */
+@media(orientation:landscape) and (max-width:430px){
+body:not(.in-lobby) #screen-game .players-panel{
+padding-inline:calc(4px + 3px
+*clamp(0,calc((100vw - 100svh)/50px),1))!important}
+body.in-lobby #screen-game .players-panel{
+padding-inline:calc(4px + 2px
+*clamp(0,calc((100vw - 100svh)/50px),1))!important}}
+/* 8) custom-words summary font portrait dip ramp */
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px) and (min-height:701px)
+and (max-height:749px){
+#lobbyPanel .settings-grid .custom-words summary{
+font-size:calc(12px + 2px*((100vw - 700px)/100px))!important}}
+/* 9) game-top padding-block fold tall fade H851-900 */
+@media(orientation:portrait) and (max-width:380px)
+and (min-height:851px) and (max-height:900px){
+body:not(.in-lobby) #screen-game .game-top{
+padding-block:calc(7px - 1px*((100svh - 850px)/50px))!important}}
+
+/* BUILD592 layout audit definite fixes: joining gap island, lobby settings-grid gap + glass-select padding-inline portrait ramps, glass-select landscape blend top edge, game-top padding-inline dip/W801, lobby panel row-gap landscape, players-panel padding diagonal, custom-words summary font dip, game-top padding-block fold; glass20 blur40 Guess untouched */
