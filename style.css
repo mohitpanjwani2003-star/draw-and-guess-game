@@ -14942,3 +14942,15 @@ padding:0 4px!important}
 @media(max-width:700px) and (orientation:portrait){
 body.in-game-screen #screen-game .timer-box{font-size:18px!important}
 body.in-game-screen #screen-game .round-box{font-size:10px!important}}
+
+/* BUILD730 checker729 lobby Start: short-height desktop
+   (1365x647) par Start fold ke neeche tha, scroll karna
+   padta tha. Mohit order: Start one frame me. Lobby-actions
+   sticky bottom pakka — settings scroll hon, Start hamesha
+   dikhe. Same purple theme, logic/Invite/Options/Guess
+   untouched. */
+@media(min-width:701px) and (max-height:760px){
+body.in-lobby #lobbyPanel .lobby-actions{
+position:sticky!important;bottom:0!important;z-index:6!important;
+margin-top:auto!important}
+body.in-lobby #lobbyPanel{scroll-padding-bottom:84px!important}}
