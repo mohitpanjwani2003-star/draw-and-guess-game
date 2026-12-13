@@ -6027,7 +6027,7 @@ function renderState(s){
   const sorted=s.players.filter(p=>p.connected!==false).slice().sort((a,b)=>effScore(b)-effScore(a));
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=i+1}); /* BUILD 415 tie par dono #1 dikhte the (live test) — Mohit: #1,#2,#3 sequence */
   const ul=$('playersList');
-  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.deafened,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style,p.likes||0,p.dislikes||0])) /* BUILD 401 like count sync */+s.drawerId+s.guessed.join(',')+s.phase+myId+(isMirrorTab?'m':''); /* BUILD495 (You) stale band */
+  const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.deafened,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style,p.likes||0,p.dislikes||0])) /* BUILD 401 like count sync */+s.drawerId+s.guessed.join(',')+s.phase+myId+(isMirrorTab?'m':'')+(isHost?'h':''); /* BUILD495/749 (You) stale band */
   if(renderState._psig===sig){/* keep bubbles */}
   else{renderState._psig=sig;
   /* BUILD 293: lobby/naya game par purane rank arrows carry hote the */
@@ -6041,11 +6041,12 @@ function renderState(s){
     _newIdx[p.id]=rankOf[p.id]; /* BUILD 306 arrow rank-change se, index se nahi — tie par #1 ko bhi ▼ dikhta tha */
     const _delta=(_prevIdx[p.id]==null)?0:(_prevIdx[p.id]-rankOf[p.id]);
     const li=document.createElement('li');
-    li.className='player-row'+(p.id===myId?' me':'')+(s.guessed.includes(p.id)?' guessed':'')+(p.connected===false?' disconnected':'');
+    const _isMe=p.id===myId||((isHost||isMirrorTab)&&p.host); /* BUILD749 duplicate-tab join/leave ke baad host row par (You) gayab ho jata tha (myId drift); host/mirror tab me host row khud hi hai, guest ke liye isHost/isMirrorTab dono false — galat (You) nahi lagega */
+    li.className='player-row'+(_isMe?' me':'')+(s.guessed.includes(p.id)?' guessed':'')+(p.connected===false?' disconnected':'');
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar,0,false,p.id)}</span>
-      <span class="p-info"><span class="p-name" title="${esc(p.name)}"><span class="p-name-text">${esc(p.name)}</span>${p.id===myId?'<span class="you-tag">(You)</span>':''}${p.host?'<span class="host-crown" title="Host" aria-label="Host">👑</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' <span class="p-likes">· 👍'+(p.likes||0)+' 👎'+(p.dislikes||0)+'</span>':''}</span></span>
+      <span class="p-info"><span class="p-name" title="${esc(p.name)}"><span class="p-name-text">${esc(p.name)}</span>${_isMe?'<span class="you-tag">(You)</span>':''}${p.host?'<span class="host-crown" title="Host" aria-label="Host">👑</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' <span class="p-likes">· 👍'+(p.likes||0)+' 👎'+(p.dislikes||0)+'</span>':''}</span></span>
       <span class="p-badges">${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.deafened?'<span class="mic-badge" title="Deafened">'+HEADPHONE_SVG_OFF+'</span>':''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
     li.onclick=()=>{try{const _f=560+i*37; /* BUILD 416 har row pakka alag note (hash collision) */ /* BUILD 313 rank-based: tied players ek sound, rank badle to sound badle */beep(_f,.07,'sine',0,.45);beep(_f*1.33,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 309 har player row alag */ /* BUILD 277: player-row click sound */
