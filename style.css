@@ -10895,3 +10895,25 @@ width:20px!important;height:20px!important;flex:none!important;margin:0!importan
 #screen-settings .card label:has(>input[type="range"]){gap:8px!important;min-height:32px!important}
 #screen-settings .check-pair{gap:6px!important}
 #screen-settings .check-pair .check-row{font-size:12px!important;min-height:32px!important;padding:3px 4px!important}}
+
+/* BUILD666 Mohit extra: Profile label faltu hata diya, sirf
+   username. Home/lobby pehle jaisi dash-dash shape hatao —
+   texture/dash border nahi, solid clean border. BUILD665
+   Options scroll nahi Music/Sound slider ek line Mute/Voice
+   compact, avatar centre Done, Options size untouched,
+   Invite solid modal code, Game Room upar crown, Guess untouched. */
+#screen-settings .profile-heading{display:none!important}
+.card.hero,.home-popup,#lobbyPanel,
+#screen-game .players-panel,#screen-game .chat-panel{
+background-image:none!important;border-style:solid!important;
+border-image:none!important;outline:none!important}
+.card.hero,.home-popup{
+border:1px solid rgba(255,255,255,.42)!important}
+body.in-lobby #lobbyPanel{
+border:1px solid rgba(255,255,255,.35)!important;border-radius:20px!important}
+#screen-home button,#screen-home .dock-btn,
+body.in-lobby #lobbyPanel button,
+body.in-lobby #lobbyPanel .glass-select-btn,
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+border-style:solid!important;outline:none!important}
