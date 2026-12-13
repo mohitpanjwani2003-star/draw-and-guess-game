@@ -3609,6 +3609,7 @@ setInterval(()=>{
   if(!inRoom||intentionalLeave)return;
   if(roomConfirmed&&roomCode&&!isMirrorTab)saveActiveRoomSession(isHost); /* BUILD628 mirror shared session me host flag flip na kare */ /* BUILD 427 2h lobby wait ke baad refresh home na gire */
   if(isHost){
+    if(roomConfirmed&&!mqttHostClients.length)startMqttHost(); /* BUILD636 MQTT lib load fail par host clients khaali reh jate the aur kuch dobara start nahi karta tha — Quick Play solo public room network wapas aane par bhi kabhi announce nahi hota tha; roomConfirmed guard create-probe ke dauraan duplicate host rokta hai */
     publishHostHeartbeat();
     if(peer&&!peer.disconnected&&roomConfirmed)setConnStatus('');
     Object.entries(guestConns).forEach(([id,conn])=>{
