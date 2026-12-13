@@ -2993,7 +2993,8 @@ function sendSecretToHolders(){
   secretMirrorConns.forEach(c=>{const m=secretPayload();if(m){const _h=state.players.find(x=>x.host);if(_h)secretEverKeys.add(_h.friendCode||_h.id);try{c.send(m)}catch(e){}}}); /* BUILD517 mirror holder ever-secret har turn refresh, primary tab leak band */
   _sendingSecretHolders=false;if(secretEverKeys.size!==_everBefore&&isHost)broadcastState(); /* BUILD522 ever-key backup turant fresh */
 }
-function validateCustomWords(raw,customOnly){
+function validateCustomWords(raw,customOnly,gameMode){
+  if(!customOnly&&gameMode&&gameMode!=='Hard')return{words:[],error:''}; /* BUILD638 Easy/Medium me custom words use hi nahi hote, purana/invalid text Start block na kare */
   raw=String(raw||'');
   if(raw.length>20000)return{words:[],error:'Custom words are too long: 20000 characters maximum.'};
   if(!raw.trim())return customOnly?{words:[],error:'Add at least 10 custom words, or untick "Use custom words only".'}:{words:[],error:''};
@@ -3040,12 +3041,12 @@ function applySettingsToUI(s){
       document.querySelectorAll('#hostSettings select').forEach(sel=>sel.dispatchEvent(new Event('glass-sync')));
       toast('Player limit cannot be below '+_clamp+' — that many players are already in the room')} /* BUILD 335 5/2 lobby na bane */
     saveRoomSettings();
-    showCustomWordsError(validateCustomWords(state.settings.customWords,state.settings.customOnly).error);
+    showCustomWordsError(validateCustomWords(state.settings.customWords,state.settings.customOnly,state.settings.gameMode).error);
     broadcastState();publishPublicRoom(); /* BUILD 409 announce stale na rahe */
   }
 }));
 $('setCustomWords').addEventListener('input',e=>{
-  showCustomWordsError(validateCustomWords(e.target.value,$('setCustomOnly').checked).error);
+  showCustomWordsError(validateCustomWords(e.target.value,$('setCustomOnly').checked,$('setGameMode').value).error);
   if(isHost&&state&&state.phase==='lobby'&&!state._creatorReclaiming){state.settings.customWords=e.target.value; /* BUILD487 reclaim snapshot rollback band */saveRoomSettings();clearTimeout(window._cwBc);window._cwBc=setTimeout(()=>{if(isHost&&state)broadcastState()},800)} /* BUILD 467/472 */
 });
 $('startGameBtn').onclick=()=>{
@@ -3056,9 +3057,9 @@ $('startGameBtn').onclick=()=>{
   if(state.phase!=='lobby'&&state.phase!=='podium'){toast('Game is already running');return}
   if(state.players.filter(p=>p.connected!==false).length<2){ /* BUILD 408: 407 ka order/score filter fresh lobby me count 0 kar deta tha, game start hi nahi hota tha; solo-winner pool showPodium me alag se filtered hai */toast('At least 2 players needed — share the link!');return}
   state.settings=readSettingsFromUI();saveRoomSettings();
-  const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly);
+  const customCheck=validateCustomWords(state.settings.customWords,state.settings.customOnly,state.settings.gameMode);
   showCustomWordsError(customCheck.error);
-  if(customCheck.error){toast(customCheck.error);$('lobbyStatus').textContent=customCheck.error;broadcastState();return}
+  if(customCheck.error){toast(customCheck.error);broadcastState();$('lobbyStatus').textContent=customCheck.error;return} /* BUILD638 broadcast render status overwrite karta tha, error uske baad likho */
   const _connPlayers=state.players.filter(p=>p.connected!==false);if(_connPlayers.length>state.settings.maxPlayers&&!(_connPlayers.length===state.settings.maxPlayers+1&&state.creatorCode&&_connPlayers.some(p=>normalizeShortCode(p.friendCode)===normalizeShortCode(state.creatorCode)))){toast('Player limit is ' /* BUILD538 creator reclaim 9/8 Start band na ho */+state.settings.maxPlayers+' but '+_connPlayers.length+' players are in the room');return}
   state.players.forEach(p=>{p.score=0;p.wins=0;p.likes=0;p.dislikes=0});
   kickVotes={};state.drawnKeys=[];state.usedWords=[];state.choices=[];state.wordRefreshUsed=false;state.revealed=[];state.rated={};
@@ -4708,7 +4709,7 @@ board.addEventListener('pointermove',e=>{
   lastPt=pt;
   if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},33); /* BUILD 293: 62->30 seg/sec, dikhne me same */
 });
-function endStroke(e){if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){if(flushTimer){clearTimeout(flushTimer);flushTimer=null} /* BUILD 316 stale timer agle quick stroke ke segments na khaye */ if(canDraw())flushPts();pendingPts=[];drawing=false;_activePointerId=null}} /* BUILD 305 */
+function endStroke(e){if(e&&e.type==='pointerup'&&e.button)return; /* BUILD638 right/middle release left stroke na kaate (mouse pointerId same) */ if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){if(flushTimer){clearTimeout(flushTimer);flushTimer=null} /* BUILD 316 stale timer agle quick stroke ke segments na khaye */ if(canDraw())flushPts();pendingPts=[];drawing=false;_activePointerId=null}} /* BUILD 305 */
 board.addEventListener('pointerup',endStroke);
 board.addEventListener('pointercancel',endStroke);
 board.addEventListener('lostpointercapture',endStroke); /* BUILD 404 capture kho jaye to stroke atka na rahe */
