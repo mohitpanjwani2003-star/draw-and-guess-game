@@ -3380,7 +3380,7 @@ function handleGuess(p,text,replyConn){
   const _gSecret=_gNorm.replace(/^(the|a|an) /,'');const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gSecret)||['12345','6789'].includes(_gSecret.replace(/ /g,'')); /* BUILD478 */ /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
   if(_isSecret){const _sk=p.id+':'+((_gSecret.replace(/ /g,'')==='6789'||_gSecret==='six seven eight nine')?'6789':'12345'); /* BUILD487 spaced 6 7 8 9 alag cooldown */if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){sendTo(p.id,{type:'secret-cooldown',code:_sk.endsWith(':6789')?'6789':'12345'},replyConn) /* BUILD556 6789 cooldown 12345 pending na ultaye */;if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn)}return} /* BUILD555 functional ack hamesha, chat throttle */ /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
   const _exactEligible=_isExact&&state.phase==='drawing'&&p.id!==state.drawerId&&!state.guessed.includes(p.id)&&!(state.endsAt&&_now>=state.endsAt); /* BUILD 400 drawer/guessed exact spam cooldown bypass */
-  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible&&!_isSecret){_guessCooldown[p.id]=_now;if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏳ Please wait a moment…'}},replyConn)}return} /* BUILD554 */ /* BUILD 417 spam par private feedback, sahi guess hamesha bypass */
+  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible&&!_isSecret){/* BUILD640 drop par cooldown reset nahi — tez chat har 300ms par hamesha drop hota tha (starvation), cooldown sirf accepted message se */if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏳ Please wait a moment…'}},replyConn)}return} /* BUILD554 */ /* BUILD 417 spam par private feedback, sahi guess hamesha bypass */
   if(!_isSecret)_guessCooldown[p.id]=_now; /* BUILD 414 12345 ke turant baad wala guess chup-chaap drop hota tha */
   /* Secret reveal (Mohit): chat me exact '12345' (ya 'one two three four five')
      likhne wale ko SIRF usi ki screen par current word private dikhega.
@@ -5748,6 +5748,12 @@ async function bpAutoDraw(){
 
 document.addEventListener('keydown',e=>{
   if(e.repeat)return; /* BUILD 338 U/C hold par repeat undo/clear spam */
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key.toLowerCase()==='z'||e.key.toLowerCase()==='y')){ /* BUILD640 Ctrl+Z/Y dead the — drawer ke liye standard undo/redo, baaki Ctrl shortcuts browser ke */
+    if(currentScreen!=='game'||!canDraw()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+    if(document.querySelector('[aria-modal="true"]:not(.hidden)'))return;
+    e.preventDefault();
+    if(e.key.toLowerCase()==='y'||e.shiftKey)$('redoBtn').click();else $('undoBtn').click();
+    return}
   if(e.ctrlKey||e.metaKey||e.altKey)return; /* BUILD 287: Ctrl+C/F/U browser shortcut hai, canvas clear/fill/undo nahi */
   if(currentScreen!=='game'||!canDraw()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return; /* BUILD 400 Options me C/U canvas clear/undo karta tha */
   if(document.querySelector('[aria-modal="true"]:not(.hidden)'))return; /* BUILD 330 Pause/Profile khula ho to C se canvas peeche clear na ho */
