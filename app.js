@@ -842,7 +842,7 @@ function ensurePeer(cb,onFail){
     ()=>peerScriptPromise,v=>{peerScriptPromise=v},cb,onFail);
 }
 window.__peerReady=function(){};
-let createIntent=false;let _createReclaim=false;let _reclaimJoinPending=false;let _reclaimRoom=''; /* BUILD 336 Create dabane wala hi host */ /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
+let createIntent=false;let _createReclaim=false;let _reclaimJoinPending=false;let _reclaimRoom='';let _reclaimIntent=false;let _lastMirrorReclaimAt=0; /* BUILD628 visible/focused mirror tab active reclaim */ /* BUILD 336 Create dabane wala hi host */ /* BUILD 84: Create dabane wale ko joining/reconnecting UI kabhi nahi */
 function setConnStatus(text){
   if((createIntent||_createReclaim||(typeof isHost!=='undefined'&&isHost))&&/reconnect|connect ho|joining|checking/i.test(text||''))text=''; /* BUILD 357 host/creator ko reconnect-joining kabhi nahi */
   /* Game chal raha hai (host se haal me pong/state aaya) to backup
@@ -1520,7 +1520,7 @@ function createRoom(codeOverride,opts){
          par createIntent/ownRoom/force-takeover se dusre ki room ka host
          cheenna band; wahan normal guest join hoga (creatorCode asal me
          apna ho to host khud reclaim de dega). */
-      const _canReclaim=roomCode===roomCodeForUid(friendCode)||_wasOwnRoom;
+      const _canReclaim=(roomCode===roomCodeForUid(friendCode)||_wasOwnRoom)&&(!(opts&&opts.restore)||document.hasFocus()); /* BUILD628 hidden checker frame auto-restore par visible host na cheene; focus/gesture par mirror reclaim karega */
       _createReclaim=_canReclaim;_reclaimJoinPending=_canReclaim;_reclaimRoom=_canReclaim?roomCode:''; /* BUILD 336/337: sirf ye turant wala join reclaim kare, baad ke manual/QP join nahi */
       setRoomBusy(false);
       if(!_canReclaim){isHost=false;joinRoom(roomCode);return}
@@ -1874,10 +1874,10 @@ function onHostConnOpen(conn,first){
      Asli host hoga to pong/state se lastHostPong khud fresh hoga. */
   if(!hostLostSince&&!_loserIdle)lastHostPong=Date.now();
   setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!_createReclaim,legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!(_createReclaim||_reclaimIntent),legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab&&!_reclaimIntent /* BUILD628 active mirror reclaim mirror-flag ke peeche na atke */ /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   if(!_loserIdle)sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare; BUILD552 zinda winner ho to loser join nahi bhejega
-  saveActiveRoomSession(false);
+  if(!isMirrorTab)saveActiveRoomSession(false); /* BUILD628 mirror conn-open shared host session na bigade */
   if(first)$('lobbyStatus').textContent='Joining room…';
   /* Join confirm (host state) aane tak har 1.2s dobara bhejo (BUILD 75,
      pehle 3s — pehla join kho jaye to guest 3s khada rehta tha),
@@ -2074,7 +2074,7 @@ function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */const 
     if(_oldPeer)try{_oldPeer.destroy()}catch(e){}
   };
   if(_sentLeave)setTimeout(_closeOld,1900);else _closeOld(); /* BUILD 427 */
-  const was=inRoom;inRoom=false;isHost=false;isMirrorTab=false;state=null;actions=[];redoStack=[];
+  const was=inRoom;inRoom=false;isHost=false;isMirrorTab=false;_reclaimIntent=false;state=null;actions=[];redoStack=[]; /* BUILD628 stale reclaim intent dusri room me na jaye */
   secretRevealKeys.clear();secretEverKeys.clear();kickedKeys.clear(); /* BUILD513 */kickVotes={};hostBackup=null;_lastBackupHash='';pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 310 kick-ban/host-backup/6789 queue dusri room me leak */{const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')}
   roomConfirmed=false;clearTimeout(joinStateTimer);clearTimeout(hostOpenTimer);stopJoinProgress();
   /* BUILD 335 podium overlay body me fixed tha — Leave/Quit/kick par
@@ -3571,7 +3571,7 @@ function backToLobby(){
 setInterval(()=>{
   if(window.__dgTestMode)return; /* test mode: koi heartbeat/session save nahi */
   if(!inRoom||intentionalLeave)return;
-  if(roomConfirmed&&roomCode)saveActiveRoomSession(isHost); /* BUILD 427 2h lobby wait ke baad refresh home na gire */
+  if(roomConfirmed&&roomCode&&!isMirrorTab)saveActiveRoomSession(isHost); /* BUILD628 mirror shared session me host flag flip na kare */ /* BUILD 427 2h lobby wait ke baad refresh home na gire */
   if(isHost){
     publishHostHeartbeat();
     if(peer&&!peer.disconnected&&roomConfirmed)setConnStatus('');
@@ -3660,6 +3660,26 @@ document.addEventListener('visibilitychange',()=>{
     if(_staleBg&&hostConn&&hostConn.open&&hostConn._sendJoin)hostConn._sendJoin(true)}
   if(!isHost&&(!hostConn||!hostConn.open)){reconnectAttempts=0;scheduleGuestReconnect()}
 });
+/* BUILD628 checker resize/session: visible frame mirror ban jaye to
+   drawer toolbar gayab + lobby Start/settings disabled atke rehte the.
+   Jis tab/frame me user focus/gesture kare (ya focused resize ho),
+   wahi creator tab host reclaim kare; hidden frame chup rahe.
+   Host side pehle se createIntent par same-UID reclaim deta hai,
+   purana host mirror-demote ho jayega — split-brain nahi. */
+function _mirrorReclaim(){
+  if(!isMirrorTab||isHost||!inRoom||intentionalLeave||!state)return;
+  if(roomCode!==roomCodeForUid(friendCode)&&normalizeShortCode(state.creatorCode||'')!==normalizeShortCode(friendCode))return;
+  const _now=Date.now();if(_now-_lastMirrorReclaimAt<10000)return;_lastMirrorReclaimAt=_now;
+  _reclaimIntent=true;setTimeout(()=>{_reclaimIntent=false},15000);
+  const _conns=[hostConn,mqttGuestConn,peerGuestConn].filter((c,i,a)=>c&&c._sendJoin&&a.indexOf(c)===i);
+  if(_conns.length)_conns.forEach(c=>{try{c._sendJoin(true)}catch(e){}});
+  else if(typeof scheduleGuestReconnect==='function')scheduleGuestReconnect();
+}
+window.addEventListener('focus',_mirrorReclaim);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')_mirrorReclaim()});
+window.addEventListener('pointerdown',_mirrorReclaim,{capture:true,passive:true});
+window.addEventListener('keydown',_mirrorReclaim,{capture:true});
+{let _rzT=null;window.addEventListener('resize',()=>{clearTimeout(_rzT);_rzT=setTimeout(()=>{if(document.visibilityState==='visible'&&document.hasFocus())_mirrorReclaim()},500)})}
 window.addEventListener('online',()=>{
   if(!inRoom||intentionalLeave)return;
   if(peer&&peer.disconnected)try{peer.reconnect()}catch(e){}
@@ -3879,7 +3899,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
       if(isNumericUid(_g)&&_g!==friendCode)joinFriendCodeOverride=_g}catch(e){}}
   stopMigrationReconnect();clearTimeout(migrationTimer);migrationTimer=null;hostLostSince=0;_lastBackupHash=''; /* BUILD484 re-promote par backup resend */
   if(fullState)state=fullState;if(state)delete state._creatorReclaiming;creatorMigratePayload=null; /* BUILD 417 */
-  isMirrorTab=false;if(state)delete state.mirror; /* BUILD 372 promoted mirror ab asal host hai, spectator flag na rahe */
+  isMirrorTab=false;_reclaimIntent=false;if(state)delete state.mirror; /* BUILD628 reclaim complete */ /* BUILD 372 promoted mirror ab asal host hai, spectator flag na rahe */
   if(fullActions)actions=fullActions;
   if(secretKeys)secretRevealKeys=new Set(secretKeys);if(fullState&&secretEver)secretEverKeys=new Set(secretEver); /* BUILD516 migrate ever-secret */
   if(fullState){pendingBlueprintDrawer=pendingBp||null;kickedKeys=new Set(Array.isArray(kicked)?kicked.filter(k=>typeof k==='string').slice(0,512):[]);kickVotes={}}else{if(pendingBp)pendingBlueprintDrawer=pendingBp;if(Array.isArray(kicked))kicked.forEach(k=>kickedKeys.add(k))} /* BUILD484 cancelled 6789/ban stale na rahe */
@@ -6078,9 +6098,21 @@ function renderOverlay(s){
    badi screen par wapas chat panel me (placeholder jagah yaad rakhta hai). */
 {const _gf=$('guessForm'),_ph=document.createComment('guessForm-home');
  _gf.parentNode.insertBefore(_ph,_gf);
- const _mq=matchMedia('(max-width:700px)');
+ const _mq=matchMedia('(max-width:700px)');let _wasMobile=_mq.matches;
  const _place=()=>{if(_mq.matches){if(_gf.parentElement!==document.body)document.body.appendChild(_gf)}
-  else if(_gf.parentElement!==_ph.parentNode)_ph.parentNode.insertBefore(_gf,_ph.nextSibling)};
+  else if(_gf.parentElement!==_ph.parentNode)_ph.parentNode.insertBefore(_gf,_ph.nextSibling);
+  /* BUILD628 desktop→mobile resize par drawer toolbar retained scroll
+     se fold/fixed Guess ke peeche reh jata tha (hidden nahi hota tha).
+     Breakpoint crossing par sirf drawer-drawing me re-render + toolbar
+     Guess top ke upar scroll-sync; guesser/lobby scroll yank nahi. */
+  const _nowMobile=_mq.matches;
+  if(_nowMobile!==_wasMobile){_wasMobile=_nowMobile;
+   if(_nowMobile&&typeof state!=='undefined'&&state&&state.phase==='drawing'&&state.drawerId===myId&&!isMirrorTab){
+    try{renderState(state)}catch(e){}
+    requestAnimationFrame(()=>{const _tb=$('toolbar');if(!_tb||_tb.classList.contains('hidden'))return;
+     const _r=_tb.getBoundingClientRect(),_gt=_gf.getBoundingClientRect().top;
+     if(_r.top<0)window.scrollTo({top:0});
+     else if(_r.bottom>_gt-4)window.scrollBy(0,_r.bottom-_gt+12)})}}};
  _place();if(_mq.addEventListener)_mq.addEventListener('change',_place);else if(_mq.addListener)_mq.addListener(_place);
  window.addEventListener('resize',_place); /* BUILD614 checker frame resize par matchMedia change miss ho to desktop guess body me fixed atka na rahe, chat panel me wapas */
  const _ov=$('overlay');if(_ov&&_ov.parentElement!==document.body)document.body.appendChild(_ov);
