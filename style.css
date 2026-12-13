@@ -14990,3 +14990,15 @@ body.in-lobby #screen-game .game-grid{
 grid-template-rows:minmax(0,1fr)!important;height:100%!important;max-height:100%!important}
 body.in-lobby #screen-game .canvas-panel{height:100%!important;max-height:100%!important}
 body.in-lobby #screen-game #lobbyPanel{height:100%!important;max-height:100%!important}}
+
+/* BUILD734 checker733 theme ek rang: Create Invite orange, Join
+   Friend blue, profile Mute blue, Edit Save green solid the —
+   sab ek hi purple glass 20% blur40, texture border. Logic/
+   Invite/Options/Guess untouched. */
+body #createInviteBtn,body #joinFriendBtn,body #profileMute,body #saveUsernameBtn{
+background:rgba(147,51,234,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(245,208,254,.55)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important;color:#fff!important}
+body #createInviteBtn small,body #joinFriendBtn small{color:rgba(255,255,255,.92)!important}
