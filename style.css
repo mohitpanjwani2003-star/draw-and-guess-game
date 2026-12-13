@@ -13819,3 +13819,43 @@ body #screen-game .players-list .host-crown{flex:none!important;white-space:nowr
 body #screen-game .players-list .p-avatar,
 body #screen-game .players-list .p-rank,
 body #screen-game .players-list .p-badges{flex:none!important}
+
+/* BUILD715 checker714: choose/turn-over overlay pale lavender +
+   bada white glow dusra rectangle, How to Play number pill ke
+   bahar, player naam chhota hote hue bhi truncate.
+   Root: BUILD708 ka body>#overlay:not(.victory) selector BUILD713
+   chunky panel se zyada specific tha — background-image:none +
+   blur40 brightness jeet raha tha, gradient lag hi nahi raha tha.
+   Howto li pill ban gaya par ol marker outside raha. Player row
+   me khaali badges + rank/avatar/gap naam ki jagah kha rahe the.
+   Fix final cascade, same chunky purple theme: overlay/PLAY ek
+   hi panel material, glow band; number pill ke andar; row
+   compact, khaali badges gayab, naam ko zyada jagah.
+   Options size, ek Invite, Guess style, logic untouched. */
+body>#overlay:not(.hidden):not(.victory),body #playPanel{
+background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 34%),
+linear-gradient(180deg,#6d28c9 0%,#4c1d95 55%,#38126e 100%)!important;
+background-color:#4c1d95!important;color:#fff!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;border-radius:24px!important;
+box-shadow:inset 0 0 0 3px rgba(196,141,255,.85),
+inset 0 3px 0 rgba(255,255,255,.45),
+0 7px 0 #24084d,0 18px 34px rgba(20,2,50,.55)!important}
+body #howtoCard ol{padding-left:0!important;list-style-position:inside!important}
+body #howtoCard ol li{list-style-position:inside!important;
+padding:9px 12px!important}
+body #howtoCard ol li::marker{color:#fcd34d!important;font-weight:900!important}
+body #screen-game .players-list .player-row{gap:4px!important;
+padding:6px 7px!important}
+body #screen-game .players-list .p-badges:empty{display:none!important}
+body #screen-game .players-list .p-rank{min-width:0!important;
+padding:1px 4px!important;font-size:10.5px!important}
+body #screen-game .players-list .p-name{font-size:12px!important;gap:3px!important}
+body #screen-game .players-list .you-tag{font-size:10px!important}
+body #screen-game .players-list .host-crown{font-size:11px!important}
+@media(max-width:700px) and (orientation:portrait){
+body #screen-game .players-list .player-row{gap:3px!important;padding:5px 6px!important}
+body #screen-game .players-list .p-avatar{flex-basis:27px!important;
+width:27px!important;height:27px!important;min-width:27px!important;
+max-width:27px!important}
+body #screen-game .players-list .p-name{font-size:11.5px!important}}
