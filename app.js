@@ -704,7 +704,7 @@ function showScreen(name,push){
 }
 $('backBtn').onclick=()=>{if(inRoom&&currentScreen==='game'){quickPlayJoining=false;quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false);return} /* BUILD606 Back hi Leave hai: game/lobby se wahi leave flow (host transfer/score/secret clear leaveRoom me) */ if(inRoom){showScreen('game',false);return} let prev=screenStack.pop();if(prev==='game'&&!inRoom)prev='home';showScreen(prev||'home',false)};
 $('menuBtn').onclick=e=>{e.stopPropagation();setTimeout(()=>$('menuBtn').setAttribute('aria-expanded',String(inRoom?!$('pauseModal').classList.contains('hidden'):!$('menuDrawer').classList.contains('hidden'))),0); /* BUILD 311 */
-  if(inRoom){$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')}
+  if(inRoom){$('inviteModal').classList.add('hidden');$('profileModal').classList.add('hidden');$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')} /* BUILD678 ek khule to dusra band: Menu pause ke saath invite/profile stacked nahi */
   else{try{closeHomePopups()}catch(e){} $('menuDrawer').classList.toggle('hidden')}}; /* BUILD611 ek khule to dusra band: Menu ke saath home popup open nahi rahega */
 $('pauseClose').onclick=()=>{$('pauseModal').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}; /* BUILD 405 */
 $('pauseResumeBtn').onclick=()=>{$('pauseModal').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false');if(inRoom&&currentScreen!=='game')showScreen('game',false)}; /* BUILD617 Options par Menu se khula pause: Resume game sach me game par le jaye, Options par atka na rahe; BUILD629 top par ek hi Back label, Menu me duplicate Back nahi */
@@ -907,6 +907,7 @@ function setConnStatus(text){
 function openInviteModal(){
   if(!inRoom||!roomCode||!roomConfirmed){toast('Wait for the room to connect first');return} /* BUILD 406 unconfirmed room ka invite band */
   $('inviteRoomCode').textContent=roomCode||'';
+  $('pauseModal').classList.add('hidden');$('profileModal').classList.add('hidden'); /* BUILD678 ek khule to dusra band */
   $('inviteModal').classList.remove('hidden');
 }
 /* BUILD606 upar wala duplicate Invite hata diya — ek hi invite: game-top/lobby Copy link */

@@ -11618,3 +11618,14 @@ margin:2px auto!important;padding:5px 14px!important;
 border-radius:999px!important;pointer-events:none!important;
 font-size:13px!important;line-height:1.3!important;text-align:center!important}
 #connStatus.hidden{display:none!important}
+
+/* BUILD678 loop-check: desktop Good/Bad pills ab bhi grey-dark the — purana
+   @media(min-width:701px) .rate-box button:not(.rate-sel) brightness(.52) rule
+   BUILD676 ke kam-specific rule ko hara raha tha. Same specificity, file ke end
+   me, taaki desktop par bhi purple sheen brightness(.92) jeete. Selected
+   green/red waisa hi, Guess bar untouched, Options size untouched. */
+@media(min-width:701px){
+.rate-box button:not(.rate-sel){background-color:rgba(88,60,180,.42)!important;
+background-image:linear-gradient(160deg,rgba(170,140,240,.15),rgba(120,100,230,.09) 55%,rgba(170,140,240,.13))!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(.92)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(.92)!important}}
