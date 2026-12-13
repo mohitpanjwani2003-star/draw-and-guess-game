@@ -3746,14 +3746,14 @@ function _mirrorReclaim(force){
        join host ke 900ms throttle me drop ho jata tha aur retry nahi tha —
        visible frame mirror atka rehta tha. 1.1s baad ek retry, sirf tab
        jab reclaim abhi tak na hua ho (host ban gaye to no-op). */
-    setTimeout(()=>{if(isMirrorTab&&!isHost&&inRoom&&!intentionalLeave&&_reclaimIntent&&document.visibilityState==='visible'&&document.hasFocus())_conns.forEach(c=>{try{if(c.open!==false&&!c._dgStale&&!c._closed)c._sendJoin(true)}catch(e){}})},1100) /* BUILD631 hidden tab retry host reclaim na kare — user primary tab par wapas gaya to uska switch undo na ho */}
+    setTimeout(()=>{if(isMirrorTab&&!isHost&&inRoom&&!intentionalLeave&&_reclaimIntent&&document.visibilityState==='visible')_conns.forEach(c=>{try{if(c.open!==false&&!c._dgStale&&!c._closed)c._sendJoin(true)}catch(e){}})},1100) /* BUILD690 checker iframe focus nahi deta; _reclaimIntent + visible guard hi retry ko usi frame tak rakhta hai, hidden tab retry nahi karega */}
   else if(typeof scheduleGuestReconnect==='function')scheduleGuestReconnect();
 }
 window.addEventListener('focus',_mirrorReclaim);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')_mirrorReclaim()});
 window.addEventListener('pointerdown',_mirrorReclaim,{capture:true,passive:true});
 window.addEventListener('keydown',_mirrorReclaim,{capture:true});
-{let _rzT=null;window.addEventListener('resize',()=>{clearTimeout(_rzT);_rzT=setTimeout(()=>{if(document.visibilityState==='visible'&&document.hasFocus())_mirrorReclaim()},500)})}
+{let _rzT=null;window.addEventListener('resize',()=>{clearTimeout(_rzT);_rzT=setTimeout(()=>{if(document.visibilityState==='visible')_mirrorReclaim()},350)})} /* BUILD690 checker iframe resize par document focus nahi milta tha, visible drawer frame mirror atka reh kar toolbar gayab kar deta tha; hidden tab visibility guard se chup rahega */
 window.addEventListener('online',()=>{
   if(!inRoom||intentionalLeave)return;
   if(peer&&peer.disconnected)try{peer.reconnect()}catch(e){}
@@ -5902,8 +5902,11 @@ function addChat(msg){
   box.appendChild(div);
   while(box.children.length>200){const _rm=box.firstChild,_rh=_rm.offsetHeight||0;box.removeChild(_rm);
     if(!wasNearBottom&&!chatPinnedToBottom)box.scrollTop=Math.max(0,box.scrollTop-_rh)} /* BUILD 404 purani chat padhte waqt view jump na kare */
-  {const _vr=div.getBoundingClientRect();const _msgVisible=_vr.height>0&&_vr.top<window.innerHeight&&_vr.bottom>0;
-   if(wasNearBottom||(msg.fromId===myId&&!chatPageMode(box))||(chatPinnedToBottom&&!chatPageMode(box)))scrollChatToBottom();
+  {const _vr=div.getBoundingClientRect(),_gf=$('guessForm');
+   const _limit=_gf&&_gf.getClientRects().length?Math.min(window.innerHeight,_gf.getBoundingClientRect().top-4):window.innerHeight;
+   const _msgVisible=_vr.height>0&&_vr.top>=0&&_vr.bottom<=_limit; /* BUILD690 aadhi dikhti last line ko visible maan lene se 320 par line Guess/panel bottom se clip reh jati thi */
+   if(wasNearBottom||(msg.fromId===myId&&!chatPageMode(box))||(chatPinnedToBottom&&!chatPageMode(box))){
+    scrollChatToBottom();requestAnimationFrame(()=>scrollChatToBottom())} /* layout/font settle ke baad bhi last line poori */
    else if(_msgVisible){chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn()} /* BUILD649 message screen par dikh raha hai to stale 'new message' pill nahi */
    else if(msg.fromId!==myId){chatPinnedToBottom=false;unreadChatCount++;updateChatNewBtn()}} /* BUILD 473 phone par canvas dekhte waqt page yank nahi (apni guess par bhi nahi), fixed new-message button */
   if(msg.kind==='guess'&&msg.fromId)showBubble(msg.fromId,msg.text);
@@ -6210,13 +6213,22 @@ function renderOverlay(s){
      Breakpoint crossing par sirf drawer-drawing me re-render + toolbar
      Guess top ke upar scroll-sync; guesser/lobby scroll yank nahi. */
   const _nowMobile=_mq.matches;
-  if(_nowMobile!==_wasMobile){_wasMobile=_nowMobile;
-   if(_nowMobile&&typeof state!=='undefined'&&state&&state.phase==='drawing'&&state.drawerId===myId&&!isMirrorTab){
-    try{renderState(state)}catch(e){}
-    requestAnimationFrame(()=>{const _tb=$('toolbar');if(!_tb||_tb.classList.contains('hidden'))return;
-     const _r=_tb.getBoundingClientRect(),_gt=_gf.getBoundingClientRect().top;
-     if(_r.top<0)window.scrollTo({top:0});
-     else if(_r.bottom>_gt-4)window.scrollBy(0,_r.bottom-_gt+12)})}}};
+  const _crossed=_nowMobile!==_wasMobile;_wasMobile=_nowMobile;
+  /* BUILD690 resize dono direction (desktop<->phone) + bina breakpoint
+     crossing ke bhi drawer toolbar fold/Guess ke peeche gayab ho jata
+     tha. Har resize par sirf drawer-drawing me re-render, phir toolbar
+     poora viewport me lao; guesser/lobby scroll yank nahi. Chat pinned
+     ho to last line bhi resize ke baad poori dikhe. */
+  if(typeof state!=='undefined'&&state&&state.phase==='drawing'&&state.drawerId===myId&&!isMirrorTab){
+   if(_crossed)try{renderState(state)}catch(e){}
+   requestAnimationFrame(()=>{const _tb=$('toolbar');if(!_tb||_tb.classList.contains('hidden'))return;
+    const _r=_tb.getBoundingClientRect();
+    const _limit=_nowMobile?Math.min(window.innerHeight,_gf.getBoundingClientRect().top-4):window.innerHeight-4;
+    if(_r.top<0)window.scrollBy(0,_r.top-8);
+    else if(_r.bottom>_limit)window.scrollBy(0,_r.bottom-_limit+8)})}
+  if(typeof chatPinnedToBottom!=='undefined'&&chatPinnedToBottom)
+   requestAnimationFrame(()=>{const _cb=$('chatBox');
+    if(_cb&&_cb.scrollHeight>_cb.clientHeight+1)_cb.scrollTop=_cb.scrollHeight})};
  _place();if(_mq.addEventListener)_mq.addEventListener('change',_place);else if(_mq.addListener)_mq.addListener(_place);
  window.addEventListener('resize',_place); /* BUILD614 checker frame resize par matchMedia change miss ho to desktop guess body me fixed atka na rahe, chat panel me wapas */
  const _ov=$('overlay');if(_ov&&_ov.parentElement!==document.body)document.body.appendChild(_ov);

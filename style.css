@@ -12181,3 +12181,103 @@ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!im
 body.in-lobby #lobbyPanel #inviteLinkInput{
 flex:1 1 100%!important;min-width:0!important;width:100%!important;
 max-width:100%!important;box-sizing:border-box!important}}
+
+/* BUILD690 checker689 remaining: 320/375 lobby seam transparent
+   strip, chat clip 320, resize par toolbar disappear.
+   Roots: chhoti width par panel backdrop/background kinare tak
+   ek jaisa paint nahi hota tha aur andar ke scroll gutter /
+   artwork ka halka hissa right side transparent strip jaisa
+   dikhta tha; 320 chat panel ka vertical budget title+msg se
+   chhota tha isliye last line clip; resize crossing par toolbar
+   display/fold state purane breakpoint par atka reh jata tha.
+   Repos technique: GameFactory ek material token (ek purple
+   glass20 blur40, andar flat, koi dusri parat nahi) +
+   meshoptimizer budget (har panel minmax(0,1fr) ke andar,
+   chat/toolbar ke liye pakki jagah). Ek Invite, Options size
+   untouched no scroll, Guess bar style untouched. */
+/* Seam strip band: background par ek uniform purple tint,
+   panel background poori border-box tak, scroll gutter nahi */
+@media(max-width:430px) and (orientation:portrait){
+body.in-lobby .bg::after{content:""!important;position:absolute!important;
+inset:0!important;background:rgba(58,34,140,.28)!important;
+pointer-events:none!important}
+body.in-lobby #screen-game,body.in-lobby #screen-game .game-grid{
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important}
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+column-gap:8px!important}
+body.in-lobby #screen-game .canvas-panel{
+grid-column:1/-1!important;width:100%!important}
+body.in-lobby #screen-game .game-top,
+body.in-lobby #screen-game .canvas-panel,
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+width:100%!important;max-width:100%!important;min-width:0!important;
+margin-inline:0!important;box-sizing:border-box!important;
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+background-clip:border-box!important;background-origin:border-box!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important}
+body.in-lobby #lobbyPanel{
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;overflow-x:hidden!important;
+scrollbar-width:none!important;scrollbar-gutter:auto!important;
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important}
+body.in-lobby #lobbyPanel::-webkit-scrollbar,
+body.in-lobby #screen-game .players-list::-webkit-scrollbar,
+body.in-lobby #screen-game .chat-box::-webkit-scrollbar{
+display:none!important;width:0!important;height:0!important}
+body.in-lobby #screen-game .players-list,
+body.in-lobby #screen-game .chat-box{
+scrollbar-width:none!important;scrollbar-gutter:auto!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important}
+/* Chat clip 320 band: title/msg compact, panel ko asli budget,
+   last line ke neeche jagah; Players/Chat barabar height */
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:clamp(124px,38vw,156px)!important;
+min-height:clamp(124px,38vw,156px)!important;padding:7px!important}
+body.in-lobby #screen-game .chat-panel .panel-title,
+body.in-lobby #screen-game .players-panel .panel-title{
+font-size:13px!important;line-height:1.15!important;margin:0 0 4px!important;
+white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.in-lobby #screen-game .chat-panel .chat-wrap{
+flex:1 1 auto!important;min-height:0!important;min-width:0!important;
+display:flex!important;flex-direction:column!important;overflow:hidden!important}
+body.in-lobby #screen-game .chat-panel .chat-box{
+flex:1 1 auto!important;min-height:0!important;height:auto!important;
+max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+padding:0 0 10px!important;scroll-padding-bottom:10px!important}
+body.in-lobby #screen-game .chat-box .msg{
+flex:0 0 auto!important;width:100%!important;max-width:100%!important;
+min-width:0!important;box-sizing:border-box!important;
+font-size:11px!important;line-height:1.35!important;
+padding:4px 6px!important;gap:4px!important;overflow:visible!important}
+body.in-lobby #screen-game .chat-box .msg-text{
+flex:1 1 auto!important;min-width:0!important;
+overflow-wrap:anywhere!important;word-break:break-word!important}
+body.in-lobby #screen-game .chat-box .msg-avatar{
+width:18px!important;height:18px!important;min-width:18px!important;
+max-width:18px!important;flex:none!important}
+body.in-lobby #screen-game .chat-box .msg:last-child{
+margin-bottom:10px!important}}
+/* Resize toolbar disappear band: hidden sirf hidden, visible
+   toolbar har breakpoint par apni jagah poora render ho */
+body:not(.in-lobby) #screen-game #toolbar.hidden{display:none!important}
+body:not(.in-lobby) #screen-game #toolbar:not(.hidden){
+visibility:visible!important;opacity:1!important;transform:none!important;
+flex:none!important;width:100%!important;max-width:100%!important;
+min-width:0!important;box-sizing:border-box!important;
+overflow:visible!important}
+@media(max-width:700px){
+body:not(.in-lobby) #screen-game #toolbar:not(.hidden){
+display:block!important}}
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game #toolbar:not(.hidden){
+display:flex!important;flex-direction:column!important}}
