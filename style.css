@@ -14954,3 +14954,16 @@ body.in-lobby #lobbyPanel .lobby-actions{
 position:sticky!important;bottom:0!important;z-index:6!important;
 margin-top:auto!important}
 body.in-lobby #lobbyPanel{scroll-padding-bottom:84px!important}}
+
+/* BUILD731 checker730 lobby Start root: canvas-panel content
+   height se game-grid ko viewport se bahar dhakel raha tha,
+   sticky Start bhi fold ke neeche. Short desktop lobby me
+   grid/panel min-height:0 + lobby internal scroll, sticky
+   Start pehle frame me. Logic/Invite/Options/Guess untouched. */
+@media(min-width:701px) and (max-height:760px){
+body.in-lobby #screen-game{height:calc(100svh - 86px)!important;min-height:0!important;overflow:hidden!important}
+body.in-lobby #screen-game .game-grid{min-height:0!important;overflow:hidden!important}
+body.in-lobby #screen-game .canvas-panel{min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+body.in-lobby #screen-game #lobbyPanel{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{min-height:0!important;overflow:hidden!important}}
