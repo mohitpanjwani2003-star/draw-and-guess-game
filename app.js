@@ -640,6 +640,7 @@ function showScreen(name,push){
   ['playBtn','howtoBtn','homeRecordBtn','menuBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')}); /* BUILD 405 aria-expanded stale band */
   $('menuLeaveBtn').classList.toggle('hidden',!inRoom);
   window.scrollTo({top:0});
+  if(name==='settings'){const c=document.querySelector('#screen-settings .card');if(c)c.scrollTop=0} /* BUILD596 Options reopen par purana scroll title chhupa deta tha */
   /* BUILD 301: Options/game se home wapas aane par music khud resume
      ho (pehle agle tap tak silent rehta tha). */
   if(name==='home')try{if(musicVolume>0&&!musicTimer)startMusic()}catch(e){} /* TDZ guard */
