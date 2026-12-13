@@ -13131,3 +13131,54 @@ max-width:100%!important;min-width:0!important;box-sizing:border-box!important}}
 #overlay.victory .victory-rest{margin-top:2px!important}
 #overlay.victory .victory-actions{position:static!important;margin-top:4px!important;padding:0!important}
 #overlay.victory .victory-actions .menu-btn{min-height:44px!important}}
+
+
+/* BUILD705 checker703 remaining: desktop brush half cut, WORD COUNT
+   label clip, purple rectangle overlay. Repos technique: GameFactory
+   ek material token (overlay bhi wahi purple glass20 blur40, alag
+   solid rectangle nahi) + Meshoptimizer frame budget (brush row ko
+   pakki height, canvas shrink; settings label letter-spacing budget
+   tile ke andar). Ek Invite, Options size/no scroll untouched,
+   Guess style untouched. */
+/* Desktop brush row: pakki height + toolbar bottom padding, aadhi cut nahi */
+@media(min-width:701px){
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar{padding-bottom:10px!important;overflow:hidden!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row{min-height:40px!important;height:40px!important;
+padding:3px 2px!important;overflow:visible!important;box-sizing:border-box!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-dot,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row .current-colour{width:32px!important;height:32px!important;
+max-width:32px!important;max-height:32px!important;flex:none!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-wrap{min-height:0!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-panel{max-height:calc(100dvh - 118px)!important}}
+/* Lobby labels: WORD COUNT poora, letter-spacing tile budget ke andar */
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+letter-spacing:0!important;font-size:clamp(9px,.9vw,11px)!important;
+line-height:1.2!important;white-space:nowrap!important;overflow:visible!important;
+text-overflow:clip!important;max-width:100%!important;box-sizing:border-box!important}
+@media(min-width:701px){
+body.in-lobby #lobbyPanel .settings-grid{
+grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:14px!important}
+body.in-lobby #lobbyPanel .settings-grid>label{min-width:0!important;overflow:visible!important}}
+/* Purple rectangle overlay band: backdrop poori screen ek uniform tint,
+   overlay card wahi purple glass20 blur40 rounded, sharp solid box nahi */
+body:has(.home-popup:not(.hidden))::before,
+body:has(.overlay:not(.hidden))::before{
+content:""!important;position:fixed!important;inset:-2px!important;
+width:calc(100dvw + 4px)!important;height:calc(100dvh + 4px)!important;
+background:rgba(88,60,180,.18)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:0!important;box-shadow:none!important;pointer-events:auto!important}
+body #screen-game #overlay:not(.hidden){
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;border-radius:20px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important;
+max-width:min(92%,560px)!important;box-sizing:border-box!important;overflow:hidden auto!important}
