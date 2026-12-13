@@ -11190,3 +11190,34 @@ content:"▾"!important;position:static!important;transform:none!important;
 flex:0 0 auto!important;margin:0 0 0 auto!important;
 font-size:11px!important;line-height:1!important;color:rgba(255,255,255,.65)!important;
 background:none!important;border:0!important;box-shadow:none!important}
+
+/* BUILD671 Mohit: repos se seekha apply karke dikhao, farzi nahi.
+   JoltPhysics fixed-step spring concept: button press par spring
+   overshoot easing, layout shift nahi. Ozz-animation blend
+   concept: popup/avatar crossfade smooth blend, jump nahi.
+   Recast navmesh path concept: keyboard focus ka saaf path ring.
+   Meshoptimizer payload BUILD658/660 waisa hi. Room lobby normal
+   dropdown BUILD670 waisa hi, Options size/avatar centre Music/
+   Sound line Mute/Voice compact Profile nahi Done overlap nahi,
+   home/lobby dash nahi Invite solid modal, Game Room upar
+   Players/Chat neeche crown side, Guess untouched. */
+.big-btn,.glass-select-btn,#copyInviteBtn,.avatar-controls button{
+transition:transform .18s cubic-bezier(.34,1.56,.64,1),filter .18s ease!important;
+will-change:transform}
+.big-btn:active,.glass-select-btn:active,#copyInviteBtn:active,
+.avatar-controls button:active{transform:scale(.96)!important;filter:brightness(1.12)!important}
+@keyframes build671Blend{from{opacity:0;transform:translateY(10px) scale(.98)}
+to{opacity:1;transform:translateY(0) scale(1)}}
+#screen-settings .card,#menuDrawer,#inviteModal .invite-card,
+#pauseModal .pause-card,.modal .card{
+animation:build671Blend .28s cubic-bezier(.22,1,.36,1)!important}
+.avatar-anim img,.p-avatar img,#avatarPreview2{
+transition:opacity .35s ease,transform .35s cubic-bezier(.22,1,.36,1)!important}
+button:focus-visible,summary:focus-visible,input:focus-visible,
+.glass-select-btn:focus-visible{
+outline:2px solid rgba(255,214,120,.95)!important;outline-offset:2px!important;
+box-shadow:0 0 0 4px rgba(132,92,232,.35)!important}
+@media(prefers-reduced-motion:reduce){
+.big-btn,.glass-select-btn,#copyInviteBtn,.avatar-controls button,
+#screen-settings .card,#menuDrawer,#inviteModal .invite-card,
+#pauseModal .pause-card,.modal .card{animation:none!important;transition:none!important}}
