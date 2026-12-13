@@ -8429,3 +8429,66 @@ body.test-mode{--menu-pop-h:min(480px,calc(100dvh - 72px
 .play-panel-head{background:transparent!important;background-image:none!important;
 border:0!important;box-shadow:none!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* BUILD598 chaar popup home menu card exact size/position:
+   phone artwork card stage ka 71% x 60.5% (centre y 47.25%),
+   PC artwork 37.7% x 76.7% (centre x 49.55%). Stage geometry
+   home-art-stage wali hi: portrait max(100vw,56.5dvh)*1.02,
+   landscape max(100vw,177dvh)*1.02. Content andar scroll. */
+body{--stage-w:calc(max(100vw,56.5dvh)*1.02);
+--menu-pop-w:min(calc(var(--stage-w)*.71),calc(100vw - 24px
+  - env(safe-area-inset-left) - env(safe-area-inset-right)));
+--menu-pop-h:min(calc(var(--stage-w)*1.071),calc(100dvh - 24px
+  - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+--menu-pop-dy:calc(var(--stage-w)*1.7703*-.0275);--menu-pop-dx:0px}
+@media(min-aspect-ratio:1/1){
+body{--stage-w:calc(max(100vw,177dvh)*1.02);
+--menu-pop-w:min(calc(var(--stage-w)*.377),calc(100vw - 24px
+  - env(safe-area-inset-left) - env(safe-area-inset-right)));
+--menu-pop-h:min(calc(var(--stage-w)*.4334),calc(100dvh - 24px
+  - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+--menu-pop-dy:0px;--menu-pop-dx:calc(var(--stage-w)*-.0045)}}
+body.test-mode{--menu-pop-h:min(calc(var(--stage-w)*1.071),
+  calc(100dvh - 72px - env(safe-area-inset-top)
+  - env(safe-area-inset-bottom)))}
+@media(min-aspect-ratio:1/1){body.test-mode{
+--menu-pop-h:min(calc(var(--stage-w)*.4334),
+  calc(100dvh - 72px - env(safe-area-inset-top)
+  - env(safe-area-inset-bottom)))}}
+#playPanel,#howtoCard,#recordPanel{
+transform:translate(calc(-50% + var(--menu-pop-dx)),
+  calc(-50% + var(--menu-pop-dy)))!important}
+#screen-settings .card{
+transform:translate(var(--menu-pop-dx),var(--menu-pop-dy))!important}
+/* Options content compact + Done bina scroll dikhe: sticky bottom
+   opaque primary, neeche spacer reserve taaki rows overlap na hon */
+#screen-settings .card{gap:6px!important}
+#screen-settings .card .wood-x{position:absolute!important;
+top:10px!important;right:10px!important;margin:0!important}
+#screen-settings h2{margin:0 48px 2px 0!important}
+#screen-settings .avatar-preview{width:56px!important;height:56px!important}
+#screen-settings .check-row{min-height:36px!important;margin:0!important}
+#screen-settings .card #optionsDone{position:sticky!important;
+bottom:0!important;margin-top:auto!important;flex:none!important}
+#screen-settings .card::after{content:"";flex:none;height:2px}
+/* Lobby centre empty lower + Custom/Start overlap + note clip:
+   settings grid bachi height distribute, sticky actions opaque
+   glass + reserve, mode note poora dikhe */
+#lobbyPanel{display:flex!important;flex-direction:column!important;
+height:100%!important}
+#lobbyPanel .settings-grid{flex:1 1 auto!important;
+align-content:stretch!important;grid-auto-rows:1fr!important}
+#lobbyPanel .settings-grid>label,
+#lobbyPanel .settings-grid>.custom-words{
+justify-content:center!important}
+#lobbyPanel .lobby-mode-note{flex:none!important;
+margin:8px 0!important;overflow:visible!important}
+#lobbyPanel .lobby-actions{flex:none!important;
+background:rgba(70,52,160,.92)!important;background-image:none!important;
+border:1px solid rgba(255,255,255,.26)!important;border-radius:14px!important;
+padding:8px!important;margin-top:4px!important}
+/* BUILD598 X title row par overlay, scroll par bhi dikhe */
+#screen-settings .card .wood-x{position:sticky!important;
+top:0!important;align-self:flex-end!important;
+margin:0 0 -44px!important;z-index:4!important}
+#howtoCard .popup-close,#recordPanel .popup-close{
+margin-bottom:-44px!important;z-index:4!important}
