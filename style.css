@@ -13175,7 +13175,8 @@ background:rgba(88,60,180,.18)!important;background-image:none!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%)!important;
 backdrop-filter:blur(40px) saturate(180%)!important;
 border:0!important;box-shadow:none!important;pointer-events:auto!important}
-body #screen-game #overlay:not(.hidden){
+/* BUILD708: #overlay hamesha document.body me move hota hai (app.js renderOverlay), isliye purana body #screen-game #overlay selector dead tha — choose/turn-end overlay 42% gradient par atka tha, same purple glass 20% kabhi laga hi nahi. Victory untouched (apna rule), Guess untouched, Options size untouched. */
+body>#overlay:not(.hidden):not(.victory){
 background-color:rgba(88,60,180,.20)!important;background-image:none!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
 backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
