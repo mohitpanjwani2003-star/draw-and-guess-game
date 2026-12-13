@@ -11331,3 +11331,65 @@ max-width:100%!important;box-sizing:border-box!important;margin-top:8px!importan
 /* Invite modal: code + copy saaf, ek Invite hi */
 #inviteModal .invite-card .big-btn{width:100%!important;min-height:44px!important;
 box-sizing:border-box!important;white-space:normal!important}
+
+/* BUILD673 checker669 remaining (672 ke baad bhi): Options/Invite
+   panel 320/375/desktop solid indigo blue, purple glass nahi;
+   lobby labels truncate; Players/Chat/Start fold 320.
+   Root: Options screen ke peeche dark page + 100vmax dark shadow
+   + backdrop tint, purple20 card solid indigo dikhta tha, jabki
+   lobby panels rang-birangi art par purple glass dikhte hain.
+   Repos visibly apply: GameFactory/Scenario material-token —
+   wahi halki purple sheen gradient jo approved glass par hai,
+   backdrop halka, dark shadow hatao, brightness se glass saaf.
+   Lobby: 320 short par 4-col labels/values truncate karte the —
+   3-col hi rakho, height compact budget (meshoptimizer vertical
+   budget) taaki Start + Players/Chat ek fold me. Options size
+   untouched, no scroll, ek Invite, glass20 blur40, Guess style
+   untouched, lobby pehle jaisi normal dropdown. */
+/* Backdrop halka purple, dark indigo parat nahi */
+.modal,#pauseModal,#inviteModal{
+background:rgba(88,60,180,.10)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(6px) saturate(140%)!important;
+backdrop-filter:blur(6px) saturate(140%)!important}
+#screen-settings::before,
+body:has(#screen-settings:not(.hidden))::before{
+background:rgba(88,60,180,.10)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(6px) saturate(140%)!important;
+backdrop-filter:blur(6px) saturate(140%)!important}
+/* Card: purple glass20 + wahi sheen, solid indigo kabhi nahi */
+#screen-settings .card,#inviteModal .invite-card,
+#pauseModal .pause-card,#menuDrawer,.menu-drawer{
+background-color:rgba(88,60,180,.20)!important;
+background-image:linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.16) 55%,rgba(190,130,235,.20))!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.14)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.14)!important;
+border:1px solid rgba(255,255,255,.42)!important;
+box-shadow:0 12px 36px rgba(20,8,60,.22),inset 0 1px 0 rgba(255,255,255,.38)!important}
+/* Lobby labels/values truncate nahi: wrap ki jagah fit size */
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+letter-spacing:0!important;text-overflow:clip!important}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel .settings-grid .set-label{font-size:10.5px!important}
+body.in-lobby #lobbyPanel .glass-select-btn{font-size:12.5px!important}}
+/* 320 short: 4-col band, 3-col compact budget, fold fit */
+@media(max-width:700px) and (orientation:portrait) and (max-height:620px){
+body.in-lobby #lobbyPanel{gap:5px!important;padding:8px!important}
+body.in-lobby #lobbyPanel .lobby-head h2{font-size:18px!important;line-height:1.15!important}
+body.in-lobby #lobbyPanel .settings-grid{
+grid-template-columns:repeat(3,minmax(0,1fr))!important;
+column-gap:7px!important;row-gap:7px!important}
+body.in-lobby #lobbyPanel .settings-grid>label{gap:2px!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+font-size:10px!important;line-height:1.2!important;white-space:nowrap!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:34px!important;height:34px!important;padding:0 7px!important;
+font-size:12px!important;border-radius:11px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary{
+min-height:34px!important;padding:0 9px!important;font-size:12px!important}
+body.in-lobby #lobbyPanel .lobby-mode-note{display:none!important}
+body.in-lobby #lobbyPanel .lobby-actions{padding:4px!important;gap:7px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+min-height:40px!important;height:40px!important;max-height:40px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:124px!important;min-height:124px!important}}
