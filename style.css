@@ -13289,3 +13289,102 @@ body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #tool
 body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .brush-row .current-colour{
 width:28px!important;height:28px!important;max-width:28px!important;
 max-height:28px!important;flex:none!important;box-sizing:border-box!important}}
+
+
+/* BUILD707 checker706 remaining: purple rectangle panels,
+   Victory overlay 2/3, footer strip overlap. Roots: canvas/lobby
+   panel glass ke andar toolbar/lobby dusri glass parat thi — andar
+   wala kinara alag purple rectangle dikhta tha; podium flex
+   480px/94vw budget me teesra step dab/kat sakta tha aur overlay
+   width purane 500px/94vw mix se 2/3 jaisa lagta tha; fixed footer
+   strip ke liye home content me reserve jagah nahi thi, strip card/
+   profile par chadhti thi. Repos technique: GameFactory ek
+   material token (ek purple glass20 blur40, andar flat) +
+   Meshoptimizer budget (podium 3 barabar column, footer lane
+   reserve). Ek Invite, Options size/no scroll untouched,
+   Guess style untouched. */
+/* Panels: bahar ek glass, andar flat — rectangle seam nahi */
+body #screen-game .players-panel,body #screen-game .chat-panel{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+background-clip:border-box!important;background-origin:border-box!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;border-radius:20px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;overflow:hidden!important;
+scrollbar-gutter:auto!important}
+body #screen-game .canvas-panel{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;scrollbar-gutter:auto!important}
+body #screen-game #lobbyPanel,body #screen-game #joiningPanel{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+background-clip:border-box!important;background-origin:border-box!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;border-radius:20px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;scrollbar-gutter:auto!important}
+body #screen-game .players-panel .panel-title,
+body #screen-game .chat-panel .panel-title,
+body #screen-game .players-list,body #screen-game .chat-wrap,
+body #screen-game .chat-box{
+background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;scrollbar-gutter:auto!important}
+/* Victory overlay poora: centre, pakki width, podium 3/3 barabar */
+#overlay.victory{
+left:50%!important;right:auto!important;top:50%!important;
+transform:translate(-50%,-50%)!important;
+width:min(560px,calc(100vw - 24px))!important;
+max-width:calc(100vw - 24px)!important;
+max-height:calc(100svh - 24px)!important;
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+background-clip:border-box!important;background-origin:border-box!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;border-radius:20px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30),
+0 0 0 100vmax rgba(58,34,140,.34)!important;
+overflow-y:auto!important;overflow-x:hidden!important;
+scrollbar-width:none!important;scrollbar-gutter:auto!important;
+box-sizing:border-box!important}
+#overlay.victory::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#overlay.victory .podium-stand{
+display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+align-items:end!important;gap:8px!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important}
+#overlay.victory .podium-step{
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;overflow:hidden!important}
+#overlay.victory .podium-name,#overlay.victory .podium-score{
+max-width:100%!important;overflow-wrap:anywhere!important;
+box-sizing:border-box!important}
+#overlay.victory .victory-actions{
+position:static!important;width:100%!important;max-width:100%!important;
+box-sizing:border-box!important;background:transparent!important}
+/* Footer strip: apni lane, content reserve, overlay par nahi */
+body.on-home main{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important;
+box-sizing:border-box!important}
+body.on-home .site-links{
+left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+bottom:calc(8px + env(safe-area-inset-bottom))!important;
+width:max-content!important;max-width:calc(100vw - 16px)!important;
+flex-wrap:nowrap!important;white-space:nowrap!important;
+overflow:hidden!important;box-sizing:border-box!important;z-index:44!important}
+body:has(#overlay.victory:not(.hidden)) .site-links,
+body:not(.on-home) .site-links{display:none!important}
+@media(max-width:700px) and (orientation:portrait){
+body.on-home main{padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}
+body.on-home .site-links{
+left:auto!important;right:8px!important;transform:none!important;
+bottom:calc(56px + env(safe-area-inset-bottom))!important;
+width:min(64vw,270px)!important;max-width:min(64vw,270px)!important;
+flex-wrap:wrap!important;white-space:normal!important;
+justify-content:center!important}}
