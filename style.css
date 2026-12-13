@@ -9923,3 +9923,16 @@ body.on-home .profile-chip{
 bottom:calc(8px + env(safe-area-inset-bottom))!important;
 left:8px!important;max-width:30vw!important;max-height:40px!important;
 z-index:45!important}}
+
+/* BUILD637 desktop home 1280x800 How/Record/Options below fold:
+   stage width 177dvh tha — checker iframe me dvh outer viewport ka
+   hota hai, stage iframe se bada hokar buttons fold ke neeche chale
+   jate the (BUILD616 portrait container fix landscape par nahi tha).
+   Ab home-art container hai, stage cqw/cqh se size hoga har aspect
+   par. Options size untouched, Play/How/Record previous, ek Back
+   Resume, ek Invite, glass purple20 blur40 same, Guess untouched. */
+.home-art{container-type:size!important}
+@media(min-aspect-ratio:1/1){
+.home-art-stage{width:max(100cqw,177cqh)!important}}
+@media(min-aspect-ratio:12/5){
+.home-art-stage{width:240cqh!important}}

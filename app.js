@@ -356,17 +356,32 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
    Naam se dedupe NAHI (alag players same naam rakh sakte hain). */
 function _dedupePlayersByCode(st){
   if(!st||!Array.isArray(st.players))return st;
+  /* BUILD637 BUILD632 dedupe fail root: duplicate row host ki hi dusri
+     tab thi par override UID (alag friendCode, legacyCode khaali) ke
+     saath guest row ban gayi thi — code-match kabhi hua hi nahi.
+     Ab identity keys friendCode+legacyCode dono (override join apni
+     asli UID legacyCode me bhejega), aur purani bina-legacy duplicate
+     ke liye creator row se naam+avatar exact-match wali guest row bhi
+     creator me merge (alag naam/avatar wala player kabhi nahi). */
   const byCode=new Map(),remap={};
+  const _crCode=normalizeShortCode(st.creatorCode||'');
+  const _crRow=_crCode?st.players.find(pl=>pl&&normalizeShortCode(pl.friendCode)===_crCode):null;
+  const _avKey=a=>{a=a||{};return [a.face,a.eyes,a.mouth,a.hat,a.bg,a.hair,a.style,a.photo||''].join('|')};
   st.players.forEach(pl=>{
-    const c=pl&&normalizeShortCode(pl.friendCode);if(!c)return;
-    const old=byCode.get(c);if(!old){byCode.set(c,pl);return}
+    if(!pl)return;
+    const keys=[normalizeShortCode(pl.friendCode),normalizeShortCode(pl.legacyCode)].filter(Boolean);
+    let old=null;
+    for(const k of keys){if(byCode.has(k)){old=byCode.get(k);break}}
+    if(!old&&_crRow&&pl!==_crRow&&!pl.host&&pl.name===_crRow.name&&_avKey(pl.avatar)===_avKey(_crRow.avatar))old=_crRow; /* BUILD637 purani override duplicate cleanup */
+    if(!old){keys.forEach(k=>byCode.set(k,pl));return}
     const keep=((pl.host&&!old.host)||
       (!!pl.host===!!old.host&&pl.connected!==false&&old.connected===false)||
       (!!pl.host===!!old.host&&(pl.connected!==false)===(old.connected!==false)&&(pl.score||0)>(old.score||0)))?pl:old;
     const drop=keep===pl?old:pl;
     ['score','wins','likes','dislikes'].forEach(k=>{keep[k]=Math.max(keep[k]||0,drop[k]||0)});
     if(drop.id&&keep.id&&drop.id!==keep.id)remap[drop.id]=keep.id;
-    byCode.set(c,keep);
+    keys.forEach(k=>byCode.set(k,keep));
+    [normalizeShortCode(keep.friendCode),normalizeShortCode(keep.legacyCode)].filter(Boolean).forEach(k=>byCode.set(k,keep));
   });
   const drops=Object.keys(remap);if(!drops.length)return st;
   st.players=st.players.filter(pl=>!remap[pl.id]);
@@ -1224,7 +1239,8 @@ function handleHostHeartbeat(msg){
        join nahi karega, chup-chaap room chhod dega (migration bhi nahi,
        warna guest successor host bankar creator se takrayega). */
     const _sameCreator=msg.friendCode&&
-      normalizeShortCode(msg.friendCode)===normalizeShortCode(effectiveFriendCode())&&
+      (normalizeShortCode(msg.friendCode)===normalizeShortCode(effectiveFriendCode())||
+       normalizeShortCode(msg.friendCode)===normalizeShortCode(friendCode))&& /* BUILD637 override-UID host apni asli UID wale naye host ko same-creator na samajh kar guest row ban jata tha */
       roomCode===roomCodeForUid(friendCode);
     if(_sameCreator){
       if((msg.startedAt||0)>myHostStartedAt||((msg.startedAt||0)===myHostStartedAt&&String(msg.instanceId||'')>myInstanceId)){ /* BUILD 415 barabar startedAt: instanceId tie-break, haarne wala tab home (duplicate host + heartbeat loop band) */
@@ -1908,7 +1924,7 @@ function onHostConnOpen(conn,first){
      Asli host hoga to pong/state se lastHostPong khud fresh hoga. */
   if(!hostLostSince&&!_loserIdle)lastHostPong=Date.now();
   setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!(_createReclaim||_reclaimIntent),legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined),sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab&&!_reclaimIntent /* BUILD628 active mirror reclaim mirror-flag ke peeche na atke */ /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!(_createReclaim||_reclaimIntent),legacyCode:joinFriendCodeOverride?friendCode:(legacyFriendCode||undefined) /* BUILD637 override guest row host ko apni asli UID bataye, duplicate dedupe/mirror ho sake */,sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab&&!_reclaimIntent /* BUILD628 active mirror reclaim mirror-flag ke peeche na atke */ /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   if(!_loserIdle)sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare; BUILD552 zinda winner ho to loser join nahi bhejega
   if(!isMirrorTab)saveActiveRoomSession(false); /* BUILD628 mirror conn-open shared host session na bigade */
@@ -2557,7 +2573,7 @@ function hostOnData(conn,data){
       return;
     }
     if(state._creatorReclaiming&&creatorMigratePayload){try{conn.send({type:'join-wait'})}catch(e){}return} /* BUILD632 freeze me silent return se Joining empty list atka lagta tha; join-wait se wajah dikhe, resend promote/timeout par chalega (BUILD522 rollback guard same) */
-    if(validCode&&_hostRow&&(normalizeShortCode(_hostRow.friendCode)===validCode||_mirrorJoin||(data.mirror===true&&state.players.some(x=>normalizeShortCode(x.friendCode)===validCode)))){ /* BUILD566 successor-host ki mirror tab creator-reclaim ke baad row claim karke primary tab ko already-open lock-out kar deti thi — mirror hamesha spectator, row primary ki */
+    if(validCode&&_hostRow&&(normalizeShortCode(_hostRow.friendCode)===validCode||(_legacyKick&&normalizeShortCode(_hostRow.friendCode)===_legacyKick&&_legacyKick===normalizeShortCode(state.creatorCode||''))||_mirrorJoin||(data.mirror===true&&state.players.some(x=>normalizeShortCode(x.friendCode)===validCode)))){ /* BUILD637 override-UID join creator ki hi dusri tab hai — guest row nahi, mirror */ /* BUILD566 successor-host ki mirror tab creator-reclaim ke baad row claim karke primary tab ko already-open lock-out kar deti thi — mirror hamesha spectator, row primary ki */
       const _crRow=state.players.find(x=>normalizeShortCode(x.friendCode)===validCode);conn._playerId=_crRow?_crRow.id:conn.peer; /* BUILD558 successor-host mirror guess/secret successor row par score na kare */conn._mirror=true;conn._mirrorSession=String(data.sessionId||'').slice(0,64); /* BUILD536 */
       try{conn.send({type:'joined'})}catch(e){}
       /* BUILD 204: ye tab asal host nahi, sirf same UID wala join hai.
