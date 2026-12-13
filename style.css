@@ -14775,3 +14775,129 @@ bottom:calc(12px + env(safe-area-inset-bottom))!important;
 transform:translateX(-50%)!important;width:max-content!important;
 max-width:calc(100vw - 24px)!important;max-height:72px!important;
 overflow-y:auto!important;box-sizing:border-box!important;z-index:95!important}}
+
+/* BUILD726 checker725 defects. Roots: settings label/value par
+   overflow-wrap:anywhere (BUILD723) akshar tod raha tha
+   (PLAYE/RS, ROUN/DS, English wrap) aur grid canvas padding
+   me sikuda tha; profile/music top 10px checker notch/status
+   ke neeche the; footer pill :has specificity se display:flex
+   hokar bottom:56 right par dock/Create-Join dhak raha tha;
+   toast bottom lane bina reserve ke settings/Chat/SEND dhak
+   raha tha; 320 Players/Chat height kam, dusra player panel
+   bottom par cut, Guess dock panel bottom se takra raha tha.
+   Fix: label/value ek line nowrap + grid bada, profile/music
+   safe-area ke neeche, footer apni bottom lane + dock reserve,
+   toast reserve lane, 320 panels lambe + Guess chat ke andar
+   static. Extra nahi, logic/ek Invite/Options size untouched. */
+/* Settings: grid bada, label/value ek line poore */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game .canvas-panel{padding:6px!important}
+body.in-lobby #screen-game #lobbyPanel{width:100%!important;max-width:100%!important;
+min-width:0!important;padding-inline:0!important;box-sizing:border-box!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) #lobbyPanel .settings-grid{
+display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;overflow:visible!important}
+body.in-lobby #screen-game #lobbyPanel .settings-grid>label{
+grid-column:auto!important;min-width:0!important;max-width:100%!important;
+width:100%!important;padding:7px 6px!important;box-sizing:border-box!important;
+overflow:visible!important}
+body.in-lobby #screen-game #lobbyPanel .settings-grid>.custom-words{
+grid-column:1/-1!important;min-width:0!important;max-width:100%!important;
+box-sizing:border-box!important}
+body.in-lobby #screen-game #lobbyPanel .set-label{
+display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+font-size:clamp(11.5px,3.6vw,13px)!important;letter-spacing:0!important;
+white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;
+line-height:1.25!important}
+body.in-lobby #screen-game #lobbyPanel .glass-select,
+body.in-lobby #screen-game #lobbyPanel .glass-select-btn,
+body.in-lobby #screen-game #lobbyPanel select{
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important}
+body.in-lobby #screen-game #lobbyPanel .glass-select-btn{
+padding-inline:9px 26px!important;overflow:hidden!important}
+body.in-lobby #screen-game #lobbyPanel .glass-select-btn>span{
+display:block!important;min-width:0!important;max-width:100%!important;
+font-size:14px!important;white-space:nowrap!important;overflow:hidden!important;
+text-overflow:clip!important;overflow-wrap:normal!important;word-break:normal!important;
+hyphens:none!important;line-height:1.25!important}
+body.in-lobby #screen-game #lobbyPanel .custom-words>summary{
+white-space:nowrap!important;overflow:visible!important;overflow-wrap:normal!important;
+word-break:normal!important}
+/* Profile/music notch/safe-area ke neeche, logo se takraye nahi */
+body.on-home #profileChip{
+top:calc(54px + env(safe-area-inset-top))!important;bottom:auto!important;
+left:calc(10px + env(safe-area-inset-left))!important;max-height:none!important}
+body.on-home #musicBtn{
+top:calc(54px + env(safe-area-inset-top))!important;bottom:auto!important;
+right:calc(10px + env(safe-area-inset-right))!important;left:auto!important}
+#screen-home .menu-content{
+padding-top:calc(124px + env(safe-area-inset-top))!important;
+padding-bottom:calc(62px + env(safe-area-inset-bottom))!important;gap:11px!important}
+/* 320 Guess/Players/Chat: Guess chat ke andar static dock,
+   panels lambe, dusra player poora, bottom cut nahi */
+body.in-game-screen #screen-game .chat-panel .guess-form,
+body.in-game-screen #screen-game .chat-panel .guess-form.kb-float{
+position:static!important;left:auto!important;right:auto!important;
+top:auto!important;bottom:auto!important;transform:none!important;
+width:100%!important;max-width:100%!important;flex:none!important;
+margin-top:6px!important;box-sizing:border-box!important;z-index:auto!important}
+body.in-game-screen #screen-game .chat-wrap{
+flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+body.in-game-screen #screen-game .players-list{
+flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+overflow-x:hidden!important;padding-bottom:8px!important;box-sizing:border-box!important}
+body.in-game-screen main{
+padding-bottom:calc(36px + env(safe-area-inset-bottom))!important;
+scroll-padding-bottom:calc(36px + env(safe-area-inset-bottom))!important}
+body.in-game-screen #screen-game .players-panel,
+body.in-game-screen #screen-game .chat-panel,
+body.in-game-screen #screen-game .canvas-panel{
+scroll-margin-bottom:calc(36px + env(safe-area-inset-bottom))!important}}
+@media(max-width:380px) and (orientation:portrait){
+body.in-game-screen #screen-game .players-panel,
+body.in-game-screen #screen-game .chat-panel{
+height:clamp(252px,48svh,348px)!important;min-height:252px!important;
+max-height:none!important;align-self:stretch!important}
+body.in-game-screen #screen-game .players-list .player-row{
+min-height:46px!important;padding:6px!important;gap:4px!important}
+body.in-lobby #screen-game #lobbyPanel .set-label{font-size:11.5px!important}
+body.in-lobby #screen-game #lobbyPanel .glass-select-btn>span{font-size:13.5px!important}}
+/* Footer pill: apni bottom lane, dock/Create-Join ke upar nahi.
+   :has wale purane display:flex rule se zyada specific. */
+body.on-home:not(:has(.home-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .site-links{
+display:flex!important;position:fixed!important;left:50%!important;right:auto!important;
+bottom:calc(8px + env(safe-area-inset-bottom))!important;
+transform:translateX(-50%)!important;width:max-content!important;
+max-width:calc(100vw - 16px)!important;flex-wrap:nowrap!important;
+white-space:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+justify-content:flex-start!important;gap:6px!important;padding:7px 12px!important;
+font-size:12px!important;line-height:1.3!important;box-sizing:border-box!important;
+z-index:44!important;scrollbar-width:none!important}
+body.on-home:not(:has(.home-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .site-links::-webkit-scrollbar{
+display:none!important}
+body:has(.modal:not(.hidden)) .site-links,
+body:has(.overlay:not(.hidden)) .site-links,
+body:has(.home-popup:not(.hidden)) .site-links,
+body:not(.on-home) .site-links{display:none!important}
+/* Toast: neeche apni reserve lane, settings/Chat/SEND ke upar
+   nahi — toast dikhe to page ke neeche pakki jagah ban jaye,
+   scroll-end par content toast ke upar poora dikhe */
+body #toast:not(.hidden){
+position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+bottom:calc(12px + env(safe-area-inset-bottom))!important;
+transform:translateX(-50%)!important;width:max-content!important;
+max-width:calc(100vw - 24px)!important;max-height:60px!important;
+overflow-y:auto!important;padding:9px 16px!important;font-size:13.5px!important;
+line-height:1.35!important;text-align:center!important;box-sizing:border-box!important;
+pointer-events:none!important;z-index:95!important}
+@media(max-width:700px) and (orientation:portrait){
+body.in-game-screen:has(#toast:not(.hidden)) main{
+padding-bottom:calc(176px + env(safe-area-inset-bottom))!important;
+scroll-padding-bottom:calc(176px + env(safe-area-inset-bottom))!important}
+body.in-game-screen:has(#toast:not(.hidden)) #screen-game .players-panel,
+body.in-game-screen:has(#toast:not(.hidden)) #screen-game .chat-panel,
+body.in-game-screen:has(#toast:not(.hidden)) #screen-game .canvas-panel{
+scroll-margin-bottom:calc(176px + env(safe-area-inset-bottom))!important}}
