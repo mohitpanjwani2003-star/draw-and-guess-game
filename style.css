@@ -12399,3 +12399,122 @@ body:not(.in-lobby) #screen-game .chat-panel,
 body:not(.in-lobby) #screen-game .canvas-panel{
 scroll-margin-bottom:calc(108px + env(safe-area-inset-bottom))!important}
 html{scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom))!important}}
+
+/* BUILD693 checker692 remaining: Guess overlap panel, Menu clip
+   320, desktop dark rectangle toolbar overlap. Roots: phone par
+   fixed Guess ke liye reserve sirf screen padding par tha aur
+   Players/Chat height:100% grid row se bahar tak ja sakte the,
+   isliye scroll-end par bhi panel Guess ke peeche rehta tha;
+   320 par Menu drawer top70 topnav/status ke neeche chipakta tha
+   aur pause Menu card 92vw modal padding se bada hokar kinare
+   clip hota tha; desktop par canvas-panel glass ke andar toolbar
+   ki dusri glass + bahari dark shadow dark rectangle banati thi
+   aur overflow visible se toolbar panel ke bahar overlap karta
+   tha. Repos technique: GameFactory ek material token (ek hi
+   purple glass20 blur40, andar flat, dark shadow nahi) +
+   meshoptimizer budget (canvas shrink, toolbar/Guess/Menu ke
+   liye pakki jagah, har cheez minmax(0,1fr) andar). Ek Invite,
+   Options no scroll size untouched, Guess bar style untouched
+   (sirf reserve/layout, rang/size waisa hi). */
+/* Guess overlap panel band: page scroll-end par panels poore
+   Guess ke upar, height row ke andar hi */
+@media(max-width:700px) and (orientation:portrait){
+body.in-game-screen:not(.in-lobby) main{
+padding-bottom:calc(132px + env(safe-area-inset-bottom))!important;
+box-sizing:border-box!important}
+body.in-game-screen:not(.in-lobby) #screen-game{
+height:auto!important;min-height:0!important;
+padding-bottom:0!important;
+scroll-padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+body.in-game-screen:not(.in-lobby) #screen-game .game-grid{
+flex:none!important;align-items:stretch!important;
+padding-bottom:4px!important;box-sizing:border-box!important}
+body.in-game-screen:not(.in-lobby) #screen-game .players-panel,
+body.in-game-screen:not(.in-lobby) #screen-game .chat-panel{
+height:auto!important;align-self:stretch!important;min-height:0!important;
+scroll-margin-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+body.in-game-screen:not(.in-lobby) #screen-game .canvas-panel{
+scroll-margin-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+html{scroll-padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}}
+/* Menu clip 320 band: drawer topnav/status se neeche, card
+   modal padding ke andar, Menu button poora */
+@media(max-width:430px) and (orientation:portrait){
+header.topnav{overflow:visible!important;box-sizing:border-box!important;
+max-width:calc(100vw - 12px - env(safe-area-inset-left)
+  - env(safe-area-inset-right))!important}
+header.topnav #menuBtn{flex:none!important;white-space:nowrap!important;
+overflow:visible!important;padding-inline:8px!important}
+header.topnav #micBtn,header.topnav #deafenBtn{
+flex:0 1 32px!important;min-width:28px!important}
+header.topnav .nav-actions{flex:0 1 auto!important;min-width:0!important}
+#menuDrawer,.menu-drawer{
+top:calc(104px + env(safe-area-inset-top))!important;
+right:calc(8px + env(safe-area-inset-right))!important;
+width:min(220px,calc(100vw - 16px - env(safe-area-inset-left)
+  - env(safe-area-inset-right)))!important;
+min-width:0!important;max-width:calc(100vw - 16px
+  - env(safe-area-inset-left) - env(safe-area-inset-right))!important;
+max-height:calc(100svh - 120px - env(safe-area-inset-top)
+  - env(safe-area-inset-bottom))!important;
+box-sizing:border-box!important;overflow-x:hidden!important;
+overflow-y:auto!important;scrollbar-gutter:auto!important}
+#menuDrawer button,.menu-drawer button{
+width:100%!important;min-width:0!important;max-width:100%!important;
+box-sizing:border-box!important;white-space:normal!important;
+overflow-wrap:anywhere!important}
+#pauseModal .pause-card{
+width:min(340px,calc(100vw - 28px - env(safe-area-inset-left)
+  - env(safe-area-inset-right)))!important;
+max-width:calc(100vw - 28px - env(safe-area-inset-left)
+  - env(safe-area-inset-right))!important;
+max-height:calc(100svh - 28px - env(safe-area-inset-top)
+  - env(safe-area-inset-bottom))!important;
+padding:14px!important;box-sizing:border-box!important;
+overflow-x:hidden!important}
+#pauseModal .pause-card .menu-btn{
+width:100%!important;min-width:0!important;max-width:100%!important;
+box-sizing:border-box!important;white-space:normal!important;
+overflow-wrap:anywhere!important}}
+/* Desktop dark rectangle toolbar overlap band: canvas panel
+   flat transparent, sirf colour toolbar ek purple glass20
+   blur40, dark shadow nahi, toolbar panel ke andar hi */
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+.canvas-panel{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important;border-radius:0!important;
+padding:0!important;gap:8px!important;overflow:hidden!important;
+display:flex!important;flex-direction:column!important;
+min-height:0!important;height:100%!important;box-sizing:border-box!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+.canvas-wrap{
+flex:1 1 auto!important;min-height:0!important;min-width:0!important;
+width:100%!important;max-width:100%!important;overflow:hidden!important;
+box-sizing:border-box!important}
+body:not(.in-lobby) #screen-game #toolbar:not(.hidden){
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+background-clip:border-box!important;background-origin:border-box!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important;
+margin:0!important;flex:none!important;position:relative!important;
+z-index:1!important;width:100%!important;max-width:100%!important;
+min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+body:not(.in-lobby) #screen-game #toolbar #palette,
+body:not(.in-lobby) #screen-game #toolbar .tools-row,
+body:not(.in-lobby) #screen-game #toolbar .brush-row{
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row .tool-btn{
+flex:1 1 0!important;min-width:0!important;max-width:100%!important;
+box-sizing:border-box!important}
+body:not(.in-lobby) #screen-game .chat-panel{
+overflow:hidden!important;min-height:0!important}
+body:not(.in-lobby) #screen-game .chat-panel .chat-wrap{
+flex:1 1 auto!important;min-height:0!important;min-width:0!important;
+overflow:hidden!important}
+body:not(.in-lobby) #screen-game .chat-panel .guess-form{
+flex:none!important;position:static!important;width:100%!important;
+max-width:100%!important;box-sizing:border-box!important}}
