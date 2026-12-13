@@ -11717,3 +11717,67 @@ max-width:min(92vw,420px)!important;box-sizing:border-box!important}
 #inviteModal .invite-card h3,#inviteModal .invite-card .sub{
 white-space:normal!important;overflow-wrap:break-word!important;
 text-overflow:clip!important}
+
+/* BUILD682 checker681 remaining: labels truncate DRAW TIME/WORD
+   COUNT, Players/Chat fold 320/375, Back clip. Roots: purana
+   .set-label flex-basis:58px label ko tile se chhota cap karta tha
+   (BUILD681 ellipsis usi par kata); lobby vertical budget (select
+   38 + gap12 + reserve78 + panels134+) fold se bada; topnav
+   margin-top 2-4px + overflow hidden se Back checker status/
+   notch ke neeche clip. Repos technique: meshoptimizer vertical
+   budget + GameFactory ek material token. Lobby clean ek Invite,
+   Options no scroll size untouched, glass20 blur40, Guess style
+   untouched. */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+flex:none!important;flex-basis:auto!important;width:100%!important;
+font-size:clamp(9px,2.65vw,10.5px)!important;letter-spacing:0!important;
+white-space:nowrap!important;overflow:visible!important;
+text-overflow:clip!important;text-align:center!important}
+body.in-lobby #lobbyPanel .settings-grid{
+column-gap:10px!important;row-gap:9px!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:34px!important;height:34px!important;padding:0 6px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary{
+min-height:34px!important}
+body.in-lobby #lobbyPanel{gap:4px!important;padding:7px!important;
+padding-bottom:70px!important}
+body.in-lobby #lobbyPanel .lobby-head h2{
+font-size:18px!important;line-height:1.1!important}
+body.in-lobby #lobbyPanel #copyInviteBtn{
+height:36px!important;min-height:36px!important}
+body.in-lobby #lobbyPanel .lobby-mode-note{
+font-size:10px!important;line-height:1.25!important;margin:0!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+padding:5px!important;gap:2px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+min-height:40px!important;height:40px!important;max-height:40px!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{
+font-size:10px!important;line-height:1.25!important;
+white-space:nowrap!important;overflow:hidden!important;
+text-overflow:ellipsis!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+row-gap:7px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:clamp(122px,34vw,168px)!important;
+min-height:clamp(122px,34vw,168px)!important}
+/* Back clip nahi: safe-area margin, bar overflow visible, Back poora */
+body:not(.on-home) header.topnav{
+margin-top:calc(6px + env(safe-area-inset-top))!important;
+padding:4px 6px!important;overflow:visible!important;
+width:calc(100% - 12px)!important;max-width:calc(100% - 12px)!important;
+box-sizing:border-box!important}
+header.topnav #backBtn{
+flex:none!important;min-height:36px!important;height:36px!important;
+padding:0 10px!important;white-space:nowrap!important;
+overflow:visible!important}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:640px){
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:32px!important;height:32px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary{
+min-height:32px!important}
+body.in-lobby #lobbyPanel .settings-grid{row-gap:7px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:118px!important;min-height:118px!important}}
