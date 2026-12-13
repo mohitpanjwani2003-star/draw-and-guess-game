@@ -13484,3 +13484,67 @@ box-sizing:border-box!important}
 body.in-game-screen #screen-game .players-panel,
 body.in-game-screen #screen-game .chat-panel{
 scroll-margin-bottom:calc(132px + env(safe-area-inset-bottom))!important}}
+
+/* BUILD712 checker710 remaining: modal purple rectangle desktop,
+   player clip, Back drawing. Deep root backdrop-filter offset:
+   backdrop layer (.modal / body::before) aur uske andar card
+   (.modal-card/.home-popup/#overlay) DONO par backdrop-filter
+   blur40 tha — nested backdrop-filter Chromium/checker scaled
+   frame me backdrop ko offset sample karta hai, card ke aas-paas
+   sharp solid-purple rectangle dikhta hai, desktop par sabse
+   zyada. Ab blur sirf EK layer par: backdrop uniform blur40,
+   card ek purple glass20 (rgba 88,60,180,.20) bina dusre
+   backdrop-filter ke — nested sample hi nahi, rectangle nahi.
+   Player clip: panel height grid row se dabti thi, dusri row
+   aadhi kat ti thi — panel ko title+2 row ki pakki min-height,
+   list andar scroll. Back drawing: page scroll par topnav upar
+   nikal jata tha — in-game topnav sticky, Back hamesha dikhe.
+   Repos technique: GameFactory ek material token (ek purple
+   glass20, blur ek layer) + Meshoptimizer budget (panel/Back
+   pakki jagah). Ek Invite, Options size/no scroll untouched,
+   Guess bar style untouched. */
+/* Ek backdrop blur layer: poori viewport uniform */
+body:has(.home-popup:not(.hidden))::before,
+body:has(.overlay:not(.hidden))::before,
+.modal:not(.hidden){
+content:""!important;position:fixed!important;inset:0!important;
+width:100%!important;height:100%!important;max-width:none!important;
+max-height:none!important;margin:0!important;transform:none!important;
+background:rgba(58,34,140,.18)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:0!important;box-shadow:none!important;box-sizing:border-box!important}
+body:has(.home-popup:not(.hidden))::after{content:none!important;
+display:none!important;background:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Card: ek purple glass20, dusra backdrop-filter nahi (nested band) */
+.modal .modal-card,.modal .card,#inviteModal .invite-card,
+#pauseModal .pause-card,.home-popup:not(.hidden),
+body>#overlay:not(.hidden){
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+background-clip:border-box!important;background-origin:border-box!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:1px solid rgba(255,255,255,.38)!important;border-radius:20px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important;
+animation:none!important;box-sizing:border-box!important}
+/* Player clip band: title + 2 row pakki jagah, list andar scroll */
+body #screen-game .players-panel,body #screen-game .chat-panel{
+min-height:152px!important;box-sizing:border-box!important}
+body #screen-game .players-list{flex:1 1 auto!important;min-height:96px!important;
+overflow-y:auto!important;overflow-x:hidden!important;
+scrollbar-gutter:auto!important;box-sizing:border-box!important}
+body #screen-game .player-row{min-height:44px!important;height:auto!important;
+flex:none!important;align-items:center!important;overflow:hidden!important}
+@media(min-width:701px){
+body #screen-game .players-panel,body #screen-game .chat-panel{
+min-height:168px!important}
+body #screen-game .players-list{min-height:112px!important}}
+/* Back drawing band: in-game topnav sticky, scroll par bhi Back dikhe */
+body:not(.on-home) header.topnav{
+position:sticky!important;top:calc(8px + env(safe-area-inset-top))!important;
+z-index:60!important;overflow:visible!important;box-sizing:border-box!important}
+header.topnav #backBtn{flex:none!important;white-space:nowrap!important;
+overflow:visible!important;position:relative!important;z-index:3!important}
+@media(max-width:700px) and (orientation:portrait){
+body:not(.on-home) header.topnav{
+top:calc(48px + env(safe-area-inset-top))!important}}
