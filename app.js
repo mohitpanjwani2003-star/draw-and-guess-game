@@ -5952,7 +5952,7 @@ function renderState(s){
     const dis=!isHost;
     ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
       .forEach(id=>$(id).disabled=dis);
-    $('startGameBtn').disabled=!isHost||!roomConfirmed;
+    $('startGameBtn').disabled=!isHost||!roomConfirmed||s.players.filter(p=>p.connected!==false).length<2; /* BUILD624 solo lobby me Start bright/enabled dikhta tha, click par sirf toast — disabled state text 'Need 2+ players' se match kare */
     /* BUILD 250: mirror tab (host ki dusri tab) par crown/(You) dikhta hai
        lekin button 'Waiting for host…' bolta tha — host khud user hai,
        controls pehli tab me hain, wahi sach batao. */
