@@ -8855,3 +8855,15 @@ header.topnav .nav-actions{flex:0 1 auto!important;min-width:0!important}}
 @media(max-width:360px) and (orientation:portrait){
 #screen-game .p-name{font-size:12px!important;-webkit-line-clamp:3!important}
 #screen-game .p-rank{flex-basis:18px!important;min-width:18px!important}}
+/* BUILD605 guesser/choosing toolbar clip fix (live 1365x647 repro:
+   guesser ko drawing toolbar canvas ke andar overlay, tools/brush
+   row bottom se cut, labels white-on-white; drawer choosing me bhi
+   toolbar dikhta tha). Root: BUILD601 ka display:grid!important
+   selector specificity #toolbar.hidden guard se zyada tha, isliye
+   hidden hote hue bhi toolbar render hota tha. Ab hidden guard
+   usi se zyada specificity ke saath — toolbar sirf drawer drawing
+   me dikhega (app.js toggle waisa hi), guesser canvas poora frame.
+   Glass20 blur40 same, Guess bar untouched, phone untouched. */
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+#toolbar.hidden{display:none!important}}
