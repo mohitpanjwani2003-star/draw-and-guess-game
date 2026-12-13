@@ -10736,3 +10736,40 @@ box-shadow:none!important}
 #screen-game .players-list .host-pill{display:none!important}
 @media(max-width:380px){
 #screen-game .players-list .host-crown{font-size:13px!important}}
+
+/* BUILD662 Mohit: Options avatar bahut bada baaki cut ho raha tha.
+   Pehle jaisa: avatar centre me moderate 72px circle, uske neeche
+   Random + Photo ek row me. Lobby me Code + Copy link + link
+   field itna sab nahi — pehle jaisa simple ek hi Invite button
+   (click = invite link copy). Website hi behtar, baaki kuch nahi:
+   repos ke asset-QA principle se kam element = halka layout.
+   Options size untouched, nested glass nahi, Done static overlap
+   nahi, Game Room upar Players/Chat neeche, sirf crown side,
+   menu purple, Guess style untouched. */
+#screen-settings .avatar-box{
+display:flex!important;flex-direction:column!important;
+align-items:center!important;justify-content:center!important;
+gap:8px!important;padding:0!important;flex:none!important}
+#screen-settings #avatarPreview2{
+width:72px!important;height:72px!important;flex:none!important;
+margin:0 auto!important;border-radius:50%!important}
+#screen-settings .avatar-controls{
+display:flex!important;flex-direction:row!important;
+flex-wrap:nowrap!important;justify-content:center!important;
+align-items:center!important;gap:8px!important;margin:0!important}
+#screen-settings .avatar-controls button{
+min-height:38px!important;padding:6px 16px!important;white-space:nowrap!important}
+@media(max-width:360px){
+#screen-settings #avatarPreview2{width:64px!important;height:64px!important}
+#screen-settings .avatar-controls button{min-height:36px!important;padding:5px 12px!important}}
+@media(min-width:701px) and (max-height:720px){
+#screen-settings #avatarPreview2{width:64px!important;height:64px!important}}
+/* Lobby: simple ek Invite */
+body.in-lobby #lobbyPanel #inviteCodeBtn,
+body.in-lobby #lobbyPanel #inviteLinkInput,
+body.in-lobby #copyRoomLinkBtn{display:none!important}
+body.in-lobby #lobbyPanel .lobby-share-row{
+display:flex!important;flex-wrap:nowrap!important;gap:0!important}
+body.in-lobby #lobbyPanel #copyInviteBtn{
+flex:1 1 100%!important;width:100%!important;min-height:44px!important;
+height:44px!important;margin:0!important}
