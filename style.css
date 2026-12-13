@@ -10417,3 +10417,81 @@ body.in-lobby>.chat-new-btn{
 bottom:calc(80px + env(safe-area-inset-bottom))!important;
 right:max(12px,env(safe-area-inset-right))!important;
 max-width:min(220px,calc(100vw - 24px))!important;z-index:61!important}}
+
+/* BUILD655 checker BUILD650 remaining (653 ke baad bacha): Options
+   Done Sound/Mute overlap, invite dialog seam/left-shift, Start tall
+   empty frame + pill overlap, dropdown top values clip, desktop menu
+   pale frame outline, desktop colour clip + Guess overlap, Players/
+   Chat unequal height. Lobby first-view values/Custom BUILD653 waisa
+   hi regression nahi. Options size untouched nested glass nahi, menu
+   purple, colour toolbar glass, invite code, host equal, Guess bar
+   style untouched (sirf uske liye jagah reserve). */
+/* Options Done: sticky bottom content (Sound/Mute) ke upar chadhta
+   tha — ab flow me static, overlap kabhi nahi, card size waisa hi */
+#screen-settings .card #optionsDone{position:static!important;
+margin-top:12px!important;flex:none!important;align-self:stretch!important}
+#screen-settings .card{scroll-padding-bottom:18px!important}
+/* Invite dialog: texture seam + left shift band, bilkul centre */
+#inviteModal{display:grid!important;place-items:center!important;
+padding:14px!important;box-sizing:border-box!important}
+#inviteModal .invite-card{margin:0 auto!important;transform:none!important;
+left:auto!important;right:auto!important;position:relative!important;
+background-image:none!important;box-sizing:border-box!important;
+width:min(100%,400px)!important}
+/* Start frame: tall empty nahi, status pill ke saath overlap nahi */
+body.in-lobby #lobbyPanel .lobby-actions{display:flex!important;
+flex-direction:row!important;align-items:center!important;
+height:auto!important;min-height:0!important;max-height:82px!important;
+flex:none!important;box-sizing:border-box!important}
+body.in-lobby #lobbyPanel #startGameBtn{flex:1 1 auto!important;
+min-width:0!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{margin:0!important;
+align-self:center!important}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel .lobby-actions{
+bottom:calc(134px + env(safe-area-inset-bottom))!important}
+body.in-lobby>.chat-new-btn{
+bottom:calc(78px + env(safe-area-inset-bottom))!important;
+max-height:38px!important}}
+/* Dropdown: top values clip nahi, menu andar padding pakki */
+.glass-select-menu,body>.glass-select-menu{padding:6px!important;
+box-sizing:border-box!important;scroll-padding-top:6px!important}
+.glass-select-menu .glass-select-option{box-sizing:border-box!important;
+min-height:40px!important}
+/* Desktop menu: pale frame outline band, ek purple glass, andar flat */
+#menuDrawer,.menu-drawer{background-color:rgba(88,60,180,.20)!important;
+background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.28)!important;outline:none!important;
+box-shadow:0 16px 44px rgba(20,8,60,.30),inset 0 1px 0 rgba(255,255,255,.22)!important}
+#menuDrawer button,.menu-drawer button{
+background:rgba(255,255,255,.08)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important;outline:none!important}
+/* Players/Chat: har size barabar height, ek chhota ek bada nahi */
+#screen-game .game-grid{align-items:stretch!important}
+#screen-game .players-panel,#screen-game .chat-panel{
+height:100%!important;align-self:stretch!important;box-sizing:border-box!important}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:clamp(184px,52vw,232px)!important;
+min-height:clamp(184px,52vw,232px)!important}}
+/* Desktop colour toolbar: palette clip nahi, Guess ke liye reserve */
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) #toolbar{
+display:flex!important;flex-direction:column!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;overflow:visible!important;
+margin-bottom:76px!important}
+body:not(.in-lobby) #screen-game #toolbar #palette{
+display:grid!important;grid-template-columns:repeat(26,minmax(0,1fr))!important;
+gap:3px!important;width:100%!important;min-width:0!important;
+box-sizing:border-box!important}
+body:not(.in-lobby) #screen-game #toolbar .swatch{
+min-width:0!important;width:100%!important;padding:0!important;
+box-sizing:border-box!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row,
+body:not(.in-lobby) #screen-game #toolbar .brush-row{
+flex-wrap:wrap!important;min-width:0!important;max-width:100%!important}}

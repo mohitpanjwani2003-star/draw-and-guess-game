@@ -6626,7 +6626,11 @@ document.addEventListener('visibilitychange',()=>{
          lambi list me sirf menu ke andar scroll (page nahi hilega). */
       /* BUILD 274: selected option hamesha dikhe (Players 8 neeche chhupa tha);
          menu ke andar hi scroll, selected ko beech me rakho. */
-      if(selected){var _selTop=selected.getBoundingClientRect().top-menu.getBoundingClientRect().top+menu.scrollTop;menu.scrollTop=Math.max(0,Math.min(menu.scrollHeight-menu.clientHeight,_selTop-(menu.clientHeight-selected.offsetHeight)/2))} /* BUILD613 fixed menu me offsetTop menu-top समेत tha, pehla option (Rounds 1) upar clip ho jata tha — rect se asal position */
+      /* BUILD655 dropdown top values clip band: selected ko centre karne
+         se pehle options upar clip ho jate the. Ab top se khule, selected
+         dikhane ke liye sirf utna hi scroll jitna zaroori ho. */
+      menu.scrollTop=0;
+      if(selected){var _selTop=selected.getBoundingClientRect().top-menu.getBoundingClientRect().top+menu.scrollTop;var _selBot=_selTop+selected.offsetHeight;if(_selBot>menu.clientHeight)menu.scrollTop=Math.min(menu.scrollHeight-menu.clientHeight,_selBot-menu.clientHeight+6)}
     }
     Array.prototype.forEach.call(select.options,function(opt,_oi){
       var item=document.createElement('button');
