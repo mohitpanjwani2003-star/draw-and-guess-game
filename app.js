@@ -6220,12 +6220,19 @@ function renderOverlay(s){
      poora viewport me lao; guesser/lobby scroll yank nahi. Chat pinned
      ho to last line bhi resize ke baad poori dikhe. */
   if(typeof state!=='undefined'&&state&&state.phase==='drawing'&&state.drawerId===myId&&!isMirrorTab){
-   if(_crossed)try{renderState(state)}catch(e){}
-   requestAnimationFrame(()=>{const _tb=$('toolbar');if(!_tb||_tb.classList.contains('hidden'))return;
-    const _r=_tb.getBoundingClientRect();
-    const _limit=_nowMobile?Math.min(window.innerHeight,_gf.getBoundingClientRect().top-4):window.innerHeight-4;
+   if(_crossed)try{renderState(state)}catch(e){}}
+  /* BUILD692 resize toolbar loss: checker resize par mirror flag/
+     layout settle der se hota tha, ek rAF check toolbar ko fold/
+     Guess ke peeche chhod deta tha. Visible toolbar (drawer UI)
+     har haal me do baar check karke viewport me lao; hidden
+     toolbar/guesser/lobby par scroll yank nahi. */
+  {const _tbSync=()=>{const _tb=$('toolbar');
+    if(!_tb||_tb.classList.contains('hidden'))return;
+    const _r=_tb.getBoundingClientRect();if(_r.height<10)return;
+    const _limit=_mq.matches?Math.min(window.innerHeight,_gf.getBoundingClientRect().top-4):window.innerHeight-4;
     if(_r.top<0)window.scrollBy(0,_r.top-8);
-    else if(_r.bottom>_limit)window.scrollBy(0,_r.bottom-_limit+8)})}
+    else if(_r.bottom>_limit)window.scrollBy(0,_r.bottom-_limit+8)};
+   requestAnimationFrame(_tbSync);setTimeout(_tbSync,350)}
   if(typeof chatPinnedToBottom!=='undefined'&&chatPinnedToBottom)
    requestAnimationFrame(()=>{const _cb=$('chatBox');
     if(_cb&&_cb.scrollHeight>_cb.clientHeight+1)_cb.scrollTop=_cb.scrollHeight})};
