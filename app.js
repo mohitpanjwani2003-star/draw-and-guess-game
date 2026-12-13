@@ -6665,8 +6665,12 @@ document.addEventListener('visibilitychange',()=>{
       /* BUILD655 dropdown top values clip band: selected ko centre karne
          se pehle options upar clip ho jate the. Ab top se khule, selected
          dikhane ke liye sirf utna hi scroll jitna zaroori ho. */
+      /* BUILD694 dropdown top option half-cut fix: menu height poori rows
+         me snap + scroll row-boundary par, upar wala option (Players 2 /
+         Draw Time 60s) aadha kata nahi dikhega, selected phir bhi visible */
+      try{var _opts=menu.querySelectorAll('.glass-select-option');if(_opts.length>1&&menu.scrollHeight>menu.clientHeight){var _step=_opts[1].offsetTop-_opts[0].offsetTop;if(_step>0){var _rows=Math.max(1,Math.floor((menu.clientHeight-12)/_step));var _nh=14+_rows*_step;if(_nh<menu.offsetHeight){menu.style.setProperty('max-height',_nh+'px','important');if(_up)menu.style.top=Math.max(8+_saT,_r.top-6-_nh)+'px'}}}}catch(e){}
       menu.scrollTop=0;
-      if(selected){var _selTop=selected.getBoundingClientRect().top-menu.getBoundingClientRect().top+menu.scrollTop;var _selBot=_selTop+selected.offsetHeight;if(_selBot>menu.clientHeight)menu.scrollTop=Math.min(menu.scrollHeight-menu.clientHeight,_selBot-menu.clientHeight+6)}
+      if(selected){var _selTop=selected.getBoundingClientRect().top-menu.getBoundingClientRect().top+menu.scrollTop;var _selBot=_selTop+selected.offsetHeight;if(_selBot>menu.clientHeight){var _t=Math.min(menu.scrollHeight-menu.clientHeight,_selBot-menu.clientHeight+6);var _o2=menu.querySelectorAll('.glass-select-option');if(_o2.length>1){var _st2=_o2[1].offsetTop-_o2[0].offsetTop;if(_st2>0)_t=Math.min(menu.scrollHeight-menu.clientHeight,Math.ceil(_t/_st2)*_st2)}menu.scrollTop=_t}}
     }
     Array.prototype.forEach.call(select.options,function(opt,_oi){
       var item=document.createElement('button');
