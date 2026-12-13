@@ -7543,3 +7543,157 @@ clamp(0,calc((719px - 100svh)/20px),1)))!important}}
 @media(min-width:701px) and (max-width:800px){
 #screen-game .p-rank{
 flex-basis:calc(26px + (100vw - 700px)*.02)!important}}
+
+/* BUILD589 layout audit definite fixes (actual-element cascade audit,
+   sab interpolating/shrink ramps, endpoints asal values):
+   A) BUILD587 A8 main padding-bottom !important ramp lobby/joining ke
+      asal values ko hara raha tha: lobby portrait ramp (W-700)*.08,
+      landscape H<=560 par 0, H561-640/641-720 ke purane formula —
+      sab 701-800 par 12->8+safe ho gaye the, W700 par 0 se 11.96
+      jump aur W800->801 par 8->0 cliff. Asal lobby values wapas.
+      Joining landscape H<=560 par bhi 0 wapas; H561-641 joining
+      ramp ka endpoint 8 tha par H642 par 587 ramp 11.96 deta tha
+      (W701 par +3.96 jump, W700->701 par -3.95 drop) — endpoint
+      ab 587 wali value hi hai.
+   B) Lobby landscape min-height W700 par 100svh-72, W701 par
+      100svh-86-safe: 14px drop. W601-700 ramp (game height ramp
+      jaisa), W700 par tablet value par end.
+   C) Hint font: 587 ramp sirf portrait normal/xlong tha; landscape
+      normal 21->19.63, long 17->15.42, xlong 15->13.32 dip tha,
+      portrait long bhi dip tha. Teeno 701-800 ramp, endpoint
+      clamp values (22.4/17.6/15.2 at W800).
+   D) Glass-select/select min-height W700 par 40 (short portrait
+      par clamp 24-40), W701 par seedha 44. 701-800 ramp,
+      landscape H561-640 wala purana ramp chhua nahi.
+   E) Joining canvas padding: landscape W700 par 6, W701 H641+
+      par 10; portrait W701 H<=749 par 10 (phone 6), portrait
+      H749->750 par 6->10. Sab ramp, endpoint 10.
+   F) Joining landscape H560->561: screen height dvh-86-top-bottom
+      se game height (reserve 68-86 width hisaab se) jump, gap
+      6->8, screen padding-bottom 0->6+safe (W<=700). H561-641
+      ramp, H641 par asal game values par end.
+   G) Joining Cancel min-height landscape W700 par 44, W701 par
+      50 (portrait ramp tha, landscape nahi). 701-800 ramp,
+      H561-640 height ramp ke saath max.
+   Glass20 blur40 same, Guess bar bilkul untouched,
+   Players/Chat auto height untouched. */
+/* A1) lobby main padding-bottom asal values 701-800 */
+@media(min-width:701px) and (max-width:800px)
+and (orientation:portrait){
+body.in-lobby main{
+padding-bottom:calc((100vw - 700px)*.08)!important}}
+@media(min-width:701px) and (max-width:800px)
+and (orientation:landscape) and (max-height:560px){
+body.in-lobby main{padding-bottom:0!important}}
+@media(min-width:701px) and (max-width:800px)
+and (orientation:landscape)
+and (min-height:561px) and (max-height:640px){
+body.in-lobby main{
+padding-bottom:calc(6px*((100svh - 560px)/80px)
++ 2px*clamp(0,calc((100vw - 700px)/100px),1)
+*((100svh - 560px)/80px))!important}}
+@media(min-width:701px) and (max-width:800px)
+and (orientation:landscape)
+and (min-height:641px) and (max-height:720px){
+body.in-lobby main{
+padding-bottom:calc(8px
+- 2px*(1 - clamp(0,calc((100vw - 700px)/100px),1))
+*(1 - (100svh - 640px)/80px))!important}}
+@media(min-width:701px) and (max-width:800px)
+and (orientation:landscape) and (min-height:721px){
+body.in-lobby main{
+padding-bottom:max(calc(6px + (100vw - 700px)*.02),
+calc(8px - 2px*clamp(0,calc((100svh - 720px)/80px),1)))!important}}
+@media(max-width:700px) and (orientation:landscape)
+and (min-height:721px) and (max-height:800px){
+body.in-lobby main{
+padding-bottom:calc(8px
+- 2px*((100svh - 720px)/80px))!important}}
+/* A2) joining main padding-bottom landscape */
+@media(min-width:701px) and (max-width:800px)
+and (orientation:landscape) and (max-height:560px){
+body:has(#joiningPanel:not(.hidden)) main{
+padding-bottom:0!important}}
+@media(min-width:701px) and (max-width:800px)
+and (orientation:landscape)
+and (min-height:561px) and (max-height:641px){
+body:has(#joiningPanel:not(.hidden)) main{
+padding-bottom:calc((12px
+- 4px*((100vw - 700px)/100px)
++ env(safe-area-inset-bottom))
+*((100svh - 560px)/81px))!important}}
+/* B) lobby landscape min-height W601-700 */
+@media(orientation:landscape) and (min-width:601px)
+and (max-width:700px) and (min-height:561px){
+body.in-lobby #screen-game{
+min-height:calc(100svh - 72px
+- (100vw - 600px)*.14
+- env(safe-area-inset-top)
+*clamp(0,calc((100vw - 600px)/100px),1))!important}}
+/* C) hint font 701-800 teeno size */
+@media(min-width:701px) and (max-width:800px){
+.hint-text{font-size:calc(21px + (100vw - 700px)*.014)!important}
+.hint-text.hint-long,.hint-long{
+font-size:calc(17px + (100vw - 700px)*.006)!important}
+.hint-text.hint-xlong,.hint-xlong{
+font-size:calc(15px + (100vw - 700px)*.002)!important}}
+/* D) glass-select/select min-height 701-800 */
+@media(min-width:701px) and (max-width:800px)
+and (orientation:portrait){
+#lobbyPanel .settings-grid .glass-select,
+#lobbyPanel .settings-grid select{
+--gsb:clamp(24px,calc(24px + (100svh - 560px)*.2),40px);
+min-height:calc(var(--gsb) + (44px - var(--gsb))
+*((100vw - 700px)/100px))!important}}
+@media(min-width:701px) and (max-width:800px)
+and (orientation:landscape) and (min-height:641px){
+#lobbyPanel .settings-grid .glass-select,
+#lobbyPanel .settings-grid select{
+min-height:calc(40px + (100vw - 700px)*.04)!important}}
+/* E) joining canvas padding ramps */
+@media(min-width:701px) and (max-width:800px)
+and (orientation:landscape) and (min-height:641px){
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden))
+.canvas-panel{
+padding:calc(6px + (100vw - 700px)*.04)!important}}
+@media(min-width:701px) and (max-width:800px)
+and (orientation:portrait){
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden))
+.canvas-panel{
+padding:calc(6px + max((100vw - 700px)*.04,
+clamp(0px,calc((100svh - 749px)*.04),4px)))!important}}
+@media(max-width:700px) and (orientation:portrait)
+and (min-height:750px) and (max-height:849px){
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden))
+.canvas-panel{
+padding:calc(6px + (100svh - 749px)*.04)!important}}
+/* F) joining landscape H561-641 height/gap/padding-bottom */
+@media(orientation:landscape)
+and (min-height:561px) and (max-height:641px){
+body:not(.in-lobby):not(.test-mode) #screen-game:has(#joiningPanel:not(.hidden)){
+--jd:calc(clamp(0px,calc(18px
+- clamp(0px,calc((100vw - 600px)*.16),16px)
+- clamp(0px,calc((100vw - 800px)*.02),2px)),18px)
++ env(safe-area-inset-bottom));
+height:calc(100svh - 86px
+- env(safe-area-inset-top)
+- env(safe-area-inset-bottom)
++ var(--jd)*((100svh - 560px)/81px))!important;
+gap:calc(6px + 2px*((100svh - 560px)/81px))!important}}
+@media(orientation:landscape) and (max-width:700px)
+and (min-height:561px) and (max-height:641px){
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)){
+padding-bottom:calc((6px + env(safe-area-inset-bottom))
+*((100svh - 560px)/81px))!important}}
+/* G) joining Cancel min-height landscape 701-800 */
+@media(min-width:701px) and (max-width:800px)
+and (orientation:landscape){
+#joiningPanel .big-btn{
+min-height:min(50px,calc(44px + max((100vw - 700px)*.06,
+clamp(0px,min(calc((100svh - 560px)*.075),
+calc(6px - (100svh - 640px)*.075)),6px))))!important}}
+@media(max-width:700px) and (orientation:landscape)
+and (min-height:641px) and (max-height:720px){
+#joiningPanel .big-btn{
+min-height:calc(50px
+- 6px*((100svh - 640px)/80px))!important}}
