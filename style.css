@@ -12051,3 +12051,11 @@ body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden))
 /* Har size: flex chat-scroll me last msg bottom padding par
    nirbhar na rahe, margin se poora dikhe */
 #screen-game .chat-box .msg:last-child{margin-bottom:8px!important}
+
+/* BUILD687 Options checkbox label ke upar stacked tha: generic
+   settings label column rule check-row par bhi lag raha tha
+   (range label row fix ho chuka tha, checkbox nahi). Checkbox
+   + text ek hi row me, Options size/theme/Guess untouched. */
+#screen-settings .check-pair .check-row{
+flex-direction:row!important;align-items:center!important;
+justify-content:flex-start!important;text-align:left!important}
