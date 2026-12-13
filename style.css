@@ -7697,3 +7697,56 @@ and (min-height:641px) and (max-height:720px){
 #joiningPanel .big-btn{
 min-height:calc(50px
 - 6px*((100svh - 640px)/80px))!important}}
+
+/* BUILD591 layout audit definite fixes (actual-element cascade, boundary
+   pairs portrait+landscape, sab interpolating/shrink ramps,
+   endpoints asal values):
+   1) Lobby portrait W700->701 par settings label padding
+      custom-words ki tarah ramp nahi tha: H701 par inline
+      3.08->7, block 4.03->6, H720 par 4.5/4.5->7/6 ek step
+      me; tall H900 par inline ulta 8->7 girta tha. Label ab
+      custom-words wale --cwi/--cwb start se asal endpoint
+      7/6 tak ramp, W800 par 7/6 = W801 base.
+      Label/custom-words min-height bhi H701-719 portrait
+      me W700 par 48.2-51.8, W701 par seedha 52 tha —
+      wahi start formula se 52 tak ramp. Start button
+      min-height bhi H701 par 38.04->40.12 jump tha
+      (H750+ par ramp pehle se sahi), wahi ilaaj.
+   2) Joining canvas-panel padding landscape H640 par
+      formula se 10, H641 par W660-700 me 6 aur W701 par
+      6.04 gir jata tha (W750 par 8, W800 par 10 sahi).
+      H641-720 ramp: asal value aur 10 se ghatti hui
+      rekha, jo bada ho — H641 par 9.95, H720 par asal
+      6/8/10, har kinara continuous.
+   Glass purple 20% + blur40 same, Guess bar bilkul
+   untouched, Players/Chat auto height untouched. */
+/* 1) lobby label padding + label/custom min-height portrait */
+@media(orientation:portrait) and (min-width:701px)
+and (max-width:800px){
+#lobbyPanel .settings-grid>label{
+--cwi:calc(clamp(3px,calc(3px + (100svh - 700px)*.075),6px)
++ clamp(0px,calc((100svh - 860px)*.05),2px));
+--cwb:calc(clamp(4px,calc(4px + (100svh - 700px)*.025),5px)
++ clamp(0px,calc((100svh - 860px)*.025),1px));
+padding-inline:calc(var(--cwi) + (7px - var(--cwi))
+*((100vw - 700px)/100px))!important;
+padding-block:calc(var(--cwb) + (6px - var(--cwb))
+*((100vw - 700px)/100px))!important}
+#lobbyPanel .settings-grid>label,
+#lobbyPanel .settings-grid>.custom-words{
+--lmh:clamp(48px,calc(48px + (100svh - 700px)*.2),52px);
+min-height:calc(var(--lmh) + (52px - var(--lmh))
+*((100vw - 700px)/100px))!important}
+#lobbyPanel #startGameBtn{
+--smh:clamp(38px,calc(38px + (100svh - 700px)*.04),40px);
+min-height:calc(var(--smh) + (52px - var(--smh))
+*((100vw - 700px)/100px))!important}}
+/* 2) joining canvas padding landscape H641-720 ramp */
+@media(orientation:landscape) and (min-width:641px)
+and (max-width:800px)
+and (min-height:641px) and (max-height:720px){
+body:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden))
+.canvas-panel{
+padding:max(calc(6px
++ clamp(0px,calc((100vw - 700px)*.04),4px)),
+calc(10px - (100svh - 640px)*.05))!important}}

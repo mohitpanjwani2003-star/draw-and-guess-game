@@ -3176,8 +3176,9 @@ const _leakFoldBase=(s,one)=>String(s||'').normalize('NFKD').replace(/[\u0300-\u
   .replace(/[\u{1F1E6}-\u{1F1FF}]/gu,c=>String.fromCharCode(97+c.codePointAt(0)-0x1F1E6))
   .replace(/[\u{1F130}-\u{1F149}]/gu,c=>String.fromCharCode(97+c.codePointAt(0)-0x1F130))
   .replace(/[\u{1F170}-\u{1F189}]/gu,c=>String.fromCharCode(97+c.codePointAt(0)-0x1F170))
+  .replace(/[\u{1F150}-\u{1F169}]/gu,c=>String.fromCharCode(97+c.codePointAt(0)-0x1F150)) /* audit: negative-circled 🅒🅐🅣 fold se bahar tha (squared/neg-squared tha, ye range miss) — chat+naam leak */
   .replace(/[ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡʏᴢ]/g,c=>_smallCaps[c]||c)
-  .replace(/[@4]/g,'a').replace(/0/g,'o').replace(/[1!|]/g,one).replace(/2/g,'z').replace(/3/g,'e').replace(/5/g,'s').replace(/[69]/g,'g').replace(/7/g,'t').replace(/8/g,'b').replace(/\$/g,'s').replace(/\+/g,'t').replace(/€/g,'e').replace(/£/g,'l').replace(/©/g,'c').replace(/®/g,'r').replace(/ª/g,'a').replace(/º/g,'o').replace(/[аαɑ]/g,'a').replace(/[еε]/g,'e').replace(/[оο]/g,'o').replace(/[рρ]/g,'p').replace(/[сϲ]/g,'c').replace(/[хχ]/g,'x').replace(/у/g,'y').replace(/υ/g,'u').replace(/[іιı]/g,'i').replace(/ј/g,'j').replace(/[ѕſ]/g,'s').replace(/һ/g,'h').replace(/[кκ]/g,'k').replace(/м/g,'m').replace(/н/g,'h').replace(/η/g,'n').replace(/[тτ]/g,'t').replace(/[вβ]/g,'b').replace(/ɡ/g,'g').replace(/ν/g,'v').replace(/ω/g,'w').replace(/μ/g,'u').replace(/ƒ/g,'f');
+  .replace(/[@4]/g,'a').replace(/0/g,'o').replace(/[1!|]/g,one).replace(/2/g,'z').replace(/3/g,'e').replace(/5/g,'s').replace(/[69]/g,'g').replace(/7/g,'t').replace(/8/g,'b').replace(/\$/g,'s').replace(/\+/g,'t').replace(/€/g,'e').replace(/£/g,'l').replace(/©/g,'c').replace(/®/g,'r').replace(/ª/g,'a').replace(/º/g,'o').replace(/[аαɑ]/g,'a').replace(/[еε]/g,'e').replace(/[оο]/g,'o').replace(/[рρ]/g,'p').replace(/[сϲςσ]/g,'c') /* audit: ϲ/Ϲ NFKD me ς/σ ban jata hai, purana ϲ map kabhi match hi nahi hota tha — 'ϲατ' leak */.replace(/[хχ]/g,'x').replace(/у/g,'y').replace(/υ/g,'u').replace(/[іιı]/g,'i').replace(/ј/g,'j').replace(/[ѕſ]/g,'s').replace(/һ/g,'h').replace(/[кκ]/g,'k').replace(/м/g,'m').replace(/н/g,'h').replace(/η/g,'n').replace(/[тτ]/g,'t').replace(/[вβ]/g,'b').replace(/ɡ/g,'g').replace(/ν/g,'v').replace(/ω/g,'w').replace(/μ/g,'u').replace(/ƒ/g,'f');
 const _leakFold=s=>_leakFoldBase(s,'i');
 const _leakFoldL=s=>_leakFoldBase(s,'l');
 /* BUILD588 'catdog'/'dogcat'/'icecreamcone' (word + asal dusra word jodkar)
@@ -6076,7 +6077,7 @@ const MIC_AUDIO={echoCancellation:{exact:true},noiseSuppression:{exact:true},
 function opusSdp(sdp){
   /* BUILD 310 Opus 32kbps mono+FEC (8-player mesh load aadha). */
   try{
-    const m=sdp.match(/a=rtpmap:(\d+) opus\/48000/i);if(!m)return sdp;
+    const m=sdp.match(/a=rtpmap:(\d+) opus\/48000(?:\/\d+)?/i);if(!m)return sdp; /* audit: fmtp na ho to '/2' channels suffix fmtp line ke end par chipak jata tha (maxplaybackrate=48000/2) */
     const pt=m[1],fmtp='a=fmtp:'+pt+' minptime=10;useinbandfec=1;usedtx=1;stereo=0;sprop-stereo=0;maxaveragebitrate=32000;maxplaybackrate=48000';
     if(new RegExp('a=fmtp:'+pt+' ').test(sdp))return sdp.replace(new RegExp('a=fmtp:'+pt+'[^\\r\\n]*'),fmtp);
     return sdp.replace(m[0],m[0]+'\r\n'+fmtp);
