@@ -372,7 +372,7 @@ function _dedupePlayersByCode(st){
     const keys=[normalizeShortCode(pl.friendCode),normalizeShortCode(pl.legacyCode)].filter(Boolean);
     let old=null;
     for(const k of keys){if(byCode.has(k)){old=byCode.get(k);break}}
-    if(!old&&_crRow&&pl!==_crRow&&!pl.host&&pl.name===_crRow.name&&_avKey(pl.avatar)===_avKey(_crRow.avatar))old=_crRow; /* BUILD637 purani override duplicate cleanup */
+    /* BUILD645 naam+avatar merge HATA diya: dusre phone se same naam/avatar wala Mohit creator me merge hokar join hi nahi kar pa raha tha. Dedupe sirf UID/legacyCode se. */
     if(!old){keys.forEach(k=>byCode.set(k,pl));return}
     const keep=((pl.host&&!old.host)||
       (!!pl.host===!!old.host&&pl.connected!==false&&old.connected===false)||
@@ -926,7 +926,11 @@ let isHost=false,inRoom=false,roomCode='',myId='';
 let _joinGen=0,_seenChangingEpoch=0;let hostEpoch=0,knownHostEpoch=0,hostLostSince=0,migrationTimer=null,migrationReconnectTimer=null,migrationTargetEpoch=0,demotingHost=false,createProbeToken=0,creatorMigratePayload=null; /* BUILD 328 reclaim migrate resend */
 let pendingHostAnnounceTimer=null,pendingHostAnnounceFrom=''; // BUILD 239
 let roomConfirmed=false,joinStartedAt=0,joinStateTimer=null,hostOpenTimer=null,peerUnavailableCount=0;
-let _aoRetry=null,_aoRetrying=false; /* BUILD 474 already-open refresh retry */
+let _aoRetry=null,_aoRetrying=false;
+let _roomLastActivity=Date.now(),_idleWatch=null; /* BUILD645 room auto-delete: 5 min koi activity nahi to room delete */
+function _touchRoomActivity(){_roomLastActivity=Date.now()}
+function _startIdleWatch(){_touchRoomActivity();if(_idleWatch)return;_idleWatch=setInterval(()=>{if(!isHost||!inRoom||!roomConfirmed)return;if(Date.now()-_roomLastActivity<300000)return;_touchRoomActivity();try{Object.values(guestConns).forEach(c=>{try{c.send({type:'room-closed',reason:'Room deleted — no activity for 5 minutes'})}catch(e){}});mirrorConns.forEach(c=>{try{c.send({type:'room-closed',reason:'Room deleted — no activity for 5 minutes'})}catch(e){}})}catch(e){}try{clearHostHeartbeat()}catch(e){}try{clearPublicRoom()}catch(e){}leaveRoom(true);quickPlayJoining=false;quickPlayQueue=[];screenStack=[];showScreen('home',false);toast('Room deleted — no activity for 5 minutes',5000)},20000)}
+try{['pointerdown','keydown','click'].forEach(ev=>document.addEventListener(ev,()=>{if(isHost&&inRoom)_touchRoomActivity()},{passive:true}))}catch(e){} /* BUILD 474 already-open refresh retry */
 function _clearAoRetry(){if(_aoRetry){clearTimeout(_aoRetry.timer);clearTimeout(_aoRetry.hardTimer);_aoRetry=null}}
 function roomCodeForUid(uid){
   /* Same creator = same room har baar, lekin room code UID se ALAG. */
@@ -1489,7 +1493,7 @@ function createRoom(codeOverride,opts){
      Pehle se apni room thi ya nahi, ye yaad rakho; ownRooms me entry
      sirf tab jab probe bole room khaali hai aur hum asal me banayein. */
   let _wasOwnRoom=false;try{const _own0=store.get('ownRooms',[]);_wasOwnRoom=Array.isArray(_own0)&&_own0.includes(roomCode)}catch(e){}
-  isHost=true;inRoom=true;roomConfirmed=false;myId='host-'+roomCode;myHostStartedAt=Date.now();
+  isHost=true;inRoom=true;roomConfirmed=false;myId='host-'+roomCode;myHostStartedAt=Date.now();_startIdleWatch();
   state=newState();state.publicRoom=roomPublic;actions=[];redoStack=[];clearCanvasLocal();
   /* BUILD 211: refresh-rejoin par purani game state restore karo —
      score/round/word/canvas waisa hi, sirf timer refresh ke time
@@ -1924,7 +1928,7 @@ function onHostConnOpen(conn,first){
      Asli host hoga to pong/state se lastHostPong khud fresh hoga. */
   if(!hostLostSince&&!_loserIdle)lastHostPong=Date.now();
   setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!(_createReclaim||_reclaimIntent),legacyCode:joinFriendCodeOverride?friendCode:(legacyFriendCode||undefined) /* BUILD637 override guest row host ko apni asli UID bataye, duplicate dedupe/mirror ho sake */,sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab&&!_reclaimIntent /* BUILD628 active mirror reclaim mirror-flag ke peeche na atke */ /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!(_createReclaim||_reclaimIntent),legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined) /* BUILD645 override guest asli UID legacy me bhejne se host use mirror/duplicate samajhta tha, dusra phone alag player join nahi hota tha */ /* BUILD637 override guest row host ko apni asli UID bataye, duplicate dedupe/mirror ho sake */,sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab&&!_reclaimIntent /* BUILD628 active mirror reclaim mirror-flag ke peeche na atke */ /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   if(!_loserIdle)sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare; BUILD552 zinda winner ho to loser join nahi bhejega
   if(!isMirrorTab)saveActiveRoomSession(false); /* BUILD628 mirror conn-open shared host session na bigade */
@@ -2433,6 +2437,7 @@ function revivePlayer(p){ /* BUILD 312 ping/adopt revive bhi join wala cap + ord
   return true;
 }
 function hostOnData(conn,data){
+  if(data&&data.type&&data.type!=='ping')_touchRoomActivity(); /* BUILD645 guest activity (join/chat/guess/draw/settings) idle timer reset, ping nahi */
   const _vidOk=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v)&&v!=='__proto__'&&v!=='constructor'&&v!=='prototype'; /* audit: join/mic voiceId '__proto__' voiceOut/voiceIn maps ka prototype badal deta tha (sanitizeState guests par band tha, host state me nahi) */
   if(!state||!data||(conn&&conn._dgStale))return; /* audit: leave/promote ke baad delayed-close purani conn ka data nayi room/host state me na ghuse (send phir bhi chalega, migrate resend ke liye) */
   if(data.type!=='join'&&(kickedKeys.has(conn._playerId)||kickedKeys.has(conn.peer))){const _kn=Date.now();if(!conn._kickReplyAt||_kn-conn._kickReplyAt>3000){conn._kickReplyAt=_kn;try{conn.send({type:'kicked'})}catch(e){}}return} /* BUILD491 kicked ping silent drop se split-room host band */ /* BUILD 476 kick ke 300ms me guess/draw/chat band */
@@ -2575,7 +2580,7 @@ function hostOnData(conn,data){
       return;
     }
     if(state._creatorReclaiming&&creatorMigratePayload){try{conn.send({type:'join-wait'})}catch(e){}return} /* BUILD632 freeze me silent return se Joining empty list atka lagta tha; join-wait se wajah dikhe, resend promote/timeout par chalega (BUILD522 rollback guard same) */
-    if(validCode&&_hostRow&&(normalizeShortCode(_hostRow.friendCode)===validCode||(_legacyKick&&normalizeShortCode(_hostRow.friendCode)===_legacyKick&&_legacyKick===normalizeShortCode(state.creatorCode||''))||_mirrorJoin||(data.mirror===true&&state.players.some(x=>normalizeShortCode(x.friendCode)===validCode)))){ /* BUILD637 override-UID join creator ki hi dusri tab hai — guest row nahi, mirror */ /* BUILD566 successor-host ki mirror tab creator-reclaim ke baad row claim karke primary tab ko already-open lock-out kar deti thi — mirror hamesha spectator, row primary ki */
+    if(validCode&&_hostRow&&(normalizeShortCode(_hostRow.friendCode)===validCode /* BUILD645 legacy==creator par mirror band: override/dusra device alag player bane */||_mirrorJoin||(data.mirror===true&&state.players.some(x=>normalizeShortCode(x.friendCode)===validCode)))){ /* BUILD637 override-UID join creator ki hi dusri tab hai — guest row nahi, mirror */ /* BUILD566 successor-host ki mirror tab creator-reclaim ke baad row claim karke primary tab ko already-open lock-out kar deti thi — mirror hamesha spectator, row primary ki */
       const _crRow=state.players.find(x=>normalizeShortCode(x.friendCode)===validCode);conn._playerId=_crRow?_crRow.id:conn.peer; /* BUILD558 successor-host mirror guess/secret successor row par score na kare */conn._mirror=true;conn._mirrorSession=String(data.sessionId||'').slice(0,64); /* BUILD536 */
       try{conn.send({type:'joined'})}catch(e){}
       /* BUILD 204: ye tab asal host nahi, sirf same UID wala join hai.
@@ -2632,7 +2637,7 @@ function hostOnData(conn,data){
          (!data.instanceId||!existing.instanceId||data.instanceId!==existing.instanceId)&&
          _liveOc&&_liveOc!==conn&&_liveOc.open&&!_liveOc._closed&&
          (lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<12000)){ /* BUILD632 ping har 5s hai, 12s=2+ miss; reload/resize par purani conn ka 30s window Joining empty list atka deta tha (BUILD503 stale-open guard same, sirf window chhota) */
-        try{conn.send({type:'rejected',reasonCode:'already-open',reason:'This room is already open in another tab'})}catch(e){}
+        try{conn.send({type:'rejected',reasonCode:(data.sessionId&&existing.sessionId&&data.sessionId!==existing.sessionId)?'already-open-device':'already-open',reason:'This room is already open in another tab'})}catch(e){} /* BUILD645 dusra phone (alag session) refresh/duplicate-tab se alag pehchano */
         setTimeout(()=>{try{conn.close()}catch(e){}},300);return}
       // Remove every other duplicate ghost row + close its old connection.
       matches.slice(1).forEach(ghost=>{
@@ -4031,7 +4036,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
     if(state.phase!=='lobby'&&state.phase!=='podium'&&state._waitReconnect!=='podium'&&!state.order.includes(myId)&&
        !(state.drawnKeys||[]).includes(effectiveFriendCode()||myId))state.order.push(myId);
   }
-  isHost=true;roomConfirmed=true;roomPublic=!!(state&&state.publicRoom);myHostStartedAt=Date.now();
+  isHost=true;roomConfirmed=true;roomPublic=!!(state&&state.publicRoom);myHostStartedAt=Date.now();_startIdleWatch();
   /* Guest transports band, host transports chalu (usi room code par,
      isliye purana link/code hi kaam karega). */
   const _oldPeer=peer;peer=null;if(_oldPeer)_oldPeer._dgStale=true;
@@ -4313,12 +4318,13 @@ function guestOnData(data,conn){
     redrawAll();updateUndoRedoBtns()}
   else if(data.type==='sfx'&&Object.prototype.hasOwnProperty.call(sfx,data.name)&&typeof sfx[data.name]==='function')sfx[data.name](); /* audit: name '__proto__' par sfx[name]() crash */
   else if(data.type==='rejected'){if(data.reasonCode==='already-open'&&roomConfirmed&&state&&lastStateAt&&Date.now()-lastStateAt<15000)return; /* BUILD520 superseded tab stale UI me frozen na rahe */ /* BUILD 474 andar hote hue duplicate-transport reject home na bheje */
+    if(data.reasonCode==='already-open-device'&&inRoom&&!isHost&&!joinFriendCodeOverride){joinFriendCodeOverride=randNumericUid();toast('Joining as a separate player…');const _rc=roomCode;setTimeout(()=>{if(inRoom&&!roomConfirmed&&roomCode===_rc)startJoinRoom(_rc)},350);return} /* BUILD645 dusra phone same UID: alag guest UID se alag player join, duplicate nahi, Quick Play par bhi */
     if(data.reasonCode==='already-open'&&!quickPlayJoining&&inRoom&&!isHost&&_scheduleAoRetry(roomCode))return; /* BUILD 474 refresh retry, active session clear nahi */
     if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();const r=data.reason||'Could not join';_clearAoRetry();leaveRoom(true);if(data.reasonCode==='already-open'||data.reasonCode==='removed'){quickPlayJoining=false;quickPlayQueue=[]} /* BUILD 420 QP already-open/removed ko chup-chaap dusri room me daal deta tha, wajah gayab */ else if(quickPlayFallback())return;screenStack=[];showScreen('home',false);toast(r)} /* BUILD 405 */ /* BUILD 314 dual-transport duplicate rejected fallback room ko na mare */
   else if(data.type==='votekick-ack'){toast(data.ok?'Vote kick sent 🗳️':data.reason==='host-transfer'?'Host transfer in progress — try again in a moment':data.reason==='creator-immune'?'Room creator cannot be kicked':'Already voted 🗳️')} /* BUILD495 */
   else if(data.type==='kicked'){sfx.kick();quickPlayJoining=false; /* BUILD494 */quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */;toast(data.reason==='host'?'The host removed you from the room':'You were voted out of the room')} /* BUILD 405 */
   else if(data.type==='mirror-evicted'){if(conn&&hostConn&&conn!==hostConn&&hostConn.open&&!hostConn._closed)return; /* BUILD558 loser transport evict ho to winner tab room na chhode */ leaveRoom(true);quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('This room is already open in your other tabs')}
-  else if(data.type==='room-closed'){if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();leaveRoom(true);if(quickPlayFallback())return; /* BUILD 314 duplicate guard */quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast('Host left — room closed')} /* BUILD 312 QP guest seedha home nahi, agla room try */
+  else if(data.type==='room-closed'){if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();leaveRoom(true);if(quickPlayFallback())return; /* BUILD 314 duplicate guard */quickPlayJoining=false;quickPlayQueue=[];showScreen('home',false);toast(data.reason||'Host left — room closed')} /* BUILD 312 QP guest seedha home nahi, agla room try */
 }
 function sendToHostQuiet(msg){ /* BUILD 317 strokes/mic badge: live transport fallback, toast nahi */
   for(const c of [hostConn,peerGuestConn,mqttGuestConn]){if(c&&c.open&&!c._closed){try{if(c.send(msg)!==false)return true}catch(e){}}} /* BUILD491 */
