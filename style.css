@@ -9356,3 +9356,104 @@ body.in-lobby #lobbyPanel .glass-select-btn{min-height:26px!important}
 body.in-lobby #lobbyPanel .lobby-mode-note{font-size:9px!important}
 body.in-lobby #screen-game .players-panel,
 body.in-lobby #screen-game .chat-panel{min-height:104px!important}}
+
+/* BUILD618 checker remaining: 320 canvas height-budget width se narrow
+   (BUILD604 :has rule BUILD616 width100 ko hara raha tha), round bar
+   clip, lobby 320 squeezed side panels/settings 2col, 375 Players/Chat
+   heading only, desktop lobby chat input upar empty neeche, footer pill
+   profile pill ko touch + 320 naam truncate. Fix: phone portrait grid
+   areas explicit (canvas poora upar, Players/Chat side-by-side neeche),
+   canvas frame-fill 100%, lobby settings 4col, panels asli height;
+   tablet portrait bhi wahi side-by-side; desktop chat panel poori row
+   height, guess chat ke bottom par. Options size untouched, Play/How/
+   Record previous, ek Back ek Invite, glass purple20 blur40 same,
+   Guess bar style untouched (sirf position/reserve). */
+@media(max-width:700px) and (orientation:portrait){
+#screen-game .game-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+grid-template-rows:auto auto!important;
+grid-template-areas:"canvas canvas" "players chat"!important;
+align-content:start!important}
+#screen-game .canvas-panel{grid-area:canvas!important;width:100%!important;
+min-width:0!important}
+#screen-game .players-panel{grid-area:players!important;min-width:0!important}
+#screen-game .chat-panel{grid-area:chat!important;min-width:0!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-wrap,
+body:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+width:100%!important;max-width:100%!important;aspect-ratio:4/3!important;
+margin-inline:0!important}
+body:not(.in-lobby) #screen-game canvas#board{
+width:100%!important;height:100%!important;max-width:100%!important}
+#screen-game .game-top{grid-template-columns:minmax(66px,auto) minmax(0,1fr) auto!important;
+column-gap:5px!important;overflow:visible!important}
+#screen-game .timer-box{font-size:17px!important;white-space:nowrap!important}
+#screen-game .round-box{font-size:10px!important;min-width:66px!important;
+white-space:nowrap!important;overflow:visible!important}
+#screen-game .hint-box{overflow:hidden!important}
+#screen-game .hint-label{font-size:9px!important;letter-spacing:1px!important;
+white-space:nowrap!important}
+#screen-game .hint-text{font-size:clamp(14px,4.6vw,20px)!important;
+letter-spacing:1px!important;white-space:normal!important}
+#screen-game .room-box{gap:3px!important}
+#screen-game .room-box #roomCodeText{max-width:52px!important;font-size:10px!important}
+#screen-game .room-box .small-btn{width:34px!important;min-width:34px!important;
+height:34px!important;min-height:34px!important;padding:0!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) #lobbyPanel .settings-grid{
+grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr)
+  minmax(0,.9fr) minmax(0,.78fr)!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+min-height:clamp(132px,24svh,220px)!important;max-height:36svh!important;
+height:auto!important;align-self:stretch!important;overflow:hidden!important;
+display:flex!important;flex-direction:column!important}
+body.in-lobby #screen-game .players-list,
+body.in-lobby #screen-game .chat-wrap{
+flex:1 1 auto!important;min-height:0!important}
+body.in-lobby #screen-game .players-list{overflow-y:auto!important}
+body.in-lobby #screen-game .chat-box{
+flex:1 1 auto!important;min-height:64px!important;overflow-y:auto!important}
+.profile-chip{max-width:38vw!important;padding:4px 8px 4px 4px!important;gap:5px!important}
+.chip-avatar{width:28px!important;height:28px!important}
+.chip-name{max-width:calc(38vw - 46px)!important;font-size:12px!important}
+.site-links{width:56vw!important;max-width:56vw!important;flex-wrap:nowrap!important;
+white-space:nowrap!important;justify-content:center!important;gap:3px!important;
+font-size:clamp(7.5px,2.4vw,9px)!important;padding:5px 6px!important;
+overflow:hidden!important}}
+@media(min-width:701px) and (max-width:1100px) and (orientation:portrait){
+#screen-game{height:auto!important;min-height:calc(100svh - 86px)!important}
+#screen-game .game-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+grid-template-rows:auto auto!important;
+grid-template-areas:"canvas canvas" "players chat"!important;
+align-content:start!important;flex:none!important}
+#screen-game .canvas-panel{grid-area:canvas!important;width:100%!important}
+#screen-game .players-panel{grid-area:players!important}
+#screen-game .chat-panel{grid-area:chat!important}
+body.in-lobby #lobbyPanel .settings-grid{
+grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{grid-column:1/-1!important}
+#screen-game .players-panel,#screen-game .chat-panel{
+min-height:220px!important;max-height:38svh!important;height:auto!important;
+align-self:stretch!important;overflow:hidden!important;
+display:flex!important;flex-direction:column!important}
+#screen-game .players-list,#screen-game .chat-wrap{
+flex:1 1 auto!important;min-height:0!important}
+#screen-game .players-list{overflow-y:auto!important}
+#screen-game .chat-box{flex:1 1 auto!important;min-height:90px!important;
+overflow-y:auto!important}
+#screen-game .chat-panel .guess-form{flex:none!important;margin-top:auto!important}}
+@media(min-width:701px){
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel,
+body:not(.in-lobby) #screen-game .chat-panel{
+align-self:stretch!important;height:100%!important;max-height:none!important;
+display:flex!important;flex-direction:column!important;overflow:hidden!important}
+body.in-lobby #screen-game .players-list,
+body.in-lobby #screen-game .chat-wrap,
+body:not(.in-lobby) #screen-game .chat-wrap{
+flex:1 1 auto!important;min-height:0!important}
+body.in-lobby #screen-game .players-list{overflow-y:auto!important}
+body.in-lobby #screen-game .chat-box,
+body:not(.in-lobby) #screen-game .chat-box{
+flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+body.in-lobby #screen-game .chat-panel .guess-form,
+body:not(.in-lobby) #screen-game .chat-panel .guess-form{
+flex:none!important;margin-top:auto!important}}
