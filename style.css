@@ -8542,3 +8542,34 @@ max-height:calc(100% - 54px)!important;aspect-ratio:4/3!important;
 flex:none!important}
 body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
 #toolbar{flex:none!important}}
+
+/* BUILD601 desktop drawer canvas chhota (275x210) fix: toolbar
+   3 stacked rows (palette 2-row + tools + brush) panel ki aadhi
+   height kha raha tha, wrap ko ~260px hi milta tha. Ab >=701:
+   palette 26 colour ek row, tools+brush ek hi row side-by-side,
+   compact heights — bachi height canvas ko. Order waisa hi
+   (palette upar, phir tools/brush), glass/theme same, Guess
+   untouched, phone toolbar untouched. */
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+#toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+align-items:center;column-gap:10px;padding:6px 8px!important;
+margin-top:6px!important}
+body:not(.in-lobby) #screen-game #toolbar .palette{
+grid-column:1/-1;display:grid!important;
+grid-template-columns:repeat(26,minmax(0,1fr))!important;gap:3px!important}
+body:not(.in-lobby) #screen-game #toolbar .swatch{
+height:22px!important;min-height:22px!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row{
+display:flex!important;flex-wrap:nowrap!important;gap:5px!important;
+margin-top:6px!important;min-width:0}
+body:not(.in-lobby) #screen-game #toolbar .tools-row .tool-btn{
+min-height:36px!important;padding:4px 8px!important;white-space:nowrap}
+body:not(.in-lobby) #screen-game #toolbar .brush-row{
+display:flex!important;flex-wrap:nowrap!important;align-items:center;
+gap:5px!important;margin-top:6px!important}
+body:not(.in-lobby) #screen-game #toolbar .brush-dot{
+width:32px!important;height:32px!important;min-width:32px!important;
+min-height:32px!important}
+body:not(.in-lobby) #screen-game #toolbar .current-colour{
+width:30px!important;height:30px!important;flex:none}}
