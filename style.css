@@ -10336,3 +10336,84 @@ white-space:normal!important}
 body.in-lobby #lobbyPanel #inviteLinkInput{
 direction:rtl!important;text-align:left!important;
 text-overflow:clip!important;overflow:hidden!important;white-space:nowrap!important}
+
+/* BUILD653 checker BUILD647 lobby phone: values clip, Custom
+   vertical/missing, chat pill Hints par overlap, Players/Chat first
+   view me nahi, Start Guess ke neeche, Guess panels overlay.
+   Phone portrait lobby me Players/Chat pehli row (side-by-side,
+   fluid height bade phone par bada), settings uske neeche 2 column
+   clean gap, values poori dikhe clip nahi, Custom horizontal saaf,
+   Start sticky Guess ke upar (neeche kabhi nahi), page reserve taaki
+   Guess kisi panel ko overlay na kare. Sab size clamp(vw) fluid —
+   bade phone me chota fixed nahi. Options nested glass nahi size
+   untouched, menu purple, colour toolbar glass, invite code, host
+   equal waisa hi. Guess bar style untouched. */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game{
+padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;
+scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+grid-template-rows:auto auto!important;
+grid-template-areas:"players chat" "canvas canvas"!important;
+gap:clamp(10px,3vw,14px)!important;height:auto!important;flex:none!important;
+margin-bottom:8px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+height:clamp(184px,52vw,232px)!important;
+min-height:clamp(184px,52vw,232px)!important;
+max-height:38svh!important;
+padding:clamp(11px,3.2vw,16px)!important;min-width:0!important;
+box-sizing:border-box!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-panel{
+padding:clamp(12px,3.5vw,18px)!important;min-width:0!important;
+box-sizing:border-box!important}
+body.in-lobby #lobbyPanel{gap:clamp(11px,3.2vw,16px)!important}
+body.in-lobby #lobbyPanel .settings-grid{
+grid-template-columns:repeat(2,minmax(0,1fr))!important;
+gap:clamp(10px,3vw,14px)!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{
+min-width:0!important;overflow:visible!important;padding:2px!important;
+gap:7px!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+font-size:clamp(11px,3.4vw,14px)!important;line-height:1.35!important;
+white-space:normal!important;overflow:visible!important;
+text-overflow:clip!important;writing-mode:horizontal-tb!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:clamp(46px,13vw,54px)!important;height:auto!important;
+padding:9px clamp(10px,3vw,14px)!important;
+font-size:clamp(14px,4.2vw,17px)!important;gap:8px!important;
+overflow:visible!important;box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .glass-select-btn>span{
+flex:1 1 auto!important;min-width:0!important;
+overflow:visible!important;text-overflow:clip!important;
+white-space:nowrap!important}
+body.in-lobby #lobbyPanel .glass-select-btn::after{
+flex:0 0 14px!important;width:14px!important;text-align:center!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words summary{
+min-height:clamp(46px,13vw,54px)!important;
+font-size:clamp(14px,4.2vw,17px)!important;line-height:1.35!important;
+white-space:normal!important;overflow:visible!important;
+word-break:normal!important;overflow-wrap:break-word!important;
+writing-mode:horizontal-tb!important;box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+position:sticky!important;
+bottom:calc(122px + env(safe-area-inset-bottom))!important;
+z-index:60!important;flex-direction:row!important;align-items:center!important;
+gap:10px!important;padding:10px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+flex:1 1 auto!important;min-width:0!important;
+height:clamp(50px,14vw,56px)!important;
+min-height:clamp(50px,14vw,56px)!important;
+max-height:clamp(50px,14vw,56px)!important;
+font-size:clamp(16px,4.6vw,18px)!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{
+flex:0 1 118px!important;min-width:0!important;
+font-size:clamp(11px,3.2vw,13px)!important;line-height:1.4!important;
+white-space:normal!important;overflow:visible!important;
+overflow-wrap:break-word!important;text-align:left!important}
+body.in-lobby>.chat-new-btn{
+bottom:calc(80px + env(safe-area-inset-bottom))!important;
+right:max(12px,env(safe-area-inset-right))!important;
+max-width:min(220px,calc(100vw - 24px))!important;z-index:61!important}}

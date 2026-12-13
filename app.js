@@ -5824,7 +5824,14 @@ function chatNearBottom(box){
   return box.scrollHeight-box.scrollTop-box.clientHeight<60}
 function updateChatNewBtn(){
   const b=$('chatNewBtn');if(!b)return;
-  if(unreadChatCount>0&&!chatPinnedToBottom){
+  /* BUILD653 lobby me chat panel screen se bahar ho to pill hide —
+     settings (Hints) ke upar fixed pill overlap nahi karega */
+  let _chatOff=false;
+  if(document.body.classList.contains('in-lobby')){
+    const _cp=document.querySelector('#screen-game .chat-panel');
+    if(_cp){const _r=_cp.getBoundingClientRect();
+      _chatOff=_r.bottom<70||_r.top>window.innerHeight-70}}
+  if(unreadChatCount>0&&!chatPinnedToBottom&&!_chatOff){
     b.textContent='↓ '+unreadChatCount+' new message'+(unreadChatCount===1?'':'s');
     b.classList.remove('hidden');
   }else b.classList.add('hidden');
@@ -5844,7 +5851,8 @@ window.addEventListener('scroll',()=>{ /* BUILD 473 page-scroll par chat
   bottom dikhte hi unread saaf (chat-box scroll event phone par aata nahi) */
   const box=$('chatBox');if(!box||!chatPageMode(box))return;
   const _last=box.lastElementChild,_lr=_last?_last.getBoundingClientRect():null;
-  if(chatNearBottom(box)||(_lr&&_lr.height>0&&_lr.top<window.innerHeight&&_lr.bottom>0)){chatPinnedToBottom=true;unreadChatCount=0;updateChatNewBtn()} /* BUILD649 last message dikhte hi pill saaf */
+  if(chatNearBottom(box)||(_lr&&_lr.height>0&&_lr.top<window.innerHeight&&_lr.bottom>0)){chatPinnedToBottom=true;unreadChatCount=0} /* BUILD649 last message dikhte hi pill saaf */
+  updateChatNewBtn(); /* BUILD653 scroll par pill chat panel ke saath show/hide */
 },{passive:true});
 $('chatBox').addEventListener('scroll',()=>{
   const box=$('chatBox');
