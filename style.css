@@ -8492,3 +8492,26 @@ top:0!important;align-self:flex-end!important;
 margin:0 0 -44px!important;z-index:4!important}
 #howtoCard .popup-close,#recordPanel .popup-close{
 margin-bottom:-44px!important;z-index:4!important}
+/* BUILD599 Options Done last row overlap + native gray scrollbar:
+   content compact taaki desktop height par bina scroll fit ho,
+   chaaro popup scrollbar patla purple glass theme me. */
+#playPanel,#howtoCard,#recordPanel,#screen-settings .card{
+scrollbar-width:thin!important;
+scrollbar-color:rgba(150,120,255,.55) transparent!important}
+#playPanel::-webkit-scrollbar,#howtoCard::-webkit-scrollbar,
+#recordPanel::-webkit-scrollbar,
+#screen-settings .card::-webkit-scrollbar{width:6px!important}
+#playPanel::-webkit-scrollbar-track,#howtoCard::-webkit-scrollbar-track,
+#recordPanel::-webkit-scrollbar-track,
+#screen-settings .card::-webkit-scrollbar-track{background:transparent!important}
+#playPanel::-webkit-scrollbar-thumb,#howtoCard::-webkit-scrollbar-thumb,
+#recordPanel::-webkit-scrollbar-thumb,
+#screen-settings .card::-webkit-scrollbar-thumb{
+background:rgba(150,120,255,.55)!important;border-radius:99px!important}
+#screen-settings .card{gap:4px!important;padding-top:12px!important;
+padding-bottom:12px!important}
+#screen-settings .profile-heading{margin:0!important}
+#screen-settings .avatar-preview{width:44px!important;height:44px!important}
+#screen-settings .card label{margin:0!important}
+#screen-settings .check-row{min-height:32px!important}
+#screen-settings .card::after{height:64px!important}
