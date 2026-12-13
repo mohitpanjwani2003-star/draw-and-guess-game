@@ -11081,3 +11081,55 @@ padding:14px 16px!important;overflow:hidden!important}
 #screen-settings .card #optionsDone{
 position:static!important;margin-top:auto!important;min-height:42px!important;
 height:42px!important;flex:none!important;visibility:visible!important;opacity:1!important}}
+
+/* BUILD669 loop theme mismatch: Options/Menu/Invite solid deep-blue
+   lag rahe the, baaki website purple glass. Root: in teeno ke
+   peeche deep-navy backdrop (rgba(10,8,40)) + purane blue primary
+   gradient (Done .96 blue) purple20 card ko solid blue dikha rahe
+   the. Repos technique: GameFactory asset-QA jaisa ek hi material
+   token har surface par — backdrop bhi purple tint, card wahi
+   purple glass20 blur40, andar flat white, primary wahi purple
+   gradient. Options size untouched, scroll nahi Music/Sound line
+   Mute/Voice compact Profile nahi avatar centre Random/Photo,
+   lobby Game Room upar ek Invite dash nahi sirf crown, Guess
+   style untouched. */
+/* Backdrop: deep-navy nahi, wahi purple tint har popup ke peeche */
+.modal,#pauseModal,#inviteModal{
+background:rgba(58,34,140,.18)!important;background-image:none!important}
+#screen-settings{background:transparent!important;background-image:none!important}
+#screen-settings::before,
+body:has(#screen-settings:not(.hidden))::before{
+background:rgba(58,34,140,.18)!important;background-image:none!important}
+/* Card: teeno ek hi purple glass20 blur40, solid blue kabhi nahi */
+#screen-settings .card,#menuDrawer,.menu-drawer,
+#inviteModal .invite-card,#pauseModal .pause-card{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.42)!important;border-image:none!important;
+outline:none!important;
+box-shadow:0 12px 36px rgba(20,8,60,.25),inset 0 1px 0 rgba(255,255,255,.35)!important;
+color:#fff!important}
+#screen-settings .card::before,#screen-settings .card::after,
+#inviteModal .invite-card::before,#inviteModal .invite-card::after{
+content:none!important;display:none!important;background:none!important}
+/* Andar flat: nested glass/solid blue nahi, halka white sirf */
+#menuDrawer button,.menu-drawer button,
+#pauseModal .pause-card .menu-btn,
+#inviteModal .invite-card .big-btn:not(#copyInviteBtn),
+#screen-settings .avatar-controls button{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:1px solid rgba(255,255,255,.30)!important;box-shadow:none!important;
+color:#fff!important}
+#inviteModal #inviteLinkInput,#screen-settings #settingsNameInput{
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:1px solid rgba(255,255,255,.30)!important;box-shadow:none!important;
+color:#fff!important}
+/* Primary: Done/Copy wahi purple gradient, blue gradient band */
+#screen-settings .card #optionsDone,#inviteModal #copyInviteBtn{
+background:linear-gradient(145deg,rgba(132,92,232,.74),rgba(88,60,180,.70))!important;
+background-image:linear-gradient(145deg,rgba(132,92,232,.74),rgba(88,60,180,.70))!important;
+border:1px solid rgba(255,255,255,.42)!important;color:#fff!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important}
