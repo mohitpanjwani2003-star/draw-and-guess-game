@@ -3013,7 +3013,7 @@ function validateCustomWords(raw,customOnly,gameMode){
   const words=raw.split(',').map(w=>w.trim()).filter(Boolean);
   const _secretNorm=w=>w.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:the|a|an) (?=.)/,'').replace(/^(?:the|a|an) (?=.)/,''); /* BUILD562 double-article secret custom word bhi block */ /* audit: 'the 12345'/'a 6789' custom word secret-intercept se kabhi guess nahi hota tha (481 article form validate me miss) */
   const bad=words.find(w=>w.length<1||w.length>32||/[^\x00-\x7F]/.test(w)||!/[a-z0-9]/i.test(w)|| /* BUILD 335 non-ASCII letter hint me pehle se dikh jata tha */['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(w))||['12345','6789'].includes(_secretNorm(w).replace(/ /g,''))); /* BUILD 293: '12 345'/'one two...' custom word kabhi guess hi nahi hota tha (secret intercept) */
-  if(bad)return{words:[],error:['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(bad))||['12345','6789'].includes(_secretNorm(bad).replace(/ /g,''))?'"'+bad+'" cannot be a custom word — please use a different word.':'Each custom word must be 1-32 characters with letters or numbers: "'+bad.slice(0,40)+'" does not fit.'};
+  if(bad)return{words:[],error:['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(bad))||['12345','6789'].includes(_secretNorm(bad).replace(/ /g,''))?'"'+bad+'" cannot be a custom word — please use a different word.':/[^\x00-\x7F]/.test(bad)?'"'+bad.slice(0,40)+'" has an accented or non-English letter — custom words can use plain A-Z letters, numbers, spaces and hyphens only. Rewrite it without the accent.':'Each custom word must be 1-32 characters with letters or numbers: "'+bad.slice(0,40)+'" does not fit.'};
   const _seenN=new Set();const _uniq=words.map(w=>w.toLowerCase().replace(/\s+/g,' ')).filter(w=>{const k=w.replace(/[^a-z0-9]/g,'');if(_seenN.has(k))return false;_seenN.add(k);return true}); /* BUILD 316 ice-cream/ice cream/icecream ek hi word */
   if(_uniq.length<10)return{words:[],error:'Minimum of 10 different custom words needed (you have '+_uniq.length+'). Separate words with commas.'};
   return{words:_uniq,error:''};
@@ -5700,7 +5700,7 @@ async function bpAutoDraw(){
     if(_tok!==bpAutoToken)return;
     if(_img._failed||!_img._ready)artSrc=null}
   if(artSrc){
-    if(!bpOn||!canDraw()||bpWord!==word||_actionsSig(actions)+'|'+redoStack.length!==_bpSig0){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD520 */
+    if(!bpOn||!canDraw()||bpWord!==word||_actionsSig(actions)+'|'+redoStack.length!==_bpSig0){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;if(bpOn&&canDraw()&&bpWord===word)toast('Auto Draw cancelled — the canvas changed while it was loading. Tap Auto Draw again.');return} /* BUILD651 silent cancel par feedback, turn khatam ho to toast nahi */
     if(actions.some(x=>x.bp||(x.strokeId&&String(x.strokeId).startsWith('auto-'))))emitAction({kind:'undo-bp'}); /* BUILD563 bp action hi na ho to undo-bp redo history mita deta tha */ /* BUILD 316 */
     const v=BP_ART_VARIANTS[bpVariantIdx%BP_ART_VARIANTS.length];
     bpAutoDrawn=emitAction({kind:'image',src:artSrc,flip:v.flip,scale:v.scale,bp:1,bpGroup:'bp'+Date.now()})===true; /* BUILD563 cap par reject hua image bhi Draw Again dikhata tha */
@@ -5708,7 +5708,7 @@ async function bpAutoDraw(){
     if(els&&els.auto){els.auto.disabled=false;els.auto.textContent=bpAutoDrawn?'\u2728 Draw Again':'\u2728 Auto Draw'}
     return;
   }
-  if(_actionsSig(actions)+'|'+redoStack.length!==_bpSig0){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD520 template bhi stale canvas par na chadhe */
+  if(_actionsSig(actions)+'|'+redoStack.length!==_bpSig0){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;if(bpOn&&canDraw()&&bpWord===word)toast('Auto Draw cancelled — the canvas changed while it was loading. Tap Auto Draw again.');return} /* BUILD651 template silent cancel feedback */
   const opts=bpOptions(word);
   if(!opts.length){const _e=bpEnsureEls();if(_e&&_e.auto)_e.auto.disabled=false;return} /* BUILD 305 button stuck disabled nahi */
   const strokes=opts[bpVariantIdx%opts.length].strokes;
