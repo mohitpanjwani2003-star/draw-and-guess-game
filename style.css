@@ -15241,3 +15241,8 @@ body.on-home #profileChip{left:calc((100vw - var(--stage-w))/2 + var(--stage-w)*
 top:calc((100dvh - var(--stage-w)*.6667)/2 + var(--stage-w)*.012)!important;
 width:calc(var(--stage-w)*.275)!important;max-width:none!important;
 height:calc(var(--stage-w)*.14)!important}}
+
+/* BUILD754 Options Music/Sound slider start ek line me align: label text
+   width alag (Music 0% vs Sound 100%) se slider start offset tha.
+   Dono slider fixed 58% width right-aligned, start+end dono same. */
+#screen-settings .card label:has(>input[type="range"]) input[type="range"]{flex:0 0 58%!important;width:58%!important;margin-left:auto!important}
