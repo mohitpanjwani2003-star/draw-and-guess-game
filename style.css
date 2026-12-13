@@ -12941,3 +12941,168 @@ content:""!important;width:0!important;height:0!important;flex:0 0 auto!importan
 border-left:5px solid transparent!important;border-right:5px solid transparent!important;
 border-top:6px solid rgba(255,255,255,.65)!important;border-bottom:0!important;
 background:none!important;box-shadow:none!important;margin:0 0 0 auto!important;padding:0!important}
+
+/* BUILD703 checker701 remaining: desktop toolbar dark rectangle,
+   brush row clip, 320 lobby transparent strip.
+   Repos technique visibly applied: GameFactory/Scenario ek hi
+   material token har surface par (toolbar bhi Players/Chat jaisa
+   purple glass20 + blur40 + saturate180 + brightness1.10 — BUILD701
+   me brightness gayab tha isliye toolbar baaki glass se gehra dark
+   rectangle lagta tha), Meshoptimizer frame budget (brush row flex
+   min-content ki jagah minmax(0,...) grid, dots/labels toolbar ke
+   andar shrink, canvas desktop par flex-shrink karke toolbar ko
+   pakki jagah deta hai), asset-QA frame check (320 lobby har panel/
+   row border-box ke andar, koi min-content right strip nahi).
+   Ek Invite, Options no scroll size untouched, Guess untouched. */
+/* Toolbar: baaki glass jaisa ek hi purple token, dark rectangle nahi */
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar{
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+background-clip:border-box!important;background-origin:border-box!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;border-radius:20px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important;
+isolation:isolate!important;overflow:hidden!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important}
+/* Brush row: grid budget, label/dots/colour kabhi kinare se bahar nahi */
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row{
+display:grid!important;
+grid-template-columns:minmax(0,auto) repeat(5,minmax(0,34px))
+  minmax(0,auto) minmax(0,34px)!important;
+align-items:center!important;justify-content:space-between!important;
+column-gap:clamp(2px,1.2vw,8px)!important;width:100%!important;
+max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+overflow:hidden!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row .tool-label{
+min-width:0!important;max-width:100%!important;overflow:hidden!important;
+text-overflow:ellipsis!important;white-space:nowrap!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row .brush-sizes{display:contents!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-dot,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row .current-colour{
+justify-self:center!important;width:100%!important;height:auto!important;
+max-width:34px!important;max-height:34px!important;min-width:0!important;
+min-height:0!important;aspect-ratio:1/1!important;margin:0!important;
+padding:0!important;box-sizing:border-box!important}
+/* Desktop height budget: canvas shrink, toolbar/brush row poori */
+@media(min-width:701px){
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)),
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.game-grid{overflow:visible!important;min-height:0!important;min-width:0!important;
+max-width:100%!important;box-sizing:border-box!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.game-grid{align-items:stretch!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-panel{display:flex!important;flex-direction:column!important;
+align-self:stretch!important;height:100%!important;min-height:0!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+overflow:visible!important;box-sizing:border-box!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-wrap{flex:1 1 0!important;min-height:0!important;min-width:0!important;
+width:100%!important;max-width:100%!important;aspect-ratio:auto!important;
+overflow:hidden!important;box-sizing:border-box!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar{flex:none!important;height:auto!important;max-height:none!important;
+margin:0!important}}
+/* 320 lobby: har panel/row border-box andar, transparent strip nahi */
+@media(max-width:430px) and (orientation:portrait){
+body.in-lobby main,body.in-lobby #screen-game,
+body.in-lobby #screen-game .game-grid{
+width:100%!important;max-width:100%!important;min-width:0!important;
+margin-inline:0!important;box-sizing:border-box!important;
+overflow-x:clip!important}
+body.in-lobby #screen-game{align-items:stretch!important}
+body.in-lobby #screen-game .game-grid{
+grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+column-gap:8px!important;align-items:stretch!important}
+body.in-lobby #screen-game .game-top,
+body.in-lobby #screen-game .canvas-panel,
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{
+width:100%!important;max-width:100%!important;min-width:0!important;
+margin-inline:0!important;box-sizing:border-box!important;
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+background-clip:border-box!important;background-origin:border-box!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important}
+body.in-lobby #screen-game .canvas-panel{
+grid-column:1/-1!important;overflow:hidden!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{overflow:hidden!important}
+body.in-lobby #lobbyPanel{
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;overflow-x:hidden!important;
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important}
+body.in-lobby #lobbyPanel>*{
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .lobby-head{
+display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+gap:6px!important;overflow:hidden!important}
+body.in-lobby #lobbyPanel .lobby-head h2{
+flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+text-overflow:ellipsis!important;white-space:nowrap!important}
+body.in-lobby #lobbyPanel .lobby-room-code{
+flex:0 1 auto!important;min-width:0!important;max-width:45%!important;
+overflow:hidden!important;text-overflow:ellipsis!important;
+white-space:nowrap!important;box-sizing:border-box!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-share-row{
+display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+gap:6px!important;width:100%!important;max-width:100%!important;
+min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-share-row #inviteCodeBtn{
+min-width:0!important;max-width:100%!important;overflow:hidden!important;
+text-overflow:ellipsis!important;white-space:nowrap!important;
+box-sizing:border-box!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-share-row #copyInviteBtn{
+min-width:0!important;max-width:100%!important;padding-inline:12px!important;
+white-space:nowrap!important;overflow:hidden!important;
+text-overflow:ellipsis!important;box-sizing:border-box!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-share-row #inviteLinkInput{
+grid-column:1/-1!important;width:100%!important;max-width:100%!important;
+min-width:0!important;box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .settings-grid{
+display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+column-gap:7px!important;width:100%!important;max-width:100%!important;
+min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{
+min-width:0!important;max-width:100%!important;width:100%!important;
+box-sizing:border-box!important;overflow:hidden!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+width:100%!important;max-width:100%!important;min-width:0!important;
+overflow:hidden!important;text-overflow:ellipsis!important;
+white-space:nowrap!important;box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .glass-select,
+body.in-lobby #lobbyPanel .glass-select-btn,
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary,
+body.in-lobby #lobbyPanel .custom-words textarea{
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;overflow:hidden!important}
+body.in-lobby #lobbyPanel .glass-select-btn>span{
+min-width:0!important;overflow:hidden!important;
+text-overflow:ellipsis!important;white-space:nowrap!important}
+body.in-lobby #lobbyPanel .lobby-actions,
+body.in-lobby #lobbyPanel #startGameBtn,
+body.in-lobby #lobbyPanel .lobby-actions .status{
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;overflow:hidden!important}
+body.in-lobby #screen-game .players-list,
+body.in-lobby #screen-game .chat-wrap,
+body.in-lobby #screen-game .chat-box{
+width:100%!important;max-width:100%!important;min-width:0!important;
+box-sizing:border-box!important;overflow-x:hidden!important;
+scrollbar-width:none!important;scrollbar-gutter:auto!important}
+body.in-lobby #screen-game .players-list .player-row,
+body.in-lobby #screen-game .chat-box .msg{
+max-width:100%!important;min-width:0!important;box-sizing:border-box!important}}
