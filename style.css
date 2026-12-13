@@ -15027,3 +15027,16 @@ border-radius:18px!important;color:#fff!important;font-weight:900!important;
 font-size:16px!important;text-shadow:0 1px 2px rgba(42,10,94,.7)!important}
 #screen-home .hs-create::after{content:"＋ Create Room"}
 #screen-home .hs-join::after{content:"Join Room"}}
+
+/* BUILD738 checker737: 20% glass ke neeche baked orange/blue
+   dikh raha tha + neeche ledge. Desktop Create/Join ab gehra
+   purple glass (baked dhake) aur thoda bada, ledge band.
+   Logic/Invite/Options/Guess untouched. */
+@media(min-width:701px){
+#screen-home .hs-create,#screen-home .hs-join{
+background:rgba(109,40,217,.90)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+top:86.3%!important;height:8.6%!important;width:21.2%!important}
+#screen-home .hs-create{left:29.2%!important}
+#screen-home .hs-join{left:50.8%!important}}
