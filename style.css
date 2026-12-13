@@ -8515,3 +8515,30 @@ padding-bottom:12px!important}
 #screen-settings .card label{margin:0!important}
 #screen-settings .check-row{min-height:32px!important}
 #screen-settings .card::after{height:64px!important}
+
+/* BUILD600 desktop in-game canvas collapse fix (live 1365x647:
+   guesser canvas 730x18 strip, drawer 330x250 chhota, brush row
+   bottom cut). Root: guesser par canvas-panel align-self:start +
+   canvas-wrap purane height-budget/flex-none rules se height
+   collapse, container cqh chhota -> canvas strip. Ab >=701
+   in-game (lobby nahi): panel poori grid row stretch, wrap bachi
+   height flex-1 (toolbar ke baad jo bache), canvas wrap ke andar
+   4/3 fit frame-fill (Good/Bad row ke 54px reserve samet).
+   Glass20 blur40 same, Guess bar untouched, phone rules untouched. */
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+.canvas-panel{align-self:stretch!important;height:100%!important;
+min-height:0!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+.canvas-wrap{flex:1 1 auto!important;min-height:0!important;
+height:auto!important;width:100%!important;max-width:100%!important;
+container-type:size!important;display:flex!important;
+flex-direction:column!important;align-items:center!important;
+justify-content:center!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+canvas#board{width:min(100cqw,calc((100cqh - 54px)*4/3))!important;
+height:auto!important;max-width:100%!important;
+max-height:calc(100% - 54px)!important;aspect-ratio:4/3!important;
+flex:none!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+#toolbar{flex:none!important}}
