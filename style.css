@@ -7225,3 +7225,189 @@ header.topnav .nav-actions #inviteInGameBtn,
 header.topnav .nav-actions #leaveRoomBtn{
 height:calc(40px + (100vw - 1100px)*.02)!important;
 min-height:calc(40px + (100vw - 1100px)*.02)!important}}
+
+/* BUILD585 layout audit definite fixes (actual-element cascade audit,
+   home/lobby/game/choosing/victory/turnend/settings probes, boundary
+   pairs, diagonal orientation flips aur structural breakpoints chhode:
+   room-box icon->label W701, lobby one-screen min-height, players
+   strip min-width H561, brush compact-landscape island, hidden native
+   select, non-binding avatar/mic/menu min/max-width). Glass purple
+   20% + blur40 barkarar, Guess bar bilkul untouched, Players/Chat
+   height auto, avatar/brush perfect circle, toolbar order waisa hi.
+   Sab ramp interpolating/shrink, endpoints asal values.
+   1) W1100->1101: chat padding-bottom 8->10 (584 me top/inline ramp
+      tha, bottom reh gaya), game-grid gap 8->10, tools-row gap
+      island 3->5 aur tools/brush margin-top 4->6. Game-grid gap
+      W700->701 drop 10->8 aur lobby H560->561 rise 8->10 bhi
+      ek hi surface formula se continuous.
+   2) Lobby player-row padding-inline H560->561 kinara (584 ka known
+      remaining): 4->5/6/8 jump tha. H561-611 interpolating ramp,
+      endpoint W ke hisaab se asal 5/6/8.
+   3) Screen-game gap: lobby 6<->8 surface (H561 / W701 / diagonal
+      kinare) aur game portrait W700->701 6/7->8. 2D factor ramp.
+   4) Canvas-panel gap: portrait tall phone H850->851 par gap
+      5.8->0 girta tha (rule max-height:850 tak hi tha), W700->701
+      landscape 0->6 / portrait 4->6 jump. Portrait formula extend
+      + W701-800 interpolating ramp.
+   5) Glass-select padding-inline landscape H640->641 par
+      7/8->6 aur W700->701 par 8->6 (right) cliff tha.
+   6) Settings label font-size W700->701 par 10->12 jump.
+   7) Start min-height portrait W700->701 par 40->43.96 aur Copy
+      min-height lobby portrait 34->38.02 jump (H-term/W-ramp dip).
+   8) Lobby game-top padding-block W700->701 par tall H me 5->7.
+   9) P-badges max-width W700->701 par 52->40 drop.
+   10) Chip-name max-width portrait 242->336 aur site-links
+       max-width portrait 350->685 / landscape W560->561 302->545
+       cap jump (lamba naam / footer wrap ek step me badalta tha).
+   11) Invite-link padding-inline: H560->561 par 7->9 island aur
+       W700->701 par H561 me 9->7.08 dip. Dono kinare ramp.
+   12) Lobby status margin / copy-invite min-height ka chhota
+       rectangle island (W690-700 x H681-699: margin 0->3,
+       min-height 34->38) trapezoid se smooth. */
+/* 1a) chat padding-bottom W1101-1200 shrink ramp */
+@media(min-width:1101px) and (max-width:1200px){
+#screen-game .chat-panel{
+padding-bottom:calc(8px + (100vw - 1100px)*.02)!important}}
+/* 1b) game-grid gap surface (game) */
+body:not(.in-lobby) #screen-game .game-grid{
+gap:calc(8px + 2px*max(
+clamp(0,calc((100vw - 1100px)/100px),1),
+max(clamp(0,calc((100vw - 100svh)/50px),1),
+clamp(0,calc((100svh - 700px)/200px),1))
+*(1 - clamp(0,calc((100vw - 700px)/100px),1))))!important}
+/* 1c) game-grid gap surface (lobby) */
+body.in-lobby #screen-game .game-grid{
+gap:calc(8px + 2px*max(
+clamp(0,calc((100vw - 1100px)/100px),1),
+clamp(0,calc((100vw - 100svh)/50px),1)
+*clamp(0,calc((100svh - 560px)/50px),1)
+*(1 - clamp(0,calc((100vw - 700px)/100px),1))))!important}
+/* 1d) tools-row gap island + tools/brush margin-top surface */
+body:not(.in-lobby) #screen-game #toolbar .tools-row{
+gap:calc(5px - 2px
+*clamp(0,calc((100vw - 100svh)/50px),1)
+*(1 - clamp(0,calc((100vw - 1100px)/100px),1)))!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row,
+body:not(.in-lobby) #screen-game #toolbar .brush-row{
+margin-top:calc(3px + max(
+3px*clamp(0,calc((100vw - 1100px)/100px),1),
+3px*clamp(0,calc((100svh - 700px)/200px),1)
+*(1 - clamp(0,calc((100vw - 900px)/100px),1)),
+1px*clamp(0,calc((100vw - 100svh)/50px),1)
+*(1 - clamp(0,calc((100vw - 1100px)/100px),1))))!important}
+/* 2) lobby player-row padding-inline H561-611 ramp */
+@media(min-width:591px) and (min-height:561px)
+and (max-height:611px){
+body.in-lobby #screen-game .player-row{
+padding-inline:calc(4px + (1px
++ clamp(0px,calc((100vw - 700px)*.01),1px)
++ clamp(0px,calc((100vw - 1100px)*.02),2px))
+*clamp(0,calc((100svh - 560px)/50px),1))!important}}
+/* 3a) screen-game gap surface (lobby) */
+body.in-lobby #screen-game{
+gap:calc(6px + 2px
+*clamp(0,calc((100svh - 560px)/50px),1)
+*max(clamp(0,calc((100vw - 700px)/100px),1),
+clamp(0,calc((100vw - 100svh)/50px),1)))!important}
+/* 3b) screen-game gap portrait ramp (game) W701-800 */
+@media(min-width:701px) and (max-width:800px){
+body:not(.in-lobby) #screen-game{
+gap:calc(8px - 2px
+*clamp(0,calc((100svh - 100vw + 50px)/50px),1)
+*(1 - clamp(0,calc((100vw - 700px)/100px),1))
+*clamp(0,calc((850px - 100svh)/150px),1))!important}}
+/* 4a) canvas-panel gap portrait tall-phone extension */
+@media(max-width:700px) and (orientation:portrait){
+body:not(.in-lobby) #screen-game .canvas-panel{
+gap:clamp(4px,calc(4px + (100svh - 750px)*.02),6px)!important}}
+/* 4b) canvas-panel gap W701-800 interpolating ramp */
+@media(min-width:701px) and (max-width:800px){
+body:not(.in-lobby) #screen-game .canvas-panel{
+--cg:calc(clamp(4px,calc(4px + (100svh - 750px)*.02),6px)
+*clamp(0,calc((100svh - 100vw + 50px)/50px),1));
+gap:calc(var(--cg) + (6px - var(--cg))
+*clamp(0,calc((100vw - 700px)/100px),1))!important}}
+/* 5) glass-select padding-inline landscape H641-699 blend */
+@media(orientation:landscape) and (min-width:601px)
+and (max-width:800px) and (min-height:641px)
+and (max-height:699px){
+#lobbyPanel .glass-select-btn{
+--gsf:calc(clamp(0,calc((800px - 100vw)/100px),1)
+*clamp(0,calc((100vw - 100svh + 50px)/50px),1));
+padding-left:calc(6px + 1px*var(--gsf))!important;
+padding-right:calc(6px + 2px*var(--gsf))!important}}
+/* 6) settings label font-size W701-800 ramp */
+@media(min-width:701px) and (max-width:800px){
+#lobbyPanel .settings-grid>label{
+font-size:calc(10px + (100vw - 700px)*.02)!important}}
+/* 7) start/copy min-height portrait W701-800 ramps */
+@media(min-width:701px) and (max-width:800px)
+and (orientation:portrait){
+#lobbyPanel #startGameBtn{
+min-height:calc(40px + (100vw - 700px)*.12)!important}
+body.in-lobby #screen-game .game-top .room-box #copyRoomLinkBtn{
+min-height:calc(34px + (100vw - 700px)*.06)!important}}
+/* 8) lobby game-top padding-block W701-800 surface ramp */
+@media(min-width:701px) and (max-width:800px){
+body.in-lobby #screen-game .game-top{
+--gtl:clamp(3px,calc(3px + (100svh - 560px)*.025),5px);
+--gte:clamp(3px,calc(3px + (100svh - 560px)*.05),7px);
+padding-block:calc(var(--gtl) + (var(--gte) - var(--gtl))
+*clamp(0,calc((100vw - 700px)/100px),1))!important}}
+/* 9) p-badges max-width W701-800 ramp */
+@media(min-width:701px) and (max-width:800px){
+#screen-game .p-badges{
+max-width:calc(52px - (100vw - 700px)*.12)!important}}
+/* 10a) chip-name + site-links max-width cap ramps W701-800 */
+@media(min-width:701px) and (max-width:800px)
+and (orientation:portrait){
+.profile-chip .chip-name{
+max-width:calc(48vw - (48vw - (42vw - 52px))
+*clamp(0,calc((100svh - 100vw + 50px)/50px),1)
+*(1 - clamp(0,calc((100vw - 700px)/100px),1)))!important}
+.site-links{
+max-width:calc((100vw - 16px) - ((100vw - 16px) - 50vw)
+*clamp(0,calc((100svh - 100vw + 50px)/50px),1)
+*(1 - clamp(0,calc((100vw - 700px)/100px),1)))!important}}
+/* 10b) site-links max-width landscape W561-660 ramp */
+@media(orientation:landscape) and (min-width:561px)
+and (max-width:660px){
+.site-links{
+max-width:calc((100vw - 16px) - ((100vw - 16px) - 54vw)
+*(1 - clamp(0,calc((100vw - 560px)/100px),1)))!important}}
+/* 11a) invite-link padding-inline island H561-611 shrink (left) */
+@media(min-width:561px) and (max-width:700px)
+and (min-height:561px) and (max-height:611px){
+#lobbyPanel .lobby-share-row input{
+padding-inline:calc(9px - 2px
+*clamp(0,calc((611px - 100svh)/50px),1)
+*clamp(0,calc((100vw - 560px)/20px),1))!important}}
+/* 11b) invite-link padding-inline W701-800 surface (right) */
+@media(min-width:701px) and (max-width:800px)
+and (min-height:561px){
+#lobbyPanel .lobby-share-row input{
+--ile:min(13px,calc(7.08px + (100svh - 561px)*.075));
+padding-inline:calc(9px + (var(--ile) - 9px)
+*clamp(0,calc((100vw - 700px)/100px),1)
+- 2px*clamp(0,calc((611px - 100svh)/50px),1)
+*(1 - clamp(0,calc((100vw - 700px)/100px),1)))!important}}
+/* 12) lobby status margin + copy-invite min-height island smooth */
+@media(min-width:651px) and (max-width:700px)
+and (min-height:681px) and (max-height:719px){
+#lobbyPanel .lobby-actions .status{
+margin-top:calc(3px*min(
+clamp(0,calc((100vw - 690px)/5px),1),
+clamp(0,calc((700px - 100vw)/5px),1),
+clamp(0,calc((100svh - 681px)/5px),1),
+clamp(0,calc((699px - 100svh)/5px),1)))!important}
+#lobbyPanel #copyInviteBtn{
+min-height:calc(34px + 4px*min(
+clamp(0,calc((100vw - 650px)/50px),1),
+clamp(0,calc((713px - 100vw)/20px),1),
+clamp(0,calc((100svh - 670px)/20px),1),
+clamp(0,calc((710px - 100svh)/20px),1)))!important}}
+/* 13) start min-height portrait H700->701 par 38->40 jump tha */
+@media(max-width:700px) and (orientation:portrait)
+and (min-height:701px) and (max-height:751px){
+#lobbyPanel #startGameBtn{
+min-height:calc(38px + (100svh - 700px)*.04)!important}}
