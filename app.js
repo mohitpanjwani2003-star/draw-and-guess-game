@@ -1784,7 +1784,7 @@ function startJoinRoom(code){
   code=extractRoomCode(code); /* BUILD 330 */
   if(!isShortCode(code)){toast('Enter the 5-character room code or invite link');return}
   if(_reclaimJoinPending&&code===_reclaimRoom)_reclaimJoinPending=false;else{_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom=''} /* BUILD 338 purana _createReclaim manual/QP join me host na cheene */ /* audit: reclaim sirf usi room ke join par, dusri room par stale pending saaf */
-  if(!demotingHost)createIntent=false;
+  if(!demotingHost&&!_createReclaim)createIntent=false; /* BUILD614 creator reclaim join par Joining countdown/empty lobby nahi, lobby hi dikhe */
   leaveRoom(true);intentionalLeave=false;
   roomCode=code;isHost=false;inRoom=true;reconnectAttempts=0;
   roomConfirmed=false;joinStartedAt=Date.now();state=null;peerUnavailableCount=0;_lastBackupSeq=0;hostBackup=null; /* nayi room ka backup seq purani room se chhota ho sakta hai */
@@ -2447,8 +2447,9 @@ function hostOnData(conn,data){
       return;
     }
     if(state._creatorReclaiming&&!creatorMigratePayload)delete state._creatorReclaiming; /* BUILD 417 stale flag creator ko hamesha lock-out karta tha */
-    if(_isCreator&&!_mirrorJoin&&_hostRow&&normalizeShortCode(_hostRow.friendCode)!==validCode&&
-       !state._creatorReclaiming){
+    if(_isCreator&&!_mirrorJoin&&_hostRow&&!state._creatorReclaiming&&
+       (normalizeShortCode(_hostRow.friendCode)!==validCode||
+        (data.createIntent===true&&data.mirror!==true))){ /* BUILD614 Create dabane wali tab same-UID hidden host se bhi reclaim kare, mirror spectator atki na rahe; passive mirror par reclaim nahi */
       /* BUILD538 creator full room me bhi wapas host banega (temporary max+1);
          Start check creator present ho to ek extra allow karta hai */
       state._creatorReclaiming=true;const _crFreezeAt=Date.now();broadcastState(); /* BUILD510 guests ko freeze pata chale, guess input na khoye */ /* BUILD503 freeze duration timeout par timer me wapas */
@@ -6075,6 +6076,7 @@ function renderOverlay(s){
  const _place=()=>{if(_mq.matches){if(_gf.parentElement!==document.body)document.body.appendChild(_gf)}
   else if(_gf.parentElement!==_ph.parentNode)_ph.parentNode.insertBefore(_gf,_ph.nextSibling)};
  _place();if(_mq.addEventListener)_mq.addEventListener('change',_place);else if(_mq.addListener)_mq.addListener(_place);
+ window.addEventListener('resize',_place); /* BUILD614 checker frame resize par matchMedia change miss ho to desktop guess body me fixed atka na rahe, chat panel me wapas */
  const _ov=$('overlay');if(_ov&&_ov.parentElement!==document.body)document.body.appendChild(_ov);
  const _cn=$('chatNewBtn');if(_cn&&_cn.parentElement!==document.body)document.body.appendChild(_cn)} /* BUILD503 chat-new chat glass backdrop containing-block me fasa tha, body portal; Guess untouched */
 /* guess form */

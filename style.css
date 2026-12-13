@@ -9205,3 +9205,37 @@ display:flex!important;flex-wrap:nowrap!important;gap:5px!important;min-width:0!
 body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .tools-row .tool-btn{
 width:auto!important;flex:1 1 0!important;min-width:0!important;
 white-space:nowrap!important}}
+
+/* BUILD614 checker remaining: 320/375 settings values truncate
+   (4 barabar column me Language/Game Mode tang), desktop Custom/
+   reconnect guess pill chat bottom edge overlap. Fix phone portrait
+   unequal columns (numeric tang, Language chauda, Game Mode do
+   column), desktop chat panel flex column + chat-wrap shrink taaki
+   guess panel ke andar hi rahe. Options size untouched, Play/How/
+   Record pehle jaise, ek Back no Leave, ek Invite, glass purple20
+   blur40 same, Guess bar style untouched. */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel .settings-grid{
+grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr)
+  minmax(0,.9fr) minmax(0,.78fr)!important}
+body.in-lobby #lobbyPanel .settings-grid>label:nth-child(5){
+grid-column:1/span 2!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+font-size:clamp(7px,2.2vw,9px)!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+padding-inline:2px!important;gap:1px!important}
+body.in-lobby #lobbyPanel .glass-select-btn::after{
+border-left-width:4px!important;border-right-width:4px!important}}
+@media(min-width:701px){
+body.in-lobby #screen-game .chat-panel{
+display:flex!important;flex-direction:column!important;
+overflow:hidden!important;min-height:0!important}
+body.in-lobby #screen-game .chat-wrap{
+flex:1 1 auto!important;min-height:0!important}
+body.in-lobby #screen-game .chat-panel .guess-form{
+flex:none!important}
+body>.chat-new-btn,body.in-lobby>.chat-new-btn{
+right:calc(max(12px,(100vw - 1400px)/2 + 20px))!important}}
+@media(min-width:701px) and (pointer:fine){
+.guess-form.kb-float{position:static!important;width:auto!important;
+left:auto!important;right:auto!important;bottom:auto!important}}
