@@ -6877,3 +6877,81 @@ min-width:calc(var(--rbase) + (44px - var(--rbase))
 body.in-lobby #screen-game .canvas-panel:has(>#canvasWrap:not(.hidden)){
 padding:calc(10px - 4px*((100vw - 800px)/100px)
 *clamp(0,calc((641px - 100svh)/80px),1))!important}}
+
+/* BUILD581 layout audit definite fixes (actual-element cascade audit,
+   home/lobby/drawer/guesser/choosing/victory/turn-end/test probes,
+   boundary pairs, diagonal orientation flips aur structural
+   breakpoints chhode). Glass purple 20% + blur40 barkarar, Guess bar
+   bilkul untouched, Players/Chat height auto, avatar/brush perfect
+   circle, toolbar order waisa hi. Sab ramp, endpoints asal.
+   1) Glass-select min-height W701-800/H561-640: phone slope .2,
+      tablet .25 — W700->701 par 40->44 (H640) jump, H640->641 par
+      W701 par 44->40.04 girta tha. Dono formula blend.
+   2) Glass-select arrow ::after font W341-390/H<=700: 8->12 jump
+      (H701+ ramp pehle se tha). Wahi ramp H<=700 par bhi.
+   3) Custom-words check-row min-height: W<=700/H<=680 par 38,
+      dono kinaro ke paar seedha 44. 2D ramp, W800/H730 par 44.
+   4) Brush circle fold W319->320 portrait H750-850: 28->30.12
+      jump (BUILD580 known remaining). --bs shrink ramp 320-370,
+      W370 par asal value, circle barabar waisa hi.
+   5) Lobby panel row-gap W701-800/H641-749: 5/4->7 jump tha
+      (H720+ ramp pehle se tha). Wahi formula peeche extend.
+   6) Glass-select padding-inline portrait H700->701: 4->6 jump
+      (W391-700). H701-750 blend, H750 par asal 6.
+   7) Settings card padding W430->431: ramp 16 tak jaakar base
+      14/15 par girta tha. 431-520 fade, endpoint asal. */
+/* 1) glass-select min-height blend */
+@media(min-width:701px) and (max-width:800px)
+and (min-height:561px) and (max-height:640px){
+#lobbyPanel .settings-grid .glass-select{
+--gp:clamp(24px,calc(24px + (100svh - 560px)*.2),40px);
+--gt:clamp(24px,calc(24px + (100svh - 560px)*.25),44px);
+min-height:calc(var(--gp) + (var(--gt) - var(--gp))
+*((100vw - 700px)/100px))!important}}
+/* 2) glass-select arrow font ramp H<=700 */
+@media(min-width:341px) and (max-width:390px)
+and (max-height:700px){
+#lobbyPanel .glass-select-btn::after{
+font-size:clamp(8px,calc(8px + (100vw - 340px)*.08),12px)!important}}
+/* 3) check-row min-height 2D ramp */
+@media(max-width:800px){
+#lobbyPanel .settings-grid .custom-words .check-row{
+min-height:calc(38px + 6px*max(
+clamp(0,calc((100vw - 700px)/100px),1),
+clamp(0,calc((100svh - 680px)/50px),1)))!important}}
+/* 4) brush fold circle shrink ramp */
+@media(min-width:320px) and (max-width:370px)
+and (orientation:portrait)
+and (min-height:750px) and (max-height:850px){
+body:not(.in-lobby) #screen-game #toolbar .brush-dot,
+body:not(.in-lobby) #screen-game #toolbar .current-colour{
+--bsa:min(clamp(26px,calc(26px + (100svh - 750px)*.1),36px),
+clamp(30px,calc(30px + (100vw - 319px)*.118),36px));
+--bsf:clamp(26px,calc(26px + (100svh - 750px)*.04),30px);
+--bs:min(var(--bsa),calc(var(--bsf) + (var(--bsa) - var(--bsf))
+*((100vw - 319px)/51px)));
+width:var(--bs)!important;height:var(--bs)!important;
+min-width:var(--bs)!important;min-height:var(--bs)!important;
+max-width:var(--bs)!important;max-height:var(--bs)!important}}
+/* 5) lobby panel row-gap ramp extend */
+@media(min-width:701px) and (max-width:800px)
+and (min-height:641px) and (max-height:749px){
+#lobbyPanel{
+--lg:clamp(4px,calc(5px - (100svh - 680px)*.025),5px);
+row-gap:calc(var(--lg) + (7px - var(--lg))
+*((100vw - 700px)/100px))!important}}
+/* 6) glass-select padding-inline H701 blend */
+@media(orientation:portrait) and (min-width:341px)
+and (max-width:700px)
+and (min-height:701px) and (max-height:750px){
+#lobbyPanel .glass-select-btn{
+--pb:clamp(1px,calc(1px + (100vw - 340px)*.06),4px);
+--pt:clamp(1px,calc(1px + (100vw - 340px)*.1),6px);
+padding-inline:calc(var(--pb) + (var(--pt) - var(--pb))
+*((100svh - 700px)/50px))!important}}
+/* 7) settings card padding dip fade */
+@media(min-width:431px) and (max-width:520px){
+#screen-settings .card{
+--sp:clamp(14px,calc(14px + (100svh - 760px)*.025),16px);
+padding:calc(var(--sp) + (16px - var(--sp))
+*(1 - (100vw - 430px)/90px))!important}}
