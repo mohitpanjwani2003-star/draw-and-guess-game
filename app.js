@@ -307,6 +307,7 @@ function openIdentityPopup(action){
   $('nameInput').value=myName||guestName();
   $('identityTitle').textContent=identitySet&&myName?'Edit Profile':'Set your username';
   renderIdentity();
+  try{closeHomePopups()}catch(e){} try{$('menuDrawer').classList.add('hidden')}catch(e){} /* BUILD611 Edit Profile ke peeche purana popup open nahi */
   $('identityModal').classList.remove('hidden');
   /* BUILD608 phone par autofocus keyboard khol kar card shrink kar deta
      tha, Cancel keyboard ke peeche chala jata tha — sirf fine pointer. */
@@ -655,7 +656,7 @@ function showScreen(name,push){
 $('backBtn').onclick=()=>{if(inRoom&&currentScreen==='game'){quickPlayJoining=false;quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false);return} /* BUILD606 Back hi Leave hai: game/lobby se wahi leave flow (host transfer/score/secret clear leaveRoom me) */ if(inRoom){showScreen('game',false);return} let prev=screenStack.pop();if(prev==='game'&&!inRoom)prev='home';showScreen(prev||'home',false)};
 $('menuBtn').onclick=e=>{e.stopPropagation();setTimeout(()=>$('menuBtn').setAttribute('aria-expanded',String(inRoom?!$('pauseModal').classList.contains('hidden'):!$('menuDrawer').classList.contains('hidden'))),0); /* BUILD 311 */
   if(inRoom){$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')}
-  else{$('menuDrawer').classList.toggle('hidden')}};
+  else{try{closeHomePopups()}catch(e){} $('menuDrawer').classList.toggle('hidden')}}; /* BUILD611 ek khule to dusra band: Menu ke saath home popup open nahi rahega */
 $('pauseClose').onclick=()=>{$('pauseModal').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}; /* BUILD 405 */
 $('pauseResumeBtn').onclick=()=>{$('pauseModal').classList.add('hidden');$('menuBtn').setAttribute('aria-expanded','false')}; /* BUILD 405 */
 $('pauseOptionsBtn').onclick=()=>{$('pauseModal').classList.add('hidden');showScreen('settings')};
@@ -758,11 +759,11 @@ function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)';$('musicI
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[]}
 function startMusic(keep){if(keep&&musicTimer){applyMusicGain();return} /* BUILD 311 slider drag par chord restart/stutter band */
   stopMusic();if(musicVolume<=0||muted||volume<=0)return; /* BUILD 310 */
-  if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))return; /* BUILD 309 game ke Options me music band */ /* BUILD 306: game me tap par zombie timer ban jata tha, home wapas aane par music silent reh jata tha */
+  if(!document.body.classList.contains('on-home'))return; /* BUILD 309 game ke Options me music band */ /* BUILD 306: game me tap par zombie timer ban jata tha, home wapas aane par music silent reh jata tha */
   const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
   let _chordResume=false;
   const playChord=()=>{
-    if(musicVolume<=0||muted||volume<=0||(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))){stopMusic();return} /* BUILD 309 */ /* BUILD 301: Options me slider preview sunai de, pehle silent tha */
+    if(musicVolume<=0||muted||volume<=0||(!document.body.classList.contains('on-home'))){stopMusic();return} /* BUILD 309 */ /* BUILD 301: Options me slider preview sunai de, pehle silent tha */
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
       if(audioCtx.state!=='running'){if(!_chordResume){_chordResume=true;const _pr=audioCtx.resume();if(_pr&&_pr.then)_pr.then(()=>{_chordResume=false;if(musicTimer)playChord()}).catch(()=>{_chordResume=false});else _chordResume=false}return} /* BUILD 406 pehla chord 4s late + unhandled resume band */
@@ -783,7 +784,7 @@ $('musicInput').value=musicVolume;musicLabel();
 $('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);if(musicVolume>0)store.set('musicPrevVolume',musicVolume);musicLabel(); /* BUILD 419 slider 0 ke baad restore purani stale volume par jata tha */if(musicVolume<=0)stopMusic();else startMusic(true);const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted&&volume>0)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted&&volume>0)?'true':'false') /* BUILD 314 */ /* BUILD 305 muted par icon jhooth nahi */}}; /* BUILD 301 icon sync */
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&(!musicTimer||(audioCtx&&audioCtx.state!=='running')))startMusic()}); /* BUILD 313 suspended ctx par pehla chord 4s late aata tha */
 try{startMusic()}catch(e){}
-setInterval(()=>{if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom)&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD 309 */ /* BUILD 301 settings preview */
+setInterval(()=>{if(!document.body.classList.contains('on-home')&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD 309 */ /* BUILD 301 settings preview */
 function returnFromSettings(){showScreen(inRoom?'game':'home',false)}
 $('optionsClose').onclick=returnFromSettings;
 {const d=$('optionsDone');if(d)d.onclick=returnFromSettings}

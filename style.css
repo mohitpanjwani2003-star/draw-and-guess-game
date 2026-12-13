@@ -9136,3 +9136,13 @@ align-content:stretch!important}
 body:not(.in-lobby) #screen-game .players-panel,
 body:not(.in-lobby) #screen-game .chat-panel{
 max-height:none!important;height:100%!important}}
+
+/* BUILD611 overlap fix: Play X Quick Play corner par chadhta tha —
+   head ko X ki jagah (padding-right) + view neeche gap, size natural.
+   Options me border-texture hearts Music icon/Sound slider par dikhte
+   the — label par same-purple inner glass, texture peeche dhak gaya.
+   Options size same, glass20 blur40 same, Guess untouched. */
+#playPanel .play-panel-head{padding-right:56px!important;min-height:46px!important;box-sizing:border-box!important}
+#playPanel .play-view{margin-top:8px!important}
+#screen-settings .card label{background:rgba(70,52,160,.55)!important;
+border:1px solid rgba(255,255,255,.22)!important;border-radius:14px!important}
