@@ -13389,3 +13389,6 @@ bottom:calc(56px + env(safe-area-inset-bottom))!important;
 width:min(64vw,270px)!important;max-width:min(64vw,270px)!important;
 flex-wrap:wrap!important;white-space:normal!important;
 justify-content:center!important}}
+
+/* BUILD709 Options(home se, room ke bahar) me mic/deafen chhupao — voice sirf room me */
+body.on-settings:not(.in-room) #micBtn,body.on-settings:not(.in-room) #deafenBtn{display:none}
