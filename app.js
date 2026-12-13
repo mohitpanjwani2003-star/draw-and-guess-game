@@ -2191,6 +2191,10 @@ $('createInviteBtn').onclick=()=>{
 };
 $('optionsBtn').onclick=()=>{cancelJoinCheck();showScreen('settings')}; /* BUILD 405 */
 $('profileChip').onclick=()=>{openIdentityPopup()};
+/* BUILD718 home photo bottom dock: Create/Join/Music wahi existing flow */
+$('homeCreateRoomBtn').onclick=()=>$('createInviteBtn').click();
+$('homeJoinRoomBtn').onclick=()=>{if($('playPanel').classList.contains('hidden'))$('playBtn').click();showPlayView('join')};
+$('homeMusicBtn').onclick=()=>$('optionsBtn').click();
 function toggleHowto(){
   const card=$('howtoCard'),open=card.classList.toggle('hidden')===false;
   if(open){closeHomePopups('howtoCard');setTimeout(()=>{try{$('howtoClose').focus()}catch(e){}},30)} /* BUILD 318 keyboard focus popup me */

@@ -13993,3 +13993,54 @@ body.on-home .site-links{position:fixed!important;left:50%!important;transform:t
 #screen-home .home-dock .dock-btn{font-size:clamp(13px,3.9vw,18px)!important;padding:6px 2px!important}
 #screen-home::before{top:11%}
 #screen-home::after{bottom:13%}}
+
+/* BUILD718 100% match round: teen photo side-by-side compare.
+   Home = approved photo hi stage (profile/coins/music/logo/
+   PLAY/dock/bottom bar exact), buttons photo ke upar exact
+   jagah transparent. Drawing/Room = photo world background +
+   chunky glossy panels/gold headings. Logic/ek Invite/
+   Options size untouched. */
+body.on-home{--stage-w:min(100vw,150dvh);background:#2a0a5e!important}
+body.on-home header.topnav,body.on-home .doodle-field,body.on-home .site-links{display:none!important}
+#screen-home .card.hero{padding:0!important;background:#2a0a5e!important}
+#screen-home::before,#screen-home::after{display:none!important}
+#screen-home .menu-content{width:var(--stage-w)!important;aspect-ratio:3/2!important;max-height:100dvh!important;background:url("assets/design-home.webp") center/100% 100% no-repeat!important;gap:0!important}
+#screen-home .home-logo,#screen-home .home-topbar,#screen-home .home-spacer{display:none!important}
+#screen-home .menu-buttons{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important}
+#screen-home #playBtn{position:absolute!important;left:28.3%!important;top:38.2%!important;width:43.4%!important;height:23.8%!important;min-height:0!important;opacity:0!important}
+#screen-home .home-dock{position:absolute!important;left:11%!important;top:66.4%!important;width:78%!important;height:12.6%!important;gap:2.2%!important}
+#screen-home .home-dock .dock-btn{height:100%!important;min-height:0!important;opacity:0!important}
+#screen-home .home-photo-hotspot{position:absolute!important;background:transparent!important;border:0!important;box-shadow:none!important;opacity:0!important;cursor:pointer!important;z-index:4!important}
+#screen-home .hs-create{left:29.6%!important;top:86.8%!important;width:20.4%!important;height:7.6%!important}
+#screen-home .hs-join{left:51.2%!important;top:86.8%!important;width:20.4%!important;height:7.6%!important}
+#screen-home .hs-music{left:88.6%!important;top:2.2%!important;width:9.4%!important;height:12.4%!important}
+body.on-home #profileChip{position:fixed!important;left:calc((100vw - var(--stage-w))/2 + var(--stage-w)*.012)!important;top:calc((100dvh - var(--stage-w)*.6667)/2 + var(--stage-w)*.012)!important;width:calc(var(--stage-w)*.275)!important;height:calc(var(--stage-w)*.14)!important;opacity:0!important;z-index:6!important}
+#screen-home #playBtn:focus-visible,#screen-home .dock-btn:focus-visible,#screen-home .home-photo-hotspot:focus-visible,body.on-home #profileChip:focus-visible{opacity:1!important;outline:4px solid #fde68a!important;outline-offset:2px!important}
+/* Drawing/Room photo world peeche, panels photo jaise chunky */
+body.in-game-screen{background:url("assets/design-drawing.webp") center/cover no-repeat fixed,#2a0a5e!important}
+body.in-game-screen.in-lobby{background:url("assets/design-room.webp") center/cover no-repeat fixed,#2a0a5e!important}
+body.in-game-screen .bg,body.in-game-screen .doodle-field{display:none!important}
+body.in-game-screen header.topnav{background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.in-game-screen .logo{display:none!important}
+body #backBtn{font-size:clamp(18px,2.6vw,28px)!important;font-weight:900!important;padding:10px 22px!important;border-radius:20px!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 0 0 3px rgba(221,180,255,.9),0 6px 0 #2a0a5e!important}
+body #copyRoomLinkBtn,body #copyInviteBtn{font-size:clamp(17px,2.4vw,26px)!important;font-weight:900!important;padding:10px 22px!important;border-radius:20px!important;background:linear-gradient(180deg,#e879f9,#c026d3 55%,#86198f)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 0 0 3px rgba(245,208,254,.9),0 6px 0 #4a044e!important}
+body .game-top{background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body .timer-box{border-radius:999px!important;padding:8px 26px!important}
+body .timer-box::before{content:"TIME";display:block;font-size:11px;letter-spacing:.14em;color:#fff}
+body .players-panel .panel-title::before{content:"★ "}
+body .chat-panel .panel-title::before{content:"💬 "}
+body .canvas-panel{position:relative!important}
+body .canvas-wrap::before{content:"🖌️ DRAWING CANVAS";display:block;text-align:center;color:#fff;font-weight:900;letter-spacing:.06em;text-shadow:0 2px 0 #4c1d95;margin:2px 0 8px}
+body #board{background:#fffdf4!important}
+body .palette::before{content:"COLORS";flex:1 1 100%;text-align:center;color:#fff;font-weight:900;letter-spacing:.1em;text-shadow:0 2px 0 #4c1d95}
+body .tools-row{position:relative!important;margin-top:18px!important}
+body .tools-row::before{content:"TOOLS";position:absolute;top:-20px;left:50%;transform:translateX(-50%);color:#fff;font-weight:900;letter-spacing:.1em;text-shadow:0 2px 0 #4c1d95}
+body .brush-row .tool-label:first-child{text-transform:uppercase!important;color:#fff!important;font-weight:900!important}
+body .guess-form::before{content:"GUESS THE WORD:";color:#fff;font-weight:900;white-space:nowrap;text-shadow:0 2px 0 #4c1d95}
+body .player-row{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 0 0 2px rgba(221,180,255,.75),0 4px 0 #2a0a5e!important}
+body .chat-box .msg{box-shadow:0 3px 0 rgba(42,10,94,.55)!important}
+body #lobbyPanel .lobby-head h2{color:#fde68a!important;font-size:clamp(26px,4.6vw,52px)!important;text-transform:uppercase!important;text-shadow:0 3px 0 #92400e,0 6px 0 rgba(60,20,0,.45)!important}
+@media(max-width:700px){
+body .guess-form::before{display:none!important}
+body .timer-box{padding:6px 16px!important}
+body #backBtn,body #copyRoomLinkBtn{padding:8px 14px!important}}
