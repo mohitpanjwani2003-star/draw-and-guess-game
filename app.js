@@ -213,14 +213,14 @@ function avatarSVG(a,size,_static,_seed){
   a=cleanAvatar(a||avatar);
   if(a.photo){let _h=0;const _p=String(a.photo);for(let i=0;i<_p.length;i+=97)_h=(_h*31+_p.charCodeAt(i))%600;return `<span class="dg-av-photo" style="animation-delay:-${(_h/100).toFixed(2)}s"><img class="avatar-photo" src="${a.photo}" alt="" ${size?`width="${size}" height="${size}"`:''}></span>`} /* BUILD 315 har photo avatar ka alag phase, sab ek saath na hilein */
   const s=((a.style%32)+32)%32;let _sh=s*137;if(_seed){const _ss=String(_seed);for(let i=0;i<_ss.length;i++)_sh=(_sh*31+_ss.charCodeAt(i))%700}const ph=(_sh%700)/100; /* BUILD 427 same-style players ek saath blink na karein */ /* BUILD 314 phase deterministic — list rebuild par blink/tilt jump band */
-  if(_static)return `<span class="dg-av"><img class="avatar-photo" loading="lazy" decoding="async" src="assets/avatar-${s}.jpg" alt=""></span>`; /* BUILD 404 chat me 4 animated frame x200 msg = phone lag; chat static, player list animated waisa hi */
-  if(s===16||s===18||s===24)return `<span class="dg-av" style="--ph:-${ph}s"><img class="avatar-photo" loading="lazy" decoding="async" src="assets/avatar-${s}.jpg" alt=""><img class="avatar-photo dg-f-tongue" loading="lazy" fetchpriority="low" decoding="async" src="assets/avatar-${s}-tongue.jpg" alt="" aria-hidden="true"></span>`; /* Mohit: female tongue-out frame animation me pop kare */
-  if(s>=16)return `<span class="dg-av"><img class="avatar-photo" loading="lazy" decoding="async" src="assets/avatar-${s}.jpg" alt=""></span>`;
+  if(_static)return `<span class="dg-av"><img class="avatar-photo" loading="lazy" decoding="async" src="assets/avatar-${s}.webp" alt=""></span>`; /* BUILD 404 chat me 4 animated frame x200 msg = phone lag; chat static, player list animated waisa hi */
+  if(s===16||s===18||s===24)return `<span class="dg-av" style="--ph:-${ph}s"><img class="avatar-photo" loading="lazy" decoding="async" src="assets/avatar-${s}.webp" alt=""><img class="avatar-photo dg-f-tongue" loading="lazy" fetchpriority="low" decoding="async" src="assets/avatar-${s}-tongue.webp" alt="" aria-hidden="true"></span>`; /* Mohit: female tongue-out frame animation me pop kare */
+  if(s>=16)return `<span class="dg-av"><img class="avatar-photo" loading="lazy" decoding="async" src="assets/avatar-${s}.webp" alt=""></span>`;
   return `<span class="dg-av" data-frame="normal" data-phase="${ph}" style="--ph:-${ph}s">`
-    +`<img class="avatar-photo dg-f-normal" decoding="async" src="assets/avatar-${s}.jpg" alt="">`
-    +`<img class="avatar-photo dg-f-left" loading="lazy" fetchpriority="low" decoding="async" src="assets/avatar-${s}-left.jpg" alt="" aria-hidden="true">`
-    +`<img class="avatar-photo dg-f-right" loading="lazy" fetchpriority="low" decoding="async" src="assets/avatar-${s}-right.jpg" alt="" aria-hidden="true">`
-    +`<img class="avatar-photo dg-f-blink" loading="lazy" fetchpriority="low" decoding="async" src="assets/avatar-${s}-blink.jpg" alt="" aria-hidden="true"></span>`; /* BUILD 313 hidden frames lazy */
+    +`<img class="avatar-photo dg-f-normal" decoding="async" src="assets/avatar-${s}.webp" alt="">`
+    +`<img class="avatar-photo dg-f-left" loading="lazy" fetchpriority="low" decoding="async" src="assets/avatar-${s}-left.webp" alt="" aria-hidden="true">`
+    +`<img class="avatar-photo dg-f-right" loading="lazy" fetchpriority="low" decoding="async" src="assets/avatar-${s}-right.webp" alt="" aria-hidden="true">`
+    +`<img class="avatar-photo dg-f-blink" loading="lazy" fetchpriority="low" decoding="async" src="assets/avatar-${s}-blink.webp" alt="" aria-hidden="true"></span>`; /* BUILD 313 hidden frames lazy */
   const st=AVATAR_STYLES[a.style%AVATAR_STYLES.length];
   const bg=AVBG[st.bg%AVBG.length],hc=st.hairCol,ec=st.eyeCol,skin=st.skin;
   const female=st.g==='f';

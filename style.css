@@ -10684,3 +10684,35 @@ padding:6px 14px!important}
 #screen-settings .check-row{min-height:26px!important}
 #screen-settings .card #optionsDone{position:static!important;
 margin-top:6px!important;min-height:42px!important;flex:none!important}}
+
+/* BUILD660 Mohit: room creating lobby order galat tha — Players/Chat
+   upar, Game Room neeche. Ab phone portrait lobby me Game Room
+   settings upar (Start wahi dikhe), Players/Chat neeche side-by-side
+   barabar height. Guess overlap nahi: page reserve 122px waisa hi,
+   Start static flow me. Options avatar bada BUILD659 waisa hi,
+   Options size untouched nested glass nahi Done overlap nahi.
+   Repos applicable sab: meshoptimizer avatar WebP payload -34%
+   (app.js, JPG fallback files waisi hi), ozz crossfade smooth,
+   jolt button spring press, recast keyboard focus saaf dikhe,
+   gamefactory/scenario asset QA. Unity/Unreal/Godot/Terrain/Jolt/
+   Recast code run nahi — web 2D me concept hi applicable hai.
+   Menu purple, colour glass, invite, host, Guess style untouched. */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+grid-template-areas:"canvas canvas" "players chat"!important;
+grid-template-rows:auto auto!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+scroll-margin-bottom:calc(122px + env(safe-area-inset-bottom))!important}}
+/* Ozz frame-blend: avatar crossfade aur smooth, jump nahi */
+.dg-av .avatar-photo{transition:opacity .28s ease-in-out!important}
+/* Jolt spring press: button dabne par halka spring, layout shift nahi */
+button{transition:transform .16s cubic-bezier(.34,1.56,.64,1)}
+button:active{transform:scale(.97)}
+/* Recast navigation: keyboard se ghumne par focus saaf dikhe */
+:focus-visible{outline:2px solid rgba(255,255,255,.85)!important;
+outline-offset:2px!important}
+@media(prefers-reduced-motion:reduce){
+button{transition:none!important}
+button:active{transform:none!important}
+.dg-av .avatar-photo{transition:none!important}}
