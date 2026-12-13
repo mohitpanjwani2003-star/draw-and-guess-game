@@ -2153,7 +2153,7 @@ function closeHomePopups(exceptId){
   ['playPanel','howtoCard','recordPanel'].forEach(id=>{
     if(id!==exceptId){$(id).classList.add('hidden');const _b=$(_btn[id]);if(_b)_b.setAttribute('aria-expanded','false')}});
 }
-let playView='main';
+let playView='main',joinDirect=false; /* BUILD728 direct Join ka Back home, friend se aaya Join ka Back Play with Friend */
 function showPlayView(view){
   playView=view;
   $('playMainView').classList.toggle('hidden',view!=='main');
@@ -2167,7 +2167,7 @@ function closePlayPanel(){
   cancelJoinCheck(); /* BUILD 405 */
   $('playPanel').classList.add('hidden');
   $('playBtn').setAttribute('aria-expanded','false');
-  showPlayView('main');
+  joinDirect=false;showPlayView('main');
 }
 function togglePlayPanel(){
   const panel=$('playPanel'),open=panel.classList.toggle('hidden')===false;
@@ -2179,12 +2179,13 @@ $('playBtn').onclick=()=>{
   requireIdentity(togglePlayPanel);
 };
 $('playBackArrow').onclick=()=>{cancelJoinCheck(); /* BUILD 405 */
-  if(playView==='join')showPlayView('friend');
+  if(playView==='join'&&joinDirect){joinDirect=false;closePlayPanel()}
+  else if(playView==='join')showPlayView('friend');
   else if(playView==='friend')showPlayView('main');
   else closePlayPanel();
 };
 $('playWithFriendBtn').onclick=()=>showPlayView('friend');
-$('joinFriendBtn').onclick=()=>showPlayView('join');
+$('joinFriendBtn').onclick=()=>{joinDirect=false;showPlayView('join')};
 $('createInviteBtn').onclick=()=>{
   requireIdentity(()=>{closePlayPanel();createRoom(null,{public:false});
     toast('Creating your invite room — share the link/code from the lobby')});
@@ -2193,7 +2194,7 @@ $('optionsBtn').onclick=()=>{cancelJoinCheck();showScreen('settings')}; /* BUILD
 $('profileChip').onclick=()=>{openIdentityPopup()};
 /* BUILD718 home photo bottom dock: Create/Join/Music wahi existing flow */
 $('homeCreateRoomBtn').onclick=()=>$('createInviteBtn').click();
-$('homeJoinRoomBtn').onclick=()=>{if($('playPanel').classList.contains('hidden'))requireIdentity(()=>{togglePlayPanel();showPlayView('join')});else showPlayView('join')}; /* BUILD724 identity popup ke baad bhi Join view hi khule, main nahi */
+$('homeJoinRoomBtn').onclick=()=>{joinDirect=true;if($('playPanel').classList.contains('hidden'))requireIdentity(()=>{togglePlayPanel();showPlayView('join')});else showPlayView('join')}; /* BUILD724 identity popup ke baad bhi Join view hi khule, main nahi */
 $('homeMusicBtn').onclick=()=>$('optionsBtn').click();
 function toggleHowto(){
   const card=$('howtoCard'),open=card.classList.toggle('hidden')===false;
