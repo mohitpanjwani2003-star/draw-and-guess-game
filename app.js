@@ -1195,7 +1195,7 @@ function publishPublicRoom(){
   const players=state?state.players.filter(p=>p.connected!==false).length:1;
   const maxPlayers=state&&state.settings?state.settings.maxPlayers:8;
   const phase=state?state.phase:'lobby';
-  if(phase==='podium'||players>=maxPlayers){clearPublicRoom();return}
+  if(phase==='podium'||(state&&state._waitReconnect==='podium')||players>=maxPlayers){clearPublicRoom();return} /* BUILD635 podium-wait room QP ko advertise na ho, fresh joiner 60s summary me atka rehta tha */
   const _ann={roomCode:roomCode,players:players,maxPlayers:maxPlayers,phase:phase,
     ts:Date.now(),instanceId:myInstanceId,friendCode:effectiveFriendCode()}; /* BUILD 272 apni hi public room Quick Play me wapas na mile */
   mqttPublishAll(mqttHostClients,publicRoomTopic(),_ann,true);
@@ -3758,7 +3758,8 @@ setInterval(()=>{
     if(Date.now()>=state.endsAt){
       if(state.phase==='choosing'){if(state._waitReconnect==='choosing'){startChoosing(true);return} /* BUILD481 repair wait false drawerLeft summary */
         const drawer=playerById(state.drawerId);
-        if(drawer&&drawer.connected!==false&&state.choices.length)chooseWord(drawer,state.choices[ri(state.choices.length)],true);else endTurn(drawer&&drawer.connected===false?'drawerLeft':undefined); /* BUILD 299/301: absent drawer ke liye auto-pick = blank drawing turn */
+        if(drawer&&drawer.connected===false&&graceTimers[drawer.id+'-drawer']){state.endsAt=Date.now()+1000;state.timeLeft=1;broadcastState()} /* BUILD635 choosing expiry drawer ki 10s grace kaat deti thi — grace timer hi endTurn karega, wapas aaye to choose kar sake */
+        else if(drawer&&drawer.connected!==false&&state.choices.length)chooseWord(drawer,state.choices[ri(state.choices.length)],true);else endTurn(drawer&&drawer.connected===false?'drawerLeft':undefined); /* BUILD 299/301: absent drawer ke liye auto-pick = blank drawing turn */
       }
       else if(state.phase==='drawing')endTurn('timeout');
       else if(state.phase==='turnEnd'){if(state._waitReconnect==='choosing')startChoosing();else if(state._waitReconnect==='podium')nextRoundOrPodium();else nextTurn()} /* BUILD 301: reconnect-wait me clock nextTurn karke agle drawer ka turn skip karta tha */
