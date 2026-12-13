@@ -8346,9 +8346,21 @@ min-height:0!important}
 body.in-lobby #screen-game .players-panel,
 body.in-lobby #screen-game .chat-panel{
 align-self:stretch!important;height:auto!important;max-height:none!important}}
-/* chaar popup andar khaali lower area: content distribute, size same */
-#playPanel,#howtoCard,#recordPanel,#screen-settings .card{
+/* chaar popup andar khaali lower area: content distribute, size same.
+   BUILD595: bina :not(.hidden) ID-specificity .hidden ko hara kar
+   teeno popup hamesha open dikha rahi thi, band hi nahi hote the. */
+#playPanel:not(.hidden),#howtoCard:not(.hidden),
+#recordPanel:not(.hidden),#screen-settings .card{
 display:flex!important;flex-direction:column!important}
+/* BUILD595 hidden guard: koi ID display rule popup/modal/drawer/
+   overlay ko hidden hote hue na dikhaye; dropdown [hidden] bhi. */
+#playPanel.hidden,#howtoCard.hidden,#recordPanel.hidden,
+#screen-settings.hidden,#menuDrawer.hidden,#identityModal.hidden,
+#profileModal.hidden,#inviteModal.hidden,#pauseModal.hidden,
+#overlay.hidden,#toast.hidden,#toolbar.hidden,#lobbyPanel.hidden,
+#joiningPanel.hidden,#secretWordBanner.hidden,
+#playPanel .play-view.hidden,.glass-select-menu[hidden]{
+display:none!important}
 #playPanel .play-view{flex:1 1 auto!important;justify-content:center!important}
 #howtoCard ol{flex:1 1 auto!important;display:flex!important;
 flex-direction:column!important;justify-content:space-evenly!important}
@@ -8357,3 +8369,32 @@ justify-content:space-evenly!important}
 #screen-settings .card #optionsDone{margin-top:auto!important}
 #howtoCard .popup-close,#recordPanel .popup-close,
 #screen-settings .card .wood-x{align-self:flex-end!important;flex:none!important}
+/* BUILD595 layout definite fixes (cascade-proven): lobby Guess
+   reserve selector :has wala (purana padding-bottom:0 jeet raha
+   tha), desktop lobby grid ek row 1fr (chat stretch), avatar
+   desktop 44, menuBtn border/shadow inner tier, settings tile
+   dropdown double white layer band, lobby-only bg overlay band
+   (baaki screens se gehra glass). Glass20 blur40, Guess style
+   untouched, popup backdrop blur barkarar. */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)){
+padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}}
+@media(min-width:1101px){
+body.in-lobby #screen-game .game-grid{
+grid-template-rows:minmax(0,1fr)!important}
+#screen-game .p-avatar{flex-basis:44px!important;min-width:44px!important;
+max-width:44px!important;width:44px!important;height:44px!important}}
+body:not(.on-home) header.topnav #menuBtn{
+border:1px solid rgba(255,255,255,.26)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important}
+#lobbyPanel .settings-grid>label .glass-select-btn{
+background:transparent!important;background-image:none!important}
+body.in-lobby .bg::after{content:none!important;background:none!important}
+/* BUILD595 Options bhi baaki teen popup jaisa exact same size +
+   position: fixed centre, wahi --menu-pop-w/h rect (pehle section
+   flow me top se taller sheet lagta tha). Hidden guard upar hai. */
+#screen-settings{position:fixed!important;inset:0!important;
+z-index:70!important;display:flex!important;flex-direction:column!important;
+align-items:center!important;justify-content:center!important;
+padding:0!important;margin:0!important}
+#screen-settings .card{margin:0!important;flex:none!important}

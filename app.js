@@ -783,6 +783,7 @@ setInterval(()=>{if(!document.body.classList.contains('on-home')&&!(currentScree
 function returnFromSettings(){showScreen(inRoom?'game':'home',false)}
 $('optionsClose').onclick=returnFromSettings;
 {const d=$('optionsDone');if(d)d.onclick=returnFromSettings}
+$('screen-settings').addEventListener('click',e=>{if(e.target.id==='screen-settings')returnFromSettings()}); /* BUILD595 Options bahar tap band, baaki popup jaisa */
 renderAvatar();
 
 /* ---------- connection config (stability + speed) ---------- */
@@ -2185,6 +2186,16 @@ $('homeRecordBtn').onclick=()=>{
 $('recordClose').onclick=()=>{$('recordPanel').classList.add('hidden');
   $('homeRecordBtn').setAttribute('aria-expanded','false');try{$('hsRecord').focus()}catch(e){}}; /* BUILD 406 */
 $('playPanelClose').onclick=closePlayPanel;
+/* BUILD595 bahar tap par home popup band (pehle sirf X/Escape tha,
+   popup atka lagta tha). Opener/hotspot/modal/drawer tap chhodo —
+   unke apne toggle hain, ek khule to dusra closeHomePopups band kare. */
+document.addEventListener('click',e=>{
+  const open=['playPanel','howtoCard','recordPanel'].some(id=>!$(id).classList.contains('hidden'));
+  if(!open||!e.target.closest)return;
+  if(e.target.closest('.home-popup,.modal,.menu-drawer,#playBtn,#howtoBtn,#homeRecordBtn,#optionsBtn,#hsPlay,#hsHow,#hsRecord,#hsOptions,#menuBtn,#profileChip,#musicBtn'))return;
+  closePlayPanel();closeHomePopups();
+  ['howtoBtn','homeRecordBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')});
+});
 /* BUILD 287: Escape se popup/modal band (pehle sirf dropdown band hota tha) */
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
