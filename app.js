@@ -6476,7 +6476,7 @@ document.addEventListener('visibilitychange',()=>{
       /* BUILD 391: menu height sirf viewport se cap — neeche jagah kam ho to
          top clamp menu ko upar shift karke saare options dikhayega (Players
          ka '8' 1365x647 par bottom edge par kata tha, scroll ke peeche). */
-      var _h=Math.min(_content,260,Math.max(72,window.innerHeight-16-_saT-_saB)); /* responsive-clean: menu poori screen cover na kare */
+      var _h=Math.min(_content,380,Math.max(72,window.innerHeight-16-_saT-_saB)); /* BUILD613 Players 2-8 poora fit, 260 cap par 8 kata tha; menu phir bhi screen cover nahi */
       menu.style.setProperty('max-height',_h+'px','important');
       menu.style.top=Math.max(8+_saT,Math.min(_up?_r.top-6-_h:_r.bottom+6,window.innerHeight-_saB-_h-8))+'px'; /* BUILD 417 */
       menu.style.visibility='';
@@ -6487,7 +6487,7 @@ document.addEventListener('visibilitychange',()=>{
          lambi list me sirf menu ke andar scroll (page nahi hilega). */
       /* BUILD 274: selected option hamesha dikhe (Players 8 neeche chhupa tha);
          menu ke andar hi scroll, selected ko beech me rakho. */
-      if(selected)menu.scrollTop=Math.max(0,Math.min(menu.scrollHeight-menu.clientHeight,selected.offsetTop-(menu.clientHeight-selected.offsetHeight)/2));
+      if(selected){var _selTop=selected.getBoundingClientRect().top-menu.getBoundingClientRect().top+menu.scrollTop;menu.scrollTop=Math.max(0,Math.min(menu.scrollHeight-menu.clientHeight,_selTop-(menu.clientHeight-selected.offsetHeight)/2))} /* BUILD613 fixed menu me offsetTop menu-top समेत tha, pehla option (Rounds 1) upar clip ho jata tha — rect se asal position */
     }
     Array.prototype.forEach.call(select.options,function(opt,_oi){
       var item=document.createElement('button');

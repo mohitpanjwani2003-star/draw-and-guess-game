@@ -9180,3 +9180,28 @@ body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
 min-height:min(136px,26svh)!important;max-height:34svh!important}
 body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-box{
 min-height:min(64px,13svh)!important}}
+
+/* BUILD613 live two-player repro (1365x647): drawer canvas tiny
+   ~180x130 + Brush/Fill/Eraser/Undo/Redo/Clear full-width stacked.
+   Root: BUILD510 tool-btn width:100%!important + BUILD601/609
+   tools-row flex-wrap:wrap — har tool apni row, toolbar tall,
+   canvas-wrap ko bachi height kam, cqh chhota. Fix >=701 drawer:
+   tools ek row (width auto, barabar flex), toolbar compact,
+   canvas-wrap flex-1 frame-fill. Phone grid toolbar untouched,
+   glass20 blur40 same, Guess untouched, Options size same. */
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-panel{
+display:flex!important;flex-direction:column!important;min-height:0!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-wrap{
+flex:1 1 auto!important;min-height:0!important;width:100%!important;
+max-width:100%!important;container-type:size!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) canvas#board{
+width:min(100cqw,calc(100cqh*4/3))!important;height:auto!important;
+max-width:100%!important;max-height:100%!important;aspect-ratio:4/3!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar{
+flex:none!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .tools-row{
+display:flex!important;flex-wrap:nowrap!important;gap:5px!important;min-width:0!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .tools-row .tool-btn{
+width:auto!important;flex:1 1 0!important;min-width:0!important;
+white-space:nowrap!important}}
