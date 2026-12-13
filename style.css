@@ -15040,3 +15040,12 @@ backdrop-filter:blur(40px) saturate(180%)!important;
 top:86.3%!important;height:8.6%!important;width:21.2%!important}
 #screen-home .hs-create{left:29.2%!important}
 #screen-home .hs-join{left:50.8%!important}}
+
+/* BUILD739 checker738: baked orange/blue sliver ab bhi kinaro
+   par. Desktop Create/Join aur bade, kinare poore dhake.
+   Logic/Invite/Options/Guess untouched. */
+@media(min-width:701px){
+#screen-home .hs-create,#screen-home .hs-join{
+top:85.8%!important;height:9.6%!important;width:22%!important}
+#screen-home .hs-create{left:28.7%!important}
+#screen-home .hs-join{left:50.9%!important}}
