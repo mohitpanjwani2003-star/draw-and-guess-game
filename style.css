@@ -11514,3 +11514,107 @@ background:rgba(150,120,235,.30)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.38)!important;color:#fff!important}
 #rateUpBtn.rate-sel{background:linear-gradient(145deg,rgba(48,209,88,.78),rgba(20,160,90,.72))!important}
 #rateDownBtn.rate-sel{background:linear-gradient(145deg,rgba(255,69,58,.78),rgba(200,30,45,.72))!important}
+
+/* BUILD677 checker673 remaining: Done clip320, labels truncate,
+   Start cut393, dark blue rectangles Players/Chat, Clear clip320,
+   Connecting pill overlap. Roots: Options card home-card height
+   ~350px at 320 par content budget se bada tha (overflow hidden,
+   Done cut); lobby 3-col tile me label/value font+padding tile se
+   bada; Start static flow me fold ke neeche; Players/Chat andar
+   ke dark layers panel sheen ko dark rectangle banate the; tool
+   emoji+text 46px column se bada; conn pill fixed top172 game-top
+   par chadhta tha. Repos technique: meshoptimizer vertical budget
+   + GameFactory ek material token. Lobby pehle jaisi normal
+   dropdown, Options no scroll size untouched, ek Invite modal
+   code+copy, glass purple20 blur40, Guess style untouched. */
+/* Done clip nahi: 320 short par andar budget, card size waisa hi */
+@media(max-width:380px) and (orientation:portrait) and (max-height:720px){
+#screen-settings .card{gap:3px!important;padding:8px 12px!important}
+#screen-settings .card h2{font-size:18px!important;line-height:1.15!important}
+#screen-settings .card label{font-size:11.5px!important;gap:2px!important}
+#screen-settings #settingsNameInput{min-height:32px!important;height:32px!important}
+#screen-settings .avatar-box{gap:3px!important}
+#screen-settings #avatarPreview2{width:48px!important;height:48px!important}
+#screen-settings .avatar-controls button{
+min-height:30px!important;padding:3px 10px!important;font-size:12.5px!important}
+#screen-settings .card label:has(>input[type="range"]){min-height:24px!important}
+#screen-settings .check-pair .check-row{
+min-height:26px!important;font-size:11px!important;padding:2px 3px!important}
+#screen-settings .card #optionsDone{
+min-height:38px!important;height:38px!important;margin-top:4px!important}}
+/* Labels/values truncate nahi: tile ke andar fit font+padding */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-panel{
+padding:8px!important}
+body.in-lobby #lobbyPanel{padding:8px!important;gap:6px!important}
+body.in-lobby #lobbyPanel .settings-grid{
+grid-template-columns:repeat(3,minmax(0,1fr))!important;
+column-gap:7px!important;row-gap:7px!important}
+body.in-lobby #lobbyPanel .settings-grid>label{gap:2px!important;padding:0!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+font-size:clamp(9.5px,2.9vw,11px)!important;line-height:1.2!important;
+letter-spacing:-.01em!important;white-space:nowrap!important;
+overflow:visible!important;text-overflow:clip!important;padding:0 1px!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:38px!important;height:38px!important;
+padding:0 7px!important;font-size:12px!important;gap:3px!important}
+body.in-lobby #lobbyPanel .glass-select-btn>span{
+min-width:0!important;overflow:visible!important;text-overflow:clip!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words>summary{
+min-height:38px!important;padding:0 9px!important;font-size:12.5px!important}}
+/* Start cut nahi 393: sticky opaque same-purple bar, reserve neeche */
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #lobbyPanel{padding-bottom:86px!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+position:sticky!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+z-index:6!important;display:flex!important;flex-direction:column!important;
+align-items:stretch!important;gap:4px!important;padding:7px!important;
+margin:0!important;border-radius:16px!important;
+background-color:rgba(70,52,160,.92)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.42)!important;
+box-shadow:0 12px 32px rgba(20,8,60,.30)!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+width:100%!important;min-height:42px!important;height:42px!important;
+max-height:42px!important;margin:0!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{
+margin:0!important;padding:0 4px!important;font-size:11px!important;
+line-height:1.3!important;text-align:center!important}}
+/* Dark blue rectangles nahi: Players/Chat ek purple glass, andar flat */
+#screen-game .players-panel,#screen-game .chat-panel{
+background-color:rgba(88,60,180,.20)!important;
+background-image:linear-gradient(160deg,rgba(170,140,240,.15),
+  rgba(120,100,230,.09) 55%,rgba(170,140,240,.13))!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important}
+#screen-game .players-list,#screen-game .chat-wrap,#screen-game .chat-box,
+#screen-game .panel-title{
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important}
+#screen-game .players-list .player-row,#screen-game .chat-box .msg{
+background:rgba(255,255,255,.08)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+box-shadow:none!important}
+/* Clear clip nahi 320: 6 tool ek row, emoji+text column ke andar */
+@media(max-width:380px){
+body:not(.in-lobby) #screen-game #toolbar{padding:6px!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row{
+display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+gap:2px!important;width:100%!important;box-sizing:border-box!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row .tool-btn{
+width:100%!important;min-width:0!important;max-width:100%!important;
+padding:4px 0!important;font-size:clamp(8.5px,2.8vw,11px)!important;
+letter-spacing:-.04em!important;white-space:nowrap!important;
+overflow:hidden!important;box-sizing:border-box!important}}
+/* Connecting pill overlap nahi: fixed overlay band, flow me centre */
+#connStatus{
+position:static!important;transform:none!important;left:auto!important;
+top:auto!important;align-self:center!important;justify-self:center!important;
+width:fit-content!important;max-width:min(92vw,560px)!important;
+margin:2px auto!important;padding:5px 14px!important;
+border-radius:999px!important;pointer-events:none!important;
+font-size:13px!important;line-height:1.3!important;text-align:center!important}
+#connStatus.hidden{display:none!important}
