@@ -3994,6 +3994,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
     if(state.phase==='drawing'&&state.drawerId!==myId&&(state.turnPoints||{})[myId]>0&&!(state.guessed||[]).includes(myId)){state.guessed=state.guessed||[];state.guessed.push(myId)} /* BUILD563 purana backup bina guessedIds ke bhi double-points band */
     if(hostBackup.kickVotes&&typeof hostBackup.kickVotes==='object')_absorbKickVotes(hostBackup.kickVotes); /* BUILD 412 */
   }
+  if(state&&state.settings&&state.settings.customOnly&&validateCustomWords(state.settings.customWords,true).words.length<10){state.settings.customOnly=false;setTimeout(()=>toast('Custom words were lost when the host changed — custom-only turned off so the game can start'),600)} /* BUILD652 lite-backup successor ke paas pool nahi, ticked customOnly Start hamesha block karta tha */
   if(!fullState&&hostBackup&&hostBackup.turnWord&&(state.phase==='drawing'||state.phase==='choosing')&&hostBackup.turnWord.drawerId===state.drawerId&&hostBackup.turnWord.turnSeq===(state.turnSeq||0)&&(!hostBackup.turnWord.gameId||hostBackup.turnWord.gameId===state.gameId)){ /* BUILD507 election successor word/choices restore, turn na kate */
     if(state.phase==='drawing'&&!state.word&&hostBackup.turnWord.word)state.word=hostBackup.turnWord.word;
     if(state.phase==='choosing'&&!(state.choices||[]).length&&hostBackup.turnWord.choices.length)state.choices=hostBackup.turnWord.choices.slice(0,3);
@@ -4699,7 +4700,7 @@ board.addEventListener('contextmenu',e=>e.preventDefault()); /* BUILD 317 */
 board.addEventListener('pointerdown',e=>{
   if(e.button&&e.button!==0)return; /* BUILD 317 right/middle click stroke na shuru kare */
   boardRect=null;
-  if(drawing)return; /* BUILD 286: dusri ungli pehla stroke kha jati thi */
+  if(drawing){if(canDraw()&&Date.now()-(window._mtToastAt||0)>2000){window._mtToastAt=Date.now();toast('Finish this stroke first')}return} /* BUILD652 dusri ungli silent thi */ /* BUILD 286: dusri ungli pehla stroke kha jati thi */
   if(!canDraw())return;
   e.preventDefault();board.setPointerCapture(e.pointerId);
   const pt=ptFromEvent(e);
@@ -4726,10 +4727,10 @@ function endStroke(e){if(e&&e.type==='pointerup'&&e.button)return; /* BUILD638 r
 board.addEventListener('pointerup',endStroke);
 board.addEventListener('pointercancel',endStroke);
 board.addEventListener('lostpointercapture',endStroke); /* BUILD 404 capture kho jaye to stroke atka na rahe */
-$('undoBtn').onclick=()=>{if(!canDraw()||drawing)return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 auto-draw beech me undo = partial template */ /* BUILD 321 stroke ke beech dusri ungli/keyboard se undo/clear = stroke clear ke upar wapas */if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
-$('redoBtn').onclick=()=>{if(!canDraw()||drawing)return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 */if(redoStack.length)emitAction({kind:'redo',group:redoStack[redoStack.length-1],idx:redoStack[redoStack.length-1]._redoIndex});else toast('Nothing to redo')};
+$('undoBtn').onclick=()=>{if(drawing){toast('Finish this stroke first');return}if(!canDraw())return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 auto-draw beech me undo = partial template */ /* BUILD 321 stroke ke beech dusri ungli/keyboard se undo/clear = stroke clear ke upar wapas */if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
+$('redoBtn').onclick=()=>{if(drawing){toast('Finish this stroke first');return}if(!canDraw())return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 */if(redoStack.length)emitAction({kind:'redo',group:redoStack[redoStack.length-1],idx:redoStack[redoStack.length-1]._redoIndex});else toast('Nothing to redo')};
 updateUndoRedoBtns();
-$('clearBtn').onclick=()=>{if(!canDraw()||drawing)return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 clear ke baad bhi strokes aate rehte the */if(!actions.length||actions[actions.length-1].kind==='clear'){toast('Canvas is already blank');return}emitAction({kind:'clear'})}; /* BUILD 317/321 blank/double clear undo step na khaye */
+$('clearBtn').onclick=()=>{if(drawing){toast('Finish this stroke first');return}if(!canDraw())return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 clear ke baad bhi strokes aate rehte the */if(!actions.length||actions[actions.length-1].kind==='clear'){toast('Canvas is already blank');return}emitAction({kind:'clear'})}; /* BUILD 317/321 blank/double clear undo step na khaye */
 
 /* ---------- Secret 6789: blueprint + auto-draw (sirf drawer) ----------
    Drawer chat me '6789' likhe to host sirf usi ko private message bhejta
