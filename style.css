@@ -8573,3 +8573,16 @@ width:32px!important;height:32px!important;min-width:32px!important;
 min-height:32px!important}
 body:not(.in-lobby) #screen-game #toolbar .current-colour{
 width:30px!important;height:30px!important;flex:none}}
+
+/* BUILD602 desktop canvas aur bada: Good/Bad apni alag row me
+   54px height kha raha tha. Ab >=701 rate-box canvas ke upar
+   top-right overlay (dark glass, white canvas par readable),
+   canvas ko poori wrap height — drawer/guesser dono bade.
+   Phone par rate row waisi hi, Guess untouched, theme same. */
+@media(min-width:701px){
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+.canvas-wrap .rate-box{position:absolute!important;top:8px!important;
+right:8px!important;z-index:6!important;order:0!important}
+body:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden))
+canvas#board{width:min(100cqw,calc(100cqh*4/3))!important;
+max-height:100%!important}}
