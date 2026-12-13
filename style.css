@@ -7464,3 +7464,82 @@ padding-bottom:calc((12px + env(safe-area-inset-bottom))
 and (max-height:641px) and (min-width:701px){
 body:has(#joiningPanel:not(.hidden)) main{
 padding-bottom:calc(8px*((100svh - 560px)/81px))!important}}
+
+/* BUILD587 layout audit definite fixes (actual-element cascade audit,
+   sab interpolating ramps, endpoints asal values):
+   A1 kb-float chat reserve W1101-1200 override se 64->8 girta tha,
+   A2 toast max-width 420->560, A3 profile-chip max-width W701,
+   A4 swatch portrait W701, A5 set-label flex-basis W381,
+   A6 victory menu-btn flex-basis W320, A7 topnav width shrink W701,
+   A8 main padding-bottom W701, A9 site-links right landscape W701,
+   A10 victory font/title W801 overshoot, A11 hint font W701,
+   B site-links cap factor, copyInvite/status island factors,
+   p-rank W701. Glass20 blur40 same, Guess bar untouched,
+   Players/Chat auto height untouched. */
+/* A1) kb-float reserve W1101-1200 */
+@media(min-width:1101px) and (max-width:1200px){
+body:has(.guess-form.kb-float) #screen-game .chat-panel{
+padding-bottom:64px!important}}
+/* A2) toast max-width W701-800 */
+@media(min-width:701px) and (max-width:800px){
+.toast{max-width:min(calc(420px + (100vw - 700px)*1.4),560px,calc(100vw - 48px))!important}}
+/* A3) profile-chip max-width W701-800 */
+@media(min-width:701px) and (max-width:800px) and (orientation:portrait){
+.profile-chip{max-width:calc(42vw + (100vw - 380px - 42vw)*((100vw - 700px)/100px))!important}}
+@media(min-width:701px) and (max-width:800px) and (orientation:landscape){
+.profile-chip{max-width:calc(32vw + (100vw - 380px - 32vw)*((100vw - 700px)/100px))!important}}
+/* A4) swatch portrait W701-800 */
+@media(min-width:701px) and (max-width:800px) and (orientation:portrait){
+#screen-game #toolbar .swatch{
+width:min(100%,24px,max(clamp(16px,calc(16px + (100svh - 750px)*.08),24px),calc(16px + (100vw - 700px)*.08)))!important}}
+/* A5) set-label flex-basis W381-430 */
+@media(min-width:381px) and (max-width:430px){
+#lobbyPanel .settings-grid .set-label{
+flex-basis:calc(50px + (100vw - 380px)*.16)!important}}
+/* A6) victory menu-btn flex-basis W320-419 */
+@media(min-width:320px) and (max-width:419px){
+.victory-actions .menu-btn{
+flex-basis:clamp(110px,calc(110px + (100vw - 319px)*.5),160px)!important}}
+/* A7) topnav width/max-width W701-800 */
+@media(min-width:701px) and (max-width:800px){
+header.topnav{
+width:calc(100% - 10px - (100vw - 700px)*.06)!important;
+max-width:min(1400px,calc(100% - 10px - (100vw - 700px)*.02))!important}}
+/* A8) main padding-bottom W701-800 */
+@media(min-width:701px) and (max-width:800px){
+body.on-home main{
+padding-bottom:calc(12px*(1 - (100vw - 700px)/100px) + env(safe-area-inset-bottom))!important}
+body:not(.on-home) main{
+padding-bottom:calc(12px - 4px*((100vw - 700px)/100px) + env(safe-area-inset-bottom))!important}}
+/* A9) site-links right landscape W701-800 (dono endpoint 12) */
+@media(min-width:701px) and (max-width:800px) and (orientation:landscape){
+.site-links{right:calc(12px + env(safe-area-inset-right))!important}}
+/* A10) victory font/title W701-800 endpoint sahi */
+@media(min-width:701px) and (max-width:800px){
+.victory-actions .menu-btn{font-size:16px!important}
+.victory-title{font-size:calc(24px + (100vw - 700px)*.0804)!important}}
+/* A11) hint font portrait W701-800 */
+@media(min-width:701px) and (max-width:800px) and (orientation:portrait){
+.hint-text{font-size:calc(21px + (100vw - 700px)*.014)!important}
+.hint-text.hint-xlong,.hint-xlong{font-size:calc(15px + (100vw - 700px)*.002)!important}}
+/* B1) site-links cap factor entry .99 -> 0 se shuru */
+@media(min-width:701px) and (max-width:800px) and (orientation:portrait){
+.site-links{max-width:calc((100vw - 16px) - ((100vw - 16px) - 50vw)
+*clamp(0,calc((100svh - 100vw + 50px)/50px),1)
+*(1 - clamp(0,calc((100vw - 701px)/99px),1)))!important}}
+@media(orientation:landscape) and (min-width:561px) and (max-width:660px){
+.site-links{max-width:calc((100vw - 16px) - ((100vw - 16px) - 54vw)
+*(1 - clamp(0,calc((100vw - 561px)/99px),1)))!important}}
+/* B2) copyInvite island factors kinaro par zero */
+@media(min-width:651px) and (max-width:700px)
+and (min-height:681px) and (max-height:719px){
+#lobbyPanel #copyInviteBtn{
+min-height:calc(34px + 4px*min(
+clamp(0,calc((100vw - 651px)/49px),1),
+clamp(0,calc((713px - 100vw)/20px),1),
+clamp(0,calc((100svh - 681px)/20px),1),
+clamp(0,calc((719px - 100svh)/20px),1)))!important}}
+/* B3) p-rank flex-basis W701-800 */
+@media(min-width:701px) and (max-width:800px){
+#screen-game .p-rank{
+flex-basis:calc(26px + (100vw - 700px)*.02)!important}}
