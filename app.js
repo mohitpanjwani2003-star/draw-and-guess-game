@@ -870,7 +870,7 @@ let peer=null,hostConn=null,guestConns={}; // host: peerId->conn
 let _secretOffLocal=false;let _secretOnLocal=false; /* BUILD538 banner hidden ho tab bhi promote par reveal yaad rahe */let mirrorConns=[];let secretMirrorConns=new Set();let secretMirrorWanted=new Set();
 function _cleanMirrorWanted(a){return Array.isArray(a)?[...new Set(a.filter(k=>typeof k==='string'&&k).map(k=>k.slice(0,64)))].slice(-8):[]} /* BUILD565 mirror 12345 wanted validate/cap har channel par ek jaisa */ /* BUILD536 mirror 12345 per-tab session, dusri tab leak band */ // BUILD 246: mirror tab ka 12345 sirf usi tab par
 // BUILD 213: creator ki dusri tab (same UID) — updates milte rahein, dead lobby nahi
-let isMirrorTab=false; // BUILD 245: ye tab khud mirror hai (host ki dusri tab) — spectator, drawer nahi
+let isMirrorTab=false;let _mirrorDemote=false; /* BUILD616 purani host tab newer same-UID tab par home-kick ki jagah mirror bane */ // BUILD 245: ye tab khud mirror hai (host ki dusri tab) — spectator, drawer nahi
 let intentionalLeave=false,reconnectTimer=null,reconnectAttempts=0,lastHostPong=0,lastStateAt=0; // BUILD 224: last state/tick (heartbeat se alag)
 let graceTimers={},lastSeenAt={};let lastStateSeq=0,lastActionsSeq=0,actionsSeq=0; // host: playerId -> timers / last heartbeat
 let isHost=false,inRoom=false,roomCode='',myId='';
@@ -1195,9 +1195,12 @@ function handleHostHeartbeat(msg){
     if(_sameCreator){
       if((msg.startedAt||0)>myHostStartedAt||((msg.startedAt||0)===myHostStartedAt&&String(msg.instanceId||'')>myInstanceId)){ /* BUILD 415 barabar startedAt: instanceId tie-break, haarne wala tab home (duplicate host + heartbeat loop band) */
         if(!demotingHost){
-          demotingHost=true;
-          try{quickPlayJoining=false;quickPlayQueue=[];leaveRoom(true);showScreen('home',false); /* BUILD 382 newer-tab kick par stale QP */
-            toast('This room is open in a newer tab')}finally{demotingHost=false}
+          /* BUILD616 Create/duplicate tab ka host banna intended hai;
+             purani tab home-kick ki jagah mirror spectator bankar wahi
+             room me rahe (ghost/host-change noise band). */
+          demotingHost=true;_mirrorDemote=true;createIntent=false;_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom='';
+          try{quickPlayJoining=false;quickPlayQueue=[];joinRoom(roomCode);
+            toast('Host moved to your other tab')}finally{demotingHost=false;_mirrorDemote=false}
         }
       }else if((msg.epoch||0)>=hostEpoch&&((msg.startedAt||0)<myHostStartedAt||((msg.startedAt||0)===myHostStartedAt&&String(msg.instanceId||'')<myInstanceId))){ /* BUILD 415 barabar startedAt par dono epoch leapfrog = heartbeat ping-pong loop band, instanceId tie-break */
         hostEpoch=(msg.epoch||0)+1000;knownHostEpoch=hostEpoch;
@@ -1667,7 +1670,7 @@ function joinRoom(code){
   const clean=extractRoomCode(code); /* BUILD 330 */
   if(!isShortCode(clean)){toast('Enter the 5-character room code or invite link');return}
   const _isOwnRoomCode=clean===roomCodeForUid(friendCode)||(()=>{try{const _o=store.get('ownRooms',[]);return Array.isArray(_o)&&_o.includes(clean)}catch(e){return false}})(); /* BUILD526 creator room hamesha exist: ownRooms wala code bhi apna room, UID badal jaye tab bhi not-exist nahi */
-  if(_isOwnRoomCode&&!demotingHost){
+  if(_isOwnRoomCode&&(!demotingHost||_mirrorDemote)){ /* BUILD616 mirror-demote override-UID guest branch me na jaye */
     /* Apna code Join Friend se dala: room pehle se chal raha hai (dusri
        tab/device par host hai) to guest bankar join karo, host bankar
        pehli tab ko kick mat karo. Room band hai to creator host bano. */
@@ -1682,7 +1685,9 @@ function joinRoom(code){
        dusri row nahi banayega, aur migrated host ke room me creator
        apni purani row/score reclaim karega. */
     joinFriendCodeOverride='';
+    if(_mirrorDemote)createIntent=true; /* BUILD616 demote par Joining countdown/empty lobby flash nahi, lobby hi dikhe (payload createIntent _createReclaim se hai, false hi jayega) */
     startJoinRoom(clean);
+    if(_mirrorDemote)isMirrorTab=true; /* BUILD616 join payload mirror:true, naya host reclaim loop na kare */
     /* BUILD 209: 8s me join confirm na ho to seedha host mat bano —
        host chal raha ho lekin join confirm der se aaye (mid-game/
        broker delay) to ye tab dusra host bankar asli host ko 'newer
@@ -2502,9 +2507,10 @@ function hostOnData(conn,data){
         if(p.id===conn.peer){p.host=true;p.connected=true}
         else if(p.id===myId){p.host=false;p.connected=true} /* BUILD 364 purana host demote-join karke wapas aata hai — connected=false se uska drawer turn reclaim par turant mar jata tha */
       });
-      mirrorConns.forEach(c=>{try{c.send({type:'host-changing',epoch:_epoch,successorId:conn.peer})}catch(e){}});
+      const _sameCr=normalizeShortCode(_hostRow.friendCode)===validCode; /* BUILD616 same person ki dusri tab host bani to 'Host is leaving' chat noise nahi */
+      mirrorConns.forEach(c=>{try{c.send({type:'host-changing',epoch:_epoch,successorId:conn.peer,sameCreator:_sameCr})}catch(e){}});
       Object.entries(guestConns).forEach(([id,c])=>{
-        if(id!==conn.peer)try{c.send({type:'host-changing',epoch:_epoch,successorId:conn.peer})}catch(e){}
+        if(id!==conn.peer)try{c.send({type:'host-changing',epoch:_epoch,successorId:conn.peer,sameCreator:_sameCr})}catch(e){}
       });
       creatorMigratePayload={type:'host-migrate',state:_full,actions:actions,actionsSeq:actionsSeq,secretKeys:[...secretRevealKeys],secretEverKeys:[...secretEverKeys],secretMirrorWanted:_cleanMirrorWanted([...secretMirrorWanted]), /* BUILD565 reclaim par mirror wanted creator host ko */kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]])),epoch:_epoch} /* BUILD 412 */;
       try{conn.send({type:'joined'})}catch(e){}
@@ -4045,7 +4051,7 @@ function guestOnData(data,conn){
   if(data.type==='host-migrate'){if(!data.state||!Array.isArray(data.state.players))return; /* malformed migrate promote crash/freeze na kare */ const _me2=isFinite(Number(data.epoch))?Math.min(1000000000,Math.max(0,Number(data.epoch))):0;if(_me2&&_me2<=knownHostEpoch)return; /* stale/duplicate migrate split-brain na banaye */ if(isHost&&_me2<=hostEpoch)return; /* BUILD 427 resend duplicate promote na kare */ if(isFinite(Number(data.actionsSeq))&&Number(data.actionsSeq)<=Math.max(actionsSeq,lastActionsSeq)+1000000)actionsSeq=Math.max(actionsSeq,Number(data.actionsSeq)); /* audit: string actionsSeq Math.max se NaN, seq dedupe hamesha band; huge seq jump canvas dedupe poison karta tha */ promoteToHost(data.state,data.secretKeys,_me2,data.actions,data.pendingBlueprintDrawer,data.kickedKeys,data.kickVotes,data.secretEverKeys,data.secretMirrorWanted);return} /* BUILD565 */ /* BUILD 412 */
   if(data.type==='host-changing'){
     const _ce=isFinite(Number(data.epoch))?Math.min(1000000000,Math.max(0,Number(data.epoch))):0;if(_ce&&_ce<=knownHostEpoch)return; if(_ce&&_ce===_seenChangingEpoch)return;_seenChangingEpoch=_ce; /* BUILD484 resend duplicate chat band; audit: string epoch migrationTargetEpoch NaN karta tha */ /* leave-resend (600/1300ms) naye host ke state ke baad aaye to migration-join spam hamesha chalta rehta tha */
-    addChat({kind:'system',text:'Host is leaving — a new host is coming, the game will continue!'});
+    if(!data.sameCreator)addChat({kind:'system',text:'Host is leaving — a new host is coming, the game will continue!'}); /* BUILD616 same-UID tab transfer par chat noise nahi, migration reconnect phir bhi chalega */
     if(lastHostPong)lastHostPong=Math.min(lastHostPong,Date.now()-27000); /* BUILD 311 migrate kho jaye to 35s freeze nahi, ~8s me election */
     startMigrationReconnect(_ce);return;
   }
@@ -5903,7 +5909,7 @@ function renderState(s){
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar,0,false,p.id)}</span>
-      <span class="p-info"><span class="p-name">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' <span class="p-likes">· 👍'+(p.likes||0)+' 👎'+(p.dislikes||0)+'</span>':''}</span></span>
+      <span class="p-info"><span class="p-name" title="${esc(p.name)}">${esc(p.name)}${p.id===myId?' <span class="you-tag">(You)</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' <span class="p-likes">· 👍'+(p.likes||0)+' 👎'+(p.dislikes||0)+'</span>':''}</span></span>
       <span class="p-badges">${p.host?'👑':''}${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.deafened?'<span class="mic-badge" title="Deafened">'+HEADPHONE_SVG_OFF+'</span>':''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
     li.onclick=()=>{try{const _f=560+i*37; /* BUILD 416 har row pakka alag note (hash collision) */ /* BUILD 313 rank-based: tied players ek sound, rank badle to sound badle */beep(_f,.07,'sine',0,.45);beep(_f*1.33,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 309 har player row alag */ /* BUILD 277: player-row click sound */

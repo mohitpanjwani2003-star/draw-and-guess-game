@@ -8223,7 +8223,7 @@ width:100%;box-sizing:border-box;cursor:pointer}
 text-align:right;text-overflow:clip}
 @media(min-width:701px){#inviteLinkInput{font-size:13px!important}}
 #guessCounter{display:block!important;flex:none;min-width:36px;
-text-align:right;visibility:visible!important;color:#fff!important}
+text-align:right;color:#fff!important} /* BUILD616 visibility:visible overlay-hide ko hara kar orphan 0/60 banata tha */
 #lobbyPanel .lobby-actions{flex-wrap:wrap}
 #lobbyPanel #startGameBtn{flex:2 1 180px!important;width:auto!important}
 #lobbyPanel .lobby-actions .status{flex:1 1 150px!important;min-width:0}
@@ -9250,3 +9250,109 @@ left:auto!important;right:auto!important;bottom:auto!important}}
    Phone coarse-pointer keyboard behaviour untouched. Glass/Guess same. */
 @media(pointer:fine){
 #identityModal:has(input:focus){place-items:center!important}}
+
+/* BUILD616 checker remaining layout: phone portrait one-fold budget.
+   320 drawer tool row guess-bar cut + brush below fold, Custom guess
+   overlay, 320/375 lobby Players/Chat headings only, home 320 Options
+   below fold + footer/profile overlap, player name truncate.
+   Root: fixed guess overlay + stack budget undercount + stage dvh se
+   size (checker embed me dvh>visible) + p-name nowrap bina wrap rule.
+   Options size untouched, Play/How/Record previous, ek Back ek Invite,
+   glass purple20 blur40 same, Guess bar style untouched (reserve hi),
+   canvas frame-fill, Players/Chat side-by-side auto height page scroll. */
+@media(max-width:700px) and (orientation:portrait){
+header.topnav{margin-top:4px!important;padding:4px 6px!important}
+header.topnav #backBtn,header.topnav #menuBtn,
+header.topnav #micBtn,header.topnav #deafenBtn{min-height:36px!important}
+#screen-game{gap:4px!important;min-height:0!important}
+#screen-game .game-top{display:grid!important;flex-wrap:nowrap!important;
+grid-template-columns:auto minmax(0,1fr) auto!important;
+grid-template-areas:"timer hint room" "round hint room"!important;
+padding:4px 8px!important;row-gap:0!important;column-gap:6px!important;
+margin-bottom:0!important}
+#screen-game .timer-box{grid-area:timer!important}
+#screen-game .round-box{grid-area:round!important;font-size:11px!important}
+#screen-game .hint-box{grid-area:hint!important;min-width:0!important}
+#screen-game .room-box{grid-area:room!important}
+#screen-game .room-box #roomCodeText{font-size:11px!important;
+max-width:64px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body:not(.in-lobby) #screen-game .canvas-panel{padding:4px!important;gap:2px!important}
+body:not(.in-lobby) #screen-game .canvas-wrap{width:100%!important;
+max-width:100%!important;aspect-ratio:4/3!important;flex:none!important;
+margin-inline:auto!important}
+body:not(.in-lobby) #screen-game canvas#board{width:100%!important;height:100%!important}
+body:not(.in-lobby) #screen-game #toolbar{padding:4px 6px!important;margin-top:2px!important}
+body:not(.in-lobby) #screen-game #toolbar .palette{
+grid-template-columns:repeat(13,minmax(0,1fr))!important;gap:2px!important}
+body:not(.in-lobby) #screen-game #toolbar .swatch{height:14px!important;min-height:14px!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row{margin-top:3px!important;gap:3px!important}
+body:not(.in-lobby) #screen-game #toolbar .tools-row .tool-btn{
+min-height:34px!important;font-size:10px!important;padding:2px 0!important}
+body:not(.in-lobby) #screen-game #toolbar .brush-row{margin-top:3px!important;gap:6px!important}
+body:not(.in-lobby) #screen-game #toolbar .brush-dot,
+body:not(.in-lobby) #screen-game #toolbar .current-colour{
+width:24px!important;height:24px!important;min-width:24px!important;
+min-height:24px!important;max-width:24px!important;max-height:24px!important;
+border-radius:50%!important;aspect-ratio:1/1!important}
+body:not(.in-lobby) #screen-game #toolbar .tool-label{font-size:10px!important}
+body.in-lobby #screen-game .game-grid{flex:none!important;
+grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+grid-template-rows:auto auto!important;align-content:start!important;gap:6px!important}
+body.in-lobby #lobbyPanel{padding:6px!important;gap:4px!important}
+body.in-lobby #lobbyPanel .lobby-head h2{font-size:17px!important}
+body.in-lobby #lobbyPanel .lobby-share-row input,
+body.in-lobby #lobbyPanel #copyInviteBtn{height:34px!important;min-height:34px!important}
+body.in-lobby #lobbyPanel .settings-grid{gap:3px!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{
+padding:2px 4px!important;gap:0!important;min-height:0!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+font-size:8px!important;line-height:1!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:28px!important;font-size:12px!important;padding:1px 3px!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words summary{
+min-height:30px!important;padding:4px 8px!important;font-size:12px!important}
+body.in-lobby #lobbyPanel .custom-words[open] textarea{
+height:36px!important;min-height:36px!important;margin:3px 0!important}
+body.in-lobby #lobbyPanel .custom-words[open] .check-row{
+min-height:24px!important;font-size:12px!important}
+body.in-lobby #lobbyPanel .lobby-mode-note{
+font-size:9.5px!important;line-height:1.25!important;margin:0!important}
+body.in-lobby #lobbyPanel .lobby-actions{padding:5px!important;margin-top:0!important}
+body.in-lobby #lobbyPanel #startGameBtn{min-height:36px!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{height:auto!important;
+min-height:clamp(104px,22svh,220px)!important;max-height:34svh!important;
+align-self:stretch!important;overflow:hidden!important}
+body.in-lobby #screen-game .chat-box{min-height:48px!important}
+body.in-lobby #screen-game{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+body:not(.in-lobby) #screen-game{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+#lobbyPanel .custom-words,#lobbyPanel .lobby-actions,
+#screen-game .players-panel,#screen-game .chat-panel{
+scroll-margin-bottom:96px!important}
+body.on-home{overflow:hidden!important}
+.home-art{container-type:size!important}
+.home-art-stage{width:max(100cqw,56.5cqh)!important}
+.profile-chip{left:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+max-width:44vw!important;min-height:40px!important}
+.site-links{left:auto!important;right:8px!important;transform:none!important;
+bottom:calc(8px + env(safe-area-inset-bottom))!important;
+width:52vw!important;max-width:52vw!important;
+font-size:8.5px!important;padding:4px 6px!important}}
+@media(max-width:520px) and (orientation:portrait){
+#screen-game .player-row{gap:4px!important;padding-inline:4px!important}
+#screen-game .p-rank{flex-basis:16px!important;min-width:16px!important;font-size:11px!important}
+#screen-game .p-badges{display:none!important}
+#screen-game .p-info{min-width:0!important;flex:1 1 auto!important}
+#screen-game .p-name{white-space:normal!important;display:-webkit-box!important;
+-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;
+overflow:hidden!important;overflow-wrap:anywhere!important;
+text-overflow:clip!important;font-size:12px!important;line-height:1.2!important}}
+@media(max-width:700px) and (orientation:portrait) and (max-height:620px){
+body.in-lobby #lobbyPanel{gap:3px!important}
+body.in-lobby #lobbyPanel .settings-grid>label{padding:1px 4px!important}
+body.in-lobby #lobbyPanel .glass-select-btn{min-height:26px!important}
+body.in-lobby #lobbyPanel .lobby-mode-note{font-size:9px!important}
+body.in-lobby #screen-game .players-panel,
+body.in-lobby #screen-game .chat-panel{min-height:104px!important}}
