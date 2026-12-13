@@ -11393,3 +11393,101 @@ min-height:40px!important;height:40px!important;max-height:40px!important}
 body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
 body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
 height:124px!important;min-height:124px!important}}
+
+/* BUILD674 checker671 remaining: Invite modal blend sharp edge
+   translucent, dark rectangle panels, Play popup 320 cut,
+   dropdown white sheet inconsistent, Need note crammed.
+   Root: 671 blend animation + 673 sheen gradient ka diagonal
+   kinara Invite card par sharp dikhta tha; home-popup ka
+   100vmax dark shadow + panels ke dark backdrop dark rectangle
+   banate the; Play width 430 formula 320 par padding/shadow se
+   cut; dropdown menu/option purane white hover layers se white
+   sheet lagta tha; lobby-actions ek row me Start + Need status
+   dono squeeze. Repos technique: GameFactory/Scenario ek hi
+   material token har surface, Ozz blend sirf opacity (kinara
+   jump nahi), meshoptimizer budget 320 par compact padding.
+   Lobby pehle jaisi normal, ek Invite click par code+copy modal,
+   Options size untouched, glass20 blur40, Guess style untouched. */
+/* Invite modal: soft kinara, uniform glass, sharp blend edge nahi */
+#inviteModal{background:rgba(58,34,140,.14)!important;
+-webkit-backdrop-filter:blur(10px) saturate(150%)!important;
+backdrop-filter:blur(10px) saturate(150%)!important}
+#inviteModal .invite-card{
+width:min(430px,calc(100vw - 24px - env(safe-area-inset-left)
+  - env(safe-area-inset-right)))!important;
+max-width:min(430px,calc(100vw - 24px))!important;
+box-sizing:border-box!important;border-radius:20px!important;
+overflow:hidden!important;
+background-color:rgba(88,60,180,.20)!important;
+background-image:linear-gradient(160deg,rgba(170,140,240,.16),
+  rgba(120,100,230,.10) 55%,rgba(170,140,240,.14))!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;
+box-shadow:0 16px 44px rgba(20,8,60,.28),
+  inset 0 1px 0 rgba(255,255,255,.32)!important;
+animation:build674Fade .24s ease!important}
+@keyframes build674Fade{from{opacity:0}to{opacity:1}}
+/* Dark rectangle panels band: sab ek purple glass20 sheen blur40 */
+.home-popup,.play-panel.home-popup,#lobbyPanel,
+#screen-game .players-panel,#screen-game .chat-panel,
+#screen-game .canvas-panel,#screen-game .game-top{
+background-color:rgba(88,60,180,.20)!important;
+background-image:linear-gradient(160deg,rgba(170,140,240,.15),
+  rgba(120,100,230,.09) 55%,rgba(170,140,240,.13))!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
+border:1px solid rgba(255,255,255,.38)!important;border-radius:20px!important;
+box-shadow:0 12px 36px rgba(20,8,60,.22),
+  inset 0 1px 0 rgba(255,255,255,.32)!important;color:#fff!important}
+.home-popup,.play-panel.home-popup{
+box-shadow:0 16px 44px rgba(20,8,60,.28),
+  inset 0 1px 0 rgba(255,255,255,.32)!important}
+/* Play popup 320 cut nahi: viewport ke andar, content wrap */
+@media(max-width:700px){
+#playPanel{width:calc(100vw - 16px - env(safe-area-inset-left)
+  - env(safe-area-inset-right))!important;
+max-width:430px!important;left:50%!important;box-sizing:border-box!important;
+padding:12px!important;overflow-x:hidden!important}
+#playPanel .play-option{width:100%!important;max-width:100%!important;
+box-sizing:border-box!important;white-space:normal!important;
+overflow-wrap:break-word!important}
+#playPanel .play-option span,#playPanel .play-option small{
+white-space:normal!important;overflow-wrap:break-word!important}
+#playPanel .join-row{display:flex!important;flex-wrap:wrap!important;
+gap:8px!important;width:100%!important;box-sizing:border-box!important}
+#playPanel .join-row input{flex:1 1 140px!important;min-width:0!important;
+box-sizing:border-box!important}
+#playPanel .join-row button{flex:0 1 auto!important;min-width:0!important}}
+/* Dropdown white sheet nahi: wahi opaque purple, option flat */
+.glass-select-menu,body>.glass-select-menu{
+background-color:rgba(70,52,160,.92)!important;background-image:none!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.42)!important;border-radius:14px!important;
+box-shadow:0 12px 36px rgba(20,8,60,.28),
+  inset 0 1px 0 rgba(255,255,255,.30)!important;color:#fff!important;
+scrollbar-width:thin!important;
+scrollbar-color:rgba(190,165,255,.55) transparent!important}
+.glass-select-menu .glass-select-option{
+background:transparent!important;background-image:none!important;
+border:0!important;color:#fff!important;box-shadow:none!important}
+.glass-select-menu .glass-select-option:hover,
+.glass-select-menu .glass-select-option.sel,
+.glass-select-menu .glass-select-option[aria-selected="true"]{
+background:rgba(150,120,235,.34)!important;color:#fff!important}
+/* Need note crammed nahi: Start upar poora, status neeche saaf */
+body.in-lobby #lobbyPanel .lobby-actions{
+display:flex!important;flex-direction:column!important;
+align-items:stretch!important;gap:6px!important;
+background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+width:100%!important;flex:none!important;min-height:44px!important;
+white-space:normal!important;overflow-wrap:break-word!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{
+width:100%!important;flex:none!important;min-width:0!important;
+margin:0!important;padding:0 4px!important;box-sizing:border-box!important;
+font-size:12px!important;line-height:1.4!important;text-align:center!important;
+white-space:normal!important;overflow-wrap:break-word!important}
