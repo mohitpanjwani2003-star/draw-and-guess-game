@@ -2193,7 +2193,7 @@ $('optionsBtn').onclick=()=>{cancelJoinCheck();showScreen('settings')}; /* BUILD
 $('profileChip').onclick=()=>{openIdentityPopup()};
 /* BUILD718 home photo bottom dock: Create/Join/Music wahi existing flow */
 $('homeCreateRoomBtn').onclick=()=>$('createInviteBtn').click();
-$('homeJoinRoomBtn').onclick=()=>{if($('playPanel').classList.contains('hidden'))$('playBtn').click();showPlayView('join')};
+$('homeJoinRoomBtn').onclick=()=>{if($('playPanel').classList.contains('hidden'))requireIdentity(()=>{togglePlayPanel();showPlayView('join')});else showPlayView('join')}; /* BUILD724 identity popup ke baad bhi Join view hi khule, main nahi */
 $('homeMusicBtn').onclick=()=>$('optionsBtn').click();
 function toggleHowto(){
   const card=$('howtoCard'),open=card.classList.toggle('hidden')===false;
@@ -2263,7 +2263,7 @@ $('playPanelClose').onclick=closePlayPanel;
 document.addEventListener('click',e=>{
   const open=['playPanel','howtoCard','recordPanel'].some(id=>!$(id).classList.contains('hidden'));
   if(!open||!e.target.closest)return;
-  if(e.target.closest('.home-popup,.modal,.menu-drawer,#playBtn,#howtoBtn,#homeRecordBtn,#optionsBtn,#hsPlay,#hsHow,#hsRecord,#hsOptions,#menuBtn,#profileChip,#musicBtn'))return;
+  if(e.target.closest('.home-popup,.modal,.menu-drawer,#playBtn,#howtoBtn,#homeRecordBtn,#optionsBtn,#hsPlay,#hsHow,#hsRecord,#hsOptions,#menuBtn,#profileChip,#musicBtn,#homeJoinRoomBtn,#homeCreateRoomBtn,#homeMusicBtn'))return; /* BUILD724 Join Room click panel kholte hi isi handler se band ho jata tha (opener exclusion me nahi tha) */
   closePlayPanel();closeHomePopups();
   ['howtoBtn','homeRecordBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')});
 });
