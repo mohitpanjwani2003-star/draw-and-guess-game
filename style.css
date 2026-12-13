@@ -9936,3 +9936,120 @@ z-index:45!important}}
 .home-art-stage{width:max(100cqw,177cqh)!important}}
 @media(min-aspect-ratio:12/5){
 .home-art-stage{width:240cqh!important}}
+
+/* BUILD639 Mohit voice 13 Dec 15:56: lobby me saare tags chipke hue
+   the (one-frame fit ke liye gaps 2px tak squeeze the). Ab kuch bhi
+   chipka nahi: har tile/label/dropdown/panel ke beech saaf gap,
+   ekdum clean. Phone par settings 2 column (4 column cramped tha),
+   badi screen par 4 column. Scroll PAGE par, glass par nahi; Start
+   sticky bottom one frame me; Players/Chat side-by-side barabar.
+   Options size untouched, Play/How/Record previous, ek Back Resume,
+   ek Invite, glass purple20 blur40 same, Guess bar style untouched. */
+body.in-lobby #screen-game{overflow-y:auto!important;overflow-x:hidden!important}
+body.in-lobby #screen-game .game-top{gap:12px!important;padding:12px 14px!important}
+body.in-lobby #screen-game .room-box{gap:10px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+gap:14px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-panel{
+padding:16px!important}
+body.in-lobby #lobbyPanel{
+display:flex!important;flex-direction:column!important;
+gap:14px!important;padding:0!important;
+overflow:visible!important;height:auto!important;min-height:0!important}
+body.in-lobby #lobbyPanel .lobby-head{
+display:flex!important;align-items:center!important;justify-content:space-between!important;
+gap:12px!important;margin:0!important;flex-wrap:wrap!important}
+body.in-lobby #lobbyPanel .lobby-head h2{
+font-size:22px!important;line-height:1.25!important;margin:0!important}
+body.in-lobby #lobbyPanel .lobby-room-code{
+padding:6px 12px!important;line-height:1.3!important}
+body.in-lobby #lobbyPanel .lobby-share-row{
+display:flex!important;gap:10px!important;margin:0!important}
+body.in-lobby #lobbyPanel .lobby-share-row input,
+body.in-lobby #lobbyPanel #copyInviteBtn{
+min-height:48px!important;height:auto!important;padding:10px 14px!important}
+body.in-lobby #lobbyPanel .settings-grid{
+display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+gap:12px!important;margin:0!important;height:auto!important;flex:none!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{
+display:flex!important;flex-direction:column!important;align-items:stretch!important;
+justify-content:flex-start!important;gap:8px!important;
+padding:12px!important;min-height:0!important;height:auto!important;
+border-radius:16px!important;box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .settings-grid .set-label{
+flex:none!important;margin:0!important;padding:0!important;
+font-size:12px!important;line-height:1.35!important;letter-spacing:.05em!important;
+white-space:normal!important;overflow:visible!important}
+body.in-lobby #lobbyPanel .settings-grid .glass-select{
+flex:none!important;width:100%!important;min-width:0!important}
+body.in-lobby #lobbyPanel .glass-select-btn{
+min-height:48px!important;height:auto!important;
+padding:10px 12px!important;font-size:15px!important;gap:8px!important;
+box-sizing:border-box!important}
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{grid-column:span 1!important}
+body.in-lobby #lobbyPanel .settings-grid>.custom-words[open]{grid-column:1/-1!important}
+body.in-lobby #lobbyPanel .settings-grid .custom-words summary{
+min-height:48px!important;display:flex!important;align-items:center!important;
+padding:4px 2px!important;font-size:14px!important;line-height:1.35!important;
+white-space:normal!important}
+body.in-lobby #lobbyPanel .custom-words textarea{margin:10px 0!important;padding:10px 12px!important}
+body.in-lobby #lobbyPanel .custom-words .tiny{margin:0 0 10px!important;line-height:1.55!important}
+body.in-lobby #lobbyPanel .custom-words .check-row{
+display:flex!important;align-items:center!important;gap:10px!important;margin:2px 0 4px!important}
+body.in-lobby #lobbyPanel .lobby-mode-note{
+margin:0!important;padding:2px 4px!important;
+font-size:12.5px!important;line-height:1.6!important}
+body.in-lobby #lobbyPanel .lobby-actions{
+position:sticky!important;bottom:10px!important;z-index:5!important;
+display:flex!important;flex-direction:column!important;gap:10px!important;
+padding:12px!important;margin:0!important;border-radius:16px!important}
+body.in-lobby #lobbyPanel #startGameBtn{
+width:100%!important;min-height:54px!important;height:auto!important;
+margin:0!important;padding:12px 16px!important;font-size:17px!important}
+body.in-lobby #lobbyPanel .lobby-actions .status{
+margin:0!important;padding:0 4px!important;line-height:1.45!important;text-align:center!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+padding:14px!important;box-sizing:border-box!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .panel-title{
+margin:0 0 12px!important;padding:0 2px 10px!important;line-height:1.35!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-list{
+display:flex!important;flex-direction:column!important;gap:8px!important;
+margin:0!important;padding:0!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .player-row{
+display:flex!important;align-items:center!important;gap:10px!important;
+padding:9px 10px!important;min-height:56px!important;margin:0!important;
+border-radius:14px!important;box-sizing:border-box!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-box{
+display:flex!important;flex-direction:column!important;gap:8px!important;padding:2px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-box .msg{
+margin:0!important;padding:8px 10px!important;line-height:1.5!important;border-radius:12px!important}
+@media(max-width:700px) and (orientation:portrait){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{
+grid-template-rows:auto auto!important;height:auto!important;flex:none!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-panel{padding:12px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{
+min-height:200px!important;max-height:38svh!important;height:100%!important}}
+@media(max-width:360px){
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .game-grid{gap:12px!important}
+body.in-lobby #lobbyPanel{gap:12px!important}
+body.in-lobby #lobbyPanel .settings-grid{gap:10px!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{padding:10px!important}
+body.in-lobby #lobbyPanel .glass-select-btn{font-size:14px!important;padding:9px 10px!important}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .players-panel,
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .chat-panel{padding:11px!important}}
+@media(min-width:701px){
+body.in-lobby #lobbyPanel .settings-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-height:500px) and (orientation:landscape){
+body.in-lobby #lobbyPanel{gap:10px!important}
+body.in-lobby #lobbyPanel .settings-grid{gap:10px!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{padding:10px!important;gap:6px!important}
+body.in-lobby #lobbyPanel .glass-select-btn{min-height:44px!important;padding:8px 10px!important}
+body.in-lobby #lobbyPanel #startGameBtn{min-height:48px!important}}
+body.in-lobby #screen-game:has(#lobbyPanel:not(.hidden)) .canvas-panel{overflow:visible!important}
+body.in-lobby #lobbyPanel .settings-grid>label,
+body.in-lobby #lobbyPanel .settings-grid>.custom-words{overflow:visible!important}
