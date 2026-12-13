@@ -3064,7 +3064,7 @@ $('setCustomWords').addEventListener('input',e=>{
 $('startGameBtn').onclick=()=>{
   if(state&&state._creatorReclaiming){toast('Host transfer in progress — one moment…');return} /* BUILD 427 snapshot rollback band */
   if(!roomConfirmed){toast(isHost?'Room is still being created…':'Join not confirmed yet — please wait a moment');return}
-  if(!isHost){if(isMirrorTab&&typeof _mirrorReclaim==='function'){_mirrorReclaim();toast('Taking over as host — press Start again in a moment')}else toast('Only the host can start the game');return} /* BUILD648 Start other tab dead-end band */
+  if(!isHost){if(isMirrorTab&&typeof _mirrorReclaim==='function'){window._pendingStartAfterReclaim=Date.now();_mirrorReclaim(true);toast('Taking over as host — game will start automatically')}else toast('Only the host can start the game');return} /* BUILD667 host return stale other-tab Start dead band: reclaim force + pending start auto */
   if(!state){toast('Room is not ready');return}
   if(state.phase!=='lobby'&&state.phase!=='podium'){toast('Game is already running');return}
   if(state.players.filter(p=>p.connected!==false).length<2){ /* BUILD 408: 407 ka order/score filter fresh lobby me count 0 kar deta tha, game start hi nahi hota tha; solo-winner pool showPodium me alag se filtered hai */toast('At least 2 players needed — share the link!');return}
@@ -3732,12 +3732,14 @@ document.addEventListener('visibilitychange',()=>{
    wahi creator tab host reclaim kare; hidden frame chup rahe.
    Host side pehle se createIntent par same-UID reclaim deta hai,
    purana host mirror-demote ho jayega — split-brain nahi. */
-function _mirrorReclaim(){
+function _mirrorReclaim(force){
   if(!isMirrorTab||isHost||!inRoom||intentionalLeave||!state)return;
   if(roomCode!==roomCodeForUid(friendCode)&&normalizeShortCode(state.creatorCode||'')!==normalizeShortCode(friendCode))return;
-  const _now=Date.now();if(_now-_lastMirrorReclaimAt<10000)return;_lastMirrorReclaimAt=_now;
+  const _now=Date.now();if(!force&&_now-_lastMirrorReclaimAt<10000)return;_lastMirrorReclaimAt=_now;
   _reclaimIntent=true;setTimeout(()=>{_reclaimIntent=false},15000);
-  const _conns=[hostConn,mqttGuestConn,peerGuestConn].filter((c,i,a)=>c&&c._sendJoin&&a.indexOf(c)===i);
+  /* BUILD667 stale/closed conn par reclaim join chup-chaap girta tha,
+     _conns.length>0 isliye reconnect bhi nahi — Start dead. Sirf zinda conn. */
+  const _conns=[hostConn,mqttGuestConn,peerGuestConn].filter((c,i,a)=>c&&c._sendJoin&&c.open!==false&&!c._closed&&!c._dgStale&&a.indexOf(c)===i);
   if(_conns.length){_conns.forEach(c=>{try{c._sendJoin(true)}catch(e){}});
     /* BUILD630 stale-bg/pageshow mirror confirm-join ke turant baad reclaim
        join host ke 900ms throttle me drop ho jata tha aur retry nahi tha —
@@ -4134,6 +4136,14 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
      (score ke saath) reclaim karega, duplicate host nahi banega. */
   /* BUILD484 old host grace timer loop me already hai, duplicate orphan timer band */
   sendSecretToHolders();recheckKickVotes(); /* BUILD 476 promote par pending vote-kick fire */
+  /* BUILD667 mirror par Start dabaa tha to host bante hi auto-start;
+     baaki players reconnect hote hi (connected>=2) ek baar, 25s cap. */
+  if(window._pendingStartAfterReclaim&&Date.now()-window._pendingStartAfterReclaim<60000){
+    const _psT0=Date.now();const _ps=setInterval(()=>{
+      if(!isHost||!inRoom||intentionalLeave||!state||(state.phase!=='lobby'&&state.phase!=='podium')||Date.now()-_psT0>25000){clearInterval(_ps);window._pendingStartAfterReclaim=0;return}
+      if(state.players.filter(x=>x.connected!==false).length>=2){clearInterval(_ps);window._pendingStartAfterReclaim=0;const _b=$('startGameBtn');if(_b)_b.click()}
+    },700);
+  }else window._pendingStartAfterReclaim=0;
 }
 
 /* ---------- guest ---------- */
