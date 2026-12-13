@@ -14114,3 +14114,87 @@ body .lobby-share-row>*{max-width:100%!important}}
 @media(min-width:1024px){
 body #screen-game .game-grid{grid-template-columns:minmax(210px,270px) minmax(0,1fr) minmax(270px,350px)!important}
 body .canvas-panel{overflow:hidden!important}}
+
+/* BUILD720 checker719 FAIL fix, photo side-by-side compare.
+   Roots: portrait me 3/2 photo stage tiny middle card + purple
+   gaps; musicBtn top-left profile ke upar duplicate; lobby
+   canvas-panel bright gradient stripe + Players/Chat fold ke
+   peeche; topnav/game-top checker notch ke neeche; palette
+   label flex me sikuda; desktop chat panel height me Guess
+   clip; overlay bright lavender + backdrop blur offset layer.
+   Fix: phone home photo jaisa full-screen asli UI (profile,
+   music top-right, logo, magenta PLAY, dock, Create/Join),
+   lobby/drawing deep purple chunky panels, safe-area top,
+   Guess pakki jagah, overlay ek deep layer. Extra kuch nahi,
+   logic/ek Invite/Options size untouched. */
+/* Ek Invite: lobby me sirf Invite, game me sirf Copy link */
+body.in-lobby .room-box #copyRoomLinkBtn{display:none!important}
+body.on-home .site-links{display:none!important}
+#musicBtn{left:auto!important;right:calc(10px + env(safe-area-inset-right))!important;top:calc(10px + env(safe-area-inset-top))!important;width:52px!important;height:52px!important;border-radius:16px!important;background:linear-gradient(180deg,#c084fc,#9333ea 55%,#6d28c9)!important;border:3px solid rgba(245,208,254,.9)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 5px 0 #4c1d95!important;z-index:65!important}
+body.on-home #profileChip{opacity:1!important;left:calc(10px + env(safe-area-inset-left))!important;top:calc(10px + env(safe-area-inset-top))!important;width:auto!important;max-width:46vw!important;height:52px!important;background:linear-gradient(180deg,#2a0a5e,#18033d)!important;border:3px solid #7c3aed!important;border-radius:18px!important;box-shadow:0 5px 0 #12022c!important;color:#fff!important;display:flex!important;align-items:center!important;gap:8px!important;padding:5px 14px 5px 6px!important;z-index:65!important}
+body.on-home #profileChip .chip-name{color:#fff!important;font-weight:900!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.modal{z-index:220!important}
+.modal .modal-card{max-height:calc(100svh - 28px)!important;overflow-y:auto!important;overflow-x:hidden!important}
+/* Play inner same style: Quick magenta, Friend indigo, Create gold, Join blue */
+body #playPanel{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 34%),linear-gradient(180deg,#6d28c9,#4c1d95 55%,#38126e)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body #playPanel .play-option{width:100%!important;min-height:72px!important;border-radius:22px!important;color:#fff!important;border:3px solid rgba(245,208,254,.85)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 6px 0 rgba(20,2,50,.75)!important;font-weight:900!important}
+body #quickMatchBtn{background:linear-gradient(180deg,#ff7ad9,#e91eab 55%,#b80f7e)!important}
+body #playWithFriendBtn{background:linear-gradient(180deg,#818cf8,#4f46e5 55%,#312e81)!important}
+body #createInviteBtn{background:linear-gradient(180deg,#fde68a,#f59e0b 55%,#d97706)!important}
+body #joinFriendBtn{background:linear-gradient(180deg,#38bdf8,#0284c7 55%,#075985)!important}
+body #playPanel .play-option small{color:rgba(255,255,255,.92)!important}
+/* Lobby/drawing panels deep purple, bright stripe nahi */
+body #screen-game .canvas-panel,body #screen-game .players-panel,body #screen-game .chat-panel{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 28%),linear-gradient(180deg,#7c3aed,#5b21b6 52%,#3b0a7a)!important;box-shadow:inset 0 0 0 3px rgba(221,180,255,.85),inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 #24084d!important}
+body #lobbyPanel{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body #lobbyPanel .set-label{font-size:13px!important;font-weight:900!important;white-space:normal!important}
+body #lobbyPanel .glass-select-btn,body #lobbyPanel input{min-height:44px!important;font-size:15px!important}
+body .panel-title{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important}
+/* Overlay ek deep layer, bright offset rectangle nahi */
+body:has(.overlay:not(.hidden))::before,body:has(.home-popup:not(.hidden))::before{background:rgba(24,3,61,.55)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body>#overlay:not(.hidden){background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 34%),linear-gradient(180deg,#6d28c9,#4c1d95 55%,#38126e)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:inset 0 0 0 3px rgba(196,141,255,.85),inset 0 3px 0 rgba(255,255,255,.45),0 7px 0 #24084d!important;width:min(560px,94vw)!important;max-width:94vw!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important}
+/* COLORS poora label, swatches grid */
+body .palette{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;justify-items:center!important;gap:7px!important}
+body .palette::before{grid-column:1/-1!important;width:100%!important;text-align:center!important}
+@media(min-width:701px){body .palette{grid-template-columns:repeat(11,minmax(0,1fr))!important}}
+/* Desktop Guess hamesha dikhe */
+@media(min-width:701px){
+body #screen-game .chat-panel{display:flex!important;flex-direction:column!important;max-height:calc(100dvh - 150px)!important}
+body #screen-game .chat-wrap{flex:1 1 auto!important;min-height:0!important}
+body #screen-game .chat-panel .guess-form{flex:none!important;position:static!important;margin-top:auto!important}
+body #screen-game .players-panel{max-height:calc(100dvh - 150px)!important}}
+/* Phone home full-screen photo jaisa, tiny card/gaps nahi */
+@media(max-width:700px) and (orientation:portrait){
+#screen-home .card.hero{inset:0!important;height:100dvh!important;background:radial-gradient(ellipse 60% 24% at 8% 80%,rgba(216,180,254,.65),transparent 70%),radial-gradient(ellipse 55% 22% at 95% 62%,rgba(192,132,252,.6),transparent 70%),radial-gradient(ellipse 60% 24% at 88% 6%,rgba(255,95,210,.35),transparent 70%),linear-gradient(180deg,#5b21b6,#3b0a7a 55%,#2a0a5e)!important}
+#screen-home .menu-content{width:100%!important;height:100dvh!important;aspect-ratio:auto!important;max-height:none!important;background:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:14px!important;padding:calc(74px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+#screen-home .home-logo{display:block!important;text-align:center!important}
+#screen-home .game-title{font-size:clamp(46px,13.5vw,64px)!important}
+#screen-home .menu-buttons{position:static!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important;width:100%!important;height:auto!important}
+#screen-home #playBtn{position:static!important;grid-column:1/-1!important;width:100%!important;height:auto!important;min-height:104px!important;opacity:1!important;font-size:52px!important}
+#screen-home .home-dock{position:static!important;grid-column:1/-1!important;width:100%!important;height:auto!important;gap:8px!important}
+#screen-home .home-dock .dock-btn{height:auto!important;min-height:64px!important;opacity:1!important;font-size:14px!important}
+#screen-home .hs-music{display:none!important}
+#screen-home .hs-create,#screen-home .hs-join{position:static!important;width:100%!important;height:auto!important;min-height:56px!important;opacity:1!important;border-radius:18px!important;color:#fff!important;font-weight:900!important;font-size:16px!important;border:3px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 rgba(20,2,50,.75)!important}
+#screen-home .hs-create{background:linear-gradient(180deg,#fbbf24,#f59e0b 55%,#d97706)!important}
+#screen-home .hs-create::after{content:"＋ Create Room"}
+#screen-home .hs-join{background:linear-gradient(180deg,#38bdf8,#0284c7 55%,#075985)!important}
+#screen-home .hs-join::after{content:"Join Room"}
+/* Notch ke neeche kuch nahi: topnav/game-top safe jagah */
+body:not(.on-home) header.topnav{top:calc(46px + env(safe-area-inset-top))!important;margin-top:calc(46px + env(safe-area-inset-top))!important;gap:5px!important;padding:7px!important;flex-wrap:nowrap!important}
+body #backBtn{font-size:16px!important;padding:8px 11px!important;flex:none!important;white-space:nowrap!important}
+body #menuBtn{padding:8px 9px!important;flex:none!important;white-space:nowrap!important}
+body .voice-btn{width:40px!important;height:40px!important;flex:none!important}
+body .game-top{margin-top:8px!important}
+body .timer-box{font-size:22px!important;padding:6px 14px!important}
+body .hint-box{flex:1 1 110px!important}
+body #copyRoomLinkBtn{font-size:15px!important;padding:8px 11px!important;white-space:nowrap!important}
+/* Lobby: settings bade, Players/Chat neeche saaf, panel fold nahi */
+body.in-lobby #screen-game .canvas-panel{overflow:visible!important;max-height:none!important}
+body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel{min-height:180px!important;max-height:42svh!important}
+body #lobbyPanel .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+body .player-row .p-name{font-size:12.5px!important}
+body .panel-title{font-size:14px!important;padding:8px 4px!important}}
+@media(max-width:380px) and (orientation:portrait){
+body #backBtn{font-size:15px!important;padding:8px 9px!important}
+#screen-home .game-title{font-size:44px!important}
+#screen-home #playBtn{min-height:92px!important;font-size:46px!important}
+#screen-home .home-dock .dock-btn{font-size:12.5px!important;min-height:58px!important}}
