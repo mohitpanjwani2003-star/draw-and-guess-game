@@ -12746,3 +12746,187 @@ content:none!important;display:none!important;background:none!important}
    shadow rectangle nahi (Guess bar style bilkul untouched) */
 #toast,#connStatus,#secretWordBanner,body>.chat-new-btn{
 box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important}
+
+/* BUILD701 toolbar dark rectangle + bottom brush row cut, deep
+   DOM audit: asal element koi ::before/::after nahi hai (toolbar/
+   panel/wrap par pseudo rule hi nahi), selection highlight bhi
+   band kiya. Asal cause toolbar parent .canvas-panel tha —
+   BUILD693 ka height:100% + overflow:hidden rule specificity me
+   BUILD698 ke overflow:visible se jeet raha tha, isliye canvas-wrap
+   ki height budget panel se badi hote hi toolbar ka bottom
+   (brush row) panel ke andar clip ho jata tha; aur toolbar content
+   (tools/brush min-content) border-box se bahar jaane par glass
+   background/backdrop wahi ruk jata tha — wahi sharp dark rectangle,
+   Redo/Clear uske bahar. .bg fixed background image panel ke upar
+   uniform tint nahi tha, isliye glass20 ke peeche artwork ka gehra
+   hissa rectangle ko aur saaf dikhata tha. Fix ek hi jagah, high
+   specificity :has(canvasWrap+toolbar) se: panel flat transparent
+   overflow visible height auto stretch, canvas-wrap asal budget
+   (definite row me flex:1 1 0 shrink, portrait me aspect 4/3),
+   toolbar ek purple glass20 blur40 flex column, palette/tools/
+   brush teeno width100% minmax(0,1fr) andar fit, brush row bottom
+   padding ke saath poori. Repos technique: GameFactory ek material
+   token + meshoptimizer budget (canvas shrink, toolbar pakki jagah).
+   Ek Invite, Options no scroll size untouched, Guess untouched. */
+/* Background image panel: uniform purple tint, glass ke peeche
+   artwork ka gehra tukda rectangle bankar na dikhe */
+body:has(#toolbar:not(.hidden)) .bg::after{
+content:""!important;display:block!important;position:absolute!important;
+inset:0!important;background:rgba(58,34,140,.18)!important;
+pointer-events:none!important;box-shadow:none!important}
+/* Pseudo/selection: koi chhupi parat ya drag-selection rectangle nahi */
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-panel::before,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-panel::after,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-wrap::before,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-wrap::after,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar::before,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar::after{content:none!important;display:none!important;
+background:none!important;box-shadow:none!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar *{-webkit-user-select:none!important;user-select:none!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar::selection,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar *::selection{background:transparent!important;color:inherit!important}
+/* Scroll containers: screen/grid panel ko clip na karein, page scroll
+   brush row tak pahunche */
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)),
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.game-grid{overflow:visible!important;min-height:0!important;
+min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+/* Toolbar parent: flat transparent, height clip nahi, ek glass sirf toolbar */
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-panel{
+display:flex!important;flex-direction:column!important;
+align-self:stretch!important;height:auto!important;min-height:0!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+padding:0!important;gap:8px!important;overflow:visible!important;
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;border-radius:0!important;box-shadow:none!important;
+box-sizing:border-box!important}
+/* Canvas-wrap height budget: portrait aspect, definite row flex-shrink */
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-wrap{
+position:relative!important;flex:none!important;width:100%!important;
+max-width:100%!important;min-width:0!important;min-height:0!important;
+aspect-ratio:4/3!important;height:auto!important;overflow:hidden!important;
+background:transparent!important;background-image:none!important;
+box-shadow:none!important;container-type:size!important;
+display:grid!important;place-items:center!important;
+margin:0!important;box-sizing:border-box!important}
+@media(min-width:1101px),
+(orientation:landscape) and (max-height:820px){
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+.canvas-wrap{flex:1 1 0!important;aspect-ratio:auto!important;
+height:auto!important}}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+canvas#board{
+width:min(100cqw,calc(100cqh*4/3))!important;height:auto!important;
+max-width:100%!important;max-height:100%!important;
+aspect-ratio:4/3!important;box-shadow:none!important;
+box-sizing:border-box!important}
+/* Toolbar: ek purple glass20 blur40, content border-box ke andar hi */
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar{
+display:flex!important;flex-direction:column!important;flex:none!important;
+width:100%!important;max-width:100%!important;min-width:0!important;
+height:auto!important;max-height:none!important;margin:0!important;
+padding:8px!important;gap:6px!important;overflow:hidden!important;
+position:relative!important;z-index:2!important;isolation:auto!important;
+transform:none!important;filter:none!important;opacity:1!important;
+visibility:visible!important;
+background-color:rgba(88,60,180,.20)!important;background-image:none!important;
+background-clip:border-box!important;background-origin:border-box!important;
+-webkit-backdrop-filter:blur(40px) saturate(180%)!important;
+backdrop-filter:blur(40px) saturate(180%)!important;
+border:1px solid rgba(255,255,255,.38)!important;border-radius:20px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.30)!important;
+box-sizing:border-box!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar #palette,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .tools-row,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row{
+flex:none!important;width:100%!important;max-width:100%!important;
+min-width:0!important;min-height:0!important;margin:0!important;
+background:transparent!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:0!important;box-shadow:none!important;box-sizing:border-box!important;
+overflow:visible!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar #palette{
+display:grid!important;grid-template-columns:repeat(26,minmax(0,1fr))!important;
+gap:3px!important}
+@media(max-width:700px) and (orientation:portrait){
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar #palette{grid-template-columns:repeat(13,minmax(0,1fr))!important}}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .swatch{
+width:100%!important;min-width:0!important;max-width:100%!important;
+height:clamp(18px,5vw,24px)!important;min-height:0!important;
+padding:0!important;box-shadow:none!important;transform:none!important;
+box-sizing:border-box!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .tools-row{
+display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+gap:4px!important;align-items:stretch!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .tools-row .tool-btn{
+width:100%!important;min-width:0!important;max-width:100%!important;
+height:auto!important;min-height:34px!important;margin:0!important;
+padding:4px 2px!important;font-size:clamp(8.5px,2.6vw,13px)!important;
+line-height:1.15!important;white-space:nowrap!important;
+overflow:hidden!important;text-overflow:ellipsis!important;
+background:rgba(255,255,255,.10)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+box-sizing:border-box!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .tools-row .tool-btn.active{
+background:rgba(120,84,220,.55)!important;background-image:none!important}
+/* Bottom brush row: hamesha toolbar padding ke andar poori */
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row{
+display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+justify-content:space-between!important;gap:clamp(3px,1.4vw,8px)!important;
+padding-bottom:2px!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row .tool-label{
+flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;
+font-size:clamp(9px,2.6vw,12px)!important;line-height:1.15!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row .brush-sizes{display:contents!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-dot,
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row .current-colour{
+flex:none!important;width:clamp(22px,6vw,34px)!important;
+height:clamp(22px,6vw,34px)!important;min-width:0!important;min-height:0!important;
+max-width:34px!important;max-height:34px!important;aspect-ratio:1/1!important;
+margin:0!important;padding:0!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+box-sizing:border-box!important}
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-dot{background:rgba(255,255,255,.10)!important;
+background-image:none!important;border-radius:50%!important}
+/* current-colour ka background JS inline selected colour hai — override nahi */
+body #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden))
+#toolbar .brush-row .current-colour{flex:none!important;
+border-radius:50%!important}
+/* Short landscape: fixed Guess ke upar scroll reserve, brush cut nahi
+   (Guess bar style bilkul untouched, sirf page reserve) */
+@media(orientation:landscape) and (max-height:700px){
+body:has(#toolbar:not(.hidden)) main{
+padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;
+box-sizing:border-box!important}}
