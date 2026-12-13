@@ -11491,3 +11491,6 @@ width:100%!important;flex:none!important;min-width:0!important;
 margin:0!important;padding:0 4px!important;box-sizing:border-box!important;
 font-size:12px!important;line-height:1.4!important;text-align:center!important;
 white-space:normal!important;overflow-wrap:break-word!important}
+
+/* BUILD675 (You) tag name-text ellipsis ke bahar: lamba naam truncate ho, (You) pill kabhi cut nahi */
+#screen-game .players-list .you-tag{flex:none!important;white-space:nowrap!important}
