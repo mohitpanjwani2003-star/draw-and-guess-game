@@ -15521,3 +15521,16 @@ background:rgba(8,18,38,.18)!important;
 -webkit-backdrop-filter:blur(14px) saturate(140%)!important;
 backdrop-filter:blur(14px) saturate(140%)!important}
 html body .d3pop{filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* BUILD851 fix: blur SIRF background par, popup PNG sharp clear.
+   Purana body::before z80 popup ke upar aa raha tha (ancestor stacking),
+   isliye overlay hata kar home-art background ko hi blur kiya. */
+html body:has(#playPanel.d3pop:not(.hidden),#howtoCard.d3pop:not(.hidden),#recordPanel.d3pop:not(.hidden),#screen-settings:not(.hidden) .d3pop)::before{
+content:none!important;display:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body:has(#playPanel.d3pop:not(.hidden),#howtoCard.d3pop:not(.hidden),#recordPanel.d3pop:not(.hidden),#screen-settings:not(.hidden) .d3pop) #screen-home .home-art{
+filter:blur(14px) saturate(140%) brightness(.92)!important;transform:scale(1.06)!important}
+html body .d3pop,html body .d3pop .d3img{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #screen-settings:not(.hidden)::before{content:""!important;display:block!important;position:fixed!important;inset:-30px!important;z-index:0!important;pointer-events:none!important;
+background:url("assets/paintworld2-home-phone-834.webp") center/cover no-repeat!important;filter:blur(14px) saturate(140%) brightness(.92)!important}
+@media(min-aspect-ratio:1/1){html body #screen-settings:not(.hidden)::before{background-image:url("assets/paintworld2-home-pc-834.webp")!important}}
+html body #screen-settings .d3pop{z-index:90!important}
