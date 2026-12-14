@@ -16683,3 +16683,25 @@ html body.on-home #screen-home .menu-content{position:relative!important;z-index
 html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)){
 height:calc(100dvh - 164px)!important;max-height:calc(100dvh - 164px)!important}
 }
+
+/* BUILD801 winner podium fix (live check 14 Dec 1365x647): podium-step
+   poora purple column ban gaya tha (BUILD~763 photo rang rule ne step
+   ko bhi block jaisa rang diya), isliye stepped gold/silver/bronze
+   block dikhta hi nahi tha, teeno pedestal ek height ke lage, avatar
+   36px chhota tha. Step transparent, block wapas stepped metal rang,
+   avatar bada. Short-height fit budget: victory avatar 52->48 aur
+   trophy chhota karke jagah nikali, card ek frame me rahega.
+   Logic/Options/Guess/home untouched. */
+html body #overlay.victory .podium-step{background:transparent!important;border:0!important;box-shadow:none!important}
+html body #overlay.victory .podium-block{border:3px solid rgba(255,240,200,.9)!important;color:#2a1c00!important}
+html body #overlay.victory .podium-step.rank-1 .podium-block{background:linear-gradient(180deg,#ffe066,#f5b301)!important;min-height:56px!important}
+html body #overlay.victory .podium-step.rank-2 .podium-block{background:linear-gradient(180deg,#e8edf5,#aeb9cc)!important;min-height:40px!important}
+html body #overlay.victory .podium-step.rank-3 .podium-block{background:linear-gradient(180deg,#f0b27a,#c97b3d)!important;min-height:28px!important}
+html body #overlay.victory .podium-avatar{width:48px!important;height:48px!important}
+@media(max-height:740px){
+html body #overlay.victory .victory-avatar{width:48px!important;height:48px!important}
+html body #overlay.victory .victory-trophy{font-size:22px!important}
+html body #overlay.victory .podium-avatar{width:44px!important;height:44px!important}
+html body #overlay.victory .podium-step.rank-1 .podium-block{min-height:48px!important}
+html body #overlay.victory .podium-step.rank-2 .podium-block{min-height:34px!important}
+html body #overlay.victory .podium-step.rank-3 .podium-block{min-height:24px!important}}
