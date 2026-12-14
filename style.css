@@ -14951,3 +14951,15 @@ box-shadow:none!important;animation:none!important}
 html body #screen-home .home-art-stage{background-image:url("assets/paintworld2-home-tablet-838.webp")!important}}
 @media(min-aspect-ratio:1/1){
 html body #screen-home .home-art-stage{background-image:url("assets/paintworld2-home-pc-834.webp")!important}}
+
+/* BUILD840: Z Fold 884x1104 (ratio ~0.80) How tube tip + Options brush
+   tip edge par clip. Sirf is ratio band me margin-wala design (andar
+   94%, kinare mirrored sky extension) — koi strip nahi, kuch cut nahi.
+   Baaki sab device/size pehle jaise hi. */
+@media(min-aspect-ratio:39/50) and (max-aspect-ratio:17/20) and (min-width:600px){
+html body #screen-home .home-art-stage{background-image:url("assets/paintworld2-home-zfold-840.webp")!important;
+background-size:100% 100%!important}
+html body #screen-home .hs-play{left:26.5%!important;width:47%!important}
+html body #screen-home .hs-how{left:7.7%!important;width:28.2%!important}
+html body #screen-home .hs-record{left:37.8%!important;width:24.4%!important}
+html body #screen-home .hs-options{left:64.1%!important;width:28.2%!important}}
