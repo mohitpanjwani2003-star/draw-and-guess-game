@@ -13705,3 +13705,18 @@ transition:transform .6s cubic-bezier(.22,1,.36,1)!important;pointer-events:none
 body,body.on-home{background:#7ec8f7!important}
 .bg{background-image:url("assets/bg-islands-tall.webp")!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
 @media(min-aspect-ratio:1/1){.bg{background-image:url("assets/bg-islands-wide.webp")!important}}
+
+/* BUILD814 Mohit: photo responsive, kisi device me katna nahi, ekdam accurate.
+   Technique: Phaser Scale Manager FIT + Konva stage-scale soch —
+   poori photo background-size:contain se fit (character/palette kata nahi),
+   peeche usi photo ka cover version ::before backdrop-blur se dhundhla,
+   taaki khaali jagah par patti/seam na dikhe. Parallax/scale band,
+   warna kinara phir katega. Menu/glass/design/logic untouched. */
+.bg{inset:0!important;transform:none!important;transition:none!important;
+background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.bg::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;
+background:url("assets/bg-islands-tall.webp") center/contain no-repeat!important;
+-webkit-backdrop-filter:blur(28px) saturate(1.25)!important;backdrop-filter:blur(28px) saturate(1.25)!important;
+pointer-events:none!important}
+@media(min-aspect-ratio:1/1){
+.bg::before{background-image:url("assets/bg-islands-wide.webp")!important}}
