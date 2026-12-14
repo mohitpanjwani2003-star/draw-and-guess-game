@@ -16275,7 +16275,7 @@ html body.on-home #screen-home .menu-buttons .hs-create{grid-area:create!importa
 html body.on-home #screen-home .menu-buttons .hs-join{grid-area:join!important}
 }
 
-/* BUILD778 seam/Lvl/footer: bg-home-scene feather-blend (seedhi
+/* BUILD779 seam/Lvl/footer: bg-home-scene feather-blend (seedhi
    seam gayab), Lvl pill purani content:none layer se jeete,
    360 height par footer Create/Join par na chadhe */
 @media(max-width:700px) and (orientation:portrait){
@@ -16293,3 +16293,8 @@ padding-bottom:calc(56px + env(safe-area-inset-bottom))!important;gap:8px!import
 html body.on-home .site-links{bottom:calc(6px + env(safe-area-inset-bottom))!important;
 font-size:9px!important;padding:4px 8px!important}
 }
+/* BUILD779 dropdown list clip ho to scrollbar saaf dikhe (Hard chhupa nahi lagega) */
+.glass-select-menu{scrollbar-width:thin;scrollbar-color:rgba(255,210,90,.85) rgba(255,255,255,.12)}
+.glass-select-menu::-webkit-scrollbar{width:8px}
+.glass-select-menu::-webkit-scrollbar-thumb{background:rgba(255,210,90,.85);border-radius:99px}
+.glass-select-menu::-webkit-scrollbar-track{background:rgba(255,255,255,.12);border-radius:99px}
