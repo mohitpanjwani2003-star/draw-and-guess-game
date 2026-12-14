@@ -14921,3 +14921,17 @@ animation:none!important;box-shadow:0 0 60px rgba(20,80,140,.35)!important}
 html body #screen-home .home-art::before{background-image:url("assets/paintworld2-home-pc-834.webp")!important}
 html body #screen-home .home-art-stage{width:min(100vw,177.8dvh)!important;aspect-ratio:1920/1080!important;
 background-image:url("assets/paintworld2-home-pc-834.webp")!important}}
+
+/* BUILD838: tablet portrait (iPad mini 768, iPad Pro 1024, Z Fold) blurred
+   side strips fail. Ab alag 3:4 tablet design poori width bharta hai,
+   koi strip nahi, saare button poore dikhte hain. Phone/PC same. */
+@media(max-aspect-ratio:1/1) and (min-width:600px){
+html body #screen-home .home-art::before{display:none!important;content:none!important}
+html body #screen-home .home-art-stage{left:0!important;top:0!important;transform:none!important;
+width:100vw!important;height:100dvh!important;aspect-ratio:auto!important;
+background-image:url("assets/paintworld2-home-tablet-838.webp")!important;
+background-size:100% 100%!important;box-shadow:none!important}
+html body #screen-home .hs-play{left:25%!important;top:35%!important;width:50%!important;height:28%!important}
+html body #screen-home .hs-how{left:5%!important;top:80%!important;width:30%!important;height:16%!important}
+html body #screen-home .hs-record{left:37%!important;top:79%!important;width:26%!important;height:18%!important}
+html body #screen-home .hs-options{left:65%!important;top:80%!important;width:30%!important;height:16%!important}}
