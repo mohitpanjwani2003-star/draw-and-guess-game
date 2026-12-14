@@ -17297,3 +17297,14 @@ background:transparent!important;background-image:none!important}
 @media(max-width:700px) and (orientation:portrait){
 html body.on-home #screen-home .menu-content{background:transparent!important;background-image:none!important}
 }
+
+/* BUILD809 Eraser label cut fix (1365x647 live BUILD808:
+   stage narrow hone par tool button ~62px, "Eraser" -> "Era…"
+   truncate). Tool font stage-proportion chhota + nowrap,
+   padding kam, taaki 6 label poore dikhen. Sirf desktop
+   landscape drawing toolbar; phone/logic/rang untouched. */
+@media(min-width:701px) and (min-aspect-ratio:1/1){
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .tools-row .tool-btn{
+font-size:calc(var(--sw)*.0102)!important;padding:calc(var(--sw)*.003) 0!important;
+letter-spacing:0!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+}
