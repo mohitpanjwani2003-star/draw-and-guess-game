@@ -14880,3 +14880,11 @@ box-shadow:none!important;pointer-events:none!important;z-index:5!important;over
 #screen-home .menu-content,#screen-home .menu-buttons{position:static!important;width:auto!important}
 #screen-home #playPanel{pointer-events:auto!important}
 body.on-home .profile-chip{display:none!important}
+
+/* BUILD835: asal wajah .home-art{display:none!important} purani line thi.
+   Paint World home zor se on, footer home par band. */
+html body.on-home #screen-home{display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important;z-index:1!important}
+html body.on-home #screen-home .home-art{display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:0!important;z-index:1!important}
+html body.on-home #screen-home .home-art-stage{display:block!important;visibility:visible!important;opacity:1!important}
+html body.on-home #screen-home .site-links,html body.on-home .site-links{display:none!important;visibility:hidden!important}
+html body.on-home #screen-home .hotspot{display:block!important;pointer-events:auto!important;cursor:pointer!important}
