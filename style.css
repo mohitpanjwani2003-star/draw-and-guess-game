@@ -15585,3 +15585,27 @@ html body #voiceAnnounceInput{left:44%!important;top:74.7%!important;width:34%!i
 html body #optionsDone{left:27%!important;top:79.5%!important;width:46%!important;height:7.2%!important}
 html body #playPanel .friend-view,html body #joinFriendView{left:18%!important;right:18%!important;top:58%!important}
 html body #playBackArrow{left:6%!important;top:15%!important}
+
+/* BUILD856 Mohit approved bottom-edge-fix PNGs only: chaaro ek hi
+   canvas 530x1118, exact same display size har device par. */
+html body #playPanel.d3pop,html body #howtoCard.d3pop,
+html body #recordPanel.d3pop,html body #screen-settings .d3pop{
+width:min(94vw,calc(92svh*530/1118),calc(92dvh*530/1118),460px)!important;
+height:min(92svh,92dvh,calc(94vw*1118/530),970px)!important;
+max-width:min(94vw,460px)!important;
+max-height:min(92svh,92dvh,970px)!important}
+html body #playPanelClose,html body #howtoClose{left:72%!important;top:25%!important;width:17%!important;height:6.5%!important}
+html body #recordClose{left:72%!important;top:11.5%!important;width:17%!important;height:6.5%!important}
+html body #optionsClose{left:79%!important;top:10.5%!important;width:17%!important;height:6.5%!important}
+html body #quickMatchBtn{left:9%!important;top:61%!important;width:72%!important;height:8%!important}
+html body #playWithFriendBtn{left:9%!important;top:74.5%!important;width:72%!important;height:8%!important}
+html body #settingsNameInput{left:38%!important;top:41%!important;width:24%!important;height:3.5%!important}
+html body #avatarRandom2{left:17%!important;top:46.5%!important;width:30%!important;height:5%!important}
+html body #optionsPhotoBtn{left:52%!important;top:46.5%!important;width:30%!important;height:5%!important}
+html body #musicInput{left:57%!important;top:56.5%!important;width:33%!important;height:4%!important}
+html body #volumeInput{left:57%!important;top:62.5%!important;width:33%!important;height:4%!important}
+html body #muteInput{left:57%!important;top:68.5%!important;width:33%!important;height:4%!important}
+html body #voiceAnnounceInput{left:57%!important;top:75%!important;width:33%!important;height:4%!important}
+html body #optionsDone{left:25%!important;top:83%!important;width:58%!important;height:6.5%!important}
+html body #playPanel .friend-view,html body #joinFriendView{left:14%!important;right:14%!important;top:61%!important}
+html body #playBackArrow{left:6%!important;top:26%!important}
