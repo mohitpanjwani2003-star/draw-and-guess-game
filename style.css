@@ -16133,3 +16133,55 @@ html body.in-lobby #screen-game #lobbyPanel .lobby-share-row{min-height:0!import
 html body.in-lobby #screen-game #lobbyPanel .lobby-share-row button,
 html body.in-lobby #screen-game #lobbyPanel .lobby-share-row input{min-height:34px!important;height:34px!important}
 }
+
+/* ============================================================
+   BUILD772 PHONE HOME COSMIC BACKGROUND (checker 390/360:
+   rang sab sahi, background plain dark purple, upar-neeche
+   khali jagah zyada). Root: bg-cosmic.webp landscape hai
+   (1284x856), beech plain purple, cosmic kinaro par
+   (pencil/cloud left, brush/cloud/star right). Phone
+   portrait par center/cover kinare kaat deta hai, sirf
+   beech wala plain purple dikhta hai. Fix: wahi photo do
+   layer me — left kinara upar-left, right kinara
+   neeche-right, dono auto 64% height — cosmic hissa
+   screen par aayega. Body/.bg/screen/card sab par lagao,
+   menu-content transparent, content upar. Khali jagah:
+   bade button + zyada gap + space-evenly. Lobby/drawing
+   background untouched.
+   ============================================================ */
+@media(max-width:700px) and (orientation:portrait){
+html body.on-home:has(#screen-home:not(.hidden)),
+html body.on-home:has(#screen-home:not(.hidden)) .bg,
+html body.on-home #screen-home,
+html body.on-home #screen-home .card.hero{
+background:
+linear-gradient(rgba(42,10,94,.10),rgba(42,10,94,.22)),
+url("assets/bg-cosmic.webp") left top/auto 64% no-repeat,
+url("assets/bg-cosmic.webp") right bottom/auto 64% no-repeat,
+linear-gradient(180deg,#4c1d95,#2a0a5e)!important;
+background-attachment:scroll!important}
+html body.on-home #screen-home .menu-content{
+background:transparent!important;background-image:none!important;
+justify-content:space-evenly!important;
+gap:clamp(14px,2.6dvh,24px)!important;
+padding-top:calc(116px + env(safe-area-inset-top))!important;
+padding-bottom:calc(54px + env(safe-area-inset-bottom))!important}
+html body.on-home #screen-home .game-title{font-size:clamp(52px,15vw,68px)!important}
+html body.on-home #screen-home #playBtn{min-height:clamp(118px,16dvh,138px)!important}
+html body.on-home #screen-home .home-dock .dock-btn{min-height:clamp(72px,10dvh,84px)!important}
+html body.on-home #screen-home .menu-buttons .hs-create,
+html body.on-home #screen-home .menu-buttons .hs-join{min-height:clamp(64px,9dvh,76px)!important}
+html body.on-home #screen-home .menu-buttons{gap:clamp(12px,2.2dvh,20px)!important}
+}
+/* Desktop lobby: NEED 2+ PLAYERS ka last S button se bahar
+   nikalta tha (font 2.7vw + padding zyada, width 31vw cap).
+   Font/padding ghatao, text poora andar. */
+@media(min-width:701px){
+html body.in-lobby #screen-game #lobbyPanel #startGameBtn,
+html body.in-lobby #screen-game #lobbyPanel #startGameBtn:disabled{
+font-size:clamp(21px,2.15vw,31px)!important;
+letter-spacing:.01em!important;
+padding:12px 16px!important;
+box-sizing:border-box!important;
+overflow:hidden!important;text-overflow:clip!important}
+}
