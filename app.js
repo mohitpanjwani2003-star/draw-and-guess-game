@@ -6558,10 +6558,11 @@ updateMicBtn();if(typeof updateDeafenBtn==='function')updateDeafenBtn(); /* BUIL
 /* ---------- init: invite link ?room=K7P2X ---------- */
 (function init(){
   const params=new URLSearchParams(location.search);
-  let _roomParam='';for(const [_k,_v] of params){if(_k.toLowerCase()==='room'&&_v){_roomParam=_v;break}} /* BUILD 420 ?rOoM= ignore hota tha */
-  const _rawRoom=_roomParam||(location.hash.match(/room[=:\/]([A-Za-z0-9]{5})(?![A-Za-z0-9])/i)||[])[1]||''; /* BUILD 400 ?ROOM= ignore hota tha */
+  let _roomParam='',_emptyRoomParam=false;for(const [_k,_v] of params){if(_k.toLowerCase()==='room'){if(_v){_roomParam=_v;break}_emptyRoomParam=true}} /* BUILD 420 ?rOoM= ignore hota tha */
+  const _hashRoom=location.hash.match(/\broom[=:\/]([^&\s#]*)/i); /* BUILD 759 #bedroom=ABC12 galat room join karta tha, #room=AB/ABC123/empty chup-chaap atka rehta tha */
+  const _rawRoom=_roomParam||(_hashRoom?_hashRoom[1]:''); /* BUILD 400 ?ROOM= ignore hota tha */
   const room=params.has('test')?'':extractRoomCode(_rawRoom); /* test mode me asli room join nahi */ /* BUILD 330 ?room=AB/ABC123 har reload par atka na rahe */
-  if(_rawRoom&&!room&&!params.has('test')){try{history.replaceState(null,'',location.pathname)}catch(e){}toast('That invite link is not valid',4500)}
+  if(!room&&(_rawRoom||_hashRoom||_emptyRoomParam)&&!params.has('test')){try{history.replaceState(null,'',location.pathname)}catch(e){}toast('That invite link is not valid',4500)}
   if(room){
     if(identitySet&&myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),0)}
     else{$('homeStatus').textContent='You were invited to room '+room+'.';
