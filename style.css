@@ -15246,3 +15246,8 @@ height:calc(var(--stage-w)*.14)!important}}
    width alag (Music 0% vs Sound 100%) se slider start offset tha.
    Dono slider fixed 58% width right-aligned, start+end dono same. */
 #screen-settings .card label:has(>input[type="range"]) input[type="range"]{flex:0 0 58%!important;width:58%!important;margin-left:auto!important}
+
+/* BUILD755 Invite popup close X top-left tha: invite-card flex-column me
+   .modal-x ka float:right ignore hota hai, baaki popups jaisa top-right
+   karne ke liye align-self. Logic/Guess/Options size untouched. */
+#inviteModal .invite-card>.modal-x{align-self:flex-end!important}
