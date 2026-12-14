@@ -13967,3 +13967,189 @@ transform:rotate(-23.6deg)!important}
 @media(max-aspect-ratio:11/20){
 #screen-home .card.hero::before{transform:rotate(17deg)!important}
 #screen-home .card.hero::after{transform:rotate(-17deg)!important}}
+
+/* BUILD822 Mohit approved wooden-v2 design photos "laga de": saari andar
+   wali screen/popup glass se lakdi form me. Texture CSS se nakli nahi —
+   design photo ke asli wood grain/orange/rope-knot hisse crop karke asset
+   banaye (wood-texture/wood-plank-texture/wood-orange/wood-knot.webp),
+   upar asli HTML button/input/canvas/chat. Sizing/layout: Tailwind
+   mobile-first breakpoints + Open Props clamp fluid + Container Query
+   panel + Konva canvas scale soch (purani layout/logic untouched).
+   Home board/rope/background/top-button removal untouched. */
+:root{--ink:#fff6dd;--muted:#ffe9bd;--accent:#f5821f;--field:rgba(255,243,214,.16);
+--border:#4a2a12;--radius:18px}
+body{color:#fff6dd!important}
+h1,h2,h3,h4,.popup-title,.panel-title,.lobby-head h2,.victory-title{
+font-family:Fredoka,Nunito,sans-serif!important;color:#fff6dd!important;
+text-shadow:0 2px 0 #5b3413,0 4px 10px rgba(46,24,8,.45)!important}
+/* lakdi panel: asli texture + chaaro kone rassi gaanth + log kinara */
+.home-popup,.play-panel,.modal-card,.menu-drawer,.glass-select-menu,.overlay,
+#screen-settings .card,#screen-game .game-top,#screen-game .players-panel,
+#screen-game .canvas-panel,#screen-game .chat-panel,.toast{
+background:
+url("assets/wood-knot.webp") left -8px top -8px/52px 52px no-repeat,
+url("assets/wood-knot.webp") right -8px top -8px/52px 52px no-repeat,
+url("assets/wood-knot.webp") left -8px bottom -8px/52px 52px no-repeat,
+url("assets/wood-knot.webp") right -8px bottom -8px/52px 52px no-repeat,
+url("assets/wood-texture.webp") center/640px 197px repeat!important;
+border:5px solid #4a2a12!important;border-radius:18px!important;color:#fff6dd!important;
+box-shadow:0 20px 44px rgba(20,50,90,.42),inset 0 2px 0 rgba(255,226,180,.5),
+inset 0 -10px 20px rgba(46,24,8,.35),inset 8px 0 16px rgba(46,24,8,.22),
+inset -8px 0 16px rgba(46,24,8,.22)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body:has(.home-popup:not(.hidden))::before,body:has(.overlay:not(.hidden))::before,
+.modal:not(.hidden){background:rgba(30,55,90,.42)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.home-popup,.modal-card,#screen-settings .card{padding:clamp(18px,4vw,28px)!important;
+max-height:calc(100dvh - 24px)!important;overflow-y:auto!important}
+.popup-title{font-size:clamp(26px,6vw,38px)!important;text-align:center!important}
+/* narangi primary button: Quick Play/Create Invite/START/Done/SEND/Join */
+#quickMatchBtn,#createInviteBtn,#startGameBtn,#optionsDone,#joinRoomBtn,
+#copyInviteBtn,#saveUsernameBtn,#victoryAgainBtn,#inviteCopyLinkBtn,
+.guess-form .small-btn,.guess-form .big-btn,.big-btn.green,.menu-btn.green{
+background:url("assets/wood-orange.webp") center/100% 100% no-repeat!important;
+border:4px solid #6b3a10!important;border-radius:16px!important;color:#fff8e8!important;
+font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+text-shadow:0 2px 0 rgba(107,58,16,.75)!important;
+box-shadow:0 6px 0 #6b3a10,0 14px 26px rgba(46,24,8,.4),
+inset 0 2px 0 rgba(255,255,255,.55)!important}
+#quickMatchBtn small,#createInviteBtn small{color:#fff3d6!important;text-shadow:none!important}
+/* lakdi plank button: baaki sab */
+.menu-btn.play-option,.big-btn,.menu-btn.small,.small-btn,.pill-btn,.icon-btn,
+.tool-btn,.word-choices button,.avatar-controls button,.rate-box button,
+.menu-drawer button,.refresh-words-btn,#inviteCodeBtn,.recent-chip,.qp-cancel,
+#howtoCard .small-btn,.glass-select-btn{
+background:url("assets/wood-plank-texture.webp") center/640px 197px repeat!important;
+border:3px solid #452a11!important;border-radius:13px!important;color:#fff6dd!important;
+font-family:Fredoka,Nunito,sans-serif!important;font-weight:600!important;
+text-shadow:0 1px 0 rgba(46,24,8,.85)!important;
+box-shadow:0 4px 0 #452a11,0 10px 20px rgba(46,24,8,.32),
+inset 0 1px 0 rgba(255,226,180,.45)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.menu-btn.play-option{padding:16px 20px!important;font-size:clamp(18px,4.5vw,23px)!important;
+text-align:center!important}
+.menu-btn.play-option small{color:#ffe9bd!important;font-size:13px!important}
+.big-btn,.menu-btn.small{min-height:52px!important;font-size:17px!important}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.55!important;filter:saturate(.6)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+outline:3px solid #ffd60a!important;outline-offset:2px!important}
+/* band karne wala gol lakdi X, design photo jaisa */
+.popup-close,.wood-x,.modal-x,.play-back-arrow{
+background:url("assets/wood-plank-texture.webp") center/300px 100px repeat!important;
+border:3px solid #452a11!important;border-radius:999px!important;color:#fff6dd!important;
+width:44px!important;height:44px!important;font-size:22px!important;font-weight:800!important;
+box-shadow:0 4px 0 #452a11,inset 0 1px 0 rgba(255,226,180,.5)!important}
+/* input/select: parchment kagaz, bhura text, saaf padhe */
+input,select,textarea{background:#fff3d6!important;border:3px solid #6b4423!important;
+border-radius:12px!important;color:#4a2a12!important;font-weight:700!important;
+box-shadow:inset 0 3px 8px rgba(107,68,35,.28)!important}
+input::placeholder,textarea::placeholder{color:#9a7448!important}
+input[type=range]{background:transparent!important;border:0!important;box-shadow:none!important;
+accent-color:#f5821f!important}
+input[type=checkbox]{accent-color:#f5821f!important;width:20px!important;height:20px!important}
+label,.join-label,.set-label{color:#fff6dd!important;text-shadow:0 1px 0 rgba(46,24,8,.8)}
+.sub,.tiny,.status,.counter,.lobby-mode-note{color:#ffe9bd!important}
+.glass-select-menu{padding:8px!important}
+.glass-select-option{color:#fff6dd!important;border-radius:10px!important;font-weight:700!important}
+.glass-select-option.sel,.glass-select-option:hover{background:rgba(245,130,31,.55)!important}
+/* How to Play / Your Record plank kataar */
+#howtoCard ol{list-style:none!important;padding:0!important;display:flex!important;
+flex-direction:column!important;gap:10px!important}
+#howtoCard li,.record-row{
+background:url("assets/wood-plank-texture.webp") center/640px 197px repeat!important;
+border:3px solid #452a11!important;border-radius:13px!important;color:#fff6dd!important;
+padding:13px 16px!important;font-weight:700!important;
+box-shadow:0 4px 0 #452a11,inset 0 1px 0 rgba(255,226,180,.4)!important}
+.record-row strong{color:#ffb02e!important;font-size:20px!important}
+.record-name{color:#ffe9bd!important;text-align:center!important;font-weight:800!important}
+/* Options: avatar rassi ghira, slider narangi */
+#screen-settings .avatar-preview,.identity-card .avatar-preview{
+border:5px solid #8a642f!important;border-radius:999px!important;
+box-shadow:0 0 0 3px #452a11,0 10px 22px rgba(46,24,8,.4)!important;overflow:hidden!important}
+.check-row{color:#fff6dd!important}
+/* game top bar: Back / TIME narangi / Invite plank */
+header.topnav{background:url("assets/wood-plank-texture.webp") center/640px 197px repeat!important;
+border-bottom:4px solid #452a11!important;box-shadow:0 10px 24px rgba(20,50,90,.35)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+header.topnav .logo{color:#fff6dd!important;text-shadow:0 2px 0 #5b3413!important}
+#screen-game .timer-box{background:url("assets/wood-orange.webp") center/100% 100% no-repeat!important;
+border:3px solid #6b3a10!important;border-radius:999px!important;color:#fff8e8!important;
+padding:6px 16px!important;text-shadow:0 2px 0 rgba(107,58,16,.75)!important}
+.hint-label{color:#ffe9bd!important}.hint-text{color:#fff6dd!important;
+text-shadow:0 2px 0 #5b3413!important}
+.round-box,.room-box{color:#fff6dd!important;font-weight:800!important}
+.panel-title{font-size:15px!important;letter-spacing:.1em!important}
+/* Players plank kataar, chat kagaz bubble */
+.player-row{background:url("assets/wood-plank-texture.webp") center/640px 197px repeat!important;
+border:3px solid #452a11!important;border-radius:13px!important;color:#fff6dd!important;
+box-shadow:0 3px 0 #452a11,inset 0 1px 0 rgba(255,226,180,.35)!important}
+.player-row.guessed{outline:3px solid #30d158!important}
+.p-name{color:#fff6dd!important}.p-score{color:#ffb02e!important;font-weight:800!important}
+.msg{background:#fff3d6!important;border:2px solid #c9a15f!important;border-radius:14px!important;
+color:#4a2a12!important;font-weight:650!important}
+.msg.correct{background:#d9f7c4!important;border-color:#58a83c!important}
+.msg.close{background:#ffe9a8!important;border-color:#d9a441!important}
+.msg.system{background:rgba(255,243,214,.28)!important;color:#fff6dd!important}
+/* canvas lakdi frame, toolbar lakdi */
+canvas#board{background:#fffdf6!important;border:10px solid transparent!important;
+border-image:url("assets/wood-plank-texture.webp") 30 repeat!important;border-radius:6px!important;
+box-shadow:0 16px 36px rgba(20,50,90,.4)!important}
+#toolbar{background:url("assets/wood-texture.webp") center/640px 197px repeat!important;
+border:4px solid #452a11!important;border-radius:16px!important;padding:10px!important;
+box-shadow:inset 0 2px 0 rgba(255,226,180,.4)!important}
+.tool-btn{min-height:44px!important}
+.tool-btn.active{outline:3px solid #ffb02e!important;background:url("assets/wood-orange.webp") center/100% 100% no-repeat!important}
+.swatch{border:2px solid #452a11!important;border-radius:999px!important}
+.swatch.sel{outline:3px solid #fff6dd!important}
+.tool-label{color:#fff6dd!important;font-weight:800!important;text-shadow:0 1px 0 rgba(46,24,8,.8)}
+.brush-dot{background:#fff3d6!important;border:2px solid #452a11!important}
+.brush-dot.sel{outline:3px solid #ffb02e!important}
+/* guess bar lakdi, SEND narangi, hamesha neeche dikhe */
+.guess-form{background:url("assets/wood-plank-texture.webp") center/640px 197px repeat!important;
+border:4px solid #452a11!important;border-radius:16px!important;padding:6px!important;
+box-shadow:0 12px 28px rgba(20,50,90,.4),inset 0 1px 0 rgba(255,226,180,.4)!important}
+.guess-form input{background:#fff3d6!important;border:3px solid #6b4423!important;color:#4a2a12!important}
+.guess-form .small-btn{min-height:46px!important;padding:10px 22px!important;
+font-size:16px!important;letter-spacing:.05em!important}
+/* lobby settings plank kataar, START narangi bada */
+.settings-grid label{background:url("assets/wood-plank-texture.webp") center/640px 197px repeat!important;
+border:3px solid #452a11!important;border-radius:13px!important;padding:10px 12px!important;
+box-shadow:0 3px 0 #452a11,inset 0 1px 0 rgba(255,226,180,.35)!important}
+.lobby-room-code{background:#fff3d6!important;border:3px solid #6b4423!important;
+color:#4a2a12!important;border-radius:999px!important;font-weight:900!important;padding:4px 14px!important}
+#startGameBtn{min-height:62px!important;font-size:clamp(20px,5vw,27px)!important;
+letter-spacing:.06em!important;width:100%!important}
+.custom-words{color:#fff6dd!important}.custom-words summary{font-weight:800!important;cursor:pointer}
+/* choose word bade plank, winner lakdi podium */
+.word-choices{display:flex!important;flex-direction:column!important;gap:12px!important}
+.word-choices button{min-height:60px!important;font-size:clamp(20px,5vw,27px)!important;
+background:url("assets/wood-plank-texture.webp") center/640px 197px repeat!important}
+.refresh-words-btn{min-height:46px!important;padding:10px 18px!important}
+.overlay .turn-points>div{background:url("assets/wood-plank-texture.webp") center/640px 197px repeat!important;
+border:3px solid #452a11!important;border-radius:12px!important;color:#fff6dd!important;
+padding:9px 14px!important;margin:6px 0!important;font-weight:800!important}
+.podium-block{background:url("assets/wood-plank-texture.webp") center/640px 197px repeat!important;
+border:4px solid #452a11!important;color:#fff6dd!important;
+text-shadow:0 2px 0 #5b3413!important;box-shadow:0 6px 0 #452a11!important}
+.victory-name,.victory-points{color:#fff6dd!important;text-shadow:0 2px 0 #5b3413!important}
+#victoryHomeBtn{min-height:54px!important}
+.secret-word-banner,.conn-status{background:url("assets/wood-orange.webp") center/100% 100% no-repeat!important;
+border:3px solid #6b3a10!important;color:#fff8e8!important;border-radius:999px!important;font-weight:800!important}
+.site-links{background:url("assets/wood-plank-texture.webp") center/640px 197px repeat!important;
+border:3px solid #452a11!important;border-radius:999px!important}
+.site-links a{color:#fff6dd!important}
+.qp-cancel{background:url("assets/wood-orange.webp") center/100% 100% no-repeat!important;
+border:3px solid #6b3a10!important;color:#fff8e8!important;border-radius:999px!important}
+/* phone: gaanth chhoti, panel kinara safe, kuch kata nahi */
+@media(max-width:700px){
+.home-popup,.play-panel,.modal-card,.menu-drawer,.overlay,#screen-settings .card,
+#screen-game .game-top,#screen-game .players-panel,#screen-game .canvas-panel,
+#screen-game .chat-panel{background-size:38px 38px,38px 38px,38px 38px,38px 38px,520px 160px!important;
+border-width:4px!important}
+canvas#board{border-width:7px!important}
+.menu-btn.play-option{padding:14px 14px!important}
+.tool-btn{font-size:12.5px!important;padding:6px 2px!important}}
+@media(max-height:620px){
+.home-popup,.modal-card,#screen-settings .card{padding:14px!important}
+.popup-title{font-size:24px!important}.word-choices button{min-height:50px!important}}
