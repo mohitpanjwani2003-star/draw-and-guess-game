@@ -15473,3 +15473,93 @@ body.in-game-screen #screen-game .chat-panel .guess-form::before{display:none!im
 body.in-game-screen #screen-game .chat-panel .guess-form button[type="submit"]{min-width:84px!important}
 body.in-lobby .game-top::before{font-size:clamp(24px,7.5vw,34px)!important}
 }
+
+/* ============================================================
+   BUILD764 PHOTO-EXACT ROUND 2 (1920 screenshot antar fix).
+   Root: BUILD763 ke kuch selector purane ID-specificity rules
+   se haar rahe the (WAITING banner bacha, START left/dull).
+   Ye layer unhi jagah zyada specificity se photo jaisa karti
+   hai. Logic/ek Invite/Back/Options size/word3 same.
+   ============================================================ */
+
+/* ---------- HOME: Create/Join mote chunky, dock text poora ---------- */
+@media(min-width:701px){
+#screen-home .menu-buttons .home-dock{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2.2%!important}
+#screen-home .menu-buttons .home-dock .dock-btn{opacity:1!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+overflow:visible!important;white-space:nowrap!important;font-size:clamp(17px,2.05vw,31px)!important;font-weight:900!important;
+padding:8px 10px!important;border-radius:24px!important;line-height:1.05!important}
+#screen-home .menu-buttons .home-dock .dock-btn span{display:inline!important;overflow:visible!important;white-space:nowrap!important;max-width:none!important;text-overflow:clip!important;line-height:1.05!important}
+#screen-home .menu-buttons .hs-create,#screen-home .menu-buttons .hs-join{top:84.9%!important;height:10.4%!important;width:21.8%!important;
+font-size:clamp(21px,2.35vw,36px)!important;border-width:4px!important;border-radius:24px!important;letter-spacing:.01em!important;white-space:nowrap!important}
+#screen-home .menu-buttons .hs-create{left:28.8%!important;
+box-shadow:inset 0 4px 0 rgba(255,255,255,.8),inset 0 -10px 18px rgba(146,64,14,.5),0 9px 0 #92400e,0 20px 36px rgba(20,2,50,.55)!important}
+#screen-home .menu-buttons .hs-join{left:50.9%!important;
+box-shadow:inset 0 4px 0 rgba(255,255,255,.8),inset 0 -10px 18px rgba(7,60,120,.55),0 9px 0 #0c4a6e,0 20px 36px rgba(20,2,50,.55)!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+#screen-home .menu-buttons .home-dock .dock-btn{overflow:visible!important;white-space:nowrap!important;
+font-size:clamp(12px,3.5vw,15px)!important;padding:6px 3px!important;gap:4px!important}
+#screen-home .menu-buttons .home-dock .dock-btn span{display:inline!important;overflow:visible!important;white-space:nowrap!important;max-width:none!important;text-overflow:clip!important}
+#screen-home .menu-buttons .hs-create,#screen-home .menu-buttons .hs-join{min-height:64px!important;font-size:18px!important;border-radius:20px!important;white-space:nowrap!important}
+}
+
+/* ---------- LOBBY: WAITING banner band, gold title upar centre ---------- */
+body.in-lobby #screen-game .game-top{display:flex!important;justify-content:center!important;align-items:center!important;
+background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:2px 8px!important;margin:0!important;min-height:0!important}
+body.in-lobby #screen-game .game-top .timer-box,body.in-lobby #screen-game .game-top .round-box,
+body.in-lobby #screen-game .game-top .hint-box,body.in-lobby #screen-game .game-top .room-box{display:none!important}
+body.in-lobby #screen-game .game-top::before{content:"CREATE ROOM\A LOBBY"!important;display:block!important;white-space:pre-line!important;
+text-align:center!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+font-size:clamp(34px,4.8vw,62px)!important;line-height:.98!important;letter-spacing:.01em!important;color:#ffd76a!important;
+text-shadow:0 3px 0 #b45309,0 6px 0 rgba(120,53,15,.65),0 12px 26px rgba(20,2,50,.6)!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-head h2{font-size:clamp(23px,2.35vw,36px)!important;white-space:nowrap!important;line-height:1.05!important}
+
+/* ---------- LOBBY desktop: START gold bottom-right, status pill centre ---------- */
+@media(min-width:1024px){
+body.in-lobby #screen-game,body.in-lobby #screen-game .game-grid,body.in-lobby #screen-game .canvas-panel,
+body.in-lobby #screen-game #lobbyPanel,body.in-lobby #screen-game .players-panel,body.in-lobby #screen-game .chat-panel{
+transform:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.in-lobby #screen-game .game-grid{height:calc(100dvh - 356px)!important;min-height:380px!important;max-height:calc(100dvh - 356px)!important}
+body.in-lobby main{padding-bottom:118px!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-actions{position:fixed!important;right:22px!important;left:auto!important;top:auto!important;
+bottom:calc(18px + env(safe-area-inset-bottom))!important;width:min(400px,31vw)!important;z-index:80!important;display:block!important;
+background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;margin:0!important}
+body.in-lobby #screen-game #lobbyPanel #startGameBtn,body.in-lobby #screen-game #lobbyPanel #startGameBtn:disabled{
+width:100%!important;height:82px!important;min-height:82px!important;max-height:none!important;flex:none!important;
+font-size:clamp(26px,2.7vw,40px)!important;font-weight:900!important;text-transform:uppercase!important;letter-spacing:.03em!important;color:#fff!important;opacity:1!important;
+background:linear-gradient(180deg,#fef08a,#facc15 45%,#f59e0b 75%,#d97706)!important;background-image:linear-gradient(180deg,#fef08a,#facc15 45%,#f59e0b 75%,#d97706)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:4px solid rgba(255,247,214,.95)!important;border-radius:24px!important;
+box-shadow:inset 0 4px 0 rgba(255,255,255,.85),inset 0 -10px 18px rgba(146,64,14,.45),0 9px 0 #92400e,0 20px 36px rgba(20,2,50,.55)!important;
+text-shadow:0 2px 0 rgba(146,64,14,.75)!important;white-space:nowrap!important}
+body.in-lobby #screen-game #lobbyPanel #lobbyStatus{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+bottom:calc(26px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(600px,42vw)!important;z-index:79!important;
+background:rgba(20,5,55,.92)!important;color:#fff!important;border:3px solid rgba(221,180,255,.55)!important;border-radius:999px!important;
+padding:14px 22px!important;margin:0!important;font-size:clamp(15px,1.25vw,20px)!important;font-weight:800!important;text-align:center!important;
+white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;box-shadow:0 8px 0 rgba(20,2,50,.75),0 18px 34px rgba(20,2,50,.5)!important}
+body.in-lobby #backBtn{position:fixed!important;left:22px!important;top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;
+z-index:80!important;min-height:72px!important;padding:14px 34px!important;font-size:24px!important;white-space:nowrap!important}
+}
+
+/* ---------- DRAWING desktop: guess bar poori width bottom photo jaisi ---------- */
+@media(min-width:701px){
+body.in-game-screen:not(.in-lobby) #screen-game{height:calc(100svh - 196px)!important}
+body.in-game-screen:not(.in-lobby) main{padding-bottom:112px!important}
+body.in-game-screen:not(.in-lobby) #screen-game .chat-panel{transform:none!important;filter:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.in-game-screen:not(.in-lobby) #screen-game .chat-panel .guess-form{
+position:fixed!important;left:22px!important;right:22px!important;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;
+width:auto!important;max-width:none!important;z-index:80!important;display:grid!important;
+grid-template-columns:minmax(250px,1fr) minmax(320px,1.25fr) auto!important;align-items:center!important;gap:16px!important;
+padding:12px 18px!important;margin:0!important;min-height:78px!important;box-sizing:border-box!important}
+body.in-game-screen:not(.in-lobby) #screen-game .chat-panel .guess-form::before{
+content:"GUESS THE WORD:"!important;display:block!important;justify-self:start!important;white-space:nowrap!important;
+font-size:clamp(20px,2vw,30px)!important;font-weight:900!important;letter-spacing:.03em!important;color:#fff!important;
+text-shadow:0 2px 0 #2a0a5e!important;border-bottom:4px dashed #fbbf24!important;padding-bottom:6px!important}
+body.in-game-screen:not(.in-lobby) #screen-game .chat-panel .guess-form input{
+height:54px!important;font-size:20px!important;padding:12px 22px!important;border-radius:999px!important;min-width:0!important;width:100%!important;box-sizing:border-box!important}
+body.in-game-screen:not(.in-lobby) #screen-game .chat-panel .guess-form .counter{display:none!important}
+body.in-game-screen:not(.in-lobby) #screen-game .chat-panel .guess-form button[type="submit"]{
+min-width:170px!important;height:58px!important;font-size:24px!important;border-radius:20px!important;white-space:nowrap!important}
+}

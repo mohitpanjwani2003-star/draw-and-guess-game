@@ -53,6 +53,7 @@ const store={
   set(k,v){try{localStorage.setItem('dg2_'+k,JSON.stringify(v));return true}catch(e){if(!window._storeFailToast){window._storeFailToast=1;setTimeout(()=>{try{toast('Device storage is full — some settings may not stay after reload')}catch(_){}},600)}return false}} /* BUILD 404 storage full par ek baar batao, silent false-success band */
 };
 function randCode(n){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function fmtTimer(sec){const _s=Math.max(0,Math.round(Number(sec)||0));return String(Math.floor(_s/60)).padStart(2,'0')+':'+String(_s%60).padStart(2,'0')} /* BUILD764 photo timer 00:27 format */
 /* All user-visible codes are short: 5 characters, no prefix, no dash.
    Old long codes normalise to the same short code (first 5 of the old suffix),
    so a code shared before this update still maps to that player. */
@@ -1869,7 +1870,7 @@ function startJoinRoom(code){
      hote hi sab reset karo — naya state aane par renderState bhar dega. */
   $('hintLabel').textContent='WAITING';
   $('hintText').textContent='Waiting for players';
-  $('timerText').textContent='0';
+  $('timerText').textContent=fmtTimer(0);
   $('roundText').textContent='Waiting';
   $('toolbar').classList.add('hidden');
   $('overlay').classList.add('hidden');renderOverlay._sig=null;
@@ -3779,7 +3780,7 @@ window.addEventListener('online',()=>{
   else if(!isHost&&hostConn&&hostConn._sendJoin)hostConn._sendJoin(true);
 });
 /* FINAL guest timer: host tick ruk jaye (reconnect) to timer freeze nahi, local countdown chale; tick aate hi sync */
-setInterval(()=>{if(isHost||!inRoom||!state)return;if(!['choosing','drawing','turnEnd','podium'].includes(state.phase))return;const _lt=Math.max(window._lastTickAt||0,lastStateAt||0);if(!_lt||Date.now()-_lt<1500)return;const _el=$('timerText');const _v=parseInt(_el.textContent,10);if(_v>0){_el.textContent=_v-1;timerTickSound(_v-1,state.phase)} /* BUILD 416 guest fallback last-10 tick */},1000);
+setInterval(()=>{if(isHost||!inRoom||!state)return;if(!['choosing','drawing','turnEnd','podium'].includes(state.phase))return;const _lt=Math.max(window._lastTickAt||0,lastStateAt||0);if(!_lt||Date.now()-_lt<1500)return;const _el=$('timerText');const _p=String(_el.textContent).split(':');const _v=_p.length===2?(parseInt(_p[0],10)||0)*60+(parseInt(_p[1],10)||0):(parseInt(_el.textContent,10)||0);if(_v>0){_el.textContent=fmtTimer(_v-1);timerTickSound(_v-1,state.phase)} /* BUILD 416 guest fallback last-10 tick */},1000);
 /* host clock */
 let _lastResyncAt=0;
 setInterval(()=>{
@@ -3803,7 +3804,7 @@ setInterval(()=>{
         // Lightweight tick instead of full state every second.
         Object.values(guestConns).forEach(c=>{try{c.send({type:'tick',timeLeft:left,phase:state.phase,seq:state._seq||0})}catch(e){}});
         mirrorConns.forEach(c=>{try{c.send({type:'tick',timeLeft:left,phase:state.phase,seq:state._seq||0})}catch(e){}});
-        $('timerText').textContent=left;
+        $('timerText').textContent=fmtTimer(left);
       }
     }
     if(Date.now()>=state.endsAt){
@@ -4215,7 +4216,7 @@ function guestOnData(data,conn){
   if(data.type==='pong'){lastHostPong=Date.now();return}
   if(data.type==='rejoin'){const _rjn=Date.now();if(window._rejoinAt&&_rjn-window._rejoinAt<2000)return;window._rejoinAt=_rjn; /* audit: rejoin flood guest se join flood karata tha */ const _c=(conn&&conn.open&&conn._sendJoin)?conn:hostConn;if(_c&&_c._sendJoin)_c._sendJoin(true);return} /* BUILD 338 */
   if(data.type==='tick'){if(isFinite(Number(data.seq))&&Number(data.seq)>0&&Number(data.seq)<lastStateSeq)return; /* audit: stale tick host-zinda nahi */ lastHostPong=Date.now();if(hostLostSince)cancelHostLost();window._lastTickAt=Date.now(); /* BUILD 310 tick lastStateAt fresh rakhta tha, lost-state heal fire nahi hota tha */
-    if(state){const _tl=isFinite(Number(data.timeLeft))?Math.min(300,Math.max(0,Math.round(Number(data.timeLeft)))):state.timeLeft;state.timeLeft=_tl;$('timerText').textContent=_tl; /* audit: tick timeLeft object/string timer+state poison karta tha */
+    if(state){const _tl=isFinite(Number(data.timeLeft))?Math.min(300,Math.max(0,Math.round(Number(data.timeLeft)))):state.timeLeft;state.timeLeft=_tl;$('timerText').textContent=fmtTimer(_tl); /* audit: tick timeLeft object/string timer+state poison karta tha */
       timerTickSound(_tl,data.phase||state.phase); /* BUILD 378 guest purani phase ka tick bajata tha */
       if(((isFinite(Number(data.seq))&&Number(data.seq)>lastStateSeq)||(data.phase&&data.phase!==state.phase))&&hostConn&&hostConn._sendJoin&&Date.now()-(hostConn._staleJoinAt||0)>3000){hostConn._staleJoinAt=Date.now();hostConn._sendJoin(true)}}
     return;
@@ -5999,7 +6000,7 @@ function renderState(s){
     }
   }
   // host must include hint display for guessers who cannot see word
-  $('timerText').textContent=s.phase==='lobby'?0:s.timeLeft;
+  $('timerText').textContent=fmtTimer(s.phase==='lobby'?0:s.timeLeft);
   $('roundText').textContent=s.phase==='lobby'?'Waiting':('Round '+s.round+' of '+s.settings.rounds);
   document.body.classList.toggle('in-lobby',s.phase==='lobby');
   document.body.classList.toggle('in-podium',s.phase==='podium'); /* BUILD523 winner header word/timer hatao */
@@ -6106,7 +6107,7 @@ function renderState(s){
     /* BUILD 153: status bhi connected count par — disconnected ghost ke
        saath 'ready' aur button par 'Need 2+ players' ek saath nahi. */
     const _connCount=s.players.filter(p=>p.connected!==false).length;
-    $('lobbyStatus').textContent=_connCount+(_connCount===1?' player':' players')+' in room'+(isHost?(_connCount<2?' — share the room link to start.':' — ready, press Start.'):(isMirrorTab?' — you are the host in your other tab.':' — host will start the game.'));
+    $('lobbyStatus').textContent='● Online Now: '+_connCount+'/'+s.settings.maxPlayers+' Players'+(isHost?(_connCount<2?' • Waiting for more…':' • Ready, press Start.'):(isMirrorTab?' • You are the host in your other tab.':' • Host will start the game.')); /* BUILD764 photo bottom-centre status pill */
   }
   if(s.phase==='drawing')$('overlay').classList.add('hidden');
   try{const _me=s.players.find(p=>p.id===myId);if(_me&&!isMirrorTab){if(_me.name===myName&&JSON.stringify(cleanAvatar(_me.avatar))===JSON.stringify(cleanAvatar(avatar)))_profileResyncNeeded=false;else if(_profileResyncNeeded&&s.phase!=='choosing'&&s.phase!=='drawing')syncProfileToRoom()}}catch(e){} /* BUILD494 deferred profile turn ke baad resync, leak nahi */
