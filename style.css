@@ -15139,3 +15139,151 @@ html body #playPanel,html body #howtoCard,html body #recordPanel,
 html body #screen-settings .card{border-radius:24px!important}
 html body #recordPanel .record-row{padding:14px 18px!important}
 html body #howtoCard ol li{padding-left:52px!important}}
+
+/* BUILD842 Mohit: design3 direct photo popups + hotspots, CSS lookalike
+   band. Har popup full photo phone/tablet/PC ratio, sirf dynamic
+   naam/number/avatar/slider overlay. Sab device: photo height se fit,
+   kuch cut nahi, character bhi poore. */
+html body .photo-popup{--ox:0%;--sx:1;position:fixed!important;left:50%!important;top:50%!important;
+transform:translate(-50%,-50%)!important;z-index:90!important;
+width:min(97vw,calc(98dvh*1040/2272),440px)!important;max-width:none!important;
+aspect-ratio:1040/2272!important;max-height:98dvh!important;height:auto!important;
+padding:0!important;margin:0!important;background:none!important;background-image:none!important;
+border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;
+overflow:visible!important;container-type:inline-size;color:#333!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .photo-popup::before,html body .photo-popup::after{content:none!important;display:none!important}
+html body .photo-popup .photo-bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+margin:0!important;padding:0!important;pointer-events:none!important;z-index:0!important}
+html body .photo-popup .photo-bg img{width:100%!important;height:100%!important;display:block!important;object-fit:fill!important}
+html body #playPanel .photo-friend{display:none!important}
+html body #playPanel:has(#friendPlayView:not(.hidden)) .photo-main,
+html body #playPanel:has(#joinFriendView:not(.hidden)) .photo-main{display:none!important}
+html body #playPanel:has(#friendPlayView:not(.hidden)) .photo-friend,
+html body #playPanel:has(#joinFriendView:not(.hidden)) .photo-friend{display:block!important}
+@media(min-width:600px) and (max-width:1023px){
+html body .photo-popup{--ox:12.32%;--sx:.7536;width:min(94vw,calc(98dvh*1380/2272),580px)!important;aspect-ratio:1380/2272!important}}
+@media(min-width:1024px){
+html body .photo-popup{--ox:19.41%;--sx:.6118;width:min(94vw,calc(98dvh*1700/2272),660px)!important;aspect-ratio:1700/2272!important}}
+/* baked text duplicate band, screen reader ke liye rakha */
+html body .photo-popup .popup-title,html body #screen-settings .card h2,
+html body #howtoCard ol,html body #recordPanel .record-row span{
+position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;
+clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+/* hotspot: photo button ke upar invisible click */
+html body .photo-popup button,html body #screen-settings .card button{
+position:absolute!important;z-index:5!important;background:transparent!important;background-image:none!important;
+border:0!important;border-radius:18px!important;box-shadow:none!important;color:transparent!important;
+font-size:0!important;text-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;
+cursor:pointer!important;-webkit-tap-highlight-color:transparent}
+html body .photo-popup button:focus-visible,html body #screen-settings .card button:focus-visible{
+outline:3px solid #fff!important;outline-offset:-3px!important}
+html body .photo-popup button *{color:transparent!important;font-size:0!important}
+html body #playPanelClose,html body #howtoClose,html body #recordClose,
+html body #screen-settings .card #optionsClose{
+left:calc(var(--ox) + 81.1%*var(--sx))!important;top:14.2%!important;
+width:calc(11.9%*var(--sx))!important;height:5.5%!important;border-radius:50%!important}
+html body #playPanel #playBackArrow{
+left:calc(var(--ox) + 8.8%*var(--sx))!important;top:14.2%!important;
+width:calc(11.9%*var(--sx))!important;height:5.5%!important;border-radius:50%!important}
+html body #playPanel .play-panel-head{position:static!important}
+html body #playPanel .play-view{position:static!important}
+html body #playPanel #quickMatchBtn,html body #playPanel #createInviteBtn{
+left:calc(var(--ox) + 17.8%*var(--sx))!important;top:39.6%!important;
+width:calc(64.4%*var(--sx))!important;height:8.2%!important}
+html body #playPanel #playWithFriendBtn,html body #playPanel #joinFriendBtn{
+left:calc(var(--ox) + 17.8%*var(--sx))!important;top:51.1%!important;
+width:calc(64.4%*var(--sx))!important;height:8.2%!important}
+html body #playPanel .join-box{position:absolute!important;z-index:6!important;
+left:calc(var(--ox) + 17.8%*var(--sx))!important;top:39.6%!important;
+width:calc(64.4%*var(--sx))!important;height:19.8%!important;box-sizing:border-box!important;
+background:#fff6e8!important;border:3px solid #ffb02e!important;border-radius:24px!important;
+padding:5cqw!important;color:#333!important}
+html body #playPanel .join-label{font-size:4.6cqw!important;color:#333!important}
+html body #playPanel #joinCodeInput{width:100%!important;box-sizing:border-box!important;
+font-size:5cqw!important;padding:3.5cqw!important;border-radius:16px!important;
+background:#fff!important;border:3px solid #f72585!important;color:#333!important}
+html body #playPanel #joinRoomBtn{position:static!important;width:100%!important;height:auto!important;
+margin-top:3cqw!important;padding:3.5cqw!important;background:linear-gradient(180deg,#b8e62e,#7ac70c)!important;
+color:#fff!important;font-size:5.5cqw!important;font-weight:900!important;border-radius:999px!important}
+html body #playPanel .status{position:absolute!important;z-index:6!important;left:15%!important;right:15%!important;
+top:62%!important;text-align:center!important;font-size:4.2cqw!important;color:#7a5a33!important}
+html body #howtoCard .small-btn{
+left:calc(var(--ox) + 28.8%*var(--sx))!important;top:83.6%!important;
+width:calc(42.3%*var(--sx))!important;height:6.6%!important}
+/* Record dynamic naam + number photo rows par */
+html body #recordPanel .record-name{position:absolute!important;z-index:5!important;
+left:20%!important;right:20%!important;top:36.4%!important;margin:0!important;text-align:center!important;
+font-family:Fredoka,Nunito,sans-serif!important;font-size:5.6cqw!important;font-weight:700!important;
+color:#333!important;text-shadow:none!important}
+html body #recordPanel .record-rows{position:static!important;margin:0!important}
+html body #recordPanel .record-row{position:static!important;background:none!important;box-shadow:none!important;padding:0!important}
+html body #recordPanel .record-row strong{position:absolute!important;z-index:5!important;
+left:calc(var(--ox) + 72%*var(--sx))!important;width:calc(10%*var(--sx))!important;text-align:center!important;
+font-family:Fredoka,Nunito,sans-serif!important;font-size:6cqw!important;font-weight:700!important;
+color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.25)!important}
+html body #recordPanel .record-row:nth-child(1) strong{top:43.4%!important}
+html body #recordPanel .record-row:nth-child(2) strong{top:52%!important}
+html body #recordPanel .record-row:nth-child(3) strong{top:60.6%!important}
+html body #recordPanel .record-row:nth-child(4) strong{top:69.2%!important}
+/* Options screen photo centre, dynamic controls overlay */
+html body #screen-settings{position:fixed!important;inset:0!important;z-index:90!important;
+padding:0!important;margin:0!important;background:transparent!important;overflow:visible!important}
+html body #screen-settings.hidden{display:none!important}
+html body #screen-settings .card{display:block!important}
+html body #screen-settings .card label{font-size:0!important;margin:0!important;padding:0!important}
+html body #screen-settings .card .avatar-box{position:static!important}
+html body #screen-settings .card #avatarPreview2{position:absolute!important;z-index:5!important;
+left:calc(var(--ox) + 38%*var(--sx))!important;top:26.9%!important;
+width:calc(24%*var(--sx))!important;height:11%!important;min-width:0!important;min-height:0!important;
+margin:0!important;border:0!important;outline:0!important;border-radius:50%!important;overflow:hidden!important;
+box-shadow:none!important;background:transparent!important}
+html body #screen-settings .card #settingsNameInput{position:absolute!important;z-index:6!important;
+left:calc(var(--ox) + 24%*var(--sx))!important;top:39.6%!important;
+width:calc(51.9%*var(--sx))!important;height:4.9%!important;box-sizing:border-box!important;
+margin:0!important;padding:0 4cqw!important;background:transparent!important;background-image:none!important;
+border:0!important;border-radius:999px!important;box-shadow:none!important;text-align:center!important;
+font-family:Fredoka,Nunito,sans-serif!important;font-size:5.8cqw!important;font-weight:700!important;color:#333!important}
+html body #screen-settings .card .avatar-controls{position:static!important}
+html body #screen-settings .card #avatarRandom2{
+left:calc(var(--ox) + 17.8%*var(--sx))!important;top:46.7%!important;
+width:calc(30.3%*var(--sx))!important;height:5.5%!important}
+html body #screen-settings .card #optionsPhotoBtn{
+left:calc(var(--ox) + 51.9%*var(--sx))!important;top:46.7%!important;
+width:calc(30.3%*var(--sx))!important;height:5.5%!important}
+html body #screen-settings .card #musicInput,html body #screen-settings .card #volumeInput{
+position:absolute!important;z-index:6!important;left:calc(var(--ox) + 50%*var(--sx))!important;
+width:calc(26.9%*var(--sx))!important;height:3.2%!important;margin:0!important;padding:0!important;
+-webkit-appearance:none!important;appearance:none!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body #screen-settings .card #musicInput{top:57.2%!important}
+html body #screen-settings .card #volumeInput{top:64.5%!important}
+html body #screen-settings .card #musicInput::-webkit-slider-thumb,
+html body #screen-settings .card #volumeInput::-webkit-slider-thumb{
+-webkit-appearance:none!important;appearance:none!important;width:7cqw!important;height:7cqw!important;
+border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#fff,#ffb02e 55%,#ff7a1a)!important;
+border:3px solid #fff!important;box-shadow:0 4px 10px rgba(0,0,0,.3)!important;cursor:pointer!important}
+html body #screen-settings .card #musicInput::-moz-range-thumb,
+html body #screen-settings .card #volumeInput::-moz-range-thumb{
+width:6cqw!important;height:6cqw!important;border-radius:50%!important;
+background:#ffb02e!important;border:3px solid #fff!important}
+html body #screen-settings .card .check-pair{position:static!important}
+html body #screen-settings .card .check-row{position:static!important;font-size:0!important;
+background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+html body #screen-settings .card #muteInput,html body #screen-settings .card #voiceAnnounceInput{
+position:absolute!important;z-index:6!important;left:calc(var(--ox) + 50%*var(--sx))!important;
+width:calc(26.9%*var(--sx))!important;height:2.6%!important;min-width:0!important;margin:0!important;padding:0!important;
+-webkit-appearance:none!important;appearance:none!important;background:transparent!important;
+border:0!important;border-radius:999px!important;box-shadow:none!important;cursor:pointer!important}
+html body #screen-settings .card #muteInput{top:71.8%!important}
+html body #screen-settings .card #voiceAnnounceInput{top:79.1%!important}
+html body #screen-settings .card #muteInput::after,html body #screen-settings .card #voiceAnnounceInput::after{
+content:""!important;position:absolute!important;top:50%!important;left:2%!important;
+width:22%!important;aspect-ratio:1!important;transform:translateY(-50%)!important;border-radius:50%!important;
+background:radial-gradient(circle at 35% 30%,#fff,#ffe3c2)!important;border:2px solid #fff!important;
+box-shadow:0 3px 8px rgba(0,0,0,.3)!important;transition:left .2s!important}
+html body #screen-settings .card #muteInput:checked::after,
+html body #screen-settings .card #voiceAnnounceInput:checked::after{left:76%!important;
+background:radial-gradient(circle at 35% 30%,#fff,#ffb02e 60%,#ff7a1a)!important}
+html body #screen-settings .card #optionsDone{
+left:calc(var(--ox) + 31.7%*var(--sx))!important;top:86.9%!important;
+width:calc(36.5%*var(--sx))!important;height:7.1%!important}

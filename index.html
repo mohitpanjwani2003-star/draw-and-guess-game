@@ -21,9 +21,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" type="image/jpeg" href="assets/home-pc.jpg" fetchpriority="high">
 
-<link rel="stylesheet" href="style.css?v=20261214-841">
+<link rel="stylesheet" href="style.css?v=20261214-842">
 <script>
-window.BUILD_VERSION='20261214-841';
+window.BUILD_VERSION='20261214-842';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -171,7 +171,8 @@ window.BUILD_VERSION='20261214-841';
       <div class="home-spacer"></div>
       <nav class="menu-buttons" aria-label="Main menu">
         <button id="playBtn" class="menu-btn play" type="button" aria-expanded="false">▶ PLAY</button>
-        <div id="playPanel" class="play-panel home-popup hidden" role="dialog" aria-modal="true" aria-labelledby="playPanelTitle">
+        <div id="playPanel" class="play-panel home-popup photo-popup hidden" role="dialog" aria-modal="true" aria-labelledby="playPanelTitle">
+          <picture class="photo-bg photo-main" aria-hidden="true"><source media="(min-width:1024px)" srcset="assets/paintpop3-play-pc-842.webp"><source media="(min-width:600px)" srcset="assets/paintpop3-play-tablet-842.webp"><img src="assets/paintpop3-play-phone-842.webp" alt=""></picture><picture class="photo-bg photo-friend" aria-hidden="true"><source media="(min-width:1024px)" srcset="assets/paintpop3-playfriend-pc-842.webp"><source media="(min-width:600px)" srcset="assets/paintpop3-playfriend-tablet-842.webp"><img src="assets/paintpop3-playfriend-phone-842.webp" alt=""></picture>
           <div class="play-panel-head">
             <button id="playBackArrow" class="play-back-arrow hidden" type="button" aria-label="Back">←</button>
             <h2 id="playPanelTitle" class="popup-title">Play</h2>
@@ -208,7 +209,8 @@ window.BUILD_VERSION='20261214-841';
       </nav>
       </div>
     </div>
-    <div class="card glass howto home-popup hidden" id="howtoCard" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+    <div class="card glass howto home-popup photo-popup hidden" id="howtoCard" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+      <picture class="photo-bg" aria-hidden="true"><source media="(min-width:1024px)" srcset="assets/paintpop3-how-pc-842.webp"><source media="(min-width:600px)" srcset="assets/paintpop3-how-tablet-842.webp"><img src="assets/paintpop3-how-phone-842.webp" alt=""></picture>
       <button id="howtoClose" class="popup-close" type="button" aria-label="Close">×</button>
       <h2 class="popup-title" id="howtoTitle">How to Play</h2>
       <ol>
@@ -219,7 +221,8 @@ window.BUILD_VERSION='20261214-841';
       </ol>
       <button class="small-btn" data-nav="settings">⚙️ Settings</button>
     </div>
-    <div class="card glass home-popup hidden" id="recordPanel" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
+    <div class="card glass home-popup photo-popup hidden" id="recordPanel" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
+      <picture class="photo-bg" aria-hidden="true"><source media="(min-width:1024px)" srcset="assets/paintpop3-record-pc-842.webp"><source media="(min-width:600px)" srcset="assets/paintpop3-record-tablet-842.webp"><img src="assets/paintpop3-record-phone-842.webp" alt=""></picture>
       <button id="recordClose" class="popup-close" type="button" aria-label="Close">×</button>
       <h2 class="popup-title" id="recordTitle">📊 Your Record</h2>
       <p class="record-name" id="recordName"></p>
@@ -234,7 +237,8 @@ window.BUILD_VERSION='20261214-841';
 
   <!-- SETTINGS -->
   <section id="screen-settings" class="screen hidden">
-    <div class="card glass wood-panel">
+    <div class="card glass wood-panel photo-popup">
+      <picture class="photo-bg" aria-hidden="true"><source media="(min-width:1024px)" srcset="assets/paintpop3-options-pc-842.webp"><source media="(min-width:600px)" srcset="assets/paintpop3-options-tablet-842.webp"><img src="assets/paintpop3-options-phone-842.webp" alt=""></picture>
       <button id="optionsClose" class="wood-x" aria-label="Close options">×</button>
       <h2>Options</h2>
       <label>Your username
@@ -424,7 +428,7 @@ window.BUILD_VERSION='20261214-841';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">× Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261214-841"></script>
+<script src="app.js?v=20261214-842"></script>
 <script>/* BUILD811 Screenfull soch: fullscreen toggle, game logic untouched */
 /* BUILD812 asli 3D photo par halka parallax, PC hover only */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){addEventListener('pointermove',function(e){
