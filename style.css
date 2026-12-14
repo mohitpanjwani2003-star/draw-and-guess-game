@@ -17079,3 +17079,33 @@ html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden
 height:calc(var(--sw)*.040)!important;min-width:calc(var(--sw)*.105)!important;
 font-size:calc(var(--sw)*.018)!important}
 }
+
+/* ============================================================
+   BUILD805 photo-exact wapas (photo khol ke verify):
+   (1) ROOM photo title CREATE ROOM / LOBBY DO line, gold,
+       centre — BUILD804 ek line galat tha. Font stage
+       proportion .040sw (BUILD803 wala), grid .42sw wapas
+       taaki do-line title ke saath settings fit rahe
+       (BUILD804 compact settings rows rehte hain).
+   (2) DRAWING photo TIME pill PURPLE glossy, TIME chhota
+       safed upar, clock icon, number GOLD — BUILD804 gold
+       pill galat tha, purple wapas.
+   Canvas bada + settings fit fix untouched. Logic same.
+   ============================================================ */
+html body.in-game-screen:not(.in-lobby) #screen-game .game-top .timer-box{
+background:linear-gradient(180deg,#8b5cf6,#6d28c9 55%,#4c1d95)!important;
+border:4px solid rgba(245,208,254,.95)!important;color:#fff!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(42,10,94,.5),0 6px 0 #2a0a5e,0 16px 32px rgba(20,2,50,.5)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .game-top .timer-box #timerText{
+color:#ffd76a!important;text-shadow:0 3px 0 #92400e,0 6px 14px rgba(20,2,50,.55)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .game-top .timer-box .clock{
+filter:drop-shadow(0 3px 0 rgba(42,10,94,.7))!important}
+@media(min-width:701px) and (min-aspect-ratio:1/1){
+html body.in-lobby #screen-game .game-top::before{
+content:"CREATE ROOM\A LOBBY"!important;white-space:pre-line!important;
+text-align:center!important;font-size:calc(var(--sw)*.040)!important;
+line-height:.98!important;color:#ffd76a!important;
+text-shadow:0 3px 0 #b45309,0 6px 0 rgba(120,53,15,.65),0 12px 26px rgba(20,2,50,.6)!important}
+html body.in-lobby #screen-game .game-grid{
+height:calc(var(--sw)*.42)!important;max-height:calc(var(--sw)*.42)!important}
+}
