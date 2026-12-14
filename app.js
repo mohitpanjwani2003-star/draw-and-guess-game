@@ -71,7 +71,7 @@ function legacySuffix(input){
 function isShortCode(c){return /^[A-Z0-9]{5}$/.test(String(c||''))}
 function extractRoomCode(input){ /* BUILD 330 pasted link/text se garbage code (HTTPS/JOINM) join na ho, lamba code truncate hokar galat room na khule */
   const raw=String(input||'').trim();if(!raw)return '';
-  const m=/room\s*[=:\/]\s*([A-Za-z0-9]{5})(?![A-Za-z0-9])/i.exec(raw)||/room\s+([A-Za-z0-9]{5})(?![A-Za-z0-9])/i.exec(raw);
+  const m=/\broom\s*[=:\/]\s*([A-Za-z0-9]{5})(?![A-Za-z0-9])/i.exec(raw)||/\broom\s+([A-Za-z0-9]{5})(?![A-Za-z0-9])/i.exec(raw); /* BUILD 758 bedroom=ABC12 jaisa shabd galat room code na bane */
   if(m)return m[1].toUpperCase();
   if(/:\/\//.test(raw)||/[#?]/.test(raw)||/\s/.test(raw.replace(/[\s-]/g,'')))return '';
   const c=raw.toUpperCase().replace(/[^A-Z0-9]/g,'');
