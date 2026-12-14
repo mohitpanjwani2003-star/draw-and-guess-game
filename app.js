@@ -69,6 +69,13 @@ function legacySuffix(input){
   return '';
 }
 function isShortCode(c){return /^[A-Z0-9]{5}$/.test(String(c||''))}
+function strictStoredRoomCode(input){ /* BUILD760 stored garbage ABC1234 truncate hokar galat Recent/active room ABC12 ban jata tha; sirf exact 5 ya purana DG legacy format */
+  if(typeof input==='number'&&/^[0-9]{5}$/.test(String(input)))return String(input);
+  const raw=String(input||'').trim().toUpperCase();
+  if(/^[A-Z0-9]{5}$/.test(raw))return raw;
+  if(/^DG[A-Z0-9]{5,6}$/.test(raw))return normalizeShortCode(raw);
+  return '';
+}
 function extractRoomCode(input){ /* BUILD 330 pasted link/text se garbage code (HTTPS/JOINM) join na ho, lamba code truncate hokar galat room na khule */
   const raw=String(input||'').trim();if(!raw)return '';
   const m=/\broom\s*[=:\/]\s*([A-Za-z0-9]{5})(?![A-Za-z0-9])/i.exec(raw)||/\broom\s+([A-Za-z0-9]{5})(?![A-Za-z0-9])/i.exec(raw); /* BUILD 758 bedroom=ABC12 jaisa shabd galat room code na bane */
@@ -124,7 +131,9 @@ if(!mySessionId){mySessionId='s'+Date.now().toString(36)+Math.random().toString(
 function saveActiveRoomSession(host){if(typeof intentionalLeave!=='undefined'&&intentionalLeave)return; /* BUILD648 leave ke baad delayed conn session wapas save karke auto-rejoin karta tha */ try{sessionStorage.setItem('dg2_activeRoom',JSON.stringify({code:roomCode,host:!!host,ts:Date.now()}))}catch(e){}}
 function clearActiveRoomSession(){try{sessionStorage.removeItem('dg2_activeRoom')}catch(e){}}
 function loadActiveRoomSession(){try{const v=JSON.parse(sessionStorage.getItem('dg2_activeRoom')||'null');
-  if(v&&isShortCode(normalizeShortCode(v.code))&&v.ts<=Date.now()&&Date.now()-v.ts<2*60*60*1000)return v /* BUILD561 future ts session hamesha valid rehta tha */}catch(e){}return null}
+  const _code=v?strictStoredRoomCode(v.code):'';
+  if(v&&_code&&typeof v.ts==='number'&&isFinite(v.ts)&&v.ts<=Date.now()&&Date.now()-v.ts<2*60*60*1000)return Object.assign({},v,{code:_code}); /* BUILD760 garbage code guest join fail/host galat room; BUILD561 future ts */
+  if(v)clearActiveRoomSession(); /* BUILD760 invalid/expired session har reload par dobara try na ho */}catch(e){}return null}
 /* BUILD 211: host refresh par game abort ho jata tha — refreshed host
    fresh lobby state lekar takeover karta tha, sabke score 0 aur game
    band, jabki chat 'game continues' bolta tha. Host apni authoritative
@@ -1067,7 +1076,7 @@ function renderRecentJoinCode(){
 function saveRecentJoinCode(code){
   /* Only called after a room is successfully created/joined.
      Does NOT pre-fill the Join input. */
-  code=normalizeShortCode(code);
+  code=strictStoredRoomCode(code); /* BUILD760 lamba garbage truncate hokar galat Recent na bane */
   if(!isShortCode(code))return;
   recentJoinCode=code;store.set('recentJoinCode',code);
   renderRecentJoinCode();
@@ -1085,7 +1094,7 @@ function clearRecentJoinCode(){
       if(k!=='dg2_recentJoinCode'&&k!=='dg2_ownRooms'&&k.indexOf('dg2_roomSettings_')!==0&&/room|join/i.test(k))localStorage.removeItem(k);
     });
   }catch(e){}
-  const saved=normalizeShortCode(store.get('recentJoinCode',''));
+  const saved=strictStoredRoomCode(store.get('recentJoinCode','')); /* BUILD760 purana garbage ABC1234 chip me ABC12 dikhata tha */
   recentJoinCode=isShortCode(saved)?saved:'';
   if(!recentJoinCode)store.set('recentJoinCode','');
   $('joinCodeInput').value=''; // Join input always opens empty
