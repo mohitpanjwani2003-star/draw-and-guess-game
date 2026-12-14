@@ -14842,3 +14842,41 @@ body.on-home .profile-chip{top:calc(10px + env(safe-area-inset-top));bottom:auto
 .home-art-stage{width:min(100%,46.2dvh)}
 @media(min-aspect-ratio:1/1){.home-art{background-image:url("assets/bg-islands-wide.webp")}.home-art-stage{width:min(100%,177.8dvh)}}
 .home-art{background:linear-gradient(180deg,#4db3f2 0%,#8fd4fa 45%,#dff4ff 78%,#ffffff 100%)!important}
+
+/* BUILD834 FIX: Paint World peeche tha, purana lakdi card upar tha.
+   Ab home = sirf Paint World design2 photo + invisible hotspots.
+   Purana card/footer/profile/doodle home par band, popup chalte rahenge. */
+body.on-home .bg,body.on-home .doodle-field,body.on-home .site-links,
+body.on-home header.topnav{display:none!important}
+#screen-home .home-art{position:absolute!important;inset:0!important;z-index:1!important;
+background:linear-gradient(180deg,#4db3f2 0%,#8fd4fa 45%,#dff4ff 78%,#fff 100%)!important;overflow:hidden!important}
+#screen-home .home-art-stage{position:absolute!important;left:50%!important;top:50%!important;
+transform:translate(-50%,-50%)!important;width:min(100vw,46.2dvh)!important;height:auto!important;
+aspect-ratio:780/1688!important;background-image:url("assets/paintworld2-home-phone-834.webp")!important;
+background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+animation:none!important}
+@media(min-aspect-ratio:1/1){#screen-home .home-art-stage{width:min(100vw,177.8dvh)!important;
+aspect-ratio:1920/1080!important;background-image:url("assets/paintworld2-home-pc-834.webp")!important}}
+#screen-home .el-zone,#screen-home .bulb-dim{display:none!important}
+#screen-home .hotspot{z-index:3!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#screen-home .hs-play{left:24%!important;top:36%!important;width:52%!important;height:24%!important}
+#screen-home .hs-how{left:0!important;top:78%!important;width:34%!important;height:15%!important}
+#screen-home .hs-record{left:34%!important;top:77%!important;width:32%!important;height:17%!important}
+#screen-home .hs-options{left:66%!important;top:78%!important;width:34%!important;height:14%!important}
+@media(min-aspect-ratio:1/1){
+#screen-home .hs-play{left:34%!important;top:26%!important;width:32%!important;height:38%!important}
+#screen-home .hs-how{left:14%!important;top:72%!important;width:24%!important;height:19%!important}
+#screen-home .hs-record{left:40%!important;top:71%!important;width:20%!important;height:25%!important}
+#screen-home .hs-options{left:62%!important;top:73%!important;width:25%!important;height:19%!important}}
+/* purana lakdi card: sirf popup container, khud dikhega nahi */
+#screen-home .card.hero{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+max-height:none!important;margin:0!important;padding:0!important;background:none!important;border:0!important;
+box-shadow:none!important;pointer-events:none!important;z-index:5!important;overflow:visible!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#screen-home .card.hero::before,#screen-home .card.hero::after{content:none!important;display:none!important}
+#screen-home .scene-art,#screen-home .glass-decor,#screen-home .home-topbar,#screen-home .home-logo,
+#screen-home .home-spacer,#screen-home #playBtn,#screen-home .home-dock,#screen-home .home-photo-hotspot,
+#screen-home .menu-buttons::before{display:none!important;content:none!important}
+#screen-home .menu-content,#screen-home .menu-buttons{position:static!important;width:auto!important}
+#screen-home #playPanel{pointer-events:auto!important}
+body.on-home .profile-chip{display:none!important}
