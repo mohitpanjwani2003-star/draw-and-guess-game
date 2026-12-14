@@ -6693,6 +6693,8 @@ document.addEventListener('visibilitychange',()=>{
          me snap + scroll row-boundary par, upar wala option (Players 2 /
          Draw Time 60s) aadha kata nahi dikhega, selected phir bhi visible */
       try{var _opts=menu.querySelectorAll('.glass-select-option');if(_opts.length>1&&menu.scrollHeight>menu.clientHeight+2){var _step= /* BUILD700 poori fit list (Game Mode 3) ko snap 2 row par na sikode */_opts[1].offsetTop-_opts[0].offsetTop;if(_step>0){var _rows=Math.max(1,Math.floor((menu.clientHeight-12)/_step));var _nh=14+_rows*_step;if(_nh<menu.offsetHeight){menu.style.setProperty('max-height',_nh+'px','important');if(_up)menu.style.top=Math.max(8+_saT,_r.top-6-_nh)+'px'}}}}catch(e){}
+      /* BUILD768 final clamp: asal rendered rect viewport se bahar ho to top/height wahi theek karo (1365x647 Draw Time menu bottom off-screen tha) */
+      try{var _mr=menu.getBoundingClientRect();if(_mr.bottom>window.innerHeight-8){var _nh2=Math.max(96,window.innerHeight-16);menu.style.setProperty('max-height',Math.min(_mr.height,_nh2)+'px','important');menu.style.top=Math.max(8,window.innerHeight-8-Math.min(_mr.height,_nh2))+'px'}}catch(e){}
       menu.scrollTop=0;
       if(selected){var _selTop=selected.getBoundingClientRect().top-menu.getBoundingClientRect().top+menu.scrollTop;var _selBot=_selTop+selected.offsetHeight;if(_selBot>menu.clientHeight){var _t=Math.min(menu.scrollHeight-menu.clientHeight,_selBot-menu.clientHeight+6);var _o2=menu.querySelectorAll('.glass-select-option');if(_o2.length>1){var _st2=_o2[1].offsetTop-_o2[0].offsetTop;if(_st2>0)_t=Math.min(menu.scrollHeight-menu.clientHeight,Math.ceil(_t/_st2)*_st2)}menu.scrollTop=_t}}
     }
