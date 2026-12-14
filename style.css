@@ -13907,3 +13907,41 @@ filter:drop-shadow(0 8px 12px rgba(20,50,90,.35))!important}
 #screen-home #optionsBtn{background-image:url("assets/menu-plank-options.webp")!important}
 #screen-home .dock-btn:active{transform:scale(.96)!important;box-shadow:none!important}
 @media(max-aspect-ratio:1/1){#screen-home .card.hero{width:min(88vw,640px,calc((100dvh - 70px)/1.24))!important}}
+
+/* BUILD820 Mohit: photo se match nahi ho raha tha — board/plank chhote the,
+   extras dikh rahe the, rassi beech aasmaan se nikalti thi.
+   (1) Board bada: 640px cap hataya, width screen height ke hisaab se
+   (menu kul height board ka 1.344 guna), phone par 92vw photo jaisa.
+   Plank 46% -> 58% (photo me plank/board = 330/570), text usi hisaab se bada.
+   (2) Board/plank asset ka baked aasmaan transparent kiya (-t.webp),
+   chaukor kinara gaya, asli lakdi/rassi/text photo wala hi.
+   (3) Rassi photo ki asli rassi se tile bana kar (menu-rope.webp) board ke
+   gaanth se screen ke top edge ke paar tak lambi, photo wala 23deg angle,
+   har size par — beech me kata hua sirra nahi.
+   (4) Home par extras hide: GuestTest profile pill, footer links pill,
+   hover paint dots. Profile Options se milta hai, info pages DOM me hain.
+   Logic untouched. */
+body.on-home .site-links,body.on-home .glass-sparkle,
+#screen-home .home-topbar{display:none!important}
+#screen-home:not(.hidden){padding:10px!important}
+#screen-home .card.hero{width:min(92vw,calc((100dvh - 20px)/1.344))!important;
+max-height:none!important;overflow:visible!important}
+#screen-home .menu-buttons::before{background-image:url("assets/menu-board-photo-t.webp")!important}
+#screen-home .menu-btn.play{left:23%!important;top:53.5cqw!important;
+width:54%!important;height:15cqw!important}
+#screen-home .dock-btn{width:58%!important}
+#screen-home #howtoBtn{background-image:url("assets/menu-plank-how-t.webp")!important}
+#screen-home #homeRecordBtn{background-image:url("assets/menu-plank-record-t.webp")!important}
+#screen-home #optionsBtn{background-image:url("assets/menu-plank-options-t.webp")!important}
+#screen-home .card.hero::before,#screen-home .card.hero::after{
+content:""!important;display:block!important;position:absolute!important;
+top:auto!important;bottom:calc(100% - 24cqw)!important;height:130dvh!important;
+width:3.1cqw!important;z-index:-1!important;pointer-events:none!important;
+background:url("assets/menu-rope.webp") center bottom/100% auto repeat-y!important;
+border-radius:0!important;box-shadow:none!important}
+#screen-home .card.hero::before{left:calc(21% - 1.55cqw)!important;
+transform:rotate(23deg)!important;transform-origin:50% 100%!important}
+#screen-home .card.hero::after{right:auto!important;left:calc(79.2% - 1.55cqw)!important;
+transform:rotate(-23deg)!important;transform-origin:50% 100%!important}
+@media(max-aspect-ratio:1/1){#screen-home .card.hero{
+width:min(92vw,calc((100dvh - 20px)/1.344))!important}}
