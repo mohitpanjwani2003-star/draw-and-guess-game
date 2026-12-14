@@ -16567,3 +16567,21 @@ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!im
 body.in-lobby #toast:not(.hidden){
 bottom:calc(84px + env(safe-area-inset-bottom))!important}
 }
+
+/* BUILD798 lobby 4th player cut on load (1365x647 live):
+   speech bubbles Aarav/Meeta rows ko uncha kar dete the,
+   Kabir ka rank/pts panel ke neeche cut. BUILD796 wala
+   compact sirf in-game tha; wahi lobby par bhi, short
+   desktop par. Word Count label do line wrap bhi band.
+   Phone/logic/rang same. */
+@media(min-width:701px) and (max-height:820px){
+html body.in-lobby #screen-game .players-list .player-row{
+min-height:0!important;padding:3px 6px!important;gap:3px!important}
+html body.in-lobby #screen-game .players-list .p-avatar{
+flex-basis:34px!important;width:34px!important;height:34px!important;min-width:34px!important}
+html body.in-lobby #screen-game .player-row .speech{
+font-size:11px!important;line-height:1.25!important;padding:2px 8px!important;
+white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body.in-lobby #screen-game .settings-grid .set-label{
+white-space:nowrap!important}
+}
