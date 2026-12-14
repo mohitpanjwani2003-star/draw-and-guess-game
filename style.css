@@ -15534,3 +15534,14 @@ html body #screen-settings:not(.hidden)::before{content:""!important;display:blo
 background:url("assets/paintworld2-home-phone-834.webp") center/cover no-repeat!important;filter:blur(14px) saturate(140%) brightness(.92)!important}
 @media(min-aspect-ratio:1/1){html body #screen-settings:not(.hidden)::before{background-image:url("assets/paintworld2-home-pc-834.webp")!important}}
 html body #screen-settings .d3pop{z-index:90!important}
+
+/* BUILD852 Mohit screenshot: glass top tube cut lag raha tha.
+   Chaaro design3 popup EXACT same size, 94% se shrink karke
+   86% safe-fit — top/bottom/side har device par margin,
+   kuch screen edge se cut nahi. */
+html body #playPanel.d3pop,html body #howtoCard.d3pop,
+html body #recordPanel.d3pop,html body #screen-settings .d3pop{
+width:min(86vw,calc(86svh*530/1023),calc(86dvh*530/1023),420px)!important;
+height:min(86svh,86dvh,calc(86vw*1023/530),811px)!important;
+max-width:min(86vw,420px)!important;
+max-height:min(86svh,86dvh,811px)!important}
