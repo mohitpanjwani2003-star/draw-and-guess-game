@@ -13720,3 +13720,17 @@ background:url("assets/bg-islands-tall.webp") center/contain no-repeat!important
 pointer-events:none!important}
 @media(min-aspect-ratio:1/1){
 .bg::before{background-image:url("assets/bg-islands-wide.webp")!important}}
+
+/* BUILD815 Mohit: blur patti/seam nahi chalegi, photo har device me accurate.
+   Technique: Scenario outpaint soch — desktop ke liye extra-wide 21:9 version
+   (2352x1008) banaya jisme pencil/brush/palette kinaro se safe andar hain,
+   phone tall me bhi character/palette kinare se andar check kiya.
+   Isliye ab sirf ek cover full-bleed background, koi contain/blur patti nahi,
+   koi seam nahi. game-ui-ux safe-area + create-game-assets palette.
+   Menu/glass/design/logic untouched. */
+.bg{inset:0!important;transform:none!important;transition:none!important;
+background-image:url("assets/bg-islands-tall.webp")!important;
+background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.bg::before{content:none!important;display:none!important;background:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(min-aspect-ratio:1/1){.bg{background-image:url("assets/bg-islands-wide.webp")!important}}
