@@ -6678,6 +6678,7 @@ document.addEventListener('visibilitychange',()=>{
       var _h=Math.min(_content,280,Math.max(72,_avail)); /* BUILD650 menu tall opaque header-cover band */
       menu.style.setProperty('max-height',_h+'px','important');
       menu.style.top=(_up?Math.max(8+_saT,_r.top-6-_h):_r.bottom+6)+'px';
+      if(_content<=280&&_h<_content){ /* BUILD781 chhoti list (Game Mode 3) hamesha poori dikhe: height content jitni, top viewport ke andar clamp */ menu.style.setProperty('max-height',_content+'px','important');menu.style.top=Math.max(8+_saT,Math.min(_up?_r.top-6-_content:_r.bottom+6,window.innerHeight-8-_saB-_content))+'px';_h=_content}
       menu.style.visibility='';
       wrap.classList.toggle('open-up',_up);
       var selected=menu.querySelector('[aria-selected="true"]');
@@ -6692,7 +6693,7 @@ document.addEventListener('visibilitychange',()=>{
       /* BUILD694 dropdown top option half-cut fix: menu height poori rows
          me snap + scroll row-boundary par, upar wala option (Players 2 /
          Draw Time 60s) aadha kata nahi dikhega, selected phir bhi visible */
-      try{var _opts=menu.querySelectorAll('.glass-select-option');if(_opts.length>1&&menu.scrollHeight>menu.clientHeight+2){var _step= /* BUILD700 poori fit list (Game Mode 3) ko snap 2 row par na sikode */_opts[1].offsetTop-_opts[0].offsetTop;if(_step>0){var _rows=Math.max(1,Math.floor((menu.clientHeight-12)/_step));var _nh=14+_rows*_step;if(_nh<menu.offsetHeight){menu.style.setProperty('max-height',_nh+'px','important');if(_up)menu.style.top=Math.max(8+_saT,_r.top-6-_nh)+'px'}}}}catch(e){}
+      try{var _opts=menu.querySelectorAll('.glass-select-option');if(_opts.length>1){var _step=_opts[1].offsetTop-_opts[0].offsetTop; /* BUILD781 snap sirf tab jab aadhi row se zyada chhupa ho: Game Mode 3-option list padding/gap ke chhote diff par 2-row sikud ke Hard clip karti thi */ if(_step>0&&menu.scrollHeight>menu.clientHeight+_step/2){var _rows=Math.max(1,Math.floor((menu.clientHeight-12)/_step));var _nh=14+_rows*_step;if(_nh<menu.offsetHeight){menu.style.setProperty('max-height',_nh+'px','important');if(_up)menu.style.top=Math.max(8+_saT,_r.top-6-_nh)+'px'}}}}catch(e){}
       /* BUILD768 final clamp: asal rendered rect viewport se bahar ho to top/height wahi theek karo (1365x647 Draw Time menu bottom off-screen tha) */
       try{var _mr=menu.getBoundingClientRect();if(_mr.bottom>window.innerHeight-8){var _nh2=Math.max(72,window.innerHeight-8-_mr.top);menu.style.setProperty('max-height',_nh2+'px','important')}}catch(e){} /* BUILD771 menu upar shift karke Back to Home na dhake; height viewport tak cap, bachi list andar scroll */
       menu.scrollTop=0;
