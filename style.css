@@ -16185,3 +16185,13 @@ padding:12px 16px!important;
 box-sizing:border-box!important;
 overflow:hidden!important;text-overflow:clip!important}
 }
+
+/* BUILD773 lobby short-height round2 + SEND tofu specificity fix:
+   771 par bhi Game Mode/Word Count bottom cut + Hints/Custom fold ke neeche,
+   SEND arrow purani zyada-specificity layer se wapas aa raha tha */
+html body.in-game-screen #screen-game .chat-panel .guess-form button[type="submit"]::before{content:""!important}
+@media(min-width:701px) and (max-height:780px){
+html body.in-lobby #screen-game #lobbyPanel .settings-grid>label{flex-direction:row!important;align-items:center!important;gap:6px!important}
+html body.in-lobby #screen-game #lobbyPanel .settings-grid .set-label{width:62px!important;flex:0 0 62px!important;text-align:left!important;white-space:normal!important}
+html body.in-lobby #screen-game #lobbyPanel .settings-grid .glass-select{flex:1 1 auto!important;min-width:0!important}
+}
