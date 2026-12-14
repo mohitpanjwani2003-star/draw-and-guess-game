@@ -15545,3 +15545,20 @@ width:min(86vw,calc(86svh*530/1023),calc(86dvh*530/1023),420px)!important;
 height:min(86svh,86dvh,calc(86vw*1023/530),811px)!important;
 max-width:min(86vw,420px)!important;
 max-height:min(86svh,86dvh,811px)!important}
+
+/* BUILD853 asset fix: Record/Options tube source PNG me hi cut thi,
+   poori tube laga kar chaaro PNG ke andar margin diya. Hotspot naye
+   artwork position (0.94 scale, centered) par adjust. */
+html body #playPanelClose,html body #howtoClose,html body #recordClose,html body #optionsClose{left:74.4%!important;top:5.3%!important;width:18.8%!important;height:7.5%!important}
+html body #quickMatchBtn{left:18%!important;top:30.3%!important;width:63.9%!important;height:8.5%!important}
+html body #playWithFriendBtn{left:18%!important;top:40.1%!important;width:63.9%!important;height:8.5%!important}
+html body #settingsNameInput{left:33.1%!important;top:35.9%!important;width:33.8%!important;height:4.7%!important}
+html body #avatarRandom2{left:17.1%!important;top:42%!important;width:31%!important;height:6.1%!important}
+html body #optionsPhotoBtn{left:51.9%!important;top:42%!important;width:31%!important;height:6.1%!important}
+html body #musicInput{left:41.5%!important;top:49.5%!important;width:41.4%!important;height:4.2%!important}
+html body #volumeInput{left:41.5%!important;top:56.1%!important;width:41.4%!important;height:4.2%!important}
+html body #muteInput{left:41.5%!important;top:62.7%!important;width:41.4%!important;height:4.2%!important}
+html body #voiceAnnounceInput{left:41.5%!important;top:69.3%!important;width:41.4%!important;height:4.2%!important}
+html body #optionsDone{left:25.6%!important;top:75.9%!important;width:48.9%!important;height:7.1%!important}
+html body #playPanel .friend-view,html body #joinFriendView{left:16.2%!important;right:16.2%!important;top:31.2%!important}
+html body #playBackArrow{left:6.8%!important;top:5.8%!important}
