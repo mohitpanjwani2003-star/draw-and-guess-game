@@ -13698,3 +13698,10 @@ transform:translate(var(--bgx,0px),var(--bgy,0px)) scale(1.02)!important;
 transition:transform .6s cubic-bezier(.22,1,.36,1)!important;pointer-events:none!important}
 @media(min-aspect-ratio:1/1){.bg{background-image:url("assets/bg-game.webp")!important}}
 @media(prefers-reduced-motion:reduce){.bg{transition:none!important;transform:none!important}}
+
+/* BUILD813 Mohit: sirf background Option 2 Floating islands.
+   Phone tall, PC wide — ek hi background har screen, cover center.
+   Menu/glass/design/logic untouched (sheet wala glass nahi lagaya). */
+body,body.on-home{background:#7ec8f7!important}
+.bg{background-image:url("assets/bg-islands-tall.webp")!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
+@media(min-aspect-ratio:1/1){.bg{background-image:url("assets/bg-islands-wide.webp")!important}}
