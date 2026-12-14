@@ -15251,3 +15251,225 @@ height:calc(var(--stage-w)*.14)!important}}
    .modal-x ka float:right ignore hota hai, baaki popups jaisa top-right
    karne ke liye align-self. Logic/Guess/Options size untouched. */
 #inviteModal .invite-card>.modal-x{align-self:flex-end!important}
+
+/* ============================================================
+   BUILD763 PHOTO-EXACT REBUILD (Mohit 13 Dec final order:
+   teen approved photo same-to-same, kuch change nahi).
+   BUILD734-748 ne photo ke rang hata ke sab purple glass 20%
+   kar diya tha (magenta PLAY/teal How/gold START+TIME/pink
+   SEND/orange Create/blue Join gayab) — ye layer photo ke
+   asli rang + chunky glossy game style wapas laati hai.
+   Logic/ek Invite/Back/Options size/word3/Guess kaam same.
+   ============================================================ */
+
+/* ---------- HOME desktop: photo poori screen bhare, side patti nahi ---------- */
+@media(min-width:701px){
+body.on-home{--stage-w:100vw!important}
+#screen-home .menu-content{width:100vw!important;height:100dvh!important;max-height:100dvh!important;aspect-ratio:auto!important;background-size:100% 100%!important}
+body.on-home #profileChip{left:1.2vw!important;top:1.6dvh!important;width:27.5vw!important;height:13.5dvh!important}
+#screen-home .hs-create,#screen-home .hs-join{opacity:1!important;display:flex!important;align-items:center!important;justify-content:center!important;
+border-radius:18px!important;color:#fff!important;font-weight:900!important;font-size:clamp(15px,1.9vw,28px)!important;
+text-shadow:0 2px 0 rgba(90,40,0,.55)!important;cursor:pointer!important}
+#screen-home .hs-create{left:29.6%!important;top:86.6%!important;width:20.4%!important;height:7.8%!important;
+background:linear-gradient(180deg,#ffd76a,#f5a623 55%,#e07b00)!important;border:3px solid rgba(255,240,200,.95)!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.75),inset 0 -6px 12px rgba(146,64,14,.45),0 6px 0 #92400e,0 14px 26px rgba(20,2,50,.5)!important}
+#screen-home .hs-create::after{content:"＋ Create Room"!important}
+#screen-home .hs-join{left:51.2%!important;top:86.6%!important;width:20.4%!important;height:7.8%!important;
+background:linear-gradient(180deg,#4fc3ff,#1e88e5 55%,#0d5cb6)!important;border:3px solid rgba(200,235,255,.95)!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.75),inset 0 -6px 12px rgba(7,60,120,.5),0 6px 0 #0c4a6e,0 14px 26px rgba(20,2,50,.5)!important}
+#screen-home .hs-join::after{content:"🔗 Join Room"!important}
+#screen-home .hs-create:active,#screen-home .hs-join:active{transform:translateY(4px)!important}
+}
+/* HOME phone: dock photo rang (How teal, Record purple, Options dark indigo) */
+body #howtoBtn{background:linear-gradient(180deg,#2dd4bf,#0d9488 55%,#0f766e)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(190,255,245,.85)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 7px 0 #064e4a,0 16px 30px rgba(20,2,50,.45)!important;color:#fff!important}
+body #homeRecordBtn{background:linear-gradient(180deg,#a855f7,#7c3aed 55%,#5b21b6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(245,208,254,.85)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 7px 0 #2a0a5e,0 16px 30px rgba(20,2,50,.45)!important;color:#fff!important}
+body #optionsBtn{background:linear-gradient(180deg,#4f46a8,#3730a3 55%,#23206e)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(190,190,255,.8)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 7px 0 #17124a,0 16px 30px rgba(20,2,50,.45)!important;color:#fff!important}
+body #playBtn{background:linear-gradient(180deg,#ff7ad9,#e91eab 55%,#b80f7e)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff7d6!important}
+
+/* ---------- PLAY popup andar: Quick magenta, Friend indigo, Create gold, Join blue ---------- */
+body #quickMatchBtn{background:linear-gradient(180deg,#ff7ad9,#e91eab 55%,#b80f7e)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(255,214,245,.9)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 7px 0 #7e0a5c!important;color:#fff!important}
+body #playWithFriendBtn{background:linear-gradient(180deg,#818cf8,#4f46e5 55%,#312e81)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(199,210,254,.9)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 7px 0 #1e1b4b!important;color:#fff!important}
+body #createInviteBtn{background:linear-gradient(180deg,#ffd76a,#f5a623 55%,#e07b00)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(255,240,200,.95)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 7px 0 #92400e!important;color:#fff!important}
+body #joinFriendBtn,body #joinRoomBtn{background:linear-gradient(180deg,#4fc3ff,#1e88e5 55%,#0d5cb6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(200,235,255,.95)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 7px 0 #0c4a6e!important;color:#fff!important}
+
+/* ---------- Panels/popups: deep purple chunky, gold title ---------- */
+body #screen-game .canvas-panel,body #screen-game .players-panel,body #screen-game .chat-panel{
+background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 26%),linear-gradient(180deg,#7c3aed,#5b21b6 52%,#3b0a7a)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(221,180,255,.85)!important;border-radius:26px!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -16px 30px rgba(30,5,80,.45),0 8px 0 rgba(30,5,80,.85),0 22px 44px rgba(20,2,50,.5)!important}
+body .panel-title,body.in-game-screen #screen-game .panel-title{
+color:#fde68a!important;font-weight:900!important;text-transform:uppercase!important;letter-spacing:.04em!important;
+text-shadow:0 2px 0 #92400e,0 4px 10px rgba(20,2,50,.55)!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body .home-popup,body .modal-card,body #screen-settings .card,body #playPanel,body>#overlay:not(.hidden){
+background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 30%),linear-gradient(180deg,#6d28c9,#4c1d95 55%,#38126e)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(245,208,254,.9)!important;border-radius:28px!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -16px 30px rgba(30,5,80,.45),0 8px 0 rgba(30,5,80,.9),0 26px 52px rgba(20,2,50,.6)!important;color:#fff!important}
+body .popup-title,body #howtoCard .popup-title,body #recordPanel .popup-title,body #playPanel .popup-title,
+body #screen-settings .card h2,body .modal-card h3,body #overlay h2,body .victory-title{
+color:#fde68a!important;font-weight:900!important;text-shadow:0 3px 0 #92400e,0 6px 14px rgba(20,2,50,.55)!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body #optionsDone,body #saveUsernameBtn{
+background:linear-gradient(180deg,#ff7ad9,#ec4899 55%,#be185d)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(255,214,245,.9)!important;border-radius:20px!important;color:#fff!important;font-weight:900!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 6px 0 #831843!important}
+body #screen-settings input[type="range"]{accent-color:#ec4899!important}
+body input[type="range"]::-webkit-slider-thumb{background:linear-gradient(180deg,#ff7ad9,#ec4899)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 4px 0 #831843!important}
+body input[type="range"]::-moz-range-thumb{background:linear-gradient(180deg,#ff7ad9,#ec4899)!important;border:0!important}
+body #screen-settings input[type="checkbox"]{background:linear-gradient(180deg,#ede9fe,#c4b5fd)!important;border:2px solid rgba(245,208,254,.9)!important}
+body #screen-settings input[type="checkbox"]:checked{background:linear-gradient(180deg,#ff7ad9,#ec4899)!important}
+body #screen-settings #settingsNameInput,body .modal-card input[type="text"],body .modal-card input:not([type]){
+background:linear-gradient(180deg,#ede9fe,#ddd6fe)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+color:#2a0a5e!important;border:2px solid rgba(245,208,254,.9)!important;border-radius:16px!important}
+body #screen-settings #settingsNameInput::placeholder,body .modal-card input::placeholder{color:rgba(76,29,149,.6)!important}
+
+/* ---------- LOBBY photo order desktop: Settings left, Players centre, Chat right ---------- */
+@media(min-width:1024px){
+body.in-lobby #screen-game .game-grid{grid-template-columns:minmax(300px,1fr) minmax(340px,1.15fr) minmax(300px,1fr)!important;
+grid-template-areas:"settings players chat"!important}
+body.in-lobby #screen-game .canvas-panel{display:contents!important}
+body.in-lobby #lobbyPanel{grid-area:settings!important}
+body.in-lobby #joiningPanel{grid-area:settings!important}
+body.in-lobby #screen-game .players-panel{grid-area:players!important}
+body.in-lobby #screen-game .chat-panel{grid-area:chat!important}
+body.in-lobby #lobbyPanel{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 26%),linear-gradient(180deg,#7c3aed,#5b21b6 52%,#3b0a7a)!important;
+border:3px solid rgba(221,180,255,.85)!important;border-radius:26px!important;padding:16px!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -16px 30px rgba(30,5,80,.45),0 8px 0 rgba(30,5,80,.85),0 22px 44px rgba(20,2,50,.5)!important;
+overflow-y:auto!important;min-height:0!important}
+body.in-lobby .lobby-actions{position:fixed!important;right:22px!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:60!important;
+display:flex!important;flex-direction:column-reverse!important;align-items:flex-end!important;gap:6px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body.in-lobby #startGameBtn{width:min(380px,34vw)!important;min-height:74px!important;font-size:clamp(24px,2.6vw,38px)!important}
+body.in-lobby #lobbyStatus{background:rgba(20,5,55,.88)!important;color:#fff!important;border-radius:999px!important;padding:7px 18px!important;font-weight:800!important}
+body.in-lobby #backBtn{position:fixed!important;left:22px!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;top:auto!important;z-index:60!important;
+min-height:60px!important;padding:12px 30px!important;font-size:22px!important}
+body.in-lobby #backBtn::after{content:" to Home"!important}
+body.in-lobby main{padding-bottom:104px!important}
+}
+/* Lobby: WAITING banner/timer photo me nahi, gold CREATE ROOM LOBBY title upar */
+body.in-lobby .timer-box,body.in-lobby .round-box,body.in-lobby .hint-box{display:none!important}
+body.in-lobby .game-top{justify-content:center!important}
+body.in-lobby .game-top::before{content:"CREATE ROOM LOBBY"!important;display:block!important;text-align:center!important;
+font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;font-size:clamp(30px,4.6vw,58px)!important;line-height:1.02!important;letter-spacing:.01em!important;
+color:#ffd76a!important;text-shadow:0 3px 0 #b45309,0 6px 0 rgba(120,53,15,.65),0 12px 26px rgba(20,2,50,.6)!important}
+body.in-lobby .room-box{display:none!important}
+body #lobbyPanel .lobby-head h2{color:#fde68a!important;text-transform:uppercase!important;text-shadow:0 3px 0 #92400e!important}
+body #lobbyPanel .lobby-head h2::before{content:"★ "!important}
+body #lobbyPanel .set-label{color:#fff!important;font-weight:900!important;text-shadow:0 2px 0 rgba(42,10,94,.7)!important}
+body #lobbyPanel .glass-select-btn,body #lobbyPanel input,body #lobbyPanel textarea{
+background:linear-gradient(180deg,#ddd6fe,#b7a6f5)!important;color:#2a0a5e!important;font-weight:800!important;
+border:2px solid rgba(245,208,254,.9)!important;border-radius:14px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 rgba(42,10,94,.6)!important}
+body .glass-select-menu{background:linear-gradient(180deg,#6d28c9,#4c1d95)!important;border:3px solid rgba(245,208,254,.9)!important;border-radius:16px!important;color:#fff!important}
+body #inviteCodeBtn{background:linear-gradient(180deg,#fde68a,#f59e0b 55%,#d97706)!important;color:#3a2400!important;font-weight:900!important;
+border:3px solid rgba(255,240,200,.95)!important;border-radius:16px!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 5px 0 #92400e!important}
+body #copyInviteBtn,body #copyRoomLinkBtn,body #inviteCopyLinkBtn,body #inviteCopyCodeBtn{
+background:linear-gradient(180deg,#e879f9,#c026d3 55%,#86198f)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(250,208,255,.95)!important;border-radius:18px!important;color:#fff!important;font-weight:900!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 6px 0 #701a75,0 14px 28px rgba(20,2,50,.45)!important}
+body #startGameBtn,body.in-lobby #lobbyPanel #startGameBtn{
+background:linear-gradient(180deg,#fef08a,#facc15 45%,#f59e0b 75%,#d97706)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+color:#fff!important;text-transform:uppercase!important;font-weight:900!important;letter-spacing:.03em!important;
+border:3px solid rgba(255,247,214,.95)!important;border-radius:22px!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.8),0 7px 0 #92400e,0 16px 30px rgba(20,2,50,.45)!important;
+text-shadow:0 2px 0 rgba(146,64,14,.7)!important}
+body #startGameBtn:disabled,body.in-lobby #lobbyPanel #startGameBtn:disabled{
+background:linear-gradient(180deg,#fde68a,#fbbf24 55%,#d97706)!important;color:#fff!important;opacity:.92!important}
+body #backBtn{background:linear-gradient(180deg,#7c5cf0,#5b3df0 55%,#3b25b8)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(199,190,255,.95)!important;border-radius:20px!important;color:#fff!important;font-weight:900!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 6px 0 #24126e,0 14px 28px rgba(20,2,50,.45)!important}
+
+/* ---------- Players / Chat photo style ---------- */
+body .player-row{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05)),linear-gradient(180deg,#6d28c9,#4c1d95)!important;
+border:2px solid rgba(221,180,255,.8)!important;border-radius:18px!important;
+box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 0 rgba(30,5,80,.8)!important;color:#fff!important}
+body .player-row .p-score{color:#fde047!important;font-weight:900!important;text-shadow:0 2px 0 rgba(146,64,14,.65)!important}
+body .chat-box .msg{background:linear-gradient(180deg,#ede9fe,#ddd6fe)!important;color:#2a0a5e!important;border-radius:16px!important;
+box-shadow:0 3px 0 rgba(42,10,94,.55)!important;font-weight:700!important}
+body .chat-box .msg.system{background:rgba(20,5,55,.55)!important;color:#e9d5ff!important}
+body .chat-box .msg.correct{background:linear-gradient(180deg,#bbf7d0,#4ade80)!important;color:#052e16!important}
+
+/* ---------- DRAWING photo: gold TIME pill, gold canvas frame, tool rang, pink SEND ---------- */
+body.in-game-screen:not(.in-lobby) #screen-game .timer-box{
+display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;
+background:linear-gradient(180deg,#7c3aed,#4c1d95 60%,#38126e)!important;
+border:3px solid rgba(245,208,254,.95)!important;border-radius:999px!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 6px 0 rgba(30,5,80,.9),0 16px 32px rgba(20,2,50,.5)!important;
+padding:6px 28px!important;color:#fff!important}
+body.in-game-screen:not(.in-lobby) #screen-game .timer-box::before{
+content:"TIME"!important;display:block!important;font-size:11px!important;font-weight:900!important;letter-spacing:.16em!important;color:#fff!important}
+body.in-game-screen #screen-game .timer-box strong,body #timerText{
+color:#ffd76a!important;font-size:clamp(26px,3.4vw,42px)!important;font-weight:900!important;line-height:1!important;
+text-shadow:0 3px 0 #92400e,0 6px 14px rgba(20,2,50,.55)!important}
+body.in-game-screen #screen-game .round-box{color:#fff!important;font-weight:800!important;text-shadow:0 2px 0 rgba(42,10,94,.7)!important}
+body .canvas-wrap{border:4px solid #f5b921!important;border-radius:24px!important;
+box-shadow:inset 0 0 0 3px rgba(255,240,200,.85),0 8px 0 rgba(30,5,80,.85),0 22px 44px rgba(20,2,50,.5)!important;background:#fffdf4!important}
+body #board{background:#fffdf4!important;border-radius:18px!important}
+body .hint-box{background:linear-gradient(180deg,#4c1d95,#2a0a5e)!important;border:3px solid rgba(221,180,255,.9)!important;border-radius:20px!important;
+box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 5px 0 rgba(30,5,80,.85)!important}
+body .hint-text{color:#fde68a!important;font-weight:900!important}
+body #toolbar{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%),linear-gradient(180deg,#6d28c9,#431a8f)!important;
+border:3px solid rgba(221,180,255,.8)!important;border-radius:24px!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 rgba(30,5,80,.85)!important}
+body .palette::before,body .tools-row::before{color:#fff!important;font-weight:900!important;letter-spacing:.12em!important;text-shadow:0 2px 0 #4c1d95!important}
+body .swatch{border-radius:50%!important;border:3px solid rgba(255,255,255,.85)!important;
+box-shadow:inset 0 3px 5px rgba(255,255,255,.65),inset 0 -4px 7px rgba(0,0,0,.35),0 4px 0 rgba(30,5,80,.7)!important}
+body #screen-game #toolbar .tools-row .tool-btn{
+background:linear-gradient(180deg,#6366f1,#4338ca 55%,#312e81)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(199,210,254,.9)!important;border-radius:16px!important;color:#fff!important;font-weight:900!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 #1e1b4b!important}
+body #screen-game #toolbar .tools-row .tool-btn[data-tool="brush"]{
+background:linear-gradient(180deg,#c084fc,#9333ea 55%,#6d28c9)!important;border-color:rgba(245,208,254,.95)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 5px 0 #4c1d95!important}
+body #screen-game #toolbar .tools-row #undoBtn,body #screen-game #toolbar .tools-row #redoBtn{
+background:linear-gradient(180deg,#fb7185,#e11d48 55%,#9f1239)!important;border-color:rgba(255,205,220,.95)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 5px 0 #881337!important}
+body #screen-game #toolbar .tools-row .tool-btn.active{
+box-shadow:inset 0 0 0 3px #fde68a,inset 0 3px 0 rgba(255,255,255,.6),0 5px 0 rgba(30,5,80,.9)!important}
+body .brush-row .tool-label{color:#fff!important;font-weight:900!important;text-transform:uppercase!important;letter-spacing:.06em!important;text-shadow:0 2px 0 #4c1d95!important}
+body .brush-dot{background:radial-gradient(circle at 35% 30%,#fff,#ddd6fe 55%,#a78bfa)!important;border:3px solid rgba(245,208,254,.95)!important;
+box-shadow:0 4px 0 rgba(30,5,80,.7)!important}
+body .rate-box button{background:linear-gradient(180deg,#4ade80,#16a34a 55%,#166534)!important;border:3px solid rgba(200,255,220,.95)!important;
+border-radius:999px!important;color:#fff!important;font-weight:900!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 5px 0 #14532d!important}
+body #screen-game #rateDownBtn{background:linear-gradient(180deg,#fb7185,#e11d48 55%,#9f1239)!important;border-color:rgba(255,205,220,.95)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 5px 0 #881337!important}
+body .word-choices button{background:linear-gradient(180deg,#c084fc,#9333ea 55%,#6d28c9)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(245,208,254,.95)!important;border-radius:20px!important;color:#fff!important;font-weight:900!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 6px 0 #4c1d95!important}
+body #overlay .victory-actions #victoryAgainBtn{background:linear-gradient(180deg,#fef08a,#f59e0b 55%,#d97706)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(255,240,200,.95)!important;color:#fff!important;font-weight:900!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 6px 0 #92400e!important}
+body #overlay .victory-actions #victoryHomeBtn{background:linear-gradient(180deg,#4fc3ff,#0284c7 55%,#075985)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(200,235,255,.95)!important;color:#fff!important;font-weight:900!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 6px 0 #0c4a6e!important}
+body .podium-block,body .podium-step{background:linear-gradient(180deg,#a855f7,#6d28c9 60%,#4c1d95)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(245,208,254,.9)!important;color:#fff!important}
+body .secret-word-banner{background:linear-gradient(180deg,#4c1d95,#2a0a5e)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid #f5b921!important;color:#fde68a!important;font-weight:900!important;border-radius:18px!important}
+
+/* Guess bar photo: dark purple bar + pink SEND (lobby me sirf Send message) */
+body.in-game-screen #screen-game .chat-panel .guess-form{
+background:linear-gradient(180deg,#5b21b6,#38126e 60%,#2a0a5e)!important;
+border:3px solid rgba(221,180,255,.9)!important;border-radius:22px!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 rgba(30,5,80,.9)!important;padding:8px!important}
+body.in-game-screen #screen-game .chat-panel .guess-form::before{
+content:"GUESS THE WORD:"!important;color:#fff!important;font-weight:900!important;letter-spacing:.03em!important;text-shadow:0 2px 0 #2a0a5e!important}
+body.in-game-screen #screen-game .chat-panel .guess-form input{
+background:linear-gradient(180deg,#4c1d95,#38126e)!important;color:#fff!important;
+border:2px solid rgba(221,180,255,.75)!important;border-radius:16px!important;font-weight:700!important}
+body.in-game-screen #screen-game .chat-panel .guess-form input::placeholder{color:rgba(233,213,255,.75)!important}
+body.in-game-screen #screen-game .chat-panel .guess-form button[type="submit"]{
+background:linear-gradient(180deg,#ff7ad9,#ec4899 55%,#be185d)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(255,214,245,.95)!important;border-radius:18px!important;color:#fff!important;font-weight:900!important;
+text-transform:uppercase!important;letter-spacing:.04em!important;min-width:104px!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 6px 0 #831843!important}
+body.in-game-screen #screen-game .chat-panel .guess-form button[type="submit"]::before{content:"➤ "!important}
+body.in-lobby #screen-game .chat-panel .guess-form::before{content:none!important;display:none!important}
+body.in-lobby #screen-game .chat-panel .guess-form input{
+background:linear-gradient(180deg,#ede9fe,#ddd6fe)!important;color:#2a0a5e!important}
+body.in-lobby #screen-game .chat-panel .guess-form input::placeholder{color:rgba(76,29,149,.6)!important}
+@media(max-width:700px){
+body.in-game-screen #screen-game .chat-panel .guess-form::before{display:none!important}
+body.in-game-screen #screen-game .chat-panel .guess-form button[type="submit"]{min-width:84px!important}
+body.in-lobby .game-top::before{font-size:clamp(24px,7.5vw,34px)!important}
+}

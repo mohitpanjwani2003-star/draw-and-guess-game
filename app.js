@@ -6084,7 +6084,7 @@ function renderState(s){
   $('copyRoomLinkBtn').classList.toggle('hidden',inLobby||!roomConfirmed); /* BUILD 240 duplicate Copy link */
   $('canvasWrap').classList.toggle('hidden',s.phase==='lobby');
   $('toolbar').classList.toggle('hidden',!(!isMirrorTab&&s.phase==='drawing'&&s.drawerId===myId));
-  {const _gi=$('guessInput');if(_gi)_gi.placeholder=(s.phase==='drawing'&&s.drawerId===myId&&!isMirrorTab)?'You are drawing…':'Guess…'} /* BUILD 447 drawer ko guess ka jhootha invite nahi; 6789 ke liye input khula */
+  {const _gi=$('guessInput');if(_gi)_gi.placeholder=s.phase==='lobby'?'Send message…':((s.phase==='drawing'&&s.drawerId===myId&&!isMirrorTab)?'You are drawing…':'Type your guess…')} /* BUILD 447 drawer ko guess ka jhootha invite nahi; 6789 ke liye input khula */
   document.querySelector('.rate-box').style.display=(!isMirrorTab&&s.phase==='drawing'&&s.drawerId!==myId)?'':'none'; /* BUILD481 mirror false-success rate */
   {const _tk2=s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0);if((s.phase==='choosing'||s.phase==='drawing')&&s.drawerId===myId&&renderState._toolKey!==_tk2){renderState._toolKey=_tk2;if(typeof tool!=='undefined'&&tool!=='brush'){tool='brush';document.querySelectorAll('[data-tool]').forEach(x=>{const _on=x.dataset.tool==='brush';x.classList.toggle('active',_on);x.setAttribute('aria-pressed',String(_on))})}}} /* BUILD 338 pichhle turn ka fill/eraser naye turn ki pehli tap flood na kare */
   if(renderState._rateKey!==s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0)){renderState._rateKey=s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0);ratedThisTurn=null;paintRateBtns()} /* BUILD 338 disconnect me turn miss + wahi drawer dobara = purana like atka rehta tha */
