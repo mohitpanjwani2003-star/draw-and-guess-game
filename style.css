@@ -14963,3 +14963,179 @@ html body #screen-home .hs-play{left:26.5%!important;width:47%!important}
 html body #screen-home .hs-how{left:7.7%!important;width:28.2%!important}
 html body #screen-home .hs-record{left:37.8%!important;width:24.4%!important}
 html body #screen-home .hs-options{left:64.1%!important;width:28.2%!important}}
+
+/* BUILD841 Mohit design3 Tube & Brush Workshop: 4 glass (Play/How/
+   Record/Options) lakdi hata, Paint World home theme. Cream card,
+   upar asli 3D paint-tube drip banner (har popup apna rang), brush-
+   stroke button, laal glossy X. Home/logic untouched. Sab device:
+   width min(92vw,430px), height screen ke andar scroll, kuch cut nahi. */
+html body #playPanel,html body #howtoCard,html body #recordPanel,
+html body #screen-settings .card{
+--pw:min(92vw,430px);
+width:var(--pw)!important;max-width:var(--pw)!important;box-sizing:border-box!important;
+max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+background-color:#fff6e8!important;background-repeat:no-repeat!important;
+background-position:top center!important;background-size:100% auto!important;
+border:0!important;border-radius:30px!important;color:#333!important;
+padding:calc(var(--pw)*.235) clamp(16px,5vw,26px) clamp(18px,5vw,26px)!important;
+box-shadow:0 12px 0 rgba(90,50,20,.18),0 30px 60px rgba(20,60,110,.45),
+inset 0 0 0 3px rgba(255,255,255,.8)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #playPanel{background-image:url("assets/paintpop3-banner-pink-841.webp")!important}
+html body #howtoCard{background-image:url("assets/paintpop3-banner-teal-841.webp")!important}
+html body #recordPanel{background-image:url("assets/paintpop3-banner-purple-841.webp")!important}
+html body #screen-settings .card{background-image:url("assets/paintpop3-banner-orange-841.webp")!important}
+/* title paint splash par safed */
+html body #playPanel .popup-title,html body #howtoCard .popup-title,
+html body #recordPanel .popup-title,html body #screen-settings .card h2{
+display:block!important;width:fit-content!important;max-width:88%!important;
+margin:0 auto 16px!important;padding:8px 30px 12px!important;text-align:center!important;
+color:#fff!important;font-family:Fredoka,Nunito,sans-serif!important;
+font-size:clamp(28px,8vw,40px)!important;line-height:1.05!important;
+text-shadow:0 3px 0 rgba(0,0,0,.22)!important;
+border-radius:46% 54% 52% 48%/62% 48% 52% 38%!important;
+box-shadow:inset 0 4px 8px rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.18),
+0 8px 16px rgba(20,60,110,.25)!important}
+html body #playPanel .popup-title{background:linear-gradient(180deg,#ff7eb0,#f72585)!important}
+html body #howtoCard .popup-title{background:linear-gradient(180deg,#37c8e8,#0798c4)!important}
+html body #recordPanel .popup-title{background:linear-gradient(180deg,#a55eea,#7b2ff7)!important}
+html body #screen-settings .card h2{background:linear-gradient(180deg,#ffb02e,#ff7a1a)!important}
+html body #playPanel .play-panel-head{padding:0!important;justify-content:center!important}
+/* laal glossy X design jaisa, banner ke andar */
+html body #playPanel #playPanelClose,html body #howtoCard #howtoClose,
+html body #recordPanel #recordClose,html body #screen-settings .card #optionsClose{
+position:absolute!important;top:14px!important;right:14px!important;
+width:44px!important;height:44px!important;margin:0!important;z-index:9!important;
+background:radial-gradient(circle at 32% 28%,#ff9a9a,#f43f4e 55%,#c81e2b)!important;
+border:3px solid #fff!important;border-radius:50%!important;color:#fff!important;
+font-size:24px!important;font-weight:900!important;line-height:1!important;
+box-shadow:0 5px 0 rgba(140,20,30,.55),0 10px 18px rgba(20,60,110,.35),
+inset 0 3px 6px rgba(255,255,255,.7)!important;text-shadow:0 2px 0 rgba(0,0,0,.25)!important}
+html body #playPanel .play-back-arrow{
+background:radial-gradient(circle at 32% 28%,#ffe29a,#ffb02e 55%,#f5821f)!important;
+border:3px solid #fff!important;border-radius:50%!important;color:#fff!important;
+width:44px!important;height:44px!important;box-shadow:0 5px 0 rgba(160,90,10,.5)!important}
+/* brush-stroke button */
+html body #playPanel .menu-btn.play-option{
+width:100%!important;min-height:66px!important;margin:0 0 14px!important;
+padding:14px 22px!important;border:0!important;color:#fff!important;
+font-family:Fredoka,Nunito,sans-serif!important;font-size:clamp(20px,6vw,26px)!important;
+font-weight:700!important;text-align:center!important;
+border-radius:48% 52% 50% 50%/58% 46% 54% 42%!important;
+text-shadow:0 2px 0 rgba(0,0,0,.25)!important;
+box-shadow:inset 0 5px 9px rgba(255,255,255,.55),inset 0 -8px 12px rgba(0,0,0,.18),
+0 9px 18px rgba(20,60,110,.28)!important}
+html body #playPanel #quickMatchBtn{background:linear-gradient(100deg,#ffc400,#ff9f1a)!important}
+html body #playPanel #playWithFriendBtn{background:linear-gradient(100deg,#c86bfa,#8e2de2)!important}
+html body #playPanel #createInviteBtn{background:linear-gradient(100deg,#37c8e8,#0798c4)!important}
+html body #playPanel #joinFriendBtn{background:linear-gradient(100deg,#ff7eb0,#f72585)!important}
+html body #playPanel .menu-btn.play-option small{display:block!important;color:#fff!important;
+font-size:13px!important;font-weight:700!important;text-shadow:0 1px 0 rgba(0,0,0,.25)!important}
+html body #playPanel .join-box{background:#fff!important;border:3px solid #ffd9a8!important;
+border-radius:22px!important;padding:16px!important;color:#333!important}
+html body #playPanel .join-label{color:#333!important;text-shadow:none!important}
+html body #playPanel #joinCodeInput{background:#fff6e8!important;border:3px solid #ffb02e!important;
+border-radius:16px!important;color:#333!important;min-width:0!important}
+html body #playPanel #joinRoomBtn,html body #howtoCard .small-btn{
+background:linear-gradient(180deg,#b8e62e,#7ac70c)!important;border:0!important;
+border-radius:999px!important;color:#fff!important;font-weight:800!important;
+box-shadow:inset 0 4px 7px rgba(255,255,255,.6),0 6px 0 rgba(90,140,10,.5)!important;
+text-shadow:0 2px 0 rgba(0,0,0,.2)!important}
+html body #playPanel .status{color:#7a5a33!important;text-shadow:none!important}
+/* How: cream kataar, rang-birange splat number */
+html body #howtoCard ol{list-style:none!important;counter-reset:how!important;
+padding:0!important;margin:0 0 16px!important;display:flex!important;
+flex-direction:column!important;gap:12px!important}
+html body #howtoCard ol li{counter-increment:how!important;position:relative!important;
+background:#fff!important;background-image:none!important;border:0!important;
+border-radius:20px!important;color:#333!important;font-weight:700!important;
+font-size:clamp(15px,4.4vw,18px)!important;line-height:1.35!important;
+padding:16px 18px 16px 58px!important;text-align:left!important;
+box-shadow:0 6px 14px rgba(180,120,60,.22),inset 0 0 0 2px #ffe3c2!important}
+html body #howtoCard ol li::before{content:counter(how)!important;position:absolute!important;
+left:14px!important;top:50%!important;transform:translateY(-50%) rotate(-8deg)!important;
+width:32px!important;height:32px!important;display:grid!important;place-items:center!important;
+color:#fff!important;font-weight:900!important;font-size:17px!important;
+border-radius:46% 54% 52% 48%/58% 46% 54% 42%!important;text-shadow:0 2px 0 rgba(0,0,0,.25)!important}
+html body #howtoCard ol li:nth-child(1)::before{background:#0798c4!important}
+html body #howtoCard ol li:nth-child(2)::before{background:#ff9f1a!important}
+html body #howtoCard ol li:nth-child(3)::before{background:#35c759!important}
+html body #howtoCard ol li:nth-child(4)::before{background:#f72585!important}
+html body #howtoCard .small-btn{display:block!important;margin:0 auto!important;
+min-height:52px!important;padding:12px 34px!important;font-size:18px!important}
+/* Record: baingani brush kataar */
+html body #recordPanel .record-name{color:#333!important;text-align:center!important;
+font-weight:900!important;font-size:20px!important;text-shadow:none!important;margin:0 0 14px!important}
+html body #recordPanel .record-rows{display:flex!important;flex-direction:column!important;
+gap:12px!important;margin:0!important}
+html body #recordPanel .record-row{display:flex!important;align-items:center!important;
+justify-content:space-between!important;gap:12px!important;
+background:linear-gradient(100deg,#a55eea,#7b2ff7)!important;background-image:linear-gradient(100deg,#a55eea,#7b2ff7)!important;
+border:0!important;color:#fff!important;font-weight:800!important;
+font-size:clamp(15px,4.6vw,19px)!important;padding:16px 24px!important;
+border-radius:48% 52% 50% 50%/58% 46% 54% 42%!important;
+box-shadow:inset 0 5px 9px rgba(255,255,255,.45),inset 0 -8px 12px rgba(0,0,0,.18),
+0 8px 16px rgba(90,40,160,.3)!important;text-shadow:0 2px 0 rgba(0,0,0,.22)!important}
+html body #recordPanel .record-row strong{color:#fff!important;font-size:22px!important}
+/* Options: avatar, naam, Random/Photo, slider, Done hara */
+html body #screen-settings .card label{color:#333!important;text-shadow:none!important;
+font-weight:800!important}
+html body #screen-settings .card>label:nth-of-type(1){display:block!important;text-align:center!important}
+html body #screen-settings .card #settingsNameInput{width:82%!important;display:block!important;
+margin:8px auto 4px!important;min-height:56px!important;text-align:center!important;
+background:#fff!important;border:3px solid #ffb02e!important;border-radius:999px!important;
+color:#333!important;font-size:22px!important;font-weight:900!important;padding:10px 22px!important;
+box-shadow:inset 0 3px 8px rgba(180,120,60,.2)!important}
+html body #screen-settings .card .avatar-box{margin:10px 0!important}
+html body #screen-settings .card #avatarPreview2{position:relative!important;
+width:118px!important;height:118px!important;margin:0 auto!important;overflow:hidden!important;
+border:5px solid #fff!important;border-radius:50%!important;
+box-shadow:0 0 0 4px #ffb02e,0 12px 24px rgba(180,120,60,.35)!important}
+html body #screen-settings .card #avatarPreview2::after{content:none!important;display:none!important}
+html body #screen-settings .card .avatar-controls{display:flex!important;gap:12px!important;
+justify-content:center!important;padding:0!important;margin-top:12px!important}
+html body #screen-settings .card #avatarRandom2,
+html body #screen-settings .card #optionsPhotoBtn{flex:1 1 0!important;min-height:52px!important;
+border:0!important;border-radius:999px!important;color:#fff!important;font-weight:900!important;
+font-size:18px!important;text-shadow:0 2px 0 rgba(0,0,0,.22)!important;
+box-shadow:inset 0 4px 8px rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.16),
+0 7px 14px rgba(20,60,110,.25)!important}
+html body #screen-settings .card #avatarRandom2{background:linear-gradient(180deg,#ffb02e,#ff7a1a)!important;background-image:linear-gradient(180deg,#ffb02e,#ff7a1a)!important}
+html body #screen-settings .card #optionsPhotoBtn{background:linear-gradient(180deg,#2ec4b6,#0798a8)!important;background-image:linear-gradient(180deg,#2ec4b6,#0798a8)!important}
+html body #screen-settings .card>label:nth-of-type(2),
+html body #screen-settings .card>label:nth-of-type(3){display:flex!important;
+align-items:center!important;gap:12px!important;margin:12px 0!important;padding:12px 18px!important;
+background:#fff!important;background-image:none!important;border:0!important;border-radius:999px!important;
+box-shadow:inset 0 0 0 2px #ffe3c2,0 5px 12px rgba(180,120,60,.18)!important;white-space:nowrap!important}
+html body #screen-settings .card #musicInput,html body #screen-settings .card #volumeInput{
+flex:1 1 auto!important;width:auto!important;min-width:0!important;margin:0!important;
+accent-color:#ff7a1a!important}
+html body #screen-settings .card .check-pair{display:flex!important;flex-direction:column!important;
+gap:10px!important;width:100%!important;margin:12px 0!important;padding:0!important}
+html body #screen-settings .card .check-row{display:flex!important;align-items:center!important;
+justify-content:space-between!important;width:100%!important;box-sizing:border-box!important;
+background:#fff!important;border-radius:999px!important;padding:12px 18px!important;margin:0!important;
+color:#333!important;font-size:18px!important;font-weight:800!important;
+box-shadow:inset 0 0 0 2px #ffe3c2,0 5px 12px rgba(180,120,60,.18)!important}
+html body #screen-settings .card .check-row input{width:26px!important;height:26px!important;
+accent-color:#ff7a1a!important}
+html body #screen-settings .card #optionsDone{width:100%!important;min-height:64px!important;
+margin-top:8px!important;background:linear-gradient(180deg,#b8e62e,#7ac70c)!important;
+background-image:linear-gradient(180deg,#b8e62e,#7ac70c)!important;border:0!important;
+border-radius:999px!important;color:#fff!important;font-size:26px!important;font-weight:900!important;
+text-shadow:0 2px 0 rgba(0,0,0,.2)!important;
+box-shadow:inset 0 5px 9px rgba(255,255,255,.6),inset 0 -8px 12px rgba(0,0,0,.14),
+0 8px 0 rgba(90,140,10,.45),0 14px 24px rgba(20,60,110,.25)!important}
+/* chhoti height / landscape: banner chhota, sab andar scroll */
+@media(max-height:620px){
+html body #playPanel,html body #howtoCard,html body #recordPanel,
+html body #screen-settings .card{padding-top:calc(var(--pw)*.17)!important}
+html body #playPanel .popup-title,html body #howtoCard .popup-title,
+html body #recordPanel .popup-title,html body #screen-settings .card h2{
+font-size:26px!important;margin-bottom:10px!important;padding:6px 24px 9px!important}
+html body #playPanel .menu-btn.play-option{min-height:54px!important;margin-bottom:10px!important}}
+@media(max-width:340px){
+html body #playPanel,html body #howtoCard,html body #recordPanel,
+html body #screen-settings .card{border-radius:24px!important}
+html body #recordPanel .record-row{padding:14px 18px!important}
+html body #howtoCard ol li{padding-left:52px!important}}
