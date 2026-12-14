@@ -13551,3 +13551,137 @@ top:calc(48px + env(safe-area-inset-top))!important}}
 
 /* BUILD810 glass wapas: photo hotspot band */
 .home-photo-hotspot{display:none!important}
+
+/* ===== BUILD811 Sheet design live: journal Halka Glass + ek aurora background =====
+   Mohit approved sheet 14 Dec 13:05. Technique naam ke saath:
+   Tailwind mobile-first (pehle phone, phir min-width desktop),
+   Open Props clamp() fluid size, Container Query panel,
+   Konva stage-scale soch canvas (design 800x600, container me scale),
+   Excalidraw toolbar (ek line tools, phone par compact),
+   Screenfull fullscreen button. Logic untouched, sirf dikhne wala hissa. */
+:root{--ink:#f4f7fb;--muted:rgba(235,242,250,.72);--accent:#0a84ff;--green:#30d158;
+--red:#ff453a;--gold:#ffd60a;--pink:#ff375f;--teal:#64d2ff;
+--glass:rgba(18,24,38,.46);--glass-strong:rgba(14,19,31,.72);
+--field:rgba(255,255,255,.08);--border:rgba(255,255,255,.16);--radius:20px}
+html{color-scheme:dark}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;
+color:var(--ink)!important;-webkit-font-smoothing:antialiased;
+background:radial-gradient(120% 55% at 18% -8%,rgba(64,224,208,.42),transparent 55%),radial-gradient(105% 60% at 82% 2%,rgba(10,132,255,.48),transparent 58%),radial-gradient(90% 55% at 55% 28%,rgba(94,92,230,.38),transparent 62%),radial-gradient(80% 45% at 50% 118%,rgba(48,209,88,.20),transparent 60%),linear-gradient(168deg,#0b1830,#0a1424 52%,#060d1a)!important;
+background-attachment:fixed!important}
+body.on-home{background:radial-gradient(120% 55% at 18% -8%,rgba(64,224,208,.42),transparent 55%),radial-gradient(105% 60% at 82% 2%,rgba(10,132,255,.48),transparent 58%),radial-gradient(90% 55% at 55% 28%,rgba(94,92,230,.38),transparent 62%),radial-gradient(80% 45% at 50% 118%,rgba(48,209,88,.20),transparent 60%),linear-gradient(168deg,#0b1830,#0a1424 52%,#060d1a)!important;background-attachment:fixed!important}
+/* ek hi background: purani photo/doodle patti har jagah band */
+.bg,.doodle-field,.home-art,.scene-art,.glass-decor{display:none!important}
+h1,h2,h3,.logo,.panel-title,.big-btn,.menu-btn,.word-choices button,.game-title{
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif!important;letter-spacing:-.01em}
+/* journal glass: ek layer, blur22 saturate160, light border, top highlight */
+.glass,.card,.topnav,.menu-drawer,.modal-card,.home-popup,.play-panel,
+#screen-game .game-top,#screen-game .players-panel,#screen-game .canvas-panel,#screen-game .chat-panel,
+#screen-settings .card,.toast,.profile-chip,.site-links{
+background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%),var(--glass)!important;
+border:1px solid var(--border)!important;border-radius:var(--radius)!important;
+box-shadow:0 18px 50px rgba(2,6,18,.45),inset 0 1px 0 rgba(255,255,255,.10)!important;
+-webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important}
+.modal-card,.home-popup,.play-panel,.menu-drawer,#screen-settings .card{
+background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%),var(--glass-strong)!important;border-radius:26px!important}
+body:has(.home-popup:not(.hidden))::before,body:has(.overlay:not(.hidden))::before,.modal:not(.hidden){
+background:rgba(4,10,22,.45)!important;
+-webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important}
+/* HOME sheet jaisa: asli glass card, asli button, photo-baked nahi */
+#screen-home:not(.hidden){position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;
+justify-content:center!important;padding:clamp(12px,3vw,28px)!important;overflow-y:auto!important}
+#screen-home .card.hero{display:flex!important;width:min(92vw,440px)!important;max-height:calc(100dvh - 90px)!important;
+overflow-y:auto!important;padding:clamp(20px,5vw,32px)!important}
+.menu-content,.menu-buttons{width:100%!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+.home-topbar{display:flex!important;justify-content:flex-start!important}
+#screen-home .profile-chip{position:static!important;background:var(--field)!important;border:1px solid var(--border)!important;
+border-radius:999px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;min-height:44px!important}
+.home-logo{text-align:center!important}
+.game-title{font-size:clamp(40px,11vw,62px)!important;font-weight:800!important;line-height:1.08!important;margin:6px 0 2px!important;color:var(--ink)!important}
+.game-title .t-guess{color:var(--accent)!important}.game-title .t-amp{color:var(--muted)!important}
+.home-spacer{display:none!important}
+.menu-btn.play{background:linear-gradient(180deg,#3d9bff,#0a6cff)!important;border:1px solid rgba(255,255,255,.18)!important;
+border-radius:999px!important;min-height:clamp(58px,15vw,68px)!important;font-size:clamp(21px,6vw,26px)!important;
+font-weight:800!important;letter-spacing:.06em!important;color:#fff!important;margin:4px 0!important;
+box-shadow:0 14px 34px rgba(2,6,18,.35),inset 0 1px 0 rgba(255,255,255,.28)!important}
+.home-dock{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important;
+background:transparent!important;border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important}
+.dock-btn{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;
+min-height:54px!important;padding:12px 20px!important;border-radius:999px!important;text-align:left!important;
+background:var(--field)!important;border:1px solid var(--border)!important;color:var(--ink)!important;
+font-weight:600!important;font-size:16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important}
+.site-links{border-radius:999px!important;font-size:12px!important}
+.site-links a{color:var(--muted)!important}
+/* button sheet style */
+.big-btn,.menu-btn{border-radius:999px!important;font-weight:700!important}
+.big-btn.blue,.menu-btn.green{background:linear-gradient(180deg,#3d9bff,#0a6cff)!important;color:#fff!important}
+.big-btn.green,#startGameBtn{background:linear-gradient(180deg,#4be07a,#1db954)!important;color:#fff!important}
+.big-btn.danger-btn{background:rgba(255,69,58,.18)!important;color:#ffb3ad!important}
+.menu-btn.play-option{background:var(--field)!important;border:1px solid var(--border)!important;color:var(--ink)!important;
+text-align:left!important;padding:14px 20px!important;border-radius:20px!important}
+.menu-btn.play-option small{color:var(--muted)!important;font-weight:600!important}
+.small-btn,.pill-btn,.icon-btn,.popup-close,.wood-x,.play-back-arrow{
+background:var(--field)!important;border:1px solid var(--border)!important;color:var(--ink)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important}
+input,select,textarea{background:var(--field)!important;border:1px solid var(--border)!important;
+color:var(--ink)!important;border-radius:14px!important}
+input[type=range]{accent-color:var(--accent)!important}
+.glass-select-btn{background:var(--field)!important;border:1px solid var(--border)!important;border-radius:999px!important;color:var(--ink)!important}
+.glass-select-menu{background:var(--glass-strong)!important;border:1px solid var(--border)!important;border-radius:16px!important}
+.glass-select-option.sel,.glass-select-option:hover{background:rgba(10,132,255,.28)!important}
+/* game screen sheet style */
+.panel-title{font-size:12px!important;font-weight:700!important;letter-spacing:.16em!important;
+text-transform:uppercase!important;color:rgba(235,242,250,.48)!important;text-align:center!important}
+.timer-box{font-weight:800!important}.hint-label{color:rgba(235,242,250,.48)!important;letter-spacing:.16em!important}
+.hint-text{font-weight:800!important;letter-spacing:.18em!important}
+.player-row{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px!important}
+.player-row.guessed{background:rgba(48,209,88,.22)!important;border-color:rgba(48,209,88,.4)!important}
+.p-name{font-weight:650!important}.p-score{color:var(--muted)!important}
+.msg{background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important}
+.msg.correct{background:rgba(48,209,88,.22)!important;border-color:rgba(48,209,88,.4)!important}
+.msg.close{background:rgba(255,214,10,.18)!important}
+canvas#board{background:#fdfdfe!important;border-radius:16px!important;border:1px solid rgba(255,255,255,.5)!important;
+box-shadow:0 18px 44px rgba(2,6,18,.35)!important;aspect-ratio:4/3!important}
+.rate-box button{background:var(--glass-strong)!important;border:1px solid var(--border)!important;border-radius:999px!important;color:var(--ink)!important}
+/* Excalidraw toolbar: ek line tools, gol rang */
+.swatch{border-radius:999px!important;border:2px solid rgba(255,255,255,.55)!important}
+.swatch.sel{border-color:#fff!important;box-shadow:0 0 0 2px var(--accent)!important}
+.tools-row{display:flex!important;flex-wrap:nowrap!important;gap:6px!important}
+.tool-btn{flex:1 1 0!important;width:auto!important;min-width:0!important;min-height:44px!important;
+background:var(--field)!important;border:1px solid var(--border)!important;border-radius:14px!important;
+color:var(--ink)!important;font-weight:600!important;white-space:nowrap!important;overflow:hidden!important}
+.tool-btn.active{outline:2px solid var(--accent)!important;background:rgba(10,132,255,.22)!important}
+.brush-dot{background:var(--field)!important;border:1px solid var(--border)!important;border-radius:999px!important}
+.brush-dot.sel{outline:2px solid var(--accent)!important}
+.current-colour{border-radius:999px!important;border:2px solid rgba(255,255,255,.6)!important}
+/* guess bar sheet: pill + pink SEND, sticky */
+.guess-form{position:sticky!important;bottom:calc(4px + env(safe-area-inset-bottom))!important;
+background:var(--field)!important;border:1px solid var(--border)!important;border-radius:999px!important;padding:4px!important}
+.guess-form input{background:transparent!important;border:0!important}
+.guess-form .small-btn,.guess-form .big-btn{background:linear-gradient(180deg,#ff6482,#ff2d55)!important;
+color:#fff!important;border:0!important;border-radius:999px!important;min-height:44px!important;padding:10px 20px!important;font-weight:800!important}
+/* lobby sheet: settings row, gold/green START */
+.settings-grid label{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px!important}
+.lobby-room-code{background:var(--field)!important;border:1px solid var(--border)!important}
+.record-row{background:var(--field)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px!important}
+/* choose word sheet: rang-birange pill */
+.word-choices button{border-radius:999px!important;color:#fff!important;font-weight:800!important;
+border:1px solid rgba(255,255,255,.18)!important;min-height:54px!important}
+.word-choices button:nth-child(1){background:linear-gradient(180deg,#3d9bff,#0a6cff)!important}
+.word-choices button:nth-child(2){background:linear-gradient(180deg,#7dd8ff,#0a84ff)!important}
+.word-choices button:nth-child(3){background:linear-gradient(180deg,#ff6482,#ff2d55)!important}
+.overlay{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%),var(--glass-strong)!important;
+border:1px solid var(--border)!important;border-radius:26px!important;color:var(--ink)!important}
+/* Container Query: panel chhota ho to andar khud chhota (Container Query Polyfill soch, native @container) */
+#screen-game .players-panel,#screen-game .chat-panel{container-type:inline-size}
+@container (max-width:200px){
+.player-row{gap:5px!important;padding:4px 6px!important;min-height:44px!important}
+.p-avatar{width:30px!important;height:30px!important}.p-name{font-size:12.5px!important}
+.msg{font-size:12.5px!important;padding:5px 7px!important}}
+/* Tailwind mobile-first: phone par Players/Chat barabar 50-50, chipke nahi */
+@media(max-width:700px){
+#screen-game .game-grid{gap:8px!important}
+#screen-game .players-panel,#screen-game .chat-panel{min-width:0!important}}
+@media(min-width:1024px){
+#screen-home .card.hero{width:min(92vw,480px)!important}}
