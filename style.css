@@ -17109,3 +17109,60 @@ text-shadow:0 3px 0 #b45309,0 6px 0 rgba(120,53,15,.65),0 12px 26px rgba(20,2,50
 html body.in-lobby #screen-game .game-grid{
 height:calc(var(--sw)*.42)!important;max-height:calc(var(--sw)*.42)!important}
 }
+
+/* ============================================================
+   BUILD806 canvas asal fix (1365x647 live measure BUILD805:
+   board 226x157, panel 660 wide = sirf 34%). Root: BUILD803
+   stage rules (main width var(--sw), compact toolbar/timer)
+   purane :has(#canvasWrap) px-rules se specificity me haar
+   rahe the — main width:100% (full 1365), timer font/padding
+   px, wrap padding 38px. Isliye stage proportion drawing par
+   lag hi nahi raha tha, board height-bandha chhota raha, aur
+   TIME label pill digits ke upar chadha tha. Fix: wahi stage
+   budget zyada specific selector se, sirf desktop landscape
+   drawing/guessing. Hisaab 1365x647 (sw=970): main 970 centre,
+   panel ~459, grid ~469, toolbar ~125, wrap ~331, board
+   ~400x300 = panel ka ~87%. TIME label ke liye pill me upar
+   jagah, digits poore. Phone/lobby/logic/rang untouched.
+   ============================================================ */
+@media(min-width:701px) and (min-aspect-ratio:1/1){
+html body.in-game-screen:not(.in-lobby):has(#screen-game #canvasWrap:not(.hidden)) header.topnav{
+width:var(--sw)!important;margin-inline:auto!important;box-sizing:border-box!important;
+padding:calc(var(--sw)*.003) calc(var(--sw)*.017)!important}
+html body.in-game-screen:not(.in-lobby):has(#screen-game #canvasWrap:not(.hidden)) main{
+width:var(--sw)!important;margin-inline:auto!important;box-sizing:border-box!important;
+padding:0 calc(var(--sw)*.017) calc(var(--sw)*.070)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .game-top{
+padding:calc(var(--sw)*.006) 0 0!important;row-gap:0!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .game-top .timer-box{
+padding:calc(var(--sw)*.017) calc(var(--sw)*.020) calc(var(--sw)*.006)!important;
+margin-top:calc(var(--sw)*.013)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .game-top .timer-box::before{
+top:calc(var(--sw)*-.011)!important;font-size:calc(var(--sw)*.011)!important;
+padding:calc(var(--sw)*.003) calc(var(--sw)*.013)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .game-top .timer-box #timerText{
+font-size:calc(var(--sw)*.026)!important;line-height:1.05!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .game-top .timer-box .clock{
+font-size:calc(var(--sw)*.020)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel{
+gap:calc(var(--sw)*.005)!important;padding:calc(var(--sw)*.007)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel .canvas-wrap{
+flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:100%!important;
+padding:calc(var(--sw)*.024) calc(var(--sw)*.008) calc(var(--sw)*.008)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel canvas#board{
+width:min(100cqw,calc(100cqh*4/3))!important;height:auto!important;
+max-width:100%!important;max-height:100%!important;aspect-ratio:4/3!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar{
+padding:calc(var(--sw)*.004) calc(var(--sw)*.007) calc(var(--sw)*.006)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar #palette{
+grid-template-columns:repeat(26,minmax(0,1fr))!important;gap:calc(var(--sw)*.0035)!important;max-width:100%!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar #palette .swatch{
+max-width:calc(var(--sw)*.020)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .tools-row{
+padding-top:calc(var(--sw)*.016)!important;gap:calc(var(--sw)*.005)!important;margin-top:calc(var(--sw)*.002)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .tools-row .tool-btn{
+min-height:calc(var(--sw)*.032)!important;font-size:calc(var(--sw)*.0125)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .brush-row{
+min-height:calc(var(--sw)*.028)!important;margin-top:calc(var(--sw)*.004)!important;
+padding:calc(var(--sw)*.002) calc(var(--sw)*.011)!important}
+}
