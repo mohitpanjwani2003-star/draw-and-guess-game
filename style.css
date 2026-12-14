@@ -14935,3 +14935,19 @@ html body #screen-home .hs-play{left:25%!important;top:35%!important;width:50%!i
 html body #screen-home .hs-how{left:5%!important;top:80%!important;width:30%!important;height:16%!important}
 html body #screen-home .hs-record{left:37%!important;top:79%!important;width:26%!important;height:18%!important}
 html body #screen-home .hs-options{left:65%!important;top:80%!important;width:30%!important;height:16%!important}}
+
+/* BUILD839: Mohit asli phone par blurred side strips ab bhi dikhe.
+   Checker ratio aur browser-chrome wale asli phone ratio alag hain,
+   contain hamesha strip chhodega. Ab design har device par poori
+   screen edge-to-edge bharega (stretch), koi strip nahi, kuch cut
+   nahi, saare button poore dikhenge. Hotspot % design ke saath hain. */
+html body #screen-home .home-art::before{display:none!important;content:none!important}
+html body #screen-home .home-art-stage{left:0!important;top:0!important;transform:none!important;
+width:100vw!important;height:100dvh!important;aspect-ratio:auto!important;
+background-image:url("assets/paintworld2-home-phone-834.webp")!important;
+background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+box-shadow:none!important;animation:none!important}
+@media(max-aspect-ratio:1/1) and (min-width:600px){
+html body #screen-home .home-art-stage{background-image:url("assets/paintworld2-home-tablet-838.webp")!important}}
+@media(min-aspect-ratio:1/1){
+html body #screen-home .home-art-stage{background-image:url("assets/paintworld2-home-pc-834.webp")!important}}
