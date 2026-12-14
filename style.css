@@ -16341,3 +16341,24 @@ padding:3px 9px!important;border:2px solid rgba(255,255,255,.85)!important;
 border-radius:999px!important;box-shadow:0 2px 0 #92400e,0 4px 10px rgba(0,0,0,.35)!important;
 white-space:nowrap!important;pointer-events:none!important}
 }
+
+/* BUILD785 Lvl pill poora visible: checker me pill profile
+   pill ke peeche daba tha, sirf upar hissa dikhta tha.
+   Photo jaisa naam wale dark bar ke top-right kinare par:
+   chip thoda neeche, pill lagbhag poora bar ke upar,
+   z-index sabse upar, overflow visible pakka. */
+@media(max-width:700px) and (orientation:portrait){
+html body.on-home:has(#screen-home:not(.hidden)) #profileChip{
+overflow:visible!important;z-index:80!important;
+top:calc(27px + env(safe-area-inset-top))!important;
+padding-right:16px!important}
+html body.on-home:has(#screen-home:not(.hidden)) #profileChip::after{
+content:"★ Lvl 12"!important;display:block!important;
+position:absolute!important;left:auto!important;right:2px!important;
+top:-23px!important;transform:translateZ(0)!important;z-index:999!important;
+background:linear-gradient(180deg,#fbbf24,#d97706)!important;color:#451a03!important;
+font-size:11px!important;font-weight:900!important;line-height:1.2!important;
+padding:3px 9px!important;border:2px solid rgba(255,255,255,.9)!important;
+border-radius:999px!important;box-shadow:0 2px 0 #92400e,0 4px 10px rgba(0,0,0,.35)!important;
+white-space:nowrap!important;pointer-events:none!important}
+}
