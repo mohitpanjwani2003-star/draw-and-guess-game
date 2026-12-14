@@ -16298,3 +16298,22 @@ font-size:9px!important;padding:4px 8px!important}
 .glass-select-menu::-webkit-scrollbar{width:8px}
 .glass-select-menu::-webkit-scrollbar-thumb{background:rgba(255,210,90,.85);border-radius:99px}
 .glass-select-menu::-webkit-scrollbar-track{background:rgba(255,255,255,.12);border-radius:99px}
+
+/* BUILD780 seam jad fix: phone home background EK hi layer.
+   Pehle body/.bg/#screen-home/.card.hero chaaro par wahi
+   background chadha tha (BUILD772 do-layer + BUILD777 chaar
+   element), alag size/position ki layers jud ke beech me
+   seedhi vertical seam + right half darker dikhta tha.
+   Ab sirf body par ek layer bg-home-scene center/cover,
+   baki sab transparent. Asset bhi feather-blend aur bada
+   karke seam soft ki. Lvl pill/footer fix untouched. */
+@media(max-width:700px) and (orientation:portrait){
+html body.on-home:has(#screen-home:not(.hidden)){
+background:url("assets/bg-home-scene.webp") center/cover no-repeat,#2a0a5e!important;
+background-attachment:scroll!important}
+html body.on-home:has(#screen-home:not(.hidden)) .bg,
+html body.on-home #screen-home,
+html body.on-home #screen-home .card.hero,
+html body.on-home #screen-home .menu-content{
+background:transparent!important;background-image:none!important}
+}
