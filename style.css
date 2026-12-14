@@ -15512,3 +15512,12 @@ html body #playPanel .friend-view button small{display:block!important;font-size
 html body #joinFriendView .join-box{background:#faead7!important;border-radius:18px!important;padding:14px!important}
 html body #playBackArrow{left:4%!important;top:3%!important;width:14%!important;height:7%!important;opacity:1!important;background:rgba(0,0,0,.25)!important;color:#fff!important;border-radius:999px!important;font-size:0!important}
 html body #playBackArrow::after{content:"←";font-size:22px;color:#fff}
+
+/* BUILD850 Mohit: glass open hote hi background blur, PNG clear */
+html body:has(#playPanel.d3pop:not(.hidden),#howtoCard.d3pop:not(.hidden),#recordPanel.d3pop:not(.hidden),#screen-settings:not(.hidden) .d3pop)::before{
+content:""!important;display:block!important;position:fixed!important;inset:0!important;
+z-index:80!important;pointer-events:none!important;
+background:rgba(8,18,38,.18)!important;
+-webkit-backdrop-filter:blur(14px) saturate(140%)!important;
+backdrop-filter:blur(14px) saturate(140%)!important}
+html body .d3pop{filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
