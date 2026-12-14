@@ -16705,3 +16705,15 @@ html body #overlay.victory .podium-avatar{width:44px!important;height:44px!impor
 html body #overlay.victory .podium-step.rank-1 .podium-block{min-height:48px!important}
 html body #overlay.victory .podium-step.rank-2 .podium-block{min-height:34px!important}
 html body #overlay.victory .podium-step.rank-3 .podium-block{min-height:24px!important}}
+
+/* BUILD802 podium height asal fix: block ke andar padding10+font26
+   ka content ~51px tha, min-height 48/34/24 se bada, isliye teeno
+   block ek height ke bante the. Ab pakki height, padding 0. */
+html body #overlay.victory .podium-block{box-sizing:border-box!important;padding:0!important;font-size:20px!important;line-height:1!important}
+html body #overlay.victory .podium-step.rank-1 .podium-block{height:56px!important;min-height:56px!important}
+html body #overlay.victory .podium-step.rank-2 .podium-block{height:40px!important;min-height:40px!important}
+html body #overlay.victory .podium-step.rank-3 .podium-block{height:28px!important;min-height:28px!important}
+@media(max-height:740px){
+html body #overlay.victory .podium-step.rank-1 .podium-block{height:48px!important;min-height:48px!important}
+html body #overlay.victory .podium-step.rank-2 .podium-block{height:34px!important;min-height:34px!important}
+html body #overlay.victory .podium-step.rank-3 .podium-block{height:24px!important;min-height:24px!important}}
