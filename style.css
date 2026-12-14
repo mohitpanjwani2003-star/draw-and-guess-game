@@ -16596,3 +16596,79 @@ white-space:nowrap!important}
 html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-panel .canvas-wrap{
 height:clamp(160px,calc(100dvh - 443px),340px)!important;min-height:160px!important}
 }
+
+/* ============================================================
+   BUILD800 HOME DESKTOP PHOTO MATCH (Mohit side-by-side:
+   "ye kise angle se match ho rha ha"). Root do the:
+   (1) BUILD763 stage 100vw x 100dvh tha, 3:2 photo 16:9 par
+   khinchti thi — sab chauda, button khali bade, text chhota.
+   (2) BUILD763/764 ke asli dock/Create/Join button photo ke
+   baked button ke upar bade hoke baithe the, dock pill se
+   bahar nikle hue, emoji icon photo ke scroll/trophy/gear
+   se alag. Fix: stage photo aspect (3:2) me contain, kinaro
+   par cosmic fill; asli button photo button ke exact upar
+   transparent click-layer (PLAY/profile/music jaisa hi
+   pattern, photo ka icon/text/size hi dikhega); Create/Join
+   kaala pill ke andar wale baked button par; footer links
+   home par band (DOM/info pages AdSense ke liye same).
+   Phone portrait/logic/ek Invite/Options size untouched.
+   ============================================================ */
+@media(min-width:701px){
+html body.on-home{--stage-w:min(100vw,150dvh)!important;
+background:linear-gradient(rgba(42,10,94,.30),rgba(42,10,94,.45)),url("assets/bg-cosmic.webp") center/cover no-repeat fixed,#2a0a5e!important}
+html body.on-home #screen-home .card.hero{
+background:transparent!important;background-image:none!important;
+display:flex!important;align-items:center!important;justify-content:center!important}
+html body.on-home #screen-home .menu-content{
+width:var(--stage-w)!important;height:calc(var(--stage-w)*.6667)!important;
+max-height:100dvh!important;aspect-ratio:3/2!important;flex:none!important;
+background:url("assets/design-home.webp") center/100% 100% no-repeat!important}
+/* dock: photo button exact jagah, transparent click-layer */
+html body.on-home #screen-home .menu-buttons .home-dock{
+left:10.9%!important;top:67.2%!important;width:71.7%!important;height:12.8%!important;gap:2.2%!important}
+html body.on-home #screen-home .menu-buttons .home-dock .dock-btn{
+opacity:0!important;background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;color:transparent!important}
+/* Create/Join: kaale pill ke andar baked button exact upar */
+html body.on-home #screen-home .menu-buttons .hs-create,
+html body.on-home #screen-home .menu-buttons .hs-join{
+top:87.6%!important;width:21%!important;height:8.2%!important;min-height:0!important;
+opacity:0!important;background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;color:transparent!important}
+html body.on-home #screen-home .menu-buttons .hs-create{left:29.6%!important}
+html body.on-home #screen-home .menu-buttons .hs-join{left:52.6%!important}
+html body.on-home #screen-home .menu-buttons .hs-create::after,
+html body.on-home #screen-home .menu-buttons .hs-join::after{content:none!important}
+/* press/focus feedback saaf, photo dhake nahi */
+html body.on-home #screen-home .menu-buttons .home-dock .dock-btn:active,
+html body.on-home #screen-home .menu-buttons .hs-create:active,
+html body.on-home #screen-home .menu-buttons .hs-join:active{
+opacity:1!important;background:rgba(255,255,255,.20)!important;transform:none!important}
+html body.on-home #screen-home .menu-buttons .home-dock .dock-btn:focus-visible,
+html body.on-home #screen-home .menu-buttons .hs-create:focus-visible,
+html body.on-home #screen-home .menu-buttons .hs-join:focus-visible{
+opacity:1!important;background:rgba(255,255,255,.14)!important;
+outline:4px solid #fde68a!important;outline-offset:2px!important}
+/* profile/music hotspot stage ke hisaab se (stage ab contain) */
+html body.on-home #profileChip{
+left:calc((100vw - var(--stage-w))/2 + var(--stage-w)*.012)!important;
+top:calc((100dvh - var(--stage-w)*.6667)/2 + var(--stage-w)*.012)!important;
+width:calc(var(--stage-w)*.275)!important;height:calc(var(--stage-w)*.14)!important}
+html body.on-home #musicBtn{
+left:calc((100vw - var(--stage-w))/2 + var(--stage-w)*.886)!important;right:auto!important;
+top:calc((100dvh - var(--stage-w)*.6667)/2 + var(--stage-w)*.0147)!important;
+width:calc(var(--stage-w)*.094)!important;height:calc(var(--stage-w)*.0827)!important}
+}
+/* footer links home artwork par nahi (sab size; DOM same,
+   info pages apne page par links dikhate hain) */
+html body.on-home:not(:has(.home-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .site-links{
+display:none!important}
+/* BUILD800 kinara fill: stage ke bahar same photo blurred
+   cover, seedhi seam/patti nahi dikhegi */
+@media(min-width:701px){
+html body.on-home #screen-home .card.hero::before{
+content:"";position:absolute;inset:-40px;z-index:0;pointer-events:none;
+background:url("assets/design-home.webp") center/cover no-repeat;
+filter:blur(22px) brightness(.72) saturate(1.15)}
+html body.on-home #screen-home .menu-content{position:relative!important;z-index:2!important}
+}
