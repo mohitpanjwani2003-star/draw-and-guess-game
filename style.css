@@ -13836,3 +13836,33 @@ box-shadow:0 2px 0 #452a11,0 8px 16px rgba(46,24,8,.35),inset 0 1px 0 rgba(255,2
 .menu-content,.menu-buttons{gap:9px!important}#screen-home .home-dock{gap:8px!important}}
 @media(max-width:340px){
 #screen-home .dock-btn{width:88%!important}#screen-home .menu-btn.play{width:92%!important}}
+
+/* BUILD818 Mohit check fix: (1) Draw & Guess bada title signboard par
+   dikh hi nahi raha tha — wajah purana rule .home-logo{display:none}
+   (line ~354) jo baad ke text-align rule se override nahi hua tha.
+   Ab home-logo block, title cream Draw + narangi Guess, lakdi par saaf.
+   (2) Rassi chhoti stub/antenna lagti thi — ab rassi signboard ke upar
+   se screen ke top ke paar tak lambi jaati hai, halki andar ki taraf
+   jhuki hui jaise upar kisi keel/hook se bandhi ho. Baaki sab untouched,
+   logic untouched. */
+#screen-home .home-logo{display:block!important;text-align:center!important;
+margin:2px 0 4px!important}
+#screen-home .game-title{display:block!important;visibility:visible!important;
+opacity:1!important;white-space:nowrap!important;
+font-size:clamp(34px,10vw,56px)!important;line-height:1.08!important;
+margin:0!important;color:#fff6dd!important;
+text-shadow:0 3px 0 #5b3413,0 5px 0 rgba(46,24,8,.35),0 8px 16px rgba(46,24,8,.5)!important}
+#screen-home .game-title .t-draw{color:#fff6dd!important}
+#screen-home .game-title .t-guess{color:#ffb02e!important}
+#screen-home .game-title .t-amp{color:#ffe9bd!important}
+#screen-home .card.hero::before,#screen-home .card.hero::after{
+top:auto!important;bottom:calc(100% - 8px)!important;
+height:100dvh!important;width:9px!important}
+#screen-home .card.hero::before{left:13%!important;
+transform:rotate(-6deg)!important;transform-origin:50% 100%!important}
+#screen-home .card.hero::after{right:13%!important;
+transform:rotate(6deg)!important;transform-origin:50% 100%!important}
+@media(max-height:620px){
+#screen-home .game-title{font-size:clamp(28px,8vw,40px)!important}
+#screen-home .card.hero::before,#screen-home .card.hero::after{
+top:auto!important;height:100dvh!important}}
