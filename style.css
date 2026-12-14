@@ -15379,3 +15379,20 @@ html body #screen-settings .card #voiceAnnounceInput{top:calc(var(--oy) + 74.5%*
 html body #screen-settings .card #optionsDone{
 left:calc(var(--ox) + 30%*var(--sx))!important;top:calc(var(--oy) + 84%*var(--sy))!important;
 width:calc(48%*var(--sx))!important;height:calc(7.5%*var(--sy))!important}
+
+/* BUILD845 checker fix: Options aadha right off-screen tha — purana
+   #screen-settings .card transform (ID specificity) photo-popup ka
+   translate(-50%,-50%) hara raha tha. Options bhi baaki teen jaisa
+   exact centre. Duplicate X: baked laal X ke upar wood-x/× band,
+   close sirf invisible hotspot. */
+html body #screen-settings .card.photo-popup{
+left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+transform:translate(-50%,-50%)!important;animation:none!important}
+html body .photo-popup{animation:none!important}
+html body .photo-popup .popup-close,
+html body #screen-settings .card #optionsClose{
+background:none!important;background-image:none!important;
+color:transparent!important;font-size:0!important;text-shadow:none!important;
+border:0!important;box-shadow:none!important;right:auto!important}
+html body .photo-popup .popup-close::before,
+html body .photo-popup .popup-close::after{content:none!important;display:none!important}
