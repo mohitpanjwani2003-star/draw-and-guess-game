@@ -6665,7 +6665,7 @@ document.addEventListener('visibilitychange',()=>{
       menu.style.setProperty('max-height',Math.max(72,window.innerHeight-16-_saT-_saB)+'px','important');menu.style.top='0px';menu.style.visibility='hidden';
       var _content=menu.scrollHeight||200;
       var _below=window.innerHeight-_saB-_r.bottom-14,_above=_r.top-_saT-14;
-      var _up=(_below<Math.min(_content,280)&&_above>_below)||(_content<=280&&_below<_content+56&&_above>=_content); /* BUILD783 chhoti list neeche Back to Home ke paas pahunche to upar khule (Game Mode menu Back ka kinara dhakta tha); BUILD779 lambi list flip */
+      var _up=(_below<Math.min(_content,280)&&_above>_below)||(_content<=280&&_below<_content+130&&_above>=_content); /* BUILD784 chhoti list neeche Back to Home wale zone me pahunche to upar khule (783 margin kam tha, Game Mode menu Back ka kinara phir dhakta tha) */
       /* BUILD 391: menu height sirf viewport se cap — neeche jagah kam ho to
          top clamp menu ko upar shift karke saare options dikhayega (Players
          ka '8' 1365x647 par bottom edge par kata tha, scroll ke peeche). */
