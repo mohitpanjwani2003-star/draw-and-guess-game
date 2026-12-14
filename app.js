@@ -6676,9 +6676,10 @@ document.addEventListener('visibilitychange',()=>{
          scroll (selected option neeche center me dikhta hai). */
       var _avail=_up?_above:_below;
       var _h=Math.min(_content,280,Math.max(72,_avail)); /* BUILD650 menu tall opaque header-cover band */
+      if(!_up)_h=Math.min(_h,Math.max(72,window.innerHeight-140-_saB-_r.bottom-6)); /* BUILD786 neeche khulne wala menu (Players) Back to Home zone tak na pahunche, bachi list andar scroll */
       menu.style.setProperty('max-height',_h+'px','important');
       menu.style.top=(_up?Math.max(8+_saT,_r.top-6-_h):_r.bottom+6)+'px';
-      if(_content<=280&&_h<_content){ /* BUILD781 chhoti list (Game Mode 3) hamesha poori dikhe: height content jitni, top viewport ke andar clamp */ menu.style.setProperty('max-height',_content+'px','important');menu.style.top=Math.max(8+_saT,Math.min(_up?_r.top-6-_content:_r.bottom+6,window.innerHeight-8-_saB-_content))+'px';_h=_content}
+      if(_content<=280&&_h<_content&&(_up||_r.bottom+6+_content<=window.innerHeight-140-_saB)){ /* BUILD786 poori-height sirf tab jab Back zone na dhake (Players list scroll hogi); BUILD781 Game Mode poora dikhe */ menu.style.setProperty('max-height',_content+'px','important');menu.style.top=Math.max(8+_saT,Math.min(_up?_r.top-6-_content:_r.bottom+6,window.innerHeight-8-_saB-_content))+'px';_h=_content}
       menu.style.visibility='';
       wrap.classList.toggle('open-up',_up);
       var selected=menu.querySelector('[aria-selected="true"]');
