@@ -16557,3 +16557,13 @@ html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden
 font-size:11px!important;line-height:1.25!important;padding:2px 8px!important;
 white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 }
+
+/* BUILD797 lobby toast status pill dhak raha tha (1365x647
+   live check): toast bottom lane status pill ke upar baith
+   jata tha, pill ka text aadha chhup jata tha. Desktop lobby
+   me toast bottom row ke upar wali lane me rakho, pill/Back/
+   START poore dikhen. Phone/logic/rang same. */
+@media(min-width:701px){
+body.in-lobby #toast:not(.hidden){
+bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
