@@ -14789,14 +14789,14 @@ html body #playPanel .play-panel-head{padding-right:48px!important}}
 /* BUILD830 Paint World design2: home = design photo, andar paint palette style */
 body.on-home{background:#79c7f2}
 .home-art{background:#79c7f2}
-.home-art-stage{width:max(100%,46.2dvh);aspect-ratio:780/1688;background-image:url("assets/paint-home-phone.webp");animation:paintFloat 5s ease-in-out infinite}
+.home-art-stage{width:max(100%,46.2dvh);aspect-ratio:780/1688;background-image:url("assets/paint-home-phone.webp?v=833");animation:paintFloat 5s ease-in-out infinite}
 .hs-play{left:27%;top:36%;width:46%;height:23%;border-radius:46% 54% 52% 48%/58% 46% 54% 42%}
 .hs-how{left:1%;top:79%;width:33%;height:13%}
 .hs-record{left:35%;top:78%;width:30%;height:16%}
 .hs-options{left:67%;top:79%;width:32%;height:12%}
 @keyframes paintFloat{0%,100%{transform:translate(calc(-50% + var(--px)),calc(-50% + var(--py))) scale(1.01)}50%{transform:translate(calc(-50% + var(--px)),calc(-50.4% + var(--py))) scale(1.015)}}
 @media(min-aspect-ratio:1/1){
-.home-art-stage{width:max(100%,177.8dvh);aspect-ratio:1920/1080;background-image:url("assets/paint-home-pc.webp")}
+.home-art-stage{width:max(100%,177.8dvh);aspect-ratio:1920/1080;background-image:url("assets/paint-home-pc.webp?v=833")}
 .hs-play{left:36%;top:27%;width:31%;height:36%}
 .hs-how{left:16%;top:73%;width:22%;height:17%}
 .hs-record{left:41%;top:72%;width:19%;height:23%}
