@@ -1065,7 +1065,7 @@ let recentJoinCode='';
 function renderRecentJoinCode(){
   const chip=$('recentJoinChip');if(!chip)return;
   const input=$('joinCodeInput');
-  const inputCode=input?normalizeShortCode(input.value):'';
+  const inputCode=input?extractRoomCode(input.value):''; /* BUILD761 input ABC1234 truncate hokar Recent ABC12 ke barabar lagta tha, chip galat hide ho jata tha */
   /* Never duplicate: if the input already shows the recent code, hide chip. */
   if(recentJoinCode&&inputCode!==recentJoinCode){ /* BUILD 364 input me wahi code ho to chip duplicate dikhta tha */
     chip.textContent='🕐 Recent: '+recentJoinCode;
