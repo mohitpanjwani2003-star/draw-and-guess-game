@@ -86,11 +86,11 @@ function randNumericUid(){return String(10000+Math.floor(Math.random()*90000))}
 let myName=(typeof store.get('name','')==='string'?store.get('name',''):'').replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim().slice(0,16); /* BUILD 405 corrupt stored naam UI/identity na tode */
 /* Identity popup shows ONLY until username/avatar are set once.
    Existing users with a saved username count as already set. */
-let identitySet=!!store.get('identitySet',false)||!!myName;
+let identitySet=store.get('identitySet',false)===true||store.get('identitySet',false)==='true'||!!myName; /* BUILD 757 corrupt 'false' string truthy thi */
 if(identitySet)store.set('identitySet',true);
 let avatar=cleanAvatar(store.get('avatar',{face:0,eyes:0,mouth:0,hat:0,bg:0}));store.set('avatar',avatar); /* BUILD 405 oversized legacy photo quota kha kar same-room-ID todta tha */
-let friendCode=store.get('friendCode','');
-let legacyFriendCode=store.get('legacyFriendCode','');
+let friendCode=store.get('friendCode','');if(typeof friendCode==='number'&&isNumericUid(friendCode))friendCode=String(friendCode); /* BUILD 757 numeric UID string bane, warna host join validation reject karta tha */
+let legacyFriendCode=store.get('legacyFriendCode','');if(typeof legacyFriendCode!=='string')legacyFriendCode='';
 if(!isNumericUid(friendCode)){
   // Migrate any old letter UID to a new numeric UID. Keep the old code as a
   // hidden presence alias so invites sent to the old UID still reach us.
@@ -6852,7 +6852,7 @@ document.addEventListener('visibilitychange',()=>{
     });
   });
   var bulb=document.getElementById('bulbZone');
-  if(store.get('bulbOff',false)){stage.classList.add('bulb-off');bulb.setAttribute('aria-pressed','false')} /* BUILD 330 bulb off reload par bhi rahe */
+  if(store.get('bulbOff',false)===true||store.get('bulbOff',false)==='true'){stage.classList.add('bulb-off') /* BUILD 757 corrupt 'false' string bulb off kar deti thi */;bulb.setAttribute('aria-pressed','false')} /* BUILD 330 bulb off reload par bhi rahe */
   function toggleBulb(){
     var off=stage.classList.toggle('bulb-off');store.set('bulbOff',off);
     bulb.setAttribute('aria-pressed',String(!off));
