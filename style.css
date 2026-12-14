@@ -13734,3 +13734,16 @@ background-size:cover!important;background-position:center!important;background-
 .bg::before{content:none!important;display:none!important;background:none!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media(min-aspect-ratio:1/1){.bg{background-image:url("assets/bg-islands-wide.webp")!important}}
+
+/* BUILD816 Mohit check: paintbrush handle ki tip top edge se halki kati,
+   upar sky margin nahi. Sirf background-position fix, design/logic untouched.
+   Wide photo me brush tip upar se 5.6% par hai; short-height desktop
+   (jaise 1920x720) par cover+center upar se 6.2% crop kar deta tha, tip kat
+   jaati thi. Position y 12% karne se upar sirf ~1.5% crop hota hai, tip ke
+   upar sky margin aata hai, aur extra crop neeche clouds/island ke neeche
+   wale hisse par padta hai jo katna bura nahi lagta. Normal desktop
+   (1920x1080/959) par vertical crop hota hi nahi, waisa hi rahega.
+   Phone tall: aam phone (390x844 aadi) par vertical crop nahi hota, sirf
+   side crop center se; y 12% chaudi portrait screen par pencil ke upar
+   wala sky margin bachata hai, neeche cloud katega. */
+.bg{background-position:center 12%!important}
