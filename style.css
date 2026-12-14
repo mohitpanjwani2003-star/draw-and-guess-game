@@ -15609,3 +15609,25 @@ html body #voiceAnnounceInput{left:57%!important;top:75%!important;width:33%!imp
 html body #optionsDone{left:25%!important;top:83%!important;width:58%!important;height:6.5%!important}
 html body #playPanel .friend-view,html body #joinFriendView{left:14%!important;right:14%!important;top:61%!important}
 html body #playBackArrow{left:6%!important;top:26%!important}
+
+/* BUILD857 Mohit approved final: purane design3 popup PNG remove,
+   sirf done-removed-equal chaaro PNG, koi purani layer neeche nahi.
+   Chaaro exact same canvas/display size; Options Done button removed. */
+html body #playPanel.d3pop,html body #howtoCard.d3pop,
+html body #recordPanel.d3pop,html body #screen-settings .d3pop{
+width:min(94vw,calc(92svh*530/1118),calc(92dvh*530/1118),460px)!important;
+height:min(92svh,92dvh,calc(94vw*1118/530),970px)!important;
+max-width:min(94vw,460px)!important;max-height:min(92svh,92dvh,970px)!important;
+background:none!important;background-image:none!important;border:0!important;
+box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body .d3pop::before,html body .d3pop::after{content:none!important;display:none!important}
+html body #recordClose{left:79%!important;top:21%!important;width:16%!important;height:6.5%!important}
+html body #optionsClose{left:79%!important;top:22.5%!important;width:16%!important;height:6.5%!important}
+html body #settingsNameInput{left:38%!important;top:48.5%!important;width:24%!important;height:3.5%!important}
+html body #avatarRandom2{left:16%!important;top:52.5%!important;width:30%!important;height:5.5%!important}
+html body #optionsPhotoBtn{left:52%!important;top:52.5%!important;width:30%!important;height:5.5%!important}
+html body #musicInput{left:57%!important;top:60%!important;width:33%!important;height:3.5%!important}
+html body #volumeInput{left:57%!important;top:66%!important;width:33%!important;height:3.5%!important}
+html body #muteInput{left:57%!important;top:71.5%!important;width:33%!important;height:3.5%!important}
+html body #voiceAnnounceInput{left:57%!important;top:77.5%!important;width:33%!important;height:3.5%!important}
+html body #optionsDone{display:none!important}
