@@ -15767,3 +15767,24 @@ border-width:4px!important;border-radius:16px!important}
 body.in-game-screen:not(.in-lobby) #screen-game #toolbar #palette .swatch{
 height:auto!important;aspect-ratio:1!important;min-height:0!important;width:100%!important}
 }
+
+/* ============================================================
+   BUILD766 LOBBY overlap fix (1365x647 live check): START gold
+   button chat input/SEND ko dhak raha tha, Online Now pill START
+   se overlap, settings labels dropdown border se chipke/clip.
+   Root: grid min-height 380 + fixed bottom bar; status 42vw +
+   START 31vw centre-right overlap. Logic same.
+   ============================================================ */
+@media(min-width:1024px){
+body.in-lobby #screen-game .game-grid{height:calc(100dvh - 322px)!important;min-height:318px!important;max-height:calc(100dvh - 322px)!important}
+body.in-lobby #screen-game #lobbyPanel .lobby-actions{width:min(360px,27vw)!important}
+body.in-lobby #screen-game #lobbyPanel #lobbyStatus{width:min(560px,calc(100vw - 720px))!important;min-width:300px!important}
+body.in-lobby #screen-game #lobbyPanel{background:linear-gradient(180deg,rgba(109,40,201,.92),rgba(76,29,149,.94))!important;
+border:3px solid rgba(245,208,254,.75)!important;border-radius:26px!important;
+box-shadow:inset 0 4px 0 rgba(255,255,255,.35),0 10px 0 rgba(36,8,77,.8),0 22px 40px rgba(20,2,50,.55)!important;padding:14px 16px!important}
+body.in-lobby #screen-game #lobbyPanel .settings-grid{gap:10px 14px!important}
+body.in-lobby #screen-game #lobbyPanel .settings-grid label{display:flex!important;flex-direction:column!important;gap:5px!important;margin:0!important}
+body.in-lobby #screen-game #lobbyPanel .set-label{display:block!important;margin:0 0 1px 4px!important;line-height:1.15!important}
+body.in-lobby #screen-game .chat-panel .guess-form{position:relative!important;z-index:5!important}
+}
+body .glass-select-menu{max-height:calc(100dvh - 16px)!important;overflow-y:auto!important}
