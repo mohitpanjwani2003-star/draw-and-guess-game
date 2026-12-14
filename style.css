@@ -14837,3 +14837,7 @@ html body input,html body select,html body textarea{background:rgba(255,251,240,
 html body .profile-chip{background:linear-gradient(180deg,#ffd54f,#ff9800)!important;color:#5b3413!important;border:3px solid #fff!important;box-shadow:0 6px 0 rgba(122,72,32,.5)}
 body.on-home .site-links{display:none!important}
 body.on-home .profile-chip{top:calc(10px + env(safe-area-inset-top));bottom:auto;left:10px;transform:scale(.88);transform-origin:top left}
+/* BUILD831 sab device: design poora dikhe, kuch cut nahi, proportion same */
+.home-art{background:#79c7f2 url("assets/bg-islands-tall.webp") center/cover no-repeat}
+.home-art-stage{width:min(100%,46.2dvh)}
+@media(min-aspect-ratio:1/1){.home-art{background-image:url("assets/bg-islands-wide.webp")}.home-art-stage{width:min(100%,177.8dvh)}}
