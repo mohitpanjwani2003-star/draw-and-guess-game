@@ -14637,7 +14637,7 @@ html body #playWithFriendBtn,html body #joinFriendBtn,html body .menu-btn.play-o
 html body .big-btn:not(.green),html body .small-btn,html body .pill-btn,
 html body .word-choices button,html body #howtoCard li,html body .record-row,
 html body .player-row,html body .settings-grid label,html body .tool-btn,
-html body .icon-btn,html body .rate-box button,html body .recent-chip,
+html body .icon-btn:not(.modal-x),html body .rate-box button,html body .recent-chip,
 html body #screen-settings .card #avatarRandom2,
 html body #screen-settings .card #optionsPhotoBtn,
 html body #screen-settings .card>label:nth-of-type(2),
@@ -14740,3 +14740,48 @@ top:34px!important;right:38px!important;width:36px!important;height:36px!importa
 @media(max-width:700px){
 html body #screen-settings .card #optionsClose{top:30px!important;right:32px!important}
 html body #screen-settings .card .check-pair{padding:0 2px!important}}
+
+/* BUILD829 last defects: X top-right knot me embedded tha, PLAY plank
+   kinaro par safed dots, frame medium brown design se gehra.
+   X board ke andar knot se saaf andar, pale cleaned plank har plank
+   button par, frame asset halka light-brown (plank lines contrast se
+   bachi hui). Options ke passes untouched. */
+html body #playPanel,html body #howtoCard,html body #recordPanel,
+html body #screen-settings .card,html body .modal-card,html body .menu-drawer,
+html body #overlay,html body .overlay{
+background-image:url("assets/wood-board-light2-portrait.webp")!important}
+html body #screen-game .players-panel,html body #screen-game .chat-panel,
+html body #screen-game .canvas-panel,html body #lobbyPanel,html body #screen-game .game-top,
+html body #toolbar,html body .guess-form,html body .toast,html body .glass-select-menu{
+background-image:url("assets/wood-board-light2-wide.webp")!important}
+/* pale cleaned plank: safed fringe dots wala purana plank kahin nahi */
+html body #playWithFriendBtn,html body #joinFriendBtn,html body .menu-btn.play-option,
+html body .big-btn:not(.green),html body .small-btn,html body .pill-btn,
+html body .word-choices button,html body #howtoCard li,html body .record-row,
+html body .player-row,html body .settings-grid label,html body .tool-btn,
+html body .icon-btn:not(.modal-x),html body .rate-box button,html body .recent-chip,
+html body #inviteCodeBtn,html body .avatar-controls button,
+html body #screen-settings .card #avatarRandom2,
+html body #screen-settings .card #optionsPhotoBtn,
+html body #screen-settings .card>label:nth-of-type(2),
+html body #screen-settings .card>label:nth-of-type(3){
+background-image:url("assets/wood-btn-plank-pale.webp")!important;
+background-size:100% 100%!important;background-position:center!important;
+background-repeat:no-repeat!important}
+html body .tool-btn.active{
+background-image:url("assets/wood-btn-orange.webp")!important}
+/* X har popup me board ke andar, knot se clear */
+html body #playPanel #playPanelClose,
+html body #howtoCard #howtoClose,html body #recordPanel #recordClose,
+html body #screen-settings .card #optionsClose,
+html body .modal-card .modal-x,html body .modal-card .wood-x{
+position:absolute!important;top:46px!important;right:46px!important;
+width:36px!important;height:36px!important;z-index:8!important;margin:0!important}
+html body #playPanel .play-panel-head{padding-right:54px!important;box-sizing:border-box!important}
+@media(max-width:700px){
+html body #playPanel #playPanelClose,
+html body #howtoCard #howtoClose,html body #recordPanel #recordClose,
+html body #screen-settings .card #optionsClose,
+html body .modal-card .modal-x,html body .modal-card .wood-x{
+top:40px!important;right:40px!important;width:34px!important;height:34px!important}
+html body #playPanel .play-panel-head{padding-right:48px!important}}
