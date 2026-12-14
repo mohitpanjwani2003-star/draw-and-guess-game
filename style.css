@@ -16445,3 +16445,17 @@ max-width:26px!important;max-height:26px!important}
 html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .players-list{
 overflow-y:auto!important;min-height:0!important}
 }
+
+/* BUILD791 canvas sliver root fix: BUILD790 ke baad bhi
+   1365x647 ?test=drawing par board ~35x18 sliver tha (guess
+   bar/overlap fix ho gaya). canvas-wrap container-type:size
+   + flex shrink se uski height content se nahi banti, board
+   width 100cqh par nirbhar hai — wrap height collapse to
+   board bhi collapse. Short-height desktop par wrap ko
+   pakki viewport-based height do (flex shrink band), board
+   cqh se usi ke andar bada hoga. Guessing/phone/logic same. */
+@media(min-width:701px) and (max-height:820px){
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-panel .canvas-wrap{
+flex:0 0 auto!important;height:clamp(150px,calc(100dvh - 475px),300px)!important;
+min-height:150px!important;max-height:300px!important}
+}
