@@ -266,3 +266,5 @@ box-shadow:inset 0 4px 0 rgba(255,255,255,.65),0 7px 0 #6d0647;font-family:Fredo
 
 /* BUILD811 ek hi aurora background har jagah, journal glass */
 body{background:radial-gradient(120% 55% at 18% -8%,rgba(64,224,208,.42),transparent 55%),radial-gradient(105% 60% at 82% 2%,rgba(10,132,255,.48),transparent 58%),radial-gradient(90% 55% at 55% 28%,rgba(94,92,230,.38),transparent 62%),linear-gradient(168deg,#0b1830,#0a1424 52%,#060d1a)!important;background-attachment:fixed!important;color:#f4f7fb!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif!important}
+body{background:#1b1440 url("assets/bg-dark-tall.webp") center/cover fixed no-repeat!important}
+@media(min-aspect-ratio:1/1){body{background-image:url("assets/bg-game.webp")!important}}

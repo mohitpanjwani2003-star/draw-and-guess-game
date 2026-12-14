@@ -13685,3 +13685,16 @@ border:1px solid var(--border)!important;border-radius:26px!important;color:var(
 #screen-game .players-panel,#screen-game .chat-panel{min-width:0!important}}
 @media(min-width:1024px){
 #screen-home .card.hero{width:min(92vw,480px)!important}}
+
+/* BUILD812 Mohit correction: navy aurora cancel, Discord Sketch Heads jaisa
+   3D game background (pencil/notebook/bulb/brush/palette) ek hi har screen.
+   Phone tall bg-dark-tall, desktop wide bg-game — ek hi scene ke do version.
+   Journal glass card iske upar. PC hover par asli photo halka parallax/zoom,
+   alag fake floating overlay nahi. */
+body,body.on-home{background:#1b1440!important}
+.bg{display:block!important;position:fixed!important;inset:-4%!important;z-index:-1!important;
+background:url("assets/bg-dark-tall.webp") center/cover no-repeat!important;
+transform:translate(var(--bgx,0px),var(--bgy,0px)) scale(1.02)!important;
+transition:transform .6s cubic-bezier(.22,1,.36,1)!important;pointer-events:none!important}
+@media(min-aspect-ratio:1/1){.bg{background-image:url("assets/bg-game.webp")!important}}
+@media(prefers-reduced-motion:reduce){.bg{transition:none!important;transform:none!important}}
