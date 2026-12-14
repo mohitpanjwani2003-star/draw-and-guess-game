@@ -16717,3 +16717,230 @@ html body #overlay.victory .podium-step.rank-3 .podium-block{height:28px!importa
 html body #overlay.victory .podium-step.rank-1 .podium-block{height:48px!important;min-height:48px!important}
 html body #overlay.victory .podium-step.rank-2 .podium-block{height:34px!important;min-height:34px!important}
 html body #overlay.victory .podium-step.rank-3 .podium-block{height:24px!important;min-height:24px!important}}
+
+/* ============================================================
+   BUILD803 PHOTO PROPORTION HAR SIZE (Mohit voice 14 Dec
+   12:36: "ek ek cheez photo jaisi same size, har desktop
+   har phone same, kuch change nahi, photo pehle achhe se
+   dekho phir banao, nakli nahi").
+   Photo naap (1284x856 = 3:2): HOME PLAY 43%x24%, dock
+   button 25%x13%, pill andar Create/Join 21%x8%.
+   LOBBY panel Settings 28% / Players 33% / Chat 27%,
+   title 2-line gold, panel height stage-height ka 60%,
+   bottom Back 18% / status 40% / START 25%x9%.
+   DRAWING Players 21.5% / Canvas 46.5% / Chat 24%,
+   TIME pill centre, canvas frame stage-height 44%,
+   COLORS gole dia stage-width 3.3%, TOOLS 6, BRUSH SIZE,
+   guess bar poori width 10% height pink SEND.
+   Root nakli-pan: game screen px/vw size me tha — 1920 par
+   khinchta, 1365x647 par sikudta. Fix: HOME jaisa hi game
+   screen bhi 3:2 stage contain (width=min(100vw,150dvh)),
+   har size stage-width ke hisse me, isliye har desktop par
+   proportion ek jaisa. Phone portrait par har size
+   screen-width ke hisse me (vw), 320/360/390 same ratio.
+   Logic/ek Invite/Back/Options size/word3 untouched.
+   ============================================================ */
+@media(min-width:701px) and (min-aspect-ratio:1/1){
+html body.in-game-screen{--sw:min(100vw,150dvh);--sx:calc((100vw - var(--sw))/2)}
+html body.in-game-screen header.topnav{
+width:var(--sw)!important;margin-inline:auto!important;
+padding:calc(var(--sw)*.006) calc(var(--sw)*.017)!important;min-height:0!important;
+box-sizing:border-box!important}
+html body.in-game-screen header.topnav button{
+min-height:calc(var(--sw)*.032)!important;font-size:calc(var(--sw)*.014)!important;
+padding:calc(var(--sw)*.004) calc(var(--sw)*.014)!important;border-radius:calc(var(--sw)*.013)!important}
+html body.in-game-screen main{
+width:var(--sw)!important;margin-inline:auto!important;box-sizing:border-box!important;
+padding-left:calc(var(--sw)*.017)!important;padding-right:calc(var(--sw)*.017)!important}
+html body.in-game-screen #screen-game .game-top{
+padding:calc(var(--sw)*.004) 0!important;margin:0!important;min-height:0!important}
+/* panel title / player / chat photo proportion */
+html body.in-game-screen #screen-game .panel-title{
+font-size:calc(var(--sw)*.021)!important;padding:calc(var(--sw)*.006) calc(var(--sw)*.008)!important}
+html body.in-game-screen #screen-game .players-list .p-avatar{
+flex-basis:calc(var(--sw)*.042)!important;width:calc(var(--sw)*.042)!important;
+height:calc(var(--sw)*.042)!important;min-width:calc(var(--sw)*.042)!important;
+max-width:calc(var(--sw)*.042)!important}
+html body.in-game-screen #screen-game .players-list .p-name{font-size:calc(var(--sw)*.0155)!important}
+html body.in-game-screen #screen-game .players-list .p-score{font-size:calc(var(--sw)*.0145)!important}
+html body.in-game-screen #screen-game .players-list .player-row{
+padding:calc(var(--sw)*.006) calc(var(--sw)*.008)!important;gap:calc(var(--sw)*.007)!important;
+border-radius:calc(var(--sw)*.013)!important;min-height:0!important}
+html body.in-game-screen #screen-game .chat-box .msg{
+font-size:calc(var(--sw)*.0135)!important;padding:calc(var(--sw)*.007) calc(var(--sw)*.011)!important;
+border-radius:calc(var(--sw)*.012)!important}
+html body.in-game-screen #screen-game .players-panel,
+html body.in-game-screen #screen-game .chat-panel,
+html body.in-game-screen #screen-game .canvas-panel{
+border-radius:calc(var(--sw)*.018)!important;padding:calc(var(--sw)*.008)!important;box-sizing:border-box!important}
+
+/* ---------- LOBBY photo column: Settings 28 / Players 33 / Chat 27 ---------- */
+html body.in-lobby #screen-game .game-top::before{font-size:calc(var(--sw)*.040)!important}
+html body.in-lobby main{padding-bottom:calc(var(--sw)*.082)!important}
+html body.in-lobby #screen-game .game-grid{
+display:grid!important;grid-template-areas:"settings players chat"!important;
+grid-template-columns:28fr 33fr 27.3fr!important;gap:calc(var(--sw)*.023)!important;
+height:calc(var(--sw)*.42)!important;min-height:0!important;max-height:calc(var(--sw)*.42)!important;
+align-items:stretch!important;box-sizing:border-box!important}
+html body.in-lobby #screen-game .canvas-panel{display:contents!important}
+html body.in-lobby #lobbyPanel{grid-area:settings!important}
+html body.in-lobby #joiningPanel{grid-area:settings!important}
+html body.in-lobby #screen-game .players-panel{grid-area:players!important}
+html body.in-lobby #screen-game .chat-panel{grid-area:chat!important}
+html body.in-lobby #screen-game #lobbyPanel .lobby-head h2{font-size:calc(var(--sw)*.021)!important}
+html body.in-lobby #screen-game #lobbyPanel .set-label{font-size:calc(var(--sw)*.0125)!important}
+html body.in-lobby #screen-game #lobbyPanel .glass-select-btn,
+html body.in-lobby #screen-game #lobbyPanel input,
+html body.in-lobby #screen-game #lobbyPanel textarea{
+min-height:calc(var(--sw)*.030)!important;font-size:calc(var(--sw)*.0135)!important;
+border-radius:calc(var(--sw)*.010)!important}
+html body.in-lobby #screen-game #lobbyPanel .lobby-actions{
+right:calc(var(--sx) + var(--sw)*.017)!important;width:calc(var(--sw)*.255)!important;
+bottom:calc(var(--sw)*.014)!important}
+html body.in-lobby #screen-game #lobbyPanel #startGameBtn,
+html body.in-lobby #screen-game #lobbyPanel #startGameBtn:disabled{
+height:calc(var(--sw)*.058)!important;min-height:calc(var(--sw)*.058)!important;
+font-size:calc(var(--sw)*.026)!important;border-radius:calc(var(--sw)*.016)!important}
+html body.in-lobby #screen-game #lobbyPanel #lobbyStatus{
+width:calc(var(--sw)*.40)!important;bottom:calc(var(--sw)*.020)!important;
+font-size:calc(var(--sw)*.0135)!important;padding:calc(var(--sw)*.009) calc(var(--sw)*.016)!important}
+html body.in-lobby #backBtn{
+left:calc(var(--sx) + var(--sw)*.017)!important;bottom:calc(var(--sw)*.014)!important;
+min-height:calc(var(--sw)*.058)!important;font-size:calc(var(--sw)*.018)!important;
+padding:calc(var(--sw)*.010) calc(var(--sw)*.022)!important;border-radius:calc(var(--sw)*.016)!important}
+html body.in-lobby #screen-game .chat-panel .guess-form input{
+min-height:calc(var(--sw)*.034)!important;font-size:calc(var(--sw)*.0135)!important}
+html body.in-lobby #screen-game .chat-panel .guess-form button[type="submit"]{
+min-height:calc(var(--sw)*.034)!important;min-width:calc(var(--sw)*.045)!important;
+font-size:calc(var(--sw)*.016)!important;border-radius:calc(var(--sw)*.012)!important}
+
+/* ---------- DRAWING photo column: Players 21.5 / Canvas 46.5 / Chat 24 ---------- */
+html body.in-game-screen:not(.in-lobby) main{padding-bottom:calc(var(--sw)*.082)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game{
+height:100%!important;max-height:100%!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .timer-box{
+padding:calc(var(--sw)*.005) calc(var(--sw)*.020)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game #timerText{font-size:calc(var(--sw)*.030)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .hint-text{font-size:calc(var(--sw)*.017)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .hint-label{font-size:calc(var(--sw)*.010)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .room-box #copyRoomLinkBtn{
+min-height:calc(var(--sw)*.040)!important;font-size:calc(var(--sw)*.018)!important;
+padding:calc(var(--sw)*.006) calc(var(--sw)*.018)!important;border-radius:calc(var(--sw)*.014)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .game-grid{
+grid-template-columns:21.5fr 46.5fr 24fr!important;gap:calc(var(--sw)*.015)!important;
+flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:100%!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel{
+display:flex!important;flex-direction:column!important;gap:calc(var(--sw)*.006)!important;overflow:hidden!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-panel .canvas-wrap{
+flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:100%!important;
+padding:calc(var(--sw)*.027) calc(var(--sw)*.010) calc(var(--sw)*.009)!important;
+border-radius:calc(var(--sw)*.018)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .canvas-wrap::before{
+font-size:calc(var(--sw)*.0115)!important;padding:calc(var(--sw)*.004) calc(var(--sw)*.014)!important;
+top:calc(var(--sw)*.005)!important}
+/* COLORS photo gole: 13x2, dia stage ka ~2.8% (photo 3.3%, 26 rang functional) */
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) #toolbar #palette{
+grid-template-columns:repeat(13,minmax(0,1fr))!important;gap:calc(var(--sw)*.004)!important;
+max-width:100%!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) #toolbar #palette::before{
+font-size:calc(var(--sw)*.011)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) #toolbar #palette .swatch{
+max-width:calc(var(--sw)*.028)!important;border-width:3px!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) #toolbar .tools-row{
+padding-top:calc(var(--sw)*.017)!important;gap:calc(var(--sw)*.006)!important;max-width:100%!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) #toolbar .tools-row::before{
+font-size:calc(var(--sw)*.011)!important;top:calc(var(--sw)*.002)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) #toolbar .tools-row .tool-btn{
+min-height:calc(var(--sw)*.038)!important;font-size:calc(var(--sw)*.0135)!important;
+border-radius:calc(var(--sw)*.011)!important;padding:calc(var(--sw)*.004)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) #toolbar .brush-row{
+min-height:calc(var(--sw)*.034)!important;margin-top:calc(var(--sw)*.005)!important;
+padding:calc(var(--sw)*.003) calc(var(--sw)*.013)!important;max-width:100%!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) #toolbar .brush-row .tool-label{
+font-size:calc(var(--sw)*.0115)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) #toolbar .brush-dot,
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) #toolbar .brush-row .current-colour{
+width:calc(var(--sw)*.021)!important;height:calc(var(--sw)*.021)!important;
+min-width:calc(var(--sw)*.021)!important;min-height:calc(var(--sw)*.021)!important;
+max-width:calc(var(--sw)*.021)!important;max-height:calc(var(--sw)*.021)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .chat-panel #guessForm.guess-form{
+left:calc(var(--sx) + var(--sw)*.017)!important;right:calc(var(--sx) + var(--sw)*.017)!important;
+bottom:calc(var(--sw)*.012)!important;height:calc(var(--sw)*.062)!important;
+min-height:calc(var(--sw)*.062)!important;max-height:calc(var(--sw)*.062)!important;
+padding:calc(var(--sw)*.008) calc(var(--sw)*.014)!important;gap:calc(var(--sw)*.012)!important;
+grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto!important;
+border-radius:calc(var(--sw)*.016)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .chat-panel #guessForm.guess-form::before{
+font-size:calc(var(--sw)*.019)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .chat-panel #guessForm.guess-form input{
+height:calc(var(--sw)*.040)!important;font-size:calc(var(--sw)*.015)!important;
+border-radius:calc(var(--sw)*.012)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)) .chat-panel #guessForm.guess-form button[type="submit"]{
+height:calc(var(--sw)*.044)!important;min-width:calc(var(--sw)*.115)!important;
+font-size:calc(var(--sw)*.020)!important;border-radius:calc(var(--sw)*.013)!important}
+/* PLAY popup bhi stage proportion, chunky photo style */
+html body.on-home{--sw:min(100vw,150dvh)}
+html body #playPanel{width:calc(var(--sw,100vw)*.36)!important;max-width:94vw!important}
+html body #playPanel .play-option{
+min-height:calc(var(--sw,100vw)*.052)!important;font-size:calc(var(--sw,100vw)*.017)!important;
+border-radius:calc(var(--sw,100vw)*.016)!important}
+}
+
+/* ---------- PHONE portrait: har size screen-width ke hisse me ---------- */
+@media(max-width:700px) and (orientation:portrait){
+html body.on-home #screen-home .menu-content{
+gap:3.4vw!important;padding-top:calc(19vw + env(safe-area-inset-top))!important}
+html body.on-home #screen-home .game-title{font-size:13.8vw!important}
+html body.on-home #screen-home .home-logo::after{font-size:4.6vw!important;margin-top:2vw!important}
+html body.on-home #screen-home .menu-buttons{gap:2.8vw!important}
+html body.on-home #screen-home #playBtn{
+min-height:26.5vw!important;font-size:13.5vw!important;border-radius:9vw!important}
+html body.on-home #screen-home .home-dock{gap:2.2vw!important}
+html body.on-home #screen-home .home-dock .dock-btn{
+min-height:16.5vw!important;font-size:3.55vw!important;border-radius:6vw!important;padding:1.5vw .6vw!important}
+html body.on-home #screen-home .hs-create,
+html body.on-home #screen-home .hs-join{
+min-height:14.5vw!important;font-size:4.4vw!important;border-radius:5.5vw!important}
+html body.on-home #profileChip{height:13.5vw!important;max-width:52vw!important;border-radius:4.6vw!important}
+html body.on-home #profileChip .chip-name{font-size:4.4vw!important}
+html body.on-home #musicBtn{width:13.5vw!important;height:13.5vw!important;border-radius:4.2vw!important}
+/* lobby/drawing phone proportion */
+html body.in-game-screen #screen-game .panel-title{font-size:3.7vw!important;padding:1.8vw 1vw!important}
+html body.in-game-screen #screen-game .players-list .p-avatar{
+flex-basis:8vw!important;width:8vw!important;height:8vw!important;min-width:8vw!important;max-width:8vw!important}
+html body.in-game-screen #screen-game .players-list .p-name{font-size:3.4vw!important}
+html body.in-game-screen #screen-game .players-list .p-score{font-size:3.1vw!important}
+html body.in-game-screen #screen-game .chat-box .msg{font-size:3.4vw!important}
+html body.in-lobby #screen-game .game-top::before{font-size:8.6vw!important}
+html body.in-lobby #screen-game #lobbyPanel .lobby-head h2{font-size:5.4vw!important}
+html body.in-game-screen:not(.in-lobby) #screen-game #timerText{font-size:6.2vw!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#toolbar:not(.hidden)) .canvas-wrap{
+height:76vw!important;min-height:0!important}
+html body.in-game-screen #screen-game #toolbar #palette .swatch{height:6.2vw!important}
+html body.in-game-screen #screen-game #toolbar .tools-row .tool-btn{
+min-height:11vw!important;font-size:3.1vw!important;border-radius:3.4vw!important}
+html body.in-game-screen #screen-game #toolbar .brush-dot,
+html body.in-game-screen #screen-game #toolbar .current-colour{
+width:8.2vw!important;height:8.2vw!important;min-width:8.2vw!important;min-height:8.2vw!important;
+max-width:8.2vw!important;max-height:8.2vw!important}
+html body.in-game-screen #screen-game #toolbar .brush-row .tool-label{font-size:3.2vw!important}
+html body.in-game-screen #screen-game .chat-panel .guess-form button[type="submit"]{
+min-width:23vw!important;font-size:4.2vw!important;min-height:12vw!important;border-radius:4vw!important}
+html body.in-game-screen #screen-game .chat-panel .guess-form input{
+min-height:12vw!important;font-size:4vw!important;border-radius:4vw!important}
+html body #playPanel .play-option{min-height:18vw!important;font-size:4.6vw!important;border-radius:5.5vw!important}
+}
+/* BUILD803 fix: 701-1023 landscape lobby settings panel bhi
+   photo chunky panel (transparent nakli nahi); phone profile
+   avatar bhi vw proportion. */
+@media(min-width:701px) and (min-aspect-ratio:1/1){
+html body.in-lobby #lobbyPanel{
+background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 26%),linear-gradient(180deg,#7c3aed,#5b21b6 52%,#3b0a7a)!important;
+border:3px solid rgba(221,180,255,.85)!important;border-radius:calc(var(--sw)*.018)!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -16px 30px rgba(30,5,80,.45),0 8px 0 rgba(30,5,80,.85),0 22px 44px rgba(20,2,50,.5)!important;
+padding:calc(var(--sw)*.010)!important;overflow-y:auto!important;min-height:0!important;box-sizing:border-box!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+html body.on-home #profileChip .chip-avatar{
+width:9.5vw!important;height:9.5vw!important;flex:none!important}
+}
