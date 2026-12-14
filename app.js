@@ -6676,10 +6676,11 @@ document.addEventListener('visibilitychange',()=>{
          scroll (selected option neeche center me dikhta hai). */
       var _avail=_up?_above:_below;
       var _h=Math.min(_content,280,Math.max(72,_avail)); /* BUILD650 menu tall opaque header-cover band */
-      if(!_up)_h=Math.min(_h,Math.max(72,window.innerHeight-140-_saB-_r.bottom-6)); /* BUILD786 neeche khulne wala menu (Players) Back to Home zone tak na pahunche, bachi list andar scroll */
+      var _limitBottom=window.innerHeight-140-_saB;try{document.querySelectorAll('button').forEach(function(_bb){if(!/back/i.test(_bb.textContent||''))return;var _br=_bb.getBoundingClientRect();if(_br.width&&_br.top>_r.bottom&&_br.left<_ml+_actual&&_br.right>_ml)_limitBottom=Math.min(_limitBottom,_br.top-6)})}catch(e){} /* BUILD788 asal Back button ki jagah se cap (786 ka vh-140 andaza galat tha, Players menu phir Back dhakta tha) */
+      if(!_up)_h=Math.min(_h,Math.max(72,_limitBottom-_r.bottom-6));
       menu.style.setProperty('max-height',_h+'px','important');
       menu.style.top=(_up?Math.max(8+_saT,_r.top-6-_h):_r.bottom+6)+'px';
-      if(_content<=280&&_h<_content&&(_up||_r.bottom+6+_content<=window.innerHeight-140-_saB)){ /* BUILD786 poori-height sirf tab jab Back zone na dhake (Players list scroll hogi); BUILD781 Game Mode poora dikhe */ menu.style.setProperty('max-height',_content+'px','important');menu.style.top=Math.max(8+_saT,Math.min(_up?_r.top-6-_content:_r.bottom+6,window.innerHeight-8-_saB-_content))+'px';_h=_content}
+      if(_content<=280&&_h<_content&&(_up||_r.bottom+6+_content<=_limitBottom)){ /* BUILD786 poori-height sirf tab jab Back zone na dhake (Players list scroll hogi); BUILD781 Game Mode poora dikhe */ menu.style.setProperty('max-height',_content+'px','important');menu.style.top=Math.max(8+_saT,Math.min(_up?_r.top-6-_content:_r.bottom+6,window.innerHeight-8-_saB-_content))+'px';_h=_content}
       menu.style.visibility='';
       wrap.classList.toggle('open-up',_up);
       var selected=menu.querySelector('[aria-selected="true"]');
