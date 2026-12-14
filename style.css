@@ -16215,3 +16215,9 @@ html body.in-lobby #screen-game #lobbyPanel .settings-grid .custom-words>summary
 html body.in-lobby #screen-game #lobbyPanel .lobby-share-row button,
 html body.in-lobby #screen-game #lobbyPanel .lobby-share-row input{min-height:30px!important;height:30px!important}
 }
+
+/* BUILD776 Custom words root: span-2 se 5th row me ja raha tha, Hints wali
+   row ke dusre column me rakho taaki bina scroll dikhe */
+@media(min-width:701px) and (max-height:780px){
+html body.in-lobby #screen-game #lobbyPanel .settings-grid>.custom-words{grid-column:span 1!important;min-width:0!important}
+}
