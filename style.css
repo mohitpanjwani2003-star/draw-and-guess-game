@@ -16067,3 +16067,51 @@ max-width:38px!important}
 body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .brush-row{
 min-height:42px!important;margin-top:5px!important}
 }
+
+/* ============================================================
+   BUILD770 PHOTO BACKGROUND (Mohit: "background to dal photo
+   jasa pele"). Lobby/Drawing plain purple gradient tha, teenon
+   photo me purple cosmic clouds/stars/islands background hai.
+   Naya assets/bg-cosmic.webp home photo ke kinaro (clouds/
+   pencil/brush/island) se bana saaf background hai — baked
+   text/button/logo ghost nahi. Panels deep purple chunky
+   upar, text saaf. Phone home: BUILD735 ek-rang layer ne
+   Create/Join purple kar diye the (763 sirf desktop tha) —
+   phone par bhi orange Create/blue Join + photo logo rang.
+   Logic/BRUSH SIZE/guess bar fix untouched.
+   ============================================================ */
+body.in-game-screen,body.in-game-screen.in-lobby,body:not(.on-home){
+background:linear-gradient(rgba(42,10,94,.28),rgba(42,10,94,.42)),url("assets/bg-cosmic.webp") center/cover no-repeat fixed,#2a0a5e!important}
+body.in-game-screen .bg,body.in-game-screen .doodle-field{display:none!important}
+/* Popup ke peeche bhi wahi cosmic background dikhe */
+body .modal{background:linear-gradient(rgba(24,3,61,.45),rgba(24,3,61,.55)),url("assets/bg-cosmic.webp") center/cover no-repeat fixed!important}
+/* Phone home: photo background + photo rang */
+@media(max-width:700px) and (orientation:portrait){
+body.on-home #screen-home .card.hero{
+background:linear-gradient(rgba(42,10,94,.18),rgba(42,10,94,.34)),url("assets/bg-cosmic.webp") center/cover no-repeat!important}
+body.on-home #screen-home .menu-content{justify-content:center!important;gap:clamp(12px,2.2dvh,20px)!important;
+padding-top:calc(80px + env(safe-area-inset-top))!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+body.on-home #screen-home .game-title .t-draw,body.on-home #screen-home .game-title .t-guess{
+color:#c084fc!important;text-shadow:3px 0 0 #f59e0b,-3px 0 0 #f59e0b,0 3px 0 #f59e0b,0 -3px 0 #f59e0b,0 8px 0 #92400e,0 14px 24px rgba(0,0,0,.45)!important}
+body.on-home #screen-home .game-title .t-amp{color:#fcd34d!important;
+text-shadow:3px 0 0 #b45309,-3px 0 0 #b45309,0 3px 0 #b45309,0 -3px 0 #b45309,0 8px 0 #92400e!important}
+body.on-home #screen-home #playBtn{background:linear-gradient(180deg,#ff7ad9,#e91eab 55%,#b80f7e)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff7d6!important;min-height:112px!important}
+body.on-home #screen-home #howtoBtn{background:linear-gradient(180deg,#2dd4bf,#0d9488 55%,#0f766e)!important;color:#fff!important}
+body.on-home #screen-home #homeRecordBtn{background:linear-gradient(180deg,#a855f7,#7c3aed 55%,#5b21b6)!important;color:#fff!important}
+body.on-home #screen-home #optionsBtn{background:linear-gradient(180deg,#4f46a8,#3730a3 55%,#23206e)!important;color:#fff!important}
+body.on-home #screen-home .menu-buttons .hs-create,body.on-home #screen-home .menu-buttons .hs-join{
+opacity:1!important;display:flex!important;align-items:center!important;justify-content:center!important;
+min-height:60px!important;border-radius:18px!important;color:#fff!important;font-weight:900!important;font-size:16px!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 2px 0 rgba(90,40,0,.55)!important}
+body.on-home #screen-home .menu-buttons .hs-create{
+background:linear-gradient(180deg,#ffd76a,#f5a623 55%,#e07b00)!important;
+border:3px solid rgba(255,240,200,.95)!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.75),inset 0 -6px 12px rgba(146,64,14,.45),0 6px 0 #92400e,0 14px 26px rgba(20,2,50,.5)!important}
+body.on-home #screen-home .menu-buttons .hs-create::after{content:"＋ Create Room"!important}
+body.on-home #screen-home .menu-buttons .hs-join{
+background:linear-gradient(180deg,#4fc3ff,#1e88e5 55%,#0d5cb6)!important;
+border:3px solid rgba(200,235,255,.95)!important;
+box-shadow:inset 0 3px 0 rgba(255,255,255,.75),inset 0 -6px 12px rgba(7,60,120,.5),0 6px 0 #0c4a6e,0 14px 26px rgba(20,2,50,.5)!important}
+body.on-home #screen-home .menu-buttons .hs-join::after{content:"🔗 Join Room"!important}
+}
