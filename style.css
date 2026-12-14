@@ -15287,3 +15287,95 @@ background:radial-gradient(circle at 35% 30%,#fff,#ffb02e 60%,#ff7a1a)!important
 html body #screen-settings .card #optionsDone{
 left:calc(var(--ox) + 31.7%*var(--sx))!important;top:86.9%!important;
 width:calc(36.5%*var(--sx))!important;height:7.1%!important}
+
+/* BUILD844 Mohit approved: old glass permanent removed (843), design3
+   transparent PNG popups lage. PNG canvas phone 1080x1920 / tablet
+   1536x2048 / PC 1920x1080, card beech me transparent kinare.
+   --ox/--sx card ka x-hissa, --oy/--sy card ka y-hissa (3%..97%).
+   Hotspot original design % par, kuch cut nahi: stage height se fit. */
+html body .photo-popup{--ox:5%;--sx:.90;--oy:3%;--sy:.94;
+width:min(97vw,calc(98dvh*1080/1920))!important;aspect-ratio:1080/1920!important;
+max-height:98dvh!important;background:none!important;background-image:none!important;
+border:0!important;box-shadow:none!important}
+@media(min-width:600px){
+html body .photo-popup{--ox:16.5%;--sx:.67;
+width:min(96vw,calc(98dvh*1536/2048))!important;aspect-ratio:1536/2048!important}}
+@media(min-width:600px) and (min-aspect-ratio:1/1){
+html body .photo-popup{--ox:35.8%;--sx:.285;
+width:min(98vw,calc(98dvh*1920/1080))!important;aspect-ratio:1920/1080!important}}
+html body .photo-popup.hidden{display:none!important}
+/* X close har popup apni jagah (design me baked laal X) */
+html body #playPanelClose{left:calc(var(--ox) + 76%*var(--sx))!important;top:calc(var(--oy) + 12%*var(--sy))!important;width:calc(12%*var(--sx))!important;height:calc(7.5%*var(--sy))!important}
+html body #howtoClose{left:calc(var(--ox) + 74%*var(--sx))!important;top:calc(var(--oy) + 13%*var(--sy))!important;width:calc(12%*var(--sx))!important;height:calc(7%*var(--sy))!important}
+html body #recordClose{left:calc(var(--ox) + 76%*var(--sx))!important;top:calc(var(--oy) + 5%*var(--sy))!important;width:calc(12%*var(--sx))!important;height:calc(7%*var(--sy))!important}
+html body #screen-settings .card #optionsClose{left:calc(var(--ox) + 77%*var(--sx))!important;top:calc(var(--oy) + 4%*var(--sy))!important;width:calc(12%*var(--sx))!important;height:calc(7%*var(--sy))!important}
+/* Play main hotspots baked brush button par */
+html body #playPanel #quickMatchBtn,html body #playPanel #createInviteBtn{
+left:calc(var(--ox) + 10%*var(--sx))!important;top:calc(var(--oy) + 53%*var(--sy))!important;
+width:calc(72%*var(--sx))!important;height:calc(12%*var(--sy))!important}
+html body #playPanel #playWithFriendBtn,html body #playPanel #joinFriendBtn{
+left:calc(var(--ox) + 10%*var(--sx))!important;top:calc(var(--oy) + 70%*var(--sy))!important;
+width:calc(72%*var(--sx))!important;height:calc(12%*var(--sy))!important}
+/* Friend view: design3 me alag photo nahi, baked text dhak kar
+   wahi brush rang ke visible button */
+html body #playPanel .friend-view button{color:#fff!important;
+font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+font-size:calc(6cqw*var(--sx))!important;text-shadow:0 2px 0 rgba(0,0,0,.25)!important;
+border-radius:48% 52% 50% 50%/58% 46% 54% 42%!important;
+box-shadow:inset 0 5px 9px rgba(255,255,255,.5),inset 0 -8px 12px rgba(0,0,0,.18),0 9px 18px rgba(20,60,110,.28)!important}
+html body #playPanel .friend-view button *{color:#fff!important;font-size:calc(6cqw*var(--sx))!important}
+html body #playPanel .friend-view button small{display:block!important;font-size:calc(3.4cqw*var(--sx))!important}
+html body #playPanel #createInviteBtn{background:linear-gradient(100deg,#37c8e8,#0798c4)!important}
+html body #playPanel #joinFriendBtn{background:linear-gradient(100deg,#ff7eb0,#f72585)!important}
+html body #playPanel #playBackArrow{left:calc(var(--ox) + 6%*var(--sx))!important;
+top:calc(var(--oy) + 12%*var(--sy))!important;width:calc(12%*var(--sx))!important;
+height:calc(7.5%*var(--sy))!important;color:#fff!important;
+font-size:calc(7cqw*var(--sx))!important;font-weight:900!important;
+background:radial-gradient(circle at 32% 28%,#ffe29a,#ffb02e 55%,#f5821f)!important;
+border:3px solid #fff!important;border-radius:50%!important;
+box-shadow:0 5px 0 rgba(160,90,10,.5)!important}
+html body #playPanel .join-box{left:calc(var(--ox) + 10%*var(--sx))!important;
+top:calc(var(--oy) + 50%*var(--sy))!important;width:calc(72%*var(--sx))!important;
+height:calc(32%*var(--sy))!important;padding:calc(5cqw*var(--sx))!important}
+html body #playPanel .join-label{font-size:calc(4.6cqw*var(--sx))!important}
+html body #playPanel #joinCodeInput{font-size:calc(5cqw*var(--sx))!important;padding:calc(3.5cqw*var(--sx))!important}
+html body #playPanel #joinRoomBtn{font-size:calc(5.5cqw*var(--sx))!important;padding:calc(3.5cqw*var(--sx))!important;margin-top:calc(3cqw*var(--sx))!important}
+html body #playPanel .status{top:calc(var(--oy) + 84%*var(--sy))!important;font-size:calc(4.2cqw*var(--sx))!important}
+/* Record: naam design me nahi (sr-only), number baked 0 par */
+html body #recordPanel .record-name{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important}
+html body #recordPanel .record-row strong{left:calc(var(--ox) + 69%*var(--sx))!important;
+width:calc(12%*var(--sx))!important;font-size:calc(6cqw*var(--sx))!important}
+html body #recordPanel .record-row:nth-child(1) strong{top:calc(var(--oy) + 38%*var(--sy))!important}
+html body #recordPanel .record-row:nth-child(2) strong{top:calc(var(--oy) + 48%*var(--sy))!important}
+html body #recordPanel .record-row:nth-child(3) strong{top:calc(var(--oy) + 58%*var(--sy))!important}
+html body #recordPanel .record-row:nth-child(4) strong{top:calc(var(--oy) + 68%*var(--sy))!important}
+/* Options dynamic overlay baked design par */
+html body #screen-settings .card #avatarPreview2{
+left:calc(var(--ox) + 38.5%*var(--sx))!important;top:calc(var(--oy) + 22%*var(--sy))!important;
+width:calc(23%*var(--sx))!important;height:auto!important;aspect-ratio:1!important}
+html body #screen-settings .card #settingsNameInput{
+left:calc(var(--ox) + 28%*var(--sx))!important;top:calc(var(--oy) + 35.2%*var(--sy))!important;
+width:calc(44%*var(--sx))!important;height:calc(4.2%*var(--sy))!important;
+background:#fdf3df!important;font-size:calc(5.5cqw*var(--sx))!important;padding:0!important}
+html body #screen-settings .card #avatarRandom2{
+left:calc(var(--ox) + 18%*var(--sx))!important;top:calc(var(--oy) + 43%*var(--sy))!important;
+width:calc(28%*var(--sx))!important;height:calc(7%*var(--sy))!important}
+html body #screen-settings .card #optionsPhotoBtn{
+left:calc(var(--ox) + 52%*var(--sx))!important;top:calc(var(--oy) + 43%*var(--sy))!important;
+width:calc(28%*var(--sx))!important;height:calc(7%*var(--sy))!important}
+html body #screen-settings .card #musicInput,html body #screen-settings .card #volumeInput{
+left:calc(var(--ox) + 50%*var(--sx))!important;width:calc(36%*var(--sx))!important;
+height:calc(4%*var(--sy))!important}
+html body #screen-settings .card #musicInput{top:calc(var(--oy) + 53%*var(--sy))!important}
+html body #screen-settings .card #volumeInput{top:calc(var(--oy) + 60.5%*var(--sy))!important}
+html body #screen-settings .card #musicInput::-webkit-slider-thumb,
+html body #screen-settings .card #volumeInput::-webkit-slider-thumb{
+width:calc(6cqw*var(--sx))!important;height:calc(6cqw*var(--sx))!important}
+html body #screen-settings .card #muteInput,html body #screen-settings .card #voiceAnnounceInput{
+left:calc(var(--ox) + 50%*var(--sx))!important;width:calc(36%*var(--sx))!important;
+height:calc(4%*var(--sy))!important}
+html body #screen-settings .card #muteInput{top:calc(var(--oy) + 67.5%*var(--sy))!important}
+html body #screen-settings .card #voiceAnnounceInput{top:calc(var(--oy) + 74.5%*var(--sy))!important}
+html body #screen-settings .card #optionsDone{
+left:calc(var(--ox) + 30%*var(--sx))!important;top:calc(var(--oy) + 84%*var(--sy))!important;
+width:calc(48%*var(--sx))!important;height:calc(7.5%*var(--sy))!important}

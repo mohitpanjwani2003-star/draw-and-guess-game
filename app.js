@@ -695,7 +695,6 @@ function announceGuess(name,isSelf){
 /* navigation */
 let currentScreen='home',screenStack=[];
 function showScreen(name,push){
-  if(name==='settings')name='home'; /* BUILD843 Options glass removed */
   if(name==='game'&&!inRoom){name='home';push=false} /* BUILD 405 leave ke baad Back stale game screen na khole */
   if(push!==false&&name!==currentScreen)screenStack.push(currentScreen);
   currentScreen=name;
