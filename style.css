@@ -13945,3 +13945,25 @@ transform:rotate(23deg)!important;transform-origin:50% 100%!important}
 transform:rotate(-23deg)!important;transform-origin:50% 100%!important}
 @media(max-aspect-ratio:1/1){#screen-home .card.hero{
 width:min(92vw,calc((100dvh - 20px)/1.344))!important}}
+
+/* BUILD821 Mohit: phone par rassi kati/judi hui lag rahi thi, do rassi jaisi.
+   Wajah: repeat-y tile + board ki baked rassi se moti/offset extension,
+   joint board asset ke top kinare par dikhta tha.
+   Fix: board asset se baked rassi gaanth ke upar hata di; ab har side EK hi
+   lambi continuous rope asset (menu-rope-long.webp, asli photo rassi ke
+   pixels se, bina tile repeat) gaanth ke peeche se screen top ke paar tak,
+   photo wali motaai (2.29cqw), 23.6deg angle, twist direction same.
+   Joint gaanth ke peeche chhupa hai, beech me koi seam nahi. */
+#screen-home .card.hero::before,#screen-home .card.hero::after{
+bottom:calc(100% - 27.8cqw)!important;height:103cqw!important;width:2.75cqw!important;
+background:url("assets/menu-rope-long.webp") center/100% 100% no-repeat!important}
+#screen-home .card.hero::before{left:calc(18.5% - 1.375cqw)!important;
+transform:rotate(23.6deg)!important}
+#screen-home .card.hero::after{left:calc(81.1% - 1.375cqw)!important;
+transform:rotate(-23.6deg)!important}
+/* Lambe phone (390x844 jaisi) par 23.6deg rassi top tak pahunchne se pehle
+   beech me mil jaati thi; wahan angle 17deg, dono rassi alag-alag top
+   kinare tak jaati hain, gaanth ke peeche se hi nikalti hain. */
+@media(max-aspect-ratio:11/20){
+#screen-home .card.hero::before{transform:rotate(17deg)!important}
+#screen-home .card.hero::after{transform:rotate(-17deg)!important}}
