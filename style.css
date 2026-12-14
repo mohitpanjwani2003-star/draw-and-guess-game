@@ -16024,3 +16024,46 @@ body.in-game-screen.in-lobby #screen-game #lobbyPanel .set-label{position:relati
 body.in-game-screen.in-lobby #screen-game #lobbyPanel .glass-select{position:relative!important;z-index:1!important;flex:none!important}
 body.in-game-screen.in-lobby #screen-game #lobbyPanel .glass-select-btn{min-height:38px!important}
 }
+
+/* ============================================================
+   BUILD769 ROUND5 — BRUSH SIZE guess bar ke peeche cut.
+   Asal root nap ke: purani desktop layer (grid-template-areas
+   "label label" "input send") BUILD764 ke 3-column template
+   ke saath jud gayi — areas override nahi hua tha, isliye
+   guess bar 2-row ban gaya: padding 12+12 + label row
+   (30px font ~36 line + 6 padding + 4 dashed border = 46)
+   + gap 16 + button 58 = ~144px height, bottom:16 matlab
+   upar kinara viewport bottom se ~160px. Reserve 112 tha,
+   48px kam — teeno panel bottom + BRUSH SIZE peeche cut.
+   Fix: (1) maximal specificity se guess bar ek hi row
+   "label input send", pakki height 86px (padding24 +
+   button58 + border andar, box-sizing) bottom:16 =>
+   upar kinara 102px; (2) main reserve 132px = 102 + 30
+   saaf gap; (3) canvas-wrap aur shrink (flex 1 1 0
+   min-height:0 pakka), COLORS gole 44->38 taaki toolbar
+   chhota, BRUSH SIZE poora panel ke andar. Logic same.
+   ============================================================ */
+@media(min-width:701px){
+body.in-game-screen:not(.in-lobby):has(#screen-game #canvasWrap:not(.hidden)):has(#screen-game #toolbar:not(.hidden)) main{
+padding-bottom:132px!important}
+body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) .chat-panel #guessForm.guess-form{
+display:grid!important;grid-template-columns:minmax(250px,1fr) minmax(320px,1.25fr) auto!important;
+grid-template-areas:"label input send"!important;grid-template-rows:minmax(0,1fr)!important;
+align-items:center!important;gap:16px!important;
+height:86px!important;min-height:86px!important;max-height:86px!important;
+padding:12px 18px!important;box-sizing:border-box!important;overflow:hidden!important}
+body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) .chat-panel #guessForm.guess-form::before{
+grid-area:label!important;align-self:center!important}
+body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) .chat-panel #guessForm.guess-form input{
+grid-area:input!important;height:54px!important;align-self:center!important}
+body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) .chat-panel #guessForm.guess-form button[type="submit"]{
+grid-area:send!important;height:58px!important;align-self:center!important}
+body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) .canvas-panel .canvas-wrap{
+flex:1 1 0!important;min-height:0!important;max-height:100%!important}
+body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar #palette{
+max-width:560px!important;gap:5px!important}
+body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar #palette .swatch{
+max-width:38px!important}
+body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .brush-row{
+min-height:42px!important;margin-top:5px!important}
+}
