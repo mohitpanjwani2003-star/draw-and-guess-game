@@ -2169,7 +2169,7 @@ function showPlayView(view){
   $('playMainView').classList.toggle('hidden',view!=='main');
   $('friendPlayView').classList.toggle('hidden',view!=='friend');
   $('joinFriendView').classList.toggle('hidden',view!=='join');
-  $('playPanelTitle').textContent=view==='main'?'Play':view==='friend'?'Play with Friend':'Join Friend';
+  {const _t=$('playPanelTitle');if(_t)_t.textContent=view==='main'?'Play':view==='friend'?'Play with Friend':'Join Friend'};
   $('playBackArrow').classList.toggle('hidden',view==='main'); /* BUILD597 main view par back arrow nahi (X hai, baaki popup jaisa); friend/join par hi */
   if(view==='join'){renderRecentJoinCode();setTimeout(()=>$('joinCodeInput').focus(),50)}
 }
@@ -2184,7 +2184,7 @@ function togglePlayPanel(){
   if(open){closeHomePopups('playPanel');showPlayView('main')}
   $('playBtn').setAttribute('aria-expanded',String(open));
 }
-$('playBtn').onclick=()=>{}; /* BUILD848 old glass permanent remove, Mohit haan bole tab new */
+$('playBtn').onclick=togglePlayPanel; /* BUILD849 design3 PNG same size */
 $('playBackArrow').onclick=()=>{cancelJoinCheck(); /* BUILD 405 */
   if(playView==='join'&&joinDirect){joinDirect=false;closePlayPanel()}
   else if(playView==='join')showPlayView('friend');
@@ -2197,7 +2197,7 @@ $('createInviteBtn').onclick=()=>{
   requireIdentity(()=>{closePlayPanel();createRoom(null,{public:false});
     toast('Creating your invite room — share the link/code from the lobby')});
 };
-$('optionsBtn').onclick=()=>{}; /* BUILD847 old glass removed, new approval ke baad */
+$('optionsBtn').onclick=()=>{closeHomePopups();showScreen('settings')}; /* BUILD849 */
 $('profileChip').onclick=()=>{openIdentityPopup()};
 /* BUILD718 home photo bottom dock: Create/Join/Music wahi existing flow */
 $('homeCreateRoomBtn').onclick=()=>$('createInviteBtn').click();
@@ -2208,7 +2208,7 @@ function toggleHowto(){
   if(open){closeHomePopups('howtoCard');setTimeout(()=>{try{$('howtoClose').focus()}catch(e){}},30)} /* BUILD 318 keyboard focus popup me */
   $('howtoBtn').setAttribute('aria-expanded',String(open));
 }
-$('howtoBtn').onclick=()=>{}; /* BUILD848 old glass permanent remove */
+$('howtoBtn').onclick=toggleHowto; /* BUILD849 */
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
   $('howtoBtn').setAttribute('aria-expanded','false');try{$('hsHow').focus()}catch(e){}}; /* BUILD 406 hidden button par focus band */
 /* ===== Your Record: apni detail, isi device par save ===== */
@@ -2257,7 +2257,7 @@ function renderRecord(){
   $('recGames').textContent=r.games;$('recWins').textContent=r.wins;
   $('recLikes').textContent=r.likes;$('recDislikes').textContent=r.dislikes;
 }
-$('homeRecordBtn').onclick=()=>{}; /* BUILD848 old glass permanent remove */
+$('homeRecordBtn').onclick=()=>{renderRecord();const p=$('recordPanel'),open=p.classList.toggle('hidden')===false;if(open)closeHomePopups('recordPanel');$('homeRecordBtn').setAttribute('aria-expanded',String(open))}; /* BUILD849 */
 $('recordClose').onclick=()=>{$('recordPanel').classList.add('hidden');
   $('homeRecordBtn').setAttribute('aria-expanded','false');try{$('hsRecord').focus()}catch(e){}}; /* BUILD 406 */
 $('playPanelClose').onclick=closePlayPanel;
