@@ -14609,3 +14609,87 @@ html body #screen-settings .card .check-pair{margin:2px 16px!important}}
 html body #screen-settings{padding-top:132px!important}
 html body #screen-settings .card::before,
 html body #screen-settings .card::after{display:block!important}}
+
+/* BUILD827 Mohit design compare: board border/colour/texture match nahi.
+   Design = patla halka-bhura frame, halki plank lakdi horizontal lines,
+   chhoti rope knots. Purana = mote kaale log post, gehra kaala-bhura.
+   Naye whole-board asset design style me generated (design photos AI),
+   game-UI technique: create-game-assets whole panel asset + NES.css
+   component, Tailwind mobile-first padding, Open Props clamp.
+   Options layout design jaisa, peeche floating islands saaf (blur band). */
+html body #playPanel,html body #howtoCard,html body #recordPanel,
+html body #screen-settings .card,html body .modal-card,html body .menu-drawer,
+html body #overlay,html body .overlay{
+background-image:url("assets/wood-board-light-portrait.webp")!important;
+background-size:100% 100%!important;background-repeat:no-repeat!important;
+padding:36px 32px 34px!important}
+html body #screen-game .players-panel,html body #screen-game .chat-panel,
+html body #screen-game .canvas-panel,html body #lobbyPanel,html body #screen-game .game-top,
+html body #toolbar,html body .guess-form,html body .toast,html body .glass-select-menu{
+background-image:url("assets/wood-board-light-wide.webp")!important;
+background-size:100% 100%!important;background-repeat:no-repeat!important}
+html body #screen-game .players-panel,html body #screen-game .chat-panel{padding:24px 22px!important}
+html body #lobbyPanel{padding:26px 28px!important}
+html body #toolbar,html body .guess-form{padding:14px 18px!important}
+html body canvas#board{box-shadow:0 0 0 6px #a9743f,0 0 0 9px #7a4a22,0 18px 40px rgba(20,40,80,.4)!important}
+/* plank button halka design rang */
+html body #playWithFriendBtn,html body #joinFriendBtn,html body .menu-btn.play-option,
+html body .big-btn:not(.green),html body .small-btn,html body .pill-btn,
+html body .word-choices button,html body #howtoCard li,html body .record-row,
+html body .player-row,html body .settings-grid label,html body .tool-btn,
+html body .icon-btn,html body .rate-box button,html body .recent-chip,
+html body #screen-settings .card #avatarRandom2,
+html body #screen-settings .card #optionsPhotoBtn,
+html body #screen-settings .card>label:nth-of-type(2),
+html body #screen-settings .card>label:nth-of-type(3){
+background-image:url("assets/wood-btn-plank-light.webp")!important;
+background-size:100% 100%!important;background-repeat:no-repeat!important}
+/* peeche floating islands saaf dikhe, neela blur band */
+html body:has(.home-popup:not(.hidden))::before,
+html body:has(.overlay:not(.hidden))::before,
+html body:has(.home-popup:not(.hidden))::after,
+html body #screen-settings::before,html body .modal{
+background:rgba(40,80,120,.10)!important;background-image:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Options design layout */
+html body #screen-settings .card{gap:12px!important;width:min(94vw,440px)!important}
+html body #screen-settings .card h2{font-size:clamp(36px,9vw,52px)!important;padding:0 44px!important}
+html body #screen-settings .card #optionsClose{
+top:20px!important;right:20px!important;width:38px!important;height:38px!important}
+html body #howtoCard #howtoClose,html body #recordPanel #recordClose{
+top:20px!important;right:20px!important;width:38px!important;height:38px!important}
+html body #screen-settings .card #avatarPreview2{
+position:relative!important;overflow:visible!important;border:0!important;outline:none!important;
+box-shadow:0 10px 22px rgba(46,24,8,.45)!important}
+html body #screen-settings .card #avatarPreview2::after{
+content:""!important;position:absolute!important;inset:-15px!important;border-radius:50%!important;
+background:url("assets/rope-ring.webp") center/100% 100% no-repeat!important;
+pointer-events:none!important;z-index:2!important}
+html body #screen-settings .card #settingsNameInput{
+width:74%!important;display:block!important;margin:0 auto!important;min-height:62px!important;
+font-size:25px!important;padding:14px 30px!important}
+html body #screen-settings .card>label:nth-of-type(1){text-align:center!important}
+html body #screen-settings .card .avatar-controls{padding:0 8px!important}
+html body #screen-settings .card>label:nth-of-type(2),
+html body #screen-settings .card>label:nth-of-type(3){
+display:flex!important;align-items:center!important;gap:12px!important;
+margin:0 8px!important;padding:12px 30px!important;min-height:58px!important;
+box-sizing:border-box!important;white-space:nowrap!important}
+html body #screen-settings .card #musicLabel,
+html body #screen-settings .card #volumeLabel{display:none!important}
+html body #screen-settings .card #musicInput,
+html body #screen-settings .card #volumeInput{
+flex:1 1 auto!important;width:auto!important;min-width:0!important;margin:0!important}
+html body #screen-settings .card .check-pair{margin:2px 14px!important;gap:10px!important}
+html body #screen-settings .card .check-row{font-size:24px!important;padding:2px 2px!important}
+html body #screen-settings .card #optionsDone{min-height:76px!important;font-size:34px!important}
+html body #recordPanel .record-rows{margin:0 8px 6px!important}
+html body #recordPanel .record-row{padding:16px 42px!important}
+html body #howtoCard ol li{padding:16px 28px!important}
+@media(max-width:700px){
+html body #playPanel,html body #howtoCard,html body #recordPanel,
+html body #screen-settings .card,html body .modal-card{padding:32px 26px 30px!important}
+html body #screen-settings .card #settingsNameInput{width:80%!important}
+html body #screen-settings .card>label:nth-of-type(2),
+html body #screen-settings .card>label:nth-of-type(3){margin:0 4px!important;padding:11px 26px!important}
+html body #recordPanel .record-row{padding:15px 36px!important}}
