@@ -706,7 +706,7 @@ function showScreen(name,push){
   ['howtoCard','playPanel','recordPanel'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
   ['playBtn','howtoBtn','homeRecordBtn','menuBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')}); /* BUILD 405 aria-expanded stale band */
   window.scrollTo({top:0});
-  if(name==='settings'){const c=document.querySelector('#screen-settings .card');if(c)c.scrollTop=0} /* BUILD596 Options reopen par purana scroll title chhupa deta tha */
+  if(name==='settings'){const c=document.querySelector('#screen-settings .photo-popup');if(c)c.scrollTop=0} /* BUILD596 Options reopen par purana scroll title chhupa deta tha */
   /* BUILD 301: Options/game se home wapas aane par music khud resume
      ho (pehle agle tap tak silent rehta tha). */
   if(name==='home')try{if(musicVolume>0&&!musicTimer)startMusic()}catch(e){} /* TDZ guard */
@@ -2274,7 +2274,7 @@ $('playPanelClose').onclick=closePlayPanel;
 document.addEventListener('click',e=>{
   const open=['playPanel','howtoCard','recordPanel'].some(id=>!$(id).classList.contains('hidden'));
   if(!open||!e.target.closest)return;
-  if(e.target.closest('.home-popup,.modal,.menu-drawer,#playBtn,#howtoBtn,#homeRecordBtn,#optionsBtn,#hsPlay,#hsHow,#hsRecord,#hsOptions,#menuBtn,#profileChip,#musicBtn,#homeJoinRoomBtn,#homeCreateRoomBtn,#homeMusicBtn'))return; /* BUILD724 Join Room click panel kholte hi isi handler se band ho jata tha (opener exclusion me nahi tha) */
+  if(e.target.closest('.design3-popup,.modal,.menu-drawer,#playBtn,#howtoBtn,#homeRecordBtn,#optionsBtn,#hsPlay,#hsHow,#hsRecord,#hsOptions,#menuBtn,#profileChip,#musicBtn,#homeJoinRoomBtn,#homeCreateRoomBtn,#homeMusicBtn'))return; /* BUILD724 Join Room click panel kholte hi isi handler se band ho jata tha (opener exclusion me nahi tha) */
   closePlayPanel();closeHomePopups();
   ['howtoBtn','homeRecordBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')});
 });
@@ -6596,7 +6596,7 @@ document.addEventListener('visibilitychange',()=>{
 /* ===== BUILD 20261210-85 UI: popups on body, glass dropdowns, parallax =====
    Presentation only: room/game logic and native select values unchanged. */
 (function(){
-  document.querySelectorAll('.home-popup').forEach(function(el){document.body.appendChild(el)});var _pc=document.getElementById('profileChip');if(_pc)document.body.appendChild(_pc);
+  document.querySelectorAll('.design3-popup').forEach(function(el){document.body.appendChild(el)});var _pc=document.getElementById('profileChip');if(_pc)document.body.appendChild(_pc);
 
   function enhanceSelect(select){
     if(!select||select.dataset.glassEnhanced)return;
@@ -6913,8 +6913,8 @@ document.addEventListener('visibilitychange',()=>{
   }
   function move(e){
     const card=e.target.closest&&e.target.closest(
-      '.home-popup,#screen-settings .card,.home-art-stage');
-    if(document.body.classList.contains('on-home')&&!(e.target.closest&&e.target.closest('.home-popup,.modal-card,.menu-drawer,.card,button,input,select,textarea,a')))sparkle(e.clientX,e.clientY);
+      '.design3-popup,#screen-settings .photo-popup,.home-art-stage');
+    if(document.body.classList.contains('on-home')&&!(e.target.closest&&e.target.closest('.design3-popup,.modal-card,.menu-drawer,.card,button,input,select,textarea,a')))sparkle(e.clientX,e.clientY);
     if(!card||card.classList.contains('home-art-stage'))return;
     const r=card.getBoundingClientRect();
     const px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
@@ -6923,7 +6923,7 @@ document.addEventListener('visibilitychange',()=>{
   }
   document.addEventListener('pointermove',move,{passive:true});
   document.addEventListener('pointerleave',()=>{
-    document.querySelectorAll('.home-popup,#screen-settings .card').forEach(c=>{
+    document.querySelectorAll('.design3-popup,#screen-settings .photo-popup').forEach(c=>{
       c.style.setProperty('--tilt-x','0deg');c.style.setProperty('--tilt-y','0deg')});
   },true);
 })();

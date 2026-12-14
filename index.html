@@ -21,9 +21,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" type="image/jpeg" href="assets/home-pc.jpg" fetchpriority="high">
 
-<link rel="stylesheet" href="style.css?v=20261214-845">
+<link rel="stylesheet" href="style.css?v=20261214-846">
 <script>
-window.BUILD_VERSION='20261214-845';
+window.BUILD_VERSION='20261214-846';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -170,7 +170,7 @@ window.BUILD_VERSION='20261214-845';
       <div class="home-spacer"></div>
       <nav class="menu-buttons" aria-label="Main menu">
         <button id="playBtn" class="menu-btn play" type="button" aria-expanded="false">▶ PLAY</button>
-        <div id="playPanel" class="play-panel home-popup photo-popup hidden" role="dialog" aria-modal="true" aria-labelledby="playPanelTitle">
+        <div id="playPanel" class="design3-popup photo-popup hidden" role="dialog" aria-modal="true" aria-labelledby="playPanelTitle">
           <picture class="photo-bg" aria-hidden="true"><source media="(min-width:600px) and (min-aspect-ratio:1/1)" srcset="assets/design3-play-pc-844.png"><source media="(min-width:600px)" srcset="assets/design3-play-tablet-844.png"><img src="assets/design3-play-phone-844.png" alt=""></picture>
           <div class="play-panel-head">
             <button id="playBackArrow" class="play-back-arrow hidden" type="button" aria-label="Back">←</button>
@@ -209,13 +209,13 @@ window.BUILD_VERSION='20261214-845';
       </div>
     </div>
 
-    <div class="card home-popup photo-popup hidden" id="howtoCard" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+    <div class="design3-popup photo-popup hidden" id="howtoCard" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
       <picture class="photo-bg" aria-hidden="true"><source media="(min-width:600px) and (min-aspect-ratio:1/1)" srcset="assets/design3-how-pc-844.png"><source media="(min-width:600px)" srcset="assets/design3-how-tablet-844.png"><img src="assets/design3-how-phone-844.png" alt=""></picture>
       <button id="howtoClose" class="popup-close" type="button" aria-label="Close">×</button>
       <h2 class="popup-title" id="howtoTitle">How to Play</h2>
       <ol><li>Draw the word</li><li>Guess fast</li><li>Score points</li></ol>
     </div>
-    <div class="card home-popup photo-popup hidden" id="recordPanel" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
+    <div class="design3-popup photo-popup hidden" id="recordPanel" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
       <picture class="photo-bg" aria-hidden="true"><source media="(min-width:600px) and (min-aspect-ratio:1/1)" srcset="assets/design3-record-pc-844.png"><source media="(min-width:600px)" srcset="assets/design3-record-tablet-844.png"><img src="assets/design3-record-phone-844.png" alt=""></picture>
       <button id="recordClose" class="popup-close" type="button" aria-label="Close">×</button>
       <h2 class="popup-title" id="recordTitle">Your Record</h2>
@@ -231,7 +231,7 @@ window.BUILD_VERSION='20261214-845';
 
   <!-- SETTINGS: design3 transparent PNG, glass nahi -->
   <section id="screen-settings" class="screen hidden">
-    <div class="card photo-popup">
+    <div class="design3-popup photo-popup">
       <picture class="photo-bg" aria-hidden="true"><source media="(min-width:600px) and (min-aspect-ratio:1/1)" srcset="assets/design3-options-pc-844.png"><source media="(min-width:600px)" srcset="assets/design3-options-tablet-844.png"><img src="assets/design3-options-phone-844.png" alt=""></picture>
       <button id="optionsClose" class="popup-close" type="button" aria-label="Close options">×</button>
       <h2>Options</h2>
@@ -422,7 +422,7 @@ window.BUILD_VERSION='20261214-845';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">× Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261214-845"></script>
+<script src="app.js?v=20261214-846"></script>
 <script>/* BUILD811 Screenfull soch: fullscreen toggle, game logic untouched */
 /* BUILD812 asli 3D photo par halka parallax, PC hover only */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){addEventListener('pointermove',function(e){

@@ -27,12 +27,12 @@ url("assets/bg-dark-tall.jpg") center/cover no-repeat}
 main{width:100%;max-width:1400px;margin:0 auto;padding:8px}
 .screen{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%}
 /* ek hi glass */
-.glass,.card,.topnav,.menu-drawer,.modal-card,.home-popup,.play-panel,
+.glass,.card,.topnav,.menu-drawer,.modal-card,.design3-popup,.play-panel,
 #screen-game .game-top,#screen-game .players-panel,#screen-game .canvas-panel,#screen-game .chat-panel{
 background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);
 box-shadow:0 10px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);
 -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
-.modal-card,.home-popup,.menu-drawer{background:var(--glass-strong)}
+.modal-card,.design3-popup,.menu-drawer{background:var(--glass-strong)}
 /* topnav */
 .topnav{position:relative;z-index:40;display:flex;align-items:center;gap:8px;
 width:calc(100% - 16px);max-width:1400px;margin:8px auto 0;padding:8px 12px;border-radius:999px}
@@ -110,7 +110,7 @@ background:var(--glass-strong);border:1px solid var(--border);font-weight:900;ma
 .chip-avatar{width:36px;height:36px;flex:none;border-radius:50%;overflow:hidden}
 .chip-avatar img,.chip-avatar .dg-av,.chip-avatar .dg-av-photo{width:100%;height:100%;display:block;object-fit:cover}
 .chip-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.home-popup,.play-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;
+.design3-popup,.play-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;
 width:min(92vw,430px);max-height:calc(100svh - 24px);overflow-y:auto;padding:20px;border-radius:26px}
 .popup-title,.play-panel-head{font-size:24px;font-weight:900;margin:0 48px 12px 0}
 .popup-close,.wood-x{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;
@@ -405,7 +405,7 @@ padding:5px 10px;gap:3px 6px;max-width:96vw;background:rgba(18,14,52,.78)}}
 gap:3px;text-align:left;line-height:1.3;padding:12px 16px}
 .play-option small{font-family:Nunito,system-ui,sans-serif;font-size:13px;font-weight:700;
 color:var(--muted);line-height:1.35}
-.menu-btn{line-height:1.3}.modal-card p,.home-popup p{line-height:1.5}
+.menu-btn{line-height:1.3}.modal-card p,.design3-popup p{line-height:1.5}
 .howto ol li{margin:8px 0;line-height:1.55}
 .play-panel-head{display:flex;align-items:center;gap:10px}
 .play-panel-head .popup-title{margin:0;flex:1;min-width:0}
@@ -487,7 +487,7 @@ body.on-home #menuBtn{background:rgba(18,14,52,.88);color:#fff}
 @media(max-width:700px){.site-links{left:auto;right:8px;transform:none;justify-content:flex-end;
 bottom:calc(68px + env(safe-area-inset-bottom));max-width:calc(100% - 16px)}}
 /* Play dialog: title/subtitle alag line, panel content-height (half empty nahi) */
-.home-popup,.play-panel{height:fit-content}
+.design3-popup,.play-panel{height:fit-content}
 .play-option>span{display:block;font-size:19px;line-height:1.25}
 .play-option>small{display:block;margin-top:3px}
 .play-panel .status{min-height:0;margin:6px 0 0}
@@ -756,7 +756,7 @@ width:auto;max-width:100%;white-space:nowrap;overflow:visible}
 /* ===== BUILD 435: dialog dim / Options Done / lobby labels / canvas fill /
    winner points unit / Players-Chat rows (phone) ===== */
 /* dialog ke peeche dim backdrop (home popups + Options card) */
-.home-popup,.play-panel{box-shadow:0 0 0 100vmax rgba(6,8,36,.62),0 18px 60px rgba(0,0,0,.5)}
+.design3-popup,.play-panel{box-shadow:0 0 0 100vmax rgba(6,8,36,.62),0 18px 60px rgba(0,0,0,.5)}
 .modal{background:rgba(6,8,36,.62)}
 #screen-settings .card{box-shadow:0 0 0 100vmax rgba(6,8,36,.45),0 18px 60px rgba(0,0,0,.5)}
 /* Options: card viewport ke andar, Done hamesha dikhe (sticky bottom) */
@@ -817,7 +817,7 @@ grid-template-rows:minmax(0,1fr) 118px}
    dialog dim / canvas margins / tablet squeeze ===== */
 /* dialog backdrop dim: popup/overlay khula ho to peeche pakka dim
    (box-shadow kuch ancestors ke overflow se clip ho sakta tha) */
-body:has(.home-popup:not(.hidden))::before,
+body:has(.design3-popup:not(.hidden))::before,
 body:has(.overlay:not(.hidden))::before{content:"";position:fixed;inset:0;z-index:65;
 background:rgba(6,8,36,.62);pointer-events:none}
 body:has(#screen-settings:not(.hidden))::before{content:"";position:fixed;inset:0;z-index:1;
@@ -982,8 +982,8 @@ overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 .msg-text{min-width:0;overflow-wrap:anywhere}
 .panel-title{font-size:13px;margin-bottom:4px}
 /* home: popup panel footer/chip se overlap na kare, height cap */
-.home-popup,.play-panel{max-height:calc(100svh - 118px);padding:16px}
-body.test-mode .home-popup,body.test-mode .play-panel{max-height:calc(100svh - 154px)}
+.design3-popup,.play-panel{max-height:calc(100svh - 118px);padding:16px}
+body.test-mode .design3-popup,body.test-mode .play-panel{max-height:calc(100svh - 154px)}
 .profile-chip{max-width:40vw;min-height:44px;padding:5px 10px 5px 5px}
 .chip-avatar{width:32px;height:32px}
 .chip-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:24vw}
@@ -1436,7 +1436,7 @@ background:var(--glass);border:1px solid var(--border);border-radius:16px;paddin
   --dg-green:#30d158;
 }
 /* Bade glass surfaces — sab ek colour, ek blur */
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,
 .menu-drawer,.wood-panel,.topnav,.home-dock,.toast,
 #screen-game .game-top,#screen-game .lobby-panel,
 #screen-game .players-panel,#screen-game .chat-panel,
@@ -1461,7 +1461,7 @@ body.in-lobby #screen-game .game-top,
   -webkit-backdrop-filter:var(--dg-glass-blur)!important;
   backdrop-filter:var(--dg-glass-blur)!important}
 /* Backdrop dim bhi sab jagah ek jaisa */
-.modal,body:has(.home-popup:not(.hidden))::after,#screen-settings::before{
+.modal,body:has(.design3-popup:not(.hidden))::after,#screen-settings::before{
   background:rgba(8,10,42,.42)!important;
   -webkit-backdrop-filter:var(--dg-glass-blur)!important;
   backdrop-filter:var(--dg-glass-blur)!important}
@@ -1524,7 +1524,7 @@ body.in-lobby .lobby-panel{
 
 /* BUILD 20261210-136: drawing window bada */
 @media(max-width:640px){
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,
 .menu-drawer,.wood-panel,.topnav,.home-dock,.toast,.modal,
 #screen-game .game-top,#screen-game .lobby-panel,
 #screen-game .players-panel,#screen-game .chat-panel,
@@ -1536,7 +1536,7 @@ body.in-lobby #screen-game .game-top,
 .glass-select-menu,body.in-lobby .glass-select.open .glass-select-menu,
 .glass-select-btn,.icon-btn,.pill-btn,.small-btn,.menu-btn,.big-btn,
 input,select,textarea,.popup-close,.wood-x,.profile-chip,
-body:has(.home-popup:not(.hidden))::after,#screen-settings::before{
+body:has(.design3-popup:not(.hidden))::after,#screen-settings::before{
   -webkit-backdrop-filter:blur(14px) saturate(160%)!important;
   backdrop-filter:blur(14px) saturate(160%)!important}
 
@@ -1551,7 +1551,7 @@ body:has(.home-popup:not(.hidden))::after,#screen-settings::before{
   backdrop-filter:var(--dg-glass-blur)!important}
 body.in-lobby .lobby-panel{background-color:rgba(35,42,98,.30)!important}
 /* Mohit: popup khule to peeche home glass na dikhe, double glass band */
-body:has(.home-popup:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
+body:has(.design3-popup:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
 body:has(.modal:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
 /* ===== BUILD 451: keyboard-open phone layout (Mohit photo) =====
    Root cause: canvas width 100svh-452px tha; keyboard khulte hi
@@ -1602,7 +1602,7 @@ body.in-lobby .lobby-panel{background-color:rgba(18,24,38,.38)!important}
 /* BUILD 453 (Mohit photo 3:30): popup/modal purple frosted glass wapas,
    border par old texture (hearts/leaves/stars), popup khule to peeche
    home menu/card bilkul show na ho. Panels readable waisi hi. */
-.home-popup,.play-panel.home-popup,.modal-card,.menu-drawer{
+.design3-popup,.design3-popup,.modal-card,.menu-drawer{
   background-color:rgba(88,60,180,.55)!important;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(145deg,rgba(255,255,255,.14),rgba(160,120,255,.10) 45%,rgba(255,170,230,.10))!important;
@@ -1613,15 +1613,15 @@ body.in-lobby .lobby-panel{background-color:rgba(18,24,38,.38)!important}
     inset 0 0 26px rgba(255,255,255,.10)!important;
   -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
   backdrop-filter:blur(18px) saturate(160%)!important}
-.home-popup .menu-btn,.home-popup .big-btn,.modal-card .menu-btn,.menu-drawer button{
+.design3-popup .menu-btn,.design3-popup .big-btn,.modal-card .menu-btn,.menu-drawer button{
   background:rgba(255,255,255,.14)!important;
   border:1px solid rgba(255,255,255,.36)!important;color:#fff!important}
 /* Popup open: peeche home menu/artwork card/footer hide, sirf popup dikhe.
    Popup hero ke andar hai isliye hero hidden + popup visible. */
-body:has(.home-popup:not(.hidden)) .home-art,
-body:has(.home-popup:not(.hidden)) .site-links,
-body:has(.home-popup:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
-body:has(.home-popup:not(.hidden)) .home-popup{visibility:visible!important}
+body:has(.design3-popup:not(.hidden)) .home-art,
+body:has(.design3-popup:not(.hidden)) .site-links,
+body:has(.design3-popup:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
+body:has(.design3-popup:not(.hidden)) .design3-popup{visibility:visible!important}
 body:has(.modal:not(.hidden)) .home-art,
 body:has(.modal:not(.hidden)) .site-links,
 body:has(.modal:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
@@ -1631,7 +1631,7 @@ body:has(.modal:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
 :root{--dg-glass-tint:rgba(88,60,180,.55);--dg-glass-blur:blur(18px) saturate(160%);
 --dg-glass-border:rgba(255,255,255,.48);--dg-inner-bg:rgba(255,255,255,.14);
 --dg-inner-border:rgba(255,255,255,.36);--dg-text:#fff;--dg-muted:rgba(245,240,255,.82)}
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,
 .menu-drawer,.wood-panel,.topnav,.home-dock,.toast,.glass,.card,.play-panel,
 #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
 #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
@@ -1668,17 +1668,17 @@ select option{background:#583cb4;color:#fff}
    display:none hai. Dim bhi triple tha (::before .62 + ::after blur
    .42 + popup shadow 100vmax .62) — ab ek halka dim, backdrop par
    blur nahi, blur sirf purple glass ke andar (3:30 jaisa soft). */
-body:has(.home-popup:not(.hidden)) .home-art,
-body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.design3-popup:not(.hidden)) .home-art,
+body:has(.design3-popup:not(.hidden)) .site-links,
 body:has(.modal:not(.hidden)) .home-art,
 body:has(.modal:not(.hidden)) .site-links{visibility:visible!important}
-body:has(.home-popup:not(.hidden))::before,
+body:has(.design3-popup:not(.hidden))::before,
 body:has(.overlay:not(.hidden))::before{
   background:rgba(10,8,40,.22)!important}
-body:has(.home-popup:not(.hidden))::after{
+body:has(.design3-popup:not(.hidden))::after{
   background:transparent!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.home-popup,.play-panel{
+.design3-popup,.play-panel{
   box-shadow:0 18px 60px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
     inset 0 0 26px rgba(255,255,255,.10)!important}
 .modal{background:rgba(10,8,40,.25)!important;
@@ -1690,7 +1690,7 @@ body:has(.home-popup:not(.hidden))::after{
    andar ke button/input/row par backdrop BAND (nested blur Safari me
    alag dikhta tha). Purple glass strong soft blur photo jaisa. */
 :root{--dg-glass-blur:blur(20px) saturate(160%)}
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,
 .menu-drawer,.wood-panel,.topnav,.home-dock,.toast,.glass,.card,.play-panel,
 #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
 #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
@@ -1708,7 +1708,7 @@ body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
 body.in-lobby .lobby-panel .settings-grid label,
 #screen-game .word-choices button,#screen-game .refresh-words-btn,
 .modal-card .menu-btn,.pause-card button,
-.modal,body:has(.home-popup:not(.hidden))::after,#screen-settings::before{
+.modal,body:has(.design3-popup:not(.hidden))::after,#screen-settings::before{
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important}
 
@@ -1718,7 +1718,7 @@ body.in-lobby .lobby-panel .settings-grid label,
    lekar texture ko dhak denge, hearts/leaves button ke andar nahi.
    Menu/music dark glass wapas (purple nahi). */
 :root{--dg-glass-tint:rgba(88,60,180,.38);--dg-glass-blur:blur(28px) saturate(180%)}
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,
 .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
 #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
 #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
@@ -1732,7 +1732,7 @@ body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
   box-shadow:0 18px 60px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.45),
     inset 0 0 40px rgba(90,140,255,.28),inset 0 0 26px rgba(255,255,255,.10)!important}
 /* andar ke buttons/rows: apna soft purple-blue glass, texture andar nahi */
-.home-popup .menu-btn,.home-popup .big-btn,.modal-card .menu-btn,
+.design3-popup .menu-btn,.design3-popup .big-btn,.modal-card .menu-btn,
 .menu-drawer button,.icon-btn,.pill-btn,.small-btn,.tool-btn,
 .rate-box button,.menu-btn,.big-btn,.glass-select-btn,
 input,select,textarea,.player-row,.msg,.timer-box,.profile-chip,
@@ -1760,7 +1760,7 @@ body.in-lobby .lobby-panel .settings-grid label,.custom-words,
    isliye Safari/Chrome/Firefox sab me bilkul same soft blur, aur
    alpha ki wajah se peeche ka asli background bhi soft dikhta hai. */
 :root{--dg-glass-tint:rgba(140,110,225,.22);--dg-glass-blur:none}
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,
 .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
 #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
 #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
@@ -1777,7 +1777,7 @@ body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
   background-repeat:no-repeat!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media(min-aspect-ratio:1/1){
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,
 .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
 #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
 #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
@@ -1794,7 +1794,7 @@ body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top,
   background-repeat:no-repeat!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
-body.on-home .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card, .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel, #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel, #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel, body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel, body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top, #screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar, .toolbar,.overlay,.overlay.victory,.site-links{
+body.on-home .design3-popup,.design3-popup,.modal-card,#screen-settings .card, .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel, #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel, #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel, body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel, body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top, #screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar, .toolbar,.overlay,.overlay.victory,.site-links{
   background-color:transparent!important;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
@@ -1804,7 +1804,7 @@ body.on-home .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .ca
   background-repeat:no-repeat!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media(min-aspect-ratio:1/1){
-body.on-home .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card, .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel, #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel, #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel, body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel, body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top, #screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar, .toolbar,.overlay,.overlay.victory,.site-links{
+body.on-home .design3-popup,.design3-popup,.modal-card,#screen-settings .card, .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel, #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel, #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel, body.in-lobby #screen-game .canvas-panel,body.in-lobby #screen-game .players-panel, body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .game-top, #screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar, .toolbar,.overlay,.overlay.victory,.site-links{
   background-color:transparent!important;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(145deg,rgba(150,120,235,.22),rgba(105,120,235,.18) 55%,rgba(190,130,235,.20)),
@@ -1823,17 +1823,17 @@ body.on-home .home-popup,.play-panel.home-popup,.modal-card,#screen-settings .ca
    Menu home photo me baked hai, isliye clean artwork (wahi elements,
    bina card/PLAY/buttons) swap; glass blur layer bhi clean wali,
    warna baked menu glass ke andar readable rehta tha. Glass waisa hi. */
-body:has(.home-popup:not(.hidden)) .home-art-stage,
+body:has(.design3-popup:not(.hidden)) .home-art-stage,
 body:has(.modal:not(.hidden)) .home-art-stage{
   background-image:url("assets/bg-dark-tall.jpg")!important;
   background-size:cover!important;background-position:center!important}
-body:has(.home-popup:not(.hidden)) .hotspot,
-body:has(.home-popup:not(.hidden)) .hero.menu-scene,
-body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.design3-popup:not(.hidden)) .hotspot,
+body:has(.design3-popup:not(.hidden)) .hero.menu-scene,
+body:has(.design3-popup:not(.hidden)) .site-links,
 body:has(.modal:not(.hidden)) .hotspot,
 body:has(.modal:not(.hidden)) .hero.menu-scene,
 body:has(.modal:not(.hidden)) .site-links{visibility:hidden!important}
-body:has(.home-popup:not(.hidden)) .home-popup,
+body:has(.design3-popup:not(.hidden)) .design3-popup,
 body:has(.modal:not(.hidden)) .modal-card{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(145deg,rgba(255,255,255,.14),rgba(160,120,255,.10) 45%,rgba(255,170,230,.10))!important;
   background-size:100% 100%,100% 100%!important;
@@ -1843,26 +1843,26 @@ body:has(.modal:not(.hidden)) .modal-card{background-image:url("data:image/svg+x
     inset 0 0 26px rgba(255,255,255,.10)!important;
   -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
   backdrop-filter:blur(18px) saturate(160%)!important}
-.home-popup .menu-btn,.home-popup .big-btn,.modal-card .menu-btn,.menu-drawer button{
+.design3-popup .menu-btn,.design3-popup .big-btn,.modal-card .menu-btn,.menu-drawer button{
   background:rgba(255,255,255,.14)!important;
   border:1px solid rgba(255,255,255,.36)!important;color:#fff!important}
 /* Popup open: peeche home menu/artwork card/footer hide, sirf popup dikhe.
    Popup hero ke andar hai isliye hero hidden + popup visible. */
-body:has(.home-popup:not(.hidden)) .home-art,
-body:has(.home-popup:not(.hidden)) .site-links,
-body:has(.home-popup:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
-body:has(.home-popup:not(.hidden)) .home-popup{visibility:visible!important}
+body:has(.design3-popup:not(.hidden)) .home-art,
+body:has(.design3-popup:not(.hidden)) .site-links,
+body:has(.design3-popup:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
+body:has(.design3-popup:not(.hidden)) .design3-popup{visibility:visible!important}
 body:has(.modal:not(.hidden)) .home-art,
 body:has(.modal:not(.hidden)) .site-links,
 body:has(.modal:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
 
 
 /* BUILD 460 audit fixes */
-@media(min-aspect-ratio:1/1){body:has(.home-popup:not(.hidden)) .home-art-stage,body:has(.modal:not(.hidden)) .home-art-stage{background-image:url("assets/bg-game.jpg")!important}}
+@media(min-aspect-ratio:1/1){body:has(.design3-popup:not(.hidden)) .home-art-stage,body:has(.modal:not(.hidden)) .home-art-stage{background-image:url("assets/bg-game.jpg")!important}}
 .qp-cancel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:90}
 body:has(.overlay:not(.hidden)) #guessForm{visibility:hidden!important}
 .topnav,header.topnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.home-popup,.modal-card{max-height:min(calc(100svh - 28px),calc(100dvh - 28px))!important}
+.design3-popup,.modal-card{max-height:min(calc(100svh - 28px),calc(100dvh - 28px))!important}
 @media(max-width:700px){.p-avatar{width:24px!important;height:24px!important}.p-info{min-width:0!important}.p-badges{display:none!important}.chat-box{max-height:38svh;overflow-y:auto!important}}
 
 /* BUILD 462 (Mohit 4:04): background dark solid nahi — artwork visible,
@@ -1872,32 +1872,32 @@ body:has(.overlay:not(.hidden)) #guessForm{visibility:hidden!important}
    visible, halka dim, purple transparent glass + soft blur, andar ke
    buttons transparent glass (Quick Play solid blue nahi), profile chip
    popup me hide. */
-body:has(.home-popup:not(.hidden)) .home-art,
+body:has(.design3-popup:not(.hidden)) .home-art,
 body:has(.modal:not(.hidden)) .home-art{visibility:visible!important}
-body:has(.home-popup:not(.hidden)) .home-art-stage,
+body:has(.design3-popup:not(.hidden)) .home-art-stage,
 body:has(.modal:not(.hidden)) .home-art-stage{
   background-image:url("assets/bg-dark-tall.jpg")!important;
   background-size:cover!important;background-position:center!important}
 @media(min-aspect-ratio:1/1){
-body:has(.home-popup:not(.hidden)) .home-art-stage,
+body:has(.design3-popup:not(.hidden)) .home-art-stage,
 body:has(.modal:not(.hidden)) .home-art-stage{
   background-image:url("assets/bg-game.jpg")!important}}
-body:has(.home-popup:not(.hidden)) .hotspot,
-body:has(.home-popup:not(.hidden)) .hero.menu-scene,
+body:has(.design3-popup:not(.hidden)) .hotspot,
+body:has(.design3-popup:not(.hidden)) .hero.menu-scene,
 body:has(.modal:not(.hidden)) .hotspot,
 body:has(.modal:not(.hidden)) .hero.menu-scene{visibility:hidden!important}
-body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.design3-popup:not(.hidden)) .site-links,
 body:has(.modal:not(.hidden)) .site-links{visibility:visible!important}
-body:has(.home-popup:not(.hidden)) .profile-chip,
+body:has(.design3-popup:not(.hidden)) .profile-chip,
 body:has(.modal:not(.hidden)) .profile-chip{visibility:hidden!important}
-body:has(.home-popup:not(.hidden))::before,
+body:has(.design3-popup:not(.hidden))::before,
 body:has(.overlay:not(.hidden))::before{background:rgba(10,8,40,.22)!important}
-body:has(.home-popup:not(.hidden))::after{background:transparent!important;
+body:has(.design3-popup:not(.hidden))::after{background:transparent!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .modal{background:rgba(10,8,40,.25)!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Purple transparent glass, soft blur — artwork peeche soft dikhe */
-.home-popup,.play-panel.home-popup,.modal-card{
+.design3-popup,.design3-popup,.modal-card{
   background-color:rgba(88,60,180,.34)!important;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(145deg,rgba(150,120,235,.20),rgba(90,140,255,.16) 55%,rgba(190,130,235,.18))!important;
@@ -1909,8 +1909,8 @@ body:has(.home-popup:not(.hidden))::after{background:transparent!important;
   -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
   backdrop-filter:blur(28px) saturate(180%)!important}
 /* Andar ke buttons transparent glass — Quick Play solid blue nahi */
-.home-popup .menu-btn,.home-popup .menu-btn.play-option,
-.home-popup .menu-btn.play-option.quick,.home-popup .big-btn,
+.design3-popup .menu-btn,.design3-popup .menu-btn.play-option,
+.design3-popup .menu-btn.play-option.quick,.design3-popup .big-btn,
 .modal-card .menu-btn,.modal-card .big-btn{
   background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(160,140,255,.12))!important;
   background-color:transparent!important;
@@ -1938,7 +1938,7 @@ body.in-game-screen .profile-chip,body.in-lobby .profile-chip{display:none!impor
    bina texture, bina nested backdrop, bina nested box border.
    Settings label box band — sirf value control dikhega. */
 :root{--dg-glass-tint:rgba(88,60,180,.34);--dg-glass-blur:blur(28px) saturate(180%)}
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,
 .menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,
 #screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,
 #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,
@@ -1957,7 +1957,7 @@ backdrop-filter:blur(28px) saturate(180%)!important}
 .icon-btn,.pill-btn,.small-btn,.tool-btn,.rate-box button,.menu-btn,.big-btn,
 .glass-select-btn,input,select,textarea,.player-row,.msg,.timer-box,.profile-chip,
 .custom-words,#screen-game .word-choices button,#screen-game .refresh-words-btn,
-.home-popup .menu-btn,.modal-card .menu-btn,.menu-drawer button{
+.design3-popup .menu-btn,.modal-card .menu-btn,.menu-drawer button{
 background:rgba(255,255,255,.10)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
@@ -1977,13 +1977,13 @@ border:1px solid rgba(255,255,255,.38)!important;color:#fff!important}
 background-image:none!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Popup: background artwork visible, home menu hide, chip hide */
-body:has(.home-popup:not(.hidden)) .home-art,body:has(.modal:not(.hidden)) .home-art{visibility:visible!important}
-body:has(.home-popup:not(.hidden)) .hotspot,body:has(.home-popup:not(.hidden)) .hero.menu-scene,
+body:has(.design3-popup:not(.hidden)) .home-art,body:has(.modal:not(.hidden)) .home-art{visibility:visible!important}
+body:has(.design3-popup:not(.hidden)) .hotspot,body:has(.design3-popup:not(.hidden)) .hero.menu-scene,
 body:has(.modal:not(.hidden)) .hotspot,body:has(.modal:not(.hidden)) .hero.menu-scene,
-body:has(.home-popup:not(.hidden)) .profile-chip,body:has(.modal:not(.hidden)) .profile-chip{visibility:hidden!important}
-body:has(.home-popup:not(.hidden)) .home-art-stage,body:has(.modal:not(.hidden)) .home-art-stage{
+body:has(.design3-popup:not(.hidden)) .profile-chip,body:has(.modal:not(.hidden)) .profile-chip{visibility:hidden!important}
+body:has(.design3-popup:not(.hidden)) .home-art-stage,body:has(.modal:not(.hidden)) .home-art-stage{
 background-image:url("assets/bg-dark-tall.jpg")!important;background-size:cover!important;background-position:center!important}
-@media(min-aspect-ratio:1/1){body:has(.home-popup:not(.hidden)) .home-art-stage,
+@media(min-aspect-ratio:1/1){body:has(.design3-popup:not(.hidden)) .home-art-stage,
 body:has(.modal:not(.hidden)) .home-art-stage{background-image:url("assets/bg-game.jpg")!important}}
 /* Guess hamesha neeche dikhe, keyboard par bhi */
 .guess-form{position:sticky!important;bottom:calc(6px + env(safe-area-inset-bottom));z-index:40} /* BUILD 470 bottom !important hata — keyboard JS ka inline bottom ab chalega */
@@ -2095,7 +2095,7 @@ border:0!important;box-shadow:none!important;
 .big-btn.green,.menu-btn.green{
 background:linear-gradient(145deg,rgba(48,209,88,.72),rgba(20,160,90,.68))!important;
 border:1px solid rgba(255,255,255,.38)!important;color:#fff!important}
-body:has(.home-popup:not(.hidden))::before{pointer-events:auto}
+body:has(.design3-popup:not(.hidden))::before{pointer-events:auto}
 body:not(.on-home) .profile-chip{display:none!important}
 .overlay{max-height:min(calc(100svh - 24px),calc(100dvh - 24px))!important}
 body.test-mode .overlay{max-height:min(calc(100svh - 60px),calc(100dvh - 60px))!important}
@@ -2128,7 +2128,7 @@ overflow-wrap:anywhere;word-break:break-word;line-height:1.2}
 .hint-text{font-size:13px;letter-spacing:0}
 .hint-text.hint-long{font-size:12px}.hint-text.hint-xlong{font-size:11px}
 .room-box{gap:3px}.room-box .small-btn{width:34px;height:34px;min-height:34px;font-size:14px}
-.home-popup,.play-panel{width:94vw;padding:14px}
+.design3-popup,.play-panel{width:94vw;padding:14px}
 .menu-btn{min-height:48px;font-size:16px;margin:8px 0}
 .big-btn{min-height:46px;font-size:15px;padding:11px}
 .profile-chip{max-width:48vw;left:8px}
@@ -2294,9 +2294,9 @@ border:0!important;box-shadow:none!important;
 #screen-settings .card{scroll-padding-bottom:80px}
 #optionsDone{position:sticky;bottom:calc(2px + env(safe-area-inset-bottom));z-index:3;
 margin:10px 0 0;box-shadow:0 -10px 24px rgba(10,12,44,.55)}
-.home-popup,.play-panel{max-height:min(calc(100svh - 118px),calc(100dvh - 118px))!important}
-body.test-mode .home-popup,body.test-mode .play-panel{max-height:min(calc(100svh - 154px),calc(100dvh - 154px))!important}
-body:has(.home-popup:not(.hidden)) .site-links,
+.design3-popup,.play-panel{max-height:min(calc(100svh - 118px),calc(100dvh - 118px))!important}
+body.test-mode .design3-popup,body.test-mode .play-panel{max-height:min(calc(100svh - 154px),calc(100dvh - 154px))!important}
+body:has(.design3-popup:not(.hidden)) .site-links,
 body:has(.modal:not(.hidden)) .site-links{visibility:hidden!important}
 
 /* Layout audit fixes (version bump parent karega; design/glass same):
@@ -2327,7 +2327,7 @@ max-height:none!important;overflow:visible!important}
 body:has(#qpCancelBtn:not(.hidden)) .site-links,
 body:has(#qpCancelBtn:not(.hidden)) .profile-chip{visibility:hidden!important}
 .profile-chip{left:calc(12px + env(safe-area-inset-left))}
-.home-popup,.play-panel{width:min(430px,calc(100% - 24px
+.design3-popup,.play-panel{width:min(430px,calc(100% - 24px
   - env(safe-area-inset-left) - env(safe-area-inset-right)))}
 .overlay{width:min(500px,calc(100% - 24px
   - env(safe-area-inset-left) - env(safe-area-inset-right)))}
@@ -2347,7 +2347,7 @@ width:calc(clamp(190px,32vw,250px) - 12px)!important}}
 @media(max-width:700px){#screen-settings .card{width:min(100%,440px)}}
 @media(max-width:900px) and (orientation:landscape){#screen-game{height:calc(100svh - 68px)}body.test-mode #screen-game{height:calc(100svh - 104px)}}
 @media(max-width:700px) and (orientation:landscape){.site-links{left:auto;right:calc(8px + env(safe-area-inset-right));transform:none;bottom:calc(10px + env(safe-area-inset-bottom))}.profile-chip{max-width:32vw}}
-.home-popup:has(input:focus),.play-panel:has(input:focus){top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);max-height:calc(100dvh - 24px)}
+.design3-popup:has(input:focus),.play-panel:has(input:focus){top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);max-height:calc(100dvh - 24px)}
 .modal:has(input:focus){place-items:start center}
 @media(max-width:700px){body.in-lobby:has(#setCustomWords:focus) .guess-form{display:none!important}}
 #menuBtn{right:calc(10px + env(safe-area-inset-right))}
@@ -2369,7 +2369,7 @@ body.on-home header.topnav{background:transparent!important;background-image:non
    Layout definite: landscape bottom cut, modal/popup safe-area,
    footer safe-right, summary name wrap. */
 :root{--dg-glass-tint:rgba(88,60,180,.20);--glass:rgba(88,60,180,.20);--glass-strong:rgba(88,60,180,.20)}
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,.toolbar,.overlay,.overlay.victory,.site-links,.profile-chip,.speech,.timer-box{
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,.toolbar,.overlay,.overlay.victory,.site-links,.profile-chip,.speech,.timer-box{
 background-color:rgba(88,60,180,.20)!important;color:#fff!important;
 text-shadow:0 1px 3px rgba(10,4,40,.55)}
 .glass-select-menu,.toast,.rate-box button,.blueprint-btn,.guess-form.kb-float,.chat-new-btn{
@@ -2380,7 +2380,7 @@ background:rgba(255,255,255,.10)!important;color:#fff!important;text-shadow:0 1p
 @media(max-width:900px) and (orientation:landscape){#screen-game{height:calc(100svh - 76px)}body.test-mode #screen-game{height:calc(100svh - 112px)}}
 @media(max-width:700px) and (orientation:landscape){#screen-game{height:calc(100svh - 62px)}body.test-mode #screen-game{height:calc(100svh - 98px)}}
 .modal-card{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
-.home-popup:has(input:focus),.play-panel:has(input:focus){max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.design3-popup:has(input:focus),.play-panel:has(input:focus){max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .overlay{max-height:calc(100svh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .site-links{right:calc(12px + env(safe-area-inset-right))}
 .tp-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
@@ -2388,13 +2388,13 @@ background:rgba(255,255,255,.10)!important;color:#fff!important;text-shadow:0 1p
 /* BUILD 479 Mohit: blur increase 28 -> 40, glass color 20% hi rakha.
    Sab outer glass ek hi blur40 saturate180, -webkit + standard. */
 :root{--dg-glass-tint:rgba(88,60,180,.20);--glass:rgba(88,60,180,.20);--glass-strong:rgba(88,60,180,.20);--dg-glass-blur:blur(40px) saturate(180%)}
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,.toolbar,.overlay,.overlay.victory,.site-links,.profile-chip,.speech,.timer-box,.rate-box button,.blueprint-btn,.guess-form.kb-float,.chat-new-btn{
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,#screen-game .game-top,#screen-game .lobby-panel,body.in-lobby .lobby-panel,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,#screen-game .guess-form,.guess-form,.glass-select-menu,#screen-game .toolbar,.toolbar,.overlay,.overlay.victory,.site-links,.profile-chip,.speech,.timer-box,.rate-box button,.blueprint-btn,.guess-form.kb-float,.chat-new-btn{
 background-color:rgba(88,60,180,.20)!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
 
 /* BUILD 480 audit: de-nest glass (ek layer), glass 20% blur40 outer hi,
    gradient hata texture border hi, landscape/safe-area/keyboard dead fix. */
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,#screen-game .game-top,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,.overlay,.overlay.victory,.site-links,.profile-chip{
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.toast,.glass,.card,.play-panel,#screen-game .game-top,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,.overlay,.overlay.victory,.site-links,.profile-chip{
 background-color:rgba(88,60,180,.20)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3C/g%3E%3C/svg%3E")!important;
 background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%)!important;backdrop-filter:blur(40px) saturate(180%)!important}
@@ -2409,11 +2409,11 @@ background-size:100% 100%!important;background-position:center!important;backgro
 @media(min-width:701px) and (max-width:900px) and (orientation:landscape){#screen-game{height:calc(100svh - 84px)!important}}
 .modal-card{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
 .overlay{max-height:calc(100svh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
-.home-popup:has(input:focus),.play-panel:has(input:focus){max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
-.home-popup,.overlay,.toast{left:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right))/2)}
+.design3-popup:has(input:focus),.play-panel:has(input:focus){max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+.design3-popup,.overlay,.toast{left:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right))/2)}
 .guess-form.kb-float{left:calc(6px + env(safe-area-inset-left))!important;right:calc(6px + env(safe-area-inset-right))!important}
 body:has(.overlay:not(.hidden))::before{pointer-events:auto}
-body:has(.overlay:not(.hidden)) .chat-new-btn,body:has(.modal:not(.hidden)) .chat-new-btn,body:has(.home-popup:not(.hidden)) .chat-new-btn{display:none!important}
+body:has(.overlay:not(.hidden)) .chat-new-btn,body:has(.modal:not(.hidden)) .chat-new-btn,body:has(.design3-popup:not(.hidden)) .chat-new-btn{display:none!important}
 
 /* Layout audit (parent bump karega; glass purple 20% blur40 same):
    - 480 texture typo fix ke baad wide-short bars par texture stretch
@@ -2503,7 +2503,7 @@ max-width:calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-rig
 max-width:calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right))}}
 html{scroll-padding-top:calc(64px + env(safe-area-inset-top));
 scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-.modal-card,.home-popup,.play-panel,.overlay{scroll-padding-bottom:16px}
+.modal-card,.design3-popup,.play-panel,.overlay{scroll-padding-bottom:16px}
 
 /* BUILD484 glass audit: nested double glass band, qp/secret/music glass, guessed highlight, settings dim */
 .chat-new-btn,#lobbyPanel .lobby-actions,.victory-actions{background-color:rgba(255,255,255,.10)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -2599,7 +2599,7 @@ width:calc(clamp(190px,32vw,250px) - 12px - env(safe-area-inset-right))!importan
      Game height bhi safe-top ke hisaab se (desktop test me pehle
      se 8px bottom cut tha). */
 body:has(.modal:not(.hidden)),body:has(.overlay:not(.hidden)),
-body:has(.home-popup:not(.hidden)){overflow:hidden}
+body:has(.design3-popup:not(.hidden)){overflow:hidden}
 .guess-form.kb-float{z-index:64!important}
 @media(min-width:701px){
 .guess-form.kb-float{right:max(calc(16px + env(safe-area-inset-right)),
@@ -2644,7 +2644,7 @@ height:calc(100svh - 104px - env(safe-area-inset-top)
    Glass purple 20% blur40 same, sirf kb-float ke time chat blur off. */
 @media(min-width:701px){body:has(.guess-form.kb-float) #screen-game .chat-panel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media(pointer:coarse){.modal:has(input:focus) .modal-card{max-height:min(calc(100dvh - 28px),calc(100dvh - 280px))!important;overflow-y:auto}}
-body:has(.home-popup:not(.hidden)) .menu-drawer,body:has(.home-popup:not(.hidden)) #musicBtn,body:has(.home-popup:not(.hidden)) .profile-chip{visibility:hidden!important}
+body:has(.design3-popup:not(.hidden)) .menu-drawer,body:has(.design3-popup:not(.hidden)) #musicBtn,body:has(.design3-popup:not(.hidden)) .profile-chip{visibility:hidden!important}
 
 /* BUILD488 audit: texture game panels ke andar band (border sirf popup/modal),
    dropdown .98 no double-blur, Done opaque, popup keyboard/safe-area,
@@ -2653,11 +2653,11 @@ body:has(.home-popup:not(.hidden)) .menu-drawer,body:has(.home-popup:not(.hidden
 #screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel{background-image:none!important}
 .glass-select-menu,body>.glass-select-menu{background-color:rgba(70,52,160,.98)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #optionsDone{background-color:rgba(70,52,160,.92)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.home-popup{top:calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom))/2)!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
-@media(pointer:coarse){.home-popup:has(input:focus),.play-panel:has(input:focus){max-height:calc(100dvh - 280px - env(safe-area-inset-top))!important}}
+.design3-popup{top:calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom))/2)!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+@media(pointer:coarse){.design3-popup:has(input:focus),.play-panel:has(input:focus){max-height:calc(100dvh - 280px - env(safe-area-inset-top))!important}}
 .toast{z-index:64!important}
 @media(max-width:700px) and (orientation:landscape){.chat-new-btn{bottom:0!important}}
-body:has(.home-popup:not(.hidden)) #menuBtn,body:has(.modal:not(.hidden)) .menu-drawer,body:has(.modal:not(.hidden)) #musicBtn,body:has(.modal:not(.hidden)) .profile-chip,body:has(.modal:not(.hidden)) #menuBtn,body:has(.overlay:not(.hidden)) .menu-drawer,body:has(.overlay:not(.hidden)) #musicBtn,body:has(.overlay:not(.hidden)) .profile-chip,body:has(.overlay:not(.hidden)) #menuBtn{visibility:hidden!important}
+body:has(.design3-popup:not(.hidden)) #menuBtn,body:has(.modal:not(.hidden)) .menu-drawer,body:has(.modal:not(.hidden)) #musicBtn,body:has(.modal:not(.hidden)) .profile-chip,body:has(.modal:not(.hidden)) #menuBtn,body:has(.overlay:not(.hidden)) .menu-drawer,body:has(.overlay:not(.hidden)) #musicBtn,body:has(.overlay:not(.hidden)) .profile-chip,body:has(.overlay:not(.hidden)) #menuBtn{visibility:hidden!important}
 .chat-new-btn,.victory-actions{background-color:rgba(70,52,160,.92)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #lobbyPanel .lobby-actions{background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
@@ -2666,7 +2666,7 @@ body:has(.home-popup:not(.hidden)) #menuBtn,body:has(.modal:not(.hidden)) .menu-
    dark inset shadow/gradient band, topnav inner buttons halke white.
    Dropdown opaque exception barkarar (peeche text overlap band). */
 :root{--dg-glass-tint:rgba(88,60,180,.20);--glass:rgba(88,60,180,.20);--glass-strong:rgba(88,60,180,.20);--dg-glass-blur:blur(40px) saturate(180%)}
-.home-popup,.play-panel.home-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.glass,.card,.play-panel,header.topnav,.topnav,#screen-game .game-top,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,#screen-game .guess-form,.guess-form,#screen-game .toolbar,.toolbar,.overlay,.overlay.victory,.site-links,.profile-chip{
+.design3-popup,.design3-popup,.modal-card,#screen-settings .card,.menu-drawer,.wood-panel,.home-dock,.glass,.card,.play-panel,header.topnav,.topnav,#screen-game .game-top,#screen-game .players-panel,#screen-game .chat-panel,#screen-game .canvas-panel,#screen-game .guess-form,.guess-form,#screen-game .toolbar,.toolbar,.overlay,.overlay.victory,.site-links,.profile-chip{
 background-color:rgba(88,60,180,.20)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.42)!important;
 box-shadow:0 12px 36px rgba(20,8,60,.25),inset 0 1px 0 rgba(255,255,255,.35)!important;
@@ -2683,7 +2683,7 @@ background:rgba(255,255,255,.10)!important;background-image:none!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Layout audit definite: popup keyboard, chat-new stretch, footer squeeze,
    settings Done keyboard, short landscape canvas, overlay dead topnav. */
-@media(pointer:coarse){.home-popup:has(input:focus),.play-panel:has(input:focus){top:calc(12px + env(safe-area-inset-top))!important;transform:translateX(-50%)!important}
+@media(pointer:coarse){.design3-popup:has(input:focus),.play-panel:has(input:focus){top:calc(12px + env(safe-area-inset-top))!important;transform:translateX(-50%)!important}
 #screen-settings:has(input:focus){padding-bottom:320px}
 .modal:has(input:focus) .modal-card{max-height:min(calc(100dvh - 28px - env(safe-area-inset-top)),calc(100dvh - 294px - env(safe-area-inset-top)))!important}}
 @media(pointer:coarse) and (max-width:700px) and (orientation:landscape){body:not(.in-lobby):has(#guessInput:focus) .chat-new-btn{bottom:auto!important}}
@@ -2719,7 +2719,7 @@ flex:0 0 auto!important;aspect-ratio:1/1!important;border-radius:50%!important;o
    avatar player list pakka circle, Round timer ke neeche chota.
    Layout audit: nested double-blur, chat-new overlap, keyboard cap,
    landscape bottom cut, music glass, fold avatar. Glass 20% blur40 same. */
-body:has(.home-popup:not(.hidden))::before,
+body:has(.design3-popup:not(.hidden))::before,
 body:has(.overlay:not(.hidden))::before{
 content:""!important;position:fixed!important;inset:0!important;z-index:65!important;
 background:rgba(10,8,40,.18)!important;pointer-events:auto!important;
@@ -2761,7 +2761,7 @@ background:rgba(255,255,255,.08)!important;background-image:none!important;
 .chat-new-btn{bottom:calc(64px + env(safe-area-inset-bottom))!important}
 body:not(.in-lobby) #screen-game{height:calc(100svh - 76px - env(safe-area-inset-top))!important}}
 @media(pointer:coarse){
-.home-popup:has(input:focus),.play-panel:has(input:focus){
+.design3-popup:has(input:focus),.play-panel:has(input:focus){
 max-height:min(calc(100dvh - 24px - env(safe-area-inset-top)),max(320px,calc(100dvh - 280px - env(safe-area-inset-top))))!important}
 .modal:has(input:focus) .modal-card{
 max-height:min(calc(100dvh - 28px - env(safe-area-inset-top)),max(320px,calc(100dvh - 294px - env(safe-area-inset-top))))!important}}
@@ -2791,7 +2791,7 @@ body:not(.in-lobby) #screen-game{padding-bottom:calc(84px + env(safe-area-inset-
 @media(min-width:701px){#screen-game canvas#board{width:min(100cqw,calc((100cqh - 50px)*4/3));max-height:calc(100% - 50px)}}
 @media(max-width:700px) and (orientation:landscape){.chat-new-btn{bottom:0!important}}
 @media(pointer:coarse){
-.home-popup:has(input:focus),.play-panel:has(input:focus){max-height:min(calc(100dvh - 24px - env(safe-area-inset-top)),max(170px,calc(100dvh - 280px - env(safe-area-inset-top))))!important}
+.design3-popup:has(input:focus),.play-panel:has(input:focus){max-height:min(calc(100dvh - 24px - env(safe-area-inset-top)),max(170px,calc(100dvh - 280px - env(safe-area-inset-top))))!important}
 .modal:has(input:focus) .modal-card{max-height:min(calc(100dvh - 28px - env(safe-area-inset-top)),max(170px,calc(100dvh - 294px - env(safe-area-inset-top))))!important}}
 
 /* BUILD494 audit: lobby panels purani baked-photo/no-blur rule specificity
@@ -2804,7 +2804,7 @@ body.in-lobby #screen-game .chat-panel,body.in-lobby #screen-game .canvas-panel{
 background-color:rgba(88,60,180,.20)!important;background-image:none!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%)!important;
 backdrop-filter:blur(40px) saturate(180%)!important}
-body:has(.home-popup:not(.hidden)) .home-popup,
+body:has(.design3-popup:not(.hidden)) .design3-popup,
 body:has(.modal:not(.hidden)) .modal-card{
 background-color:rgba(88,60,180,.20)!important;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M22 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM22 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM22 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M378 180c-5-7-15 0-9 7l9 7 9-7c6-7-4-14-9-7zM378 238c-4-5-12 0-7 6l7 5 7-5c5-6-3-11-7-6zM378 292c-3-4-9 0-6 4l6 4 6-4c3-4-3-8-6-4z'/%3E%3Cpath d='M14 512q2-64 34-104M20 478q-14-2-17-16q14 0 17 16M27 452q-12-6-11-20q12 4 11 20M35 430q-10-8-6-21q11 6 6 21M24 492q12-8 24-4q-8 10-24 4M32 466q13-5 23 2q-10 8-23-2M40 442q12-2 19 6q-11 5-19-6'/%3E%3Cpath d='M386 512q-2-64-34-104M380 478q14-2 17-16q-14 0-17 16M373 452q12-6 11-20q-12 4-11 20M365 430q10-8 6-21q-11 6-6 21M376 492q-12-8-24-4q8 10 24 4M368 466q-13-5-23 2q10 8 23-2M360 442q-12-2-19 6q11 5 19-6'/%3E%3Ccircle cx='70' cy='36' r='1.6'/%3E%3Ccircle cx='118' cy='24' r='1.3'/%3E%3Ccircle cx='300' cy='28' r='1.5'/%3E%3Ccircle cx='340' cy='52' r='1.2'/%3E%3Cpath d='M196 492l2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1zM150 500q14-10 34-5q18-8 32 5q-14 9-33 6q-19 3-33-6z'/%3E%3C/g%3E%3C/svg%3E")!important;
@@ -2961,7 +2961,7 @@ body:not(.in-lobby):has(#guessInput:focus) .chat-new-btn{
 left:calc(50% - clamp(190px,32vw,250px)/2)!important}
 body:has(#guessInput:focus) .toast{
 top:calc(62px + env(safe-area-inset-top))!important;bottom:auto!important}}
-.home-popup>.popup-close,.modal-card>.modal-x,#screen-settings .wood-x{
+.design3-popup>.popup-close,.modal-card>.modal-x,#screen-settings .wood-x{
 position:sticky;top:12px;float:right;z-index:2;margin:-8px -8px 0 0}
 
 /* Layout audit (parent bump karega; glass20 blur40, Guess untouched):
@@ -3107,7 +3107,7 @@ background:rgba(88,60,180,.20);border-radius:14px;
 -webkit-backdrop-filter:blur(40px) saturate(180%);
 backdrop-filter:blur(40px) saturate(180%)}
 @media(pointer:coarse){
-.home-popup:has(input:focus),.play-panel:has(input:focus){
+.design3-popup:has(input:focus),.play-panel:has(input:focus){
 max-height:min(calc(100dvh - 24px - env(safe-area-inset-top)),
 max(170px,calc(100dvh - var(--kb,280px) - env(safe-area-inset-top))))!important}
 .modal:has(input:focus) .modal-card{
@@ -3283,7 +3283,7 @@ top:calc((100dvh - var(--kb,0px))/2)!important;
 max-height:calc(100dvh - var(--kb,0px) - 24px
   - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
 @media(pointer:coarse){
-.home-popup:has(input:focus),.play-panel:has(input:focus){
+.design3-popup:has(input:focus),.play-panel:has(input:focus){
 max-height:min(calc(100dvh - 24px - env(safe-area-inset-top)),
 max(170px,calc(100dvh - var(--kb,280px) - 12px
   - env(safe-area-inset-top))))!important}
@@ -3876,7 +3876,7 @@ display:flex;align-items:center;overflow:hidden}
 #screen-game .round-box{min-width:72px}
 #timerText{text-align:right}
 #joiningText,#lobbyStatus{font-variant-numeric:tabular-nums}
-.overlay,.modal-card,.home-popup,.play-panel,
+.overlay,.modal-card,.design3-popup,.play-panel,
 #screen-settings .card,.glass-select-menu,.toast{
 scrollbar-gutter:stable}
 
@@ -4101,7 +4101,7 @@ width:100%!important;height:100%!important;max-height:none!important}}
      Players/Chat auto height (row cap, andar scroll). Settings
      compact, mode-note chhupa. Glass20 blur40, Guess untouched. */
 @media(pointer:fine){
-.home-popup:has(input:focus),.play-panel:has(input:focus){
+.design3-popup:has(input:focus),.play-panel:has(input:focus){
 transform:translate(-50%,-50%)!important}}
 @media(orientation:landscape) and (max-height:560px){
 body.in-lobby main{padding-bottom:0}
@@ -4220,7 +4220,7 @@ background-color:rgba(255,255,255,.08)!important;backdrop-filter:none!important;
    Glass purple 20% + blur40, Guess bar untouched, Players/Chat
    equal auto height phone-height hisaab se. */
 @media(pointer:fine){
-.home-popup:has(input:focus),.play-panel:has(input:focus){
+.design3-popup:has(input:focus),.play-panel:has(input:focus){
 top:50%!important;transform:translate(-50%,-50%)!important}}
 #lobbyPanel .lobby-actions,.overlay.victory .victory-actions{
 background-color:rgba(88,60,180,.20)!important;
@@ -4993,7 +4993,7 @@ body.in-lobby #lobbyPanel .lobby-actions{
 -webkit-backdrop-filter:blur(40px) saturate(180%)!important;
 backdrop-filter:blur(40px) saturate(180%)!important}
 @media(max-width:319px){
-.home-popup,.play-panel{width:min(430px,calc(100% - 24px
+.design3-popup,.play-panel{width:min(430px,calc(100% - 24px
  - env(safe-area-inset-left) - env(safe-area-inset-right)))}}
 
 /* BUILD562 narrow landscape brush row clip: fluid equal circles, 22px at 404px no cliff */
@@ -5492,7 +5492,7 @@ padding-block:clamp(10px,calc(10px + (100vw - 319px)*.02),11px);
 padding-inline:clamp(10px,calc(10px + (100vw - 319px)*.118),16px)}
 .overlay{padding-block:clamp(12px,calc(12px + (100vw - 319px)*.078),16px);
 padding-inline:clamp(10px,calc(10px + (100vw - 319px)*.078),14px)}
-.home-popup,.play-panel{
+.design3-popup,.play-panel{
 padding:clamp(14px,calc(14px + (100vw - 319px)*.039),16px)}
 .play-panel-head{
 margin-inline:clamp(-16px,calc(-14px - (100vw - 319px)*.039),-14px);
@@ -5592,7 +5592,7 @@ font-size:calc(9px + (100svh - 860px)*.025)}}
 calc(24px + (100vw - 700px)*.08))}
 .lobby-head h2{font-size:min(clamp(20px,3vw,28px),
 calc(16px + (100vw - 700px)*.08))}
-.home-popup,.play-panel{
+.design3-popup,.play-panel{
 padding:clamp(16px,calc(16px + (100vw - 700px)*.04),20px)}
 .play-panel-head{
 margin-inline:clamp(-20px,calc(-16px - (100vw - 700px)*.04),-16px);
@@ -7950,7 +7950,7 @@ body.test-mode{--menu-pop-h:min(560px,calc(100dvh - 72px
 .glass,.card,header.topnav,.topnav,#screen-game .game-top,
 #screen-game .players-panel,#screen-game .chat-panel,
 #screen-game .canvas-panel,.menu-drawer,.site-links,.profile-chip,
-#menuBtn,#musicBtn,.home-popup,.play-panel,.modal-card,
+#menuBtn,#musicBtn,.design3-popup,.play-panel,.modal-card,
 #screen-settings .card,.chat-new-btn,.qp-cancel,
 #lobbyPanel .lobby-actions,#screen-game .toolbar,.toolbar,.test-nav{
 background-color:rgba(88,60,180,.20)!important;
@@ -7968,8 +7968,8 @@ body.on-home header.topnav{background:transparent!important;
 background-image:none!important;border:0!important;box-shadow:none!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* texture sirf bade popup/modal/hero border par, gradient nahi */
-.home-popup,.play-panel,.modal-card,#screen-settings .card,.card.hero,
-body:has(.home-popup:not(.hidden)) .home-popup,
+.design3-popup,.play-panel,.modal-card,#screen-settings .card,.card.hero,
+body:has(.design3-popup:not(.hidden)) .design3-popup,
 body:has(.modal:not(.hidden)) .modal-card{
 background-image:var(--dg-texture)!important;
 background-size:100% 100%!important;background-position:center!important;
@@ -7995,7 +7995,7 @@ border:0!important;box-shadow:none!important;
 .victory-rest>div,.menu-drawer button,.avatar-controls button,
 .popup-close,.modal-x,.wood-x,.play-back-arrow,.recent-chip,
 .lobby-room-code,.secret-off-btn,.test-nav button,.podium-block,
-.home-popup .menu-btn,.home-popup .big-btn,
+.design3-popup .menu-btn,.design3-popup .big-btn,
 .modal-card .menu-btn,.modal-card .big-btn{
 background:rgba(255,255,255,.10)!important;background-image:none!important;
 border:1px solid rgba(255,255,255,.26)!important;
@@ -8082,7 +8082,7 @@ text-shadow:0 1px 3px rgba(10,4,40,.55)!important;
 #screen-game #toolbar .brush-dot{
 border:1px solid rgba(255,255,255,.42)!important}
 /* popup peeche dim/blur ek hi */
-.modal,body:has(.home-popup:not(.hidden))::before,
+.modal,body:has(.design3-popup:not(.hidden))::before,
 body:has(.overlay:not(.hidden))::before,#screen-settings::before,
 body:has(#screen-settings:not(.hidden))::before{
 background:rgba(10,8,40,.18)!important;
@@ -8152,7 +8152,7 @@ max-width:100%!important;margin-inline:auto!important}}
 /* A-Z theme specificity patch: purane zyada-specific rules jeet rahe
    the (play-option gradient, overlay inner dark, toolbar white .08,
    home-dock .08, secret-off .16) — wahi tier, zyada specific naam. */
-.home-popup .menu-btn.play-option,.home-popup .menu-btn.play-option.quick,
+.design3-popup .menu-btn.play-option,.design3-popup .menu-btn.play-option.quick,
 #overlay .word-choices button,#overlay .refresh-words-btn,
 #overlay .turn-points>div,#overlay .victory-rest>div,
 #secretWordBanner .secret-off-btn,#pauseModal .wood-x{
@@ -9909,9 +9909,9 @@ flex:none!important;width:100%!important;margin:6px 0 0!important}
 #pauseModal .pause-card{padding:16px 14px!important;width:min(92vw,340px)!important}
 #pauseModal .pause-card h2{margin:0 0 6px!important;font-size:20px!important}
 #pauseModal .pause-card .menu-btn{min-height:44px!important;font-size:15px!important}}
-body.on-home:not(:has(.home-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .site-links{
+body.on-home:not(:has(.design3-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .site-links{
 display:flex!important;visibility:visible!important;opacity:1!important}
-body.on-home:not(:has(.home-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .profile-chip{
+body.on-home:not(:has(.design3-popup:not(.hidden))):not(:has(.modal:not(.hidden))):not(:has(#screen-settings:not(.hidden))) .profile-chip{
 visibility:visible!important;opacity:1!important}
 @media(max-width:700px) and (orientation:portrait){
 body.on-home .site-links{
@@ -10223,12 +10223,12 @@ box-sizing:border-box!important;transform:none!important}
 background:linear-gradient(145deg,rgba(132,92,232,.74),rgba(88,60,180,.70))!important;
 background-image:linear-gradient(145deg,rgba(132,92,232,.74),rgba(88,60,180,.70))!important;
 border:1px solid rgba(255,255,255,.42)!important;color:#fff!important}
-#menuDrawer,.menu-drawer,.home-popup,.play-panel,.modal-card{
+#menuDrawer,.menu-drawer,.design3-popup,.play-panel,.modal-card{
 background-color:rgba(88,60,180,.20)!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%)!important;
 backdrop-filter:blur(40px) saturate(180%)!important}
 #menuDrawer .menu-btn,.menu-drawer .menu-btn,
-.home-popup .menu-btn,.home-popup .big-btn:not(.blue):not(.green),
+.design3-popup .menu-btn,.design3-popup .big-btn:not(.blue):not(.green),
 .play-panel .menu-btn,.modal-card .menu-btn{
 background-color:rgba(88,60,180,.20)!important;background-image:none!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%)!important;
@@ -10631,13 +10631,13 @@ flex:none!important;height:2px!important}}
    run nahi hua. */
 .bg{background-image:linear-gradient(rgba(8,10,32,.18),rgba(8,10,32,.3)),image-set(url("assets/bg-dark-tall.webp") type("image/webp"),url("assets/bg-dark-tall.jpg") type("image/jpeg"))}
 .home-art-stage{background-image:image-set(url("assets/home-phone.webp") type("image/webp"),url("assets/home-phone.jpg") type("image/jpeg"))}
-body:has(.home-popup:not(.hidden)) .home-art-stage,
+body:has(.design3-popup:not(.hidden)) .home-art-stage,
 body:has(.modal:not(.hidden)) .home-art-stage{
 background-image:image-set(url("assets/bg-dark-tall.webp") type("image/webp"),url("assets/bg-dark-tall.jpg") type("image/jpeg"))!important}
 @media(min-aspect-ratio:1/1){
 .bg{background-image:linear-gradient(rgba(8,10,32,.18),rgba(8,10,32,.3)),image-set(url("assets/bg-game.webp") type("image/webp"),url("assets/bg-game.jpg") type("image/jpeg"))}
 .home-art-stage{background-image:image-set(url("assets/home-pc.webp") type("image/webp"),url("assets/home-pc.jpg") type("image/jpeg"))}
-body:has(.home-popup:not(.hidden)) .home-art-stage,
+body:has(.design3-popup:not(.hidden)) .home-art-stage,
 body:has(.modal:not(.hidden)) .home-art-stage{
 background-image:image-set(url("assets/bg-game.webp") type("image/webp"),url("assets/bg-game.jpg") type("image/jpeg"))!important}}
 
@@ -10903,11 +10903,11 @@ width:20px!important;height:20px!important;flex:none!important;margin:0!importan
    compact, avatar centre Done, Options size untouched,
    Invite solid modal code, Game Room upar crown, Guess untouched. */
 #screen-settings .profile-heading{display:none!important}
-.card.hero,.home-popup,#lobbyPanel,
+.card.hero,.design3-popup,#lobbyPanel,
 #screen-game .players-panel,#screen-game .chat-panel{
 background-image:none!important;border-style:solid!important;
 border-image:none!important;outline:none!important}
-.card.hero,.home-popup{
+.card.hero,.design3-popup{
 border:1px solid rgba(255,255,255,.42)!important}
 body.in-lobby #lobbyPanel{
 border:1px solid rgba(255,255,255,.35)!important;border-radius:20px!important}
@@ -11429,7 +11429,7 @@ box-shadow:0 16px 44px rgba(20,8,60,.28),
 animation:build674Fade .24s ease!important}
 @keyframes build674Fade{from{opacity:0}to{opacity:1}}
 /* Dark rectangle panels band: sab ek purple glass20 sheen blur40 */
-.home-popup,.play-panel.home-popup,#lobbyPanel,
+.design3-popup,.design3-popup,#lobbyPanel,
 #screen-game .players-panel,#screen-game .chat-panel,
 #screen-game .canvas-panel,#screen-game .game-top{
 background-color:rgba(88,60,180,.20)!important;
@@ -11440,7 +11440,7 @@ backdrop-filter:blur(40px) saturate(180%) brightness(1.10)!important;
 border:1px solid rgba(255,255,255,.38)!important;border-radius:20px!important;
 box-shadow:0 12px 36px rgba(20,8,60,.22),
   inset 0 1px 0 rgba(255,255,255,.32)!important;color:#fff!important}
-.home-popup,.play-panel.home-popup{
+.design3-popup,.design3-popup{
 box-shadow:0 16px 44px rgba(20,8,60,.28),
   inset 0 1px 0 rgba(255,255,255,.32)!important}
 /* Play popup 320 cut nahi: viewport ke andar, content wrap */
@@ -12736,7 +12736,7 @@ body:not(.in-lobby) .glass-select-menu,
 #blueprintBar.hidden,#blueprintCanvas.hidden{
 display:none!important;visibility:hidden!important;opacity:0!important;
 pointer-events:none!important;box-shadow:none!important}
-body:not(:has(.home-popup:not(.hidden),.overlay:not(.hidden),#screen-settings:not(.hidden)))::before{
+body:not(:has(.design3-popup:not(.hidden),.overlay:not(.hidden),#screen-settings:not(.hidden)))::before{
 content:none!important;display:none!important;background:none!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 box-shadow:none!important;pointer-events:none!important}
@@ -13167,7 +13167,7 @@ grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:14px!importan
 body.in-lobby #lobbyPanel .settings-grid>label{min-width:0!important;overflow:visible!important}}
 /* Purple rectangle overlay band: backdrop poori screen ek uniform tint,
    overlay card wahi purple glass20 blur40 rounded, sharp solid box nahi */
-body:has(.home-popup:not(.hidden))::before,
+body:has(.design3-popup:not(.hidden))::before,
 body:has(.overlay:not(.hidden))::before{
 content:""!important;position:fixed!important;inset:-2px!important;
 width:calc(100dvw + 4px)!important;height:calc(100dvh + 4px)!important;
@@ -13212,7 +13212,7 @@ content:""!important;display:block!important;position:absolute!important;
 inset:0!important;width:100%!important;height:100%!important;
 background:rgba(58,34,140,.18)!important;pointer-events:none!important;
 box-shadow:none!important}
-body:has(.home-popup:not(.hidden))::before,
+body:has(.design3-popup:not(.hidden))::before,
 body:has(.overlay:not(.hidden))::before{
 inset:-2px!important;width:auto!important;height:auto!important;
 max-width:none!important;box-sizing:border-box!important}
@@ -13406,7 +13406,7 @@ body.on-settings:not(.in-room) #micBtn,body.on-settings:not(.in-room) #deafenBtn
    reserve). Ek Invite, Options size/no scroll untouched,
    Guess bar style untouched. */
 /* Ek backdrop: poori viewport, offset/extra width nahi */
-body:has(.home-popup:not(.hidden))::before,
+body:has(.design3-popup:not(.hidden))::before,
 body:has(.overlay:not(.hidden))::before{
 content:""!important;position:fixed!important;inset:0!important;
 width:100%!important;height:100%!important;max-width:none!important;
@@ -13449,7 +13449,7 @@ body>#overlay:not(.hidden)::-webkit-scrollbar{display:none!important;width:0!imp
 /* Footer: modal/overlay khula ho to footer gayab, home par apni lane */
 body:has(.modal:not(.hidden)) .site-links,
 body:has(.overlay:not(.hidden)) .site-links,
-body:has(.home-popup:not(.hidden)) .site-links,
+body:has(.design3-popup:not(.hidden)) .site-links,
 body:not(.on-home) .site-links{display:none!important}
 body.on-home main{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important;
 box-sizing:border-box!important}
@@ -13488,7 +13488,7 @@ scroll-margin-bottom:calc(132px + env(safe-area-inset-bottom))!important}}
 /* BUILD712 checker710 remaining: modal purple rectangle desktop,
    player clip, Back drawing. Deep root backdrop-filter offset:
    backdrop layer (.modal / body::before) aur uske andar card
-   (.modal-card/.home-popup/#overlay) DONO par backdrop-filter
+   (.modal-card/.design3-popup/#overlay) DONO par backdrop-filter
    blur40 tha — nested backdrop-filter Chromium/checker scaled
    frame me backdrop ko offset sample karta hai, card ke aas-paas
    sharp solid-purple rectangle dikhta hai, desktop par sabse
@@ -13504,7 +13504,7 @@ scroll-margin-bottom:calc(132px + env(safe-area-inset-bottom))!important}}
    pakki jagah). Ek Invite, Options size/no scroll untouched,
    Guess bar style untouched. */
 /* Ek backdrop blur layer: poori viewport uniform */
-body:has(.home-popup:not(.hidden))::before,
+body:has(.design3-popup:not(.hidden))::before,
 body:has(.overlay:not(.hidden))::before,
 .modal:not(.hidden){
 content:""!important;position:fixed!important;inset:0!important;
@@ -13514,12 +13514,12 @@ background:rgba(58,34,140,.18)!important;background-image:none!important;
 -webkit-backdrop-filter:blur(40px) saturate(180%)!important;
 backdrop-filter:blur(40px) saturate(180%)!important;
 border:0!important;box-shadow:none!important;box-sizing:border-box!important}
-body:has(.home-popup:not(.hidden))::after{content:none!important;
+body:has(.design3-popup:not(.hidden))::after{content:none!important;
 display:none!important;background:none!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Card: ek purple glass20, dusra backdrop-filter nahi (nested band) */
 .modal .modal-card,.modal .card,#inviteModal .invite-card,
-#pauseModal .pause-card,.home-popup:not(.hidden),
+#pauseModal .pause-card,.design3-popup:not(.hidden),
 body>#overlay:not(.hidden){
 background-color:rgba(88,60,180,.20)!important;background-image:none!important;
 background-clip:border-box!important;background-origin:border-box!important;
@@ -13574,16 +13574,16 @@ body.on-home{background:radial-gradient(120% 55% at 18% -8%,rgba(64,224,208,.42)
 h1,h2,h3,.logo,.panel-title,.big-btn,.menu-btn,.word-choices button,.game-title{
 font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif!important;letter-spacing:-.01em}
 /* journal glass: ek layer, blur22 saturate160, light border, top highlight */
-.glass,.card,.topnav,.menu-drawer,.modal-card,.home-popup,.play-panel,
+.glass,.card,.topnav,.menu-drawer,.modal-card,.design3-popup,.play-panel,
 #screen-game .game-top,#screen-game .players-panel,#screen-game .canvas-panel,#screen-game .chat-panel,
 #screen-settings .card,.toast,.profile-chip,.site-links{
 background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%),var(--glass)!important;
 border:1px solid var(--border)!important;border-radius:var(--radius)!important;
 box-shadow:0 18px 50px rgba(2,6,18,.45),inset 0 1px 0 rgba(255,255,255,.10)!important;
 -webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important}
-.modal-card,.home-popup,.play-panel,.menu-drawer,#screen-settings .card{
+.modal-card,.design3-popup,.play-panel,.menu-drawer,#screen-settings .card{
 background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%),var(--glass-strong)!important;border-radius:26px!important}
-body:has(.home-popup:not(.hidden))::before,body:has(.overlay:not(.hidden))::before,.modal:not(.hidden){
+body:has(.design3-popup:not(.hidden))::before,body:has(.overlay:not(.hidden))::before,.modal:not(.hidden){
 background:rgba(4,10,22,.45)!important;
 -webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important}
 /* HOME sheet jaisa: asli glass card, asli button, photo-baked nahi */
@@ -13983,7 +13983,7 @@ h1,h2,h3,h4,.popup-title,.panel-title,.lobby-head h2,.victory-title{
 font-family:Fredoka,Nunito,sans-serif!important;color:#fff6dd!important;
 text-shadow:0 2px 0 #5b3413,0 4px 10px rgba(46,24,8,.45)!important}
 /* lakdi panel: asli texture + chaaro kone rassi gaanth + log kinara */
-.home-popup,.play-panel,.modal-card,.menu-drawer,.glass-select-menu,.overlay,
+.design3-popup,.play-panel,.modal-card,.menu-drawer,.glass-select-menu,.overlay,
 #screen-settings .card,#screen-game .game-top,#screen-game .players-panel,
 #screen-game .canvas-panel,#screen-game .chat-panel,.toast{
 background:
@@ -13997,10 +13997,10 @@ box-shadow:0 20px 44px rgba(20,50,90,.42),inset 0 2px 0 rgba(255,226,180,.5),
 inset 0 -10px 20px rgba(46,24,8,.35),inset 8px 0 16px rgba(46,24,8,.22),
 inset -8px 0 16px rgba(46,24,8,.22)!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-body:has(.home-popup:not(.hidden))::before,body:has(.overlay:not(.hidden))::before,
+body:has(.design3-popup:not(.hidden))::before,body:has(.overlay:not(.hidden))::before,
 .modal:not(.hidden){background:rgba(30,55,90,.42)!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.home-popup,.modal-card,#screen-settings .card{padding:clamp(18px,4vw,28px)!important;
+.design3-popup,.modal-card,#screen-settings .card{padding:clamp(18px,4vw,28px)!important;
 max-height:calc(100dvh - 24px)!important;overflow-y:auto!important}
 .popup-title{font-size:clamp(26px,6vw,38px)!important;text-align:center!important}
 /* narangi primary button: Quick Play/Create Invite/START/Done/SEND/Join */
@@ -14143,7 +14143,7 @@ border:3px solid #452a11!important;border-radius:999px!important}
 border:3px solid #6b3a10!important;color:#fff8e8!important;border-radius:999px!important}
 /* phone: gaanth chhoti, panel kinara safe, kuch kata nahi */
 @media(max-width:700px){
-.home-popup,.play-panel,.modal-card,.menu-drawer,.overlay,#screen-settings .card,
+.design3-popup,.play-panel,.modal-card,.menu-drawer,.overlay,#screen-settings .card,
 #screen-game .game-top,#screen-game .players-panel,#screen-game .canvas-panel,
 #screen-game .chat-panel{background-size:38px 38px,38px 38px,38px 38px,38px 38px,520px 160px!important;
 border-width:4px!important}
@@ -14151,7 +14151,7 @@ canvas#board{border-width:7px!important}
 .menu-btn.play-option{padding:14px 14px!important}
 .tool-btn{font-size:12.5px!important;padding:6px 2px!important}}
 @media(max-height:620px){
-.home-popup,.modal-card,#screen-settings .card{padding:14px!important}
+.design3-popup,.modal-card,#screen-settings .card{padding:14px!important}
 .popup-title{font-size:24px!important}.word-choices button{min-height:50px!important}}
 
 /* BUILD823 last-chance: 822 tiled texture flat tha, Mohit ne reject kiya.
@@ -14162,11 +14162,11 @@ canvas#board{border-width:7px!important}
    lakdi band single stretch, NO tile repeat), wood-plank-9slice,
    wood-orange-9slice, wood-x. Sizing Tailwind mobile-first + Open Props
    clamp. Home board/rope/bg aur app.js logic untouched. */
-.home-popup,.play-panel,.modal-card,.menu-drawer,#screen-settings .card,.overlay{
+.design3-popup,.play-panel,.modal-card,.menu-drawer,#screen-settings .card,.overlay{
 background:none!important;border:34px solid transparent!important;border-radius:0!important;
 border-image:url("assets/wood-panel-9slice.webp") 150 fill/34px stretch!important;
 box-shadow:0 24px 50px rgba(20,50,90,.45)!important;color:#fff6dd!important}
-.home-popup,.play-panel{width:min(94vw,460px)!important;padding:10px 14px 16px!important}
+.design3-popup,.play-panel{width:min(94vw,460px)!important;padding:10px 14px 16px!important}
 .modal-card{width:min(94vw,430px)!important;padding:10px 14px 16px!important}
 #screen-settings .card{padding:10px 14px 16px!important}
 .overlay{padding:8px!important}
@@ -14240,9 +14240,9 @@ transform:scaleX(-1);text-shadow:0 2px 0 rgba(46,24,8,.85)!important}
 .popup-title{font-size:clamp(30px,7vw,42px)!important;letter-spacing:.02em!important;
 text-shadow:0 3px 0 #5b3413,0 6px 14px rgba(46,24,8,.5)!important}
 @media(max-width:700px){
-.home-popup,.play-panel,.modal-card,.menu-drawer,#screen-settings .card,.overlay{
+.design3-popup,.play-panel,.modal-card,.menu-drawer,#screen-settings .card,.overlay{
 border-width:26px!important;border-image-width:26px!important}
-.home-popup,.play-panel,.modal-card{padding:6px 8px 12px!important}
+.design3-popup,.play-panel,.modal-card{padding:6px 8px 12px!important}
 #screen-game .game-top,#screen-game .players-panel,#screen-game .chat-panel{
 border-width:15px!important;border-image-width:15px!important}
 #toolbar,.guess-form{border-width:12px!important;border-image-width:12px!important}
@@ -14251,11 +14251,11 @@ canvas#board{border-width:13px!important;border-image-width:13px!important}
 .menu-btn.play-option{min-height:62px!important}
 .popup-close,.wood-x,.modal-x{width:42px!important;height:42px!important}}
 @media(max-height:620px){
-.home-popup,.play-panel,.modal-card{padding:4px 10px 10px!important}
+.design3-popup,.play-panel,.modal-card{padding:4px 10px 10px!important}
 .popup-title{font-size:26px!important}}
 
 /* BUILD824 REAL photo board: 823 panels blue rahe kyunki purana
-   body.on-home .home-popup (specificity zyada) glass background jeet gaya,
+   body.on-home .design3-popup (specificity zyada) glass background jeet gaya,
    aur 9-slice patla 2D dibba laga. Ab WHOLE empty wooden board photo
    asset (thick log frame, bade rope knots, deep grain, 3D baked) single
    stretch panel background, ID-level selector. Buttons whole orange/
@@ -14645,9 +14645,9 @@ html body #screen-settings .card>label:nth-of-type(3){
 background-image:url("assets/wood-btn-plank-light.webp")!important;
 background-size:100% 100%!important;background-repeat:no-repeat!important}
 /* peeche floating islands saaf dikhe, neela blur band */
-html body:has(.home-popup:not(.hidden))::before,
+html body:has(.design3-popup:not(.hidden))::before,
 html body:has(.overlay:not(.hidden))::before,
-html body:has(.home-popup:not(.hidden))::after,
+html body:has(.design3-popup:not(.hidden))::after,
 html body #screen-settings::before,html body .modal{
 background:rgba(40,80,120,.10)!important;background-image:none!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -15166,21 +15166,21 @@ html body .photo-popup{--ox:12.32%;--sx:.7536;width:min(94vw,calc(98dvh*1380/227
 @media(min-width:1024px){
 html body .photo-popup{--ox:19.41%;--sx:.6118;width:min(94vw,calc(98dvh*1700/2272),660px)!important;aspect-ratio:1700/2272!important}}
 /* baked text duplicate band, screen reader ke liye rakha */
-html body .photo-popup .popup-title,html body #screen-settings .card h2,
+html body .photo-popup .popup-title,html body #screen-settings .photo-popup h2,
 html body #howtoCard ol,html body #recordPanel .record-row span{
 position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;
 clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
 /* hotspot: photo button ke upar invisible click */
-html body .photo-popup button,html body #screen-settings .card button{
+html body .photo-popup button,html body #screen-settings .photo-popup button{
 position:absolute!important;z-index:5!important;background:transparent!important;background-image:none!important;
 border:0!important;border-radius:18px!important;box-shadow:none!important;color:transparent!important;
 font-size:0!important;text-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;
 cursor:pointer!important;-webkit-tap-highlight-color:transparent}
-html body .photo-popup button:focus-visible,html body #screen-settings .card button:focus-visible{
+html body .photo-popup button:focus-visible,html body #screen-settings .photo-popup button:focus-visible{
 outline:3px solid #fff!important;outline-offset:-3px!important}
 html body .photo-popup button *{color:transparent!important;font-size:0!important}
 html body #playPanelClose,html body #howtoClose,html body #recordClose,
-html body #screen-settings .card #optionsClose{
+html body #screen-settings .photo-popup #optionsClose{
 left:calc(var(--ox) + 81.1%*var(--sx))!important;top:14.2%!important;
 width:calc(11.9%*var(--sx))!important;height:5.5%!important;border-radius:50%!important}
 html body #playPanel #playBackArrow{
@@ -15230,61 +15230,61 @@ html body #recordPanel .record-row:nth-child(4) strong{top:69.2%!important}
 html body #screen-settings{position:fixed!important;inset:0!important;z-index:90!important;
 padding:0!important;margin:0!important;background:transparent!important;overflow:visible!important}
 html body #screen-settings.hidden{display:none!important}
-html body #screen-settings .card{display:block!important}
-html body #screen-settings .card label{font-size:0!important;margin:0!important;padding:0!important}
-html body #screen-settings .card .avatar-box{position:static!important}
-html body #screen-settings .card #avatarPreview2{position:absolute!important;z-index:5!important;
+html body #screen-settings .photo-popup{display:block!important}
+html body #screen-settings .photo-popup label{font-size:0!important;margin:0!important;padding:0!important}
+html body #screen-settings .photo-popup .avatar-box{position:static!important}
+html body #screen-settings .photo-popup #avatarPreview2{position:absolute!important;z-index:5!important;
 left:calc(var(--ox) + 38%*var(--sx))!important;top:26.9%!important;
 width:calc(24%*var(--sx))!important;height:11%!important;min-width:0!important;min-height:0!important;
 margin:0!important;border:0!important;outline:0!important;border-radius:50%!important;overflow:hidden!important;
 box-shadow:none!important;background:transparent!important}
-html body #screen-settings .card #settingsNameInput{position:absolute!important;z-index:6!important;
+html body #screen-settings .photo-popup #settingsNameInput{position:absolute!important;z-index:6!important;
 left:calc(var(--ox) + 24%*var(--sx))!important;top:39.6%!important;
 width:calc(51.9%*var(--sx))!important;height:4.9%!important;box-sizing:border-box!important;
 margin:0!important;padding:0 4cqw!important;background:transparent!important;background-image:none!important;
 border:0!important;border-radius:999px!important;box-shadow:none!important;text-align:center!important;
 font-family:Fredoka,Nunito,sans-serif!important;font-size:5.8cqw!important;font-weight:700!important;color:#333!important}
-html body #screen-settings .card .avatar-controls{position:static!important}
-html body #screen-settings .card #avatarRandom2{
+html body #screen-settings .photo-popup .avatar-controls{position:static!important}
+html body #screen-settings .photo-popup #avatarRandom2{
 left:calc(var(--ox) + 17.8%*var(--sx))!important;top:46.7%!important;
 width:calc(30.3%*var(--sx))!important;height:5.5%!important}
-html body #screen-settings .card #optionsPhotoBtn{
+html body #screen-settings .photo-popup #optionsPhotoBtn{
 left:calc(var(--ox) + 51.9%*var(--sx))!important;top:46.7%!important;
 width:calc(30.3%*var(--sx))!important;height:5.5%!important}
-html body #screen-settings .card #musicInput,html body #screen-settings .card #volumeInput{
+html body #screen-settings .photo-popup #musicInput,html body #screen-settings .photo-popup #volumeInput{
 position:absolute!important;z-index:6!important;left:calc(var(--ox) + 50%*var(--sx))!important;
 width:calc(26.9%*var(--sx))!important;height:3.2%!important;margin:0!important;padding:0!important;
 -webkit-appearance:none!important;appearance:none!important;background:transparent!important;border:0!important;box-shadow:none!important}
-html body #screen-settings .card #musicInput{top:57.2%!important}
-html body #screen-settings .card #volumeInput{top:64.5%!important}
-html body #screen-settings .card #musicInput::-webkit-slider-thumb,
-html body #screen-settings .card #volumeInput::-webkit-slider-thumb{
+html body #screen-settings .photo-popup #musicInput{top:57.2%!important}
+html body #screen-settings .photo-popup #volumeInput{top:64.5%!important}
+html body #screen-settings .photo-popup #musicInput::-webkit-slider-thumb,
+html body #screen-settings .photo-popup #volumeInput::-webkit-slider-thumb{
 -webkit-appearance:none!important;appearance:none!important;width:7cqw!important;height:7cqw!important;
 border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#fff,#ffb02e 55%,#ff7a1a)!important;
 border:3px solid #fff!important;box-shadow:0 4px 10px rgba(0,0,0,.3)!important;cursor:pointer!important}
-html body #screen-settings .card #musicInput::-moz-range-thumb,
-html body #screen-settings .card #volumeInput::-moz-range-thumb{
+html body #screen-settings .photo-popup #musicInput::-moz-range-thumb,
+html body #screen-settings .photo-popup #volumeInput::-moz-range-thumb{
 width:6cqw!important;height:6cqw!important;border-radius:50%!important;
 background:#ffb02e!important;border:3px solid #fff!important}
-html body #screen-settings .card .check-pair{position:static!important}
-html body #screen-settings .card .check-row{position:static!important;font-size:0!important;
+html body #screen-settings .photo-popup .check-pair{position:static!important}
+html body #screen-settings .photo-popup .check-row{position:static!important;font-size:0!important;
 background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
-html body #screen-settings .card #muteInput,html body #screen-settings .card #voiceAnnounceInput{
+html body #screen-settings .photo-popup #muteInput,html body #screen-settings .photo-popup #voiceAnnounceInput{
 position:absolute!important;z-index:6!important;left:calc(var(--ox) + 50%*var(--sx))!important;
 width:calc(26.9%*var(--sx))!important;height:2.6%!important;min-width:0!important;margin:0!important;padding:0!important;
 -webkit-appearance:none!important;appearance:none!important;background:transparent!important;
 border:0!important;border-radius:999px!important;box-shadow:none!important;cursor:pointer!important}
-html body #screen-settings .card #muteInput{top:71.8%!important}
-html body #screen-settings .card #voiceAnnounceInput{top:79.1%!important}
-html body #screen-settings .card #muteInput::after,html body #screen-settings .card #voiceAnnounceInput::after{
+html body #screen-settings .photo-popup #muteInput{top:71.8%!important}
+html body #screen-settings .photo-popup #voiceAnnounceInput{top:79.1%!important}
+html body #screen-settings .photo-popup #muteInput::after,html body #screen-settings .photo-popup #voiceAnnounceInput::after{
 content:""!important;position:absolute!important;top:50%!important;left:2%!important;
 width:22%!important;aspect-ratio:1!important;transform:translateY(-50%)!important;border-radius:50%!important;
 background:radial-gradient(circle at 35% 30%,#fff,#ffe3c2)!important;border:2px solid #fff!important;
 box-shadow:0 3px 8px rgba(0,0,0,.3)!important;transition:left .2s!important}
-html body #screen-settings .card #muteInput:checked::after,
-html body #screen-settings .card #voiceAnnounceInput:checked::after{left:76%!important;
+html body #screen-settings .photo-popup #muteInput:checked::after,
+html body #screen-settings .photo-popup #voiceAnnounceInput:checked::after{left:76%!important;
 background:radial-gradient(circle at 35% 30%,#fff,#ffb02e 60%,#ff7a1a)!important}
-html body #screen-settings .card #optionsDone{
+html body #screen-settings .photo-popup #optionsDone{
 left:calc(var(--ox) + 31.7%*var(--sx))!important;top:86.9%!important;
 width:calc(36.5%*var(--sx))!important;height:7.1%!important}
 
@@ -15308,7 +15308,7 @@ html body .photo-popup.hidden{display:none!important}
 html body #playPanelClose{left:calc(var(--ox) + 76%*var(--sx))!important;top:calc(var(--oy) + 12%*var(--sy))!important;width:calc(12%*var(--sx))!important;height:calc(7.5%*var(--sy))!important}
 html body #howtoClose{left:calc(var(--ox) + 74%*var(--sx))!important;top:calc(var(--oy) + 13%*var(--sy))!important;width:calc(12%*var(--sx))!important;height:calc(7%*var(--sy))!important}
 html body #recordClose{left:calc(var(--ox) + 76%*var(--sx))!important;top:calc(var(--oy) + 5%*var(--sy))!important;width:calc(12%*var(--sx))!important;height:calc(7%*var(--sy))!important}
-html body #screen-settings .card #optionsClose{left:calc(var(--ox) + 77%*var(--sx))!important;top:calc(var(--oy) + 4%*var(--sy))!important;width:calc(12%*var(--sx))!important;height:calc(7%*var(--sy))!important}
+html body #screen-settings .photo-popup #optionsClose{left:calc(var(--ox) + 77%*var(--sx))!important;top:calc(var(--oy) + 4%*var(--sy))!important;width:calc(12%*var(--sx))!important;height:calc(7%*var(--sy))!important}
 /* Play main hotspots baked brush button par */
 html body #playPanel #quickMatchBtn,html body #playPanel #createInviteBtn{
 left:calc(var(--ox) + 10%*var(--sx))!important;top:calc(var(--oy) + 53%*var(--sy))!important;
@@ -15350,49 +15350,82 @@ html body #recordPanel .record-row:nth-child(2) strong{top:calc(var(--oy) + 48%*
 html body #recordPanel .record-row:nth-child(3) strong{top:calc(var(--oy) + 58%*var(--sy))!important}
 html body #recordPanel .record-row:nth-child(4) strong{top:calc(var(--oy) + 68%*var(--sy))!important}
 /* Options dynamic overlay baked design par */
-html body #screen-settings .card #avatarPreview2{
+html body #screen-settings .photo-popup #avatarPreview2{
 left:calc(var(--ox) + 38.5%*var(--sx))!important;top:calc(var(--oy) + 22%*var(--sy))!important;
 width:calc(23%*var(--sx))!important;height:auto!important;aspect-ratio:1!important}
-html body #screen-settings .card #settingsNameInput{
+html body #screen-settings .photo-popup #settingsNameInput{
 left:calc(var(--ox) + 28%*var(--sx))!important;top:calc(var(--oy) + 35.2%*var(--sy))!important;
 width:calc(44%*var(--sx))!important;height:calc(4.2%*var(--sy))!important;
 background:#fdf3df!important;font-size:calc(5.5cqw*var(--sx))!important;padding:0!important}
-html body #screen-settings .card #avatarRandom2{
+html body #screen-settings .photo-popup #avatarRandom2{
 left:calc(var(--ox) + 18%*var(--sx))!important;top:calc(var(--oy) + 43%*var(--sy))!important;
 width:calc(28%*var(--sx))!important;height:calc(7%*var(--sy))!important}
-html body #screen-settings .card #optionsPhotoBtn{
+html body #screen-settings .photo-popup #optionsPhotoBtn{
 left:calc(var(--ox) + 52%*var(--sx))!important;top:calc(var(--oy) + 43%*var(--sy))!important;
 width:calc(28%*var(--sx))!important;height:calc(7%*var(--sy))!important}
-html body #screen-settings .card #musicInput,html body #screen-settings .card #volumeInput{
+html body #screen-settings .photo-popup #musicInput,html body #screen-settings .photo-popup #volumeInput{
 left:calc(var(--ox) + 50%*var(--sx))!important;width:calc(36%*var(--sx))!important;
 height:calc(4%*var(--sy))!important}
-html body #screen-settings .card #musicInput{top:calc(var(--oy) + 53%*var(--sy))!important}
-html body #screen-settings .card #volumeInput{top:calc(var(--oy) + 60.5%*var(--sy))!important}
-html body #screen-settings .card #musicInput::-webkit-slider-thumb,
-html body #screen-settings .card #volumeInput::-webkit-slider-thumb{
+html body #screen-settings .photo-popup #musicInput{top:calc(var(--oy) + 53%*var(--sy))!important}
+html body #screen-settings .photo-popup #volumeInput{top:calc(var(--oy) + 60.5%*var(--sy))!important}
+html body #screen-settings .photo-popup #musicInput::-webkit-slider-thumb,
+html body #screen-settings .photo-popup #volumeInput::-webkit-slider-thumb{
 width:calc(6cqw*var(--sx))!important;height:calc(6cqw*var(--sx))!important}
-html body #screen-settings .card #muteInput,html body #screen-settings .card #voiceAnnounceInput{
+html body #screen-settings .photo-popup #muteInput,html body #screen-settings .photo-popup #voiceAnnounceInput{
 left:calc(var(--ox) + 50%*var(--sx))!important;width:calc(36%*var(--sx))!important;
 height:calc(4%*var(--sy))!important}
-html body #screen-settings .card #muteInput{top:calc(var(--oy) + 67.5%*var(--sy))!important}
-html body #screen-settings .card #voiceAnnounceInput{top:calc(var(--oy) + 74.5%*var(--sy))!important}
-html body #screen-settings .card #optionsDone{
+html body #screen-settings .photo-popup #muteInput{top:calc(var(--oy) + 67.5%*var(--sy))!important}
+html body #screen-settings .photo-popup #voiceAnnounceInput{top:calc(var(--oy) + 74.5%*var(--sy))!important}
+html body #screen-settings .photo-popup #optionsDone{
 left:calc(var(--ox) + 30%*var(--sx))!important;top:calc(var(--oy) + 84%*var(--sy))!important;
 width:calc(48%*var(--sx))!important;height:calc(7.5%*var(--sy))!important}
 
 /* BUILD845 checker fix: Options aadha right off-screen tha — purana
-   #screen-settings .card transform (ID specificity) photo-popup ka
+   #screen-settings .photo-popup transform (ID specificity) photo-popup ka
    translate(-50%,-50%) hara raha tha. Options bhi baaki teen jaisa
    exact centre. Duplicate X: baked laal X ke upar wood-x/× band,
    close sirf invisible hotspot. */
-html body #screen-settings .card.photo-popup{
+html body #screen-settings .photo-popup.photo-popup{
 left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
 transform:translate(-50%,-50%)!important;animation:none!important}
 html body .photo-popup{animation:none!important}
 html body .photo-popup .popup-close,
-html body #screen-settings .card #optionsClose{
+html body #screen-settings .photo-popup #optionsClose{
 background:none!important;background-image:none!important;
 color:transparent!important;font-size:0!important;text-shadow:none!important;
 border:0!important;box-shadow:none!important;right:auto!important}
 html body .photo-popup .popup-close::before,
 html body .photo-popup .popup-close::after{content:none!important;display:none!important}
+
+/* BUILD846 Mohit voice: purane 4 glass overlap the — DOM se card/
+   home-popup/play-panel class permanent hati, sirf design3 PNG.
+   Koi glass background/border/shadow/blur/title/X duplicate nahi. */
+html body .design3-popup,html body #screen-settings .design3-popup{
+background:none!important;background-image:none!important;border:0!important;
+border-radius:0!important;box-shadow:none!important;filter:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+padding:0!important;margin:0!important;overflow:visible!important}
+html body .design3-popup::before,html body .design3-popup::after,
+html body #screen-settings::before,html body #screen-settings::after{
+content:none!important;display:none!important;background:none!important}
+html body .design3-popup .popup-title,html body .design3-popup h2,
+html body .design3-popup ol,html body #recordPanel .record-row span,
+html body #recordPanel .record-name{
+position:absolute!important;width:1px!important;height:1px!important;
+overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;
+margin:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+html body .design3-popup button{
+background:transparent!important;background-image:none!important;border:0!important;
+box-shadow:none!important;color:transparent!important;font-size:0!important;
+text-shadow:none!important}
+html body .design3-popup button *{color:transparent!important;font-size:0!important}
+/* friend/join view hi visible overlay hai, main view baked PNG hi hai */
+html body #playPanel .friend-view button{color:#fff!important;font-size:calc(6cqw*var(--sx))!important}
+html body #playPanel .friend-view button *{color:#fff!important;font-size:calc(6cqw*var(--sx))!important}
+html body #playPanel .friend-view button small{font-size:calc(3.4cqw*var(--sx))!important}
+html body #playPanel #playBackArrow{color:#fff!important;font-size:calc(7cqw*var(--sx))!important}
+/* dynamic naam/number baked par double na dikhe: naam cream card rang
+   se baked Mohit dhaka, number baked 0 ki exact jagah */
+html body #screen-settings .photo-popup #settingsNameInput{background:#faead7!important}
+html body #recordPanel .record-row strong{left:calc(var(--ox) + 76%*var(--sx))!important;
+width:calc(10%*var(--sx))!important;background:none!important}
