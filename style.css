@@ -16362,3 +16362,24 @@ padding:3px 9px!important;border:2px solid rgba(255,255,255,.9)!important;
 border-radius:999px!important;box-shadow:0 2px 0 #92400e,0 4px 10px rgba(0,0,0,.35)!important;
 white-space:nowrap!important;pointer-events:none!important}
 }
+
+/* BUILD787 Lvl pill profile bar ke ANDAR: BUILD785 me pill
+   bar ke upar tha, ancestor overflow:hidden bottom kaat
+   raha tha (checker 390/360). Ab pill poora bar ke andar
+   top:3px right:6px, naam ke right me jagah reserve —
+   bahar kuch nahi, cut ho hi nahi sakta. */
+@media(max-width:700px) and (orientation:portrait){
+html body.on-home:has(#screen-home:not(.hidden)) #profileChip{
+top:calc(12px + env(safe-area-inset-top))!important;
+padding-right:72px!important}
+html body.on-home:has(#screen-home:not(.hidden)) #profileChip::after{
+content:"★ Lvl 12"!important;display:block!important;
+position:absolute!important;left:auto!important;
+top:3px!important;right:6px!important;
+transform:none!important;z-index:2!important;
+background:linear-gradient(180deg,#fbbf24,#d97706)!important;color:#451a03!important;
+font-size:11px!important;font-weight:900!important;line-height:1.2!important;
+padding:3px 9px!important;border:2px solid rgba(255,255,255,.9)!important;
+border-radius:999px!important;box-shadow:0 2px 0 #92400e!important;
+white-space:nowrap!important;pointer-events:none!important}
+}
