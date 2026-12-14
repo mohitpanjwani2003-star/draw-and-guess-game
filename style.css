@@ -14253,3 +14253,157 @@ canvas#board{border-width:13px!important;border-image-width:13px!important}
 @media(max-height:620px){
 .home-popup,.play-panel,.modal-card{padding:4px 10px 10px!important}
 .popup-title{font-size:26px!important}}
+
+/* BUILD824 REAL photo board: 823 panels blue rahe kyunki purana
+   body.on-home .home-popup (specificity zyada) glass background jeet gaya,
+   aur 9-slice patla 2D dibba laga. Ab WHOLE empty wooden board photo
+   asset (thick log frame, bade rope knots, deep grain, 3D baked) single
+   stretch panel background, ID-level selector. Buttons whole orange/
+   plank photo asset. Design photos AI-generated, board asset unhi style
+   me generated empty board. Home/logic untouched. */
+body #playPanel,body #howtoCard,body #recordPanel,
+body #screen-settings .card,body .modal-card,body .menu-drawer,
+body #overlay,body .overlay{
+background-color:transparent!important;
+background-image:url("assets/wood-board-portrait.webp")!important;
+background-size:100% 100%!important;background-position:center!important;
+background-repeat:no-repeat!important;border:0!important;border-image:none!important;
+border-radius:0!important;box-shadow:0 30px 60px rgba(20,40,80,.5)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+color:#fff6dd!important;height:auto!important;min-height:0!important;
+max-height:calc(100dvh - 110px)!important;overflow:visible!important;
+padding:52px 46px 46px!important;box-sizing:border-box!important}
+body #playPanel,body #howtoCard,body #recordPanel{width:min(94vw,470px)!important;max-width:94vw!important}
+body #screen-settings .card{width:min(94vw,470px)!important;max-width:94vw!important;
+display:flex!important;flex-direction:column!important;gap:12px!important;margin:auto!important}
+body #screen-settings{overflow-y:auto!important;padding:70px 0 20px!important;box-sizing:border-box!important}
+/* rassi top se latki hui */
+body #playPanel::before,body #howtoCard::before,body #recordPanel::before,
+body #screen-settings .card::before,body #playPanel::after,body #howtoCard::after,
+body #recordPanel::after,body #screen-settings .card::after{
+content:""!important;position:absolute!important;top:-118px!important;width:30px!important;height:140px!important;
+background:url("assets/menu-rope-long.webp") center/100% 100% no-repeat!important;z-index:-1!important;pointer-events:none!important}
+body #playPanel::before,body #howtoCard::before,body #recordPanel::before,
+body #screen-settings .card::before{left:44px!important;transform:rotate(16deg)!important;transform-origin:bottom center!important}
+body #playPanel::after,body #howtoCard::after,body #recordPanel::after,
+body #screen-settings .card::after{right:44px!important;transform:rotate(-16deg)!important;transform-origin:bottom center!important}
+/* game/lobby panels: wide board whole asset */
+body #screen-game .players-panel,body #screen-game .chat-panel,
+body #screen-game .canvas-panel,body #lobbyPanel,body #screen-game .game-top,
+body #toolbar,body .guess-form,body .toast,body .glass-select-menu{
+background-color:transparent!important;
+background-image:url("assets/wood-board-wide.webp")!important;
+background-size:100% 100%!important;background-repeat:no-repeat!important;
+border:0!important;border-image:none!important;border-radius:0!important;
+box-shadow:0 20px 44px rgba(20,40,80,.45)!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff6dd!important}
+body #screen-game .players-panel,body #screen-game .chat-panel{padding:30px 26px!important}
+body #lobbyPanel{padding:34px 36px!important}
+body #toolbar,body .guess-form{padding:18px 22px!important}
+body canvas#board{border:0!important;border-image:none!important;
+box-shadow:0 0 0 10px #7a4a22,0 0 0 14px #5b3413,0 18px 40px rgba(20,40,80,.45)!important;border-radius:6px!important}
+/* title bada cream centre, ek line */
+body .popup-title,body #screen-settings h2{
+font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+font-size:clamp(30px,8vw,46px)!important;line-height:1.05!important;text-align:center!important;
+white-space:nowrap!important;color:#fff3d6!important;margin:0 30px 14px!important;
+text-shadow:0 3px 0 #5b3413,0 6px 14px rgba(46,24,8,.55)!important}
+body #screen-settings h2{order:1!important;margin:0 30px 2px!important}
+/* whole orange plank button */
+body #quickMatchBtn,body #createInviteBtn,body #startGameBtn,body #optionsDone,
+body #joinRoomBtn,body #copyInviteBtn,body #victoryAgainBtn,body .big-btn.green,
+body .menu-btn.green,body .guess-form .small-btn,body .qp-cancel,body #saveUsernameBtn{
+background-color:transparent!important;
+background-image:url("assets/wood-btn-orange.webp")!important;
+background-size:100% 100%!important;background-repeat:no-repeat!important;
+border:0!important;border-image:none!important;border-radius:0!important;
+color:#fff8e8!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+text-shadow:0 2px 0 rgba(107,58,16,.85),0 4px 8px rgba(107,58,16,.45)!important;
+box-shadow:0 10px 22px rgba(46,24,8,.45)!important;padding:18px 26px!important;min-height:74px!important}
+body #optionsDone{order:8!important;width:100%!important;font-size:34px!important;min-height:86px!important;margin-top:4px!important;position:static!important}
+body #quickMatchBtn,body #createInviteBtn{font-size:clamp(26px,6.5vw,34px)!important;width:100%!important}
+body #startGameBtn{font-size:clamp(24px,5vw,32px)!important;width:100%!important}
+/* whole wooden plank button/row */
+body #playWithFriendBtn,body #joinFriendBtn,body .menu-btn.play-option,body .big-btn,
+body .small-btn,body .pill-btn,body .word-choices button,body .avatar-controls button,
+body #howtoCard li,body .record-row,body .player-row,body .settings-grid label,
+body .tool-btn,body .icon-btn,body .rate-box button,body .recent-chip,body #inviteCodeBtn{
+background-color:transparent!important;
+background-image:url("assets/wood-btn-plank.webp")!important;
+background-size:100% 100%!important;background-repeat:no-repeat!important;
+border:0!important;border-image:none!important;border-radius:0!important;
+color:#fff6dd!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:600!important;
+text-shadow:0 2px 0 rgba(46,24,8,.85)!important;
+box-shadow:0 8px 18px rgba(46,24,8,.4)!important;padding:16px 30px!important}
+body #playWithFriendBtn,body #joinFriendBtn{width:100%!important;font-size:clamp(22px,5.5vw,28px)!important;min-height:70px!important}
+body .play-view{display:flex!important;flex-direction:column!important;gap:16px!important}
+body .play-option small{display:block!important;font-size:14px!important;opacity:.92!important}
+body .tool-btn{padding:10px 6px!important;font-size:13px!important}
+body .tool-btn.active{background-image:url("assets/wood-btn-orange.webp")!important}
+body #howtoCard ol{list-style:none!important;padding:0!important;margin:0 0 14px!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+body #howtoCard li{font-size:16px!important;line-height:1.4!important;padding:18px 30px!important}
+body .record-rows{display:flex!important;flex-direction:column!important;gap:12px!important}
+body .record-row{display:flex!important;justify-content:space-between!important;font-size:17px!important;padding:18px 32px!important}
+body .record-name{text-align:center!important;font-size:22px!important;font-weight:800!important;color:#fff3d6!important;margin:0 0 12px!important}
+/* Options design layout */
+body #screen-settings .avatar-box{order:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important}
+body #screen-settings .avatar-preview{width:118px!important;height:118px!important;border-radius:50%!important;
+border:9px solid #c79a63!important;outline:4px solid #8a5a2b!important;
+box-shadow:0 0 0 7px rgba(183,138,86,.55),0 12px 26px rgba(46,24,8,.5),inset 0 0 0 4px rgba(255,214,150,.7)!important;
+background-color:#ffb02e!important;background-size:cover!important;background-position:center!important}
+body #screen-settings .avatar-controls{display:flex!important;gap:14px!important;width:100%!important}
+body #screen-settings .avatar-controls button{flex:1!important;font-size:20px!important;min-height:62px!important;padding:12px 18px!important}
+body #screen-settings .card>label:nth-of-type(1){order:3!important}
+body #screen-settings .card>label{font-family:Fredoka,Nunito,sans-serif!important;font-size:19px!important;font-weight:700!important;color:#fff3d6!important;text-shadow:0 2px 0 rgba(46,24,8,.8)!important}
+body #settingsNameInput{background-image:url("assets/wood-btn-orange.webp")!important;background-size:100% 100%!important;
+background-color:transparent!important;border:0!important;border-radius:0!important;width:100%!important;box-sizing:border-box!important;
+text-align:center!important;font-family:Fredoka,Nunito,sans-serif!important;font-size:26px!important;font-weight:700!important;
+color:#fff8e8!important;padding:18px 24px!important;margin-top:6px!important;text-shadow:0 2px 0 rgba(107,58,16,.85)!important;outline:none!important}
+body #screen-settings .card>label:nth-of-type(2){order:4!important}
+body #screen-settings .card>label:nth-of-type(3){order:5!important}
+body #screen-settings input[type=range]{-webkit-appearance:none!important;appearance:none!important;width:100%!important;height:16px!important;
+border-radius:99px!important;background:linear-gradient(180deg,#5b3413,#3d220c)!important;
+box-shadow:inset 0 3px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,214,150,.5)!important;margin:12px 0 4px!important}
+body #screen-settings input[type=range]::-webkit-slider-thumb{-webkit-appearance:none!important;width:36px!important;height:36px!important;border-radius:50%!important;
+background:radial-gradient(circle at 35% 30%,#ffd9a0,#ff9a1f 55%,#e56f00)!important;border:3px solid #8a4a08!important;
+box-shadow:0 5px 12px rgba(46,24,8,.55)!important;cursor:pointer!important}
+body #screen-settings input[type=range]::-moz-range-thumb{width:32px!important;height:32px!important;border-radius:50%!important;
+background:radial-gradient(circle at 35% 30%,#ffd9a0,#ff9a1f 55%,#e56f00)!important;border:3px solid #8a4a08!important}
+body #screen-settings .check-pair{order:6!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+body #screen-settings .check-row{display:flex!important;align-items:center!important;justify-content:space-between!important;
+font-size:21px!important;font-weight:700!important;color:#fff3d6!important;text-shadow:0 2px 0 rgba(46,24,8,.8)!important}
+body #screen-settings .check-row input[type=checkbox]{-webkit-appearance:none!important;appearance:none!important;order:2!important;
+width:64px!important;height:34px!important;border-radius:99px!important;flex:none!important;cursor:pointer!important;position:relative!important;
+background:linear-gradient(180deg,#a9743f,#7a4a22)!important;border:3px solid #5b3413!important;box-shadow:inset 0 3px 7px rgba(0,0,0,.5)!important;transition:.2s!important}
+body #screen-settings .check-row input[type=checkbox]::after{content:""!important;position:absolute!important;top:2px!important;left:3px!important;
+width:24px!important;height:24px!important;border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#fff3d6,#d9b078)!important;
+box-shadow:0 3px 7px rgba(46,24,8,.6)!important;transition:.2s!important}
+body #screen-settings .check-row input[type=checkbox]:checked{background:linear-gradient(180deg,#ffb02e,#f07d00)!important}
+body #screen-settings .check-row input[type=checkbox]:checked::after{left:31px!important}
+/* Back arrow alag, Close X gol lakdi */
+body .play-back-arrow{background-image:url("assets/wood-btn-orange.webp")!important;background-size:100% 100%!important;
+background-color:transparent!important;border:0!important;border-radius:50%!important;color:#fff8e8!important;
+width:50px!important;height:50px!important;font-size:26px!important;font-weight:800!important;transform:none!important;
+text-shadow:0 2px 0 rgba(107,58,16,.85)!important;box-shadow:0 7px 16px rgba(46,24,8,.5)!important}
+body .popup-close,body .wood-x,body .modal-x{background:url("assets/wood-x.webp") center/100% 100% no-repeat!important;
+border:0!important;color:transparent!important;width:52px!important;height:52px!important;top:26px!important;right:26px!important;z-index:5!important}
+body #screen-settings .wood-x{position:absolute!important;order:0!important}
+/* join input kagaz, timer narangi */
+body #joinCodeInput,body #inviteLinkInput,body .guess-form input{background:#fff6dd!important;color:#5b3413!important;
+border:3px solid #8a5a2b!important;border-radius:14px!important;font-weight:700!important;padding:14px 16px!important}
+body #screen-game .timer-box{background-image:url("assets/wood-btn-orange.webp")!important;background-size:100% 100%!important;
+background-color:transparent!important;border:0!important;border-radius:0!important;color:#fff8e8!important;padding:12px 22px!important}
+/* home stray line/footer crowded band */
+body.on-home .site-links{display:none!important}
+body .home-dock{border:0!important;box-shadow:none!important}
+@media(max-width:700px){
+body #playPanel,body #howtoCard,body #recordPanel,body #screen-settings .card,body .modal-card{
+padding:44px 34px 38px!important;max-height:calc(100dvh - 96px)!important}
+body .popup-close,body .wood-x,body .modal-x{top:20px!important;right:20px!important;width:46px!important;height:46px!important}
+body #screen-settings .avatar-preview{width:104px!important;height:104px!important}
+body #screen-game .players-panel,body #screen-game .chat-panel{padding:24px 20px!important}
+body #lobbyPanel{padding:28px 24px!important}}
+@media(max-height:700px){
+body #playPanel,body #howtoCard,body #recordPanel,body #screen-settings .card{overflow-y:auto!important}
+body #playPanel::before,body #howtoCard::before,body #recordPanel::before,body #screen-settings .card::before,
+body #playPanel::after,body #howtoCard::after,body #recordPanel::after,body #screen-settings .card::after{display:none!important}}
