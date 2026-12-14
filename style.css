@@ -14888,3 +14888,16 @@ html body.on-home #screen-home .home-art{display:block!important;visibility:visi
 html body.on-home #screen-home .home-art-stage{display:block!important;visibility:visible!important;opacity:1!important}
 html body.on-home #screen-home .site-links,html body.on-home .site-links{display:none!important;visibility:hidden!important}
 html body.on-home #screen-home .hotspot{display:block!important;pointer-events:auto!important;cursor:pointer!important}
+
+/* BUILD836: Mohit phone screenshot fix — wooden footer Your Record/Options
+   dhak raha tha, side me neeli strip thi. Footer home par poora band
+   (class/cache par nirbhar nahi), design poori screen bharega. */
+html body .site-links,html body #screen-home .site-links,
+html body.on-home .site-links{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html body #screen-home .home-art{position:absolute!important;inset:0!important;width:100vw!important;height:100dvh!important;overflow:hidden!important;background:#79c7f2!important}
+html body #screen-home .home-art-stage{position:absolute!important;left:0!important;top:0!important;transform:none!important;
+width:100vw!important;height:100dvh!important;aspect-ratio:auto!important;
+background-image:url("assets/paintworld2-home-phone-834.webp")!important;
+background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;animation:none!important}
+@media(min-aspect-ratio:1/1){html body #screen-home .home-art-stage{background-image:url("assets/paintworld2-home-pc-834.webp")!important}}
+html body #screen-home .hotspot{display:block!important;pointer-events:auto!important;cursor:pointer!important;z-index:3!important}
