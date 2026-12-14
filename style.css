@@ -14841,3 +14841,4 @@ body.on-home .profile-chip{top:calc(10px + env(safe-area-inset-top));bottom:auto
 .home-art{background:#79c7f2 url("assets/bg-islands-tall.webp") center/cover no-repeat}
 .home-art-stage{width:min(100%,46.2dvh)}
 @media(min-aspect-ratio:1/1){.home-art{background-image:url("assets/bg-islands-wide.webp")}.home-art-stage{width:min(100%,177.8dvh)}}
+.home-art{background:linear-gradient(180deg,#4db3f2 0%,#8fd4fa 45%,#dff4ff 78%,#ffffff 100%)!important}
