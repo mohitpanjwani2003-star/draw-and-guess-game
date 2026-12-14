@@ -15429,3 +15429,26 @@ html body #playPanel #playBackArrow{color:#fff!important;font-size:calc(7cqw*var
 html body #screen-settings .photo-popup #settingsNameInput{background:#faead7!important}
 html body #recordPanel .record-row strong{left:calc(var(--ox) + 76%*var(--sx))!important;
 width:calc(10%*var(--sx))!important;background:none!important}
+
+/* BUILD847 Mohit order: pehle sab old glass remove, phir PNG.
+   Popup DOM saaf: sirf transparent PNG + invisible hotspots.
+   Koi dynamic overlay visible nahi (naam/avatar/slider/toggle/Done
+   duplicate band). Friend/join view hi visible hai kyunki uski
+   alag PNG nahi hai. */
+html body .design3-popup{background:none!important;background-image:none!important;
+border:0!important;box-shadow:none!important;filter:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .design3-popup::before,html body .design3-popup::after{content:none!important;display:none!important}
+html body .design3-popup .hotspot,html body .design3-popup .hotspot-input{
+opacity:0!important;background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;color:transparent!important;
+-webkit-appearance:none!important;appearance:none!important;outline:none!important}
+html body .design3-popup .hotspot-input::-webkit-slider-thumb{opacity:0!important}
+html body .design3-popup .hotspot-input::-moz-range-thumb{opacity:0!important}
+html body .design3-popup .hotspot-input::after{content:none!important;display:none!important}
+html body #screen-settings{background:transparent!important;background-image:none!important}
+html body #screen-settings::before,html body #screen-settings::after{content:none!important;display:none!important}
+
+/* BUILD847 STOP order: sirf old glass remove, PNG/new kuch nahi.
+   Chaaro popup permanent band, Mohit haan bolega tab new add hoga. */
+html body .removed-popup,html body #screen-settings{display:none!important}

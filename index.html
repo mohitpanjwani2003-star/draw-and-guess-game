@@ -21,9 +21,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" type="image/jpeg" href="assets/home-pc.jpg" fetchpriority="high">
 
-<link rel="stylesheet" href="style.css?v=20261214-846">
+<link rel="stylesheet" href="style.css?v=20261214-847">
 <script>
-window.BUILD_VERSION='20261214-846';
+window.BUILD_VERSION='20261214-847';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -170,27 +170,24 @@ window.BUILD_VERSION='20261214-846';
       <div class="home-spacer"></div>
       <nav class="menu-buttons" aria-label="Main menu">
         <button id="playBtn" class="menu-btn play" type="button" aria-expanded="false">▶ PLAY</button>
-        <div id="playPanel" class="design3-popup photo-popup hidden" role="dialog" aria-modal="true" aria-labelledby="playPanelTitle">
-          <picture class="photo-bg" aria-hidden="true"><source media="(min-width:600px) and (min-aspect-ratio:1/1)" srcset="assets/design3-play-pc-844.png"><source media="(min-width:600px)" srcset="assets/design3-play-tablet-844.png"><img src="assets/design3-play-phone-844.png" alt=""></picture>
-          <div class="play-panel-head">
-            <button id="playBackArrow" class="play-back-arrow hidden" type="button" aria-label="Back">←</button>
-            <h2 id="playPanelTitle" class="popup-title">Play</h2>
-            <button id="playPanelClose" class="popup-close" type="button" aria-label="Close">×</button>
-          </div>
+        <div id="playPanel" class="removed-popup hidden" role="dialog" aria-modal="true" aria-label="Play">
+          
+          <button id="playBackArrow" class="hotspot hidden" type="button" aria-label="Back"></button>
+          <button id="playPanelClose" class="hotspot" type="button" aria-label="Close"></button>
           <div id="playMainView" class="play-view">
-            <button id="quickMatchBtn" class="menu-btn play-option quick" type="button"><span>⚡ Quick Play</span><small>Auto-join a public room</small></button>
-            <button id="playWithFriendBtn" class="menu-btn play-option" type="button"><span>👥 Play with Friend</span><small>Create an invite or join a friend</small></button>
+            <button id="quickMatchBtn" class="hotspot" type="button" aria-label="Quick Play"></button>
+            <button id="playWithFriendBtn" class="hotspot" type="button" aria-label="Play with Friend"></button>
           </div>
           <div id="friendPlayView" class="play-view friend-view hidden">
-            <button id="createInviteBtn" class="menu-btn play-option" type="button"><span>＋ Create Invite</span><small>Create a room and share the link/code</small></button>
-            <button id="joinFriendBtn" class="menu-btn play-option" type="button"><span>→ Join Friend</span><small>Enter a friend's code/link</small></button>
+            <button id="createInviteBtn" type="button"><span>Create Invite</span><small>Create a room and share the link/code</small></button>
+            <button id="joinFriendBtn" type="button"><span>Join Friend</span><small>Enter a friend's code/link</small></button>
           </div>
           <div id="joinFriendView" class="play-view hidden">
             <div class="join-box">
               <label class="join-label" for="joinCodeInput">Friend's room code or link</label>
               <div class="join-row">
                 <input id="joinCodeInput" placeholder="Room code or invite link" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-lpignore="true" name="dg-room-code">
-                <button id="joinRoomBtn" class="big-btn blue" type="button">Join</button>
+                <button id="joinRoomBtn" type="button">Join</button>
               </div>
               <button id="recentJoinChip" class="recent-chip hidden" type="button"></button>
             </div>
@@ -209,53 +206,30 @@ window.BUILD_VERSION='20261214-846';
       </div>
     </div>
 
-    <div class="design3-popup photo-popup hidden" id="howtoCard" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
-      <picture class="photo-bg" aria-hidden="true"><source media="(min-width:600px) and (min-aspect-ratio:1/1)" srcset="assets/design3-how-pc-844.png"><source media="(min-width:600px)" srcset="assets/design3-how-tablet-844.png"><img src="assets/design3-how-phone-844.png" alt=""></picture>
-      <button id="howtoClose" class="popup-close" type="button" aria-label="Close">×</button>
-      <h2 class="popup-title" id="howtoTitle">How to Play</h2>
-      <ol><li>Draw the word</li><li>Guess fast</li><li>Score points</li></ol>
+    <div class="removed-popup hidden" id="howtoCard" role="dialog" aria-modal="true" aria-label="How to Play">
+      
+      <button id="howtoClose" class="hotspot" type="button" aria-label="Close"></button>
     </div>
-    <div class="design3-popup photo-popup hidden" id="recordPanel" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
-      <picture class="photo-bg" aria-hidden="true"><source media="(min-width:600px) and (min-aspect-ratio:1/1)" srcset="assets/design3-record-pc-844.png"><source media="(min-width:600px)" srcset="assets/design3-record-tablet-844.png"><img src="assets/design3-record-phone-844.png" alt=""></picture>
-      <button id="recordClose" class="popup-close" type="button" aria-label="Close">×</button>
-      <h2 class="popup-title" id="recordTitle">Your Record</h2>
-      <p class="record-name" id="recordName"></p>
-      <div class="record-rows">
-        <div class="record-row"><span>Games played</span><strong id="recGames">0</strong></div>
-        <div class="record-row"><span>Games won</span><strong id="recWins">0</strong></div>
-        <div class="record-row"><span>Likes received</span><strong id="recLikes">0</strong></div>
-        <div class="record-row"><span>Dislikes received</span><strong id="recDislikes">0</strong></div>
-      </div>
+    <div class="removed-popup hidden" id="recordPanel" role="dialog" aria-modal="true" aria-label="Your Record">
+      
+      <button id="recordClose" class="hotspot" type="button" aria-label="Close"></button>
+      <span id="recordName" hidden></span><span id="recGames" hidden></span><span id="recWins" hidden></span><span id="recLikes" hidden></span><span id="recDislikes" hidden></span>
     </div>
   </section>
 
-  <!-- SETTINGS: design3 transparent PNG, glass nahi -->
+  <!-- SETTINGS removed: old glass gaya, new Mohit approval ke baad -->
   <section id="screen-settings" class="screen hidden">
-    <div class="design3-popup photo-popup">
-      <picture class="photo-bg" aria-hidden="true"><source media="(min-width:600px) and (min-aspect-ratio:1/1)" srcset="assets/design3-options-pc-844.png"><source media="(min-width:600px)" srcset="assets/design3-options-tablet-844.png"><img src="assets/design3-options-phone-844.png" alt=""></picture>
-      <button id="optionsClose" class="popup-close" type="button" aria-label="Close options">×</button>
-      <h2>Options</h2>
-      <label>Your username
-        <input id="settingsNameInput" maxlength="16" placeholder="Your username" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
-      </label>
-      <div class="avatar-box">
-        <div id="avatarPreview2" class="avatar-preview"></div>
-        <div class="avatar-controls">
-          <button id="avatarRandom2" type="button">Random</button>
-          <button id="optionsPhotoBtn" data-avatar-photo type="button">Photo</button>
-        </div>
-      </div>
-      <label>Music <span id="musicLabel"></span>
-        <input id="musicInput" type="range" min="0" max="100" step="5">
-      </label>
-      <label>Sound <span id="volumeLabel"></span>
-        <input id="volumeInput" type="range" min="0" max="100" step="5">
-      </label>
-      <div class="check-pair">
-        <label class="check-row"><input id="muteInput" type="checkbox"> Mute</label>
-        <label class="check-row"><input id="voiceAnnounceInput" type="checkbox"> Voice</label>
-      </div>
-      <button id="optionsDone" class="big-btn blue" type="button">Done</button>
+    <div class="removed-popup" role="dialog" aria-modal="true" aria-label="Options">
+      
+      <button id="optionsClose" class="hotspot" type="button" aria-label="Close options"></button>
+      <input id="settingsNameInput" class="hotspot-input" maxlength="16" aria-label="Your username" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
+      <button id="avatarRandom2" class="hotspot" type="button" aria-label="Random avatar"></button>
+      <button id="optionsPhotoBtn" class="hotspot" data-avatar-photo type="button" aria-label="Photo avatar"></button>
+      <span id="musicLabel" hidden></span><input id="musicInput" class="hotspot-input" type="range" min="0" max="100" step="5" aria-label="Music">
+      <span id="volumeLabel" hidden></span><input id="volumeInput" class="hotspot-input" type="range" min="0" max="100" step="5" aria-label="Sound">
+      <input id="muteInput" class="hotspot-input" type="checkbox" aria-label="Mute">
+      <input id="voiceAnnounceInput" class="hotspot-input" type="checkbox" aria-label="Voice">
+      <button id="optionsDone" class="hotspot" type="button" aria-label="Done"></button>
     </div>
   </section>
 
@@ -422,7 +396,7 @@ window.BUILD_VERSION='20261214-846';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">× Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261214-846"></script>
+<script src="app.js?v=20261214-847"></script>
 <script>/* BUILD811 Screenfull soch: fullscreen toggle, game logic untouched */
 /* BUILD812 asli 3D photo par halka parallax, PC hover only */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){addEventListener('pointermove',function(e){

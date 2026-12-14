@@ -2200,7 +2200,7 @@ $('createInviteBtn').onclick=()=>{
   requireIdentity(()=>{closePlayPanel();createRoom(null,{public:false});
     toast('Creating your invite room — share the link/code from the lobby')});
 };
-$('optionsBtn').onclick=()=>{cancelJoinCheck();showScreen('settings')}; /* BUILD 405 */
+$('optionsBtn').onclick=()=>{}; /* BUILD847 old glass removed, new approval ke baad */
 $('profileChip').onclick=()=>{openIdentityPopup()};
 /* BUILD718 home photo bottom dock: Create/Join/Music wahi existing flow */
 $('homeCreateRoomBtn').onclick=()=>$('createInviteBtn').click();
