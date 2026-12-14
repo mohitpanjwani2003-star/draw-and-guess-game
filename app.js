@@ -2184,10 +2184,7 @@ function togglePlayPanel(){
   if(open){closeHomePopups('playPanel');showPlayView('main')}
   $('playBtn').setAttribute('aria-expanded',String(open));
 }
-$('playBtn').onclick=()=>{
-  if(!$('playPanel').classList.contains('hidden')){closePlayPanel();return}
-  requireIdentity(togglePlayPanel);
-};
+$('playBtn').onclick=()=>{}; /* BUILD848 old glass permanent remove, Mohit haan bole tab new */
 $('playBackArrow').onclick=()=>{cancelJoinCheck(); /* BUILD 405 */
   if(playView==='join'&&joinDirect){joinDirect=false;closePlayPanel()}
   else if(playView==='join')showPlayView('friend');
@@ -2211,7 +2208,7 @@ function toggleHowto(){
   if(open){closeHomePopups('howtoCard');setTimeout(()=>{try{$('howtoClose').focus()}catch(e){}},30)} /* BUILD 318 keyboard focus popup me */
   $('howtoBtn').setAttribute('aria-expanded',String(open));
 }
-$('howtoBtn').onclick=()=>{toggleHowto()};
+$('howtoBtn').onclick=()=>{}; /* BUILD848 old glass permanent remove */
 $('howtoClose').onclick=()=>{$('howtoCard').classList.add('hidden');
   $('howtoBtn').setAttribute('aria-expanded','false');try{$('hsHow').focus()}catch(e){}}; /* BUILD 406 hidden button par focus band */
 /* ===== Your Record: apni detail, isi device par save ===== */
@@ -2260,11 +2257,7 @@ function renderRecord(){
   $('recGames').textContent=r.games;$('recWins').textContent=r.wins;
   $('recLikes').textContent=r.likes;$('recDislikes').textContent=r.dislikes;
 }
-$('homeRecordBtn').onclick=()=>{
-  const panel=$('recordPanel'),open=panel.classList.toggle('hidden')===false;
-  if(open){closeHomePopups('recordPanel');renderRecord();setTimeout(()=>{try{$('recordClose').focus()}catch(e){}},30)}
-  $('homeRecordBtn').setAttribute('aria-expanded',String(open));
-};
+$('homeRecordBtn').onclick=()=>{}; /* BUILD848 old glass permanent remove */
 $('recordClose').onclick=()=>{$('recordPanel').classList.add('hidden');
   $('homeRecordBtn').setAttribute('aria-expanded','false');try{$('hsRecord').focus()}catch(e){}}; /* BUILD 406 */
 $('playPanelClose').onclick=closePlayPanel;

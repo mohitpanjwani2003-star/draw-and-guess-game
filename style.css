@@ -15452,3 +15452,12 @@ html body #screen-settings::before,html body #screen-settings::after{content:non
 /* BUILD847 STOP order: sirf old glass remove, PNG/new kuch nahi.
    Chaaro popup permanent band, Mohit haan bolega tab new add hoga. */
 html body .removed-popup,html body #screen-settings{display:none!important}
+
+/* BUILD848: cream box asal me #playPanel tha — ID wali purani
+   display/background CSS class wali .removed-popup bandish ko
+   specificity se hara rahi thi. Ab ID level par permanent band,
+   chaaro click bhi no-op (app.js). New Mohit approval ke baad hi. */
+html body #playPanel,html body #howtoCard,html body #recordPanel,
+html body #screen-settings{display:none!important;visibility:hidden!important;
+opacity:0!important;pointer-events:none!important;background:none!important;
+background-image:none!important;border:0!important;box-shadow:none!important}
