@@ -14901,3 +14901,23 @@ background-image:url("assets/paintworld2-home-phone-834.webp")!important;
 background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;animation:none!important}
 @media(min-aspect-ratio:1/1){html body #screen-home .home-art-stage{background-image:url("assets/paintworld2-home-pc-834.webp")!important}}
 html body #screen-home .hotspot{display:block!important;pointer-events:auto!important;cursor:pointer!important;z-index:3!important}
+
+/* BUILD837: responsive checker FAIL Z Fold 884x1104 + iPad Pro 1024x1366
+   portrait bade screen par design khich ke side button kat rahe the.
+   Ab design apne asli proportion me poora fit (contain), peeche wahi
+   design blurred cover taaki side khaali strip na lage, kuch cut nahi. */
+html body #screen-home .home-art{background:#79c7f2!important}
+html body #screen-home .home-art::before{content:""!important;display:block!important;
+position:absolute!important;inset:-40px!important;z-index:0!important;
+background:url("assets/paintworld2-home-phone-834.webp") center/cover no-repeat!important;
+filter:blur(28px) saturate(1.15)!important;opacity:.9!important;pointer-events:none!important}
+html body #screen-home .home-art-stage{position:absolute!important;left:50%!important;top:50%!important;
+transform:translate(-50%,-50%)!important;z-index:1!important;
+width:min(100vw,46.2dvh)!important;height:auto!important;aspect-ratio:780/1688!important;
+background-image:url("assets/paintworld2-home-phone-834.webp")!important;
+background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+animation:none!important;box-shadow:0 0 60px rgba(20,80,140,.35)!important}
+@media(min-aspect-ratio:1/1){
+html body #screen-home .home-art::before{background-image:url("assets/paintworld2-home-pc-834.webp")!important}
+html body #screen-home .home-art-stage{width:min(100vw,177.8dvh)!important;aspect-ratio:1920/1080!important;
+background-image:url("assets/paintworld2-home-pc-834.webp")!important}}
