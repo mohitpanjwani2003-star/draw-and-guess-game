@@ -17248,3 +17248,52 @@ min-height:calc(var(--sw)*.030)!important}
 html body.in-game-screen:not(.in-lobby) #screen-game:has(#canvasWrap:not(.hidden)):has(#toolbar:not(.hidden)) #toolbar .brush-row{
 min-height:calc(var(--sw)*.026)!important;margin-top:calc(var(--sw)*.003)!important}
 }
+
+/* ============================================================
+   BUILD808 EK HI BACKGROUND (Mohit 14 Dec 12:45 screenshot:
+   "baju me dusra background kyu aa raha hai, background ki
+   width badha agar chhota pada hai to" + "dusra background
+   har jagah laga hai, kahin se remove nahi kiya").
+   Root: BUILD717 ne body.on-home .bg{display:block} karke
+   purani art (bg-game/home-pc: pencil/notebook/bulb/brush
+   patti) home ke peeche zinda kar di thi; stage contain
+   hua to dono side wahi purani patti dikhne lagi. Lobby/
+   drawing/popups par bhi alag-alag bg layer the (bg-cosmic
+   seam wala, design-room, design-drawing, blurred ::before).
+   Fix: purani sab layer band (.bg/.doodle-field/.home-art
+   har screen par none), EK hi background poori width cover:
+   assets/bg-scene-wide.webp = approved home photo ko width
+   me badha ke cover + halka blur (32KB, meshoptimizer asset
+   budget technique; Scenario outpaint jaisi edge-extension
+   soch — kinara wahi scene, seam/patti nahi, button ghost
+   padha nahi jata). Phone portrait par wahi scene ka
+   seamless portrait version. Stage/button proportion same.
+   ============================================================ */
+html body .bg,html body .doodle-field,html body .home-art,
+html body.on-home .bg,html body:has(.modal:not(.hidden)) .home-art,
+html body:has(.home-popup:not(.hidden)) .home-art{display:none!important}
+html body,html body.on-home,html body.in-game-screen,
+html body.in-game-screen.in-lobby,html body:not(.on-home){
+background:url("assets/bg-scene-wide.webp") center/cover no-repeat fixed,#2a0a5e!important}
+html body .modal,html body .home-popup{
+background:linear-gradient(rgba(24,3,61,.45),rgba(24,3,61,.55)),url("assets/bg-scene-wide.webp") center/cover no-repeat fixed!important}
+@media(min-width:701px){
+html body.on-home #screen-home .card.hero::before{content:none!important;display:none!important}
+html body.on-home #screen-home .card.hero{background:transparent!important;background-image:none!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+html body,html body.on-home,html body.in-game-screen,
+html body.in-game-screen.in-lobby,html body:not(.on-home){
+background:url("assets/bg-home-seamless-v1.webp") center/cover no-repeat,#2a0a5e!important;
+background-attachment:scroll!important}
+html body .modal,html body .home-popup{
+background:linear-gradient(rgba(24,3,61,.45),rgba(24,3,61,.55)),url("assets/bg-home-seamless-v1.webp") center/cover no-repeat!important}
+}
+/* BUILD808 baki layer bhi band: phone card.hero par bg-cosmic
+   seam wala layer tha, screen container par koi dusra bg nahi */
+html body #screen-home,html body #screen-home .card.hero,
+html body #screen-game,html body #screen-settings{
+background:transparent!important;background-image:none!important}
+@media(max-width:700px) and (orientation:portrait){
+html body.on-home #screen-home .menu-content{background:transparent!important;background-image:none!important}
+}
