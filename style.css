@@ -16884,3 +16884,33 @@ html body #profileModal #profileKick{background:linear-gradient(180deg,#fb5e96,#
 @media (max-aspect-ratio:3/4){
  html body.in-lobby #screen-game #copyInviteBtn{left:49%!important;top:79.5%!important;width:42%!important;height:7%!important}
 }
+
+/* BUILD891 phone lobby photo hisaab: settings chhote compact,
+   players/chat saaf panel andar, lobby me guess bar (purple/wooden
+   form container) hatao, Invite/Start photo par saaf dikhe. */
+@media (max-aspect-ratio:3/4){
+ /* settings: photo ke blank panel andar, rows chhoti */
+ html body.in-lobby #screen-game #hostSettings{left:12%!important;top:18%!important;width:76%!important;height:35%!important;gap:2.2%!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+ html body.in-lobby #screen-game #hostSettings>label{flex:1!important;min-height:0!important;gap:3%!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+ html body.in-lobby #screen-game #hostSettings .set-label{height:72%!important;font-size:clamp(11px,3.4vw,16px)!important;padding:.15em .8em!important}
+ html body.in-lobby #screen-game #hostSettings .glass-select{height:100%!important;align-items:center!important}
+ html body.in-lobby #screen-game #hostSettings .glass-select-btn{height:72%!important;min-height:0!important;font-size:clamp(11px,3.4vw,16px)!important;padding:.1em 1.2em!important}
+ /* players: header ke neeche panel andar, row compact ek line */
+ html body.in-lobby #screen-game #playersList{left:10%!important;top:64%!important;width:37%!important;height:20%!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;overflow-y:auto!important;scrollbar-width:none!important}
+ html body.in-lobby #screen-game #playersList .player-row{display:flex!important;align-items:center!important;gap:.35em!important;padding:.3em .45em!important;margin:0 0 .3em!important;font-size:12px!important;line-height:1.15!important}
+ html body.in-lobby #screen-game #playersList .player-row img,html body.in-lobby #screen-game #playersList .avatar{width:30px!important;height:30px!important;flex:none!important}
+ /* chat: cream block hatao, messages panel andar saaf */
+ html body.in-lobby #screen-game #chatBox{left:53%!important;top:64%!important;width:37%!important;height:11%!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:.2em!important;margin:0!important;overflow-y:auto!important;scrollbar-width:none!important;font-size:12px!important;color:#2b1d3d!important}
+ html body.in-lobby #screen-game #chatBox>*{background:rgba(255,253,246,.85)!important;border-radius:10px!important;padding:.25em .5em!important;margin:0 0 .25em!important}
+ /* guess bar container lobby me poora hatao: sirf chat pill+send */
+ html body.in-lobby #screen-game .guess-form{display:contents!important;background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+ html body.in-lobby #screen-game .guess-form .counter{display:none!important}
+ html body.in-lobby #screen-game #guessInput{left:53%!important;top:76%!important;width:28%!important;height:4.2%!important;background:#fffdf6!important;background-image:none!important;border:2px solid #f2d8a7!important;border-radius:999px!important;box-shadow:none!important;color:#2b1d3d!important;font-size:13px!important;padding:0 .8em!important;z-index:8!important}
+ html body.in-lobby #screen-game .guess-form button[type="submit"]{left:82.5%!important;top:75.8%!important;width:8.5%!important;height:4.6%!important;background:linear-gradient(180deg,#fb5e96,#e11d63)!important;background-image:none!important;border:2px solid #fff!important;border-radius:50%!important;box-shadow:0 2px 0 rgba(160,10,70,.5)!important;color:#fff!important;font-size:0!important;z-index:8!important;padding:0!important;min-width:0!important;min-height:0!important}
+ html body.in-lobby #screen-game .guess-form button[type="submit"]::after{content:"➤"!important;font-size:15px!important;color:#fff!important}
+ /* room-created toast chat par nahi */
+ html body.in-lobby #toast{display:none!important}
+ /* Invite/Start photo splash exact, kuch upar nahi */
+ html body.in-lobby #screen-game #copyInviteBtn{left:50%!important;top:81.8%!important;width:35%!important;height:5.2%!important;z-index:95!important}
+ html body.in-lobby #screen-game #startGameBtn{left:5%!important;top:88%!important;width:90%!important;height:8.5%!important;z-index:95!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important}
+}
