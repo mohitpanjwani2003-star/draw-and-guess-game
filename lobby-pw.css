@@ -288,3 +288,37 @@ html body.in-turnend #playersList .p-name{
     top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.705)!important;
     width:calc(var(--stageW)*.234)!important;height:calc(var(--stageH)*.075)!important}
 }
+
+/* BUILD937 browser fail fix (P0/P1). lobby-pw.css sabse baad load. */
+/* P0-1 canvas pointer pakka: overlay/lobby band ho to click na roke */
+html body.in-drawing #screen-game #canvasWrap,html body.in-turnend #screen-game #canvasWrap{z-index:20!important;pointer-events:auto!important}
+html body.in-drawing #board,html body.in-turnend #board{pointer-events:auto!important;touch-action:none!important;position:relative!important;z-index:21!important}
+html body.in-drawing #overlay.hidden,html body.in-turnend #overlay.hidden{display:none!important;pointer-events:none!important}
+#pwLobby[hidden]{display:none!important;pointer-events:none!important}
+/* P1-4 seam: host/guest dono context ek hi poora master background */
+#pwLobby,#pwBgCover{background:url(assets/lobby-pw/bg-master.webp) center/cover no-repeat #56a9e6!important}
+html body.pw-lobby{background:url(assets/lobby-pw/bg-master.webp) center/cover no-repeat #56a9e6!important}
+/* P1-5 toolbar canvas ke neeche, header/timer/word par nahi; swatch gol */
+html body.in-drawing #screen-game #toolbar:not(.hidden){top:54.5%!important;height:14.5%!important;z-index:22!important}
+html body.in-drawing #palette .swatch{aspect-ratio:1!important;width:auto!important;height:92%!important;max-height:calc(var(--stageW)*.064)!important;border-radius:50%!important;flex:0 0 auto!important}
+/* guess bar neeche apni slot, drawer/guesser dono, aadha kata nahi */
+html body.in-drawing #guessForm,html body.in-turnend #guessForm{top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.875)!important;left:calc((100vw - var(--stageW))/2 + var(--stageW)*.515)!important;width:calc(var(--stageW)*.415)!important;max-width:calc(var(--stageW)*.415)!important;box-sizing:border-box!important;z-index:35!important}
+html body.in-drawing #guessForm #guessInput,html body.in-turnend #guessForm #guessInput{min-width:0!important;flex:1 1 auto!important}
+/* avatar gol, tall oval nahi */
+html body.in-drawing #playersList .p-avatar,html body.in-turnend #playersList .p-avatar{width:calc(var(--stageW)*.07)!important;height:calc(var(--stageW)*.07)!important;aspect-ratio:1!important;flex:0 0 auto!important;border-radius:50%!important;overflow:hidden!important}
+/* P1-6 in-game invite copy gehra rang, pale text band */
+html body #copyInviteBtn,html body #copyRoomLinkBtn{background:#0f766e!important;background-image:none!important;color:#fff!important;opacity:1!important}
+html body #pwInvCopyLink{background:#0f766e!important;color:#fff!important}
+html body #pwInvCopyCode{background:#db2777!important;color:#fff!important}
+/* P1-7 players box ke andar saari row, heading overlap/last kata nahi */
+#pwPlayers{overflow:hidden!important}
+#pwStage .pw-prow{flex:1 1 0!important;min-height:0!important;margin-bottom:8px!important}
+#pwPlayers.many .pw-pavatar{width:44px!important;height:44px!important}
+html body.in-drawing #screen-game #playersList,html body.in-turnend #screen-game #playersList{overflow-y:auto!important;padding-bottom:8px!important;box-sizing:border-box!important}
+html body.in-drawing #screen-game #playersList .player-row,html body.in-turnend #screen-game #playersList .player-row{min-height:0!important;height:auto!important;flex:0 0 auto!important}
+@media(min-aspect-ratio:1/1){
+ html body.in-drawing #screen-game #toolbar:not(.hidden){top:67.5%!important;left:29.5%!important;width:39.5%!important;height:15.5%!important}
+ html body.in-drawing #palette .swatch{max-height:calc(var(--stageW)*.03)!important}
+ html body.in-drawing #guessForm,html body.in-turnend #guessForm{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.725)!important;top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.70)!important;width:calc(var(--stageW)*.245)!important;max-width:calc(var(--stageW)*.245)!important}
+ html body.in-drawing #playersList .p-avatar,html body.in-turnend #playersList .p-avatar{width:calc(var(--stageW)*.045)!important;height:calc(var(--stageW)*.045)!important}
+}

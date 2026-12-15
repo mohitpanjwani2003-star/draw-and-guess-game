@@ -4393,10 +4393,11 @@ addEventListener('resize',()=>{boardRect=null});
 addEventListener('scroll',()=>{boardRect=null},{passive:true});
 function ptFromEvent(e){
   const r=boardRect||(boardRect=board.getBoundingClientRect());
-  const rx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),ry=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+  if(!r.width||!r.height)return{x:0,y:0};const rx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),ry=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)); /* BUILD937 */
   return{x:Math.round(rx*10000)/10000,y:Math.round(ry*10000)/10000};
 }
 function drawSegment(a,b,col,size){
+  if(!a||!b||!isFinite(a.x)||!isFinite(a.y)||!isFinite(b.x)||!isFinite(b.y))return; /* BUILD937 NaN pt stroke gayab */
   ctx.strokeStyle=col;ctx.lineWidth=size;ctx.lineCap='round';ctx.lineJoin='round';
   ctx.beginPath();ctx.moveTo(a.x*board.width,a.y*board.height);
   ctx.lineTo(b.x*board.width,b.y*board.height);ctx.stroke();
@@ -4707,7 +4708,7 @@ board.addEventListener('pointerdown',e=>{
   boardRect=null;
   if(drawing){if(canDraw()&&Date.now()-(window._mtToastAt||0)>2000){window._mtToastAt=Date.now();toast('Finish this stroke first')}return} /* BUILD652 dusri ungli silent thi */ /* BUILD 286: dusri ungli pehla stroke kha jati thi */
   if(!canDraw())return;
-  e.preventDefault();board.setPointerCapture(e.pointerId);
+  e.preventDefault();try{board.setPointerCapture(e.pointerId)}catch(_e){} /* BUILD937 synthetic/odd pointer par capture throw stroke maar deta tha */
   const pt=ptFromEvent(e);
   if(tool==='fill'){try{const _px=ctx.getImageData(Math.min(board.width-1,Math.floor(pt.x*board.width)),Math.min(board.height-1,Math.floor(pt.y*board.height)),1,1).data;
       const _hex='#'+[_px[0],_px[1],_px[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
@@ -4721,15 +4722,17 @@ board.addEventListener('pointerdown',e=>{
   drawSegment(pt,pt,_strokeColour,_strokeSize);
   if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},33); /* BUILD 335 tap-hold dot guessers ko turant dikhe, release ka wait nahi */
 });
-board.addEventListener('pointermove',e=>{
+function _boardMove(e){
   if(!drawing||e.pointerId!==_activePointerId||!canDraw())return;
   const pt=ptFromEvent(e);if(Math.hypot(pt.x-lastPt.x,pt.y-lastPt.y)<0.0015)return;pendingPts.push(pt); /* BUILD 307 point thinning */
   drawSegment(lastPt,pt,_strokeColour||colour,_strokeSize||brushSize);
   lastPt=pt;
   if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},33); /* BUILD 293: 62->30 seg/sec, dikhne me same */
-});
+}
+board.addEventListener('pointermove',_boardMove);
+addEventListener('pointermove',_boardMove); /* BUILD937 overlay/stage kinare drag board se bahar jaye to bhi stroke chale, guesser tak sync ho */
 function endStroke(e){if(e&&e.type==='pointerup'&&e.button)return; /* BUILD638 right/middle release left stroke na kaate (mouse pointerId same) */ if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){if(flushTimer){clearTimeout(flushTimer);flushTimer=null} /* BUILD 316 stale timer agle quick stroke ke segments na khaye */ if(canDraw())flushPts();pendingPts=[];drawing=false;_activePointerId=null}} /* BUILD 305 */
-board.addEventListener('pointerup',endStroke);
+board.addEventListener('pointerup',endStroke);addEventListener('pointerup',endStroke);addEventListener('pointercancel',endStroke); /* BUILD937 */
 board.addEventListener('pointercancel',endStroke);
 board.addEventListener('lostpointercapture',endStroke); /* BUILD 404 capture kho jaye to stroke atka na rahe */
 $('undoBtn').onclick=()=>{if(drawing){toast('Finish this stroke first');return}if(!canDraw())return;if(typeof bpDrawing!=='undefined'&&bpDrawing){toast('Please wait — auto draw is running');return} /* BUILD 399 auto-draw beech me undo = partial template */ /* BUILD 321 stroke ke beech dusri ungli/keyboard se undo/clear = stroke clear ke upar wapas */if(actions.length)emitAction({kind:'undo'});else toast('Nothing to undo')};
@@ -5941,7 +5944,15 @@ function hintHTML(s){
     '<sup class="hint-count">'+count+'</sup></span>';
   if(s.word){
     let idx=0;
-    const showAll=s.guessed.includes(myId)||s.drawerId===myId||s.phase==='turnEnd'||s.phase==='podium';
+    const showAll=!isMirrorTab&&(s.guessed.includes(myId)||s.drawerId===myId)||s.phase==='turnEnd'||s.phase==='podium';
+    /* BUILD937 guesser ko poora word kabhi nahi: showAll na ho to
+       s.word (host-guesser ke paas hota hai) ignore, sirf hintParts/
+       underscore. Revealed letters bhi hintParts se hi aayenge. */
+    if(!showAll&&s.phase==='drawing'){
+      if(s.hintParts&&s.hintParts.length)
+        return s.hintParts.map(x=>group(x.chars,x.count)).join('<span class="hint-gap"></span>');
+      return s.word.split(' ').map(w=>group([...w].map(ch=>/[a-z0-9]/i.test(ch)?'_':ch),[...w].filter(ch=>/[a-z0-9]/i.test(ch)).length)).join('<span class="hint-gap"></span>');
+    }
     return s.word.split(' ').map(w=>{
       const chars=[...w].map(ch=>{const _i=idx++;return (showAll||!/[a-z0-9]/i.test(ch)||s.revealed.includes(_i))?ch:'_'}); /* audit: host guesser ko hyphen/punctuation bhi '_' dikhta tha, guest hintParts me literal tha (arc-en-ciel) */
       idx++; // skip the space between words
@@ -6009,7 +6020,7 @@ function renderState(s){
      score me turn-end par judte hain, sirf p.score se sort karne par
      sahi guess ke baad bhi rank purana rehta tha (157 pts par #2). */
   const effScore=p=>(p.score||0)+((s.phase==='drawing'&&s.turnPoints&&s.turnPoints[p.id])||0);
-  const sorted=s.players.filter(p=>p.connected!==false).filter((p,i,a)=>a.findIndex(q=>(q.id||q.name)===(p.id||p.name))===i).slice().sort((a,b)=>effScore(b)-effScore(a)); /* BUILD936 duplicate player row band: ek id ek row */
+  const sorted=s.players.filter(p=>p.connected!==false).filter((p,i,a)=>a.findIndex(q=>(normalizeShortCode(q.friendCode)||q.id||q.name)===(normalizeShortCode(p.friendCode)||p.id||p.name))===i) /* BUILD937 same identity ek row, join fail duplicate band */.slice().sort((a,b)=>effScore(b)-effScore(a)); /* BUILD936 duplicate player row band: ek id ek row */
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=i+1}); /* BUILD 415 tie par dono #1 dikhte the (live test) — Mohit: #1,#2,#3 sequence */
   const ul=$('playersList');
   const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.deafened,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style,p.likes||0,p.dislikes||0])) /* BUILD 401 like count sync */+s.drawerId+s.guessed.join(',')+s.phase+myId+(isMirrorTab?'m':'')+(isHost?'h':''); /* BUILD495/749 (You) stale band */

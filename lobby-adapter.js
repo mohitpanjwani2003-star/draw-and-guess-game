@@ -42,7 +42,7 @@ function dedupePlayers(list){
   var seen={},out=[];
   (list||[]).forEach(function(p){
     if(!p||p.connected===false)return;
-    var k=p.id||p.name;
+    var k=p.friendCode||p.legacyCode||p.id||p.name; /* BUILD937 same identity ek row */
     if(seen[k])return;seen[k]=1;out.push(p);
   });
   return out;

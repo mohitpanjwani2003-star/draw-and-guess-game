@@ -143,7 +143,7 @@ ok("935 modal ::before drip band",css.includes("#inviteModal .modal-card::before
 ok("935 toast inline important",src.includes("function fixToast()")&&src.includes('"max-width":"min(88vw,420px)"'));
 ok("935 avatar static single frame",src.includes("avatarSVG(p.avatar,0,true,p.id)"));
 ok("935 player plate chaudi naam 27px",css.includes("left:70px;top:1466px;width:428px")&&css.includes("font-size:27px"));
-ok("936 version 936",html.includes("20261215-936")&&!html.includes("20261215-935"));
+ok("937 version 937",html.includes("20261215-937")&&!html.includes("20261215-936"));
 /* CSS rule order: lobby-pw style.css ke baad load hoti hai */
 ok("935 css order style ke baad",html.indexOf("style.css")<html.indexOf("lobby-pw.css"));
 /* ---- BUILD936 browser fail fix assert ---- */
@@ -151,7 +151,7 @@ const dup=ad.dedupePlayers([{id:"a",name:"GuestTwo"},{id:"b",name:"GuestReal"},{
 ok("936 duplicate row ek baar",dup.map(p=>p.name).join(",")==="GuestTwo,GuestReal");
 ok("936 dedupe syncPlayers me",src.includes("var list=dedupePlayers(s.players||[])"));
 const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
-ok("936 app.js sorted dedupe",app.includes("findIndex(q=>(q.id||q.name)===(p.id||p.name))"));
+ok("936 app.js sorted dedupe",app.includes("normalizeShortCode(q.friendCode)||q.id"));
 ok("936 seam blur band poora bg",css.includes("#pwLobby{background:url(assets/lobby-pw/bg-master.webp)")&&!css.includes("blur(28px)"));
 ok("936 naam chhota avatar gol",css.includes("font-size:27px")&&css.includes("width:58px;height:58px;aspect-ratio:1"));
 ok("936 in-game invite wrap pw modal",src.includes("window.openInviteModal=_wrappedOpenInvite")&&src.includes("__pwWrapped"));
@@ -162,6 +162,21 @@ ok("936 palette swatch gol height band",css.includes("height:92%!important;width
 ok("936 guess bar neeche slot",css.includes("var(--stageH)*.878")&&css.includes("width:calc(var(--stageW)*.40)!important"));
 ok("936 drawing avatar gol",css.includes("object-fit:cover!important"));
 ok("936 landscape toolbar guess",css.includes("top:67.5%!important")&&css.includes("var(--stageH)*.705"));
+
+/* ---- BUILD937 P0/P1 browser fail fix assert ---- */
+const dup2=ad.dedupePlayers([{id:"a",name:"Mohit",friendCode:"ABC12"},{id:"b",name:"Mohit",friendCode:"ABC12"},{id:"c",name:"Guest",friendCode:"XYZ99"}]);
+ok("937 same identity ek row friendCode",dup2.length===2&&dup2[0].id==="a");
+ok("937 stroke window move fallback",app.includes("addEventListener('pointermove',_boardMove)"));
+ok("937 stroke capture throw guard",app.includes("try{board.setPointerCapture(e.pointerId)}catch"));
+ok("937 stroke NaN guard",app.includes("!isFinite(a.x)"));
+ok("937 word hide guesser s.word ignore",app.includes("if(!showAll&&s.phase==='drawing')")&&app.includes("s.hintParts.map(x=>group(x.chars,x.count))"));
+ok("937 canvas pointer pakka",css.includes("#board,html body.in-turnend #board{pointer-events:auto!important"));
+ok("937 seam ek bg dono context",css.includes("#pwLobby,#pwBgCover{background:url(assets/lobby-pw/bg-master.webp)"));
+ok("937 toolbar neeche swatch gol",css.includes("top:54.5%!important;height:14.5%!important")&&css.includes("max-height:calc(var(--stageW)*.064)!important"));
+ok("937 guess bar neeche kata nahi",css.includes("var(--stageH)*.875")&&css.includes("box-sizing:border-box!important;z-index:35!important"));
+ok("937 avatar gol barabar",css.includes("width:calc(var(--stageW)*.07)!important;height:calc(var(--stageW)*.07)!important"));
+ok("937 invite copy gehra",css.includes("#copyInviteBtn,html body #copyRoomLinkBtn{background:#0f766e!important"));
+ok("937 players row box andar",css.includes("#pwStage .pw-prow{flex:1 1 0!important;min-height:0!important"));
 
 console.log("\n"+pass+" pass, "+fail+" fail");
 process.exit(fail?1:0);
