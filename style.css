@@ -16713,3 +16713,14 @@ html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{left:73.5%!important;
  html body.in-game-screen:not(.in-lobby) .topnav #micBtn{left:58.5%!important;top:2.5dvh!important;width:5dvh!important;height:5dvh!important}
  html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{left:66%!important;top:2.5dvh!important;width:5dvh!important;height:5dvh!important}
 }
+/* BUILD883 photo side-by-side match: PC lobby settings label photo
+   me plain text hai (pill nahi), player row bada, chat text dark.
+   Phone photo me label pill hai, wahan pill barkarar. */
+@media (min-aspect-ratio:3/4){
+ html body.in-lobby #screen-game #hostSettings .set-label{background:none!important;box-shadow:none!important;padding:.2em .1em!important;text-transform:none!important}
+}
+html body.in-game-screen #screen-game #playersList .player-row{background:rgba(255,248,234,.65)!important;border:0!important;box-shadow:none!important;border-radius:14px!important;padding:.45em .6em!important;margin:0 0 .4em!important;color:#2b1d3d!important}
+html body.in-game-screen #screen-game #playersList .p-name{color:#2b1d3d!important;font-weight:900!important;font-size:clamp(13px,1.35vw,22px)!important}
+html body.in-game-screen #screen-game #playersList .p-score{color:#b45309!important;font-weight:900!important}
+html body.in-game-screen #screen-game #chatBox{color:#2b1d3d!important;font-weight:700!important}
+html body.in-game-screen #screen-game #chatBox .chat-line,html body.in-game-screen #screen-game #chatBox .msg{color:#2b1d3d!important;background:rgba(233,213,255,.55)!important;border-radius:12px!important;padding:.35em .6em!important;margin:0 0 .35em!important}
