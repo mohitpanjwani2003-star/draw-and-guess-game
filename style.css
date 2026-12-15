@@ -16370,3 +16370,23 @@ html body.in-game-screen.in-lobby #screen-game #startGameBtn:disabled{
  html body.in-game-screen.in-lobby{--stageW:100vw;--stageH:100dvh}
  html body.in-game-screen.in-lobby #screen-game{width:100vw!important;height:100dvh!important}
 }
+
+/* BUILD907 Mohit: PLAYER OVERLAP HATAO, PHOTO SAME.
+   Photo file bilkul untouched (lobby-reference-100.jpg exact bytes).
+   Player/chat/settings ka koi bhi real element photo ke upar nahi
+   dikhega — body-portal wale element (guessForm, chatNewBtn,
+   glass-select-menu, speech bubble) bhi, isliye selector me
+   #screen-game ancestor nahi rakha. Sirf invisible hotspot rahenge. */
+html body.in-game-screen.in-lobby #playersList,
+html body.in-game-screen.in-lobby .player-row,
+html body.in-game-screen.in-lobby .speech,
+html body.in-game-screen.in-lobby .panel-title,
+html body.in-game-screen.in-lobby #hostSettings,
+html body.in-game-screen.in-lobby #chatBox,
+html body.in-game-screen.in-lobby #chatNewBtn,
+html body.in-game-screen.in-lobby #guessForm,
+html body.in-game-screen.in-lobby #lobbyStatus,
+html body.in-game-screen.in-lobby #connStatus,
+html body.in-game-screen.in-lobby #secretWordBanner,
+html body.in-game-screen.in-lobby .glass-select-menu,
+html body.in-game-screen.in-lobby #profileChip{display:none!important}
