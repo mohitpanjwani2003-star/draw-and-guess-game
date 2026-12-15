@@ -16760,3 +16760,20 @@ html body.in-game-screen:not(.in-lobby) #screen-game .timer-box{left:41.1%!impor
  html body.in-game-screen:not(.in-lobby) #screen-game .guess-form button[type="submit"]{left:57%!important;top:90.5%!important;width:27.5%!important;height:5.2%!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:transparent!important}
  html body.in-game-screen:not(.in-lobby) #screen-game .rate-box{right:9%!important;top:28.5%!important}
 }
+/* BUILD887 upar header sliver hatao PC+phone: header container ka
+   koi band/strip nahi bachega. Purani .glass/cream/drip/border-image
+   parat, pseudo-element, backdrop blur sab band; logo/fs/menu gayab;
+   back/mic/deafen sirf invisible hotspot photo icon par, koi dusra
+   header/button upar nahi dikhega. */
+html body.in-game-screen{margin:0!important;padding:0!important}
+html body.in-game-screen header.topnav{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;height:0!important;min-height:0!important;max-height:0!important;margin:0!important;padding:0!important;background:none!important;background-image:none!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;pointer-events:none!important;z-index:60!important}
+html body.in-game-screen header.topnav::before,html body.in-game-screen header.topnav::after,html body.in-game-screen #screen-game .game-top::before,html body.in-game-screen #screen-game .game-top::after{display:none!important;content:none!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.in-game-screen #screen-game .game-top{background:none!important;background-image:none!important;border:0!important;border-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.in-game-screen .topnav .logo,html body.in-game-screen .topnav #fsBtn,html body.in-game-screen .topnav #menuBtn{display:none!important}
+html body.in-game-screen .topnav .nav-actions{display:contents!important}
+html body.in-game-screen .topnav #backBtn,html body.in-game-screen .topnav #micBtn,html body.in-game-screen .topnav #deafenBtn{background:transparent!important;background-image:none!important;border:0!important;border-image:none!important;box-shadow:none!important;color:transparent!important;font-size:0!important;pointer-events:auto!important}
+html body.in-game-screen .topnav #backBtn svg,html body.in-game-screen .topnav #micBtn svg,html body.in-game-screen .topnav #deafenBtn svg{opacity:0!important}
+html body.in-game-screen main{margin:0!important;padding:0!important}
+html body.in-game-screen #screen-game{margin:0!important}
+html body.in-game-screen .bg,html body.in-game-screen .doodle-field{display:none!important}
+html body.in-game-screen #toast{display:none!important}
