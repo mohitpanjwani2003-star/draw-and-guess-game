@@ -16259,3 +16259,112 @@ background-repeat:no-repeat!important;background-position:left center,center!imp
 html body #screen-game .canvas-wrap{
 background-image:url(assets/paint872-rainbow-top.webp)!important;background-repeat:repeat-x!important;
 background-position:top center!important;background-size:auto 30px!important;padding-top:34px!important}
+
+/* BUILD873 screenshot fix: purana purple glass specificity se jeet raha
+   tha (body.in-lobby rules). Ab sabse upar cream photo panels pakke,
+   Language/WordCount gayab, Invite kata nahi, character overlap gaya,
+   Send placeholder kata nahi. */
+html body.in-game-screen #screen-game::before,html body.in-game-screen #screen-game::after{display:none!important;content:none!important}
+html body.in-game-screen header.topnav,html body.in-lobby header.topnav{
+background-image:url(assets/paint872-drip-pink.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
+background-size:auto 30px,auto!important;background-color:#fff3df!important;
+border:3px solid rgba(255,255,255,.9)!important;border-radius:24px!important;
+color:#3a2a4a!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+box-shadow:0 8px 24px rgba(60,30,90,.25)!important;padding-top:34px!important}
+html body.in-game-screen header.topnav .logo{color:#db2777!important;text-shadow:none!important}
+html body.in-game-screen header.topnav button{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;
+border-radius:999px!important;color:#3a2a4a!important;box-shadow:0 3px 0 rgba(120,80,40,.3)!important}
+html body.in-game-screen #screen-game .game-top,
+html body.in-game-screen #screen-game .players-panel,
+html body.in-game-screen #screen-game .chat-panel,
+html body.in-game-screen #screen-game .canvas-panel,
+html body.in-game-screen #screen-game .lobby-panel,
+html body.in-lobby #screen-game .canvas-panel,
+html body.in-lobby #screen-game .players-panel,
+html body.in-lobby #screen-game .chat-panel{
+background-color:#fff3df!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+border:3px solid rgba(255,255,255,.95)!important;border-radius:24px!important;
+color:#3a2a4a!important;box-shadow:0 10px 28px rgba(60,30,90,.28)!important}
+html body.in-game-screen #screen-game .game-top{
+background-image:url(assets/paint872-drip-pink.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;background-size:auto 34px,auto!important;padding-top:42px!important}
+html body.in-game-screen #screen-game .players-panel{
+background-image:url(assets/paint872-drip-teal.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;background-size:auto 38px,auto!important;padding-top:48px!important}
+html body.in-game-screen #screen-game .chat-panel{
+background-image:url(assets/paint872-drip-chat.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;background-size:auto 38px,auto!important;padding-top:48px!important}
+html body.in-game-screen #screen-game .canvas-panel{
+background-image:url(assets/paint872-rainbow-top.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;background-size:auto 40px,auto!important;padding-top:50px!important}
+html body.in-game-screen #screen-game .lobby-panel{
+background-image:url(assets/paint872-drip-purple.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;background-size:auto 36px,auto!important;padding-top:46px!important}
+/* Language + Word Count pakka gayab (nth-child bhi) */
+html body.in-game-screen #screen-game .settings-grid>label:nth-child(2),
+html body.in-game-screen #screen-game .settings-grid>label:nth-child(6),
+html body.in-game-screen #screen-game .settings-grid label:has(>#setLanguage),
+html body.in-game-screen #screen-game .settings-grid label:has(>#setWordCount){display:none!important}
+html body.in-game-screen #screen-game .settings-grid>label,
+html body.in-lobby #screen-game .settings-grid>label{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;
+border-radius:18px!important;color:#3a2a4a!important;box-shadow:0 3px 8px rgba(120,80,40,.12)!important}
+html body.in-game-screen #screen-game .settings-grid .set-label{color:#7c3aed!important;background:none!important;text-shadow:none!important}
+html body.in-game-screen #screen-game .settings-grid select{
+background:linear-gradient(180deg,#ff7ab0,#ec4899)!important;background-image:linear-gradient(180deg,#ff7ab0,#ec4899)!important;
+border:2px solid #fff!important;border-radius:999px!important;color:#fff!important;
+font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;min-height:44px!important}
+html body.in-game-screen #screen-game .settings-grid>label:nth-child(3) select{background:linear-gradient(180deg,#2dd4bf,#0d9488)!important;background-image:linear-gradient(180deg,#2dd4bf,#0d9488)!important}
+html body.in-game-screen #screen-game .settings-grid>label:nth-child(4) select{background:linear-gradient(180deg,#a78bfa,#7c3aed)!important;background-image:linear-gradient(180deg,#a78bfa,#7c3aed)!important}
+html body.in-game-screen #screen-game .settings-grid>label:nth-child(5) select{background:linear-gradient(180deg,#fbbf24,#f97316)!important;background-image:linear-gradient(180deg,#fbbf24,#f97316)!important}
+html body.in-game-screen #screen-game .settings-grid>label:nth-child(7) select{background:linear-gradient(180deg,#38bdf8,#0284c7)!important;background-image:linear-gradient(180deg,#38bdf8,#0284c7)!important}
+html body.in-game-screen #screen-game .custom-words{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;border-radius:18px!important;color:#3a2a4a!important}
+/* Invite kata nahi: poora button, splash cover, text saaf */
+html body.in-game-screen #screen-game #copyInviteBtn{
+min-height:54px!important;min-width:170px!important;padding:12px 34px!important;
+overflow:visible!important;white-space:nowrap!important;font-size:18px!important;line-height:1.2!important;
+background-image:url(assets/paint872-splash-teal.webp),linear-gradient(180deg,#2dd4bf,#0d9488)!important;
+background-repeat:no-repeat!important;background-position:center!important;background-size:cover,cover!important;
+border:3px solid #fff!important;border-radius:999px!important;color:#fff!important}
+html body.in-game-screen #screen-game .lobby-share-row{overflow:visible!important;padding:4px 0!important}
+html body.in-game-screen #screen-game #startGameBtn{
+min-height:54px!important;overflow:visible!important;white-space:normal!important;
+background-image:url(assets/paint872-splash-pink.webp),linear-gradient(180deg,#ff7ab0,#e91e63)!important;
+background-size:cover,cover!important;background-position:center!important;color:#fff!important;border:3px solid #fff!important;border-radius:999px!important}
+/* Players / Chat / guess cream, text dark */
+html body.in-game-screen #screen-game .players-list li{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;
+border-radius:16px!important;color:#3a2a4a!important}
+html body.in-game-screen #screen-game .panel-title{color:#0f766e!important;background:none!important;text-shadow:none!important}
+html body.in-game-screen #screen-game .chat-panel .panel-title{color:#db2777!important}
+html body.in-game-screen #screen-game .lobby-head h2{color:#7c3aed!important;background:none!important;text-shadow:none!important}
+html body.in-game-screen #screen-game #chatBox{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;
+border-radius:18px!important;color:#3a2a4a!important}
+html body.in-game-screen #screen-game .guess-form{
+background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
+display:flex!important;gap:8px!important;align-items:center!important;min-width:0!important}
+html body.in-game-screen #screen-game #guessInput{
+flex:1 1 auto!important;min-width:0!important;width:auto!important;
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;
+border-radius:999px!important;color:#3a2a4a!important;padding:12px 16px!important;font-size:15px!important}
+html body.in-game-screen #screen-game #guessInput::placeholder{color:#a89a86!important;opacity:1!important}
+html body.in-game-screen #screen-game .guess-form .counter{flex:none!important;font-size:11px!important;color:#8a7a66!important}
+html body.in-game-screen #screen-game .guess-form button[type="submit"]{
+flex:none!important;min-width:76px!important;min-height:48px!important;padding:10px 18px!important;
+background:linear-gradient(180deg,#fbbf24,#f97316)!important;background-image:linear-gradient(180deg,#fbbf24,#f97316)!important;
+border:3px solid #fff!important;border-radius:999px!important;color:#fff!important;font-family:Fredoka,Nunito,sans-serif!important}
+/* Drawing toolbar cream */
+html body.in-game-screen #screen-game .toolbar{
+background-image:url(assets/paint872-cream.webp)!important;background-color:#fff3df!important;
+border:3px solid rgba(255,255,255,.95)!important;border-radius:24px!important;color:#3a2a4a!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.in-game-screen #screen-game .tool-btn{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;
+border-radius:999px!important;color:#3a2a4a!important}
+html body.in-game-screen #screen-game .tool-btn.active{
+background:linear-gradient(180deg,#ff7ab0,#ec4899)!important;background-image:linear-gradient(180deg,#ff7ab0,#ec4899)!important;color:#fff!important}
+html body.in-game-screen #screen-game #board{background:#fff!important;border:4px solid #f3ddba!important;border-radius:18px!important}
