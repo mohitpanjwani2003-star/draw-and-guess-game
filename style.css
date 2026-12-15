@@ -15857,3 +15857,51 @@ border:0!important;border-radius:999px!important;box-shadow:none!important;
 font-size:0!important;cursor:pointer!important;z-index:5!important}
 html body #playPanel #playBackArrow::after{content:"←"!important;font-size:20px!important;font-weight:900!important;color:#d81b60!important}
 html body #playPanel #playBackArrow.hidden{display:none!important}
+
+/* BUILD864: 863 ke chaar fix, extra visible kuch nahi, design same.
+   1) Duplicate cream panel: purani .join-box absolute rule (--ox/--sx
+      ab defined hi nahi) cream cover ke andar dusra panel bana rahi
+      thi. Ab join-box static transparent, sirf ek cream cover.
+   2) Detached back: back arrow pink drip par alag tair raha tha,
+      ab cream panel ke top-left corner se chipka hua.
+   3) Join input collapsed: purani width:100% input+Join dono par
+      thi, flex me input sikud gaya tha. Ab input flex:1, Join auto.
+   4) Transition click swallow: popup/views/buttons par koi
+      transition/animation nahi, click turant lagega. */
+html body #playPanel.d3pop,html body #playPanel.d3pop *,
+html body #howtoCard.d3pop,html body #howtoCard.d3pop *,
+html body #recordPanel.d3pop,html body #recordPanel.d3pop *,
+html body #screen-settings .d3pop,html body #screen-settings .d3pop *{
+transition:none!important;animation:none!important}
+html body #playPanel #joinFriendView .join-box{
+position:static!important;left:auto!important;top:auto!important;
+right:auto!important;bottom:auto!important;width:100%!important;
+height:auto!important;min-height:0!important;max-height:none!important;
+background:transparent!important;background-image:none!important;
+border:0!important;border-radius:0!important;box-shadow:none!important;
+padding:0!important;margin:0!important;box-sizing:border-box!important}
+html body #playPanel .friend-view button,
+html body #playPanel #joinFriendView button{
+position:static!important;left:auto!important;top:auto!important}
+html body #playPanel #joinFriendView .join-row{
+display:flex!important;flex-direction:row!important;align-items:stretch!important;
+gap:8px!important;width:100%!important;box-sizing:border-box!important}
+html body #playPanel #joinCodeInput{
+flex:1 1 0!important;width:auto!important;min-width:0!important;
+max-width:none!important;height:48px!important;min-height:48px!important;
+position:static!important;margin:0!important;padding:0 16px!important;
+font-size:16px!important;box-sizing:border-box!important}
+html body #playPanel #joinRoomBtn{
+flex:0 0 auto!important;width:auto!important;min-width:72px!important;
+height:48px!important;min-height:48px!important;position:static!important;
+margin:0!important;padding:0 20px!important;font-size:17px!important;
+box-sizing:border-box!important}
+html body #playPanel #playBackArrow{
+left:15.2%!important;top:50.2%!important;width:9%!important;height:5%!important;
+z-index:6!important;pointer-events:auto!important}
+html body #playPanel .friend-view,html body #playPanel #joinFriendView{
+pointer-events:none!important}
+html body #playPanel .friend-view button,
+html body #playPanel #joinFriendView button,
+html body #playPanel #joinFriendView input,
+html body #playPanel #joinFriendView label{pointer-events:auto!important}
