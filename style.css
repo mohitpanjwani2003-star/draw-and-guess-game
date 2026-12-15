@@ -16777,3 +16777,21 @@ html body.in-game-screen main{margin:0!important;padding:0!important}
 html body.in-game-screen #screen-game{margin:0!important}
 html body.in-game-screen .bg,html body.in-game-screen .doodle-field{display:none!important}
 html body.in-game-screen #toast{display:none!important}
+/* BUILD888 Mohit: Custom words remove, Invite working, player row
+   border, settings label background nice, value text middle center. */
+html body #screen-game #hostSettings .custom-words{display:none!important;visibility:hidden!important}
+html body.in-lobby #screen-game #copyInviteBtn{position:absolute!important;z-index:30!important;left:3.5%!important;top:70.5%!important;width:27.5%!important;height:12.5%!important;min-width:0!important;min-height:0!important;pointer-events:auto!important;cursor:pointer!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;padding:0!important}
+html body #inviteModal{z-index:200!important}
+html body.in-game-screen #screen-game #playersList .player-row{background:linear-gradient(180deg,#fffdf6,#fff3da)!important;border:2px solid #14b8a6!important;box-shadow:0 3px 0 rgba(13,148,136,.35),inset 0 0 0 2px #fff!important;border-radius:16px!important;padding:.5em .65em!important;margin:0 0 .45em!important}
+html body.in-lobby #screen-game #hostSettings .set-label{display:flex!important;align-items:center!important;height:88%!important;box-sizing:border-box!important;background:linear-gradient(180deg,#fffdf6,#ffeecb)!important;border:2px solid #f2d8a7!important;border-radius:999px!important;box-shadow:0 3px 0 rgba(180,120,40,.25),inset 0 2px 0 #fff!important;padding:.2em .9em!important;color:#2b1d3d!important}
+html body.in-lobby #screen-game #hostSettings>label:nth-child(1) .set-label{background:linear-gradient(180deg,#f3e8ff,#e9d5ff)!important;border-color:#c084fc!important}
+html body.in-lobby #screen-game #hostSettings>label:nth-child(3) .set-label{background:linear-gradient(180deg,#ccfbf1,#99f6e4)!important;border-color:#2dd4bf!important}
+html body.in-lobby #screen-game #hostSettings>label:nth-child(4) .set-label{background:linear-gradient(180deg,#ffe4e6,#fecdd3)!important;border-color:#fb7185!important}
+html body.in-lobby #screen-game #hostSettings>label:nth-child(5) .set-label{background:linear-gradient(180deg,#f3e8ff,#e9d5ff)!important;border-color:#c084fc!important}
+html body.in-lobby #screen-game #hostSettings>label:nth-child(7) .set-label{background:linear-gradient(180deg,#fce7f3,#fbcfe8)!important;border-color:#f472b6!important}
+html body.in-lobby #screen-game #hostSettings .glass-select-btn{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:.2em 1.4em!important;box-sizing:border-box!important}
+html body.in-lobby #screen-game #hostSettings .glass-select-btn>span{flex:1!important;text-align:center!important}
+html body.in-lobby #screen-game #hostSettings .glass-select-btn::after{position:absolute!important;right:.7em!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important}
+@media (max-aspect-ratio:3/4){
+ html body.in-lobby #screen-game #copyInviteBtn{left:52%!important;top:80%!important;width:37%!important;height:6.5%!important}
+}
