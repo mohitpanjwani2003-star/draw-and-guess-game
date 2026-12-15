@@ -52,7 +52,7 @@ root.innerHTML=
  '<button id="pwMic" style="left:722px;top:102px;width:104px;height:110px" aria-pressed="false" aria-label="Mic"><img src="'+A+'btn-mic.webp" alt=""></button>'+
  '<button id="pwDeafen" style="left:828px;top:102px;width:104px;height:110px" aria-pressed="false" aria-label="Deafen"><img src="'+A+'btn-deafen.webp" alt=""></button>'+
  '<img class="pw-art" src="'+A+'settings-panel.webp" style="left:58px;top:398px;width:894px;height:950px" alt="">'+
- '<div id="pwRows"></div><div class="pw-menu" id="pwMenu"></div>'+
+ '<div id="pwRows"></div>'+
  '<img class="pw-art pw-players-panel" src="'+A+'players-panel.webp" style="left:58px;top:1338px;width:444px;height:594px" alt="">'+
  '<div id="pwPlayers"></div>'+
  '<img class="pw-art pw-chat-panel" src="'+A+'chat-panel.webp" style="left:502px;top:1338px;width:450px;height:474px" alt="">'+
@@ -79,9 +79,74 @@ function realClick(id){var b=$(id);if(b)b.click()}
 $("pwBack").onclick=function(){realClick("backBtn")};
 $("pwMic").onclick=function(){realClick("micBtn")};
 $("pwDeafen").onclick=function(){realClick("deafenBtn")};
+/* BUILD935: purana inviteModal DOM purani CSS ke ::before/glass se
+   kabhi saaf nahi hua. Apna pw modal, inline !important, copy asal
+   purane copy button se hi hota hai. */
+var pwInv=document.createElement("div");pwInv.id="pwInviteModal";
+pwInv.innerHTML='<div id="pwInvCard"><button id="pwInvX" aria-label="Close">×</button>'+
+ '<h3>Invite to this room</h3><p>Room code</p><div id="pwInvCode"></div>'+
+ '<input id="pwInvLink" type="text" readonly aria-label="Room invite link">'+
+ '<button id="pwInvCopyLink">Copy room link</button>'+
+ '<button id="pwInvCopyCode">Copy room code</button></div>';
+document.body.appendChild(pwInv);
+impAll(pwInv,{position:"fixed",inset:"0",display:"none","align-items":"center",
+ "justify-content":"center",background:"rgba(38,50,74,.48)",padding:"20px",
+ "box-sizing":"border-box","z-index":"1300"});
+impAll(pwInv.firstChild,{background:"#fff6e8","background-image":"none",
+ border:"5px solid #fff","border-radius":"44px",color:"#26324a",
+ "text-align":"center",padding:"40px 32px 32px",width:"min(92vw,420px)",
+ "box-sizing":"border-box",position:"relative",
+ "box-shadow":"0 32px 72px rgba(43,110,163,.4)"});
+impAll(pwInv.querySelector("h3"),{color:"#8b6fe8","font-size":"27px",
+ margin:"0 0 10px",padding:"0 40px"});
+impAll(pwInv.querySelector("p"),{color:"#7a6a55","font-weight":"700",margin:"0"});
+impAll($("pwInvCode"),{"font-size":"56px","font-weight":"700",color:"#f56fa1",
+ "line-height":"1.15","letter-spacing":".08em"});
+impAll($("pwInvLink"),{width:"100%","box-sizing":"border-box",
+ border:"3px solid #f0dfc2","border-radius":"24px",background:"#fffaf0",
+ padding:"13px 16px","font-size":"14px",color:"#26324a","text-align":"center",
+ margin:"14px 0 4px"});
+[["pwInvCopyLink","#1fbdb4"],["pwInvCopyCode","#f56fa1"]].forEach(function(x){
+  impAll($(x[0]),{display:"block",width:"100%",margin:"14px 0 0",border:"0",
+   "border-radius":"44px",color:"#fff","font-size":"20px","font-weight":"700",
+   padding:"16px",cursor:"pointer",background:x[1],"background-image":"none"});
+  $(x[0]).onclick=function(){
+    realClick(x[0]==="pwInvCopyLink"?"inviteCopyLinkBtn":"inviteCopyCodeBtn");
+    var b=$(x[0]),t=b.textContent;b.textContent="✓ Copied!";
+    setTimeout(function(){b.textContent=t},1600);
+  };
+});
+impAll($("pwInvX"),{position:"absolute",top:"12px",right:"12px",width:"44px",
+ height:"44px","border-radius":"50%",border:"4px solid #fff",
+ background:"#e63946","background-image":"none",color:"#fff",
+ "font-size":"22px",cursor:"pointer","line-height":"1","z-index":"6"});
+function closePwInvite(){imp(pwInv,"display","none")}
+$("pwInvX").onclick=closePwInvite;
+pwInv.addEventListener("click",function(e){if(e.target===pwInv)closePwInvite()});
 $("pwInvite").onclick=function(){
   if(typeof openInviteModal==="function")openInviteModal();
+  var old=$("inviteModal");
+  if(old&&!old.classList.contains("hidden")){
+    $("pwInvCode").textContent=$("inviteRoomCode").textContent;
+    $("pwInvLink").value=$("inviteModalLink").value;
+    old.classList.add("hidden");
+    imp(pwInv,"display","flex");
+  }
 };
+/* Toast inline !important: purani CSS ka bada kata oval band. */
+function fixToast(){
+  var t=$("toast");if(!t)return;
+  impAll(t,{position:"fixed",left:"50%",top:"calc(env(safe-area-inset-top) + 12px)",
+   bottom:"auto",transform:"translateX(-50%)","z-index":"1400",
+   width:"fit-content","max-width":"min(88vw,420px)",height:"auto",
+   "max-height":"none",overflow:"visible",background:"#f56fa1",
+   "background-image":"none",color:"#fff",border:"3px solid #fff",
+   "border-radius":"999px",padding:"10px 22px","font-size":"15px",
+   "line-height":"1.3","font-weight":"700","text-align":"center",
+   "white-space":"normal","pointer-events":"none","box-sizing":"border-box"});
+  if(!t.classList.contains("hidden"))imp(t,"display","block");
+}
+fixToast();
 $("pwStart").onclick=function(){
   var b=$("startGameBtn");
   if(b&&!b.disabled){b.click();return}
@@ -103,7 +168,15 @@ $("pwChatInput").addEventListener("keydown",function(e){
   if(e.key==="Enter")sendChat();
 });
 /* Settings rows: label+value dono tap = menu (host), guest read-only. */
-var rows=$("pwRows"),menu=$("pwMenu"),openKey=null,valSpans={};
+var rows=$("pwRows"),openKey=null,valSpans={};
+/* BUILD935: menu stage ke andar tha — stage transform scale aur
+   #pwLobby overflow ke kaaran asal browser me patli kati strip banta
+   tha, sirf position:static se nahi sudhra. Ab menu root par fixed,
+   har style inline !important, purani CSS jeet hi nahi sakti. */
+var menu=document.createElement("div");menu.id="pwMenu";menu.className="pw-menu";
+root.appendChild(menu);
+function imp(el,prop,val){el.style.setProperty(prop,val,"important")}
+function impAll(el,map){for(var k in map)imp(el,k,map[k])}
 SETTINGS.forEach(function(s){
   var l=document.createElement("button");
   l.setAttribute("aria-label",s.label);
@@ -115,39 +188,52 @@ SETTINGS.forEach(function(s){
     (s.key==="mode"?108:110)+"px";
   v.innerHTML='<img src="'+A+"value-"+s.file+'.webp" alt=""><span></span>';
   valSpans[s.key]=v.querySelector("span");
-  l.onclick=function(){openMenu(s)};
-  v.onclick=function(){openMenu(s)};
+  l.onclick=function(){openMenu(s,l)};
+  v.onclick=function(){openMenu(s,v)};
   rows.appendChild(l);rows.appendChild(v);
 });
-function openMenu(s){
+function openMenu(s,anchor){
   if(!canEditSettings(typeof isHost!=="undefined"&&isHost,
       typeof isMirrorTab!=="undefined"&&isMirrorTab)){
     if(typeof toast==="function")toast("Host will change the settings");
     return;
   }
-  if(openKey===s.key){menu.style.display="none";openKey=null;return}
+  if(openKey===s.key){imp(menu,"display","none");openKey=null;return}
   openKey=s.key;menu.innerHTML="";
   var sel=$(s.sel),cur=sel?sel.value:"";
   settingOptions(sel).forEach(function(o){
     var b=document.createElement("button");b.textContent=o;
-    if(o===cur)b.className="sel";
-    b.onclick=function(){
+    impAll(b,{position:"static",display:"block",width:"100%",
+      "min-height":"48px",height:"auto",padding:"10px 14px",
+      "box-sizing":"border-box","font-size":"19px","font-weight":"700",
+      "border-radius":"16px","text-align":"center",color:"#26324a",
+      background:o===cur?"#f56fa1":"transparent",border:"0",cursor:"pointer"});
+    if(o===cur)imp(b,"color","#fff");
+    b.onclick=function(ev){
+      ev.stopPropagation();
       applySetting(sel,o);
-      menu.style.display="none";openKey=null;sync();
+      imp(menu,"display","none");openKey=null;sync();
     };
     menu.appendChild(b);
   });
-  menu.style.left="560px";
-  menu.style.top=Math.min(s.vy+118,2240-90-menu.children.length*86)+"px";
-  menu.style.display="block";
-  /* Lambi list (Draw Time/Rounds 10 option) me chuna hua option
-     scroll karke dikhao, warna menu aadha khali lagta hai. */
-  var selBtn=menu.querySelector(".sel");
-  if(selBtn)menu.scrollTop=Math.max(0,selBtn.offsetTop-160);
+  var r=anchor?anchor.getBoundingClientRect():null;
+  var mw=190,mh=Math.min(menu.children.length*50+20,innerHeight*0.62);
+  var left=r?Math.max(8,Math.min(r.right-mw,innerWidth-mw-8)):innerWidth-mw-8;
+  var top=r?r.bottom+6:80;
+  if(top+mh>innerHeight-8)top=Math.max(8,(r?r.top:80)-mh-6);
+  impAll(menu,{position:"fixed",display:"block",left:left+"px",top:top+"px",
+    width:mw+"px","max-height":mh+"px","overflow-y":"auto","overflow-x":"hidden",
+    background:"#fffaf0",border:"4px solid #fff","border-radius":"24px",
+    "box-shadow":"0 18px 44px rgba(43,110,163,.4)",padding:"10px",
+    "box-sizing":"border-box","z-index":"1200"});
+  var selBtn=null;
+  Array.prototype.forEach.call(menu.children,function(b){
+    if(b.textContent===cur)selBtn=b});
+  if(selBtn)menu.scrollTop=Math.max(0,selBtn.offsetTop-90);
 }
 stage.addEventListener("click",function(e){
   if(!menu.contains(e.target)&&!e.target.closest("#pwRows")){
-    menu.style.display="none";openKey=null;
+    imp(menu,"display","none");openKey=null;
   }
 });
 /* Chat mirror: asal #chatBox ke message pw bubbles me. */
@@ -182,7 +268,7 @@ function syncPlayers(s){
   list.slice(0,8).forEach(function(p){
     var row=document.createElement("button");row.className="pw-prow";
     row.setAttribute("aria-label","View "+p.name);
-    var av=typeof avatarSVG==="function"?avatarSVG(p.avatar,0,false,p.id):"";
+    var av=typeof avatarSVG==="function"?avatarSVG(p.avatar,0,true,p.id):"";
     row.innerHTML='<span class="pw-pavatar">'+av+"</span>"+
       '<span class="pw-pname">'+esc(p.name)+"</span>"+
       (p.host?'<span class="pw-crown" aria-label="Host">👑</span>':"")+
@@ -198,7 +284,7 @@ function sync(){
     document.body.classList.contains("in-game-screen");
   root.hidden=!inLobby;
   document.body.classList.toggle("pw-lobby",!!inLobby);
-  if(!inLobby){menu.style.display="none";openKey=null;return}
+  if(!inLobby){imp(menu,"display","none");openKey=null;return}
   SETTINGS.forEach(function(s){
     var sel=$(s.sel);
     var val=state.settings?state.settings[s.stateKey]:(sel?sel.value:"");
@@ -216,7 +302,7 @@ function sync(){
   $("pwStart").setAttribute("aria-label",
     startLabel(isHost,typeof isMirrorTab!=="undefined"&&isMirrorTab,count));
 }
-setInterval(sync,250);
+setInterval(function(){sync();fixToast()},250);
 sync();
 window.__pwLobby={sync:sync,sendChat:sendChat,openMenu:openMenu};
 })();
