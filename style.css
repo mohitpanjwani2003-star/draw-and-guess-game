@@ -16665,3 +16665,24 @@ html body.in-game-screen:not(.in-lobby) #screen-game #currentColour{border:2px s
  html body.in-game-screen:not(.in-lobby) .topnav #micBtn{left:calc(50% - min(50vw,28.125dvh) + min(100vw,56.25dvh)*.585)!important;top:calc(50dvh - min(88.89vw,50dvh) + min(177.78vw,100dvh)*.025)!important}
  html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{left:calc(50% - min(50vw,28.125dvh) + min(100vw,56.25dvh)*.66)!important;top:calc(50dvh - min(88.89vw,50dvh) + min(177.78vw,100dvh)*.025)!important}
 }
+/* BUILD881 lobby/drawing mix alag: state hisaab sirf ek dikhe,
+   lobby blue side + status strip hatao background poora. */
+html body.in-game-screen.in-lobby #screen-game #canvasWrap,
+html body.in-game-screen.in-lobby #screen-game #toolbar,
+html body.in-game-screen.in-lobby #screen-game .timer-box,
+html body.in-game-screen.in-lobby #screen-game .hint-box,
+html body.in-game-screen.in-lobby #screen-game .rate-box,
+html body.in-game-screen.in-lobby #screen-game #lobbyStatus,
+html body.in-game-screen #screen-game #connStatus{display:none!important}
+html body.in-game-screen:not(.in-lobby) #screen-game #lobbyPanel,
+html body.in-game-screen:not(.in-lobby) #screen-game #hostSettings,
+html body.in-game-screen:not(.in-lobby) #screen-game #startGameBtn,
+html body.in-game-screen:not(.in-lobby) #screen-game #copyInviteBtn,
+html body.in-game-screen:not(.in-lobby) #screen-game #lobbyStatus,
+html body.in-game-screen:not(.in-lobby) #screen-game #inviteCodeBtn,
+html body.in-game-screen:not(.in-lobby) #screen-game #inviteLinkInput,
+html body.in-game-screen:not(.in-lobby) #screen-game .lobby-head,
+html body.in-game-screen:not(.in-lobby) #screen-game .lobby-actions,
+html body.in-game-screen:not(.in-lobby) #screen-game .lobby-share-row{display:none!important}
+html{background:#8fd8f2!important}
+html body.in-game-screen{background-color:#8fd8f2!important;background-size:cover!important;background-position:center!important}
