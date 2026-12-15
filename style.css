@@ -17396,3 +17396,29 @@ html body.in-game-screen.in-lobby #screen-game #chatBox .msg{
  padding:.34em .58em!important;border-radius:calc(var(--stageW)*.024)!important}
 html body.in-game-screen.in-lobby #screen-game #chatBox .msg-avatar{display:none!important}
 html body.in-game-screen.in-lobby #screen-game #chatBox .msg b{font-weight:700!important}
+
+/* BUILD925 Mohit: INVITE FIX PAKKA.
+   Hotspot ab body ka direct child hai (JS move karta hai), isliye
+   lobbyPanel/screen-game ke containment, hidden, clip, stacking
+   se tap dead nahi hoga. Photo Invite+ splash x.563-.879,
+   y.811-.867 — hotspot usse bada: x.53-.90, y.795-.87, sabse
+   upar z90. Lobby ke bahar hotspot gayab. Modal poori screen
+   fixed, sabse upar, card screen ke andar. */
+html body:not(.in-lobby)>#copyInviteBtn{display:none!important}
+html body.in-game-screen.in-lobby>#copyInviteBtn{
+ position:fixed!important;display:block!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.53)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.795)!important;
+ width:calc(var(--stageW)*.37)!important;height:calc(var(--stageH)*.075)!important;
+ right:auto!important;bottom:auto!important;margin:0!important;padding:0!important;
+ opacity:0!important;visibility:visible!important;pointer-events:auto!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ color:transparent!important;font-size:0!important;cursor:pointer!important;
+ z-index:90!important;touch-action:manipulation!important;
+ -webkit-tap-highlight-color:transparent!important}
+html body.in-game-screen.in-lobby #inviteModal:not(.hidden){
+ position:fixed!important;inset:0!important;z-index:999!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html body.in-game-screen.in-lobby #inviteModal .invite-card{
+ max-height:92dvh!important;overflow-y:auto!important;box-sizing:border-box!important}
