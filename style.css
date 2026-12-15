@@ -16545,7 +16545,7 @@ html body.in-game-screen #screen-game .rate-box{position:absolute!important;z-in
 /* PHONE portrait: phone photo exact */
 @media (max-aspect-ratio:3/4){
  html body.in-game-screen #screen-game{width:min(100vw,56.25vh)!important;height:min(177.78vw,100vh)!important;aspect-ratio:9/16!important}
- html body.in-game-screen.in-lobby #screen-game{background-image:url(assets/photo877-lobby-phone.webp)!important}
+ html body.in-game-screen.in-lobby #screen-game{background-image:url(assets/photo899-lobby-phone.webp)!important}
  html body.in-game-screen:not(.in-lobby) #screen-game{background-image:url(assets/photo877-drawing-phone.webp)!important}
  html body.in-game-screen .topnav #backBtn{left:calc(50% - min(50vw,28.125vh) + min(100vw,56.25vh)*.07)!important;top:calc(50vh - min(88.89vw,50vh) + min(177.78vw,100vh)*.025)!important;
   width:calc(min(100vw,56.25vh)*.1)!important;height:calc(min(177.78vw,100vh)*.055)!important}
@@ -16656,7 +16656,7 @@ html body.in-game-screen:not(.in-lobby) #screen-game .brush-row{justify-content:
 html body.in-game-screen:not(.in-lobby) #screen-game .tool-label{color:#2b1d3d!important;font-size:clamp(11px,1.2vw,18px)!important}
 html body.in-game-screen:not(.in-lobby) #screen-game #currentColour{border:2px solid rgba(90,50,20,.4)!important;border-radius:50%!important}
 @media (max-aspect-ratio:3/4){
- html body.in-game-screen.in-lobby{background-image:url(assets/photo877-lobby-phone.webp)!important}
+ html body.in-game-screen.in-lobby{background-image:url(assets/photo899-lobby-phone.webp)!important}
  html body.in-game-screen:not(.in-lobby){background-image:url(assets/photo877-drawing-phone.webp)!important}
  html body.in-game-screen:not(.in-lobby) .topnav #micBtn,
  html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{
@@ -16826,7 +16826,7 @@ html body.in-game-screen:not(.in-lobby) #screen-game #copyRoomLinkBtn .btn-label
 @media (max-aspect-ratio:3/4){
  /* PHONE PHOTO WAHI jo banaya tha: lobby+drawing phone photo pakka,
     PC photo phone par kabhi nahi */
- html body.in-game-screen.in-lobby #screen-game{background-image:url(assets/photo877-lobby-phone.webp)!important;background-size:100% 100%!important}
+ html body.in-game-screen.in-lobby #screen-game{background-image:url(assets/photo899-lobby-phone.webp)!important;background-size:100% 100%!important}
  html body.in-game-screen:not(.in-lobby) #screen-game{background-image:url(assets/photo886-drawing-phone.webp)!important;background-size:100% 100%!important}
  html body.in-game-screen{background-image:none!important}
  /* lobby phone controls photo hisaab */
@@ -17083,4 +17083,11 @@ html body.in-lobby #guessForm .counter{display:none!important}
  /* Invite photo jagah, Start se overlap nahi */
  html body.in-lobby #screen-game #copyInviteBtn{top:79.2%!important;height:5%!important}
  html body.in-lobby #screen-game #startGameBtn{top:85%!important;height:9%!important}
+}
+
+/* BUILD900 old phone photo remove, reference direct: Room Settings
+   baked hai isliye pseudo title band, settings rows reference jagah. */
+@media (max-aspect-ratio:3/4){
+ html body.in-lobby #screen-game #hostSettings::before{content:none!important;display:none!important}
+ html body.in-lobby #screen-game #hostSettings{top:27%!important;height:31.5%!important}
 }
