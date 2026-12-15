@@ -16353,12 +16353,12 @@ html body.in-game-screen.in-lobby #inviteModal:not(.hidden),
 html body.in-game-screen.in-lobby #profileModal:not(.hidden){display:flex!important;z-index:200!important}
 html body.in-game-screen.in-lobby #toast{display:none!important}
 
-/* BUILD905 Mohit: SAME-TO-SAME PHOTO DIRECT, KOI CHANGE NAHI.
+/* BUILD906 Mohit: SAME-TO-SAME PHOTO DIRECT, KOI CHANGE NAHI.
    Original reference JPG exact bytes me lagi hai — no blanking,
    no crop, no recolor, no visible overlay/control photo ke upar.
    Sirf photo ke back/mic/deafen/Invite/START par invisible hotspot. */
 html body.in-game-screen.in-lobby #screen-game{
- background:url("assets/lobby-photo-905.jpg") center/100% 100% no-repeat!important}
+ background:url("assets/lobby-reference-100.jpg") center/100% 100% no-repeat!important}
 html body.in-game-screen.in-lobby #screen-game #hostSettings,
 html body.in-game-screen.in-lobby #screen-game #playersList,
 html body.in-game-screen.in-lobby #screen-game #chatBox,
