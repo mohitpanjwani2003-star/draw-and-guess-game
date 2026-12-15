@@ -16686,3 +16686,30 @@ html body.in-game-screen:not(.in-lobby) #screen-game .lobby-actions,
 html body.in-game-screen:not(.in-lobby) #screen-game .lobby-share-row{display:none!important}
 html{background:#8fd8f2!important}
 html body.in-game-screen{background-color:#8fd8f2!important;background-size:cover!important;background-position:center!important}
+/* BUILD882 blue side strip hatao: stage full viewport, photo cover.
+   Pehle stage min(100vw,177.78dvh) fit tha, viewport 16:9 se chauda
+   hote hi side me neela bachta tha, peeche body photo cover se
+   lobby/drawing mix bhi dikhta tha. Ab stage hi poora viewport hai,
+   photo 100% 100% cover (controls % photo par exact rahenge, crop
+   wala cover controls ko photo se alag kar deta), body par koi
+   dusri photo nahi. */
+html body.in-game-screen{background-image:none!important;background-color:#8fd8f2!important}
+html body.in-game-screen main{width:100vw!important;height:100dvh!important}
+html body.in-game-screen #screen-game{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important}
+@media (max-aspect-ratio:3/4){
+ html body.in-game-screen #screen-game{width:100vw!important;height:100dvh!important}
+}
+/* topnav hotspot ab full viewport % par (purana min-stage formula gaya) */
+html body.in-game-screen .topnav #backBtn{left:13%!important;top:4%!important;width:6.5vw!important;height:11dvh!important}
+html body.in-game-screen .topnav #micBtn{left:76.5%!important;top:4%!important;width:5vw!important;height:11dvh!important}
+html body.in-game-screen .topnav #deafenBtn{left:82%!important;top:4%!important;width:5vw!important;height:11dvh!important}
+html body.in-game-screen:not(.in-lobby) .topnav #backBtn{left:3.5%!important}
+html body.in-game-screen:not(.in-lobby) .topnav #micBtn{left:68%!important;top:3.5dvh!important;width:8.5dvh!important;height:8.5dvh!important}
+html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{left:73.5%!important;top:3.5dvh!important;width:8.5dvh!important;height:8.5dvh!important}
+@media (max-aspect-ratio:3/4){
+ html body.in-game-screen .topnav #backBtn{left:7%!important;top:2.5%!important;width:10vw!important;height:5.5dvh!important}
+ html body.in-game-screen .topnav #micBtn{left:70.5%!important;top:2.5%!important;width:8.5vw!important;height:5.5dvh!important}
+ html body.in-game-screen .topnav #deafenBtn{left:80%!important;top:2.5%!important;width:8.5vw!important;height:5.5dvh!important}
+ html body.in-game-screen:not(.in-lobby) .topnav #micBtn{left:58.5%!important;top:2.5dvh!important;width:5dvh!important;height:5dvh!important}
+ html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{left:66%!important;top:2.5dvh!important;width:5dvh!important;height:5dvh!important}
+}
