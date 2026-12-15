@@ -21,9 +21,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" type="image/jpeg" href="assets/home-pc.jpg" fetchpriority="high">
 
-<link rel="stylesheet" href="style.css?v=20261215-867">
+<link rel="stylesheet" href="style.css?v=20261215-868">
 <script>
-window.BUILD_VERSION='20261215-867';
+window.BUILD_VERSION='20261215-868';
 (function(){
   /* Stale-tab fix: purana tab khula reh jaye to naya build khud load ho.
      Mid-game reload nahi hota; lobby/home par aate hi update lag jata hai. */
@@ -184,9 +184,8 @@ window.BUILD_VERSION='20261215-867';
           </div>
           <div id="joinFriendView" class="play-view hidden">
             <div class="join-box">
-              <label class="join-label" for="joinCodeInput">Friend's room code or link</label>
               <div class="join-row">
-                <input id="joinCodeInput" placeholder="Room code or invite link" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-lpignore="true" name="dg-room-code">
+                <input id="joinCodeInput" placeholder="Room code or link" aria-label="Friend's room code or link" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-lpignore="true" name="dg-room-code">
                 <button id="joinRoomBtn" type="button">Join</button>
               </div>
             </div>
@@ -395,7 +394,7 @@ window.BUILD_VERSION='20261215-867';
 <button id="qpCancelBtn" type="button" class="qp-cancel hidden">× Cancel search</button>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app.js?v=20261215-867"></script>
+<script src="app.js?v=20261215-868"></script>
 <script>/* BUILD811 Screenfull soch: fullscreen toggle, game logic untouched */
 /* BUILD812 asli 3D photo par halka parallax, PC hover only */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){addEventListener('pointermove',function(e){

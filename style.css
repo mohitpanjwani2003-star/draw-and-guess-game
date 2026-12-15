@@ -16104,3 +16104,23 @@ text-shadow:0 2px 0 rgba(160,10,70,.55)!important;
 box-shadow:0 6px 0 rgba(160,10,70,.75),0 14px 28px rgba(90,10,50,.35)!important}
 html body #toast{padding:10px 20px!important}
 html body #qpCancelBtn{padding:10px 22px!important;cursor:pointer!important}
+
+/* BUILD868 Join overlap fix: baked label/placeholder ke upar real
+   label/placeholder duplicate dikh raha tha. Label HTML se hataya,
+   input ab baked pill ko poora cover karne wala EK opaque pill hai —
+   sirf ek placeholder, type karne par baked text peeche nahi dikhega.
+   Back arrow Join me sirf baked wala, real button invisible hotspot. */
+html body #playPanel .join-label{display:none!important}
+html body #playPanel[data-view="join"] #joinCodeInput{
+left:17%!important;top:55.4%!important;width:66%!important;height:8.2%!important;
+background:linear-gradient(180deg,#fffdf8,#f7efe2)!important;
+border:2px solid rgba(210,180,140,.55)!important;border-radius:999px!important;
+box-shadow:inset 0 2px 5px rgba(120,80,40,.12),0 3px 8px rgba(120,80,40,.15)!important;
+color:#5b3a1e!important;-webkit-text-fill-color:#5b3a1e!important;
+text-transform:none!important;box-sizing:border-box!important}
+html body #playPanel[data-view="join"] #joinCodeInput::placeholder{
+color:#a89a86!important;-webkit-text-fill-color:#a89a86!important;opacity:1!important}
+html body #playPanel[data-view="join"] #playBackArrow{
+opacity:0!important;background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;color:transparent!important}
+html body #playPanel[data-view="join"] #playBackArrow::after{content:none!important;display:none!important}
