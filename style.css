@@ -16592,3 +16592,80 @@ html body.in-game-screen.in-lobby #screen-game .players-panel,
 html body.in-game-screen.in-lobby #screen-game .chat-panel,
 html body.in-game-screen.in-lobby #screen-game .chat-wrap{
  transform:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* BUILD912 Mohit: SETTINGS BLANK + CHAT TOP FIX, DESIGN SAME.
+   Root cause 1: BUILD906 ki hide rule me #screen-game tha (zyada
+   specificity), BUILD910/911 ki show rule me nahi — settings/
+   players/chat display:none hi rahe, blank cream dikha.
+   Root cause 2: lobby-photo-910 ke blank rect Players/Chat header
+   dhak rahe the, Hints aadha bacha tha, chat/input photo se upar
+   baithe the. Nayi lobby-photo-912: wahi design, blank sirf rows/
+   bubbles/input par, headers saaf. Controls exact photo jagah. */
+html body.in-game-screen.in-lobby #screen-game{
+ background:url("assets/lobby-photo-912.webp") center/100% 100% no-repeat!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings,
+html body.in-game-screen.in-lobby #screen-game #playersList,
+html body.in-game-screen.in-lobby #screen-game #chatBox{
+ position:fixed!important;bottom:auto!important;right:auto!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ z-index:50!important;margin:0!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings *,
+html body.in-game-screen.in-lobby #screen-game #playersList *,
+html body.in-game-screen.in-lobby #screen-game #chatBox *{
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings{display:flex!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.13)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.256)!important;
+ width:calc(var(--stageW)*.74)!important;height:calc(var(--stageH)*.326)!important;
+ flex-direction:column!important;justify-content:space-between!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label,
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(2),
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(6){
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ height:11%!important;width:100%!important;margin:0!important;padding:0!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .custom-words{display:none!important}
+html body.in-game-screen.in-lobby #screen-game #playersList{display:block!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.111)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.668)!important;
+ width:calc(var(--stageW)*.368)!important;height:calc(var(--stageH)*.155)!important;
+ overflow-y:auto!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox{display:block!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.528)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.668)!important;
+ width:calc(var(--stageW)*.365)!important;height:calc(var(--stageH)*.082)!important;
+ overflow-y:auto!important}
+html body.in-game-screen.in-lobby #guessForm,
+html body.in-game-screen.in-lobby>#guessForm{
+ position:fixed!important;display:flex!important;align-items:center!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.528)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.758)!important;
+ bottom:auto!important;right:auto!important;transform:none!important;
+ width:calc(var(--stageW)*.365)!important;height:calc(var(--stageH)*.04)!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ z-index:51!important;margin:0!important}
+html body.in-game-screen.in-lobby #screen-game #copyInviteBtn{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.535)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.812)!important;
+ width:calc(var(--stageW)*.355)!important;height:calc(var(--stageH)*.046)!important}
+html body.in-game-screen.in-lobby #screen-game #startGameBtn{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.07)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.864)!important;
+ width:calc(var(--stageW)*.86)!important;height:calc(var(--stageH)*.088)!important}
+/* BUILD912b: invite/start fixed pakka (904 absolute ko harao),
+   label/value/avatar/chat font stage hisaab (cqw dependency band) */
+html body.in-game-screen.in-lobby #screen-game #copyInviteBtn,
+html body.in-game-screen.in-lobby #screen-game #startGameBtn{
+ position:fixed!important;bottom:auto!important;right:auto!important;z-index:51!important;margin:0!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .set-label{
+ width:44%!important;height:100%!important;font-size:calc(var(--stageW)*.042)!important;
+ display:flex!important;align-items:center!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select{
+ width:38%!important;height:100%!important;display:block!important;position:relative!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ width:100%!important;height:100%!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;font-size:calc(var(--stageW)*.046)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-avatar{
+ width:calc(var(--stageW)*.11)!important;height:calc(var(--stageW)*.11)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-name{font-size:calc(var(--stageW)*.043)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-score{font-size:calc(var(--stageW)*.029)!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg{font-size:calc(var(--stageW)*.034)!important}
