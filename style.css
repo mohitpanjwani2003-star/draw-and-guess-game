@@ -16993,3 +16993,20 @@ html body.in-lobby #guessForm button[type="submit"]{position:static!important;fl
  html body.in-lobby #guessForm{left:52.5%!important;top:73.4%!important;width:37%!important;height:3.9%!important}
  html body.in-lobby #guessForm button[type="submit"]{width:34px!important}
 }
+
+/* BUILD896 Mohit screenshot: player box sahi, chat double hatao ek box.
+   Root cause: phone photo ke baked blank rect (players y60.6-79.4,
+   chat y60.6-74.4) ke upar real box header par chadh ke baitha tha aur
+   neeche baked rect alag dikhta tha = double box. Ab real players/chat
+   exact blank rect par, header ke neeche; chat messages + input ek hi
+   cream box (upar messages, neeche pill+send, beech me koi dusra box
+   nahi), Invite ke upar khatam. */
+@media (max-aspect-ratio:3/4){
+ html body.in-lobby #screen-game #playersList{left:9.4%!important;top:60.9%!important;width:35%!important;height:18.2%!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:.25em!important;z-index:6!important}
+ html body.in-lobby #screen-game #playersList .player-row{display:flex!important;align-items:center!important;gap:.35em!important;padding:.3em .45em!important;margin:0 0 .35em!important;background:#fffdf6!important;border:2px solid #14b8a6!important;border-radius:14px!important;box-shadow:0 2px 0 rgba(13,148,136,.25)!important;font-size:12px!important;line-height:1.15!important;box-sizing:border-box!important;max-width:100%!important}
+ html body.in-lobby #screen-game #playersList .p-avatar,html body.in-lobby #screen-game #playersList .p-avatar img{width:28px!important;height:28px!important}
+ html body.in-lobby #screen-game #chatBox{left:49.4%!important;top:60.9%!important;width:41.1%!important;height:9.4%!important;background:#fff7e6!important;background-image:none!important;border:0!important;border-radius:14px 14px 0 0!important;box-shadow:none!important;padding:.45em .5em .2em!important;z-index:6!important;box-sizing:border-box!important}
+ html body.in-lobby #guessForm{left:49.4%!important;top:70.3%!important;width:41.1%!important;height:4.1%!important;background:#fff7e6!important;background-image:none!important;border:0!important;border-radius:0 0 14px 14px!important;box-shadow:none!important;padding:.15em .5em .45em!important;gap:6px!important;z-index:8!important;box-sizing:border-box!important}
+ html body.in-lobby #guessForm #guessInput{height:100%!important}
+ html body.in-lobby #guessForm button[type="submit"]{width:34px!important;height:100%!important}
+}
