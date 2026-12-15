@@ -15761,3 +15761,99 @@ width:100%!important;height:100%!important;object-fit:cover!important;display:bl
 html body .dg-photo-input{position:fixed!important;left:0!important;top:0!important;
 width:1px!important;height:1px!important;opacity:0!important;
 pointer-events:none!important;border:0!important;padding:0!important;margin:0!important}
+
+/* BUILD863: 862 ke baad ke teen fix, extra visible kuch nahi.
+   1) Mouse hotspot baked button ko POORA cover kare (540x980 map),
+      hover/active par koi extra glow/box nahi, sirf cursor pointer.
+   2) Friend/Join view me neeche wala baked Quick/Friend artwork
+      cream cover ke peeche, text jhaankega nahi.
+   3) Avatar: purani #avatarPreview2 ID rule (88-104px fixed)
+      862 ki % width ko hara rahi thi, face offset hokar baked
+      hair/ears edge par dikh rahe the. Ab ID-level exact inner
+      circle (x206-315 y281-390), white ring photo wala hi. */
+html body .d3pop .hotspot,html body .d3pop .hotspot-input{cursor:pointer!important}
+html body .d3pop .hotspot:hover,html body .d3pop .hotspot:active,
+html body .d3pop .hotspot:focus-visible,html body .d3pop .hotspot-input:focus-visible{
+opacity:0!important;background:transparent!important;box-shadow:none!important;
+transform:none!important;outline:none!important}
+html body #playPanelClose,html body #howtoClose,html body #recordClose,
+html body #screen-settings .d3pop #optionsClose{
+left:70.5%!important;top:12.2%!important;width:16.5%!important;height:9.2%!important}
+html body #playPanel.d3pop #quickMatchBtn{
+left:18%!important;top:52.8%!important;width:64%!important;height:13.8%!important}
+html body #playPanel.d3pop #playWithFriendBtn{
+left:16.5%!important;top:68%!important;width:64.5%!important;height:13%!important}
+html body #screen-settings .d3pop #settingsNameInput{
+left:39.5%!important;top:40.2%!important;width:20%!important;height:4.6%!important}
+html body #screen-settings .d3pop #avatarRandom2{
+left:19.5%!important;top:44%!important;width:29.5%!important;height:7%!important}
+html body #screen-settings .d3pop #optionsPhotoBtn{
+left:49.5%!important;top:44%!important;width:30%!important;height:7%!important}
+html body #screen-settings .d3pop #musicInput,html body #screen-settings .d3pop #volumeInput,
+html body #screen-settings .d3pop #muteInput,html body #screen-settings .d3pop #voiceAnnounceInput{
+left:44.5%!important;width:31%!important;height:4.7%!important}
+html body #screen-settings .d3pop #musicInput{top:53.8%!important}
+html body #screen-settings .d3pop #volumeInput{top:59.4%!important}
+html body #screen-settings .d3pop #muteInput{top:65%!important}
+html body #screen-settings .d3pop #voiceAnnounceInput{top:70.6%!important}
+html body #screen-settings .d3pop #avatarPreview2{
+display:block!important;position:absolute!important;
+left:38.1%!important;top:28.7%!important;width:20.2%!important;height:auto!important;
+min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+aspect-ratio:1/1!important;border-radius:50%!important;overflow:hidden!important;
+z-index:2!important;pointer-events:none!important;background:#57b7bd!important;
+border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;
+transform:none!important}
+html body #screen-settings .d3pop #avatarPreview2 .dg-av,
+html body #screen-settings .d3pop #avatarPreview2 .dg-av-photo,
+html body #screen-settings .d3pop #avatarPreview2 img{
+display:block!important;width:100%!important;height:100%!important;
+object-fit:cover!important;object-position:center!important;
+border-radius:50%!important;margin:0!important;padding:0!important}
+/* Friend/Join: baked Quick/Friend artwork poora cover, card cream match */
+html body #playPanel .friend-view,html body #playPanel #joinFriendView{
+position:absolute!important;left:17.4%!important;right:18.5%!important;
+top:52.3%!important;height:29%!important;z-index:4!important;
+display:flex!important;flex-direction:column!important;justify-content:center!important;
+gap:4.5%!important;padding:5% 7% 11%!important;box-sizing:border-box!important;
+background:linear-gradient(180deg,#f9eeda,#f6e7cf)!important;
+border:0!important;border-radius:18px!important;box-shadow:none!important;
+/* neeche ke kone kate: corner characters ka face cover nahi hoga,
+   baked Quick/Friend text phir bhi poora chhupa rahega */
+clip-path:polygon(0 0,100% 0,100% 82%,88% 100%,22% 100%,0 68%)!important}
+html body #playPanel .friend-view.hidden,html body #playPanel #joinFriendView.hidden{display:none!important}
+html body #playPanel .friend-view button{
+flex:1 1 0!important;width:100%!important;min-height:0!important;
+border:0!important;border-radius:999px!important;padding:2% 6%!important;
+font-size:clamp(16px,5.2vw,24px)!important;font-weight:900!important;
+color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.18)!important;cursor:pointer!important}
+html body #playPanel #createInviteBtn{background:linear-gradient(100deg,#ffc21f,#ff9d00)!important;color:#5b3400!important;text-shadow:none!important}
+html body #playPanel #joinFriendBtn{background:linear-gradient(100deg,#c86bff,#9333ea)!important}
+html body #playPanel .friend-view button small{display:block!important;font-size:clamp(10px,3vw,13px)!important;font-weight:800!important;opacity:.92!important}
+html body #playPanel #joinFriendView .join-box{
+background:transparent!important;border:0!important;box-shadow:none!important;
+padding:0!important;margin:0!important;width:100%!important}
+html body #playPanel #joinFriendView .join-label{
+display:block!important;color:#5b3400!important;font-weight:900!important;
+font-size:clamp(14px,4.4vw,20px)!important;text-align:center!important;margin:0 0 4%!important}
+html body #playPanel #joinFriendView .join-row{display:flex!important;gap:8px!important;width:100%!important}
+html body #playPanel #joinCodeInput{
+flex:1 1 auto!important;min-width:0!important;min-height:48px!important;
+border:2px solid #e5c99a!important;border-radius:999px!important;
+background:#fffaf0!important;color:#333!important;font-weight:800!important;
+padding:0 16px!important;box-sizing:border-box!important}
+html body #playPanel #joinRoomBtn{
+flex:0 0 auto!important;min-height:48px!important;border:0!important;
+border-radius:999px!important;padding:0 22px!important;
+background:linear-gradient(100deg,#c86bff,#9333ea)!important;color:#fff!important;
+font-weight:900!important;font-size:17px!important;cursor:pointer!important}
+html body #playPanel #recentJoinChip{margin-top:4%!important;align-self:center!important}
+/* Back arrow sirf friend/join par, card ke andar top-left */
+html body #playPanel #playBackArrow{
+left:15.5%!important;top:17.5%!important;width:9%!important;height:5%!important;
+min-width:0!important;min-height:0!important;opacity:1!important;
+background:rgba(255,255,255,.88)!important;color:#d81b60!important;
+border:0!important;border-radius:999px!important;box-shadow:none!important;
+font-size:0!important;cursor:pointer!important;z-index:5!important}
+html body #playPanel #playBackArrow::after{content:"←"!important;font-size:20px!important;font-weight:900!important;color:#d81b60!important}
+html body #playPanel #playBackArrow.hidden{display:none!important}
