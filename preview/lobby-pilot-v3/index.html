@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lobby Pilot v3 (preview only, not live)</title>
+<style>
+@font-face{font-family:Fredoka;src:url(fonts/Fredoka.ttf);font-weight:300 700}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Fredoka,system-ui,sans-serif}
+html,body{height:100%;overflow:hidden}
+/* Background alag layer cover karega; UI stage FIT, stretch kabhi nahi.
+   Purani CSS yahan load hi nahi hoti. */
+#bg{position:absolute;inset:0;background:url(../../assets/bg-islands-tall.webp) center/cover no-repeat}
+#stage{position:absolute;left:50%;top:50%;width:504px;height:1120px;transform-origin:center}
+#stage img{user-select:none;-webkit-user-drag:none}
+.panel{position:absolute;background:#fff6e8;border:3px solid #fff;border-radius:30px;box-shadow:0 10px 24px #2b6ea355,inset 0 -6px 0 #f3e2c8}
+.art{position:absolute;pointer-events:none}
+button{cursor:pointer;background:none;border:0;color:#26324a}
+button:focus-visible,input:focus-visible{outline:3px solid #8b6fe8;outline-offset:2px}
+/* Header ke baked icon hi button ka chehra hain; real button unhi slot par */
+.iconbtn{position:absolute;width:56px;height:56px;border-radius:50%}
+.iconbtn[aria-pressed="true"]{box-shadow:inset 0 0 0 4px #e7548c}
+.row{position:absolute;left:62px;width:380px;height:54px;display:flex;gap:14px}
+.label{position:relative;width:204px;height:54px;flex:none;text-align:left}
+.label img,.value img{position:absolute;inset:0;width:100%;height:100%}
+.label span{position:absolute;left:26px;top:50%;transform:translateY(-50%);font-size:23px;font-weight:600}
+.value{position:relative;width:162px;height:54px;flex:none}
+.value span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:23px;font-weight:700;text-shadow:0 2px 0 #0003}
+.menu{position:absolute;z-index:30;background:#fffaf0;border:3px solid #fff;border-radius:20px;box-shadow:0 14px 30px #2b6ea366;padding:8px;display:none;min-width:160px}
+.menu button{display:block;width:100%;padding:9px 14px;font-size:20px;font-weight:600;border-radius:14px;text-align:center}
+.menu button.sel{background:#f56fa1;color:#fff}
+.player{position:absolute;left:14px;width:176px;height:68px;display:flex;align-items:center;gap:10px;background:#fdf0dc;border:2px solid #f0dcbc;border-radius:20px;padding:6px 10px}
+.player img{width:54px;height:54px;border-radius:50%;flex:none}
+.pname{font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.you{background:#8b6fe8;color:#fff;font-size:13px;font-weight:700;border-radius:12px;padding:2px 9px;flex:none}
+.bubble{position:absolute}
+.bubble img{width:100%;height:100%;display:block}
+.bubble span{position:absolute;inset:0;display:flex;align-items:center;padding:0 16px;font-size:16px;font-weight:600}
+#chatInput{position:absolute;border:2px solid #f0dcbc;background:#fffdf7;border-radius:22px;padding:0 16px;font-size:16px;color:#26324a}
+#chatSend{position:absolute;border-radius:50%;background:#f56fa1;color:#fff;font-size:18px;box-shadow:inset 0 -4px 0 #0002}
+#inviteBtn,#startBtn{position:absolute;padding:0}
+#inviteBtn img,#startBtn img{width:100%;height:100%;display:block}
+#toast{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:#f56fa1;color:#fff;border:2px solid #fff;border-radius:20px;padding:7px 20px;font-size:17px;font-weight:700;display:none;z-index:40;white-space:nowrap}
+#modal{position:absolute;inset:0;background:#2b6ea355;display:none;place-items:center;z-index:50}
+.card{width:360px;background:#fff6e8;border:3px solid #fff;border-radius:30px;padding:28px;text-align:center;box-shadow:0 18px 40px #2b6ea366;position:relative}
+.card h2{color:#8b6fe8;font-size:28px;margin-bottom:12px}
+.code{font-size:44px;font-weight:700;color:#f56fa1}
+.link{font-size:14px;word-break:break-all;margin:10px 0 16px}
+.card .act{display:block;width:100%;border-radius:24px;color:#fff;font-size:20px;font-weight:700;padding:13px;margin-top:10px}
+.teal{background:#1fbdb4}.pink{background:#f56fa1}
+#closeModal{position:absolute;top:-14px;right:-14px;width:42px;height:42px;border-radius:50%;border:3px solid #fff;background:#e63946;color:#fff;font-size:18px}
+</style></head><body>
+<div id="bg"></div>
+<div id="stage">
+  <img class="art" src="assets/header.webp" style="left:15px;top:18px;width:474px" alt="">
+  <button class="iconbtn" id="backBtn" style="left:38px;top:52px" aria-label="Back"></button>
+  <button class="iconbtn" id="micBtn" style="left:356px;top:52px" aria-pressed="false" aria-label="Mic"></button>
+  <button class="iconbtn" id="deafenBtn" style="left:414px;top:52px" aria-pressed="false" aria-label="Deafen"></button>
+  <img class="art" src="assets/pencil.webp" style="left:40px;top:112px;width:100px;z-index:3" alt="">
+  <img class="art" src="assets/brushchar.webp" style="left:372px;top:112px;width:96px;z-index:3" alt="">
+
+  <div class="panel" style="left:31px;top:205px;width:442px;height:455px"></div>
+  <img class="art" src="assets/settings-drip.webp" style="left:31px;top:200px;width:442px" alt="">
+  <div id="rows"></div>
+  <div class="menu" id="menu"></div>
+
+  <div class="panel" style="left:45px;top:675px;width:204px;height:265px"></div>
+  <img class="art" src="assets/players-head.webp" style="left:45px;top:671px;width:204px" alt="">
+  <div class="player" style="top:758px"><img src="assets/avatar-host.webp" alt=""><div class="pname">Bella</div></div>
+  <div class="player" style="top:842px"><img src="assets/avatar-you.webp" alt=""><div class="pname">Mohit</div><span class="you">You</span></div>
+
+  <div class="panel" style="left:256px;top:675px;width:204px;height:265px"></div>
+  <img class="art" src="assets/chat-head.webp" style="left:256px;top:671px;width:204px" alt="">
+  <div id="chatBox">
+    <div class="bubble" style="left:270px;top:758px;width:176px;height:50px"><img src="assets/bubble-lav.webp" alt=""><span>Bella: ready!</span></div>
+    <div class="bubble" style="left:270px;top:816px;width:120px;height:44px"><img src="assets/bubble-teal.webp" alt=""><span>Mohit: got it!</span></div>
+  </div>
+  <input id="chatInput" style="left:268px;top:882px;width:138px;height:42px" placeholder="Type a message...">
+  <button id="chatSend" style="left:412px;top:882px;width:42px;height:42px" aria-label="Send">&#10148;</button>
+
+  <button id="inviteBtn" style="left:270px;top:948px;width:184px;height:62px" aria-label="Invite"><img src="assets/invite.webp" alt=""></button>
+  <button id="startBtn" style="left:19px;top:1018px;width:466px;height:84px" aria-label="Start game"><img src="assets/start.webp" alt=""></button>
+  <div id="toast"></div>
+
+  <div id="modal"><div class="card">
+    <button id="closeModal" aria-label="Close">&#10005;</button>
+    <h2>Invite to this room</h2>
+    <div class="code">20924</div>
+    <div class="link">https://mohitpanjwani2003-star.github.io/draw-and-guess-game/?room=20924</div>
+    <button class="act teal" id="copyLink">Copy Link</button>
+    <button class="act pink" id="copyCode">Copy Code</button>
+  </div></div>
+</div>
+<script>
+"use strict";
+// Fixed canvas 504x1120, ek FIT scale. Stretch zero, kuch kata nahi.
+function fit(){
+  var vv=window.visualViewport;
+  var w=vv?vv.width:innerWidth,h=vv?vv.height:innerHeight;
+  var s=Math.min(w/504,h/1120);
+  document.getElementById('stage').style.transform='translate(-50%,-50%) scale('+s+')';
+}
+addEventListener('resize',fit);
+if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+fit();
+
+var toast=document.getElementById('toast'),toastT;
+function showToast(t){toast.textContent=t;toast.style.display='block';
+  clearTimeout(toastT);toastT=setTimeout(function(){toast.style.display='none'},1800);}
+
+// Sirf 5 settings (Mohit ki order). Label + value dono real button, dono tap = dropdown.
+var SETTINGS=[
+ {key:'players',label:'Players',top:278,plate:'plate-pink',opts:['2','3','4','5','6','8','10','12'],val:'2'},
+ {key:'drawTime',label:'Draw Time',top:350,plate:'plate-teal',opts:['15','30','60','80','90','120','180'],val:'80'},
+ {key:'rounds',label:'Rounds',top:422,plate:'plate-pink',opts:['1','2','3','4','5'],val:'3'},
+ {key:'mode',label:'Game Mode',top:494,plate:'plate-purple',opts:['Easy','Medium','Hard'],val:'Medium'},
+ {key:'hints',label:'Hints',top:566,plate:'plate-teal',opts:['0','1','2','3','4','5'],val:'5'}];
+var rows=document.getElementById('rows'),menu=document.getElementById('menu'),openKey=null;
+SETTINGS.forEach(function(s){
+  var r=document.createElement('div');r.className='row';r.style.top=s.top+'px';
+  var l=document.createElement('button');l.className='label';l.id='label-'+s.key;
+  l.innerHTML='<img src="assets/label-plate.webp" alt=""><span>'+s.label+'</span>';
+  var v=document.createElement('button');v.className='value';v.id='val-'+s.key;
+  v.innerHTML='<img src="assets/'+s.plate+'.webp" alt=""><span>'+s.val+'</span>';
+  l.onclick=function(){openMenu(s)};v.onclick=function(){openMenu(s)};
+  r.appendChild(l);r.appendChild(v);rows.appendChild(r);
+});
+function openMenu(s){
+  if(openKey===s.key){menu.style.display='none';openKey=null;return;}
+  openKey=s.key;menu.innerHTML='';
+  s.opts.forEach(function(o){
+    var b=document.createElement('button');b.textContent=o;
+    if(o===s.val)b.className='sel';
+    b.onclick=function(){s.val=o;
+      document.querySelector('#val-'+s.key+' span').textContent=o;
+      menu.style.display='none';openKey=null;showToast(s.label+': '+o);};
+    menu.appendChild(b);
+  });
+  menu.style.left='280px';menu.style.top=(s.top+58)+'px';menu.style.display='block';
+}
+document.getElementById('stage').addEventListener('click',function(e){
+  if(!menu.contains(e.target)&&!e.target.closest('.row')){menu.style.display='none';openKey=null;}
+});
+
+function toggle(id,on,off){var b=document.getElementById(id);b.onclick=function(){
+  var p=b.getAttribute('aria-pressed')==='true';
+  b.setAttribute('aria-pressed',String(!p));showToast(!p?on:off);};}
+toggle('micBtn','Mic on','Mic off');
+toggle('deafenBtn','Deafen on','Deafen off');
+document.getElementById('backBtn').onclick=function(){showToast('Back (pilot)');};
+
+var input=document.getElementById('chatInput'),chatBox=document.getElementById('chatBox');
+function send(){var t=input.value.trim();if(!t)return;
+  var d=document.createElement('div');d.className='bubble';
+  d.style.cssText='left:270px;top:816px;width:176px;height:44px';
+  d.innerHTML='<img src="assets/bubble-teal.webp" alt=""><span></span>';
+  d.querySelector('span').textContent='Mohit: '+t;
+  chatBox.appendChild(d);input.value='';}
+document.getElementById('chatSend').onclick=send;
+input.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+
+var modal=document.getElementById('modal');
+document.getElementById('inviteBtn').onclick=function(){modal.style.display='grid';};
+document.getElementById('closeModal').onclick=function(){modal.style.display='none';};
+modal.addEventListener('click',function(e){if(e.target===modal)modal.style.display='none';});
+function copy(text,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(function(){showToast(msg);},
+      function(){showToast(msg);});
+  else showToast(msg);}
+document.getElementById('copyLink').onclick=function(){
+  copy('https://mohitpanjwani2003-star.github.io/draw-and-guess-game/?room=20924','Link copied');};
+document.getElementById('copyCode').onclick=function(){copy('20924','Code copied');};
+document.getElementById('startBtn').onclick=function(){showToast('Need 2+ players');};
+</script></body></html>
