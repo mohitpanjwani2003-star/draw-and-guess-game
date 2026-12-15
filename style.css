@@ -16216,3 +16216,46 @@ border-top:14px solid #ff5f9e!important;border-radius:24px!important;color:#3a2a
 html body .invite-card .modal-x,html body .pause-card .wood-x{
 background:linear-gradient(180deg,#ff7ab0,#e91e63)!important;background-image:linear-gradient(180deg,#ff7ab0,#e91e63)!important;
 border:3px solid #fff!important;border-radius:50%!important;color:#fff!important}
+/* BUILD 872 Lobby+Drawing ANDAR PHOTO: approved preview se asli photo
+   assets (drip strips, cream panel, splash, rainbow frame, characters,
+   floating-islands background) — sirf CSS rang nahi. Real controls
+   photo ke upar, duplicate baked text nahi, layout/logic same. */
+html body #screen-game{position:relative!important;
+background-image:url(assets/bg-islands-wide.webp)!important;background-size:cover!important;
+background-position:center!important;background-repeat:no-repeat!important;border-radius:28px!important}
+@media (max-aspect-ratio:3/4){html body #screen-game{background-image:url(assets/bg-islands-tall.webp)!important}}
+@media (min-aspect-ratio:3/4) and (max-aspect-ratio:4/3){html body #screen-game{background-image:url(assets/bg-islands-tablet.webp)!important}}
+html body #screen-game::before,html body #screen-game::after{content:"";position:absolute;z-index:6;pointer-events:none;
+background-repeat:no-repeat;background-size:contain;background-position:bottom center;filter:drop-shadow(0 6px 8px rgba(40,20,80,.35))}
+html body #screen-game::before{left:2px;top:64px;width:74px;height:102px;background-image:url(assets/paint872-char-tube.webp)}
+html body #screen-game::after{right:2px;top:64px;width:64px;height:88px;background-image:url(assets/paint872-char-brush.webp)}
+@media (max-width:760px){html body #screen-game::before,html body #screen-game::after{display:none!important}}
+html body #screen-game .game-top{
+background-image:url(assets/paint872-drip-pink.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
+background-size:auto 34px,auto!important;border-top:none!important;padding-top:40px!important}
+html body #screen-game .players-panel{
+background-image:url(assets/paint872-drip-teal.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
+background-size:auto 38px,auto!important;border-top:none!important;padding-top:46px!important}
+html body #screen-game .chat-panel{
+background-image:url(assets/paint872-drip-chat.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
+background-size:auto 38px,auto!important;border-top:none!important;padding-top:46px!important}
+html body #screen-game .canvas-panel{
+background-image:url(assets/paint872-rainbow-top.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
+background-size:auto 40px,auto!important;border-top:none!important;padding-top:48px!important}
+html body #screen-game .lobby-panel{
+background-image:url(assets/paint872-drip-purple.webp),url(assets/paint872-cream.webp)!important;
+background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
+background-size:auto 36px,auto!important;border-top:none!important;padding-top:44px!important}
+html body #screen-game #startGameBtn{
+background-image:url(assets/paint872-splash-pink.webp),linear-gradient(180deg,#ff7ab0,#e91e63)!important;
+background-repeat:no-repeat!important;background-position:left center,center!important;background-size:auto 100%,cover!important}
+html body #screen-game #copyInviteBtn,html body #screen-game #copyRoomLinkBtn{
+background-image:url(assets/paint872-splash-teal.webp),linear-gradient(180deg,#2dd4bf,#0d9488)!important;
+background-repeat:no-repeat!important;background-position:left center,center!important;background-size:auto 100%,cover!important}
+html body #screen-game .canvas-wrap{
+background-image:url(assets/paint872-rainbow-top.webp)!important;background-repeat:repeat-x!important;
+background-position:top center!important;background-size:auto 30px!important;padding-top:34px!important}
