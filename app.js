@@ -712,7 +712,7 @@ function showScreen(name,push){
   if(name==='game')try{stopMusic()}catch(e){} /* BUILD 378 music game me 400ms bleed band, turant off */
 }
 function closeGlassSelects(){document.querySelectorAll('.glass-select.open').forEach(wrap=>{wrap.classList.remove('open','open-up');const m=wrap.querySelector('.glass-select-menu')||document.querySelector('body>.glass-select-menu');if(m){m.hidden=true;if(m.parentNode!==wrap)wrap.appendChild(m)}const b=wrap.querySelector('.glass-select-btn');if(b)b.setAttribute('aria-expanded','false')})} /* BUILD711 dropdown Menu/profile/invite modal ke upar open na rahe (ek khule to dusra band) */
-$('backBtn').onclick=()=>{if(inRoom&&currentScreen==='game'){quickPlayJoining=false;quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false);return} /* BUILD606 Back hi Leave hai: game/lobby se wahi leave flow (host transfer/score/secret clear leaveRoom me) */ if(inRoom){showScreen('game',false);return} let prev=screenStack.pop();if(prev==='game'&&!inRoom)prev='home';showScreen(prev||'home',false)};
+$('backBtn').onclick=()=>{if(inRoom&&currentScreen==='game'){quickPlayJoining=false;quickPlayQueue=[];try{leaveRoom()}catch(e){}screenStack=[];showScreen('home',false);return} /* BUILD889 back ek click home pakka */ /* BUILD606 Back hi Leave hai: game/lobby se wahi leave flow (host transfer/score/secret clear leaveRoom me) */ if(inRoom){showScreen('game',false);return} let prev=screenStack.pop();if(prev==='game'&&!inRoom)prev='home';showScreen(prev||'home',false)};
 $('menuBtn').onclick=e=>{e.stopPropagation();setTimeout(()=>$('menuBtn').setAttribute('aria-expanded',String(inRoom?!$('pauseModal').classList.contains('hidden'):!$('menuDrawer').classList.contains('hidden'))),0); /* BUILD 311 */
   if(inRoom){closeGlassSelects();$('inviteModal').classList.add('hidden');$('profileModal').classList.add('hidden');$('pauseModal').classList.remove('hidden');$('menuDrawer').classList.add('hidden')} /* BUILD678 ek khule to dusra band: Menu pause ke saath invite/profile stacked nahi */
   else{try{closeHomePopups()}catch(e){} $('menuDrawer').classList.toggle('hidden')}}; /* BUILD611 ek khule to dusra band: Menu ke saath home popup open nahi rahega */
@@ -929,16 +929,17 @@ function setConnStatus(text){
 /* Room invite is link-only. Friend requests, friend presence and
    recently-played invites were removed in BUILD 20261210-86. */
 function openInviteModal(){
-  if(!inRoom||!roomCode||!roomConfirmed){toast('Wait for the room to connect first');return} /* BUILD 406 unconfirmed room ka invite band */
+  if(!roomCode){toast('Wait for the room to connect first');return} /* BUILD889 roomConfirmed guard modal rok raha tha, toast game me hidden tha isliye click dead lagta tha — code hai to modal khulega */
   closeGlassSelects(); /* BUILD711 */
   $('inviteRoomCode').textContent=roomCode||'';
+  {const _ml=$('inviteModalLink');if(_ml)_ml.value=roomLink()}
   $('pauseModal').classList.add('hidden');$('profileModal').classList.add('hidden'); /* BUILD678 ek khule to dusra band */
   $('inviteModal').classList.remove('hidden');
 }
 /* BUILD606 upar wala duplicate Invite hata diya — ek hi invite: game-top/lobby Copy link */
 $('inviteClose').onclick=()=>$('inviteModal').classList.add('hidden');
 $('inviteModal').addEventListener('click',e=>{if(e.target===$('inviteModal'))$('inviteModal').classList.add('hidden')});
-$('inviteCopyLinkBtn').onclick=()=>copyText(roomLink(),'Invite link copied!');
+$('inviteCopyLinkBtn').onclick=async e=>{const b=e.currentTarget,_t=b.textContent;if(await copyText(roomLink(),'Invite link copied!')){b.textContent='✓ Copied!';setTimeout(()=>b.textContent=_t,1600)}}; /* BUILD889 copy confirmation button par bhi */
 
 /* ---------- game state / networking ---------- */
 let peer=null,hostConn=null,guestConns={}; // host: peerId->conn
@@ -2404,7 +2405,7 @@ $('copyRoomLinkBtn').onclick=()=>openInviteModal(); /* BUILD663 game andar link 
 $('copyInviteBtn').onclick=()=>openInviteModal(); /* BUILD663 Invite click = code + Copy link dikhe */
 $('inviteCodeBtn').onclick=()=>{if(roomCode)copyText(roomCode,'Room code copied!')}; /* BUILD642 code chip click = code copy, code hamesha saaf dikhe */
 $('inviteLinkInput').addEventListener('click',e=>{try{e.target.select();e.target.setSelectionRange(0,e.target.value.length)}catch(_){}openInviteModal()}); /* BUILD650 Mohit: invite link click par invite open ho, code dikhe + copy */
-{const _icc=$('inviteCopyCodeBtn');if(_icc)_icc.onclick=()=>{if(roomCode)copyText(roomCode,'Room code copied!')}}
+{const _icc=$('inviteCopyCodeBtn');if(_icc)_icc.onclick=async()=>{const _t=_icc.textContent;if(roomCode&&await copyText(roomCode,'Room code copied!')){_icc.textContent='✓ Copied!';setTimeout(()=>_icc.textContent=_t,1600)}}} /* BUILD889 */
 
 /* ---------- host authoritative logic ---------- */
 function hostOnConnection(conn){

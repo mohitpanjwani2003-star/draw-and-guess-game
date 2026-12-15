@@ -16795,3 +16795,61 @@ html body.in-lobby #screen-game #hostSettings .glass-select-btn::after{position:
 @media (max-aspect-ratio:3/4){
  html body.in-lobby #screen-game #copyInviteBtn{left:52%!important;top:80%!important;width:37%!important;height:6.5%!important}
 }
+
+/* BUILD889 Invite modal/back/mic/copy/phone photo.
+   Root causes: (1) openInviteModal roomConfirmed guard + toast
+   game me display:none = Invite click dead. (2) phone lobby par
+   PC photo jeet rahi thi (baad wali PC rule, media specificity
+   nahi badhata) isliye phone layout ulta-seedha tha. (3) mic/
+   deafen invisible hotspot, koi feedback nahi. */
+/* toast game me wapas dikhe (copy/mic confirmation) */
+html body.in-game-screen #toast:not(.hidden){display:block!important;visibility:visible!important;opacity:1!important;z-index:300!important;bottom:14dvh!important;pointer-events:none!important}
+/* invite modal: code bada saaf + link dikhe + copy button */
+html body #inviteModal{z-index:250!important}
+html body #inviteModal .invite-card{background:linear-gradient(180deg,#fffdf6,#ffeecb)!important;background-image:none!important;color:#2b1d3d!important;border:3px solid #f2d8a7!important;border-radius:24px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #inviteModal h3{color:#2b1d3d!important}
+html body #inviteModal .sub{color:#7a5a2e!important;font-weight:800!important;text-align:center!important}
+html body #inviteModal .invite-code-big{font-size:44px!important;font-weight:900!important;letter-spacing:.18em!important;text-align:center!important;color:#e11d63!important;line-height:1.1!important}
+html body #inviteModal #inviteModalLink{width:100%!important;box-sizing:border-box!important;background:#fff!important;border:2px solid #f2d8a7!important;border-radius:999px!important;color:#2b1d3d!important;padding:.7em 1em!important;font-weight:700!important;text-align:center!important}
+html body #inviteModal .big-btn{background:linear-gradient(180deg,#fb5e96,#e11d63)!important;background-image:none!important;border:3px solid #fff!important;color:#fff!important;border-radius:999px!important;font-weight:900!important;box-shadow:0 4px 0 rgba(160,10,70,.5)!important}
+/* back/mic/deafen: fixed pakka, sabse upar, click mile */
+html body.in-game-screen .topnav #backBtn,html body.in-game-screen .topnav #micBtn,html body.in-game-screen .topnav #deafenBtn{position:fixed!important;z-index:120!important;pointer-events:auto!important;cursor:pointer!important;border-radius:50%!important}
+/* mic feedback: ON = hara ring+glow, deafen ON = laal ring; press par scale */
+html body.in-game-screen .topnav #micBtn.on{box-shadow:0 0 0 3px #22c55e,0 0 18px 4px rgba(34,197,94,.75)!important}
+html body.in-game-screen .topnav #deafenBtn.on{box-shadow:0 0 0 3px #ef4444,0 0 18px 4px rgba(239,68,68,.75)!important}
+html body.in-game-screen .topnav #backBtn:active,html body.in-game-screen .topnav #micBtn:active,html body.in-game-screen .topnav #deafenBtn:active{transform:scale(.92)!important}
+/* PC lobby back photo icon exact (pehle aadha bahar tha) */
+html body.in-lobby .topnav #backBtn{left:10.2%!important;top:4.5%!important;width:5.6vw!important;height:10dvh!important}
+/* drawing Invite photo wala working (880 ne band kar diya tha) */
+html body.in-game-screen:not(.in-lobby) #screen-game #copyRoomLinkBtn{display:block!important;position:absolute!important;z-index:30!important;left:81%!important;top:2.5%!important;width:12.5%!important;height:8%!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;pointer-events:auto!important;cursor:pointer!important;padding:0!important}
+html body.in-game-screen:not(.in-lobby) #screen-game #copyRoomLinkBtn .btn-label{display:none!important}
+@media (max-aspect-ratio:3/4){
+ /* PHONE PHOTO WAHI jo banaya tha: lobby+drawing phone photo pakka,
+    PC photo phone par kabhi nahi */
+ html body.in-game-screen.in-lobby #screen-game{background-image:url(assets/photo877-lobby-phone.webp)!important;background-size:100% 100%!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game{background-image:url(assets/photo886-drawing-phone.webp)!important;background-size:100% 100%!important}
+ html body.in-game-screen{background-image:none!important}
+ /* lobby phone controls photo hisaab */
+ html body.in-lobby .topnav #backBtn{left:8.5%!important;top:5.5%!important;width:11%!important;height:4.6dvh!important}
+ html body.in-lobby .topnav #micBtn{left:69.5%!important;top:5.5%!important;width:10%!important;height:4.6dvh!important}
+ html body.in-lobby .topnav #deafenBtn{left:80%!important;top:5.5%!important;width:10%!important;height:4.6dvh!important}
+ html body.in-lobby #screen-game #hostSettings{left:11%!important;top:19.5%!important;width:78%!important;height:39%!important}
+ html body.in-lobby #screen-game #playersList{left:9.5%!important;top:66.5%!important;width:38%!important;height:19%!important}
+ html body.in-lobby #screen-game #chatBox{left:53%!important;top:66.5%!important;width:37%!important;height:7.5%!important}
+ html body.in-lobby #screen-game #guessInput{left:53%!important;top:75%!important;width:28%!important;height:4.8%!important}
+ html body.in-lobby #screen-game .guess-form button[type="submit"]{left:82.5%!important;top:74.8%!important;width:8.5%!important;height:5.2%!important}
+ html body.in-lobby #screen-game #copyInviteBtn{left:52%!important;top:80.8%!important;width:37%!important;height:5.4%!important}
+ html body.in-lobby #screen-game #startGameBtn{left:4%!important;top:87.3%!important;width:92%!important;height:9%!important}
+ /* drawing phone controls photo hisaab */
+ html body.in-game-screen:not(.in-lobby) .topnav #backBtn{left:7.5%!important;top:5.3%!important;width:10.5%!important;height:4.6dvh!important}
+ html body.in-game-screen:not(.in-lobby) .topnav #micBtn{left:59.5%!important;top:5.5%!important;width:7%!important;height:4.2dvh!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{left:66.5%!important;top:5.5%!important;width:7%!important;height:4.2dvh!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game #copyRoomLinkBtn{left:75%!important;top:5.5%!important;width:16%!important;height:4.4%!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game .timer-box{left:29.5%!important;top:6%!important;width:26.5%!important;height:3.2%!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game #canvasWrap{left:11.5%!important;top:27.5%!important;width:77%!important;height:26.5%!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game #toolbar{left:9%!important;top:55.5%!important;width:82%!important;height:15%!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game #playersList{left:9%!important;top:75%!important;width:38%!important;height:12.5%!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game #chatBox{left:53%!important;top:75%!important;width:38%!important;height:12.5%!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game #guessInput{left:17%!important;top:90.8%!important;width:37%!important;height:3.6%!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game .guess-form button[type="submit"]{left:56.5%!important;top:90.3%!important;width:28%!important;height:5%!important}
+}
