@@ -1,15 +1,24 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lobby Pilot v4 (preview only, not live)</title>
+<title>Lobby Pilot v5 (preview only, not live)</title>
 <style>
 @font-face{font-family:Fredoka;src:url(fonts/Fredoka.ttf);font-weight:300 700}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Fredoka,system-ui,sans-serif}
-html,body{height:100%;overflow:hidden;background:#8fd0f5}
+html,body{height:100%;overflow:hidden;
+  background:linear-gradient(#5cade7,#a2dbf4 45%,#8ec0e0 75%,#557cb4)}
 /* Stage = master pixels 1008x2240, ek FIT scale, stretch kabhi nahi.
    Purani style.css load hi nahi hoti. Har slice apni asli master jagah par.
-   Stage ke bahar (alag aspect) scenery cover layer hai, stage kata nahi. */
-#bgcover{position:absolute;inset:0;background:url(../../assets/bg-islands-tall.webp) center/cover no-repeat}
+   Stage ke bahar (alag aspect) master-sky rang se match scenery cover hai;
+   bg-master ke kinare feather hain taaki vertical seam/pale strip na dikhe. */
+#bgcover{position:absolute;inset:0;
+  background:url(../../assets/bg-islands-tall.webp) center/cover no-repeat}
+@media (orientation:landscape){
+  #bgcover{background-image:url(../../assets/bg-islands-wide.webp)}}
+#bgmaster{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 46px,
+  #000 calc(100% - 46px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 46px,
+  #000 calc(100% - 46px),transparent 100%)}
 #stage{position:absolute;left:50%;top:50%;width:1008px;height:2240px;transform-origin:center}
 #stage img{user-select:none;-webkit-user-drag:none;display:block;width:100%;height:100%}
 .art{position:absolute;pointer-events:none}
@@ -19,8 +28,17 @@ button:focus-visible,input:focus-visible{outline:5px solid #8b6fe8;outline-offse
   font-size:46px;font-weight:700;text-shadow:0 3px 0 #0003;pointer-events:none}
 .pname{position:absolute;font-size:42px;font-weight:700;color:#26324a;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;max-width:215px}
-.bubble span{position:absolute;inset:0;display:flex;align-items:center;padding:0 30px;
-  font-size:31px;font-weight:600;color:#26324a;white-space:nowrap;overflow:hidden}
+/* Chat flow layout: naya message neeche, bubble text ke hisaab se bada,
+   panel ke andar scroll — overlap kabhi nahi. */
+#chatBox{position:absolute;left:532px;top:1484px;width:392px;height:192px;
+  overflow-y:auto;display:flex;flex-direction:column;gap:14px;
+  padding:4px 6px;scrollbar-width:none}
+#chatBox::-webkit-scrollbar{display:none}
+.bubble{flex:0 0 auto;width:fit-content;max-width:352px;min-height:74px;
+  display:flex;align-items:center;padding:14px 28px;border-radius:30px;
+  font-size:30px;line-height:1.18;font-weight:600;color:#26324a;
+  white-space:normal;overflow-wrap:anywhere;background:#b4a5c4}
+.bubble.me{background:#5d8fa8;color:#fff}
 #chatInput{position:absolute;border:0;background:transparent;padding:0 8px 0 34px;
   font-size:30px;font-weight:600;color:#26324a;outline:none}
 #chatInput::placeholder{color:#9a8f7d}
@@ -32,7 +50,8 @@ button:focus-visible,input:focus-visible{outline:5px solid #8b6fe8;outline-offse
 #toast{position:absolute;left:50%;top:280px;transform:translateX(-50%);background:#f56fa1;
   color:#fff;border:4px solid #fff;border-radius:36px;padding:13px 38px;font-size:33px;
   font-weight:700;display:none;z-index:40;white-space:nowrap}
-#modal{position:absolute;inset:0;background:#2b6ea355;display:none;place-items:center;z-index:50}
+#modal{position:absolute;inset:0;background:rgba(38,50,74,.48);display:none;
+  place-items:center;z-index:50;box-shadow:0 0 0 9999px rgba(38,50,74,.48)}
 .card{width:680px;background:#fff6e8;border:5px solid #fff;border-radius:54px;padding:52px;
   text-align:center;box-shadow:0 32px 72px #2b6ea366;position:relative}
 .card h2{color:#8b6fe8;font-size:52px;margin-bottom:22px}
@@ -46,7 +65,7 @@ button:focus-visible,input:focus-visible{outline:5px solid #8b6fe8;outline-offse
 </style></head><body>
 <div id="bgcover"></div>
 <div id="stage">
-  <img class="art" src="assets/bg-master.webp" style="left:0;top:0" alt="">
+  <img class="art" id="bgmaster" src="assets/bg-master.webp" style="left:0;top:0" alt="">
   <img class="art" src="assets/header.webp" style="left:50px;top:50px;width:905px;height:200px" alt="">
   <button id="backBtn" style="left:88px;top:102px;width:104px;height:110px" aria-label="Back"><img src="assets/btn-back.webp" alt=""></button>
   <button id="micBtn" style="left:722px;top:102px;width:104px;height:110px" aria-pressed="false" aria-label="Mic"><img src="assets/btn-mic.webp" alt=""></button>
@@ -62,8 +81,8 @@ button:focus-visible,input:focus-visible{outline:5px solid #8b6fe8;outline-offse
 
   <img class="art" src="assets/chat-panel.webp" style="left:502px;top:1338px;width:450px;height:474px" alt="">
   <div id="chatBox">
-    <div class="bubble" style="position:absolute;left:541px;top:1493px;width:338px;height:80px"><span style="padding:0 34px">Bella: ready!</span></div>
-    <div class="bubble" style="position:absolute;left:540px;top:1593px;width:171px;height:78px"><span style="padding:0 30px;font-size:27px">got it!</span></div>
+    <div class="bubble">Bella: ready!</div>
+    <div class="bubble me">got it!</div>
   </div>
   <input id="chatInput" style="left:535px;top:1688px;width:272px;height:92px" placeholder="Type a message...">
   <button id="chatSend" style="left:812px;top:1688px;width:86px;height:94px" aria-label="Send"><img src="assets/btn-send.webp" alt=""></button>
@@ -103,22 +122,28 @@ function showToast(t){toast.textContent=t;toast.style.display='block';
 
 // Sirf 5 settings, master uneven positions (gap master jaisa hi).
 // Label = master label plate slice real button me, value = blank plate + real text.
+// file = asset ka asal naam (sab lowercase). Pehle key 'drawTime' se
+// 'label-drawTime.webp' banta tha, file 'label-drawtime.webp' hai —
+// case-sensitive server par wahi 2 broken image the.
 var SETTINGS=[
- {key:'players',label:'Players',ly:560,vy:547,opts:['2','3','4','5','6','8','10','12'],val:'2'},
- {key:'drawTime',label:'Draw Time',ly:679,vy:666,opts:['15','30','60','80','90','120','180'],val:'80'},
- {key:'rounds',label:'Rounds',ly:873,vy:861,opts:['1','2','3','4','5'],val:'3'},
- {key:'mode',label:'Game Mode',ly:983,vy:969,opts:['Easy','Medium','Hard'],val:'Medium'},
- {key:'hints',label:'Hints',ly:1192,vy:1179,opts:['0','1','2','3','4','5'],val:'5'}];
+ {key:'players',file:'players',label:'Players',ly:560,vy:547,opts:['2','3','4','5','6','8','10','12'],val:'2'},
+ {key:'drawTime',file:'drawtime',label:'Draw Time',ly:679,vy:666,opts:['15','30','60','80','90','120','180'],val:'80'},
+ {key:'rounds',file:'rounds',label:'Rounds',ly:873,vy:861,opts:['1','2','3','4','5'],val:'3'},
+ {key:'mode',file:'mode',label:'Game Mode',ly:983,vy:969,opts:['Easy','Medium','Hard'],val:'Medium'},
+ {key:'hints',file:'hints',label:'Hints',ly:1192,vy:1179,opts:['0','1','2','3','4','5'],val:'5'}];
+if(typeof Image!=='undefined')SETTINGS.forEach(function(s){
+  ['label-','value-'].forEach(function(p){
+    var im=new Image();im.src='assets/'+p+s.file+'.webp';});});
 var rows=document.getElementById('rows'),menu=document.getElementById('menu'),openKey=null;
 SETTINGS.forEach(function(s){
   var l=document.createElement('button');l.id='label-'+s.key;l.className='label';
   l.setAttribute('aria-label',s.label);
   l.style.cssText='left:140px;top:'+s.ly+'px;width:337px;height:95px';
-  l.innerHTML='<img src="assets/label-'+s.key+'.webp" alt="">';
+  l.innerHTML='<img src="assets/label-'+s.file+'.webp" alt="">';
   var v=document.createElement('button');v.id='val-'+s.key;v.className='value';
   v.setAttribute('aria-label',s.label+' value');
   v.style.cssText='left:572px;top:'+s.vy+'px;width:298px;height:'+(s.key==='mode'?108:110)+'px';
-  v.innerHTML='<img src="assets/value-'+s.key+'.webp" alt=""><span>'+s.val+'</span>';
+  v.innerHTML='<img src="assets/value-'+s.file+'.webp" alt=""><span>'+s.val+'</span>';
   l.onclick=function(){openMenu(s)};v.onclick=function(){openMenu(s)};
   rows.appendChild(l);rows.appendChild(v);
 });
@@ -129,7 +154,14 @@ function openMenu(s){
     var b=document.createElement('button');b.textContent=o;
     if(o===s.val)b.className='sel';
     b.onclick=function(){s.val=o;
-      document.querySelector('#val-'+s.key+' span').textContent=o;
+      var span=document.querySelector('#val-'+s.key+' span');
+      span.textContent=o;
+      // Repaint guard: select ke baad pill kuch der blank dikha tha —
+      // apni layer par rakho aur agle frame me dobara paint pakka karo.
+      span.style.transform='translateZ(0)';
+      if(typeof requestAnimationFrame!=='undefined')
+        requestAnimationFrame(function(){span.style.opacity='0.999';
+          requestAnimationFrame(function(){span.style.opacity='';});});
       menu.style.display='none';openKey=null;showToast(s.label+': '+o);};
     menu.appendChild(b);
   });
@@ -150,11 +182,10 @@ document.getElementById('backBtn').onclick=function(){showToast('Back (pilot)');
 
 var input=document.getElementById('chatInput'),chatBox=document.getElementById('chatBox');
 function send(){var t=input.value.trim();if(!t)return;
-  var d=document.createElement('div');d.className='bubble';
-  d.style.cssText='position:absolute;left:540px;top:1593px;width:338px;height:78px';
-  d.innerHTML='<span></span>';
-  d.querySelector('span').textContent='Mohit: '+t;
-  chatBox.appendChild(d);input.value='';}
+  var d=document.createElement('div');d.className='bubble me';
+  d.textContent='Mohit: '+t;
+  chatBox.appendChild(d);input.value='';
+  chatBox.scrollTop=chatBox.scrollHeight;}
 document.getElementById('chatSend').onclick=send;
 input.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
 
@@ -170,5 +201,8 @@ function copy(text,msg){
 document.getElementById('copyLink').onclick=function(){
   copy('https://mohitpanjwani2003-star.github.io/draw-and-guess-game/?room=20924','Link copied');};
 document.getElementById('copyCode').onclick=function(){copy('20924','Code copied');};
-document.getElementById('startBtn').onclick=function(){showToast('Need 2+ players');};
+// Test data ke asal player — naam panel me dikh rahe 2 player hi count hain.
+var PLAYERS=['Bella','Mohit'];
+document.getElementById('startBtn').onclick=function(){
+  showToast(PLAYERS.length>=2?'Starting game (pilot)':'Need 2+ players');};
 </script></body></html>

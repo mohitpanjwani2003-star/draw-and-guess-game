@@ -38,8 +38,11 @@ for (val, vy) in [("2", 547), ("80", 666), ("3", 861), ("Medium", 969), ("5", 11
            anchor="mm", stroke_width=1, stroke_fill=(0, 0, 0))
 d.text((252, 1573), "Bella", font=font(42), fill=(38, 50, 74), anchor="lm")
 d.text((252, 1747), "Mohit", font=font(42), fill=(38, 50, 74), anchor="lm")
-d.text((575, 1533), "Bella: ready!", font=font(31, 600), fill=(38, 50, 74), anchor="lm")
-d.text((570, 1632), "got it!", font=font(27, 600), fill=(38, 50, 74), anchor="lm")
+# flow bubble jaisa: pehla lavender, dusra neela (chatBox 532,1484 se)
+d.rounded_rectangle([538, 1488, 876, 1562], radius=30, fill=(180, 165, 196))
+d.text((566, 1525), "Bella: ready!", font=font(30, 600), fill=(38, 50, 74), anchor="lm")
+d.rounded_rectangle([538, 1576, 712, 1650], radius=30, fill=(93, 143, 168))
+d.text((566, 1613), "got it!", font=font(30, 600), fill=(255, 255, 255), anchor="lm")
 d.text((569, 1734), "Type a message...", font=font(30, 600), fill=(154, 143, 125), anchor="lm")
 
 img.save(os.path.join(HERE, "pilot-render.jpg"), quality=90)

@@ -54,12 +54,32 @@ for(const k of ['players','drawTime','rounds','mode','hints']){
   $('label-'+k).click();check(k+' dobara tap = band',byId.menu.style.display==='none');
 }
 byId.chatInput.value='hello';$('chatSend').click();
-check('Chat send = bubble aaya + input khali',
-  byId.chatBox.children.length===1&&byId.chatInput.value==='');
+check('Chat send = flow bubble neeche aaya + input khali',
+  byId.chatBox.children.length===1&&byId.chatInput.value===''&&
+  byId.chatBox.children[0].className==='bubble me'&&
+  byId.chatBox.children[0].textContent==='Mohit: hello');
+byId.chatInput.value='dusra message';$('chatSend').click();
+check('Chat dusra send = dusra bubble, overlap nahi',
+  byId.chatBox.children.length===2&&
+  byId.chatBox.children[1].textContent==='Mohit: dusra message');
 $('inviteBtn').click();check('Invite = modal khula',byId.modal.style.display==='grid');
 $('copyCode').click();check('Copy Code = clipboard 20924',global._copied==='20924');
 $('copyLink').click();check('Copy Link = clipboard room link',/room=20924/.test(global._copied));
 $('closeModal').click();check('Modal X = band',byId.modal.style.display==='none');
-$('startBtn').click();check('START = Need 2+ players',byId.toast.textContent==='Need 2+ players');
+$('startBtn').click();check('START 2 player par = Starting state',
+  byId.toast.textContent==='Starting game (pilot)');
+// Har img src (HTML + JS settings file naam) asal file hai, case-sensitive.
+const srcs=[...html.matchAll(/src="(assets\/[a-z0-9.-]+)"/g)].map(m=>m[1]);
+srcs.push(...[...html.matchAll(/url\((\.\.\/\.\.\/assets\/[a-z0-9.-]+)\)/g)].map(m=>m[1]));
+const files=[...html.matchAll(/file:'([a-z]+)'/g)].map(m=>m[1]);
+files.forEach(f=>{srcs.push('assets/label-'+f+'.webp','assets/value-'+f+'.webp');});
+const missing=srcs.filter(s=>!fs.existsSync(__dirname+'/'+s));
+check('Missing image zero ('+srcs.length+' src check)',missing.length===0);
+if(missing.length)console.log('  missing:',missing.join(', '));
+check('Modal dim + stage bahar bhi dim',
+  /#modal\{[^}]*rgba\(38,50,74,\.48\)[^}]*box-shadow:0 0 0 9999px/.test(html));
+check('Side seam feather + wide scenery cover',
+  html.includes('mask-image:linear-gradient(90deg,transparent')&&
+  html.includes('bg-islands-wide.webp'));
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail?1:0);

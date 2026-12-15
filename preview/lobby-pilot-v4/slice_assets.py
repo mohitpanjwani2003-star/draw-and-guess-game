@@ -5,7 +5,7 @@ Background layer master wala hi hai (component rects ke neeche flat fill,
 jo kabhi dikhta nahi kyunki slice opaque hai; gaps me master scenery exact).
 Dynamic text (value/naam/chat) kisi slice me baked nahi — master plates
 pehle se blank hain, text real HTML/PIL se aata hai."""
-import json, os
+import colorsys, json, os
 from PIL import Image, ImageDraw
 
 SRC = os.path.expanduser("~/workspace/lobby-pilot-v2/master-blank-clean.png")
@@ -50,9 +50,39 @@ for name in BG_HIDE:
     x0,y0,x1,y1=CROPS[name]; d.rectangle([x0,y0,x1-1,y1-1], fill=(141,208,245))
 bg.save(os.path.join(OUT, "bg-master.webp"), lossless=True)
 
+def fix_chat_panel(img):
+    """V5: chat header aadha pink aadha teal tha — pink drip/icon/text ko
+    Players header jaisa solid teal karo (hue ghumao, roshni wahi).
+    Baked bubble blank karo taaki flow-layout bubble ke peeche purana
+    bubble na dikhe; panel cream se bharo."""
+    img = img.convert("RGB")
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b = [c / 255 for c in px[x, y]]
+            h, s, v = colorsys.rgb_to_hsv(r, g, b)
+            if s > 0.18 and (h > 0.86 or h < 0.06):  # pink/red parivar
+                r2, g2, b2 = colorsys.hsv_to_rgb(0.492, s, v)  # teal ~177deg
+                px[x, y] = tuple(round(c * 255) for c in (r2, g2, b2))
+    # bubble1 rel (39,155)-(377,235), bubble2 rel (38,255)-(209,333).
+    # Flat cream se kinara dikhta tha — har row me panel ke asal left/right
+    # cream rang ke beech gradient bharo, seam gayab.
+    for (x0, y0, x1, y1) in [(26, 150, 390, 246), (26, 244, 222, 344)]:
+        for y in range(y0, y1):
+            left = px[18, y]
+            right = px[428, y]
+            for x in range(x0, x1):
+                t = (x - x0) / max(1, x1 - x0)
+                px[x, y] = tuple(round(left[i] + (right[i] - left[i]) * t)
+                                 for i in range(3))
+    return img
+
 coord = {}
 for name, box in CROPS.items():
-    master.crop(box).save(os.path.join(OUT, name + ".webp"), lossless=True)
+    crop = master.crop(box)
+    if name == "chat-panel":
+        crop = fix_chat_panel(crop)
+    crop.save(os.path.join(OUT, name + ".webp"), lossless=True)
     coord[name] = {"x": box[0], "y": box[1],
                    "w": box[2] - box[0], "h": box[3] - box[1]}
     print(name, box)
