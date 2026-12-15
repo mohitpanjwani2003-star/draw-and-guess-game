@@ -16740,3 +16740,23 @@ html body.in-game-screen:not(.in-lobby) #screen-game .timer-box{left:41.1%!impor
  html body.in-game-screen:not(.in-lobby) #screen-game{background-image:url(assets/photo885-drawing-phone.webp)!important}
  html body.in-game-screen:not(.in-lobby) #screen-game .timer-box{left:32%!important;top:6.3%!important;width:28.5%!important;height:3.4%!important}
 }
+/* BUILD886 phone sirf phone photo: double header/guess bar/room
+   toast hatao. Header ke real button photo icon par invisible
+   hotspot, guess input photo pill ke andar ek hi, toast band. */
+@media (max-aspect-ratio:3/4){
+ html body.in-game-screen{background-image:none!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game{background-image:url(assets/photo886-drawing-phone.webp)!important}
+ html body.in-game-screen header.topnav{background:none!important;background-image:none!important;border:0!important;border-image:none!important;box-shadow:none!important}
+ html body.in-game-screen .topnav .logo,html body.in-game-screen .topnav #fsBtn,html body.in-game-screen .topnav #menuBtn{display:none!important}
+ html body.in-game-screen .topnav #backBtn,html body.in-game-screen .topnav #micBtn,html body.in-game-screen .topnav #deafenBtn{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:transparent!important}
+ html body.in-game-screen .topnav #backBtn svg,html body.in-game-screen .topnav #micBtn svg,html body.in-game-screen .topnav #deafenBtn svg{opacity:0!important}
+ html body.in-game-screen .topnav #backBtn{left:8%!important;top:5.8%!important;width:10%!important;height:4.2%!important}
+ html body.in-lobby .topnav #micBtn{left:63.5%!important;top:5.3%!important;width:9%!important;height:4.4%!important}
+ html body.in-lobby .topnav #deafenBtn{left:73.5%!important;top:5.3%!important;width:9%!important;height:4.4%!important}
+ html body.in-game-screen:not(.in-lobby) .topnav #micBtn{left:63%!important;top:6.1%!important;width:6%!important;height:3.7%!important}
+ html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{left:69%!important;top:6.1%!important;width:6%!important;height:3.7%!important}
+ html body.in-game-screen #toast,html body.in-game-screen #connStatus,html body.in-game-screen #lobbyStatus{display:none!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game #guessInput{left:20%!important;top:90.8%!important;width:34%!important;height:3.4%!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game .guess-form button[type="submit"]{left:57%!important;top:90.5%!important;width:27.5%!important;height:5.2%!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:transparent!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game .rate-box{right:9%!important;top:28.5%!important}
+}
