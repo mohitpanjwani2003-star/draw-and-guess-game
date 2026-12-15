@@ -17010,3 +17010,15 @@ html body.in-lobby #guessForm button[type="submit"]{position:static!important;fl
  html body.in-lobby #guessForm #guessInput{height:100%!important}
  html body.in-lobby #guessForm button[type="submit"]{width:34px!important;height:100%!important}
 }
+
+/* BUILD897 send button input se dhaka fix, poora dikhe. Root cause:
+   BUILD893/895 me background gradient ke baad background-image:none
+   tha, gradient mar gaya, button transparent safed circle jaisa dikha
+   aur input ke paas dhaka laga. Ab solid pink, input shrink hoga,
+   button flex none + upar layer, poora gol dikhega. */
+html body #guessForm{overflow:visible!important}
+html body #guessForm #guessInput{position:relative!important;z-index:1!important;flex:1 1 auto!important;min-width:0!important}
+html body #guessForm button[type="submit"]{position:relative!important;z-index:3!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;align-self:center!important;background-color:#e11d63!important;background-image:linear-gradient(180deg,#fb5e96,#e11d63)!important;border:2px solid #fff!important;border-radius:50%!important;box-shadow:0 2px 0 rgba(160,10,70,.55)!important;color:#fff!important;font-size:0!important;padding:0!important;box-sizing:border-box!important;opacity:1!important;visibility:visible!important}
+@media (max-aspect-ratio:3/4){
+ html body.in-lobby #guessForm button[type="submit"]{flex-basis:36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important}
+}
