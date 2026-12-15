@@ -17347,3 +17347,52 @@ html body #inviteModal .invite-card #inviteClose{
  filter:none!important;font-size:22px!important;font-weight:800!important;
  line-height:1!important;text-shadow:none!important;
  box-shadow:0 3px 8px rgba(160,30,60,.35)!important}
+
+/* BUILD924 Mohit: CANDY PILL HATAO, PHOTO SPLASH.
+   BUILD922 ne pill ko oval (52%/72% radius) + dono side bade
+   flap (15% x 72%, -13%) bana diya tha — candy wrapper jaisa.
+   Photo me splash aisa hai: beech lambi pill, upar-neeche
+   seedhi (flat), kinare gol; side me sirf chhote paint
+   droplets nikle hue, poori height ke flap nahi.
+   Ab: pill 999px stadium (flat top/bottom), side blob chhota
+   (8% x 42%, beech me) + chhote droplet shadows. */
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ width:80%!important;max-width:80%!important;
+ border-radius:999px!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::before,
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::after{
+ top:29%!important;width:8%!important;height:42%!important;
+ background:var(--splash,#f43f7f)!important;z-index:-1!important;pointer-events:none!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::before{
+ left:-6.5%!important;right:auto!important;
+ border-radius:62% 38% 58% 42%/54% 46% 60% 40%!important;
+ box-shadow:calc(var(--stageW)*-.009) calc(var(--stageW)*-.015) 0 calc(var(--stageW)*-.008) var(--splash,#f43f7f),
+ calc(var(--stageW)*-.012) calc(var(--stageW)*.001) 0 calc(var(--stageW)*-.009) var(--splash,#f43f7f),
+ calc(var(--stageW)*-.008) calc(var(--stageW)*.015) 0 calc(var(--stageW)*-.008) var(--splash,#f43f7f)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::after{
+ right:-6.5%!important;left:auto!important;
+ border-radius:38% 62% 42% 58%/46% 54% 40% 60%!important;
+ box-shadow:calc(var(--stageW)*.009) calc(var(--stageW)*-.015) 0 calc(var(--stageW)*-.008) var(--splash,#f43f7f),
+ calc(var(--stageW)*.012) calc(var(--stageW)*.001) 0 calc(var(--stageW)*-.009) var(--splash,#f43f7f),
+ calc(var(--stageW)*.008) calc(var(--stageW)*.015) 0 calc(var(--stageW)*-.008) var(--splash,#f43f7f)!important}
+/* BUILD924b 5 problem: player naam kata (Playe...), chat bubble
+   bada/full-width, text bada. Photo me player row me pts pill
+   nahi hai (Bella+Host / You+You), chat bubble chhota lavender/
+   blue ek line. Lobby me pts pill band (game me pts rahega),
+   naam poora dikhega; chat avatar band, bubble fit-content. */
+html body.in-game-screen.in-lobby #screen-game #playersList .p-score{display:none!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-avatar{
+ width:calc(var(--stageW)*.062)!important;height:calc(var(--stageW)*.062)!important;
+ flex:0 0 calc(var(--stageW)*.062)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .player-row{
+ gap:2%!important;padding:1% 2%!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-name{
+ font-size:calc(var(--stageW)*.0235)!important;letter-spacing:-.02em!important;gap:.14em!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .you-tag{
+ font-size:calc(var(--stageW)*.0165)!important;padding:.3em .5em!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg{
+ width:fit-content!important;max-width:94%!important;
+ font-size:calc(var(--stageW)*.0215)!important;line-height:1.18!important;
+ padding:.34em .58em!important;border-radius:calc(var(--stageW)*.024)!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg-avatar{display:none!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg b{font-weight:700!important}
