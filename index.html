@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-pw-boot="loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -22,19 +22,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link rel="preload" as="image" type="image/jpeg" href="assets/home-pc.jpg" fetchpriority="high">
+<style>
+/* Never paint the hidden legacy engine, even before the external stylesheet. */
+html,body{margin:0;min-height:100%;background:#a7d1ea}
+#pw-engine{display:none!important}
+html[data-pw-boot="loading"] #pw-app,html[data-pw-boot="loading"] #pw-build{visibility:hidden}
+#pw-boot-status{position:fixed;inset:0;display:none;place-items:center;color:#392d46;background:#a7d1ea;font:600 18px/1.4 system-ui,sans-serif;z-index:89;text-align:center;padding:24px}
+html[data-pw-boot="loading"] #pw-boot-status{display:grid}
+</style>
 
 
 
 <script>
-window.BUILD_VERSION='20261216-948';
+window.BUILD_VERSION='20261216-949';
 (function(){
  const b=window.BUILD_VERSION,u=new URL(location.href);
  if(!u.searchParams.get('room')||!u.searchParams.get('v')||u.searchParams.get('v')===b){u.searchParams.set('v',b);history.replaceState(null,'',u);}
  window.pw943Block=function(reason){
-  const old=document.getElementById('pw-release-block');if(old)return;
+  document.documentElement.dataset.pwBoot='error';const old=document.getElementById('pw-release-block');if(old)return;
   const box=document.createElement('section');box.id='pw-release-block';box.setAttribute('role','alert');
-  const title=document.createElement('strong');title.textContent='BUILD948 — update required';
+  const title=document.createElement('strong');title.textContent='BUILD949 — update required';
   const msg=document.createElement('div');msg.textContent=reason;
   const retry=document.createElement('button');retry.textContent='Reload latest build';retry.onclick=()=>{const next=new URL(location.href);next.searchParams.set('v',b);next.searchParams.set('_u',Date.now());if(next.searchParams.get('room')&&u.searchParams.get('v')&&u.searchParams.get('v')!==b)next.searchParams.delete('room');location.replace(next)};
   box.append(title,msg,retry);document.body.append(box);
@@ -58,17 +65,15 @@ window.BUILD_VERSION='20261216-948';
      - iOS bfcache se wapas aane (pageshow) par bhi check. */
   var loadedAt=Date.now(),busy=false;
   function newer(a,b){var m=function(v){var x=/^(\d{8})-(\d+)$/.exec(String(v));return x?[+x[1],+x[2]]:[0,0]};var n=m(a),c=m(b);return n[0]>c[0]||(n[0]===c[0]&&n[1]>c[1])}
+  // A newer build may wait: never reload while creating/joining or inside
+  // ANY room (including solo). Do not interrupt identity/options/dialogs.
   function safeToReload(){
-    if(Date.now()-loadedAt<10000&&document.body?.classList.contains('on-home'))return true; /* fresh load: kuch shuru nahi hua */
-    var b=document.body;if(!b)return true;
+    if(document.documentElement.dataset.pwBoot!=='ready')return false;
+    if(new URL(location.href).searchParams.has('room'))return false;
+    if(!window.PW_GAME?.canAutoReload?.())return false;
+    if(!/^home-(pc|phone)$/.test(document.querySelector('#pw-stage')?.dataset.kind||''))return false;
     var ae=document.activeElement;
-    if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&ae.value)return false; /* typing beech me nahi */
-    if(b.classList.contains('on-home'))return true;
-    if(b.classList.contains('in-lobby')){
-      var rows=document.querySelectorAll('#playersList .player-row:not(.joining-row)');
-      if(rows.length<=1)return true; /* solo lobby: reload safe */
-    }
-    return false; /* multiplayer/drawing: baad me, home par lag jayega */
+    return !(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&ae.value);
   }
   function check(){
     if(busy)return;busy=true;
@@ -99,13 +104,14 @@ window.BUILD_VERSION='20261216-948';
   window.addEventListener('focus',function(){check()});
 })();
 </script>
-<script src="pw-network-config.js?v=20261216-948"></script>
+<script src="pw-network-config.js?v=20261216-949"></script>
 <script src="vendor/peerjs.min.js" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
 <script src="vendor/mqtt.min.js" onerror="window.__mqttHeadFailed=true"></script>
-<link rel="stylesheet" href="pw-clean-948.css?v=20261216-948">
+<link rel="stylesheet" href="pw-clean-949.css?v=20261216-949">
 </head>
 <body class="on-home">
-<div id="pw-engine" inert aria-hidden="true">
+<div id="pw-boot-status" role="status">Loading Paint World…</div>
+<div id="pw-engine" style="display:none!important" inert aria-hidden="true">
 <div class="bg"></div>
 
 
@@ -254,7 +260,7 @@ window.BUILD_VERSION='20261216-948';
       
       <div id="avatarPreview2" class="d3-avatar-overlay" aria-hidden="true"></div>
       <button id="optionsClose" class="hotspot" type="button" aria-label="Close options"></button>
-      <input id="settingsNameInput" class="hotspot-input" maxlength="16" placeholder="Your name" aria-label="Your username" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
+      <input id="settingsNameInput" class="hotspot-input" maxlength="24" placeholder="Your name" aria-label="Your username" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
       <button id="avatarRandom2" class="hotspot" type="button" aria-label="Random avatar"></button>
       <label id="optionsPhotoBtn" class="hotspot" for="avatarPhotoInput" aria-label="Photo avatar"></label>
       <span id="musicLabel" hidden></span><input id="musicInput" class="hotspot-input" type="range" min="0" max="100" step="5" aria-label="Music">
@@ -377,7 +383,7 @@ window.BUILD_VERSION='20261216-948';
     <button id="identityClose" class="icon-btn modal-x" aria-label="Close">×</button>
     <h3 id="identityTitle">Set your username</h3>
     <label class="username-label">Username
-      <input id="nameInput" maxlength="16" placeholder="Your username" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
+      <input id="nameInput" maxlength="24" placeholder="Your username" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
     </label>
     <h4 class="create-avatar-title">Create Avatar</h4>
     <div class="avatar-box">
@@ -429,11 +435,12 @@ window.BUILD_VERSION='20261216-948';
 </div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="assets/pw948/manifest-948.js?v=20261216-948"></script>
-<script>if(new URL(location.href).searchParams.get("room")&&new URL(location.href).searchParams.get("v")!=="20261216-948"){const u=new URL(location.href);window.pw943OldInvite={room:u.searchParams.get("room"),version:u.searchParams.get("v")};u.searchParams.delete("room");u.searchParams.set("v",window.BUILD_VERSION);history.replaceState(null,"",u);}</script>
-<script src="app-948.js?v=20261216-948"></script>
-<script src="pw-ui-948.js?v=20261216-948"></script>
-<script>if(window.PW_UI_BUILD!=="20261216-948")window.pw943Block("BUILD948 interface was not loaded. Reload the verified preview.");else if(window.pw943OldInvite)window.pw943Block("This room link belongs to an older build. Ask the host for a fresh BUILD948 invite.");</script>
+<script src="assets/pw949/manifest-949.js?v=20261216-949"></script>
+<script>if(new URL(location.href).searchParams.get("room")&&new URL(location.href).searchParams.get("v")!=="20261216-949"){const u=new URL(location.href);window.pw943OldInvite={room:u.searchParams.get("room"),version:u.searchParams.get("v")};u.searchParams.delete("room");u.searchParams.set("v",window.BUILD_VERSION);history.replaceState(null,"",u);}</script>
+<script src="app-949.js?v=20261216-949"></script>
+<script src="pw-ui-949.js?v=20261216-949"></script>
+<script>setTimeout(()=>{if(document.documentElement.dataset.pwBoot==='loading')window.pw943Block('Paint World artwork did not finish loading. Reload the verified preview.')},20000)</script>
+<script>if(window.PW_UI_BUILD!=="20261216-949")window.pw943Block("BUILD949 interface was not loaded. Reload the verified preview.");else if(window.pw943OldInvite)window.pw943Block("This room link belongs to an older build. Ask the host for a fresh BUILD949 invite.");</script>
 <script>/* BUILD811 Screenfull soch: fullscreen toggle, game logic untouched */
 /* BUILD812 asli 3D photo par halka parallax, PC hover only */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){addEventListener('pointermove',function(e){
