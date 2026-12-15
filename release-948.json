@@ -1,0 +1,20 @@
+{
+  "version": "20261216-948",
+  "base_commit": "c914f09db77b867ed4af3f0cd9c7048a9f8ad52d",
+  "sha256": {
+    "app-948.js": "08f6bde5a747401ec1a0fd915d7eb784cdf72075a29bd616a5117c46baeb744b",
+    "assets/pw948/friend-foreground.png": "0146892d26e636811871901343f664faaa331adcf897037f3d4c8087e0340a28",
+    "assets/pw948/howto-foreground.png": "2fb7b7a339586c68fd4e0d4907dec130d4f51dee4ef94380f0d28ce74245f15e",
+    "assets/pw948/invite-foreground.png": "edb5d007b4f4f7337cd34cc835e24fb63e5387291aa94491533f1642d08557af",
+    "assets/pw948/invite-pc-foreground.png": "38e54768c9e4908efc38dbf3f4a24de0083c3a26999fc41aeddf8fe8f70449a9",
+    "assets/pw948/manifest-948.js": "feac8c2e915bb62aff7b6348b91e6d45c51bc731a6c3c89cf651de4e61c37ea0",
+    "assets/pw948/options-foreground.png": "53bfe565b1428d5a4996a11e8a4eba2c63b79803bad3d4649b6e46df1853dffe",
+    "assets/pw948/play-foreground.png": "8ac89e8ad9978cbb1592a97835c9e20896fbcd8308d50df603a4f6b0eca5f2e8",
+    "assets/pw948/record-foreground.png": "9ae90326bb4551513993a9f6e3498556ac8e62d6505314162acc819202ae4bd6",
+    "index-948.html": "473da1c169e63c0e0e53963a9b5f21e899a81309e54ce47c17135d91e9fb84fb",
+    "index.html": "473da1c169e63c0e0e53963a9b5f21e899a81309e54ce47c17135d91e9fb84fb",
+    "pw-clean-948.css": "eaee32b7f1afd6d5d4f8ed93af897b1acfb89fe6c2d6cf01b63b0509489e8678",
+    "pw-ui-948.js": "9d579f3bdac86b9ac44a1a658983346510c2823ec5b7ae9100686c195c3de914",
+    "version.json": "c32edb7dee20dc137fa8389fe5bce415ab0b44ab784b374771689340d94cd720"
+  }
+}
