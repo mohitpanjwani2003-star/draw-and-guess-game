@@ -16358,7 +16358,7 @@ html body.in-game-screen.in-lobby #toast{display:none!important}
    no crop, no recolor, no visible overlay/control photo ke upar.
    Sirf photo ke back/mic/deafen/Invite/START par invisible hotspot. */
 html body.in-game-screen.in-lobby #screen-game{
- background:url("assets/lobby-reference-100.jpg") center/100% 100% no-repeat!important}
+ background:url("assets/lobby-reference-hq.webp") center/100% 100% no-repeat!important}
 html body.in-game-screen.in-lobby #screen-game #hostSettings,
 html body.in-game-screen.in-lobby #screen-game #playersList,
 html body.in-game-screen.in-lobby #screen-game #chatBox,
@@ -16403,3 +16403,8 @@ html body.in-game-screen.in-lobby .chat-panel *,
 html body.in-game-screen.in-lobby #playersList *,
 html body.in-game-screen.in-lobby #chatBox *{
  visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+
+/* BUILD909 Mohit: QUALITY INCREASE, PHOTO SHARP.
+   Wahi same design photo ka original high-res version:
+   506x900 ki jagah 1152x2048. Design/content bilkul same,
+   sirf resolution zyada taaki phone par blur na dikhe. */
