@@ -16368,3 +16368,22 @@ border-radius:999px!important;color:#3a2a4a!important}
 html body.in-game-screen #screen-game .tool-btn.active{
 background:linear-gradient(180deg,#ff7ab0,#ec4899)!important;background-image:linear-gradient(180deg,#ff7ab0,#ec4899)!important;color:#fff!important}
 html body.in-game-screen #screen-game #board{background:#fff!important;border:4px solid #f3ddba!important;border-radius:18px!important}
+
+/* BUILD875 purane panel POORE hataye: glass/purple/cream+drip layer
+   sab band, sirf banaya hua PHOTO panel ek layer me. Upar chipkaya nahi. */
+html body.in-game-screen #screen-game .game-top,
+html body.in-game-screen #screen-game .players-panel,
+html body.in-game-screen #screen-game .chat-panel,
+html body.in-game-screen #screen-game .canvas-panel,
+html body.in-game-screen #screen-game .lobby-panel,
+html body.in-lobby #screen-game .canvas-panel,
+html body.in-lobby #screen-game .players-panel,
+html body.in-lobby #screen-game .chat-panel{
+background-color:transparent!important;border:0!important;box-shadow:none!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:28px!important;
+background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important}
+html body.in-game-screen #screen-game .game-top{background-image:url(assets/panel875-top.webp)!important}
+html body.in-game-screen #screen-game .players-panel,html body.in-lobby #screen-game .players-panel{background-image:url(assets/panel875-players.webp)!important}
+html body.in-game-screen #screen-game .chat-panel,html body.in-lobby #screen-game .chat-panel{background-image:url(assets/panel875-chat.webp)!important}
+html body.in-game-screen #screen-game .lobby-panel{background-image:url(assets/panel875-settings.webp)!important}
+html body.in-game-screen #screen-game .canvas-panel,html body.in-lobby #screen-game .canvas-panel{background-image:url(assets/panel875-canvas.webp)!important}
