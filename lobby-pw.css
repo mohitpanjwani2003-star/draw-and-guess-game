@@ -9,9 +9,9 @@
 #pwLobby[hidden]{display:none}
 /* Bahar ka background master photo hi hai (blur) — alag halki islands
    image se do rang/seam dikhta tha. Rang hamesha stage se sync. */
-#pwBgCover{position:absolute;inset:-30px;
+#pwBgCover{position:absolute;inset:0;
   background:url(assets/lobby-pw/bg-master.webp) center/cover no-repeat;
-  filter:blur(28px) saturate(1) brightness(1);transform:scale(1.12)}
+  filter:none;transform:none}
 /* Stage kinara blurred background me ghule — pale seam strip band.
    Stage ke andar ka sky aur bahar ka blurred master ek hi photo hai,
    badi soft shadow kinare ko sync karti hai, stretch nahi hota. */
@@ -35,22 +35,22 @@
   background:#fdf3e3;border-radius:36px;padding:10px;box-sizing:border-box}
 /* #pwStage button{position:absolute} ID specificity se .pw-prow ko
    hara raha tha — saari rows ek jagah stack/overlap hoti thi. */
-#pwStage .pw-prow{flex:1 1 0;display:flex;align-items:center;gap:10px;
-  min-height:0;padding:6px 10px;cursor:pointer;border:0;text-align:left;
+#pwStage .pw-prow{flex:1 1 0;display:flex;align-items:center;gap:7px;
+  min-height:0;padding:6px 8px;cursor:pointer;border:0;text-align:left;
   position:relative;width:100%;background:#f7ead6;border-radius:30px;
   margin-bottom:10px;box-sizing:border-box}
 #pwStage .pw-prow:last-child{margin-bottom:0}
-.pw-pavatar{flex:0 0 auto;width:72px;height:72px;border-radius:50%;
+.pw-pavatar{flex:0 0 auto;width:58px;height:58px;aspect-ratio:1;border-radius:50%;
   overflow:hidden;background:#fff;border:4px solid #fff;
   box-shadow:0 6px 14px #2b6ea333}
 .pw-pavatar svg,.pw-pavatar img{width:100%;height:100%;display:block}
-.pw-pname{flex:1 1 auto;min-width:0;font-size:31px;font-weight:700;
+.pw-pname{flex:1 1 auto;min-width:0;font-size:27px;font-weight:700;
   color:#26324a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pw-crown{font-size:25px;flex:0 0 auto}
-.pw-you{background:#9678dc;color:#fff;border-radius:999px;font-size:19px;
-  font-weight:700;padding:2px 9px;flex:0 0 auto}
-#pwPlayers.many .pw-pavatar{width:76px;height:76px}
-#pwPlayers.many .pw-pname{font-size:34px}
+.pw-crown{font-size:21px;flex:0 0 auto}
+.pw-you{background:#9678dc;color:#fff;border-radius:999px;font-size:16px;
+  font-weight:700;padding:2px 8px;flex:0 0 auto}
+#pwPlayers.many .pw-pavatar{width:52px;height:52px}
+#pwPlayers.many .pw-pname{font-size:25px}
 #pwPlayers.many{background:#fff6e8;border-radius:36px}
 /* Chat heading slice ke drip ke neeche saaf rahe — bubbles heading
    se neeche shuru, panel art settings panel ke upar. */
@@ -221,3 +221,70 @@ html body #identityModal .modal-card::before,html body #identityModal .modal-car
 #pwMenu{font-family:FredokaPW,Fredoka,system-ui,sans-serif}
 #pwMenu button{font-family:inherit}
 #pwInviteModal{font-family:FredokaPW,Fredoka,system-ui,sans-serif}
+
+/* BUILD936 browser fail fix: seam, in-game invite/toast, copy rang,
+   drawing layout. lobby-pw.css style.css ke baad load hoti hai. */
+/* 1 seam: bahar bhi poora master background (blur flat blue band),
+   dono context ek jaise, stage kinara scenery me ghula. */
+#pwLobby{background:url(assets/lobby-pw/bg-master.webp) center/cover no-repeat #56a9e6}
+/* 5 copy button gehra rang, safed text saaf padhe */
+html body #inviteCopyLinkBtn{background:#0f766e!important;background-image:none!important;color:#fff!important}
+html body #inviteCopyCodeBtn{background:#db2777!important;background-image:none!important;color:#fff!important}
+/* 4 toast har screen chhota andar, bada kata oval band */
+html body #toast:not(.hidden){width:max-content!important;max-width:min(88vw,420px)!important;
+  height:auto!important;left:50%!important;right:auto!important;
+  top:calc(env(safe-area-inset-top) + 12px)!important;bottom:auto!important;
+  transform:translateX(-50%)!important;overflow:visible!important}
+/* 6 drawing: toolbar apni jagah, header/word/timer par overlap nahi */
+html body.in-drawing #screen-game #toolbar:not(.hidden),
+html body.in-turnend #screen-game #toolbar:not(.hidden){
+  position:absolute!important;left:7%!important;top:54.5%!important;
+  width:86%!important;height:15%!important;max-height:15%!important;
+  display:flex!important;flex-direction:column!important;gap:3%!important;
+  overflow:hidden!important;z-index:6!important;box-sizing:border-box!important;
+  background:linear-gradient(180deg,#fff9ec,#fff2da)!important;
+  border:3px solid #fff!important;border-radius:22px!important;
+  padding:1.5% 2%!important;box-shadow:0 10px 26px rgba(43,33,64,.28)!important}
+html body.in-drawing #palette,html body.in-turnend #palette{
+  flex:0 0 30%!important;height:30%!important;min-height:0!important;
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  overflow-x:auto!important;overflow-y:hidden!important}
+html body.in-drawing #palette .swatch,html body.in-turnend #palette .swatch{
+  flex:0 0 auto!important;height:92%!important;width:auto!important;
+  aspect-ratio:1!important;border-radius:50%!important}
+html body.in-drawing #screen-game .brush-row,
+html body.in-turnend #screen-game .brush-row{
+  flex:0 0 20%!important;height:20%!important;min-height:0!important}
+html body.in-drawing #screen-game .tools-row,
+html body.in-turnend #screen-game .tools-row{
+  flex:1 1 auto!important;height:auto!important;min-height:0!important}
+/* guess bar neeche apni slot me, upar poori chaudi nahi */
+html body.in-drawing #guessForm,html body.in-turnend #guessForm{
+  position:fixed!important;
+  left:calc((100vw - var(--stageW))/2 + var(--stageW)*.525)!important;
+  top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.878)!important;
+  width:calc(var(--stageW)*.40)!important;height:calc(var(--stageH)*.045)!important;
+  z-index:30!important;transform:none!important}
+/* avatar gol, squished oval nahi */
+html body.in-drawing #playersList .p-avatar,
+html body.in-turnend #playersList .p-avatar{
+  aspect-ratio:1!important;flex:0 0 auto!important;border-radius:50%!important;
+  overflow:hidden!important}
+html body.in-drawing #playersList .p-avatar svg,
+html body.in-drawing #playersList .p-avatar img,
+html body.in-turnend #playersList .p-avatar svg,
+html body.in-turnend #playersList .p-avatar img{
+  width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+html body.in-drawing #playersList .p-name,
+html body.in-turnend #playersList .p-name{
+  min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+@media(min-aspect-ratio:1/1){
+  html body.in-drawing #screen-game #toolbar:not(.hidden),
+  html body.in-turnend #screen-game #toolbar:not(.hidden){
+    left:29.5%!important;top:67.5%!important;width:39.5%!important;
+    height:16%!important;max-height:16%!important}
+  html body.in-drawing #guessForm,html body.in-turnend #guessForm{
+    left:calc((100vw - var(--stageW))/2 + var(--stageW)*.732)!important;
+    top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.705)!important;
+    width:calc(var(--stageW)*.234)!important;height:calc(var(--stageH)*.075)!important}
+}

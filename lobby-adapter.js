@@ -35,10 +35,22 @@ function startLabel(host,mirror,count){
   if(host)return count<2?"Need 2+ players":"Start game";
   return mirror?"Start game":"Waiting for host";
 }
+/* BUILD936 duplicate row band: ek player ek row. Same id dobara aaye
+   (mirror/rejoin state) to pehli entry hi rahe, purani row render
+   innerHTML saaf karke hi banti hai. */
+function dedupePlayers(list){
+  var seen={},out=[];
+  (list||[]).forEach(function(p){
+    if(!p||p.connected===false)return;
+    var k=p.id||p.name;
+    if(seen[k])return;seen[k]=1;out.push(p);
+  });
+  return out;
+}
 if(typeof module!=="undefined"&&module.exports){
   module.exports={SETTINGS:SETTINGS,esc:esc,settingOptions:settingOptions,
     canEditSettings:canEditSettings,startLabel:startLabel,
-    applySetting:applySetting};
+    applySetting:applySetting,dedupePlayers:dedupePlayers};
   return;
 }
 var root=document.getElementById("pwLobby");
@@ -106,7 +118,7 @@ impAll($("pwInvLink"),{width:"100%","box-sizing":"border-box",
  border:"3px solid #f0dfc2","border-radius":"24px",background:"#fffaf0",
  padding:"13px 16px","font-size":"14px",color:"#26324a","text-align":"center",
  margin:"14px 0 4px"});
-[["pwInvCopyLink","#1fbdb4"],["pwInvCopyCode","#f56fa1"]].forEach(function(x){
+[["pwInvCopyLink","#0f766e"],["pwInvCopyCode","#db2777"]].forEach(function(x){
   impAll($(x[0]),{display:"block",width:"100%",margin:"14px 0 0",border:"0",
    "border-radius":"44px",color:"#fff","font-size":"20px","font-weight":"700",
    padding:"16px",cursor:"pointer",background:x[1],"background-image":"none"});
@@ -123,15 +135,30 @@ impAll($("pwInvX"),{position:"absolute",top:"12px",right:"12px",width:"44px",
 function closePwInvite(){imp(pwInv,"display","none")}
 $("pwInvX").onclick=closePwInvite;
 pwInv.addEventListener("click",function(e){if(e.target===pwInv)closePwInvite()});
-$("pwInvite").onclick=function(){
-  if(typeof openInviteModal==="function")openInviteModal();
+/* BUILD936 in-game Invite bhi pw modal hi: purana openInviteModal
+   wrap karo taaki lobby, game-top, copyInviteBtn — har jagah se
+   cream pw modal khule, glass kabhi nahi. */
+function showPwInvite(){
   var old=$("inviteModal");
   if(old&&!old.classList.contains("hidden")){
     $("pwInvCode").textContent=$("inviteRoomCode").textContent;
     $("pwInvLink").value=$("inviteModalLink").value;
     old.classList.add("hidden");
     imp(pwInv,"display","flex");
+    return true;
   }
+  return false;
+}
+if(typeof openInviteModal==="function"&&!openInviteModal.__pwWrapped){
+  var _origOpenInvite=openInviteModal;
+  var _wrappedOpenInvite=function(){
+    _origOpenInvite();showPwInvite();fixToast();
+  };
+  _wrappedOpenInvite.__pwWrapped=true;
+  window.openInviteModal=_wrappedOpenInvite;
+}
+$("pwInvite").onclick=function(){
+  if(typeof openInviteModal==="function")openInviteModal();
 };
 /* Toast inline !important: purani CSS ka bada kata oval band. */
 function fixToast(){
@@ -258,7 +285,7 @@ function syncChat(){
 /* Players: asal naam/avatar, crown sirf host, Host text nahi. */
 var pwPlayers=$("pwPlayers"),playerSig="";
 function syncPlayers(s){
-  var list=(s.players||[]).filter(function(p){return p.connected!==false});
+  var list=dedupePlayers(s.players||[]);
   var sig=JSON.stringify(list.map(function(p){
     return[p.id,p.name,p.host,p.avatar&&p.avatar.photo?p.avatar.photo.length:0,
       p.avatar&&p.avatar.style]}))+myId;
@@ -297,8 +324,7 @@ function sync(){
     String(typeof micOn!=="undefined"&&!!micOn));
   $("pwDeafen").setAttribute("aria-pressed",
     String(typeof deafened!=="undefined"&&!!deafened));
-  var count=(state.players||[]).filter(function(p){
-    return p.connected!==false}).length;
+  var count=dedupePlayers(state.players||[]).length;
   $("pwStart").setAttribute("aria-label",
     startLabel(isHost,typeof isMirrorTab!=="undefined"&&isMirrorTab,count));
 }

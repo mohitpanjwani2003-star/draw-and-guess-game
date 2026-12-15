@@ -6009,7 +6009,7 @@ function renderState(s){
      score me turn-end par judte hain, sirf p.score se sort karne par
      sahi guess ke baad bhi rank purana rehta tha (157 pts par #2). */
   const effScore=p=>(p.score||0)+((s.phase==='drawing'&&s.turnPoints&&s.turnPoints[p.id])||0);
-  const sorted=s.players.filter(p=>p.connected!==false).slice().sort((a,b)=>effScore(b)-effScore(a));
+  const sorted=s.players.filter(p=>p.connected!==false).filter((p,i,a)=>a.findIndex(q=>(q.id||q.name)===(p.id||p.name))===i).slice().sort((a,b)=>effScore(b)-effScore(a)); /* BUILD936 duplicate player row band: ek id ek row */
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=i+1}); /* BUILD 415 tie par dono #1 dikhte the (live test) — Mohit: #1,#2,#3 sequence */
   const ul=$('playersList');
   const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.deafened,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style,p.likes||0,p.dislikes||0])) /* BUILD 401 like count sync */+s.drawerId+s.guessed.join(',')+s.phase+myId+(isMirrorTab?'m':'')+(isHost?'h':''); /* BUILD495/749 (You) stale band */

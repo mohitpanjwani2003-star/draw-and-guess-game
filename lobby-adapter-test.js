@@ -111,7 +111,7 @@ ok("2 invite card cream important",css.includes("html body #inviteModal .modal-c
 ok("2 invite title padding close se alag",css.includes("padding:0 44px!important"));
 ok("2 invite close andar",css.includes("top:12px!important;right:12px!important"));
 /* 3 background seam sync */
-ok("3 bg cover blur sync",css.includes("blur(28px)")&&css.includes("bg-master.webp"));
+ok("3 bg cover master sync",css.includes("bg-master.webp")&&css.includes("filter:none"));
 ok("3 stage shadow seam band",css.includes("box-shadow:none}")&&!css.includes("180px 90px"));
 /* 4 player row: relative, baked avatar dhaka, naam flex */
 ok("4 prow relative specificity",css.includes("#pwStage .pw-prow{")&&css.includes("position:relative;width:100%"));
@@ -142,11 +142,26 @@ ok("935 pw copy asal button se",src.includes('"inviteCopyLinkBtn"')&&src.include
 ok("935 modal ::before drip band",css.includes("#inviteModal .modal-card::before")&&css.includes("display:none!important;content:none!important;background:none!important"));
 ok("935 toast inline important",src.includes("function fixToast()")&&src.includes('"max-width":"min(88vw,420px)"'));
 ok("935 avatar static single frame",src.includes("avatarSVG(p.avatar,0,true,p.id)"));
-ok("935 player plate chaudi naam 31px",css.includes("left:70px;top:1466px;width:428px")&&css.includes("font-size:31px"));
-ok("935 version 935",html.includes("20261215-935")&&!html.includes("20261215-934"));
+ok("935 player plate chaudi naam 27px",css.includes("left:70px;top:1466px;width:428px")&&css.includes("font-size:27px"));
+ok("936 version 936",html.includes("20261215-936")&&!html.includes("20261215-935"));
 /* CSS rule order: lobby-pw style.css ke baad load hoti hai */
 ok("935 css order style ke baad",html.indexOf("style.css")<html.indexOf("lobby-pw.css"));
-console.log("\nBUILD935 extra pass/fail upar wale total me nahi, alag ginna");
+/* ---- BUILD936 browser fail fix assert ---- */
+const dup=ad.dedupePlayers([{id:"a",name:"GuestTwo"},{id:"b",name:"GuestReal"},{id:"a",name:"GuestTwo"},{id:"b",name:"GuestReal"},{id:"c",name:"Off",connected:false}]);
+ok("936 duplicate row ek baar",dup.map(p=>p.name).join(",")==="GuestTwo,GuestReal");
+ok("936 dedupe syncPlayers me",src.includes("var list=dedupePlayers(s.players||[])"));
+const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
+ok("936 app.js sorted dedupe",app.includes("findIndex(q=>(q.id||q.name)===(p.id||p.name))"));
+ok("936 seam blur band poora bg",css.includes("#pwLobby{background:url(assets/lobby-pw/bg-master.webp)")&&!css.includes("blur(28px)"));
+ok("936 naam chhota avatar gol",css.includes("font-size:27px")&&css.includes("width:58px;height:58px;aspect-ratio:1"));
+ok("936 in-game invite wrap pw modal",src.includes("window.openInviteModal=_wrappedOpenInvite")&&src.includes("__pwWrapped"));
+ok("936 copy rang gehra",src.includes('"#0f766e"')&&src.includes('"#db2777"')&&css.includes("background:#0f766e!important"));
+ok("936 toast width max-content",css.includes("width:max-content!important"));
+ok("936 drawing toolbar apni jagah",css.includes("top:54.5%!important")&&css.includes("max-height:15%!important"));
+ok("936 palette swatch gol height band",css.includes("height:92%!important;width:auto!important")&&css.includes("aspect-ratio:1!important;border-radius:50%!important"));
+ok("936 guess bar neeche slot",css.includes("var(--stageH)*.878")&&css.includes("width:calc(var(--stageW)*.40)!important"));
+ok("936 drawing avatar gol",css.includes("object-fit:cover!important"));
+ok("936 landscape toolbar guess",css.includes("top:67.5%!important")&&css.includes("var(--stageH)*.705"));
 
 console.log("\n"+pass+" pass, "+fail+" fail");
 process.exit(fail?1:0);
