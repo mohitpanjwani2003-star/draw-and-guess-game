@@ -16986,3 +16986,37 @@ html body.in-game-screen.in-lobby>#guessForm #guessInput{
  border:1px solid rgba(210,180,140,.55)!important;border-radius:999px!important;
  color:#23233f!important;padding:0 6%!important;box-sizing:border-box!important;
  font-size:calc(var(--stageW)*.03)!important}
+
+/* BUILD919 Mohit: BADA TOAST HATAO + VALUE CENTRE SPLASH.
+   Screenshot: dark bada toast Players/Chat dhak raha tha,
+   value pill me left chipka tha (span flex:1 text-align:left
+   purani rule jeet rahi thi), splash droplets tube jaise mote.
+   Creating toast app.js se gaya; bacha feedback toast chhota
+   pink pill header ke neeche. Value span centre pakka,
+   droplets chhote photo jaise. Design/photo same. */
+html body.in-game-screen.in-lobby #toast:not(.hidden){
+ position:fixed!important;left:50%!important;right:auto!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.122)!important;bottom:auto!important;
+ transform:translateX(-50%)!important;width:max-content!important;
+ max-width:calc(var(--stageW)*.74)!important;max-height:none!important;
+ padding:.38em 1.1em!important;font-size:calc(var(--stageW)*.033)!important;
+ line-height:1.25!important;text-align:center!important;
+ background:linear-gradient(180deg,#ff5f9e,#e91e63)!important;
+ border:2px solid rgba(255,255,255,.85)!important;border-radius:999px!important;
+ color:#fff!important;box-shadow:0 4px 0 rgba(160,10,70,.6),0 10px 20px rgba(90,10,50,.3)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ justify-content:center!important;text-align:center!important;padding:0!important;gap:0!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn>span{
+ flex:0 1 auto!important;margin:0 auto!important;text-align:center!important;
+ width:auto!important;position:relative!important;z-index:1!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::before,
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::after{
+ top:29%!important;width:6%!important;height:42%!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::before{
+ left:-2.5%!important;
+ box-shadow:calc(var(--stageW)*-.013) calc(var(--stageW)*-.009) 0 calc(var(--stageW)*-.005) var(--splash,#f43f7f),
+ calc(var(--stageW)*-.010) calc(var(--stageW)*.012) 0 calc(var(--stageW)*-.006) var(--splash,#f43f7f)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::after{
+ right:-2.5%!important;left:auto!important;
+ box-shadow:calc(var(--stageW)*.013) calc(var(--stageW)*-.009) 0 calc(var(--stageW)*-.005) var(--splash,#f43f7f),
+ calc(var(--stageW)*.010) calc(var(--stageW)*.012) 0 calc(var(--stageW)*-.006) var(--splash,#f43f7f)!important}

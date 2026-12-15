@@ -2173,8 +2173,7 @@ $('playWithFriendBtn').onclick=()=>showPlayView('friend');
 ['assets/design3-play-866.png','assets/design3-play-friend-869.png','assets/design3-join-871.png'].forEach(u=>{const i=new Image();i.src=u}); /* BUILD867 friend/join PNG preload, click par khaali/purana nahi dikhega */
 $('joinFriendBtn').onclick=()=>{joinDirect=false;showPlayView('join')};
 $('createInviteBtn').onclick=()=>{
-  requireIdentity(()=>{closePlayPanel();createRoom(null,{public:false});
-    toast('Creating your invite room — share the link/code from the lobby')});
+  requireIdentity(()=>{closePlayPanel();createRoom(null,{public:false})}); /* BUILD919 bada toast gaya */
 };
 $('optionsBtn').onclick=()=>{closeHomePopups();showScreen('settings')}; /* BUILD849 */
 $('profileChip').onclick=()=>{openIdentityPopup()};
