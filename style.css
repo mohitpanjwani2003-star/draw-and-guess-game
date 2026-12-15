@@ -16974,3 +16974,22 @@ html body.in-lobby #screen-game #guessForm{left:68.5%!important;top:71.2%!import
  html body.in-lobby #screen-game #startGameBtn{position:absolute!important;left:5%!important;top:84.8%!important;width:90%!important;height:9.2%!important;z-index:95!important;pointer-events:auto!important;cursor:pointer!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;padding:0!important;margin:0!important;min-width:0!important;min-height:0!important}
  html body.in-lobby #screen-game #lobbyStatus,html body.in-lobby #toast,html body.in-lobby #chatNewBtn{display:none!important}
 }
+
+/* BUILD895 neeche send wala glass PAKKA hatao. Root cause: phone par
+   app.js guessForm ko body me bhej deta hai, isliye BUILD893 ke
+   #screen-game wale rule form par lage hi nahi aur purple/wooden bar
+   neeche dikhta raha. Ab bina #screen-game ke, har state me glass band:
+   sirf cream pill input + gol pink send, counter nahi. */
+html body #guessForm,html body>.guess-form{background:none!important;background-image:none!important;border:0!important;border-image:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #guessForm .counter{display:none!important}
+html body #guessForm #guessInput{background:#fffdf6!important;background-image:none!important;border:2px solid #f2d8a7!important;border-radius:999px!important;box-shadow:0 2px 0 rgba(180,130,60,.25)!important;color:#2b1d3d!important;font-weight:700!important;outline:none!important}
+html body #guessForm button[type="submit"]{background:linear-gradient(180deg,#fb5e96,#e11d63)!important;background-image:none!important;border:2px solid #fff!important;border-radius:999px!important;box-shadow:0 2px 0 rgba(160,10,70,.5)!important;color:#fff!important;font-size:0!important;cursor:pointer!important}
+html body #guessForm button[type="submit"]::after{content:"➤"!important;font-size:15px!important;line-height:1!important;color:#fff!important}
+/* Lobby: form chat panel andar hi, Invite/Start ke upar nahi (body child ho tab bhi) */
+html body.in-lobby #guessForm{position:fixed!important;display:flex!important;align-items:center!important;gap:6px!important;padding:0!important;margin:0!important;box-sizing:border-box!important;z-index:8!important;left:68.5%!important;top:71.2%!important;width:26%!important;height:7.6%!important}
+html body.in-lobby #guessForm #guessInput{position:static!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;height:100%!important;font-size:13px!important;padding:0 .85em!important;box-sizing:border-box!important}
+html body.in-lobby #guessForm button[type="submit"]{position:static!important;flex:none!important;width:38px!important;height:100%!important;min-width:0!important;min-height:0!important;padding:0!important}
+@media (max-aspect-ratio:3/4){
+ html body.in-lobby #guessForm{left:52.5%!important;top:73.4%!important;width:37%!important;height:3.9%!important}
+ html body.in-lobby #guessForm button[type="submit"]{width:34px!important}
+}
