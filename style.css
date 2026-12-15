@@ -16719,3 +16719,77 @@ html body.in-game-screen.in-lobby #guessForm,
 html body.in-game-screen.in-lobby>#guessForm{
  top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.728)!important;
  height:calc(var(--stageH)*.032)!important}
+
+/* BUILD914 Mohit: LABELS SHIFT + CHAT TOP FIX, PHOTO SLOTS.
+   Root cause: purani body.in-lobby #lobbyPanel .settings-grid>label
+   {flex-direction:column!important} BUILD910-913 me kabhi override
+   nahi hui — label pill upar, value pill uske neeche agli row par
+   overlap (Mohit screenshot). Ab row pakka: label LEFT photo slot
+   x.162-.470, value RIGHT x.573-.840, rows y.263 pitch.0433.
+   Chat input photo slot y.728-.760, send gol chhota (oval band),
+   players row ek line photo slot me. Design/photo same. */
+html body.in-game-screen.in-lobby #screen-game #hostSettings{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.162)!important;
+ width:calc(var(--stageW)*.678)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label,
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(2),
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(6){
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:space-between!important;gap:0!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .set-label{
+ flex:0 0 45.4%!important;width:45.4%!important;max-width:45.4%!important;
+ justify-content:flex-start!important;text-align:left!important;
+ font-size:calc(var(--stageW)*.038)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select{
+ flex:0 0 39.4%!important;width:39.4%!important;max-width:39.4%!important;margin-left:auto!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ font-size:calc(var(--stageW)*.042)!important;padding:0 4%!important;box-sizing:border-box!important}
+/* players: ek line row photo slot (header ke neeche) */
+html body.in-game-screen.in-lobby #screen-game #playersList{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.115)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.655)!important;
+ width:calc(var(--stageW)*.365)!important;height:calc(var(--stageH)*.135)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .player-row{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;height:46%!important;min-height:0!important;
+ margin:0 0 4%!important;padding:1% 3%!important;gap:3%!important;overflow:hidden!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-avatar{
+ width:calc(var(--stageW)*.09)!important;height:calc(var(--stageW)*.09)!important;flex:0 0 auto!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-info{min-width:0!important;flex:1 1 auto!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-name{
+ font-size:calc(var(--stageW)*.036)!important;line-height:1.1!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-score{
+ font-size:calc(var(--stageW)*.026)!important;line-height:1.1!important}
+/* chat: messages header ke neeche, input+send photo slot, send gol */
+html body.in-game-screen.in-lobby #screen-game #chatBox{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.525)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.655)!important;
+ width:calc(var(--stageW)*.35)!important;height:calc(var(--stageH)*.068)!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg{
+ font-size:calc(var(--stageW)*.03)!important;line-height:1.2!important;
+ padding:2% 4%!important;margin:0 0 2%!important}
+html body.in-game-screen.in-lobby #guessForm,
+html body.in-game-screen.in-lobby>#guessForm{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.525)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.728)!important;
+ width:calc(var(--stageW)*.34)!important;height:calc(var(--stageH)*.034)!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;gap:2%!important}
+html body.in-game-screen.in-lobby #guessForm #guessInput,
+html body.in-game-screen.in-lobby>#guessForm #guessInput{
+ flex:1 1 auto!important;min-width:0!important;height:100%!important;
+ font-size:calc(var(--stageW)*.032)!important}
+html body.in-game-screen.in-lobby #guessForm button[type="submit"],
+html body.in-game-screen.in-lobby>#guessForm button[type="submit"]{
+ flex:0 0 calc(var(--stageW)*.075)!important;
+ width:calc(var(--stageW)*.075)!important;height:calc(var(--stageW)*.075)!important;
+ min-width:0!important;min-height:0!important;max-width:calc(var(--stageW)*.075)!important;
+ max-height:calc(var(--stageW)*.075)!important;aspect-ratio:1!important;
+ align-self:center!important;border-radius:50%!important;padding:0!important;margin:0!important}
+/* Invite+/START hotspot photo par exact */
+html body.in-game-screen.in-lobby #screen-game #copyInviteBtn{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.535)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.778)!important;
+ width:calc(var(--stageW)*.34)!important;height:calc(var(--stageH)*.04)!important}
+html body.in-game-screen.in-lobby #screen-game #startGameBtn{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.85)!important;
+ height:calc(var(--stageH)*.08)!important}
