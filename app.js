@@ -1118,9 +1118,10 @@ let roomActionBusy=false;
 function setRoomBusy(on,label){
   roomActionBusy=!!on;
   [['createInviteBtn','<span>＋ Create Invite</span><small>Create a room and share the link/code</small>'],
-   ['quickMatchBtn','<span>⚡ Quick Play</span><small>Auto-join a public room</small>'],
+   ['quickMatchBtn',''], /* BUILD861 photo wala Quick Play hi dikhega, extra text/button nahi */
    ['joinRoomBtn','Join']]
   .forEach(([id,html])=>{const b=$(id);if(!b)return;b.disabled=!!on;
+    if(id==='quickMatchBtn'){b.textContent='';return}
     if(on)b.textContent=label||'Please wait…';else b.innerHTML=html});
 }
 

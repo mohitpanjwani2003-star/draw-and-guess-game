@@ -15702,3 +15702,43 @@ html body #musicInput{left:44%!important;top:52.6%!important;width:30%!important
 html body #volumeInput{left:44%!important;top:58.1%!important;width:30%!important;height:4.6%!important}
 html body #muteInput{left:44%!important;top:63.6%!important;width:30%!important;height:4.6%!important}
 html body #voiceAnnounceInput{left:44%!important;top:69.1%!important;width:30%!important;height:4.6%!important}
+
+/* BUILD861 browser-fail fix: BUILD859 ID rules (opacity:1) BUILD860
+   class rule ko specificity se hara rahe the, isliye duplicate slider/
+   name textbox dikh rahe the. Ab ID-level invisible: sirf photo ke
+   button/slider dikhenge, wahi working, extra button nahi. */
+html body #screen-settings .d3pop #settingsNameInput,
+html body #screen-settings .d3pop #settingsNameInput:focus,
+html body #screen-settings .d3pop #musicInput,
+html body #screen-settings .d3pop #volumeInput,
+html body #screen-settings .d3pop #muteInput,
+html body #screen-settings .d3pop #voiceAnnounceInput,
+html body #playPanel.d3pop #quickMatchBtn,
+html body #playPanel.d3pop #playWithFriendBtn,
+html body #playPanel.d3pop #playPanelClose,
+html body #howtoCard.d3pop #howtoClose,
+html body #recordPanel.d3pop #recordClose,
+html body #screen-settings .d3pop #optionsClose,
+html body #screen-settings .d3pop #avatarRandom2,
+html body #screen-settings .d3pop #optionsPhotoBtn{
+opacity:0!important;background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;color:transparent!important;
+-webkit-text-fill-color:transparent!important;caret-color:transparent!important;
+outline:none!important;text-shadow:none!important;font-size:0!important;
+-webkit-appearance:none!important;appearance:none!important;pointer-events:auto!important}
+html body #screen-settings .d3pop #settingsNameInput:-webkit-autofill{
+-webkit-text-fill-color:transparent!important;box-shadow:0 0 0 100px transparent inset!important;transition:background-color 9999s}
+html body #screen-settings .d3pop #musicInput::-webkit-slider-runnable-track,
+html body #screen-settings .d3pop #volumeInput::-webkit-slider-runnable-track{background:transparent!important;border:0!important}
+html body #screen-settings .d3pop #musicInput::-webkit-slider-thumb,
+html body #screen-settings .d3pop #volumeInput::-webkit-slider-thumb{
+-webkit-appearance:none!important;appearance:none!important;opacity:0!important;
+width:28px!important;height:28px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body #screen-settings .d3pop #musicInput::-moz-range-track,
+html body #screen-settings .d3pop #volumeInput::-moz-range-track{background:transparent!important;border:0!important}
+html body #screen-settings .d3pop #musicInput::-moz-range-thumb,
+html body #screen-settings .d3pop #volumeInput::-moz-range-thumb{
+opacity:0!important;width:28px!important;height:28px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body #screen-settings .d3pop #muteInput::after,
+html body #screen-settings .d3pop #voiceAnnounceInput::after{content:none!important;display:none!important}
+html body .d3pop .d3-avatar-overlay{display:none!important}
