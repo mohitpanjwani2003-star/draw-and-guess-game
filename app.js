@@ -536,7 +536,6 @@ function buttonSound(el){
   if(_id==='pauseoptionsbtn'){beep(831,.07,'sine',0,.55);beep(1109,.1,'sine',.06,.5);return} /* BUILD 312 Photo sound se alag */
   if(_id==='identityphotobtn'){beep(1047,.07,'triangle',0,.55);beep(1319,.1,'triangle',.06,.5);return}
   if(_id==='playbackarrow'){beep(392,.07,'sine',0,.5);beep(294,.1,'sine',.06,.5);return} /* BUILD 312 Back se alag */
-  if(_id==='recentjoinchip'){beep(494,.08,'sine',0,.55);beep(740,.1,'sine',.06,.5);return} /* BUILD 328 Recent chip = Join button sound tha */
   if(_id==='joinfriendbtn'){beep(587,.09,'sine',0,.6);beep(933,.12,'sine',.07,.6);return}
   if(_id==='chatnewbtn'){beep(1109,.07,'sine',0,.5);beep(1479,.09,'sine',.06,.45);return} /* BUILD 313 Vote Kick se hash collision tha */
   if(_id==='homerecordbtn'||_id==='hsrecord'){beep(466,.08,'triangle',0,.55);beep(699,.11,'triangle',.07,.55);return} /* BUILD 407 home regex record se pehle chal jata tha, Your Record = Home sound tha */
@@ -972,7 +971,6 @@ function setRoomConfirmed(v){
   /* BUILD 248: Recent code sirf room confirm hone par save karo — pehle
      join attempt/?room= link par hi save ho jata tha, isliye nonexistent
      room (99999) bhi 'Recent' chip me dikhta tha. */
-  if(roomConfirmed&&inRoom&&roomCode&&typeof saveRecentJoinCode==='function')saveRecentJoinCode(roomCode);
   if(roomConfirmed){_clearAoRetry();quickPlayJoining=false;quickPlayQueue=[];createIntent=false; /* BUILD 474 */ /* BUILD 286 */clearTimeout(joinDeadlineTimer);joinDeadlineTimer=null;if(typeof stopJoinProgress==='function')stopJoinProgress()}
   const copy=$('copyRoomLinkBtn'),jp=$('joiningPanel');
   /* BUILD 240: lobby me share-row wala Copy link pehle se hai — top bar
@@ -1073,70 +1071,29 @@ function ensureName(){
   if(!identitySet||!myName){openIdentityPopup();return false}
   return true;
 }
-/* Recent join code: ONLY the most recently entered/joined code is kept.
-   Every join attempt and every ?room= link overwrites it; stale/old-format
-   saved codes are cleared so an old code can never resurrect. */
-let recentJoinCode='';
-function renderRecentJoinCode(){
-  const chip=$('recentJoinChip');if(!chip)return;
-  const input=$('joinCodeInput');
-  const inputCode=input?extractRoomCode(input.value):''; /* BUILD761 input ABC1234 truncate hokar Recent ABC12 ke barabar lagta tha, chip galat hide ho jata tha */
-  /* Never duplicate: if the input already shows the recent code, hide chip. */
-  if(recentJoinCode&&inputCode!==recentJoinCode){ /* BUILD 364 input me wahi code ho to chip duplicate dikhta tha */
-    chip.textContent='🕐 Recent: '+recentJoinCode;
-    chip.title='Tap to fill, long-press/right-click to clear';
-    chip.classList.remove('hidden');
-  }else chip.classList.add('hidden');
-}
-function saveRecentJoinCode(code){
-  /* Only called after a room is successfully created/joined.
-     Does NOT pre-fill the Join input. */
-  code=strictStoredRoomCode(code); /* BUILD760 lamba garbage truncate hokar galat Recent na bane */
-  if(!isShortCode(code))return;
-  recentJoinCode=code;store.set('recentJoinCode',code);
-  renderRecentJoinCode();
-}
-function clearRecentJoinCode(){
-  recentJoinCode='';store.set('recentJoinCode','');
-  renderRecentJoinCode();
-}
-(function loadRecentJoinCode(){
-  try{ // clear any legacy saved room/join codes from older builds
-    Object.keys(localStorage).forEach(k=>{
-      /* BUILD 154: dg2_roomSettings_* bhi 'room' match karta tha, isliye
-         har reload par host ki saved lobby settings (Rounds wagera)
-         delete ho jati thi aur default par wapas aa jati thi. */
-      if(k!=='dg2_recentJoinCode'&&k!=='dg2_ownRooms'&&k.indexOf('dg2_roomSettings_')!==0&&/room|join/i.test(k))localStorage.removeItem(k);
-    });
-  }catch(e){}
-  const saved=strictStoredRoomCode(store.get('recentJoinCode','')); /* BUILD760 purana garbage ABC1234 chip me ABC12 dikhata tha */
-  recentJoinCode=isShortCode(saved)?saved:'';
-  if(!recentJoinCode)store.set('recentJoinCode','');
-  $('joinCodeInput').value=''; // Join input always opens empty
-  renderRecentJoinCode();
-})();
-$('joinCodeInput').addEventListener('input',renderRecentJoinCode);
-$('recentJoinChip').onclick=()=>{$('joinCodeInput').value=recentJoinCode;renderRecentJoinCode();$('joinCodeInput').focus()};
-$('recentJoinChip').addEventListener('contextmenu',e=>{e.preventDefault();clearRecentJoinCode();toast('Recent room cleared')});
-let recentChipPressTimer=null;
-$('recentJoinChip').addEventListener('pointerdown',()=>{
-  recentChipPressTimer=setTimeout(()=>{clearRecentJoinCode();toast('Recent room cleared')},700);
-});
-['pointerup','pointerleave','pointercancel'].forEach(ev=>
-  $('recentJoinChip').addEventListener(ev,()=>clearTimeout(recentChipPressTimer)));
+/* BUILD866 Mohit: Recent code suggestion POORA hataya — chip, save,
+   load sab gaya. Purana saved code bhi delete, Join input khaali. */
+try{localStorage.removeItem('dg2_recentJoinCode');
+ Object.keys(localStorage).forEach(k=>{
+  if(k!=='dg2_ownRooms'&&k.indexOf('dg2_roomSettings_')!==0&&/room|join/i.test(k))localStorage.removeItem(k)});}catch(e){}
+$('joinCodeInput').value='';
 /* Create/Join must respond INSTANTLY: lobby UI opens on click and the
    PeerJS broker connection finishes in the background. Before this, the
    button looked dead until the broker replied (and unavailable-id retry
    took 1.5s x 7), which is the delay Mohit reported. */
 let roomActionBusy=false;
 function setRoomBusy(on,label){
+  /* BUILD866: busy state me button ka text KABHI change nahi hoga —
+     pehle Quick Play search par Create Invite ka text 'Finding a
+     game…' ban jata tha aur Join Friend ke saath ajeeb dikhta tha.
+     Sirf disabled hoga, photo/original text waisa hi rahega. */
   roomActionBusy=!!on;
-  [['createInviteBtn','<span>＋ Create Invite</span><small>Create a room and share the link/code</small>'],
-   ['quickMatchBtn',''], /* BUILD861 photo wala Quick Play hi dikhega, extra text/button nahi */
+  [['createInviteBtn','<span>Create Invite</span><small>Create a room and share the link/code</small>'],
+   ['quickMatchBtn',''],
    ['joinRoomBtn','Join']]
   .forEach(([id,html])=>{const b=$(id);if(!b)return;b.disabled=!!on;
     if(id==='quickMatchBtn'){b.textContent='';return}
-    if(on)b.textContent=label||'Please wait…';else b.innerHTML=html});
+    b.innerHTML=html});
 }
 
 /* ---------- MQTT data transport (BUILD 60) ----------
@@ -1368,7 +1325,7 @@ function confirmHostRoom(viaMqtt){
       if(state.turnPoints&&state.turnPoints[_oid]!=null){state.turnPoints[myId]=state.turnPoints[_oid];delete state.turnPoints[_oid]}if(state._tpSettled&&state._tpSettled[_oid]!=null){state._tpSettled[myId]=(state._tpSettled[myId]||0)+state._tpSettled[_oid];delete state._tpSettled[_oid]} /* BUILD 369 _tpSettled remap */
       if(state.rated&&state.rated[_oid]){state.rated[myId]=state.rated[_oid];delete state.rated[_oid]}
       if(pendingBlueprintDrawer===_oid)pendingBlueprintDrawer=myId}} /* BUILD 309 */
-  saveActiveRoomSession(true);saveRecentJoinCode(roomCode);
+  saveActiveRoomSession(true);
   setRoomBusy(false);setConnStatus('');renderState(sanitizedState(myId)); /* audit: confirm par raw state render host-guesser ko word-naam/hint leak karta tha, broadcast wala mask bypass */
   sysMsg('Room created! Share the room link.','join');
 }
@@ -1825,11 +1782,11 @@ function joinRoom(code){
       else if(!subCount){/* audit: ek bhi broker subscribe nahi hua = probe inconclusive, room nonexistent sabit nahi — PeerJS se host mil sakta hai, seedha join try karo (45s deadline error dega); pehle MQTT band network par har join 'room does not exist' timeout hota tha */
         _joinChecking=false;setRoomBusy(false);startJoinRoom(clean)}
       else if(attempt<2)_probeJoin(attempt+1);
-      else{_joinChecking=false;_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom='';setRoomBusy(false);if(recentJoinCode===clean)clearRecentJoinCode(); /* audit: probe fail ke baad stale reclaim agle join me na ghuse */
+      else{_joinChecking=false;_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom='';setRoomBusy(false);/* audit: probe fail ke baad stale reclaim agle join me na ghuse */
         /* BUILD 251: galat/nonexistent code Join input me pre-filled reh
            jata tha — dobara Join kholo to wahi galat code dikhta tha.
            Fail par input clear (Recent chip waisa hi rahega). */
-        const _ji=$('joinCodeInput');if(_ji)_ji.value='';renderRecentJoinCode();
+        const _ji=$('joinCodeInput');if(_ji)_ji.value='';
         clearRoomUrlParam();
         if(quickPlayFallback())return; /* BUILD 286 */
         {const _ownF=(()=>{try{const _o=store.get('ownRooms',[]);return Array.isArray(_o)&&_o.includes(clean)}catch(e){return false}})();if(_ownF||clean===roomCodeForUid(friendCode)){createRoom(clean,{restore:true});return}} /* BUILD526 creator room dead ho to host recreate, not-exist kabhi nahi */
@@ -2181,12 +2138,15 @@ function closeHomePopups(exceptId){
 let playView='main',joinDirect=false; /* BUILD728 direct Join ka Back home, friend se aaya Join ka Back Play with Friend */
 function showPlayView(view){
   playView=view;
+  /* BUILD866 approved PaintWorld Play: main=Quick/Friend PNG,
+     friend/join=Create/Join PNG, purana Play PNG hataya */
+  {const _im=$('playPanelImg');if(_im)_im.src=view==='main'?'assets/design3-play-866.png':'assets/design3-play-friend-866.png'}
   $('playMainView').classList.toggle('hidden',view!=='main');
   $('friendPlayView').classList.toggle('hidden',view!=='friend');
   $('joinFriendView').classList.toggle('hidden',view!=='join');
   {const _t=$('playPanelTitle');if(_t)_t.textContent=view==='main'?'Play':view==='friend'?'Play with Friend':'Join Friend'};
   $('playBackArrow').classList.toggle('hidden',view==='main'); /* BUILD597 main view par back arrow nahi (X hai, baaki popup jaisa); friend/join par hi */
-  if(view==='join'){renderRecentJoinCode();setTimeout(()=>$('joinCodeInput').focus(),50)}
+  if(view==='join'){setTimeout(()=>$('joinCodeInput').focus(),50)}
 }
 function closePlayPanel(){
   cancelJoinCheck(); /* BUILD 405 */
@@ -2195,6 +2155,7 @@ function closePlayPanel(){
   joinDirect=false;showPlayView('main');
 }
 function togglePlayPanel(){
+  if(typeof quickPlaySearching!=='undefined'&&quickPlaySearching)return; /* BUILD866 search ke dauran Play popup dobara khulkar Finding/Join Friend nahi dikhayega */
   const panel=$('playPanel'),open=panel.classList.toggle('hidden')===false;
   if(open){closeHomePopups('playPanel');showPlayView('main')}
   $('playBtn').setAttribute('aria-expanded',String(open));
@@ -2344,7 +2305,8 @@ function quickPlay(){
      parallel search chal padti thi — dono race karke alag solo room /
      home-bounce bana deti thi (live 235 fail). Ek time par ek search,
      button busy state me rahega taaki user ko searching dikhe. */
-  if(quickPlaySearching){toast('⚡ Quick Play: already looking for a public room…');return}
+  if(quickPlaySearching)return;
+  closePlayPanel(); /* BUILD866 Quick click par popup turant band */
   requireIdentity(()=>{
     if(quickPlaySearching)return;
     quickPlaySearching=true;_qpCancelWanted=false; /* BUILD696 nayi search purana cancel-flag na maane */
@@ -2352,7 +2314,7 @@ function quickPlay(){
     setRoomBusy(true,'⚡ Finding a game…');
     /* BUILD 294: search ke dauran cancel hi nahi tha (live FAIL) — button + Escape dono se cancel */
     {const _cb=$('qpCancelBtn');if(_cb){_cb.classList.remove('hidden');_cb.onclick=()=>{if(_qpCancel)_qpCancel()}}} /* BUILD 295: cancel button panel ke bahar, dikhega */
-    toast('⚡ Quick Play: looking for a public room…',15000); /* BUILD 249: search ~14s tak, toast pehle gayab hokar home khaali lagta tha */
+    /* BUILD866 top toast extra tha — searching sirf Cancel search button se dikhega */
     let done=false;const found=new Map();let clients=[];
     /* BUILD 235: Quick Play join-existing fix. Pehle pehla retained
        message (aksar purana/stale room) milte hi 600ms me finish ho
@@ -4085,7 +4047,7 @@ function promoteToHost(fullState,secretKeys,epoch,fullActions,pendingBp,kicked,k
   mqttGuestActive=false;mqttGuestTried=false;
   guestConns={};mirrorConns=[];secretMirrorConns=new Set();secretMirrorWanted=new Set(_cleanMirrorWanted(fullState?mirrorWanted:(hostBackup&&hostBackup.secretMirrorWanted))); /* BUILD565 blind clear ki jagah payload/backup se restore (replace, union nahi) — mirror 12345 host transfer ke baad bhi chale */Object.values(graceTimers) /* audit: promote par purane secret mirror conn naye host session me leak na hon */.forEach(t=>clearTimeout(t));graceTimers={};lastSeenAt={};
   if(_oldPeer)try{_oldPeer.destroy()}catch(e){}
-  saveActiveRoomSession(true);saveRecentJoinCode(roomCode);
+  saveActiveRoomSession(true);
   setRoomConfirmed(true);setConnStatus('');setRoomBusy(false);
   startMqttHost();
   ensurePeer(()=>startHostPeer(0),()=>{});
