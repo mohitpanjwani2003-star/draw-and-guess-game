@@ -17053,3 +17053,34 @@ html body.in-lobby #guessForm .counter{display:none!important}
  html body.in-lobby #screen-game #chatBox{left:49.4%!important;top:66.2%!important;width:41.1%!important;height:6.6%!important;border-radius:14px 14px 0 0!important;padding:.35em .5em .15em!important}
  html body.in-lobby #guessForm{left:49.4%!important;top:72.8%!important;width:41.1%!important;height:4.6%!important}
 }
+
+/* BUILD899 100-bar side-by-side photo vs live (lobby-phone.jpg vs
+   Mohit screenshot): Room Settings title gayab tha (blanked photo),
+   settings pill photo se bade/chaade, player row par teal dabba,
+   chat bubble safed dabba, Invite/Start overlap. Sab photo hisaab. */
+@media (max-aspect-ratio:3/4){
+ /* Room Settings title + purple drip, photo jaisa panel ke upar */
+ html body.in-lobby #screen-game #hostSettings{top:21.5%!important;height:36%!important;overflow:visible!important}
+ html body.in-lobby #screen-game #hostSettings::before{content:"🎨 Room Settings"!important;position:absolute!important;left:2%!important;top:-11.5%!important;width:96%!important;height:10%!important;display:flex!important;align-items:center!important;padding:0 .6em!important;box-sizing:border-box!important;background:linear-gradient(180deg,#a855f7 0 34%,rgba(168,85,247,0) 34%)!important;border-radius:18px 18px 0 0!important;color:#7c3aed!important;font-size:clamp(14px,4.4vw,19px)!important;font-weight:900!important;z-index:6!important;pointer-events:none!important}
+ /* settings pill photo size: label chhota cream, value splash chhota */
+ html body.in-lobby #screen-game #hostSettings>label{gap:8%!important}
+ html body.in-lobby #screen-game #hostSettings .set-label{flex:0 0 44%!important;height:52%!important;font-size:clamp(11px,3.3vw,14px)!important;padding:.1em .8em!important}
+ html body.in-lobby #screen-game #hostSettings .glass-select{flex:0 0 38%!important;width:38%!important}
+ html body.in-lobby #screen-game #hostSettings .glass-select-btn{height:56%!important;font-size:clamp(11px,3.3vw,14px)!important;padding:.1em .6em!important}
+ html body.in-lobby #screen-game #hostSettings .glass-select-btn::after{display:none!important;content:none!important}
+ /* players: photo jaisa bina dabba, bada avatar, naam, crown */
+ html body.in-lobby #screen-game #playersList{background:#fff3d9!important;border-radius:0 0 16px 16px!important;padding:.3em .45em!important}
+ html body.in-lobby #screen-game #playersList .player-row{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:12px!important;padding:.28em .2em!important;margin:0 0 .25em!important}
+ html body.in-lobby #screen-game #playersList .p-rank{display:none!important}
+ html body.in-lobby #screen-game #playersList .p-avatar,html body.in-lobby #screen-game #playersList .p-avatar img{width:36px!important;height:36px!important}
+ html body.in-lobby #screen-game #playersList .p-name{font-size:13.5px!important}
+ html body.in-lobby #screen-game #playersList .p-score{font-size:10.5px!important}
+ /* chat: photo jaisi lavender/blue bubble, safed dabba nahi */
+ html body.in-lobby #screen-game #chatBox{background:#fff3d9!important}
+ html body.in-lobby #screen-game #chatBox>*{background:#e9d5ff!important;border:0!important;border-radius:12px!important;padding:.32em .6em!important;font-size:11.5px!important}
+ html body.in-lobby #screen-game #chatBox>*:nth-child(even){background:#bae6fd!important}
+ html body.in-lobby #guessForm{background:#fff3d9!important}
+ /* Invite photo jagah, Start se overlap nahi */
+ html body.in-lobby #screen-game #copyInviteBtn{top:79.2%!important;height:5%!important}
+ html body.in-lobby #screen-game #startGameBtn{top:85%!important;height:9%!important}
+}
