@@ -16853,3 +16853,34 @@ html body.in-game-screen:not(.in-lobby) #screen-game #copyRoomLinkBtn .btn-label
  html body.in-game-screen:not(.in-lobby) #screen-game #guessInput{left:17%!important;top:90.8%!important;width:37%!important;height:3.6%!important}
  html body.in-game-screen:not(.in-lobby) #screen-game .guess-form button[type="submit"]{left:56.5%!important;top:90.3%!important;width:28%!important;height:5%!important}
 }
+
+/* BUILD890 Mohit screenshot: Invite button not working, mic/deafen
+   green/red ring hatao, player popup Paint World theme.
+   Invite hotspot poora splash cover + sabse upar (players/chat/
+   settings ke neeche dab raha tha), click pakka milega. */
+html body.in-lobby #screen-game #copyInviteBtn{left:2.5%!important;top:69%!important;width:29%!important;height:14.5%!important;z-index:95!important;pointer-events:auto!important;cursor:pointer!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;padding:0!important;margin:0!important;min-width:0!important;min-height:0!important}
+html body.in-game-screen:not(.in-lobby) #screen-game #copyRoomLinkBtn{z-index:95!important;pointer-events:auto!important;cursor:pointer!important}
+html body #inviteModal:not(.hidden){display:grid!important;place-items:center!important;z-index:260!important;pointer-events:auto!important}
+/* mic/deafen ring/glow poora hatao: sirf photo wala icon dikhe,
+   ON/OFF par bhi koi hara/laal ghaira nahi */
+html body.in-game-screen .topnav #micBtn,html body.in-game-screen .topnav #deafenBtn,
+html body.in-game-screen .topnav #micBtn.on,html body.in-game-screen .topnav #deafenBtn.on,
+html body.in-game-screen .topnav #micBtn.off,html body.in-game-screen .topnav #deafenBtn.off{
+ background:transparent!important;background-image:none!important;border:0!important;border-image:none!important;
+ box-shadow:none!important;outline:none!important;color:transparent!important}
+html body.in-game-screen .topnav #micBtn:active,html body.in-game-screen .topnav #deafenBtn:active{transform:none!important;box-shadow:none!important}
+/* player popup: purana purple glass + wooden X gaya, Paint World
+   cream card, pink drip top, laal glossy X, dark text */
+html body #profileModal{z-index:255!important;background:rgba(56,150,200,.35)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
+html body #profileModal:not(.hidden){display:grid!important;place-items:center!important}
+html body #profileModal .modal-card{background:linear-gradient(180deg,#fffdf6,#ffeecb)!important;background-image:linear-gradient(180deg,#fffdf6,#ffeecb)!important;color:#2b1d3d!important;border:3px solid #f2d8a7!important;border-top:16px solid #ff5f9e!important;border-radius:28px!important;box-shadow:0 10px 0 rgba(160,10,70,.25),0 24px 50px rgba(30,20,60,.35)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:26px 22px 22px!important}
+html body #profileModal .modal-card::before,html body #profileModal .modal-card::after{display:none!important;content:none!important;background:none!important}
+html body #profileModal #profileClose{background:radial-gradient(circle at 35% 30%,#ff8fb5,#e11d63 70%)!important;background-image:none!important;border:3px solid #fff!important;border-radius:50%!important;color:#fff!important;font-size:22px!important;font-weight:900!important;width:44px!important;height:44px!important;box-shadow:0 3px 0 rgba(160,10,70,.5)!important;top:14px!important;right:14px!important}
+html body #profileModal #profileAvatar{border:4px solid #14b8a6!important;border-radius:50%!important;background:#fff8ea!important;box-shadow:0 4px 0 rgba(13,148,136,.35)!important;margin:6px auto 10px!important;overflow:hidden!important}
+html body #profileModal #profileName{color:#2b1d3d!important;font-weight:900!important;text-shadow:none!important;margin:.2em 0!important}
+html body #profileModal #profileMeta{color:#b45309!important;font-weight:900!important;text-shadow:none!important}
+html body #profileModal #profileMute{background:linear-gradient(180deg,#2dd4bf,#0d9488)!important;background-image:none!important;border:3px solid #fff!important;border-radius:999px!important;color:#fff!important;font-weight:900!important;box-shadow:0 4px 0 rgba(10,110,100,.5)!important;width:100%!important}
+html body #profileModal #profileKick{background:linear-gradient(180deg,#fb5e96,#e11d63)!important;background-image:none!important;border:3px solid #fff!important;border-radius:999px!important;color:#fff!important;font-weight:900!important;box-shadow:0 4px 0 rgba(160,10,70,.5)!important;width:100%!important}
+@media (max-aspect-ratio:3/4){
+ html body.in-lobby #screen-game #copyInviteBtn{left:49%!important;top:79.5%!important;width:42%!important;height:7%!important}
+}

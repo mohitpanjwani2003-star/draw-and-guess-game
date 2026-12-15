@@ -929,6 +929,7 @@ function setConnStatus(text){
 /* Room invite is link-only. Friend requests, friend presence and
    recently-played invites were removed in BUILD 20261210-86. */
 function openInviteModal(){
+  if(!roomCode){try{roomCode=new URLSearchParams(location.search).get('room')||(($('lobbyRoomCode')||{}).textContent||'').replace(/\D/g,'')||roomCode}catch(e){}} /* BUILD890 code URL/lobby se bhi mile, Invite dead nahi */
   if(!roomCode){toast('Wait for the room to connect first');return} /* BUILD889 roomConfirmed guard modal rok raha tha, toast game me hidden tha isliye click dead lagta tha — code hai to modal khulega */
   closeGlassSelects(); /* BUILD711 */
   $('inviteRoomCode').textContent=roomCode||'';
@@ -2403,6 +2404,7 @@ $('quickMatchBtn').onclick=quickPlay;
 {const jc=$('joiningCancelBtn');if(jc)jc.onclick=()=>{quickPlayJoining=false;quickPlayQueue=[];leaveRoom();showScreen('home',false)}} /* BUILD 291: cancel ke baad stale fallback manual join ko hijack karta tha */
 $('copyRoomLinkBtn').onclick=()=>openInviteModal(); /* BUILD663 game andar link click = code + Copy link dikhe */
 $('copyInviteBtn').onclick=()=>openInviteModal(); /* BUILD663 Invite click = code + Copy link dikhe */
+['copyInviteBtn','copyRoomLinkBtn'].forEach(_id=>{const _b=$(_id);if(_b)_b.addEventListener('pointerdown',e=>{e.preventDefault();openInviteModal()})}); /* BUILD890 Invite pointerdown par hi khule, click dabne/khone par bhi working */
 $('inviteCodeBtn').onclick=()=>{if(roomCode)copyText(roomCode,'Room code copied!')}; /* BUILD642 code chip click = code copy, code hamesha saaf dikhe */
 $('inviteLinkInput').addEventListener('click',e=>{try{e.target.select();e.target.setSelectionRange(0,e.target.value.length)}catch(_){}openInviteModal()}); /* BUILD650 Mohit: invite link click par invite open ho, code dikhe + copy */
 {const _icc=$('inviteCopyCodeBtn');if(_icc)_icc.onclick=async()=>{const _t=_icc.textContent;if(roomCode&&await copyText(roomCode,'Room code copied!')){_icc.textContent='✓ Copied!';setTimeout(()=>_icc.textContent=_t,1600)}}} /* BUILD889 */
