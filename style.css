@@ -16387,3 +16387,61 @@ html body.in-game-screen #screen-game .players-panel,html body.in-lobby #screen-
 html body.in-game-screen #screen-game .chat-panel,html body.in-lobby #screen-game .chat-panel{background-image:url(assets/panel875-chat.webp)!important}
 html body.in-game-screen #screen-game .lobby-panel{background-image:url(assets/panel875-settings.webp)!important}
 html body.in-game-screen #screen-game .canvas-panel,html body.in-lobby #screen-game .canvas-panel{background-image:url(assets/panel875-canvas.webp)!important}
+
+/* BUILD876 Settings dropdown wooden board HATA, Paint World cream.
+   Options full-width saaf, Invite crop fix, settings text dark. */
+html body .glass-select-menu,html body>div.glass-select-menu{
+background:#fff8ea!important;background-image:linear-gradient(180deg,#fffaf0,#f9eeda)!important;
+border:3px solid #fff!important;border-image:none!important;border-radius:20px!important;
+box-shadow:0 6px 0 rgba(190,90,40,.35),0 18px 36px rgba(60,30,90,.35)!important;
+color:#2b1d3d!important;padding:8px!important;box-sizing:border-box!important;
+-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+overflow-y:auto!important;overflow-x:hidden!important;scrollbar-color:#f0b429 #fff3df!important}
+html body .glass-select-menu .glass-select-option{
+display:flex!important;align-items:center!important;justify-content:center!important;
+width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+min-height:46px!important;margin:0 0 6px!important;padding:10px 14px!important;
+background:#fffdf8!important;background-image:none!important;
+border:2px solid #f3ddba!important;border-image:none!important;border-radius:999px!important;
+color:#2b1d3d!important;font-family:Fredoka,Nunito,sans-serif!important;
+font-size:16px!important;font-weight:800!important;text-align:center!important;
+text-shadow:none!important;box-shadow:0 3px 0 rgba(150,100,50,.25)!important;white-space:normal!important}
+html body .glass-select-menu .glass-select-option:last-child{margin-bottom:0!important}
+html body .glass-select-menu .glass-select-option:hover,
+html body .glass-select-menu .glass-select-option:focus-visible{
+background:#ffe9f3!important;border-color:#ff8fbe!important;color:#7a103f!important}
+html body .glass-select-menu .glass-select-option.sel,
+html body .glass-select-menu .glass-select-option[aria-selected="true"]{
+background:linear-gradient(180deg,#ff7ab0,#ec4899)!important;border-color:#fff!important;color:#fff!important}
+/* Settings text dark contrast, photo panel par saaf */
+html body.in-game-screen #screen-game #lobbyPanel,
+html body.in-lobby #screen-game #lobbyPanel{color:#2b1d3d!important;overflow:visible!important}
+html body #screen-game #lobbyPanel .lobby-head h2{color:#5b21b6!important;text-shadow:0 1px 0 #fff!important}
+html body #screen-game #lobbyPanel .settings-grid>label{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;border-image:none!important;
+color:#2b1d3d!important;box-shadow:0 3px 8px rgba(120,80,40,.15)!important;overflow:visible!important}
+html body #screen-game #lobbyPanel .settings-grid .set-label{
+color:#2b1d3d!important;background:none!important;text-shadow:none!important;font-weight:900!important;opacity:1!important}
+html body #screen-game #lobbyPanel .glass-select{width:100%!important;min-width:0!important}
+html body #screen-game #lobbyPanel .glass-select-btn{
+width:100%!important;box-sizing:border-box!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+html body #screen-game #lobbyPanel .lobby-mode-note,
+html body #screen-game #lobbyPanel .tiny,
+html body #screen-game #lobbyPanel .status,
+html body #screen-game #lobbyPanel .custom-words,
+html body #screen-game #lobbyPanel .custom-words summary,
+html body #screen-game #lobbyPanel .check-row{color:#2b1d3d!important;text-shadow:none!important;opacity:1!important}
+html body #screen-game #lobbyPanel .custom-words{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;border-image:none!important}
+/* Invite crop fix: poora button, kata nahi, panel ke andar fit */
+html body #screen-game #lobbyPanel .lobby-share-row{
+display:flex!important;justify-content:center!important;align-items:center!important;
+overflow:visible!important;padding:6px 4px!important;box-sizing:border-box!important;max-width:100%!important}
+html body.in-game-screen #screen-game #copyInviteBtn,
+html body.in-lobby #screen-game #copyInviteBtn{
+flex:0 1 auto!important;width:auto!important;max-width:100%!important;min-width:180px!important;
+min-height:56px!important;height:auto!important;padding:12px 38px!important;box-sizing:border-box!important;
+overflow:visible!important;white-space:nowrap!important;text-overflow:clip!important;
+background-image:linear-gradient(180deg,#2dd4bf,#0d9488)!important;background-size:cover!important;
+border:3px solid #fff!important;border-image:none!important;border-radius:999px!important;
+color:#fff!important;font-size:19px!important;line-height:1.2!important}
