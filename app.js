@@ -929,7 +929,7 @@ function setConnStatus(text){
 /* Room invite is link-only. Friend requests, friend presence and
    recently-played invites were removed in BUILD 20261210-86. */
 function openInviteModal(){
-  if(!roomCode){try{roomCode=new URLSearchParams(location.search).get('room')||(($('lobbyRoomCode')||{}).textContent||'').replace(/\D/g,'')||roomCode}catch(e){}} /* BUILD890 code URL/lobby se bhi mile, Invite dead nahi */
+  if(!roomCode){try{roomCode=new URLSearchParams(location.search).get('room')||(($('lobbyRoomCode')||{}).textContent||'').replace(/\D/g,'')||(($('inviteCodeBtn')||{}).textContent||'').replace(/\D/g,'')||new URLSearchParams((($('inviteLinkInput')||{}).value||'').split('?')[1]||'').get('room')||roomCode}catch(e){}} /* BUILD921 Invite code URL/lobby/code-chip/link sab se mile, tap dead nahi */
   if(!roomCode){toast('Wait for the room to connect first');return} /* BUILD889 roomConfirmed guard modal rok raha tha, toast game me hidden tha isliye click dead lagta tha — code hai to modal khulega */
   closeGlassSelects(); /* BUILD711 */
   $('inviteRoomCode').textContent=roomCode||'';

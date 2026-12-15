@@ -17053,3 +17053,195 @@ html body.in-game-screen.in-lobby #guessForm #guessInput::placeholder{color:#a08
 html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
  border-radius:999px!important;border:0!important;
  box-shadow:inset 0 3px 4px rgba(255,255,255,.55),inset 0 -5px 7px rgba(0,0,0,.18),0 3px 5px rgba(90,50,80,.22)!important}
+
+/* BUILD921 Mohit: PHOTO COMPARE 5 PROBLEM FIX.
+   Photo (506x900) vs BUILD920 phone screenshot:
+   1) Label pill photo x.162-.425, text x.185 se left; live pill
+      x.162-.470 thi isliye text centre lagta tha.
+   2) Value splash photo total x.563-.830, body x.593-.800;
+      live body poori x.573-.840 thi, kinare kate/tube jaise.
+   3) Player photo ek line: avatar + naam + side pill; live
+      naam kata, crown/pts neeche stacked the.
+   4) Chat bubble photo header ke neeche poora; live pehli line
+      upar kati thi.
+   5) Placeholder photo me poora "Type a message..."; live
+      last dot kata tha.
+   Design/photo same, Language/Word Count gayab hi rahenge. */
+html body.in-game-screen.in-lobby #screen-game #hostSettings,
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label,
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select{
+ overflow:visible!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label{
+ flex:0 0 12.5%!important;height:12.5%!important;min-height:0!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .set-label{
+ flex:0 0 38.8%!important;width:38.8%!important;max-width:38.8%!important;
+ justify-content:flex-start!important;text-align:left!important;
+ padding:0 0 0 3.2%!important;box-sizing:border-box!important;
+ font-size:calc(var(--stageW)*.038)!important;line-height:1!important;
+ white-space:nowrap!important;overflow:hidden!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select{
+ flex:0 0 39.4%!important;width:39.4%!important;max-width:39.4%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ width:78%!important;max-width:78%!important;height:100%!important;
+ margin:0 auto!important;padding:0!important;overflow:visible!important;
+ justify-content:center!important;text-align:center!important;
+ font-size:calc(var(--stageW)*.042)!important;line-height:1!important;
+ border-radius:999px!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn>span{
+ flex:0 1 auto!important;margin:0 auto!important;text-align:center!important;
+ white-space:nowrap!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::before,
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::after{
+ top:18%!important;width:13%!important;height:64%!important;
+ background:var(--splash,#f43f7f)!important;z-index:-1!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::before{
+ left:-12%!important;border-radius:72% 28% 68% 32%/58% 42% 62% 38%!important;
+ box-shadow:calc(var(--stageW)*-.012) calc(var(--stageW)*-.010) 0 calc(var(--stageW)*-.006) var(--splash,#f43f7f),
+ calc(var(--stageW)*-.010) calc(var(--stageW)*.012) 0 calc(var(--stageW)*-.007) var(--splash,#f43f7f)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::after{
+ right:-12%!important;left:auto!important;
+ border-radius:28% 72% 32% 68%/42% 58% 38% 62%!important;
+ box-shadow:calc(var(--stageW)*.012) calc(var(--stageW)*-.010) 0 calc(var(--stageW)*-.006) var(--splash,#f43f7f),
+ calc(var(--stageW)*.010) calc(var(--stageW)*.012) 0 calc(var(--stageW)*-.007) var(--splash,#f43f7f)!important}
+/* player: photo jaisi ek line, crown naam ke side, pts side pill */
+html body.in-game-screen.in-lobby #screen-game #playersList{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.678)!important;
+ height:calc(var(--stageH)*.125)!important;overflow-y:auto!important;overflow-x:hidden!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .player-row{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;height:44%!important;min-height:0!important;
+ margin:0 0 calc(var(--stageH)*.008)!important;padding:1% 2.5%!important;
+ gap:2.5%!important;overflow:hidden!important;box-sizing:border-box!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-avatar{
+ width:calc(var(--stageW)*.072)!important;height:calc(var(--stageW)*.072)!important;
+ flex:0 0 calc(var(--stageW)*.072)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-info{
+ flex:1 1 auto!important;min-width:0!important;display:flex!important;
+ flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:2%!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-name{
+ flex:1 1 auto!important;min-width:0!important;display:flex!important;
+ flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+ gap:.18em!important;font-size:calc(var(--stageW)*.031)!important;line-height:1.1!important;
+ white-space:nowrap!important;overflow:hidden!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-name-text{
+ flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:ellipsis!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .you-tag{display:none!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .host-crown{
+ flex:0 0 auto!important;font-size:.72em!important;margin:0!important;line-height:1!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-score{
+ flex:0 0 auto!important;white-space:nowrap!important;
+ font-size:calc(var(--stageW)*.023)!important;line-height:1!important;
+ color:#fff!important;background:#f43f7f!important;border-radius:999px!important;
+ padding:.34em .58em!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.45),0 2px 3px rgba(120,40,80,.22)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-likes{display:none!important}
+/* chat: header ke neeche poora bubble, pehli line kata nahi */
+html body.in-game-screen.in-lobby #screen-game #chatBox{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.678)!important;
+ height:calc(var(--stageH)*.072)!important;padding:0!important;
+ overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg{
+ margin:0 0 calc(var(--stageH)*.006)!important;
+ padding:.42em .62em!important;box-sizing:border-box!important;
+ font-size:calc(var(--stageW)*.029)!important;line-height:1.18!important;
+ overflow-wrap:break-word!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg:last-child{margin-bottom:0!important}
+/* placeholder: poora "Type a message..." input ke andar */
+html body.in-game-screen.in-lobby #guessForm #guessInput,
+html body.in-game-screen.in-lobby>#guessForm #guessInput{
+ font-size:calc(var(--stageW)*.0245)!important;
+ padding:0 3% 0 5%!important;box-sizing:border-box!important;
+ letter-spacing:-.02em!important;text-overflow:clip!important}
+html body.in-game-screen.in-lobby #guessForm #guessInput::placeholder,
+html body.in-game-screen.in-lobby>#guessForm #guessInput::placeholder{
+ color:#a08b6d!important;opacity:1!important}
+
+/* BUILD921b Mohit: 4 AUR PROBLEM.
+   1) Chat bubble live cream/full-width tha, photo me lavender
+      chhota bubble hai. 2) Player row live card-border wala,
+      crown neeche, You pill gayab; photo me card nahi, crown
+      avatar ke upar, You pill naam ke side. 3) Send button
+      live bada tha, photo me chhota gol hai. 4) Settings pill
+      live mote/font bade the, photo me patle pill hain. */
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label{
+ flex:0 0 11.8%!important;height:11.8%!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .set-label{
+ font-size:calc(var(--stageW)*.036)!important;
+ box-shadow:inset 0 3px 4px rgba(255,255,255,.95),inset 0 -4px 6px rgba(190,150,90,.28),0 2px 4px rgba(120,80,40,.18)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ font-size:calc(var(--stageW)*.04)!important;
+ box-shadow:inset 0 4px 5px rgba(255,255,255,.55),inset 0 -5px 7px rgba(0,0,0,.18),0 3px 5px rgba(90,50,80,.22)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.12)!important;
+ width:calc(var(--stageW)*.355)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .player-row{
+ position:relative!important;background:transparent!important;
+ border:0!important;box-shadow:none!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-info,
+html body.in-game-screen.in-lobby #screen-game #playersList .p-name{position:static!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .host-crown{
+ position:absolute!important;left:calc(2.5% + var(--stageW)*.036)!important;top:0!important;
+ transform:translate(-50%,-42%)!important;z-index:3!important;
+ font-size:calc(var(--stageW)*.032)!important;filter:drop-shadow(0 1px 1px rgba(120,70,0,.35))!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .you-tag{
+ display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+ background:#8b5cf6!important;color:#fff!important;border-radius:999px!important;
+ font-size:calc(var(--stageW)*.021)!important;line-height:1!important;
+ padding:.34em .58em!important;margin:0!important;
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.45),0 2px 3px rgba(80,40,140,.22)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-score{
+ font-size:calc(var(--stageW)*.021)!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.535)!important;
+ width:calc(var(--stageW)*.34)!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg,
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg.system,
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg.join,
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg.leave{
+ width:fit-content!important;max-width:100%!important;
+ background:#e9d5ff!important;color:#23233f!important;
+ border:0!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.65),0 2px 3px rgba(90,60,120,.14)!important;
+ font-size:calc(var(--stageW)*.027)!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg:nth-child(even){
+ background:#bae6fd!important}
+html body.in-game-screen.in-lobby #screen-game #guessForm,
+html body.in-game-screen.in-lobby #guessForm,
+html body.in-game-screen.in-lobby>#guessForm{
+ height:calc(var(--stageH)*.034)!important}
+html body.in-game-screen.in-lobby #guessForm button[type="submit"],
+html body.in-game-screen.in-lobby>#guessForm button[type="submit"]{
+ flex:0 0 calc(var(--stageW)*.06)!important;
+ width:calc(var(--stageW)*.06)!important;height:calc(var(--stageW)*.06)!important;
+ min-width:0!important;min-height:0!important;
+ max-width:calc(var(--stageW)*.06)!important;max-height:calc(var(--stageW)*.06)!important}
+
+/* BUILD921c Mohit: INVITE FIX.
+   Photo Invite+ splash x.563-.879, y.811-.867; purana hotspot
+   x.535-.875, y.808-.853 tha — neeche drip par tap dead lagta
+   tha. Ab hotspot poora splash+drip dhakta hai, chat/form ke
+   upar hai, modal sabse upar opaque khulta hai. Value splash
+   bhi photo slot x.563-.830 par exact shift kiya. */
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select{
+ margin-left:auto!important;margin-right:1.5%!important}
+html body.in-game-screen.in-lobby #screen-game #copyInviteBtn{
+ position:fixed!important;display:block!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.545)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.805)!important;
+ width:calc(var(--stageW)*.34)!important;height:calc(var(--stageH)*.058)!important;
+ right:auto!important;bottom:auto!important;margin:0!important;padding:0!important;
+ opacity:0!important;visibility:visible!important;pointer-events:auto!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ color:transparent!important;font-size:0!important;cursor:pointer!important;z-index:70!important}
+html body.in-game-screen.in-lobby #inviteModal.hidden{display:none!important}
+html body.in-game-screen.in-lobby #inviteModal:not(.hidden){
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;z-index:400!important;
+ align-items:center!important;justify-content:center!important}
+html body.in-game-screen.in-lobby #inviteModal .invite-card{
+ background:#fff8ea!important;opacity:1!important;color:#3a2a4a!important;
+ border-radius:24px!important;max-width:min(92vw,420px)!important;
+ box-sizing:border-box!important;pointer-events:auto!important}
+html body.in-game-screen.in-lobby #inviteModal button,
+html body.in-game-screen.in-lobby #inviteModal input{
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important}
