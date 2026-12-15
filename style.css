@@ -16231,23 +16231,23 @@ html body #screen-game::before{left:2px;top:64px;width:74px;height:102px;backgro
 html body #screen-game::after{right:2px;top:64px;width:64px;height:88px;background-image:url(assets/paint872-char-brush.webp)}
 @media (max-width:760px){html body #screen-game::before,html body #screen-game::after{display:none!important}}
 html body #screen-game .game-top{
-background-image:url(assets/paint872-drip-pink.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-drip-pink.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
 background-size:auto 34px,auto!important;border-top:none!important;padding-top:40px!important}
 html body #screen-game .players-panel{
-background-image:url(assets/paint872-drip-teal.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-drip-teal.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
 background-size:auto 38px,auto!important;border-top:none!important;padding-top:46px!important}
 html body #screen-game .chat-panel{
-background-image:url(assets/paint872-drip-chat.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-drip-chat.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
 background-size:auto 38px,auto!important;border-top:none!important;padding-top:46px!important}
 html body #screen-game .canvas-panel{
-background-image:url(assets/paint872-rainbow-top.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-rainbow-top.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
 background-size:auto 40px,auto!important;border-top:none!important;padding-top:48px!important}
 html body #screen-game .lobby-panel{
-background-image:url(assets/paint872-drip-purple.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-drip-purple.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
 background-size:auto 36px,auto!important;border-top:none!important;padding-top:44px!important}
 html body #screen-game #startGameBtn{
@@ -16266,7 +16266,7 @@ background-position:top center!important;background-size:auto 30px!important;pad
    Send placeholder kata nahi. */
 html body.in-game-screen #screen-game::before,html body.in-game-screen #screen-game::after{display:none!important;content:none!important}
 html body.in-game-screen header.topnav,html body.in-lobby header.topnav{
-background-image:url(assets/paint872-drip-pink.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-drip-pink.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;
 background-size:auto 30px,auto!important;background-color:#fff3df!important;
 border:3px solid rgba(255,255,255,.9)!important;border-radius:24px!important;
@@ -16288,19 +16288,19 @@ background-color:#fff3df!important;-webkit-backdrop-filter:none!important;backdr
 border:3px solid rgba(255,255,255,.95)!important;border-radius:24px!important;
 color:#3a2a4a!important;box-shadow:0 10px 28px rgba(60,30,90,.28)!important}
 html body.in-game-screen #screen-game .game-top{
-background-image:url(assets/paint872-drip-pink.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-drip-pink.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;background-size:auto 34px,auto!important;padding-top:42px!important}
 html body.in-game-screen #screen-game .players-panel{
-background-image:url(assets/paint872-drip-teal.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-drip-teal.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;background-size:auto 38px,auto!important;padding-top:48px!important}
 html body.in-game-screen #screen-game .chat-panel{
-background-image:url(assets/paint872-drip-chat.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-drip-chat.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;background-size:auto 38px,auto!important;padding-top:48px!important}
 html body.in-game-screen #screen-game .canvas-panel{
-background-image:url(assets/paint872-rainbow-top.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-rainbow-top.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;background-size:auto 40px,auto!important;padding-top:50px!important}
 html body.in-game-screen #screen-game .lobby-panel{
-background-image:url(assets/paint872-drip-purple.webp),url(assets/paint872-cream.webp)!important;
+background-image:url(assets/paint872-drip-purple.webp),url(assets/paint874-cream-clean.webp)!important;
 background-repeat:repeat-x,repeat!important;background-position:top center,center!important;background-size:auto 36px,auto!important;padding-top:46px!important}
 /* Language + Word Count pakka gayab (nth-child bhi) */
 html body.in-game-screen #screen-game .settings-grid>label:nth-child(2),
@@ -16359,7 +16359,7 @@ background:linear-gradient(180deg,#fbbf24,#f97316)!important;background-image:li
 border:3px solid #fff!important;border-radius:999px!important;color:#fff!important;font-family:Fredoka,Nunito,sans-serif!important}
 /* Drawing toolbar cream */
 html body.in-game-screen #screen-game .toolbar{
-background-image:url(assets/paint872-cream.webp)!important;background-color:#fff3df!important;
+background-image:url(assets/paint874-cream-clean.webp)!important;background-color:#fff3df!important;
 border:3px solid rgba(255,255,255,.95)!important;border-radius:24px!important;color:#3a2a4a!important;
 -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body.in-game-screen #screen-game .tool-btn{
