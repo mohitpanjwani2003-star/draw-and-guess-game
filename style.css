@@ -16135,3 +16135,16 @@ opacity:0!important;background:transparent!important;background-image:none!impor
 border:0!important;box-shadow:none!important;color:transparent!important;
 z-index:31!important;pointer-events:auto!important;cursor:pointer!important}
 html body #playPanel[data-view="friend"] #playBackArrow::after{content:none!important;display:none!important}
+
+/* BUILD870 Room duplicate button fix: lobby me Invite sirf EK
+   (Room Settings wala). Upar game-top wala Invite lobby me
+   hidden class ke bawajood display:grid ghost ban raha tha —
+   poora display:none. Share row ke Code button + link input
+   duplicate copy controls the, wo bhi band; Invite click par
+   modal me code + Copy link milta hai. Dusri cheez untouched. */
+body.in-lobby #screen-game .game-top .room-box #copyRoomLinkBtn,
+body.in-game-screen #copyRoomLinkBtn.hidden,
+body.in-game-screen #inviteInGameBtn.hidden{display:none!important}
+#lobbyPanel .lobby-share-row #inviteCodeBtn,
+#lobbyPanel .lobby-share-row #inviteLinkInput{display:none!important}
+#lobbyPanel .lobby-share-row{justify-content:center!important}
