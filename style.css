@@ -16180,3 +16180,14 @@ html body.in-game-screen>#guessForm,html body.in-game-screen #guessForm,
 html body.in-game-screen #toast,html body.in-game-screen #connStatus,
 html body.in-game-screen #inviteModal,html body.in-game-screen #profileModal,
 html body.in-game-screen #pauseModal{display:none!important}
+
+/* BUILD903 Mohit: back button REMOVE, background DIKHAO.
+   BUILD902 me khali screen par sirf back button bacha tha aur
+   background band tha (halki neeli screen). Ab room screen par
+   back button/topnav poora gaya, Paint World islands background
+   poori screen par dikhega (phone tall, PC wide). Baaki sab
+   removed hi rahega — panel/photo abhi nahi, Mohit ke kehne par. */
+html body.in-game-screen{background:#79c7f2 url("assets/bg-islands-tall.webp") center/cover no-repeat!important}
+@media(min-aspect-ratio:1/1){html body.in-game-screen{background-image:url("assets/bg-islands-wide.webp")!important}}
+html body.in-game-screen .bg{display:block!important;position:fixed!important;inset:0!important;z-index:-1!important}
+html body.in-game-screen .topnav,html body.in-game-screen .topnav #backBtn{display:none!important}
