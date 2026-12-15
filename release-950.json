@@ -1,0 +1,13 @@
+{
+  "version": "20261216-950",
+  "base_commit": "7b5a7bc",
+  "sha256": {
+    "app-950.js": "51535e77bb2f6bbb2560d90dc10199175f8645148df606071c3f58c851bcc1e0",
+    "assets/pw950/manifest-950.js": "0b6e81e7906adee5cd14973406d136cb7c25cb2db404797f1fd359c6b43ecc93",
+    "index-950.html": "ea809607c2c8e99897ea375f658d3c1d6ee05ac02e5ce2b6d227c0c6920a987b",
+    "index.html": "ea809607c2c8e99897ea375f658d3c1d6ee05ac02e5ce2b6d227c0c6920a987b",
+    "pw-clean-950.css": "8e80fd0d56b53da7396e24dd6208bacfc1caac68be99121f47164fe6fe824020",
+    "pw-ui-950.js": "d37445818392edb9793dfa83c78ae9ee6e7813aed88434a013867c14e854f5f3",
+    "version.json": "0200dde8ced9068dba0a590371c708421d08684862b15ad64e4b20405a9ef12f"
+  }
+}
