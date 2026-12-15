@@ -322,3 +322,55 @@ html body.in-drawing #screen-game #playersList .player-row,html body.in-turnend 
  html body.in-drawing #guessForm,html body.in-turnend #guessForm{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.725)!important;top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.70)!important;width:calc(var(--stageW)*.245)!important;max-width:calc(var(--stageW)*.245)!important}
  html body.in-drawing #playersList .p-avatar,html body.in-turnend #playersList .p-avatar{width:calc(var(--stageW)*.045)!important;height:calc(var(--stageW)*.045)!important}
 }
+
+/* BUILD938 browser fail fix. lobby-pw.css sabse baad load hoti hai. */
+/* seam: drawing/choose/winner side band bhi lobby wala master bg,
+   halka neela flat band band, stage kinara scenery me ghule */
+html body.in-drawing,html body.in-choosing,html body.in-turnend,html body.in-podium{
+  background:url(assets/lobby-pw/bg-master.webp) center/cover no-repeat #56a9e6!important}
+/* stroke: canvas sabse upar apni slot me, rate-box drawer pointer na roke */
+html body.in-drawing #screen-game #canvasWrap{z-index:24!important;pointer-events:auto!important}
+html body.in-drawing #board{z-index:25!important;pointer-events:auto!important;touch-action:none!important}
+html body.in-drawing #overlay.hidden{display:none!important;pointer-events:none!important}
+html body.in-drawing #screen-game .rate-box{pointer-events:none!important}
+html body.in-drawing #screen-game .rate-box button{pointer-events:auto!important}
+/* toolbar header/timer/word se door, canvas ke neeche apni slot */
+html body.in-drawing #screen-game #toolbar:not(.hidden){
+  top:53.8%!important;height:14%!important;max-height:14%!important;z-index:26!important}
+html body.in-drawing #screen-game .timer-box,html body.in-drawing #screen-game .hint-box{z-index:27!important}
+/* guess bar drawer/guesser dono neeche poora, kata nahi */
+html body.in-drawing #guessForm,html body.in-turnend #guessForm{
+  top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.888)!important;
+  left:calc((100vw - var(--stageW))/2 + var(--stageW)*.505)!important;
+  width:calc(var(--stageW)*.425)!important;max-width:calc(var(--stageW)*.425)!important;
+  height:calc(var(--stageH)*.042)!important;box-sizing:border-box!important;z-index:35!important}
+/* avatar gol barabar, oval band */
+html body.in-drawing #playersList .p-avatar,html body.in-turnend #playersList .p-avatar{
+  width:calc(var(--stageW)*.075)!important;height:calc(var(--stageW)*.075)!important;
+  min-width:calc(var(--stageW)*.075)!important;min-height:calc(var(--stageW)*.075)!important;
+  aspect-ratio:1!important;flex:0 0 auto!important;align-self:center!important;
+  border-radius:50%!important;overflow:hidden!important}
+html body.in-drawing #playersList .p-avatar .dg-av,html body.in-drawing #playersList .p-avatar .dg-av-photo,
+html body.in-turnend #playersList .p-avatar .dg-av,html body.in-turnend #playersList .p-avatar .dg-av-photo{
+  width:100%!important;height:100%!important;display:block!important}
+html body.in-drawing #playersList .p-avatar img,html body.in-turnend #playersList .p-avatar img{
+  width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+/* duplicate Invite band: top-left room-box/copyRoomLink kata hua dusra
+   Invite tha, sirf baked splash hotspot (copyInviteBtn) rahega */
+html body.in-drawing #screen-game .room-box,html body.in-choosing #screen-game .room-box,
+html body.in-turnend #screen-game .room-box,html body.in-podium #screen-game .room-box,
+html body.in-drawing #copyRoomLinkBtn,html body.in-choosing #copyRoomLinkBtn,
+html body.in-turnend #copyRoomLinkBtn,html body.in-podium #copyRoomLinkBtn{
+  display:none!important;visibility:hidden!important;pointer-events:none!important}
+@media(min-aspect-ratio:1/1){
+  html body.in-drawing #screen-game #toolbar:not(.hidden){
+    top:66.5%!important;left:29.5%!important;width:39.5%!important;height:15%!important;max-height:15%!important}
+  html body.in-drawing #guessForm,html body.in-turnend #guessForm{
+    top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.705)!important;
+    left:calc((100vw - var(--stageW))/2 + var(--stageW)*.725)!important;
+    width:calc(var(--stageW)*.245)!important;max-width:calc(var(--stageW)*.245)!important;
+    height:calc(var(--stageH)*.072)!important}
+  html body.in-drawing #playersList .p-avatar,html body.in-turnend #playersList .p-avatar{
+    width:calc(var(--stageW)*.045)!important;height:calc(var(--stageW)*.045)!important;
+    min-width:calc(var(--stageW)*.045)!important;min-height:calc(var(--stageW)*.045)!important}
+}

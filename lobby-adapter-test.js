@@ -143,7 +143,7 @@ ok("935 modal ::before drip band",css.includes("#inviteModal .modal-card::before
 ok("935 toast inline important",src.includes("function fixToast()")&&src.includes('"max-width":"min(88vw,420px)"'));
 ok("935 avatar static single frame",src.includes("avatarSVG(p.avatar,0,true,p.id)"));
 ok("935 player plate chaudi naam 27px",css.includes("left:70px;top:1466px;width:428px")&&css.includes("font-size:27px"));
-ok("937 version 937",html.includes("20261215-937")&&!html.includes("20261215-936"));
+ok("938 version 938",html.includes("20261215-938")&&!html.includes("20261215-937"));
 /* CSS rule order: lobby-pw style.css ke baad load hoti hai */
 ok("935 css order style ke baad",html.indexOf("style.css")<html.indexOf("lobby-pw.css"));
 /* ---- BUILD936 browser fail fix assert ---- */
@@ -151,7 +151,7 @@ const dup=ad.dedupePlayers([{id:"a",name:"GuestTwo"},{id:"b",name:"GuestReal"},{
 ok("936 duplicate row ek baar",dup.map(p=>p.name).join(",")==="GuestTwo,GuestReal");
 ok("936 dedupe syncPlayers me",src.includes("var list=dedupePlayers(s.players||[])"));
 const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
-ok("936 app.js sorted dedupe",app.includes("normalizeShortCode(q.friendCode)||q.id"));
+ok("936 app.js sorted dedupe",app.includes("q.sessionId===p.sessionId"));
 ok("936 seam blur band poora bg",css.includes("#pwLobby{background:url(assets/lobby-pw/bg-master.webp)")&&!css.includes("blur(28px)"));
 ok("936 naam chhota avatar gol",css.includes("font-size:27px")&&css.includes("width:58px;height:58px;aspect-ratio:1"));
 ok("936 in-game invite wrap pw modal",src.includes("window.openInviteModal=_wrappedOpenInvite")&&src.includes("__pwWrapped"));
@@ -177,6 +177,25 @@ ok("937 guess bar neeche kata nahi",css.includes("var(--stageH)*.875")&&css.incl
 ok("937 avatar gol barabar",css.includes("width:calc(var(--stageW)*.07)!important;height:calc(var(--stageW)*.07)!important"));
 ok("937 invite copy gehra",css.includes("#copyInviteBtn,html body #copyRoomLinkBtn{background:#0f766e!important"));
 ok("937 players row box andar",css.includes("#pwStage .pw-prow{flex:1 1 0!important;min-height:0!important"));
+
+/* ---- BUILD938 identity/stroke/seam fix assert ---- */
+const dup3=ad.dedupePlayers([{id:"h",name:"Mohit",friendCode:"11111",host:true},{id:"g",name:"Mohit",friendCode:"22222",legacyCode:"11111"},{id:"x",name:"Guest",friendCode:"33333"}]);
+ok("938 override guest host row me merge ek row",dup3.length===2&&dup3[0].host===true);
+const dup4=ad.dedupePlayers([{id:"g",name:"Mohit",friendCode:"22222",legacyCode:"11111"},{id:"h",name:"Mohit",friendCode:"11111",host:true}]);
+ok("938 host row pehle na ho to bhi host keep",dup4.length===1&&dup4[0].id==="h");
+ok("938 own-room override legacy asli UID",app.includes("roomCode===roomCodeForUid(friendCode)?friendCode:undefined"));
+ok("938 own-room already-open reclaim override nahi",app.includes("apna room: random override identity se duplicate"));
+ok("938 drawer identity key check",app.includes("function _isMyDrawerRow")&&app.includes("_isMyDrawerRow(state)"));
+ok("938 stroke wrap fallback rate-box guard",app.includes("$('canvasWrap').addEventListener('pointerdown',_boardDown)")&&app.includes("closest('.rate-box')"));
+ok("938 rate-box drawer display important band",app.includes("setProperty('display'")&&app.includes("!_isMyDrawerRow(s)"));
+ok("938 word choices DOM saaf drawing",app.includes("s.phase==='drawing'&&ov.innerHTML"));
+ok("938 crown You ek row",src.includes("p.host&&(isHost||"));
+ok("938 mirror START reclaim",src.includes("_mirrorReclaim(true)")&&src.includes("_pendingStartAfterReclaim"));
+ok("938 seam master bg drawing",css.includes("html body.in-drawing,html body.in-choosing")&&css.includes("bg-master.webp) center/cover no-repeat #56a9e6!important"));
+ok("938 toolbar header se door",css.includes("top:53.8%!important;height:14%!important"));
+ok("938 guess bar neeche poora",css.includes("var(--stageH)*.888")&&css.includes("var(--stageW)*.425"));
+ok("938 avatar gol min barabar",css.includes("min-width:calc(var(--stageW)*.075)!important"));
+ok("938 duplicate invite room-box band",css.includes("#copyRoomLinkBtn,html body.in-choosing #copyRoomLinkBtn"));
 
 console.log("\n"+pass+" pass, "+fail+" fail");
 process.exit(fail?1:0);

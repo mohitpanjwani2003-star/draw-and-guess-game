@@ -1916,7 +1916,7 @@ function onHostConnOpen(conn,first){
      Asli host hoga to pong/state se lastHostPong khud fresh hoga. */
   if(!hostLostSince&&!_loserIdle)lastHostPong=Date.now();
   setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!(_createReclaim||_reclaimIntent),legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined) /* BUILD645 override guest asli UID legacy me bhejne se host use mirror/duplicate samajhta tha, dusra phone alag player join nahi hota tha */ /* BUILD637 override guest row host ko apni asli UID bataye, duplicate dedupe/mirror ho sake */,sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab&&!_reclaimIntent /* BUILD628 active mirror reclaim mirror-flag ke peeche na atke */ /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!(_createReclaim||_reclaimIntent),legacyCode:joinFriendCodeOverride?(roomCode===roomCodeForUid(friendCode)?friendCode:undefined):(legacyFriendCode||undefined) /* BUILD938 apne room me override guest asli UID legacy me bheje: host use creator row me merge/mirror kare, Host+You duplicate row aur drawer-check fail band. Dusre ke room me BUILD645 waisa hi alag player */ /* BUILD645 override guest asli UID legacy me bhejne se host use mirror/duplicate samajhta tha, dusra phone alag player join nahi hota tha */ /* BUILD637 override guest row host ko apni asli UID bataye, duplicate dedupe/mirror ho sake */,sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab&&!_reclaimIntent /* BUILD628 active mirror reclaim mirror-flag ke peeche na atke */ /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   if(!_loserIdle)sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare; BUILD552 zinda winner ho to loser join nahi bhejega
   if(!isMirrorTab)saveActiveRoomSession(false); /* BUILD628 mirror conn-open shared host session na bigade */
@@ -4329,6 +4329,7 @@ function guestOnData(data,conn){
     redrawAll();updateUndoRedoBtns()}
   else if(data.type==='sfx'&&Object.prototype.hasOwnProperty.call(sfx,data.name)&&typeof sfx[data.name]==='function')sfx[data.name](); /* audit: name '__proto__' par sfx[name]() crash */
   else if(data.type==='rejected'){if(data.reasonCode==='already-open'&&roomConfirmed&&state&&lastStateAt&&Date.now()-lastStateAt<15000)return; /* BUILD520 superseded tab stale UI me frozen na rahe */ /* BUILD 474 andar hote hue duplicate-transport reject home na bheje */
+    if(data.reasonCode==='already-open-device'&&inRoom&&!isHost&&!joinFriendCodeOverride&&roomCode===roomCodeForUid(friendCode)){_reclaimIntent=true;createIntent=true;const _rc2=roomCode;setTimeout(()=>{if(inRoom&&roomCode===_rc2)startJoinRoom(_rc2)},350);return} /* BUILD938 apna room: random override identity se duplicate You row + Waiting for host band, creator reclaim hi hoga */
     if(data.reasonCode==='already-open-device'&&inRoom&&!isHost&&!joinFriendCodeOverride){joinFriendCodeOverride=randNumericUid();toast('Joining as a separate player…');const _rc=roomCode;setTimeout(()=>{if(inRoom&&!roomConfirmed&&roomCode===_rc)startJoinRoom(_rc)},350);return} /* BUILD645 dusra phone same UID: alag guest UID se alag player join, duplicate nahi, Quick Play par bhi */
     if(data.reasonCode==='already-open'&&!quickPlayJoining&&inRoom&&!isHost&&_scheduleAoRetry(roomCode))return; /* BUILD 474 refresh retry, active session clear nahi */
     if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();const r=data.reason||'Could not join';_clearAoRetry();leaveRoom(true);if(data.reasonCode==='already-open'||data.reasonCode==='removed'){quickPlayJoining=false;quickPlayQueue=[]} /* BUILD 420 QP already-open/removed ko chup-chaap dusri room me daal deta tha, wajah gayab */ else if(quickPlayFallback())return;screenStack=[];showScreen('home',false);toast(r)} /* BUILD 405 */ /* BUILD 314 dual-transport duplicate rejected fallback room ko na mare */
@@ -4387,7 +4388,8 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
   tool=b.dataset.tool;
   document.querySelectorAll('[data-tool]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))}); /* BUILD 311 */
 });
-function canDraw(){return !isMirrorTab&&state&&state.phase==='drawing'&&state.drawerId===myId&&(!state.endsAt||Date.now()<state.endsAt)} /* BUILD533 time-up ke baad 1s draw band */
+function _isMyDrawerRow(st){if(!st||!st.drawerId)return false;if(st.drawerId===myId)return true;const d=(st.players||[]).find(p=>p.id===st.drawerId);if(!d)return false;const mine=[friendCode,effectiveFriendCode(),legacyFriendCode].map(x=>normalizeShortCode(x||'')).filter(Boolean);const theirs=[d.friendCode,d.legacyCode].map(x=>normalizeShortCode(x||'')).filter(Boolean);return theirs.some(k=>mine.includes(k))} /* BUILD938 drawer row duplicate identity (override/legacy) par ho to bhi asal drawer draw kare, id-drift se stroke band nahi */
+function canDraw(){return !isMirrorTab&&state&&state.phase==='drawing'&&_isMyDrawerRow(state)&&(!state.endsAt||Date.now()<state.endsAt)} /* BUILD533 time-up ke baad 1s draw band */
 let boardRect=null;
 addEventListener('resize',()=>{boardRect=null});
 addEventListener('scroll',()=>{boardRect=null},{passive:true});
@@ -4703,7 +4705,7 @@ function flushPts(){
 }
 let _activePointerId=null,_strokeColour=null,_strokeSize=null; /* BUILD 286 */
 board.addEventListener('contextmenu',e=>e.preventDefault()); /* BUILD 317 */
-board.addEventListener('pointerdown',e=>{
+function _boardDown(e){if(e.target&&e.target.closest&&e.target.closest('.rate-box'))return; /* BUILD938 rate-box invisible button canvas pointer na roke */
   if(e.button&&e.button!==0)return; /* BUILD 317 right/middle click stroke na shuru kare */
   boardRect=null;
   if(drawing){if(canDraw()&&Date.now()-(window._mtToastAt||0)>2000){window._mtToastAt=Date.now();toast('Finish this stroke first')}return} /* BUILD652 dusri ungli silent thi */ /* BUILD 286: dusri ungli pehla stroke kha jati thi */
@@ -4721,7 +4723,9 @@ board.addEventListener('pointerdown',e=>{
   pendingPts=[pt];
   drawSegment(pt,pt,_strokeColour,_strokeSize);
   if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},33); /* BUILD 335 tap-hold dot guessers ko turant dikhe, release ka wait nahi */
-});
+}
+board.addEventListener('pointerdown',_boardDown);
+$('canvasWrap').addEventListener('pointerdown',_boardDown); /* BUILD938 overlay/kinara board pointer roke to wrap se stroke shuru, drawing flag double-start rokta hai */
 function _boardMove(e){
   if(!drawing||e.pointerId!==_activePointerId||!canDraw())return;
   const pt=ptFromEvent(e);if(Math.hypot(pt.x-lastPt.x,pt.y-lastPt.y)<0.0015)return;pendingPts.push(pt); /* BUILD 307 point thinning */
@@ -6011,7 +6015,7 @@ function renderState(s){
   }
   {const _hh=s.phase==='lobby'?'Waiting for players':hintHTML(s);
    if(renderState._hintHtml!==_hh){renderState._hintHtml=_hh;hintEl.innerHTML=_hh}} /* BUILD 404 har render hint DOM dobara na bane */
-  if(s.phase==='lobby'||s.phase==='turnEnd'||s.phase==='podium'||s.drawerId===myId||(window._secretTurnKey&&window._secretTurnKey!==((s.gameId||'')+'|'+(s.turnSeq||0))&&(s.phase==='choosing'||s.phase==='drawing'))){const sb=$('secretWordBanner');if(sb)sb.classList.add('hidden')} /* BUILD502 stale banner agle turn na dikhe */ /* BUILD 396 drawer ko apni screen par 12345 banner faltu dikhta tha; toggle on rehta hai, guesser turn par host dobara bhejta hai */
+  if(s.phase==='lobby'||s.phase==='turnEnd'||s.phase==='podium'||s.drawerId===myId||(window._secretTurnKey&&window._secretTurnKey!==((s.gameId||'')+'|'+(s.turnSeq||0))&&(s.phase==='choosing'||s.phase==='drawing'))){const sb=$('secretWordBanner');if(sb){sb.classList.add('hidden');if(!_secretOnLocal)sb.textContent=''}} /* BUILD938 hidden banner DOM me word na rakhe */ /* BUILD502 stale banner agle turn na dikhe */ /* BUILD 396 drawer ko apni screen par 12345 banner faltu dikhta tha; toggle on rehta hai, guesser turn par host dobara bhejta hai */
   if(typeof bpSyncVisibility==='function')bpSyncVisibility(s);
   $('playerCount').textContent='('+s.players.filter(p=>p.connected!==false).length+'/'+s.settings.maxPlayers+')';
   // players: score ke hisaab se order (#1 sabse upar). Points badalne
@@ -6020,7 +6024,7 @@ function renderState(s){
      score me turn-end par judte hain, sirf p.score se sort karne par
      sahi guess ke baad bhi rank purana rehta tha (157 pts par #2). */
   const effScore=p=>(p.score||0)+((s.phase==='drawing'&&s.turnPoints&&s.turnPoints[p.id])||0);
-  const sorted=s.players.filter(p=>p.connected!==false).filter((p,i,a)=>a.findIndex(q=>(normalizeShortCode(q.friendCode)||q.id||q.name)===(normalizeShortCode(p.friendCode)||p.id||p.name))===i) /* BUILD937 same identity ek row, join fail duplicate band */.slice().sort((a,b)=>effScore(b)-effScore(a)); /* BUILD936 duplicate player row band: ek id ek row */
+  const sorted=s.players.filter(p=>p.connected!==false).filter((p,i,a)=>a.findIndex(q=>q.id===p.id||(p.sessionId&&q.sessionId===p.sessionId)||[q.friendCode,q.legacyCode].map(x=>normalizeShortCode(x||'')).filter(Boolean).some(k=>[p.friendCode,p.legacyCode].map(x=>normalizeShortCode(x||'')).includes(k)))===i) /* BUILD938 friendCode+legacy+session teeno identity key se ek row */.slice().sort((a,b)=>effScore(b)-effScore(a)); /* BUILD936 duplicate player row band: ek id ek row */
   const rankOf={};sorted.forEach((p,i)=>{rankOf[p.id]=i+1}); /* BUILD 415 tie par dono #1 dikhte the (live test) — Mohit: #1,#2,#3 sequence */
   const ul=$('playersList');
   const sig=JSON.stringify(sorted.map(p=>[p.id,p.name,effScore(p),p.host,p.mic,p.deafened,p.connected,p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-24):0 /* BUILD 306 same-length photo swap par row stale rehta tha */,p.avatar&&p.avatar.style,p.likes||0,p.dislikes||0])) /* BUILD 401 like count sync */+s.drawerId+s.guessed.join(',')+s.phase+myId+(isMirrorTab?'m':'')+(isHost?'h':''); /* BUILD495/749 (You) stale band */
@@ -6072,7 +6076,7 @@ function renderState(s){
   $('canvasWrap').classList.toggle('hidden',s.phase==='lobby');
   $('toolbar').classList.toggle('hidden',!(!isMirrorTab&&s.phase==='drawing'&&s.drawerId===myId));
   {const _gi=$('guessInput');if(_gi)_gi.placeholder=s.phase==='lobby'?'Type a message…':((s.phase==='drawing'&&s.drawerId===myId&&!isMirrorTab)?'You are drawing…':'Type your guess…');_gi.setAttribute('aria-label',_gi.placeholder.replace('…','')) /* BUILD795 lobby chat aria guess nahi */} /* BUILD 447 drawer ko guess ka jhootha invite nahi; 6789 ke liye input khula */
-  document.querySelector('.rate-box').style.display=(!isMirrorTab&&s.phase==='drawing'&&s.drawerId!==myId)?'':'none'; /* BUILD481 mirror false-success rate */
+  document.querySelector('.rate-box').style.setProperty('display',(!isMirrorTab&&s.phase==='drawing'&&!_isMyDrawerRow(s))?'flex':'none','important'); /* BUILD938 drawer par rate-box CSS !important se dikhkar canvas pointer rokta tha */
   {const _tk2=s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0);if((s.phase==='choosing'||s.phase==='drawing')&&s.drawerId===myId&&renderState._toolKey!==_tk2){renderState._toolKey=_tk2;if(typeof tool!=='undefined'&&tool!=='brush'){tool='brush';document.querySelectorAll('[data-tool]').forEach(x=>{const _on=x.dataset.tool==='brush';x.classList.toggle('active',_on);x.setAttribute('aria-pressed',String(_on))})}}} /* BUILD 338 pichhle turn ka fill/eraser naye turn ki pehli tap flood na kare */
   if(renderState._rateKey!==s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0)){renderState._rateKey=s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0);ratedThisTurn=null;paintRateBtns()} /* BUILD 338 disconnect me turn miss + wahi drawer dobara = purana like atka rehta tha */
   /* BUILD 285: rejoin/mirror par apna purana vote state se restore — warna
@@ -6204,7 +6208,7 @@ function renderOverlay(s){
       ov.classList.add('hidden');ov.classList.remove('victory');
       showScreen('home',false);
     };
-  }else{ov.classList.add('hidden');ov.classList.remove('victory')}
+  }else{ov.classList.add('hidden');ov.classList.remove('victory');if(s.phase==='drawing'&&ov.innerHTML)ov.innerHTML=''} /* BUILD938 choosing ke word button hidden overlay DOM me guesser ko word dete the */
 }
 /* guess form: phone par chat-panel (backdrop-filter) fixed ko panel tak
    seemit kar deta tha — guess box aadha/narrow. Phone par form body me,

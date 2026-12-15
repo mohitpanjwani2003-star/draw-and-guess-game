@@ -42,8 +42,17 @@ function dedupePlayers(list){
   var seen={},out=[];
   (list||[]).forEach(function(p){
     if(!p||p.connected===false)return;
-    var k=p.friendCode||p.legacyCode||p.id||p.name; /* BUILD937 same identity ek row */
-    if(seen[k])return;seen[k]=1;out.push(p);
+    /* BUILD938 identity teeno key: friendCode+legacyCode+sessionId.
+       Override guest (legacy=creator) host row me merge, Host+You
+       duplicate band. Host row pehle rakho. */
+    var keys=[p.friendCode,p.legacyCode,p.sessionId,p.id].filter(Boolean);
+    var dup=keys.some(function(k){return seen[k]});
+    if(dup){
+      var keep=out.find(function(q){return [q.friendCode,q.legacyCode,q.sessionId,q.id].filter(Boolean).some(function(k){return keys.includes(k)})});
+      if(keep&&p.host&&!keep.host){out[out.indexOf(keep)]=p;keys.forEach(function(k){seen[k]=1})}
+      return;
+    }
+    keys.forEach(function(k){seen[k]=1});out.push(p);
   });
   return out;
 }
@@ -176,6 +185,11 @@ function fixToast(){
 fixToast();
 $("pwStart").onclick=function(){
   var b=$("startGameBtn");
+  if(typeof isMirrorTab!=="undefined"&&isMirrorTab&&!isHost&&typeof _mirrorReclaim==="function"){
+    window._pendingStartAfterReclaim=Date.now();_mirrorReclaim(true);
+    if(typeof toast==="function")toast("Taking over as host — game will start automatically");
+    return;
+  } /* BUILD938 mirror creator START Waiting par atka na rahe, reclaim+auto start */
   if(b&&!b.disabled){b.click();return}
   if(typeof toast==="function")
     toast(isHost?"At least 2 players needed — share the link!":
@@ -299,7 +313,7 @@ function syncPlayers(s){
     row.innerHTML='<span class="pw-pavatar">'+av+"</span>"+
       '<span class="pw-pname">'+esc(p.name)+"</span>"+
       (p.host?'<span class="pw-crown" aria-label="Host">👑</span>':"")+
-      (p.id===myId?'<span class="pw-you">You</span>':"");
+      ((p.id===myId||(p.host&&(isHost||(typeof isMirrorTab!=="undefined"&&isMirrorTab))))?'<span class="pw-you">You</span>':""); /* BUILD938 crown+You ek hi row, myId drift par bhi */
     row.onclick=function(){
       if(typeof openProfile==="function")openProfile(p);
     };
