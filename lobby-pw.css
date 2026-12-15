@@ -9,11 +9,14 @@
 #pwLobby[hidden]{display:none}
 /* Bahar ka background master photo hi hai (blur) — alag halki islands
    image se do rang/seam dikhta tha. Rang hamesha stage se sync. */
-#pwBgCover{position:absolute;inset:0;
+#pwBgCover{position:absolute;inset:-60px;
   background:url(assets/lobby-pw/bg-master.webp) center/cover no-repeat;
-  filter:blur(48px) saturate(1.05);transform:scale(1.15)}
+  filter:blur(90px) saturate(1.02) brightness(1.02);transform:scale(1.35)}
+/* Stage kinara blurred background me ghule — pale seam strip band.
+   Stage ke andar ka sky aur bahar ka blurred master ek hi photo hai,
+   badi soft shadow kinare ko sync karti hai, stretch nahi hota. */
 #pwStage{position:absolute;left:50%;top:50%;width:1008px;height:2240px;
-  transform-origin:center}
+  transform-origin:center;box-shadow:0 0 180px 90px rgba(121,199,242,.85)}
 #pwStage img{user-select:none;-webkit-user-drag:none;display:block;width:100%;height:100%}
 /* Feather mask hataya: kinare par pale strip wahi banata tha. */
 .pw-art{position:absolute;pointer-events:none}
@@ -25,24 +28,34 @@
 .pw-value span{position:absolute;inset:0;display:grid;place-items:center;
   color:#fff;font-size:46px;font-weight:700;text-shadow:0 3px 0 #0003;
   pointer-events:none}
+/* Panel slice me baked test avatar hain — asal rows ke peeche opaque
+   cream plate unhe dhakti hai, stray dusra avatar nahi dikhta. */
 #pwPlayers{position:absolute;left:86px;top:1466px;width:392px;height:452px;
-  display:flex;flex-direction:column;overflow:hidden}
-.pw-prow{flex:1 1 0;display:flex;align-items:center;gap:22px;min-height:0;
-  padding:0 6px;cursor:pointer;background:none;border:0;text-align:left;
-  position:relative;width:100%}
-.pw-pavatar{flex:0 0 auto;width:112px;height:112px;border-radius:50%;
+  display:flex;flex-direction:column;overflow:hidden;z-index:3;
+  background:#fdf3e3;border-radius:36px;padding:10px;box-sizing:border-box}
+/* #pwStage button{position:absolute} ID specificity se .pw-prow ko
+   hara raha tha — saari rows ek jagah stack/overlap hoti thi. */
+#pwStage .pw-prow{flex:1 1 0;display:flex;align-items:center;gap:14px;
+  min-height:0;padding:6px 12px;cursor:pointer;border:0;text-align:left;
+  position:relative;width:100%;background:#f7ead6;border-radius:30px;
+  margin-bottom:10px;box-sizing:border-box}
+#pwStage .pw-prow:last-child{margin-bottom:0}
+.pw-pavatar{flex:0 0 auto;width:92px;height:92px;border-radius:50%;
   overflow:hidden;background:#fff;border:4px solid #fff;
   box-shadow:0 6px 14px #2b6ea333}
 .pw-pavatar svg,.pw-pavatar img{width:100%;height:100%;display:block}
-.pw-pname{font-size:42px;font-weight:700;color:#26324a;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;max-width:230px}
-.pw-crown{font-size:38px;flex:0 0 auto}
-.pw-you{background:#9678dc;color:#fff;border-radius:999px;font-size:26px;
-  font-weight:700;padding:2px 14px;flex:0 0 auto}
+.pw-pname{flex:1 1 auto;min-width:0;font-size:36px;font-weight:700;
+  color:#26324a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw-crown{font-size:30px;flex:0 0 auto}
+.pw-you{background:#9678dc;color:#fff;border-radius:999px;font-size:22px;
+  font-weight:700;padding:2px 12px;flex:0 0 auto}
 #pwPlayers.many .pw-pavatar{width:76px;height:76px}
 #pwPlayers.many .pw-pname{font-size:34px}
 #pwPlayers.many{background:#fff6e8;border-radius:36px}
-#pwChatBox{position:absolute;left:532px;top:1484px;width:392px;height:192px;
+/* Chat heading slice ke drip ke neeche saaf rahe — bubbles heading
+   se neeche shuru, panel art settings panel ke upar. */
+#pwStage .pw-chat-panel,#pwStage .pw-players-panel{z-index:2}
+#pwChatBox{position:absolute;left:532px;top:1504px;width:392px;height:172px;z-index:3;
   overflow-y:auto;display:flex;flex-direction:column;gap:14px;
   padding:4px 6px;scrollbar-width:none}
 #pwChatBox::-webkit-scrollbar{display:none}
@@ -56,13 +69,21 @@
   padding:0 8px 0 34px;font-size:30px;font-weight:600;color:#26324a;
   outline:none;font-family:inherit}
 #pwChatInput::placeholder{color:#9a8f7d}
-.pw-menu{position:absolute;z-index:30;background:#fffaf0;border:5px solid #fff;
+.pw-menu{position:absolute;z-index:50;background:#fffaf0;border:5px solid #fff;
   border-radius:36px;box-shadow:0 24px 54px #2b6ea366;padding:14px;
-  display:none;min-width:300px;max-height:760px;overflow-y:auto}
-.pw-menu button{position:static;display:block;width:100%;padding:16px 24px;
-  font-size:38px;font-weight:600;border-radius:26px;text-align:center}
-.pw-menu button.sel{background:#f56fa1;color:#fff}
-body.pw-lobby>#copyInviteBtn{display:none}
+  display:none;width:340px;max-height:760px;overflow-y:auto;
+  box-sizing:border-box}
+/* #pwStage button{position:absolute} menu option ko bhi absolute karke
+   menu ko patli kati strip bana raha tha — ID+class se static pakka. */
+#pwStage .pw-menu button{position:static;display:block;width:100%;
+  min-height:84px;padding:16px 24px;box-sizing:border-box;
+  font-size:38px;font-weight:600;border-radius:26px;text-align:center;
+  color:#26324a}
+#pwStage .pw-menu button.sel{background:#f56fa1;color:#fff}
+/* Purana copyInviteBtn body par chipka hai; lobby.css hatne se uska
+   hide rule gaya aur wo Home/joining par leak hota tha. Asal Invite
+   ab pwInvite hai — purana button har screen par band. */
+html body>#copyInviteBtn{display:none!important}
 /* ---- Invite + username modal: Paint World, purana glass bilkul nahi ---- */
 #inviteModal,#identityModal{position:fixed;inset:0;z-index:1000;
   display:flex;align-items:center;justify-content:center;
@@ -121,3 +142,70 @@ html body.in-game-screen #toast:not(.hidden){
   border:3px solid #fff!important;border-radius:999px!important;
   padding:10px 26px!important;font-weight:700!important;
   font-family:FredokaPW,Fredoka,system-ui,sans-serif!important}
+
+/* ---- 8-defect fix: purani style.css ki !important glass rules ko
+   Paint World modal/toast par jeetna band. Ye block file ke aakhir me
+   hai aur har property !important hai, isliye purana glass nahi aayega. */
+html body #inviteModal:not(.hidden),html body #identityModal:not(.hidden){
+  display:flex!important;align-items:center!important;
+  justify-content:center!important;position:fixed!important;inset:0!important;
+  z-index:1000!important;background:rgba(38,50,74,.48)!important;
+  padding:20px!important;box-sizing:border-box!important}
+html body #inviteModal .modal-card,html body #identityModal .modal-card{
+  background:#fff6e8!important;background-image:none!important;
+  border:5px solid #fff!important;border-radius:44px!important;
+  box-shadow:0 32px 72px rgba(43,110,163,.4)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  color:#26324a!important;text-align:center!important;
+  padding:52px 36px 36px!important;width:min(92vw,440px)!important;
+  max-width:min(92vw,440px)!important;max-height:calc(100dvh - 40px)!important;
+  overflow-y:auto!important;position:relative!important;box-sizing:border-box!important}
+html body #inviteModal h3,html body #identityModal h3{
+  color:#8b6fe8!important;font-size:28px!important;line-height:1.2!important;
+  margin:0 0 14px!important;padding:0 44px!important}
+html body #inviteModal .modal-x,html body #identityModal .modal-x{
+  position:absolute!important;top:12px!important;right:12px!important;
+  width:44px!important;height:44px!important;border-radius:50%!important;
+  border:4px solid #fff!important;background:#e63946!important;
+  background-image:none!important;color:#fff!important;font-size:22px!important;
+  cursor:pointer!important;line-height:1!important;z-index:6!important;
+  box-shadow:0 6px 14px rgba(43,110,163,.35)!important}
+html body #inviteModal .big-btn,html body #identityModal .big-btn{
+  display:block!important;width:100%!important;margin:14px 0 0!important;
+  border:0!important;border-radius:44px!important;color:#fff!important;
+  font-size:21px!important;font-weight:700!important;padding:17px!important;
+  cursor:pointer!important;box-shadow:0 8px 18px rgba(43,110,163,.3)!important}
+html body #inviteModal .big-btn::before,html body #inviteModal .big-btn::after,
+html body #identityModal .big-btn::before,html body #identityModal .big-btn::after{
+  display:none!important;content:none!important}
+html body #inviteCopyLinkBtn,html body #saveUsernameBtn{
+  background:#1fbdb4!important;background-image:none!important}
+html body #inviteCopyCodeBtn,html body #identityCancel{
+  background:#f56fa1!important;background-image:none!important}
+html body #identityModal .avatar-controls{display:flex!important;gap:14px!important;
+  margin-top:16px!important}
+html body #identityModal .avatar-controls button{
+  flex:1 1 0!important;width:auto!important;margin:0!important;border:0!important;
+  border-radius:36px!important;color:#fff!important;font-size:19px!important;
+  font-weight:700!important;padding:14px!important;cursor:pointer!important}
+html body #avatarRandom{background:#ff9f1c!important;background-image:none!important}
+html body #identityPhotoBtn{background:#1fbdb4!important;background-image:none!important}
+html body #identityModal #nameInput,html body #inviteModalLink{
+  width:100%!important;box-sizing:border-box!important;
+  border:3px solid #f0dfc2!important;border-radius:24px!important;
+  background:#fffaf0!important;background-image:none!important;
+  padding:15px 18px!important;color:#26324a!important;text-align:center!important}
+/* Toast: har screen par chhota, screen ke andar, poora text — bada
+   kata hua pink oval band. */
+html body #toast:not(.hidden){
+  display:block!important;position:fixed!important;left:50%!important;
+  top:calc(env(safe-area-inset-top) + 12px)!important;bottom:auto!important;
+  transform:translateX(-50%)!important;z-index:1100!important;
+  width:fit-content!important;max-width:min(88vw,420px)!important;
+  max-height:none!important;overflow:visible!important;
+  background:#f56fa1!important;background-image:none!important;color:#fff!important;
+  border:3px solid #fff!important;border-radius:999px!important;
+  padding:10px 22px!important;font-size:15px!important;line-height:1.3!important;
+  font-weight:700!important;text-align:center!important;
+  white-space:normal!important;pointer-events:none!important;
+  box-shadow:0 10px 24px rgba(43,110,163,.35)!important}

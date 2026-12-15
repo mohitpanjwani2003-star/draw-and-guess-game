@@ -20,13 +20,25 @@ function settingOptions(selectEl){
   return Array.prototype.map.call(selectEl.options,function(o){return o.value});
 }
 function canEditSettings(host,mirror){return !!host&&!mirror}
+/* Dropdown option select: asal select value badlo + change event,
+   app.js host handler broadcast sync karta hai. Test isi ko assert
+   karta hai ki value asal me badli aur event gaya. */
+function applySetting(sel,value,EventCtor){
+  if(!sel)return false;
+  sel.value=value;
+  var E=EventCtor||(typeof Event!=="undefined"?Event:null);
+  if(E&&sel.dispatchEvent)
+    sel.dispatchEvent(new E("change",{bubbles:true}));
+  return sel.value===value;
+}
 function startLabel(host,mirror,count){
   if(host)return count<2?"Need 2+ players":"Start game";
   return mirror?"Start game":"Waiting for host";
 }
 if(typeof module!=="undefined"&&module.exports){
   module.exports={SETTINGS:SETTINGS,esc:esc,settingOptions:settingOptions,
-    canEditSettings:canEditSettings,startLabel:startLabel};
+    canEditSettings:canEditSettings,startLabel:startLabel,
+    applySetting:applySetting};
   return;
 }
 var root=document.getElementById("pwLobby");
@@ -41,9 +53,9 @@ root.innerHTML=
  '<button id="pwDeafen" style="left:828px;top:102px;width:104px;height:110px" aria-pressed="false" aria-label="Deafen"><img src="'+A+'btn-deafen.webp" alt=""></button>'+
  '<img class="pw-art" src="'+A+'settings-panel.webp" style="left:58px;top:398px;width:894px;height:950px" alt="">'+
  '<div id="pwRows"></div><div class="pw-menu" id="pwMenu"></div>'+
- '<img class="pw-art" src="'+A+'players-panel.webp" style="left:58px;top:1338px;width:444px;height:594px" alt="">'+
+ '<img class="pw-art pw-players-panel" src="'+A+'players-panel.webp" style="left:58px;top:1338px;width:444px;height:594px" alt="">'+
  '<div id="pwPlayers"></div>'+
- '<img class="pw-art" src="'+A+'chat-panel.webp" style="left:502px;top:1338px;width:450px;height:474px" alt="">'+
+ '<img class="pw-art pw-chat-panel" src="'+A+'chat-panel.webp" style="left:502px;top:1338px;width:450px;height:474px" alt="">'+
  '<div id="pwChatBox" role="log" aria-live="polite" aria-label="Chat"></div>'+
  '<input id="pwChatInput" style="left:535px;top:1688px;width:272px;height:92px" maxlength="60" placeholder="Type a message..." aria-label="Type a message" autocomplete="off" enterkeyhint="send">'+
  '<button id="pwChatSend" style="left:812px;top:1688px;width:86px;height:94px" aria-label="Send"><img src="'+A+'btn-send.webp" alt=""></button>'+
@@ -120,10 +132,7 @@ function openMenu(s){
     var b=document.createElement("button");b.textContent=o;
     if(o===cur)b.className="sel";
     b.onclick=function(){
-      /* Asal select badlo + change: app.js host handler state update
-         karke broadcastState se sabko sync karta hai. */
-      sel.value=o;
-      sel.dispatchEvent(new Event("change",{bubbles:true}));
+      applySetting(sel,o);
       menu.style.display="none";openKey=null;sync();
     };
     menu.appendChild(b);

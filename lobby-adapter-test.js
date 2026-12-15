@@ -59,7 +59,7 @@ for(const [name,needle] of [
   ["invite asal openInviteModal","openInviteModal()"],
   ["start asal startGameBtn",'$("startGameBtn")'],
   ["chat asal guessForm submit",'new Event("submit"'],
-  ["settings asal change broadcast",'new Event("change"'],
+  ["settings asal change broadcast",'new E("change"'],
   ["players asal avatarSVG","avatarSVG(p.avatar"],
   ["crown sirf host","p.host?"],
 ])ok(name,src.includes(needle));
@@ -96,5 +96,38 @@ ok("missing asset zero ("+refs.size+" check)",missing.length===0);
 if(missing.length)console.log("missing:",missing.join(","));
 for(const bg of ["lobby-pw/bg-master.webp"])
   ok("bg "+bg,fs.existsSync(path.join(root,"assets",bg)));
+/* ---- 8 defect fix assert (browser fail list 15 Dec raat) ---- */
+/* 1 dropdown: menu button static (absolute strip band) + value badle */
+ok("1 menu button static specificity",css.includes("#pwStage .pw-menu button{position:static"));
+ok("1 menu width/height",css.includes("width:340px")&&css.includes("max-height:760px"));
+let evts=[];
+const fakeEvent=class{constructor(t,o){this.type=t;this.bubbles=o&&o.bubbles}};
+const fakeSel2={value:"8",dispatchEvent(e){evts.push(e.type);return true}};
+ok("1 value badli 8->4",ad.applySetting(fakeSel2,"4",fakeEvent)===true&&fakeSel2.value==="4");
+ok("1 change event gaya",evts.join(",")==="change");
+ok("1 applySetting wiring",src.includes("applySetting(sel,o)"));
+/* 2 Invite modal Paint World !important, title kata nahi */
+ok("2 invite card cream important",css.includes("html body #inviteModal .modal-card")&&css.includes("background:#fff6e8!important"));
+ok("2 invite title padding close se alag",css.includes("padding:0 44px!important"));
+ok("2 invite close andar",css.includes("top:12px!important;right:12px!important"));
+/* 3 background seam sync */
+ok("3 bg cover blur sync",css.includes("blur(90px)")&&css.includes("bg-master.webp"));
+ok("3 stage seam soft shadow",css.includes("box-shadow:0 0 180px 90px"));
+/* 4 player row: relative, baked avatar dhaka, naam flex */
+ok("4 prow relative specificity",css.includes("#pwStage .pw-prow{")&&css.includes("position:relative;width:100%"));
+ok("4 baked avatar opaque plate",css.includes("background:#fdf3e3;border-radius:36px"));
+ok("4 naam flex min-width 0",css.includes(".pw-pname{flex:1 1 auto;min-width:0"));
+/* 5 chat heading neeche bubbles */
+ok("5 chat box heading se neeche",css.includes("top:1504px")&&css.includes(".pw-chat-panel"));
+/* 6 toast chhota andar */
+ok("6 toast max-width chhota",css.includes("max-width:min(88vw,420px)!important"));
+ok("6 toast top andar",css.includes("top:calc(env(safe-area-inset-top) + 12px)!important"));
+/* 7 stray Invite leak band */
+ok("7 copyInviteBtn har screen band",css.includes("html body>#copyInviteBtn{display:none!important}"));
+/* 8 username Paint World, button stretched nahi */
+ok("8 identity card cream important",css.includes("html body #identityModal .modal-card"));
+ok("8 big-btn width pakki",css.includes("html body #identityModal .big-btn{")&&css.includes("width:100%!important"));
+ok("8 droplet band",css.includes("#identityModal .big-btn::before")&&css.includes("display:none!important;content:none!important"));
+ok("8 avatar button flex",css.includes("#identityModal .avatar-controls button{"));
 console.log("\n"+pass+" pass, "+fail+" fail");
 process.exit(fail?1:0);
