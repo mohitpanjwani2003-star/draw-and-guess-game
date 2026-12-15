@@ -1,0 +1,125 @@
+/* BUILD933 Paint World lobby (pilot v4/v5 design freeze) + Invite/username
+   Paint World theme. Purani lobby.css load nahi hoti; ye file sirf
+   #pwLobby stage aur do modal ko style karti hai. Design/positions
+   pilot coordinate-map se exact, badle nahi gaye. */
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf);font-weight:300 700}
+#pwLobby{position:fixed;inset:0;z-index:200;overflow:hidden;
+  background:linear-gradient(#5cade7,#a2dbf4 45%,#8ec0e0 75%,#557cb4);
+  font-family:FredokaPW,Fredoka,system-ui,sans-serif}
+#pwLobby[hidden]{display:none}
+#pwBgCover{position:absolute;inset:0;
+  background:url(assets/bg-islands-tall.webp) center/cover no-repeat}
+@media (orientation:landscape){
+  #pwBgCover{background-image:url(assets/bg-islands-wide.webp)}}
+#pwStage{position:absolute;left:50%;top:50%;width:1008px;height:2240px;
+  transform-origin:center}
+#pwStage img{user-select:none;-webkit-user-drag:none;display:block;width:100%;height:100%}
+#pwBgMaster{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 46px,
+  #000 calc(100% - 46px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 46px,
+  #000 calc(100% - 46px),transparent 100%)}
+.pw-art{position:absolute;pointer-events:none}
+#pwStage button{position:absolute;cursor:pointer;background:none;border:0;
+  padding:0;color:#26324a;font-family:inherit;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent}
+#pwStage button:focus-visible,#pwStage input:focus-visible{
+  outline:5px solid #8b6fe8;outline-offset:2px}
+.pw-value span{position:absolute;inset:0;display:grid;place-items:center;
+  color:#fff;font-size:46px;font-weight:700;text-shadow:0 3px 0 #0003;
+  pointer-events:none}
+#pwPlayers{position:absolute;left:86px;top:1466px;width:392px;height:452px;
+  display:flex;flex-direction:column;overflow:hidden}
+.pw-prow{flex:1 1 0;display:flex;align-items:center;gap:22px;min-height:0;
+  padding:0 6px;cursor:pointer;background:none;border:0;text-align:left;
+  position:relative;width:100%}
+.pw-pavatar{flex:0 0 auto;width:112px;height:112px;border-radius:50%;
+  overflow:hidden;background:#fff;border:4px solid #fff;
+  box-shadow:0 6px 14px #2b6ea333}
+.pw-pavatar svg,.pw-pavatar img{width:100%;height:100%;display:block}
+.pw-pname{font-size:42px;font-weight:700;color:#26324a;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.pw-crown{font-size:38px;flex:0 0 auto}
+.pw-you{background:#9678dc;color:#fff;border-radius:999px;font-size:26px;
+  font-weight:700;padding:2px 14px;flex:0 0 auto}
+#pwPlayers.many .pw-pavatar{width:76px;height:76px}
+#pwPlayers.many .pw-pname{font-size:34px}
+#pwPlayers.many{background:#fff6e8;border-radius:36px}
+#pwChatBox{position:absolute;left:532px;top:1484px;width:392px;height:192px;
+  overflow-y:auto;display:flex;flex-direction:column;gap:14px;
+  padding:4px 6px;scrollbar-width:none}
+#pwChatBox::-webkit-scrollbar{display:none}
+.pw-bubble{flex:0 0 auto;width:fit-content;max-width:352px;min-height:74px;
+  display:flex;align-items:center;padding:14px 28px;border-radius:30px;
+  font-size:30px;line-height:1.18;font-weight:600;color:#26324a;
+  white-space:normal;overflow-wrap:anywhere;background:#b4a5c4}
+.pw-bubble.me{background:#5d8fa8;color:#fff}
+.pw-bubble.sys{background:#f3e3c2;font-size:26px}
+#pwChatInput{position:absolute;border:0;background:transparent;
+  padding:0 8px 0 34px;font-size:30px;font-weight:600;color:#26324a;
+  outline:none;font-family:inherit}
+#pwChatInput::placeholder{color:#9a8f7d}
+.pw-menu{position:absolute;z-index:30;background:#fffaf0;border:5px solid #fff;
+  border-radius:36px;box-shadow:0 24px 54px #2b6ea366;padding:14px;
+  display:none;min-width:300px;max-height:760px;overflow-y:auto}
+.pw-menu button{position:static;display:block;width:100%;padding:16px 24px;
+  font-size:38px;font-weight:600;border-radius:26px;text-align:center}
+.pw-menu button.sel{background:#f56fa1;color:#fff}
+body.pw-lobby>#copyInviteBtn{display:none}
+/* ---- Invite + username modal: Paint World, purana glass bilkul nahi ---- */
+#inviteModal,#identityModal{position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(38,50,74,.48);padding:20px}
+#inviteModal.hidden,#identityModal.hidden{display:none}
+#inviteModal .modal-card,#identityModal .modal-card{
+  background:#fff6e8;border:5px solid #fff;border-radius:54px;
+  box-shadow:0 32px 72px #2b6ea366;backdrop-filter:none;
+  -webkit-backdrop-filter:none;color:#26324a;text-align:center;
+  padding:44px 40px;width:min(92vw,440px);position:relative;
+  font-family:FredokaPW,Fredoka,system-ui,sans-serif}
+#inviteModal h3,#identityModal h3{color:#8b6fe8;font-size:34px;margin:0 0 14px}
+#inviteModal .sub{color:#7a6a55;font-weight:600;margin:0}
+#inviteModal .invite-code-big{font-size:64px;font-weight:700;color:#f56fa1;
+  line-height:1.1}
+#inviteModalLink{width:100%;border:3px solid #f0dfC2;border-radius:24px;
+  background:#fffaf0;padding:14px 18px;font-size:15px;color:#26324a;
+  text-align:center;margin:16px 0 6px;font-family:inherit}
+#inviteModal .big-btn,#identityModal .big-btn{display:block;width:100%;
+  border:0;border-radius:44px;color:#fff;font-size:22px;font-weight:700;
+  padding:18px;margin-top:14px;cursor:pointer;font-family:inherit}
+#inviteCopyLinkBtn,#saveUsernameBtn{background:#1fbdb4}
+#inviteCopyCodeBtn,#identityCancel{background:#f56fa1}
+#inviteModal .modal-x,#identityModal .modal-x{position:absolute;top:-22px;
+  right:-22px;width:58px;height:58px;border-radius:50%;border:5px solid #fff;
+  background:#e63946;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+#identityModal .username-label{display:block;text-align:left;font-weight:700;
+  color:#26324a}
+#identityModal #nameInput{width:100%;border:3px solid #f0dfc2;border-radius:24px;
+  background:#fffaf0;padding:16px 20px;font-size:20px;color:#26324a;
+  margin-top:8px;font-family:inherit}
+#identityModal .create-avatar-title{color:#8b6fe8;margin:22px 0 10px}
+#identityModal .avatar-preview{width:130px;height:130px;border-radius:50%;
+  overflow:hidden;margin:0 auto;background:#fff;border:5px solid #fff;
+  box-shadow:0 10px 24px #2b6ea333}
+#identityModal .avatar-preview svg,#identityModal .avatar-preview img{
+  width:100%;height:100%;display:block}
+#identityModal .avatar-controls{display:flex;gap:14px;margin-top:16px}
+#identityModal .avatar-controls button{flex:1;border:0;border-radius:36px;
+  color:#fff;font-size:19px;font-weight:700;padding:14px;cursor:pointer;
+  font-family:inherit}
+#avatarRandom{background:#ff9f1c}
+#identityPhotoBtn{background:#1fbdb4}
+#identityModal .status{color:#7a6a55;font-weight:600;min-height:20px}
+body.pw-lobby #toast:not(.hidden){z-index:1100}
+/* BUILD902 purani rule game screen me inviteModal/toast display:none
+   karti thi — Invite click par modal gayab/alag UI wahi tha. Paint World
+   modal/toast ab pakka dikhega. */
+html body #inviteModal:not(.hidden),
+html body #identityModal:not(.hidden){display:flex!important}
+html body.in-game-screen #toast:not(.hidden){
+  display:block!important;position:fixed!important;left:50%!important;
+  top:calc(env(safe-area-inset-top) + 10px)!important;
+  transform:translateX(-50%)!important;z-index:1100!important;
+  pointer-events:none;background:#f56fa1!important;color:#fff!important;
+  border:3px solid #fff!important;border-radius:999px!important;
+  padding:10px 26px!important;font-weight:700!important;
+  font-family:FredokaPW,Fredoka,system-ui,sans-serif!important}
