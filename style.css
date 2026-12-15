@@ -16903,3 +16903,86 @@ html body.in-game-screen.in-lobby #screen-game #copyInviteBtn{
 html body.in-game-screen.in-lobby #screen-game #startGameBtn{
  top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.868)!important;
  height:calc(var(--stageH)*.088)!important}
+
+/* BUILD918 Mohit: 1 HOUR PHOTO JAISA PAKKA.
+   Side-by-side composite verify: BUILD917 ke 5 settings pill
+   photo se chhote the (pill .034 stageH) isliye panel khali/
+   sparse lagta tha, value pill plain the (photo splash wale).
+   Ab 5 rows panel bhar ke: pill .046 stageH, pitch .069,
+   font bade, value pill par photo jaise splash droplets,
+   player row photo jaisi (rank gaya, You pill), chat bubble
+   photo jaise lavender/blue bina avatar, input glass gaya.
+   Design/photo same (lobby-photo-912), logic untouched. */
+html body.in-game-screen.in-lobby #screen-game #hostSettings{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.258)!important;
+ height:calc(var(--stageH)*.322)!important;justify-content:space-between!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label{
+ flex:0 0 14.3%!important;height:14.3%!important;min-height:0!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .set-label{
+ padding:0 0 0 12%!important;font-size:calc(var(--stageW)*.042)!important;
+ border-radius:999px!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ position:relative!important;overflow:visible!important;isolation:isolate!important;
+ font-size:calc(var(--stageW)*.05)!important;border-radius:999px!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(1) .glass-select-btn{--splash:#f43f7f}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(3) .glass-select-btn{--splash:#0d9488}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(4) .glass-select-btn{--splash:#f43f7f}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(5) .glass-select-btn{--splash:#7c3aed}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(7) .glass-select-btn{--splash:#0d9488}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::before,
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::after{
+ content:""!important;display:block!important;position:absolute!important;
+ top:16%!important;width:10%!important;height:68%!important;
+ background:var(--splash,#f43f7f)!important;z-index:-1!important;pointer-events:none!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::before{
+ left:-3%!important;border-radius:70% 30% 65% 35%/55% 45% 60% 40%!important;
+ box-shadow:calc(var(--stageW)*-.018) calc(var(--stageW)*-.012) 0 calc(var(--stageW)*-.006) var(--splash,#f43f7f),
+ calc(var(--stageW)*-.014) calc(var(--stageW)*.016) 0 calc(var(--stageW)*-.007) var(--splash,#f43f7f)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::after{
+ right:-3%!important;left:auto!important;border-radius:30% 70% 35% 65%/45% 55% 40% 60%!important;
+ box-shadow:calc(var(--stageW)*.018) calc(var(--stageW)*-.012) 0 calc(var(--stageW)*-.006) var(--splash,#f43f7f),
+ calc(var(--stageW)*.014) calc(var(--stageW)*.016) 0 calc(var(--stageW)*-.007) var(--splash,#f43f7f)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn>span{
+ position:relative!important;z-index:1!important}
+/* players photo jaisa: rank nahi, bada avatar, naam+pts, You pill */
+html body.in-game-screen.in-lobby #screen-game #playersList{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.670)!important;
+ height:calc(var(--stageH)*.135)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .player-row{
+ height:48%!important;margin:0 0 4%!important;padding:1.5% 3.5%!important;
+ border-radius:calc(var(--stageW)*.04)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-rank{display:none!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-avatar{
+ width:calc(var(--stageW)*.095)!important;height:calc(var(--stageW)*.095)!important;
+ border-radius:50%!important;overflow:hidden!important;flex:0 0 auto!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-name{
+ font-size:calc(var(--stageW)*.038)!important;font-weight:700!important;color:#23233f!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .you-tag{
+ background:#8b5cf6!important;color:#fff!important;border-radius:999px!important;
+ padding:.08em .6em!important;font-size:.7em!important;margin-left:.4em!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .host-crown{
+ font-size:.75em!important;margin-left:.25em!important}
+/* chat photo jaisa: lavender/blue bubble, avatar nahi */
+html body.in-game-screen.in-lobby #screen-game #chatBox{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.670)!important;
+ height:calc(var(--stageH)*.080)!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg{
+ background:#e9d5ff!important;color:#23233f!important;
+ font-size:calc(var(--stageW)*.032)!important;line-height:1.25!important;
+ border-radius:calc(var(--stageW)*.035)!important;padding:2.5% 4%!important;margin:0 0 3%!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg:nth-child(even){
+ background:#bae6fd!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg-avatar{display:none!important}
+/* input: glass gaya, sirf cream pill + gol pink send photo slot par */
+html body.in-game-screen.in-lobby #screen-game #guessForm,
+html body.in-game-screen.in-lobby #guessForm,
+html body.in-game-screen.in-lobby>#guessForm{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.758)!important;
+ height:calc(var(--stageH)*.038)!important;
+ background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+html body.in-game-screen.in-lobby #guessForm #guessInput,
+html body.in-game-screen.in-lobby>#guessForm #guessInput{
+ background:linear-gradient(180deg,#fffaf0,#fdf0d8)!important;
+ border:1px solid rgba(210,180,140,.55)!important;border-radius:999px!important;
+ color:#23233f!important;padding:0 6%!important;box-sizing:border-box!important;
+ font-size:calc(var(--stageW)*.03)!important}
