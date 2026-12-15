@@ -17020,3 +17020,36 @@ html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::
  right:-2.5%!important;left:auto!important;
  box-shadow:calc(var(--stageW)*.013) calc(var(--stageW)*-.009) 0 calc(var(--stageW)*-.005) var(--splash,#f43f7f),
  calc(var(--stageW)*.010) calc(var(--stageW)*.012) 0 calc(var(--stageW)*-.006) var(--splash,#f43f7f)!important}
+
+/* BUILD920 Mohit: 4 PROBLEM FIX.
+   1) Labels cream pill me centre the, photo me left se shuru.
+   2) Player row naam/pts kata-stacked, photo me ek line.
+   3) Chat placeholder "Type a message..." kata dikhta tha.
+   4) Value pill kinare chaukor/tube, photo me gol splash.
+   Design/photo same, logic untouched. */
+html body.in-game-screen.in-lobby #screen-game #hostSettings .set-label{
+ justify-content:flex-start!important;text-align:left!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .player-row{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;gap:3%!important;overflow:hidden!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-avatar{
+ width:calc(var(--stageW)*.082)!important;height:calc(var(--stageW)*.082)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-info{
+ flex:1 1 auto!important;min-width:0!important;display:flex!important;
+ flex-direction:column!important;justify-content:center!important;gap:0!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-name{
+ font-size:calc(var(--stageW)*.034)!important;line-height:1.15!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ display:flex!important;align-items:center!important;gap:.3em!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-name-text{
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-score{
+ font-size:calc(var(--stageW)*.026)!important;line-height:1.15!important;color:#b45309!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .p-badges{display:none!important}
+html body.in-game-screen.in-lobby #guessForm #guessInput,
+html body.in-game-screen.in-lobby>#guessForm #guessInput{
+ font-size:calc(var(--stageW)*.027)!important;padding:0 4%!important}
+html body.in-game-screen.in-lobby #guessForm #guessInput::placeholder{color:#a08b6d!important;opacity:1!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ border-radius:999px!important;border:0!important;
+ box-shadow:inset 0 3px 4px rgba(255,255,255,.55),inset 0 -5px 7px rgba(0,0,0,.18),0 3px 5px rgba(90,50,80,.22)!important}
