@@ -16914,3 +16914,18 @@ html body #profileModal #profileKick{background:linear-gradient(180deg,#fb5e96,#
  html body.in-lobby #screen-game #copyInviteBtn{left:50%!important;top:81.8%!important;width:35%!important;height:5.2%!important;z-index:95!important}
  html body.in-lobby #screen-game #startGameBtn{left:5%!important;top:88%!important;width:90%!important;height:8.5%!important;z-index:95!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important}
 }
+
+/* BUILD892 phone lobby chat box sahi: messages panel andar saaf
+   cream box (baked blank rect ke kinare dhake), input+send ek line
+   Invite ke upar, kuch kata/overlap nahi. */
+@media (max-aspect-ratio:3/4){
+ html body.in-lobby #screen-game #chatBox{left:52.5%!important;top:63%!important;width:37.5%!important;height:11.2%!important;background:#fff7e6!important;background-image:none!important;border:2px solid #f3ddb8!important;border-radius:14px!important;box-shadow:inset 0 2px 6px rgba(180,130,60,.15)!important;padding:.45em .5em!important;margin:0!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;font-size:12.5px!important;line-height:1.35!important;color:#2b1d3d!important;box-sizing:border-box!important;z-index:7!important}
+ html body.in-lobby #screen-game #chatBox::-webkit-scrollbar{display:none!important}
+ html body.in-lobby #screen-game #chatBox>*{background:#ffffff!important;border:1.5px solid #f0dcbb!important;border-radius:10px!important;padding:.3em .55em!important;margin:0 0 .35em!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;word-break:break-word!important;text-align:left!important}
+ html body.in-lobby #screen-game #guessInput{left:52.5%!important;top:75.2%!important;width:29%!important;height:4.6%!important;background:#fffdf6!important;background-image:none!important;border:2px solid #f2d8a7!important;border-radius:999px!important;box-shadow:0 2px 0 rgba(180,130,60,.25)!important;color:#2b1d3d!important;font-size:13px!important;padding:0 .85em!important;box-sizing:border-box!important;z-index:8!important;outline:none!important}
+ html body.in-lobby #screen-game #guessInput::placeholder{color:#a08a6a!important;opacity:1!important}
+ html body.in-lobby #screen-game #guessInput:focus{border-color:#fb5e96!important}
+ html body.in-lobby #screen-game .guess-form button[type="submit"]{left:82.3%!important;top:75.2%!important;width:7.7%!important;height:4.6%!important;aspect-ratio:auto!important;background:linear-gradient(180deg,#fb5e96,#e11d63)!important;background-image:none!important;border:2px solid #fff!important;border-radius:999px!important;box-shadow:0 2px 0 rgba(160,10,70,.5)!important;color:#fff!important;font-size:0!important;z-index:8!important;padding:0!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important}
+ html body.in-lobby #screen-game .guess-form button[type="submit"]::after{content:"➤"!important;font-size:15px!important;line-height:1!important;color:#fff!important}
+ html body.in-lobby #chatNewBtn{display:none!important}
+}
