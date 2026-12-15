@@ -129,7 +129,7 @@ try{mySessionId=sessionStorage.getItem('dg2_sessionId')||''}catch(e){}
 if(!mySessionId){mySessionId='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   try{sessionStorage.setItem('dg2_sessionId',mySessionId)}catch(e){}}
 /* Refresh auto-rejoin: remember the active room for this tab session. */
-function saveActiveRoomSession(host){if(typeof intentionalLeave!=='undefined'&&intentionalLeave)return; /* BUILD648 leave ke baad delayed conn session wapas save karke auto-rejoin karta tha */ try{sessionStorage.setItem('dg2_activeRoom',JSON.stringify({code:roomCode,host:!!host,ts:Date.now()}))}catch(e){}}
+function saveActiveRoomSession(host){if(typeof intentionalLeave!=='undefined'&&intentionalLeave)return; /* BUILD648 leave ke baad delayed conn session wapas save karke auto-rejoin karta tha */ try{sessionStorage.setItem('dg2_activeRoom',JSON.stringify({code:roomCode,host:!!host,guestUid:host?'':joinFriendCodeOverride,ts:Date.now()}))}catch(e){}}
 function clearActiveRoomSession(){try{sessionStorage.removeItem('dg2_activeRoom')}catch(e){}}
 function loadActiveRoomSession(){try{const v=JSON.parse(sessionStorage.getItem('dg2_activeRoom')||'null');
   const _code=v?strictStoredRoomCode(v.code):'';
@@ -449,9 +449,9 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   _dedupePlayersByCode(st); /* BUILD632 same-UID duplicate row guest list me na aaye */
   if(!st.settings||typeof st.settings!=='object')st.settings={};
   st.settings={maxPlayers:Math.min(8,Math.max(2,Math.round(n(st.settings.maxPlayers))||8)), /* BUILD 335 fractional settings dropdown blank/2.5 dikhate the */
-    language:st.settings.language,drawTime:st.settings.drawTime,rounds:st.settings.rounds,
+    language:'English',drawTime:st.settings.drawTime,rounds:st.settings.rounds,
     gameMode:st.settings.gameMode,wordCount:3,hints:st.settings.hints,
-    customWords:String(st.settings.customWords||'').slice(0,20000),customOnly:!!st.settings.customOnly}; /* audit: settings ke unknown huge fields persist na hon */
+    customWords:'',customOnly:false}; /* audit: settings ke unknown huge fields persist na hon */
   if(!Array.isArray(st.guessed))st.guessed=[];st.guessed=_uniq(st.guessed.slice(0,64).filter(_idOk)).slice(0,16);
   ['turnPoints','_tpSettled'].forEach(k=>{if(st[k]&&typeof st[k]==='object'&&!Array.isArray(st[k]))st[k]=Object.fromEntries(Object.entries(st[k]).slice(0,64).filter(([kk])=>_idOk(kk)).slice(0,32).map(([kk,v])=>[kk,_cap(v,10000)]));else st[k]={}}); /* BUILD 325; audit: unbounded/proto keys cap */
   if(st._tpNames&&typeof st._tpNames==='object'&&!Array.isArray(st._tpNames)){const ks=Object.keys(st._tpNames).slice(0,64).filter(_idOk).slice(0,16);const o={};ks.forEach(k=>o[k]=String(st._tpNames[k]==null?'Player':st._tpNames[k]).slice(0,24));st._tpNames=o}else st._tpNames={}; /* BUILD 324 */
@@ -709,7 +709,7 @@ function showScreen(name,push){
   /* BUILD 301: Options/game se home wapas aane par music khud resume
      ho (pehle agle tap tak silent rehta tha). */
   if(name==='home')try{if(musicVolume>0&&!musicTimer)startMusic()}catch(e){} /* TDZ guard */
-  if(name==='game')try{stopMusic()}catch(e){} /* BUILD 378 music game me 400ms bleed band, turant off */
+  if(name!=='home')try{stopMusic()}catch(e){} /* BUILD 378 music game me 400ms bleed band, turant off */
 }
 function closeGlassSelects(){document.querySelectorAll('.glass-select.open').forEach(wrap=>{wrap.classList.remove('open','open-up');const m=wrap.querySelector('.glass-select-menu')||document.querySelector('body>.glass-select-menu');if(m){m.hidden=true;if(m.parentNode!==wrap)wrap.appendChild(m)}const b=wrap.querySelector('.glass-select-btn');if(b)b.setAttribute('aria-expanded','false')})} /* BUILD711 dropdown Menu/profile/invite modal ke upar open na rahe (ek khule to dusra band) */
 $('backBtn').onclick=()=>{if(inRoom&&currentScreen==='game'){quickPlayJoining=false;quickPlayQueue=[];try{leaveRoom()}catch(e){}screenStack=[];showScreen('home',false);return} /* BUILD889 back ek click home pakka */ /* BUILD606 Back hi Leave hai: game/lobby se wahi leave flow (host transfer/score/secret clear leaveRoom me) */ if(inRoom){showScreen('game',false);return} let prev=screenStack.pop();if(prev==='game'&&!inRoom)prev='home';showScreen(prev||'home',false)};
@@ -818,11 +818,11 @@ function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)';$('musicI
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[]}
 function startMusic(keep){if(keep&&musicTimer){applyMusicGain();return} /* BUILD 311 slider drag par chord restart/stutter band */
   stopMusic();if(musicVolume<=0||muted||volume<=0)return; /* BUILD 310 */
-  if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))return; /* BUILD709 Options(home se) preview chale, game ke Options me band */ /* BUILD 306: game me tap par zombie timer ban jata tha, home wapas aane par music silent reh jata tha */
+  if(!document.body.classList.contains('on-home'))return; /* BUILD709 Options(home se) preview chale, game ke Options me band */ /* BUILD 306: game me tap par zombie timer ban jata tha, home wapas aane par music silent reh jata tha */
   const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
   let _chordResume=false;
   const playChord=()=>{
-    if(musicVolume<=0||muted||volume<=0||(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom))){stopMusic();return} /* BUILD709 */ /* BUILD 301: Options me slider preview sunai de, pehle silent tha */
+    if(musicVolume<=0||muted||volume<=0||(!document.body.classList.contains('on-home'))){stopMusic();return} /* BUILD709 */ /* BUILD 301: Options me slider preview sunai de, pehle silent tha */
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
       if(audioCtx.state!=='running'){if(!_chordResume){_chordResume=true;const _pr=audioCtx.resume();if(_pr&&_pr.then)_pr.then(()=>{_chordResume=false;if(musicTimer)playChord()}).catch(()=>{_chordResume=false});else _chordResume=false}return} /* BUILD 406 pehla chord 4s late + unhandled resume band */
@@ -857,7 +857,7 @@ syncOptions865();
 });}
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&(!musicTimer||(audioCtx&&audioCtx.state!=='running')))startMusic()}); /* BUILD 313 suspended ctx par pehla chord 4s late aata tha */
 try{startMusic()}catch(e){}
-setInterval(()=>{if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom)&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD709 */ /* BUILD 301 settings preview */
+setInterval(()=>{if(!document.body.classList.contains('on-home')&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD709 */ /* BUILD 301 settings preview */
 function returnFromSettings(){showScreen(inRoom?'game':'home',false)}
 $('optionsClose').onclick=returnFromSettings;
 {const d=$('optionsDone');if(d)d.onclick=returnFromSettings}
@@ -1013,7 +1013,7 @@ let hostBackup=null,_lastBackupHash='',_lastBackupSeq=0,_lastBackupAt=0; /* dela
 let quickPlayQueue=[],quickPlayJoining=false; /* BUILD 286: Quick Play fallback queue */ /* BUILD 277: choosing me 6789 queue */ // host: code likhne wale players (friendCode/id), sirf unhi ko word private jayega
 const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
-function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const out=saved?Object.assign(base,saved):base;const _mig=saved&&(!['Easy','Medium','Hard'].includes(saved.gameMode)||![15,30,45,60,80,90,120,150,180,240].includes(+saved.drawTime));if(!['Easy','Medium','Hard'].includes(out.gameMode))out.gameMode='Medium';out.wordCount=3;if(![15,30,45,60,80,90,120,150,180,240].includes(+out.drawTime))out.drawTime=80;else out.drawTime=+out.drawTime;if(![1,2,3,4,5,6,7,8,9,10].includes(+out.rounds))out.rounds=3;else out.rounds=+out.rounds;if(![0,1,2,3,4,5].includes(+out.hints))out.hints=2;else out.hints=+out.hints;if(!['English','Spanish','French','German','Portuguese','Italian'].includes(out.language))out.language='English';out.customOnly=!!out.customOnly; /* BUILD 310 purani/corrupt saved setting se drawTime 0 + NaN points */out.maxPlayers=[2,3,4,5,6,7,8].includes(+out.maxPlayers)?+out.maxPlayers:8;out.customWords=String(out.customWords||'').slice(0,20000);if(_mig)try{store.set('roomSettings_'+friendCode,out)}catch(e){} /* BUILD629 purana Classic/invalid drawTime saved setting se hamesha ke liye Medium/80 migrate; Draw240 valid persisted option waisa hi */return out} /* BUILD 400 maxPlayers 2.5 / customWords uncapped */
+function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const out=saved?Object.assign(base,saved):base;const _mig=saved&&(!['Easy','Medium','Hard'].includes(saved.gameMode)||![15,30,45,60,80,90,120,150,180,240].includes(+saved.drawTime));if(!['Easy','Medium','Hard'].includes(out.gameMode))out.gameMode='Medium';out.wordCount=3;if(![15,30,45,60,80,90,120,150,180,240].includes(+out.drawTime))out.drawTime=80;else out.drawTime=+out.drawTime;if(![1,2,3,4,5,6,7,8,9,10].includes(+out.rounds))out.rounds=3;else out.rounds=+out.rounds;if(![0,1,2,3,4,5].includes(+out.hints))out.hints=2;else out.hints=+out.hints;if(!['English','Spanish','French','German','Portuguese','Italian'].includes(out.language))out.language='English';out.customOnly=!!out.customOnly; /* BUILD 310 purani/corrupt saved setting se drawTime 0 + NaN points */out.maxPlayers=[2,3,4,5,6,7,8].includes(+out.maxPlayers)?+out.maxPlayers:8;out.customWords=String(out.customWords||'').slice(0,20000);if(_mig)try{store.set('roomSettings_'+friendCode,out)}catch(e){} /* BUILD629 purana Classic/invalid drawTime saved setting se hamesha ke liye Medium/80 migrate; Draw240 valid persisted option waisa hi */out.language='English';out.wordCount=3;out.customWords='';out.customOnly=false;return out} /* BUILD 400 maxPlayers 2.5 / customWords uncapped */
 function saveRoomSettings(){if(state&&state.settings&&normalizeShortCode(state.creatorCode||'')===normalizeShortCode(friendCode))store.set('roomSettings_'+friendCode,state.settings)} /* BUILD533 promoted guest creator ke custom words apne storage me le jata tha */
 function mePlayer(){return{id:myId,name:myName||'Player',avatar:avatar,friendCode:friendCode,legacyCode:legacyFriendCode||undefined,score:0,wins:0,likes:0,dislikes:0,host:isHost,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',connected:true}}
 function newState(){
@@ -1547,6 +1547,13 @@ function createRoom(codeOverride,opts){
     if(_probeToken!==createProbeToken||!inRoom||!isHost)return;
     if(!found&&!subCount&&_cpRetry<2){_cpRetry++;setTimeout(()=>{if(_probeToken===createProbeToken&&inRoom&&isHost)_createProbe()},2000);return} /* BUILD594 inconclusive probe (koi broker subscribe nahi) par duplicate-host risk — dobara probe */
     if(found){
+      if(opts&&opts.fresh){
+        if(probeClients)probeClients.forEach(c=>{try{c.end(true)}catch(e){}});
+        const tries=(opts.attempt||0)+1;
+        setRoomBusy(false);isHost=false;inRoom=false;clearActiveRoomSession();
+        if(tries>6){leaveRoom(true);showScreen('home',false);toast('No free room code found. Try Create Invite again.');return}
+        createRoom(randNumericUid(),Object.assign({},opts,{attempt:tries,restore:false}));return;
+      }
       /* BUILD 306: chal raha room fresh state se takeover karne par
          poori game/score/canvas wipe ho jati thi (creator migrated
          game me wapas aaye, dusri tab Create dabaye, ya 5-digit code
@@ -1705,11 +1712,18 @@ function startHostPeer(attempt){
 }
 let joinProbeSeq=0;let _joinChecking=false;
 function cancelJoinCheck(){if(!_joinChecking)return;_joinChecking=false;joinProbeSeq++;_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom='';setRoomBusy(false);toast('Join cancelled')} /* BUILD 405 Checking ke dauran panel band/Options = cancel, probe baad me room me na kheenche */ /* audit: cancel ke baad stale reclaim pending agle manual join me host na cheene */
-function joinRoom(code){
+function joinRoom(code,explicitGuest){
   if(roomActionBusy){toast('Please wait…');return}
   if(!ensureName())return;
   const clean=extractRoomCode(code); /* BUILD 330 */
   if(!isShortCode(clean)){toast('Enter the 5-character room code or invite link');return}
+  if(explicitGuest){
+    window._pwJoinRetried=false;
+    let uid='';try{uid=sessionStorage.getItem('pw939_guest_'+clean)||''}catch(e){}
+    if(!isNumericUid(uid)||uid===friendCode){uid=randNumericUid();try{sessionStorage.setItem('pw939_guest_'+clean,uid)}catch(e){}}
+    joinFriendCodeOverride=uid;_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom='';
+    startJoinRoom(clean);return;
+  }
   const _isOwnRoomCode=clean===roomCodeForUid(friendCode)||(()=>{try{const _o=store.get('ownRooms',[]);return Array.isArray(_o)&&_o.includes(clean)}catch(e){return false}})(); /* BUILD526 creator room hamesha exist: ownRooms wala code bhi apna room, UID badal jaye tab bhi not-exist nahi */
   if(_isOwnRoomCode&&(!demotingHost||_mirrorDemote)){ /* BUILD616 mirror-demote override-UID guest branch me na jaye */
     /* Apna code Join Friend se dala: room pehle se chal raha hai (dusri
@@ -1916,7 +1930,7 @@ function onHostConnOpen(conn,first){
      Asli host hoga to pong/state se lastHostPong khud fresh hoga. */
   if(!hostLostSince&&!_loserIdle)lastHostPong=Date.now();
   setConnStatus('');setRoomBusy(false);
-  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!(_createReclaim||_reclaimIntent),legacyCode:joinFriendCodeOverride?(roomCode===roomCodeForUid(friendCode)?friendCode:undefined):(legacyFriendCode||undefined) /* BUILD938 apne room me override guest asli UID legacy me bheje: host use creator row me merge/mirror kare, Host+You duplicate row aur drawer-check fail band. Dusre ke room me BUILD645 waisa hi alag player */ /* BUILD645 override guest asli UID legacy me bhejne se host use mirror/duplicate samajhta tha, dusra phone alag player join nahi hota tha */ /* BUILD637 override guest row host ko apni asli UID bataye, duplicate dedupe/mirror ho sake */,sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab&&!_reclaimIntent /* BUILD628 active mirror reclaim mirror-flag ke peeche na atke */ /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
+  const sendJoin=confirm=>{try{conn.send({type:'join',name:myName,avatar:cleanAvatar(avatar),friendCode:effectiveFriendCode(),ownRoom:(()=>{try{const _o=store.get('ownRooms',[]);return !!_createReclaim&&Array.isArray(_o)&&_o.includes(roomCode)}catch(e){return false}})() /* BUILD497 manual/QP stale ownRoom reclaim band */,createIntent:!!(_createReclaim||_reclaimIntent),legacyCode:joinFriendCodeOverride?undefined:(legacyFriendCode||undefined) /* BUILD938 apne room me override guest asli UID legacy me bheje: host use creator row me merge/mirror kare, Host+You duplicate row aur drawer-check fail band. Dusre ke room me BUILD645 waisa hi alag player */ /* BUILD645 override guest asli UID legacy me bhejne se host use mirror/duplicate samajhta tha, dusra phone alag player join nahi hota tha */ /* BUILD637 override guest row host ko apni asli UID bataye, duplicate dedupe/mirror ho sake */,sessionId:mySessionId,instanceId:myInstanceId,mirror:!!isMirrorTab&&!_reclaimIntent /* BUILD628 active mirror reclaim mirror-flag ke peeche na atke */ /* BUILD558 mirror tab migration-reconnect par creator-reclaim se host na cheene */,confirm:!!confirm,mic:micOn,deafened:deafened,voiceId:(peer&&peer.id)||'',reconnect:!first})}catch(e){}};
   conn._sendJoin=sendJoin;
   if(!_loserIdle)sendJoin(roomConfirmed); // reconnect par confirm: host row isi conn par switch kare; BUILD552 zinda winner ho to loser join nahi bhejega
   if(!isMirrorTab)saveActiveRoomSession(false); /* BUILD628 mirror conn-open shared host session na bigade */
@@ -2128,8 +2142,8 @@ function leaveRoom(silent){_joinGen++;_seenChangingEpoch=0; /* BUILD484 */const 
   try{$('chatBox').innerHTML='';for(const _k in _chatSameAt)delete _chatSameAt[_k];$('guessInput').value='';$('guessCounter').textContent='0/60'}catch(e){}
   if(was&&!silent)toast('Left the room');
 }
-$('joinRoomBtn').onclick=()=>{requireIdentity(()=>{joinRoom($('joinCodeInput').value)})};
-$('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)requireIdentity(()=>{joinRoom($('joinCodeInput').value)})}); /* BUILD 406 IME */
+$('joinRoomBtn').onclick=()=>{requireIdentity(()=>{joinRoom($('joinCodeInput').value,true)})};
+$('joinCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)requireIdentity(()=>{joinRoom($('joinCodeInput').value,true)})}); /* BUILD 406 IME */
 /* home menu: PLAY submenu / OPTIONS / HOW TO PLAY */
 function closeHomePopups(exceptId){
   if(exceptId!=='playPanel')cancelJoinCheck(); /* BUILD 467 dusra popup khulne par join probe peeche se room me na le jaye */
@@ -2173,7 +2187,7 @@ $('playWithFriendBtn').onclick=()=>showPlayView('friend');
 ['assets/design3-play-866.png','assets/design3-play-friend-869.png','assets/design3-join-871.png'].forEach(u=>{const i=new Image();i.src=u}); /* BUILD867 friend/join PNG preload, click par khaali/purana nahi dikhega */
 $('joinFriendBtn').onclick=()=>{joinDirect=false;showPlayView('join')};
 $('createInviteBtn').onclick=()=>{
-  requireIdentity(()=>{closePlayPanel();createRoom(null,{public:false})}); /* BUILD919 bada toast gaya */
+  requireIdentity(()=>{closePlayPanel();createRoom(null,{public:false,fresh:true})}); /* BUILD919 bada toast gaya */
 };
 $('optionsBtn').onclick=()=>{closeHomePopups();showScreen('settings')}; /* BUILD849 */
 $('profileChip').onclick=()=>{openIdentityPopup()};
@@ -2244,7 +2258,7 @@ $('playPanelClose').onclick=closePlayPanel;
    unke apne toggle hain, ek khule to dusra closeHomePopups band kare. */
 document.addEventListener('click',e=>{
   const open=['playPanel','howtoCard','recordPanel'].some(id=>!$(id).classList.contains('hidden'));
-  if(!open||!e.target.closest)return;
+  if(!open||!e.target.closest||e.target.closest('#pw-app'))return;
   if(e.target.closest('.d3pop,.design3-popup,.modal,.menu-drawer,#playBtn,#howtoBtn,#homeRecordBtn,#optionsBtn,#hsPlay,#hsHow,#hsRecord,#hsOptions,#menuBtn,#profileChip,#musicBtn,#homeJoinRoomBtn,#homeCreateRoomBtn,#homeMusicBtn'))return; /* BUILD724 Join Room click panel kholte hi isi handler se band ho jata tha (opener exclusion me nahi tha) */
   closePlayPanel();closeHomePopups();
   ['howtoBtn','homeRecordBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')});
@@ -2900,7 +2914,7 @@ function sanitizedState(forId,hideWord){
      points mil chuke hote the. Drawing ke dauran mirror se word/guessed
      chhupa hi rehta hai taaki wo alag se guess kar sake. */
   const _ended=state.phase==='turnEnd'||state.phase==='podium';
-  const canSeeWord=_ended||(!hideWord&&(forId===state.drawerId||state.guessed.includes(forId)));
+  const canSeeWord=_ended||(!hideWord&&forId===state.drawerId);
   if(state.word){
     let idx=0;
     s.hintParts=state.word.split(' ').map(w=>{
@@ -2948,7 +2962,7 @@ function broadcastState(){
   const _succAll=state.players.filter(p=>!p.host&&p.connected!==false&&guestConns[p.id]&&guestConns[p.id].open);const _succs=[..._succAll].sort((a,b)=>(lastSeenAt[b.id]||0)-(lastSeenAt[a.id]||0));const _fullBkIds=new Set(_succAll.slice(0,1).map(p=>p.id));if(_succAll[0]&&_succs[0]&&_succs[0].id!==_succAll[0].id&&Date.now()-(lastSeenAt[_succAll[0].id]||0)>8000)_fullBkIds.add(_succs[0].id); /* BUILD517 rank-0 stale-dead ho to recent successor ko bhi full backup, warna sirf rank-0 (privacy) */ /* BUILD513 word/choices/custom pool 4 guessers ko plaintext nahi, sirf election rank-0 successor + mirror */ /* BUILD510 full backup election rank0/1 + sabse recent, sirf recency nahi */ /* BUILD509 full backup zinda successor ko, stale rank-0/1 ko nahi */ /* BUILD 409 backup sab successors ko, 5th promote par custom words na khoyein */
   if(_succs.length||mirrorConns.length){ /* BUILD481 mirror successor ko full backup */
     const _bk={customWords:state.settings?state.settings.customWords:'',usedWords:(state.usedWords||[]).filter(w=>w!==state.word&&!(state.choices||[]).includes(w)), /* BUILD 417 unchosen choices bhi leak the */
-      secretKeys:[...secretRevealKeys],secretEverKeys:[...secretEverKeys],secretMirrorWanted:_cleanMirrorWanted([...secretMirrorWanted]) /* BUILD565 election successor ko mirror wanted, sirf full backup */,kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,guessedIds:(state.guessed||[]).slice(0,16) /* BUILD563 mirror promotion par host ka apna guessed status sanitized state se gayab tha — double points */,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]])),turnWord: /* BUILD513 */(state.phase==='drawing'||state.phase==='choosing')?{word:state.word||null,choices:(state.choices||[]).slice(0,3),gameId:state.gameId||null,turnSeq:state.turnSeq||0,drawerId:state.drawerId||null}:null}; /* BUILD507 host drop par successor ke paas word/choices nahi the, turn kat jata tha — sirf full backup (rank-0/mirror), lite me nahi */
+      secretKeys:[...secretRevealKeys],secretEverKeys:[...secretEverKeys],secretMirrorWanted:_cleanMirrorWanted([...secretMirrorWanted]) /* BUILD565 election successor ko mirror wanted, sirf full backup */,kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,guessedIds:(state.guessed||[]).slice(0,16) /* BUILD563 mirror promotion par host ka apna guessed status sanitized state se gayab tha — double points */,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]])),turnWord:null}; /* BUILD507 host drop par successor ke paas word/choices nahi the, turn kat jata tha — sirf full backup (rank-0/mirror), lite me nahi */
     const _lite={customWords:'',usedWords:[],secretKeys:[],secretMirrorWanted:[],secretEverKeys:_bk.secretEverKeys /* BUILD544 lite promote par 12345 ever-secret leak-protection na khoye, word/choices phir bhi nahi */,kickedKeys:_bk.kickedKeys /* BUILD513 lite me 12345 holder list bhi nahi */ /* BUILD502 rank-1 promote par 12345 holders na khoyein */,pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:_bk.kickVotes}; /* BUILD 417 poora custom pool/12345 holders har guest ko nahi, sirf rank-0 successor ko */
     const _h=[..._fullBkIds].sort().join(',')+'|'+_succs.map(p=>p.id).sort().join(',') /* BUILD556 heartbeat order backup resend band */+'|m'+mirrorConns.map(c=>c.peer||c._playerId||'').join(',')+'|'+JSON.stringify(_bk); /* BUILD487 replacement mirror backup miss band */ /* BUILD484 naya mirror backup miss na kare */
     if(_h!==_lastBackupHash||Date.now()-_lastBackupAt>60000){_lastBackupHash=_h;_lastBackupAt=Date.now();_bk.seq=state._seq||0;_lite.seq=state._seq||0;_bk.epoch=hostEpoch;_lite.epoch=hostEpoch; /* BUILD509 purana backup naye host ke baad na chadhe */ /* seq hash ke baad — warna har broadcast backup bhejta; audit: ek dropped backup kabhi resend nahi hota tha, election par custom/12345/kicked kho jata tha */
@@ -2968,13 +2982,8 @@ function sendTo(id,msg,conn){if(msg&&msg.type==='secret-word-off'&&!msg.stale&&m
 /* Secret 12345 reveal: payload sirf code likhne wale ko private jata hai.
    Choosing me word choices, drawing me chosen word. */
 let _secretSeq=Date.now(); /* BUILD558 secret on/off ordering; time-based taaki host refresh (same epoch) par seq reset hokar naye secret ignore na hon */
-function secretPayload(){
-  if(!state)return null;
-  if(state.phase==='drawing'&&state.word)return{type:'secret-word',word:state.word,gameId:state.gameId||null,turnSeq:state.turnSeq||0,sseq:++_secretSeq,sepoch:hostEpoch}; /* BUILD 474 stale turn payload drop */
-  if(state.phase==='choosing'&&state.choices&&state.choices.length)
-    return{type:'secret-word',choices:state.choices.slice(),gameId:state.gameId||null,turnSeq:state.turnSeq||0,sseq:++_secretSeq,sepoch:hostEpoch};
-  return null;
-}
+function secretPayload(){return null;}
+
 let _sendingSecretHolders=false;
 function sendSecretTo(pl,conn){
   const m=secretPayload();if(!m||!pl)return false;
@@ -3000,33 +3009,21 @@ function sendSecretToHolders(){
   secretMirrorConns.forEach(c=>{const m=secretPayload();if(m){const _h=state.players.find(x=>x.host);if(_h)secretEverKeys.add(_h.friendCode||_h.id);try{c.send(m)}catch(e){}}}); /* BUILD517 mirror holder ever-secret har turn refresh, primary tab leak band */
   _sendingSecretHolders=false;if(secretEverKeys.size!==_everBefore&&isHost)broadcastState(); /* BUILD522 ever-key backup turant fresh */
 }
-function validateCustomWords(raw,customOnly,gameMode){
-  if(!customOnly&&gameMode&&gameMode!=='Hard')return{words:[],error:''}; /* BUILD638 Easy/Medium me custom words use hi nahi hote, purana/invalid text Start block na kare */
-  raw=String(raw||'');
-  if(raw.length>20000)return{words:[],error:'Custom words are too long: 20000 characters maximum.'};
-  if(!raw.trim())return customOnly?{words:[],error:'Add at least 10 custom words, or untick "Use custom words only".'}:{words:[],error:''};
-  const words=raw.split(',').map(w=>w.trim()).filter(Boolean);
-  const _secretNorm=w=>w.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:the|a|an) (?=.)/,'').replace(/^(?:the|a|an) (?=.)/,''); /* BUILD562 double-article secret custom word bhi block */ /* audit: 'the 12345'/'a 6789' custom word secret-intercept se kabhi guess nahi hota tha (481 article form validate me miss) */
-  const bad=words.find(w=>w.length<1||w.length>32||/[^\x00-\x7F]/.test(w)||!/[a-z0-9]/i.test(w)|| /* BUILD 335 non-ASCII letter hint me pehle se dikh jata tha */['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(w))||['12345','6789'].includes(_secretNorm(w).replace(/ /g,''))); /* BUILD 293: '12 345'/'one two...' custom word kabhi guess hi nahi hota tha (secret intercept) */
-  if(bad)return{words:[],error:['12345','6789','one two three four five','six seven eight nine'].includes(_secretNorm(bad))||['12345','6789'].includes(_secretNorm(bad).replace(/ /g,''))?'"'+bad+'" cannot be a custom word — please use a different word.':/[^\x00-\x7F]/.test(bad)?'"'+bad.slice(0,40)+'" has an accented or non-English letter — custom words can use plain A-Z letters, numbers, spaces and hyphens only. Rewrite it without the accent.':'Each custom word must be 1-32 characters with letters or numbers: "'+bad.slice(0,40)+'" does not fit.'};
-  const _seenN=new Set();const _uniq=words.map(w=>w.toLowerCase().replace(/\s+/g,' ')).filter(w=>{const k=w.replace(/[^a-z0-9]/g,'');if(_seenN.has(k))return false;_seenN.add(k);return true}); /* BUILD 316 ice-cream/ice cream/icecream ek hi word */
-  if(_uniq.length<10)return{words:[],error:'Minimum of 10 different custom words needed (you have '+_uniq.length+'). Separate words with commas.'};
-  return{words:_uniq,error:''};
-}
+function validateCustomWords(){return {words:[],error:''};}
 function showCustomWordsError(err){
   const el=$('customWordsError');if(!el)return;
   el.textContent=err||'';el.classList.toggle('hidden',!err);
 }
 function readSettingsFromUI(){
-  return{maxPlayers:Math.min(8,Math.max(2,+$('setMaxPlayers').value||8)),language:$('setLanguage').value,drawTime:[15,30,45,60,80,90,120,150,180,240].includes(+$('setDrawTime').value)?+$('setDrawTime').value:80,rounds:+$('setRounds').value||3,
+  return{maxPlayers:Math.min(8,Math.max(2,+$('setMaxPlayers').value||8)),language:'English',drawTime:[15,30,45,60,80,90,120,150,180,240].includes(+$('setDrawTime').value)?+$('setDrawTime').value:80,rounds:+$('setRounds').value||3,
     gameMode:['Easy','Medium','Hard'].includes($('setGameMode').value)?$('setGameMode').value:'Medium',wordCount:3,hints:+$('setHints').value, /* BUILD629 UI se Classic/blank mode ya invalid drawTime state me na jaye; default Medium/80, 240 valid */
-    customWords:$('setCustomWords').value,customOnly:$('setCustomOnly').checked};
+    customWords:'',customOnly:false};
 }
 function applySettingsToUI(s){
   s=Object.assign(defaultSettings(),s||{});
   /* BUILD 234: word count hamesha 3 (Mohit) — purani saved/broadcast
      value 4/5 ho to bhi UI 3 hi dikhaye, host ko galat count na dikhe. */
-  s.wordCount=3;
+  s.wordCount=3;s.language='English';s.customWords='';s.customOnly=false;
   $('setMaxPlayers').value=String(s.maxPlayers);$('setLanguage').value=s.language;
   $('setDrawTime').value=String(s.drawTime);$('setRounds').value=String(s.rounds);
   $('setGameMode').value=['Easy','Medium','Hard'].includes(s.gameMode)?s.gameMode:'Medium';$('setWordCount').value=String(s.wordCount);
@@ -3384,58 +3381,10 @@ function handleGuess(p,text,replyConn){
     if(w===g+'s')return !/s$/.test(g)&&!/(?:ies|ves)$/.test(w)&&!/(?:us|is|ws|as|ns)$/.test(w); /* BUILD 419 dres->dress, babie->babies, wolve->wolves non-word sahi guess bante the */
     return false}; /* BUILD 338/325 bu!=bus, new!=news, ga!=gas, len!=lens */
   const _isExact=_wNorm&&_pluralEq(_gNorm.replace(/ /g,''),_wNorm.replace(/ /g,''));
-  const _gSecret=_gNorm.replace(/^(the|a|an) /,'');const _isSecret=['12345','6789','one two three four five','six seven eight nine'].includes(_gSecret)||['12345','6789'].includes(_gSecret.replace(/ /g,'')); /* BUILD478 */ /* BUILD 291: '12 345' variant cooldown me chup-chaap drop hota tha */
-  if(_isSecret){const _sk=p.id+':'+((_gSecret.replace(/ /g,'')==='6789'||_gSecret==='six seven eight nine')?'6789':'12345'); /* BUILD487 spaced 6 7 8 9 alag cooldown */if(_secretCooldown[_sk]&&_now-_secretCooldown[_sk]<700){sendTo(p.id,{type:'secret-cooldown',code:_sk.endsWith(':6789')?'6789':'12345'},replyConn) /* BUILD556 6789 cooldown 12345 pending na ultaye */;if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 Please wait a moment, then try again.'}},replyConn)}return} /* BUILD555 functional ack hamesha, chat throttle */ /* BUILD 402 chup-chaap drop */_secretCooldown[_sk]=_now} /* BUILD 330 12345 ke turant baad 6789 (ya ulta) drop na ho */ /* BUILD 317 secret spam ka apna cooldown */
   const _exactEligible=_isExact&&state.phase==='drawing'&&p.id!==state.drawerId&&!state.guessed.includes(p.id)&&!(state.endsAt&&_now>=state.endsAt); /* BUILD 400 drawer/guessed exact spam cooldown bypass */
-  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible&&!_isSecret){/* BUILD640 drop par cooldown reset nahi — tez chat har 300ms par hamesha drop hota tha (starvation), cooldown sirf accepted message se */if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏳ Please wait a moment…'}},replyConn)}return} /* BUILD554 */ /* BUILD 417 spam par private feedback, sahi guess hamesha bypass */
-  if(!_isSecret)_guessCooldown[p.id]=_now; /* BUILD 414 12345 ke turant baad wala guess chup-chaap drop hota tha */
-  /* Secret reveal (Mohit): chat me exact '12345' (ya 'one two three four five')
-     likhne wale ko SIRF usi ki screen par current word private dikhega.
-     Code wali line chat me broadcast NAHI hoti, word kisi aur ko
-     nahi jata (sanitizedState guessers se word pehle hi chhupata hai). */
-  const _norm=_gSecret; /* BUILD566 double-article 'the the 12345'/'the a 6789' host toggle miss karke chat broadcast ho jata tha, client double-strip se desync — _gSecret hi dono toggle ka norm hai */
-  if(_norm==='12345'||_norm.replace(/ /g,'')==='12345'||_norm==='one two three four five'){
-    /* Toggle: pehli baar ON, dobara likhne par OFF. Dono haal me code
-       chat me broadcast nahi hota, asar sirf likhne wale ki screen par. */
-    const _key=p.friendCode||p.id;
-    if(replyConn){ /* BUILD 246: mirror tab par likha 12345 primary tab par leak hota tha */
-      if(secretMirrorConns.has(replyConn)){secretMirrorConns.delete(replyConn);if(replyConn._mirrorSession)secretMirrorWanted.delete(replyConn._mirrorSession);sendTo(p.id,{type:'secret-word-off'},replyConn)}
-      else{secretMirrorConns.add(replyConn);if(replyConn._mirrorSession)secretMirrorWanted.add(replyConn._mirrorSession);while(secretMirrorWanted.size>8)secretMirrorWanted.delete(secretMirrorWanted.values().next().value);secretEverKeys.add(_key); /* BUILD513 */
-        if(!sendSecretTo(p,replyConn))
-          sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 You will see the word here as soon as it is chosen.'}},replyConn)}
-    }else if(_hasSecretKey(p)){
-      _secretKeyVariants(p).forEach(k=>secretRevealKeys.delete(k)); /* audit: variant key par typed toggle OFF hi kare, dobara ON nahi */
-      sendTo(p.id,{type:'secret-word-off'});
-    }else{
-      secretRevealKeys.add(_key);secretEverKeys.add(_key);{const _connKeys=new Set(state.players.filter(x=>x.connected!==false).flatMap(x=>[x.friendCode||x.id,normalizeShortCode(x.friendCode)||x.id]));const _prune=set=>{while(set.size>32){const _old=[...set].find(k=>!_connKeys.has(k));if(_old===undefined)break;set.delete(_old)}};_prune(secretRevealKeys);_prune(secretEverKeys)} /* BUILD538 connected 12345 holder cap se evict na ho */
-      if(!sendSecretTo(p))
-        sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🤫 You will see the word here as soon as it is chosen.'}});
-    }
-    broadcastState(); /* BUILD 378 12345 toggle par successor backup turant fresh */
-    return;
-  }
-  /* Secret 6789 (Mohit): sirf current drawer ko, sirf drawing phase me,
-     blueprint private jata hai. Non-drawer likhe to kuch nahi hota.
-     Code dono haal me chat me broadcast NAHI hota. */
-  if(_norm==='6789'||_norm.replace(/ /g,'')==='6789'||_norm==='six seven eight nine'){
-    /* BUILD 321 mirror tab se 6789: blueprint mirror par jaakar gir
-       jata tha (canDraw false), queue bhi kha jata tha. Primary tab
-       ko bhejo (replyConn null = guestConns/host local). */
-    if(replyConn&&mirrorConns.includes(replyConn))replyConn=null;
-    if(state.phase==='drawing'&&state.word&&p.id===state.drawerId)
-      sendTo(p.id,{type:'blueprint',word:state.word,gameId:state.gameId||null,turnSeq:state.turnSeq||0},replyConn); /* BUILD 474 */
-    else if(state.phase==='choosing'&&p.id===state.drawerId){
-      /* BUILD 277: word choose karne se pehle 6789 likha to pehle chup-chaap
-         swallow ho jata tha; ab queue — word choose hote hi blueprint jayega. */
-      if(pendingBlueprintDrawer===p.id){pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 318 choosing me dobara 6789 = cancel */
-        sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🎨 Drawing suggestion cancelled.'}},replyConn)}
-      else{pendingBlueprintDrawer=p.id;pendingBlueprintConn=replyConn||null;
-      sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🎨 Drawing suggestion will appear as soon as you pick a word.'}},replyConn)}
-    }
-    else if(!(state.phase==='drawing'&&p.id===state.drawerId))sendTo(p.id,{type:'chat',msg:{kind:'system',text:'🎨 6789 works on your drawing turn (choosing/drawing).'}},replyConn); /* BUILD498 lobby/summary me chup-chaap swallow band */
-    if(state.phase==='choosing'&&p.id===state.drawerId)broadcastState(); /* BUILD 416 no-op/drawing 6789 spam par full broadcast nahi; queue/cancel par backup fresh */
-    return;
-  }
+  if(_guessCooldown[p.id]&&_now-_guessCooldown[p.id]<700&&!_exactEligible){/* BUILD640 drop par cooldown reset nahi — tez chat har 300ms par hamesha drop hota tha (starvation), cooldown sirf accepted message se */if(!p._cdReplyAt||_now-p._cdReplyAt>2500){p._cdReplyAt=_now;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'⏳ Please wait a moment…'}},replyConn)}return} /* BUILD554 */ /* BUILD 417 spam par private feedback, sahi guess hamesha bypass */
+  _guessCooldown[p.id]=_now; /* BUILD 414 12345 ke turant baad wala guess chup-chaap drop hota tha */
+  /* No secret reveal or automatic drawing chat commands. */
   const inGame=state.phase==='drawing';
   const isDrawer=p.id===state.drawerId;
   const _normGuess=_guessNorm(text).replace(/^(?:a|an|the) (?=.)/,''); /* BUILD 404 article wala sahi guess */
@@ -4258,33 +4207,7 @@ function guestOnData(data,conn){
       }else if((_pb.turnSeq||0)<(state.turnSeq||0))window._pendingBlueprint=null}}
   else if(data.type==='secret-cooldown'){if(data.code!=='6789'&&window._secretPendingPrev!==undefined){_secretOffLocal=window._secretPendingPrev;window._secretPendingPrev=undefined;_secretOnLocal=!!window._secretPendingOn&&!_secretOffLocal;window._secretPendingOn=undefined}} /* BUILD538 */
   else if(data.type==='secret-off-rejected'){_secretOffLocal=false;_secretOnLocal=true;const _sb=$('secretWordBanner');if(_sb)_sb.classList.remove('hidden')} /* BUILD555 */
-  else if(data.type==='secret-word'){
-    if(!state){window._pendingSecret=data;return} /* audit: pehle state se pehle secret aaye to banner _secretTurnKey='' ke saath dikhkar renderState mismatch par hide ho jata tha, poora turn reveal gayab — state aane par replay */
-    if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0))){if((data.turnSeq||0)>(state.turnSeq||0))window._pendingSecret=data; /* BUILD558 multi-broker reorder: secret state se pehle aaye to turn bhar banner gayab tha */ return;}
-    if(!_secretSeqOk(data))return;lastHostPong=Date.now();if(hostLostSince)cancelHostLost();window._secretPendingPrev=undefined; /* BUILD 474 purane turn ka word naye turn par na dikhe */
-    _secretOnLocal=true; /* BUILD539 */ if(_secretOffLocal)return; /* FINAL Off ke baad stale resend ignore, 12345 dobara likhne par hi on */
-    if(state&&state.drawerId===myId){const _sb=$('secretWordBanner');if(_sb)_sb.classList.add('hidden');return} /* BUILD 415 drawer ko secret banner nahi */
-    const b=$('secretWordBanner');
-    if(b){
-      b.textContent='';
-      const t=document.createElement('span');
-      t.textContent=typeof data.word==='string'&&data.word?('🤫 Word: '+data.word.slice(0,40))
-        :('🤫 Choices: '+((Array.isArray(data.choices)?data.choices.filter(x=>typeof x==='string').slice(0,3).map(x=>x.slice(0,40)):[]).join(' / '))); /* audit: choices string/object par .join crash */
-      const off=document.createElement('button');
-      off.type='button';off.className='secret-off-btn';off.textContent='× Off';
-      off.title='Turn off word reveal';
-      off.onclick=()=>{const _prevOff=_secretOffLocal,_prevOn=_secretOnLocal;_secretOffLocal=true;_secretOnLocal=false; /* BUILD538 */ /* BUILD 470 host par secret-word-off synchronous — pehle set, fail par restore (12345 jaisa symmetric) */b.classList.add('hidden');if(!sendToHost({type:'secret-off'})){_secretOffLocal=_prevOff;_secretOnLocal=_prevOn;b.classList.remove('hidden');toast('Connection lost — word reveal will return until you turn it off again')}}; /* BUILD 401 send fail par local/host desync, agla 12345 ulta toggle */ /* FINAL Off local bhi stick: host stale holder-list se dobara bheje to banner wapas nahi */
-      window._secretTurnKey=state?((state.gameId||'')+'|'+(state.turnSeq||0)):'';b.appendChild(t);b.appendChild(off);
-      b.classList.remove('hidden');
-    }
-  }
-  else if(data.type==='blueprint'){
-    if(typeof data.word!=='string'||!data.word)return;
-    if(state&&(data.gameId!=null||data.turnSeq!=null)&&((data.gameId||null)!==(state.gameId||null)||(data.turnSeq||0)!==(state.turnSeq||0))){if((data.turnSeq||0)>(state.turnSeq||0))window._pendingBlueprint=data; /* audit: future-turn blueprint reorder par drop nahi, pending */ return} /* BUILD 474 stale blueprint drop */
-    lastHostPong=Date.now();if(hostLostSince)cancelHostLost();
-    if(state&&state.phase==='drawing'&&state.drawerId===myId){window._pendingBlueprint=null;bpToggle(data.word.slice(0,40))}
-    else if(!state||(state.phase==='choosing'&&state.drawerId===myId))window._pendingBlueprint=data; /* audit: queued 6789 ka blueprint drawing-state se pehle aaye to pending, state aate hi replay (upar) */
-  }
+  else if(data.type==='secret-word'){return;}
   else if(data.type==='secret-word-off'){if(!data.stale&&!_secretSeqOk(data))return;window._pendingSecret=null;window._secretPendingPrev=undefined;window._secretPendingOn=undefined;if(!data.stale) /* BUILD556 stale pending clear */{_secretOffLocal=true;_secretOnLocal=false} /* BUILD538 */ /* BUILD 467 typed toggle par bhi Off stick; stale-banner clear (revive, word abhi chosen nahi) stick nahi */
     const b=$('secretWordBanner');if(b)b.classList.add('hidden');
   }
@@ -4329,9 +4252,11 @@ function guestOnData(data,conn){
     redrawAll();updateUndoRedoBtns()}
   else if(data.type==='sfx'&&Object.prototype.hasOwnProperty.call(sfx,data.name)&&typeof sfx[data.name]==='function')sfx[data.name](); /* audit: name '__proto__' par sfx[name]() crash */
   else if(data.type==='rejected'){if(data.reasonCode==='already-open'&&roomConfirmed&&state&&lastStateAt&&Date.now()-lastStateAt<15000)return; /* BUILD520 superseded tab stale UI me frozen na rahe */ /* BUILD 474 andar hote hue duplicate-transport reject home na bheje */
-    if(data.reasonCode==='already-open-device'&&inRoom&&!isHost&&!joinFriendCodeOverride&&roomCode===roomCodeForUid(friendCode)){_reclaimIntent=true;createIntent=true;const _rc2=roomCode;setTimeout(()=>{if(inRoom&&roomCode===_rc2)startJoinRoom(_rc2)},350);return} /* BUILD938 apna room: random override identity se duplicate You row + Waiting for host band, creator reclaim hi hoga */
-    if(data.reasonCode==='already-open-device'&&inRoom&&!isHost&&!joinFriendCodeOverride){joinFriendCodeOverride=randNumericUid();toast('Joining as a separate player…');const _rc=roomCode;setTimeout(()=>{if(inRoom&&!roomConfirmed&&roomCode===_rc)startJoinRoom(_rc)},350);return} /* BUILD645 dusra phone same UID: alag guest UID se alag player join, duplicate nahi, Quick Play par bhi */
-    if(data.reasonCode==='already-open'&&!quickPlayJoining&&inRoom&&!isHost&&_scheduleAoRetry(roomCode))return; /* BUILD 474 refresh retry, active session clear nahi */
+    if(['already-open','already-open-device'].includes(data.reasonCode)&&inRoom&&!isHost&&!roomConfirmed&&!window._pwJoinRetried){
+      window._pwJoinRetried=true;joinFriendCodeOverride=randNumericUid();
+      const rc=roomCode;try{sessionStorage.setItem('pw939_guest_'+rc,joinFriendCodeOverride)}catch(e){}
+      setRoomBusy(false);setTimeout(()=>{if(inRoom&&!roomConfirmed&&roomCode===rc)startJoinRoom(rc)},400);return;
+    }
     if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();const r=data.reason||'Could not join';_clearAoRetry();leaveRoom(true);if(data.reasonCode==='already-open'||data.reasonCode==='removed'){quickPlayJoining=false;quickPlayQueue=[]} /* BUILD 420 QP already-open/removed ko chup-chaap dusri room me daal deta tha, wajah gayab */ else if(quickPlayFallback())return;screenStack=[];showScreen('home',false);toast(r)} /* BUILD 405 */ /* BUILD 314 dual-transport duplicate rejected fallback room ko na mare */
   else if(data.type==='votekick-ack'){toast(data.ok?'Vote kick sent 🗳️':data.reason==='host-transfer'?'Host transfer in progress — try again in a moment':data.reason==='creator-immune'?'Room creator cannot be kicked':'Already voted 🗳️')} /* BUILD495 */
   else if(data.type==='kicked'){sfx.kick();quickPlayJoining=false; /* BUILD494 */quickPlayQueue=[];leaveRoom();screenStack=[];showScreen('home',false) /* BUILD 405 */;toast(data.reason==='host'?'The host removed you from the room':'You were voted out of the room')} /* BUILD 405 */
@@ -4388,13 +4313,13 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
   tool=b.dataset.tool;
   document.querySelectorAll('[data-tool]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))}); /* BUILD 311 */
 });
-function _isMyDrawerRow(st){if(!st||!st.drawerId)return false;if(st.drawerId===myId)return true;const d=(st.players||[]).find(p=>p.id===st.drawerId);if(!d)return false;const mine=[friendCode,effectiveFriendCode(),legacyFriendCode].map(x=>normalizeShortCode(x||'')).filter(Boolean);const theirs=[d.friendCode,d.legacyCode].map(x=>normalizeShortCode(x||'')).filter(Boolean);return theirs.some(k=>mine.includes(k))} /* BUILD938 drawer row duplicate identity (override/legacy) par ho to bhi asal drawer draw kare, id-drift se stroke band nahi */
+function _isMyDrawerRow(st){return !!(st&&st.drawerId&&st.drawerId===myId)}
 function canDraw(){return !isMirrorTab&&state&&state.phase==='drawing'&&_isMyDrawerRow(state)&&(!state.endsAt||Date.now()<state.endsAt)} /* BUILD533 time-up ke baad 1s draw band */
 let boardRect=null;
 addEventListener('resize',()=>{boardRect=null});
 addEventListener('scroll',()=>{boardRect=null},{passive:true});
 function ptFromEvent(e){
-  const r=boardRect||(boardRect=board.getBoundingClientRect());
+  const r=board.getBoundingClientRect();
   if(!r.width||!r.height)return{x:0,y:0};const rx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),ry=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)); /* BUILD937 */
   return{x:Math.round(rx*10000)/10000,y:Math.round(ry*10000)/10000};
 }
@@ -4725,7 +4650,7 @@ function _boardDown(e){if(e.target&&e.target.closest&&e.target.closest('.rate-bo
   if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},33); /* BUILD 335 tap-hold dot guessers ko turant dikhe, release ka wait nahi */
 }
 board.addEventListener('pointerdown',_boardDown);
-$('canvasWrap').addEventListener('pointerdown',_boardDown); /* BUILD938 overlay/kinara board pointer roke to wrap se stroke shuru, drawing flag double-start rokta hai */
+/* Canvas alone owns pointer input. */ /* BUILD938 overlay/kinara board pointer roke to wrap se stroke shuru, drawing flag double-start rokta hai */
 function _boardMove(e){
   if(!drawing||e.pointerId!==_activePointerId||!canDraw())return;
   const pt=ptFromEvent(e);if(Math.hypot(pt.x-lastPt.x,pt.y-lastPt.y)<0.0015)return;pendingPts.push(pt); /* BUILD 307 point thinning */
@@ -4734,7 +4659,7 @@ function _boardMove(e){
   if(!flushTimer)flushTimer=setTimeout(()=>{flushTimer=null;flushPts()},33); /* BUILD 293: 62->30 seg/sec, dikhne me same */
 }
 board.addEventListener('pointermove',_boardMove);
-addEventListener('pointermove',_boardMove); /* BUILD937 overlay/stage kinare drag board se bahar jaye to bhi stroke chale, guesser tak sync ho */
+/* Pointer capture on board handles movement. */ /* BUILD937 overlay/stage kinare drag board se bahar jaye to bhi stroke chale, guesser tak sync ho */
 function endStroke(e){if(e&&e.type==='pointerup'&&e.button)return; /* BUILD638 right/middle release left stroke na kaate (mouse pointerId same) */ if(e&&_activePointerId!=null&&e.pointerId!==_activePointerId)return;if(drawing){if(flushTimer){clearTimeout(flushTimer);flushTimer=null} /* BUILD 316 stale timer agle quick stroke ke segments na khaye */ if(canDraw())flushPts();pendingPts=[];drawing=false;_activePointerId=null}} /* BUILD 305 */
 board.addEventListener('pointerup',endStroke);addEventListener('pointerup',endStroke);addEventListener('pointercancel',endStroke); /* BUILD937 */
 board.addEventListener('pointercancel',endStroke);
@@ -6255,13 +6180,13 @@ $('guessInput').addEventListener('input',e=>$('guessCounter').textContent=e.targ
 $('guessForm').addEventListener('submit',e=>{
   e.preventDefault();
   const v=$('guessInput').value.trim();if(!v.replace(/[\u200B-\u200D\uFEFF\u00AD\u2060\uFE00-\uFE0F]/g,''))return; /* BUILD762 invisible-only message send na ho */
-  const _nowMs=Date.now(),_vNorm=v.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ') /* BUILD 408 host jaisa NFKD, fullwidth 12345 toggle desync tha */.replace(/\s+/g,' ').trim(),_isSecretCode=['12345','6789','one two three four five','six seven eight nine'].includes(_vNorm)||['12345','6789'].includes(_vNorm.replace(/ /g,'')); /* BUILD 397 phrase variant bhi turant, Please wait nahi */
+  const _nowMs=Date.now();
   /* BUILD 417 client cooldown sahi guess ko bhi rok deta tha (host exact-bypass tak pahuchta hi nahi) — ab host decide karega, spam par private wait bhejega */
   if(Date.now()-lastPointerSoundAt>600){beep(1047,.07,'sine',0,.5);beep(1568,.09,'sine',.06,.45)} /* BUILD 415 dropdown-pick sound se alag (Mohit: har action alag sound) */
   if(inRoom&&!state){toast('Joining room… your message is saved, send it again in a moment');return} /* BUILD553 joining me guess/chat/12345 local echo hokar kho jata tha */
   if(inRoom&&state&&state._creatorReclaiming){toast('Host transfer in progress — your guess is saved, send it again in a moment');return} /* BUILD510 input clear nahi */
   if(inRoom&&state&&!isHost&&lastStateAt&&Date.now()-lastStateAt>8000&&['drawing','choosing'].includes(state.phase)){toast('Reconnecting… your guess is saved, please send it again');return} /* FINAL host stale ho to guess chup-chaap gayab nahi, input me rahe */
-  if(inRoom&&state){const _vArt=_vNorm.replace(/^(the|a|an) /,'').replace(/^(the|a|an) /,''); /* BUILD562 host double-article strip jaisa, 'the the 12345' toggle desync tha */const _is12345=_vArt.replace(/ /g,'')==='12345'||_vArt==='one two three four five' /* BUILD481 article form host jaisa */;const _prevOff=_secretOffLocal;if(_is12345){window._secretPendingPrev=_prevOff;_secretOffLocal=false;_secretOnLocal=true;window._secretPendingOn=true /* BUILD539 Off ke baad re-enable yaad rahe */} /* BUILD502 cooldown reject par Off restore */ /* BUILD 470 host par banner synchronous aata hai — Off-flag pehle clear, warna re-enable banner dab jata tha */if(!sendToHost({type:'guess',text:v,gameId:state?state.gameId:null,turnSeq:state?(state.turnSeq||0):0})){_secretOffLocal=_prevOff;if(_is12345){_secretOnLocal=!!window._secretPendingOn&&_prevOff?false:_secretOnLocal;window._secretPendingPrev=undefined;window._secretPendingOn=undefined}return}if(!_isSecretCode)$('guessForm')._lastSend=_nowMs /* BUILD 408 secret code ke turant baad sahi guess 750ms block hota tha */} /* BUILD 400 stale-host resend cooldown me atka */
+  if(inRoom&&state){if(!sendToHost({type:'guess',text:v,gameId:state.gameId,turnSeq:state.turnSeq||0}))return;$('guessForm')._lastSend=_nowMs;}
   else addChat({kind:'guess',name:myName||'You',text:v,fromId:myId});
   $('guessInput').value='';$('guessCounter').textContent='0/60';
 });
@@ -6564,13 +6489,13 @@ updateMicBtn();if(typeof updateDeafenBtn==='function')updateDeafenBtn(); /* BUIL
   const room=params.has('test')?'':extractRoomCode(_rawRoom); /* test mode me asli room join nahi */ /* BUILD 330 ?room=AB/ABC123 har reload par atka na rahe */
   if(!room&&(_rawRoom||_hashRoom||_emptyRoomParam)&&!params.has('test')){try{history.replaceState(null,'',location.pathname)}catch(e){}toast('That invite link is not valid',4500)}
   if(room){
-    if(identitySet&&myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room),0)}
+    if(identitySet&&myName){toast('Joining room '+room+'…');setTimeout(()=>joinRoom(room,true),0)}
     else{$('homeStatus').textContent='You were invited to room '+room+'.';
-      openIdentityPopup(()=>joinRoom(room))}
+      openIdentityPopup(()=>joinRoom(room,true))}
   }else if(identitySet&&myName&&!params.has('test')){
     const active=loadActiveRoomSession();
     if(active){ // page was refreshed mid-game: rejoin same room as same player
-      setTimeout(()=>{if(active.host)createRoom(active.code,{restore:true});else joinRoom(active.code)},0);
+      setTimeout(()=>{if(active.host)createRoom(active.code,{restore:true});else if(isNumericUid(active.guestUid)){joinFriendCodeOverride=active.guestUid;startJoinRoom(active.code)}else joinRoom(active.code)},0);
     }
   }
 })();
@@ -6586,220 +6511,8 @@ document.addEventListener('visibilitychange',()=>{
 /* ===== BUILD 20261210-85 UI: popups on body, glass dropdowns, parallax =====
    Presentation only: room/game logic and native select values unchanged. */
 (function(){
-  document.querySelectorAll('.design3-popup').forEach(function(el){document.body.appendChild(el)});var _pc=document.getElementById('profileChip');if(_pc)document.body.appendChild(_pc);
-
-  function enhanceSelect(select){
-    if(!select||select.dataset.glassEnhanced)return;
-    select.dataset.glassEnhanced='1';
-    /* BUILD 260: native select popup kabhi na khule — label/field par
-       click bhi wahi custom glass dropdown kholega. */
-    select.tabIndex=-1;select.setAttribute('aria-hidden','true');
-    select.addEventListener('mousedown',function(ev){ev.preventDefault()});
-    select.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation()});
-    var wrap=document.createElement('span');
-    wrap.className='glass-select';
-    select.parentNode.insertBefore(wrap,select);
-    wrap.appendChild(select);
-    var btn=document.createElement('button');
-    btn.type='button';btn.className='glass-select-btn';var _selIdx={'setMaxPlayers':0,'setLanguage':1,'setDrawTime':2,'setRounds':3,'setGameMode':4,'setWordCount':5,'setHints':6}[select.id];if(_selIdx==null)_selIdx=7;btn.dataset.note=300+_selIdx*13; /* BUILD 310 */
-    btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
-    var label=document.createElement('span');btn.appendChild(label);
-    var menu=document.createElement('div');
-    menu.className='glass-select-menu';menu.setAttribute('role','listbox');menu.hidden=true;
-    wrap.appendChild(btn);wrap.appendChild(menu);
-
-    function sync(){
-      var opt=select.options[select.selectedIndex];
-      label.textContent=opt?opt.textContent:'';
-      /* BUILD 287: screen reader ko field naam + value dono */
-      var _fl=select.closest?select.closest('label'):null;
-      var _fn=_fl?(_fl.childNodes[0]&&_fl.childNodes[0].textContent||'').trim():'';
-      btn.setAttribute('aria-label',(_fn?_fn+': ':'')+(opt?opt.textContent:''));
-      btn.disabled=!!select.disabled;
-      Array.prototype.forEach.call(menu.children,function(child){
-        child.setAttribute('aria-selected',String(child.dataset.value===select.value));
-      });
-    }
-    function close(){
-      const _hadFocus=menu.contains(document.activeElement);
-      menu.hidden=true;wrap.classList.remove('open');wrap.classList.remove('open-up');btn.setAttribute('aria-expanded','false');
-      menu.style.position='';menu.style.top='';menu.style.left='';menu.style.right='';menu.style.bottom='';menu.style.width='';menu.style.maxHeight=''; /* BUILD 297/683 */
-      if(menu.parentNode!==wrap)wrap.appendChild(menu); /* BUILD 298 wapas */
-      if(_hadFocus)try{btn.focus()}catch(e){} /* BUILD 406 resize/scroll close par focus body par band */
-    }
-    window.addEventListener('resize',function(){if(!menu.hidden)close()}); /* BUILD 297 fixed menu purani jagah na atke */
-    window.addEventListener('scroll',function(ev){if(!menu.hidden&&ev.target!==menu&&!(menu.contains&&menu.contains(ev.target)))close()},true); /* BUILD 299: portalled menu scroll par button se alag tairta tha */
-    function open(){
-      if(select.disabled)return;
-      document.querySelectorAll('.glass-select.open').forEach(function(other){
-        if(other!==wrap){other.classList.remove('open');other.classList.remove('open-up');var m=other.querySelector('.glass-select-menu')||document.querySelector('body>.glass-select-menu');if(m){m.hidden=true;if(m.parentNode!==other)other.appendChild(m)} /* BUILD 298 */
-          var b=other.querySelector('.glass-select-btn');if(b)b.setAttribute('aria-expanded','false')}
-      });
-      document.body.appendChild(menu); /* BUILD 298: panel backdrop-filter/overflow fixed menu ko bhi clip karta tha */
-      sync();menu.hidden=false;wrap.classList.add('open');btn.setAttribute('aria-expanded','true');
-      /* BUILD 297: menu position:fixed — lobby panel ka overflow absolute
-         menu ko clip karta tha, upar ke options (15, Players 2-5) scroll
-         se bhi nahi milte the (live FAIL 295/296). Fixed + viewport ke
-         andar top/left/max-height JS se set. */
-      var _r=btn.getBoundingClientRect();
-      menu.style.position='fixed';menu.style.zIndex='300';menu.style.right='auto';menu.style.bottom='auto';
-      /* BUILD683 ROUNDS/HINTS menu right overflow: width viewport se cap,
-         left asal measured width se clamp — kinara kabhi bahar nahi */
-      var _saT=0,_saB=0,_saL=0,_saR=0;try{var _probe=document.createElement('div');_probe.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(_probe);var _pcs=getComputedStyle(_probe);_saT=parseFloat(_pcs.paddingTop)||0;_saB=parseFloat(_pcs.paddingBottom)||0;_saL=parseFloat(_pcs.paddingLeft)||0;_saR=parseFloat(_pcs.paddingRight)||0;_probe.remove()}catch(e){} /* BUILD 423 left/right notch bhi */
-      var _mw=Math.min(Math.max(_r.width,150),Math.max(96,window.innerWidth-16-_saL-_saR));
-      menu.style.width=_mw+'px';
-      var _ml=Math.max(8+_saL,Math.min(_r.left,window.innerWidth-_mw-8-_saR));
-      menu.style.left=_ml+'px';
-      var _actual=menu.offsetWidth||_mw; /* CSS min-width/padding ka asal size */
-      if(_ml+_actual>window.innerWidth-8-_saR)menu.style.left=Math.max(8+_saL,window.innerWidth-_actual-8-_saR)+'px';
-      menu.style.setProperty('max-height',Math.max(72,window.innerHeight-16-_saT-_saB)+'px','important');menu.style.top='0px';menu.style.visibility='hidden';
-      var _content=menu.scrollHeight||200;
-      var _below=window.innerHeight-_saB-_r.bottom-14,_above=_r.top-_saT-14;
-      var _up=(_below<Math.min(_content,280)&&_above>_below)||(_content<=280&&_below<_content+130&&_above>=_content); /* BUILD784 chhoti list neeche Back to Home wale zone me pahunche to upar khule (783 margin kam tha, Game Mode menu Back ka kinara phir dhakta tha) */
-      /* BUILD 391: menu height sirf viewport se cap — neeche jagah kam ho to
-         top clamp menu ko upar shift karke saare options dikhayega (Players
-         ka '8' 1365x647 par bottom edge par kata tha, scroll ke peeche). */
-      /* BUILD 620: menu apne button ko kabhi cover nahi karega — pehle height
-         viewport se cap + top clamp menu ko button ke upar le aata tha
-         (Rounds/Draw Time), dusra click toggle band nahi karta tha. Ab height
-         button ke neeche/uper ki asal jagah tak, bachi list menu ke andar
-         scroll (selected option neeche center me dikhta hai). */
-      var _avail=_up?_above:_below;
-      var _h=Math.min(_content,280,Math.max(72,_avail)); /* BUILD650 menu tall opaque header-cover band */
-      var _limitBottom=window.innerHeight-140-_saB;try{document.querySelectorAll('button').forEach(function(_bb){if(!/back/i.test(_bb.textContent||''))return;var _br=_bb.getBoundingClientRect();if(_br.width&&_br.top>_r.bottom&&_br.left<_ml+_actual&&_br.right>_ml)_limitBottom=Math.min(_limitBottom,_br.top-6)})}catch(e){} /* BUILD788 asal Back button ki jagah se cap (786 ka vh-140 andaza galat tha, Players menu phir Back dhakta tha) */
-      if(!_up)_h=Math.min(_h,Math.max(72,_limitBottom-_r.bottom-6));
-      menu.style.setProperty('max-height',_h+'px','important');
-      menu.style.top=(_up?Math.max(8+_saT,_r.top-6-_h):_r.bottom+6)+'px';
-      if(_content<=280&&_h<_content&&(_up||_r.bottom+6+_content<=_limitBottom)){ /* BUILD786 poori-height sirf tab jab Back zone na dhake (Players list scroll hogi); BUILD781 Game Mode poora dikhe */ menu.style.setProperty('max-height',_content+'px','important');menu.style.top=Math.max(8+_saT,Math.min(_up?_r.top-6-_content:_r.bottom+6,window.innerHeight-8-_saB-_content))+'px';_h=_content}
-      menu.style.visibility='';
-      wrap.classList.toggle('open-up',_up);
-      var selected=menu.querySelector('[aria-selected="true"]');
-      /* BUILD 272: selected (jaise Players 8) par scroll karne se pehla
-         option (2) upar clip ho jata tha. Chhoti list upar se khule,
-         lambi list me sirf menu ke andar scroll (page nahi hilega). */
-      /* BUILD 274: selected option hamesha dikhe (Players 8 neeche chhupa tha);
-         menu ke andar hi scroll, selected ko beech me rakho. */
-      /* BUILD655 dropdown top values clip band: selected ko centre karne
-         se pehle options upar clip ho jate the. Ab top se khule, selected
-         dikhane ke liye sirf utna hi scroll jitna zaroori ho. */
-      /* BUILD694 dropdown top option half-cut fix: menu height poori rows
-         me snap + scroll row-boundary par, upar wala option (Players 2 /
-         Draw Time 60s) aadha kata nahi dikhega, selected phir bhi visible */
-      try{var _opts=menu.querySelectorAll('.glass-select-option');if(_opts.length>1){var _step=_opts[1].offsetTop-_opts[0].offsetTop; /* BUILD781 snap sirf tab jab aadhi row se zyada chhupa ho: Game Mode 3-option list padding/gap ke chhote diff par 2-row sikud ke Hard clip karti thi */ if(_step>0&&menu.scrollHeight>menu.clientHeight+_step/2){var _rows=Math.max(1,Math.floor((menu.clientHeight-12)/_step));var _nh=14+_rows*_step;if(_nh<menu.offsetHeight){menu.style.setProperty('max-height',_nh+'px','important');if(_up)menu.style.top=Math.max(8+_saT,_r.top-6-_nh)+'px'}}}}catch(e){}
-      /* BUILD768 final clamp: asal rendered rect viewport se bahar ho to top/height wahi theek karo (1365x647 Draw Time menu bottom off-screen tha) */
-      try{var _mr=menu.getBoundingClientRect();if(_mr.bottom>window.innerHeight-8){var _nh2=Math.max(72,window.innerHeight-8-_mr.top);menu.style.setProperty('max-height',_nh2+'px','important')}}catch(e){} /* BUILD771 menu upar shift karke Back to Home na dhake; height viewport tak cap, bachi list andar scroll */
-      menu.scrollTop=0;
-      if(selected){var _selTop=selected.getBoundingClientRect().top-menu.getBoundingClientRect().top+menu.scrollTop;var _selBot=_selTop+selected.offsetHeight;if(_selBot>menu.clientHeight){var _t=Math.min(menu.scrollHeight-menu.clientHeight,_selBot-menu.clientHeight+6);var _o2=menu.querySelectorAll('.glass-select-option');if(_o2.length>1){var _st2=_o2[1].offsetTop-_o2[0].offsetTop;if(_st2>0)_t=Math.min(menu.scrollHeight-menu.clientHeight,Math.ceil(_t/_st2)*_st2)}menu.scrollTop=_t}}
-    }
-    Array.prototype.forEach.call(select.options,function(opt,_oi){
-      var item=document.createElement('button');
-      item.type='button';item.className='glass-select-option';item.dataset.value=opt.value;item.dataset.note=420+_selIdx*110+_oi*11; /* BUILD 310 har option pakka alag note */
-      item.textContent=opt.textContent;item.setAttribute('role','option');
-      item.addEventListener('click',function(ev){
-        ev.preventDefault();ev.stopPropagation();
-        if(select.disabled){close();return} /* BUILD 406 disabled hote hue open menu se value change band */
-        if(select.value!==opt.value){
-          select.value=opt.value;
-          select.dispatchEvent(new Event('change',{bubbles:true}));
-        }
-        sync();close();btn.focus();
-      });
-      menu.appendChild(item);
-    });
-    var _lab=select.closest?select.closest('label'):null;
-    if(_lab)_lab.addEventListener('click',function(ev){
-      if(ev.target.closest&&ev.target.closest('.glass-select-option'))return;
-      ev.preventDefault();
-      if(ev.target.closest&&ev.target.closest('.glass-select-btn'))return;
-      ev.stopPropagation(); /* BUILD 268: label click document-handler se turant band ho raha tha */
-      if(select.disabled)return;
-      /* BUILD 277: label click par bhi sound (value-button par tha, label par nahi) */
-      try{if(wrap.classList.contains('open')&&!menu.hidden)beep((+btn.dataset.note||831)*.67,.08,'triangle',0,.45);else buttonSound(btn)}catch(e){} /* BUILD 427 label se band = descending */ /* BUILD 309 label sound = usi dropdown ka */
-      if(wrap.classList.contains('open')&&!menu.hidden)close();else open();
-    },true);
-    btn.addEventListener('click',function(ev){
-      ev.preventDefault();ev.stopPropagation();
-      /* BUILD 274: toggle open-class se (Escape ke baad hidden/open mismatch se band nahi hota tha) */
-      if(wrap.classList.contains('open')&&!menu.hidden)close();else open();
-    });
-    /* BUILD 619: lambi list (Players 2-10) ka fixed menu viewport clamp se
-       apne hi button ke upar aa jata tha — dusra click button par nahi menu
-       par padta tha, dropdown band hi nahi hota tha (sirf Escape). Button
-       wali jagah par click = toggle band, chahe menu upar ho. */
-    var _suppressClickUntil=0;
-    document.addEventListener('pointerdown',function(ev){
-      if(menu.hidden||!wrap.classList.contains('open'))return;
-      if(ev.target===btn||btn.contains(ev.target))return;
-      var r=btn.getBoundingClientRect();
-      if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){
-        _suppressClickUntil=Date.now()+500;close();
-        try{beep((+btn.dataset.note||831)*.67,.08,'triangle',0,.45)}catch(e){}
-        ev.preventDefault();ev.stopPropagation();
-      }
-    },true);
-    document.addEventListener('click',function(ev){
-      if(Date.now()<_suppressClickUntil){ev.preventDefault();ev.stopPropagation()}
-    },true);
-    menu.addEventListener('click',function(ev){if(ev.target===menu)close()});
-    btn.addEventListener('keydown',function(ev){
-      if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();
-        try{beep(+btn.dataset.note||831,.07,'triangle',0,.5)}catch(e){}
-        open();var _sel=menu.querySelector('[aria-selected="true"]')||menu.firstChild;if(_sel)_sel.focus()}
-      if(ev.key==='Escape'){close();try{beep((+btn.dataset.note||831)*.67,.08,'triangle',0,.45)}catch(e){}}
-    });
-    menu.addEventListener('keydown',function(ev){ /* BUILD 310 portal menu keyboard navigation */
-      var items=Array.prototype.slice.call(menu.children),i=items.indexOf(document.activeElement);
-      if(ev.key==='ArrowDown'){ev.preventDefault();(items[i+1]||items[0]).focus()}
-      else if(ev.key==='ArrowUp'){ev.preventDefault();(items[i-1]||items[items.length-1]).focus()}
-      else if(ev.key==='Home'){ev.preventDefault();items[0].focus()}
-      else if(ev.key==='End'){ev.preventDefault();items[items.length-1].focus()}
-      else if(ev.key==='Escape'){ev.preventDefault();close();btn.focus()}
-      else if(ev.key==='Tab'){ev.preventDefault();close();btn.focus()} /* BUILD 316 Tab par focus gum nahi */ /* BUILD 311 Tab par menu open reh jata tha */
-    });
-    select.addEventListener('change',sync);
-    select.addEventListener('glass-sync',sync); /* BUILD 156 */
-    new MutationObserver(function(){sync();if(select.disabled&&!menu.hidden)close()}).observe(select,{attributes:true,attributeFilter:['disabled']}); /* BUILD 406 */
-    /* BUILD 287: 700ms polling hata — change/glass-sync/MutationObserver kaafi hai */
-    sync();
-  }
-  document.querySelectorAll('#hostSettings select').forEach(enhanceSelect);
-  document.addEventListener('click',function(ev){
-    if(!ev.target.closest('.glass-select')&&!ev.target.closest('.glass-select-menu')&&!(ev.target.closest('label')&&ev.target.closest('label').querySelector('.glass-select'))){
-      document.querySelectorAll('.glass-select.open').forEach(function(wrap){
-        wrap.classList.remove('open');wrap.classList.remove('open-up');
-        var menu=wrap.querySelector('.glass-select-menu')||document.querySelector('body>.glass-select-menu');if(menu){menu.hidden=true;if(menu.parentNode!==wrap)wrap.appendChild(menu)} /* BUILD 298 */
-        var btn=wrap.querySelector('.glass-select-btn');if(btn)btn.setAttribute('aria-expanded','false');
-      });
-    }
-  });
-  document.addEventListener('keydown',function(ev){
-    /* BUILD 274: Escape par poora close (open class + aria bhi), sirf hidden nahi */
-    if(ev.key==='Escape'&&document.querySelector('.glass-select.open')){ev.preventDefault();ev.stopPropagation(); /* BUILD654 ek Escape sirf dropdown band kare, neeche wala popup/modal bhi band ho jata tha (capture close ke baad bubble handler ko open nahi milta tha) */document.querySelectorAll('.glass-select.open').forEach(function(wrap){
-      wrap.classList.remove('open');wrap.classList.remove('open-up');
-      var m=wrap.querySelector('.glass-select-menu')||document.querySelector('body>.glass-select-menu');if(m){m.hidden=true;if(m.parentNode!==wrap)wrap.appendChild(m)} /* BUILD 298 */
-      var b=wrap.querySelector('.glass-select-btn');if(b){b.setAttribute('aria-expanded','false');
-        if(wrap.contains(document.activeElement)||(m&&m.contains(document.activeElement)))b.focus()} /* BUILD 287/299: focus body par na gire (portalled menu) */
-    });}
-  },true);
-
-  var fine=window.matchMedia&&window.matchMedia('(pointer:fine)').matches;
-  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(fine&&!reduced){
-    var raf=0;
-    window.addEventListener('pointermove',function(ev){
-      if(raf)return;
-      raf=requestAnimationFrame(function(){
-        raf=0;
-        var x=(ev.clientX/window.innerWidth-.5),y=(ev.clientY/window.innerHeight-.5);
-        document.documentElement.style.setProperty('--bg-x',(-x*18).toFixed(1)+'px');
-        document.documentElement.style.setProperty('--bg-y',(-y*14).toFixed(1)+'px');
-        document.documentElement.style.setProperty('--doodle-x',(x*26).toFixed(1)+'px');
-        document.documentElement.style.setProperty('--doodle-y',(y*20).toFixed(1)+'px');
-        document.documentElement.style.setProperty('--par-x',(x*34).toFixed(1)+'px');
-        document.documentElement.style.setProperty('--par-y',(y*26).toFixed(1)+'px');
-      });
-    },{passive:true});
-  }
+  /* BUILD939: legacy glass select enhancement and popup portals retired. */
+  return;
 })();
 
 /* Asal background elements par mouse hover: cursor pen/bulb/brush/book/
@@ -6972,35 +6685,19 @@ document.addEventListener('visibilitychange',()=>{
 (function(){
   var params=new URLSearchParams(location.search);
   var view=(params.get('test')||'').toLowerCase();
-  var VIEWS=['home','lobby','choose','drawing','guessing','summary','winner','options','record'];
+  var VIEWS=['home','lobby','choose','drawing','guessing','summary','winner','options','record','invite','identity','profile','play','friend','join','howto','solo'];
   if(VIEWS.indexOf(view)<0)return;
   window.__dgTestMode=view;
   document.body.classList.add('test-mode');
-  /* screen-switch buttons: click se ?test= badalta hai, sirf test mode me */
-  var nav=document.createElement('div');
-  nav.setAttribute('aria-label','Test screens');
-  nav.className='test-nav';nav.style.cssText='position:fixed;top:4px;left:6px;right:6px;z-index:9999;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:4px;justify-content:flex-start;background:rgba(0,0,0,.55);padding:4px;border-radius:999px';
-  VIEWS.forEach(function(v){
-    var b=document.createElement('button');
-    b.type='button';
-    b.textContent=v.charAt(0).toUpperCase()+v.slice(1);
-    b.style.cssText='flex:none;border:0;cursor:pointer;font:700 11px system-ui;padding:3px 8px;min-height:24px;border-radius:999px;color:'+(v===view?'#1a1a2e':'#fff')+';background:'+(v===view?'#ffd93d':'rgba(255,255,255,.18)');
-    b.addEventListener('click',function(){
-      var u=new URL(location.href);u.searchParams.set('test',v);location.href=u.toString();
-    });
-    nav.appendChild(b);
-  });
-  document.body.appendChild(nav);
-  /* overflow ho to right par scroll hint (›), end par gayab */
-  var hint=document.createElement('div');hint.textContent='\u203a';hint.setAttribute('aria-hidden','true');
-  hint.style.cssText='position:fixed;top:4px;right:6px;z-index:10000;width:26px;height:32px;display:none;place-items:center;font:900 20px system-ui;color:#ffd93d;background:linear-gradient(90deg,transparent,rgba(0,0,0,.85) 45%);border-radius:0 999px 999px 0;pointer-events:none';
-  document.body.appendChild(hint);
-  var updHint=function(){hint.style.display=(nav.scrollWidth>nav.clientWidth+4&&nav.scrollLeft<nav.scrollWidth-nav.clientWidth-4)?'grid':'none'};
-  nav.addEventListener('scroll',updHint);window.addEventListener('resize',updHint);
-  var act=nav.children[VIEWS.indexOf(view)];if(act&&act.scrollIntoView)act.scrollIntoView({inline:'center',block:'nearest'});
-  updHint();setTimeout(updHint,300);
+  /* QA frame navigation is provided by pw-ui.js, outside the scene. */
   var idm=document.getElementById('identityModal');if(idm)idm.classList.add('hidden');
-  if(view==='home'){showScreen('home',false);return}
+  if(['home','identity','play','friend','join','howto'].includes(view)){
+    showScreen('home',false);
+    if(view==='identity')openIdentityPopup();
+    if(view==='howto')$('howtoBtn').click();
+    if(['play','friend','join'].includes(view)){$('playBtn').click();if(view!=='play')$('playWithFriendBtn').click();if(view==='join')$('joinFriendBtn').click()}
+    return;
+  }
   if(view==='options'){showScreen('settings',false);return}
   if(view==='record'){
     showScreen('home',false);renderRecord();
@@ -7014,13 +6711,14 @@ document.addEventListener('visibilitychange',()=>{
   inRoom=true;isHost=true;roomConfirmed=true;roomCode='TEST1';
   var P=function(id,name,score,style,host){return{id:id,name:name,score:score,wins:0,likes:3,dislikes:0,host:!!host,mic:false,deafened:false,connected:true,friendCode:'',avatar:{style:style,photo:''}}};
   var players=[P('test-me',myName,860,2,true),P('test-a','Aarav',743,5),P('test-b','Meeta',512,9),P('test-c','Kabir',298,12)];
-  var phase={lobby:'lobby',choose:'choosing',drawing:'drawing',guessing:'drawing',summary:'turnEnd',winner:'podium'}[view];
+  if(view==='solo')players=players.slice(0,1);
+  var phase={solo:'lobby',invite:'lobby',profile:'lobby',lobby:'lobby',choose:'choosing',drawing:'drawing',guessing:'drawing',summary:'turnEnd',winner:'podium'}[view];
   state={phase:phase,players:players,
     settings:{maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false},
     round:view==='lobby'?0:2,order:players.map(function(p){return p.id}),turnIdx:0,
     hostEpoch:0,hostId:'test-me',creatorCode:'',
     drawerId:view==='guessing'?'test-a':'test-me',
-    word:(view==='drawing'||view==='guessing')?'elephant':null,
+    word:view==='drawing'?'elephant':null,
     choices:view==='choose'?['elephant','castle','guitar']:[],
     usedWords:[],endsAt:Date.now()+3600000,timeLeft:view==='choose'?12:42,
     revealed:view==='guessing'?[0,3]:[],guessed:view==='summary'?['test-a','test-b']:[],
@@ -7030,6 +6728,7 @@ document.addEventListener('visibilitychange',()=>{
     podiumSnapshot:view==='winner'?players.map(function(p){return{id:p.id,name:p.name,score:p.score,style:p.avatar.style,friendCode:''}}):null};
   showScreen('game',false);
   renderState(state);
+  if(view==='invite')openInviteModal();if(view==='profile')openProfile(players[1]);
   /* sample drawing taaki canvas khali na lage (guessing/summary/winner) */
   if(view==='drawing'||view==='guessing'||view==='summary'){
     var seg=function(x1,y1,x2,y2,c,s){return{kind:'seg',a:{x:x1/800,y:y1/600},b:{x:x2/800,y:y2/600},colour:c,size:s||8}}; /* audit: seg coords 0-1 hote hain, pixel coords canvas se bahar the — sample drawing dikhti hi nahi thi */
@@ -7047,11 +6746,6 @@ document.addEventListener('visibilitychange',()=>{
   addChat({kind:'guess',name:'Aarav',text:'is it a house?',fromId:'test-a'});
   addChat({kind:'guess',name:'Meeta',text:'elephant!',fromId:'test-b'});
   if(view==='summary')addChat({kind:'correct',text:'🎉 Aarav has guessed the word +415 pts!',guesserId:'test-a',announceName:'Aarav',pointsSuffix:' +415 pts!'});
-  /* chhota badge taaki pata chale ye test screen hai, asli game nahi */
-  var badge=document.createElement('div');
-  badge.textContent='TEST: '+view;
-  badge.style.cssText='position:fixed;right:6px;top:40px;z-index:9999;background:rgba(0,0,0,.6);color:#ffd93d;font:700 10px system-ui;padding:2px 7px;border-radius:999px;pointer-events:none';
-  document.body.appendChild(badge);
 })();
 
 /* BUILD 460: iOS keyboard par guess box upar */
