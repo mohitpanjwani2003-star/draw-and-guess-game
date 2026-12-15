@@ -698,7 +698,7 @@ function showScreen(name,push){
   if(push!==false&&name!==currentScreen)screenStack.push(currentScreen);
   currentScreen=name;
   document.body.classList.toggle('in-game-screen',name==='game');
-  if(name!=='game'){document.body.classList.remove('in-lobby');document.body.classList.remove('in-podium')} /* BUILD523 */else document.body.classList.toggle('in-lobby',!!(typeof state!=='undefined'&&state&&state.phase==='lobby')); /* BUILD 411 Options se lobby wapas aane par in-lobby class 12s gayab na rahe */
+  if(name!=='game'){document.body.classList.remove('in-lobby','in-podium','in-choosing','in-drawing','in-turnend')} /* BUILD928 photo stage classes */ /* BUILD523 */else document.body.classList.toggle('in-lobby',!!(typeof state!=='undefined'&&state&&state.phase==='lobby')); /* BUILD 411 Options se lobby wapas aane par in-lobby class 12s gayab na rahe */
   document.body.classList.toggle('on-home',name==='home');document.body.classList.toggle('on-settings',name==='settings');document.body.classList.toggle('in-room',!!(typeof inRoom!=='undefined'&&inRoom)); /* BUILD709 */
   ['home','settings','game'].forEach(s=>$('screen-'+s).classList.toggle('hidden',s!==name));
   $('menuDrawer').classList.add('hidden');
@@ -5978,7 +5978,7 @@ function renderState(s){
   $('timerText').textContent=fmtTimer(s.phase==='lobby'?0:s.timeLeft);
   $('roundText').textContent=s.phase==='lobby'?'Waiting':('Round '+s.round+' of '+s.settings.rounds);
   document.body.classList.toggle('in-lobby',s.phase==='lobby');
-  document.body.classList.toggle('in-podium',s.phase==='podium'); /* BUILD523 winner header word/timer hatao */
+  document.body.classList.toggle('in-podium',s.phase==='podium');document.body.classList.toggle('in-choosing',s.phase==='choosing');document.body.classList.toggle('in-drawing',s.phase==='drawing');document.body.classList.toggle('in-turnend',s.phase==='turnEnd'); /* BUILD928 photo stage: choose/drawing/winner */
   if(s.creatorCode&&normalizeShortCode(s.creatorCode)===normalizeShortCode(friendCode)&&roomCode&&renderState._ownSavedFor!==roomCode){try{const _o=store.get('ownRooms',[]);const _arr=Array.isArray(_o)?_o:[];if(_arr.includes(roomCode))renderState._ownSavedFor=roomCode;else{_arr.push(roomCode);const _derived=roomCodeForUid(friendCode);const _others=_arr.filter(c=>c!==_derived);const _next=(_arr.includes(_derived)?[_derived]:[]).concat(_others.slice(-11));if(store.set('ownRooms',_next))renderState._ownSavedFor=roomCode}}catch(e){}} /* BUILD526 creator room recovery; BUILD534 derived room evict nahi, save fail par retry */
   $('roomCodeText').textContent='Room '+roomCode;
   $('lobbyRoomCode').textContent=roomCode?'Room '+roomCode:'';{const _ic=$('inviteCodeBtn');if(_ic)_ic.textContent='Code: '+(roomCode||'—')}
@@ -6101,12 +6101,12 @@ function renderOverlay(s){
   const _dr0=s.players.find(p=>p.id===s.drawerId);const osig=(s.gameId||'')+'|'+(s.round||0)+'|'+(s.turnSeq||0)+'|'+s.phase+'|' /* BUILD561 stale choose buttons purana turnSeq bhejte the */+(isHost?'H':'G')+'|'+(isMirrorTab?'M':'')+myId+'|'+s.drawerId+'|' /* BUILD 328 mirror flip par stale choose buttons */+(_dr0?_dr0.name+'/'+(_dr0.avatar?_dr0.avatar.style+'/'+(_dr0.avatar.photo?_dr0.avatar.photo.length+_dr0.avatar.photo.slice(-16):''):''):'')+'|' /* BUILD 306 choosing par drawer name/avatar badle to overlay stale rehta tha */+'|'+(s.choices||[]).join(',')+'|'+!!s.wordRefreshUsed+'|'+s.lastWord+'|'+s.guessed.length+'|'+s.players.map(p=>p.id+':'+p.score+':'+(p.connected!==false?1:0)+':'+p.name+':'+(p.avatar?p.avatar.style:'')).join(',')+'|'+JSON.stringify(s.turnPoints||{})+'|'+(s._waitReconnect||'')+'|'+(s.turnEndReason||'')+'|'+JSON.stringify(s.podiumSnapshot||null)+'|'+JSON.stringify(s._tpSettled||{})+'|'+s.players.map(p=>p.avatar&&p.avatar.photo?p.avatar.photo.length+':'+p.avatar.photo.slice(-16):0).join(',') /* BUILD 420 podium photo/snapshot/settled badle par overlay stale */ /* BUILD 408 wait-reconnect line signature me nahi thi, summary frozen lagta tha */ /* BUILD 318 podium rename/avatar/points stale nahi */ /* BUILD 286: connected badle to podium re-render */;
   if(renderOverlay._sig===osig)return;renderOverlay._sig=osig;
   if(s.phase==='choosing'){
-    ov.classList.remove('hidden');ov.classList.remove('victory');
+    ov.classList.remove('hidden');ov.classList.remove('victory');ov.classList.add('photo-choose');ov.classList.remove('photo-winner','photo-summary'); /* BUILD928 */
     if(!isMirrorTab&&s.drawerId===myId){
       /* BUILD 320: Mohit — word choose karte time apna avatar nahi dikhna chahiye */
       ov.innerHTML='<h2>Choose a word</h2>'+
         '<button type="button" class="refresh-words-btn">'+
-        (s.wordRefreshUsed?'Refresh used':'🔄 Refresh words (1 time)')+'</button>'+
+        (s.wordRefreshUsed?'Refresh used':'Refresh words (1 time)')+'</button>'+
         '<div class="word-choices"></div>';
       const box=ov.querySelector('.word-choices');
       (s.choices||[]).forEach((w,_wi)=>{
@@ -6117,7 +6117,7 @@ function renderOverlay(s){
       const refreshBtn=ov.querySelector('.refresh-words-btn');
       if(refreshBtn)refreshBtn.onclick=()=>{
         if(s.wordRefreshUsed){try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} /* BUILD 398 Refresh-used silent tha */ toast('Refresh already used this turn');return}
-        if(sendToHost({type:'refreshWords',gameId:s.gameId||null,turnSeq:s.turnSeq||0})){refreshBtn.textContent='Refreshing…';sfx.click();setTimeout(()=>{if(refreshBtn.isConnected&&refreshBtn.textContent==='Refreshing…')refreshBtn.textContent='🔄 Refresh words (1 time)'},4000)} /* BUILD503 no-ack par Refresh burn nahi, state confirm par hi used; host guard double rokega */
+        if(sendToHost({type:'refreshWords',gameId:s.gameId||null,turnSeq:s.turnSeq||0})){refreshBtn.textContent='Refreshing…';sfx.click();setTimeout(()=>{if(refreshBtn.isConnected&&refreshBtn.textContent==='Refreshing…')refreshBtn.textContent='Refresh words (1 time)'},4000)} /* BUILD503 no-ack par Refresh burn nahi, state confirm par hi used; host guard double rokega */
         else toast('Connection lost — try Refresh again');
       };
     }else if(s.drawerId===myId){
@@ -6131,7 +6131,7 @@ function renderOverlay(s){
     }
     if(renderOverlay._chooseFor!==s.gameId+'|'+s.round+'|'+s.turnSeq+'|'+s.drawerId){renderOverlay._chooseFor=s.gameId+'|'+s.round+'|'+s.turnSeq+'|'+s.drawerId;sfx.choose()} /* BUILD 417 choosing sound */
   }else if(s.phase==='turnEnd'){ /* BUILD 417 CRITICAL: alag if-chain choosing overlay ko turant hidden kar deti thi, 3 words dikhte hi nahi the */
-    ov.classList.remove('hidden');ov.classList.remove('victory');
+    ov.classList.remove('hidden');ov.classList.remove('victory');ov.classList.add('photo-summary');ov.classList.remove('photo-choose','photo-winner'); /* BUILD928 */
     const _extraRows=Object.keys(s.turnPoints||{}).filter(id=>s.turnPoints[id]>0&&!s.players.some(p=>p.id===id)) /* BUILD 421 same-naam departed scorer summary se gayab tha; rejoin duplicate oldId cleanup se saaf hota hai */.map(id=>({id,name:(s._tpNames&&s._tpNames[id])||'Player',avatar:(s._tpAvatars&&s._tpAvatars[id])||{style:0},score:0,connected:true})); /* BUILD 334 departed scorer ka avatar */ /* BUILD 324 explicit leaver summary row */
     const rows=s.players.filter(p=>((s.turnPoints&&s.turnPoints[p.id])||0)>0||((s._tpSettled&&s._tpSettled[p.id])||0)>0||(p.connected!==false&&((s.order||[]).includes(p.id)||p.id===s.drawerId||(s.participantKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id)||(s.participantKeys||[]).includes(p.id))) /* BUILD 416 */) /* BUILD 409 summary ke beech join karne wala 0 row na dikhe */ /* BUILD 334 rejoin+disconnect summary row gayab thi */.concat(_extraRows) /* BUILD 306 disconnected/just-joined 0-wale turn-end list me dikhte the, player list me nahi */
       .slice().sort((a,b)=>((((s.turnPoints&&s.turnPoints[b.id])||0)+((s._tpSettled&&s._tpSettled[b.id])||0))-(((s.turnPoints&&s.turnPoints[a.id])||0)+((s._tpSettled&&s._tpSettled[a.id])||0)))||((b.score||0)-(a.score||0)))
@@ -6144,7 +6144,7 @@ function renderOverlay(s){
       (s._waitReconnect?'<div>⏳ Waiting for players to reconnect…</div>':'')+ /* BUILD 405 summary timer loop stuck na lage */
       '<div class="turn-points">'+rows+'</div>';
   }else if(s.phase==='podium'){
-    ov.classList.remove('hidden');ov.classList.add('victory');
+    ov.classList.remove('hidden');ov.classList.add('victory');ov.classList.add('photo-winner');ov.classList.remove('photo-choose','photo-summary'); /* BUILD928 */
     if(renderOverlay._winFor!==s.gameId+'|'+s.round){renderOverlay._winFor=s.gameId+'|'+s.round;sfx.win()}
     const _pool=s.players.filter(p=>p.connected!==false&&((s.order||[]).includes(p.id)||(p.score||0)>0||(s.participantKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id))); /* BUILD 420 fallback fresh joiner ko crown karta tha */
     /* BUILD 293: frozen snapshot se render (avatar current row se), warna live sort */
@@ -6181,8 +6181,8 @@ function renderOverlay(s){
       (rest.length?'<div class="turn-points victory-rest">'+
         rest.map(p=>`<div><span class="rest-name">${_noScore?'–':'#'+_rankOf(p)} ${esc(p.name)}</span><span class="rest-score">${p.score} pts</span></div>`).join('')+'</div>':'')+
       '<div class="victory-actions">'+
-        '<button id="victoryAgainBtn" class="menu-btn small green" type="button">▶ Play Again</button>'+
-        '<button id="victoryHomeBtn" class="menu-btn small grey" type="button">🏠 Home</button>'+
+        '<button id="victoryAgainBtn" class="menu-btn small green" type="button">Play Again</button>'+
+        '<button id="victoryHomeBtn" class="menu-btn small grey" type="button">Home</button>'+
       '</div>';
     const _va=$('victoryAgainBtn');
     if(!isHost){_va.disabled=true;_va.textContent=isMirrorTab?'Play Again in your other tab':'Waiting for host…'}

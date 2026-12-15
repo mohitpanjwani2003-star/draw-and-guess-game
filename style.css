@@ -17687,3 +17687,395 @@ html body #toast:not(.hidden){
  html body #overlay:not(.hidden){max-width:600px!important}
  html body #overlay .word-choices button{font-size:30px!important}
  html body .modal-card{max-width:540px!important}}
+
+/* BUILD928 Mohit: SAB PHOTO 100% SAME LAGA, SAB BUTTON WORKING.
+   Choose/Drawing(phone+PC)/Winner approved photo hi stage hai;
+   dynamic baked hisse blank, real word/name/chat/canvas/tools/
+   timer/hint/guess/like/invite exact photo slot par. Logic same. */
+html body.in-choosing,html body.in-drawing,html body.in-turnend,html body.in-podium{
+ --stageW:min(100vw,56.22dvh);--stageH:min(177.87vw,100dvh);
+ background:#79c7f2 url("assets/bg-islands-wide.webp") center/cover no-repeat!important}
+html body.in-choosing .bg,html body.in-drawing .bg,html body.in-turnend .bg,html body.in-podium .bg,
+html body.in-choosing .doodle-field,html body.in-drawing .doodle-field,
+html body.in-turnend .doodle-field,html body.in-podium .doodle-field{display:none!important}
+/* modal/toast stage ke upar, button feedback dead nahi */
+html body.in-choosing #inviteModal:not(.hidden),html body.in-drawing #inviteModal:not(.hidden),
+html body.in-turnend #inviteModal:not(.hidden),html body.in-podium #inviteModal:not(.hidden),
+html body.in-choosing #profileModal:not(.hidden),html body.in-drawing #profileModal:not(.hidden),
+html body.in-turnend #profileModal:not(.hidden),html body.in-podium #profileModal:not(.hidden),
+html body.in-choosing #pauseModal:not(.hidden),html body.in-drawing #pauseModal:not(.hidden),
+html body.in-turnend #pauseModal:not(.hidden),html body.in-podium #pauseModal:not(.hidden){
+ display:flex!important;z-index:400!important}
+html body.in-choosing #toast:not(.hidden),html body.in-drawing #toast:not(.hidden),
+html body.in-turnend #toast:not(.hidden),html body.in-podium #toast:not(.hidden){
+ display:block!important;position:fixed!important;left:50%!important;top:calc(env(safe-area-inset-top) + 10px)!important;
+ transform:translateX(-50%)!important;z-index:500!important;pointer-events:none!important}
+/* ---------- DRAWING STAGE (phone photo) ---------- */
+html body.in-drawing #screen-game,html body.in-turnend #screen-game,
+html body.in-choosing #screen-game,html body.in-podium #screen-game{
+ display:block!important;position:fixed!important;inset:0!important;margin:auto!important;
+ width:var(--stageW)!important;height:var(--stageH)!important;padding:0!important;
+ background:url("assets/drawing-phone-928.webp") center/100% 100% no-repeat!important;
+ border:0!important;box-shadow:none!important;overflow:hidden!important;container-type:size;z-index:1!important}
+html body.in-drawing #screen-game>*,html body.in-turnend #screen-game>*,
+html body.in-choosing #screen-game>*,html body.in-podium #screen-game>*{display:none!important}
+html body.in-drawing #screen-game>.game-grid,html body.in-turnend #screen-game>.game-grid,
+html body.in-choosing #screen-game>.game-grid,html body.in-podium #screen-game>.game-grid,
+html body.in-drawing #screen-game>.game-top,html body.in-turnend #screen-game>.game-top{display:contents!important}
+html body.in-drawing #screen-game .players-panel,html body.in-drawing #screen-game .chat-panel,
+html body.in-drawing #screen-game .canvas-panel,html body.in-drawing #screen-game .chat-wrap,
+html body.in-turnend #screen-game .players-panel,html body.in-turnend #screen-game .chat-panel,
+html body.in-turnend #screen-game .canvas-panel,html body.in-turnend #screen-game .chat-wrap{display:contents!important}
+html body.in-drawing #screen-game .panel-title,html body.in-turnend #screen-game .panel-title,
+html body.in-drawing #screen-game #lobbyPanel,html body.in-drawing #screen-game #joiningPanel,
+html body.in-drawing #screen-game .round-box,html body.in-drawing #screen-game .room-box,
+html body.in-drawing #screen-game #chatNewBtn,html body.in-drawing #connStatus{display:none!important}
+/* header photo back/mic/deafen hotspot */
+html body.in-drawing .topnav,html body.in-choosing .topnav,html body.in-turnend .topnav,html body.in-podium .topnav{
+ display:block!important;position:fixed!important;inset:0!important;height:0!important;background:none!important;
+ border:0!important;box-shadow:none!important;pointer-events:none!important;z-index:120!important}
+html body.in-drawing .topnav .logo,html body.in-choosing .topnav .logo,html body.in-turnend .topnav .logo,html body.in-podium .topnav .logo,
+html body.in-drawing .topnav #fsBtn,html body.in-choosing .topnav #fsBtn,html body.in-turnend .topnav #fsBtn,html body.in-podium .topnav #fsBtn,
+html body.in-drawing .topnav #menuBtn,html body.in-choosing .topnav #menuBtn,html body.in-turnend .topnav #menuBtn,html body.in-podium .topnav #menuBtn{display:none!important}
+html body.in-drawing .topnav .nav-actions,html body.in-choosing .topnav .nav-actions,
+html body.in-turnend .topnav .nav-actions,html body.in-podium .topnav .nav-actions{display:contents!important}
+html body.in-drawing .topnav #backBtn,html body.in-drawing .topnav #micBtn,html body.in-drawing .topnav #deafenBtn,
+html body.in-choosing .topnav #backBtn,html body.in-choosing .topnav #micBtn,html body.in-choosing .topnav #deafenBtn,
+html body.in-turnend .topnav #backBtn,html body.in-turnend .topnav #micBtn,html body.in-turnend .topnav #deafenBtn,
+html body.in-podium .topnav #backBtn,html body.in-podium .topnav #micBtn,html body.in-podium .topnav #deafenBtn{
+ position:fixed!important;top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.038)!important;
+ width:calc(var(--stageW)*.095)!important;height:calc(var(--stageH)*.058)!important;
+ opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
+ color:transparent!important;pointer-events:auto!important;cursor:pointer!important;z-index:121!important;padding:0!important;margin:0!important}
+html body.in-drawing .topnav #backBtn,html body.in-choosing .topnav #backBtn,html body.in-turnend .topnav #backBtn,html body.in-podium .topnav #backBtn{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.075)!important}
+html body.in-drawing .topnav #micBtn,html body.in-choosing .topnav #micBtn,html body.in-turnend .topnav #micBtn,html body.in-podium .topnav #micBtn{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.705)!important}
+html body.in-drawing .topnav #deafenBtn,html body.in-choosing .topnav #deafenBtn,html body.in-turnend .topnav #deafenBtn,html body.in-podium .topnav #deafenBtn{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.805)!important}
+/* timer gold pill + hint purple pill, photo slot */
+html body.in-drawing #screen-game .timer-box,html body.in-turnend #screen-game .timer-box{
+ position:absolute!important;left:20%!important;top:12%!important;width:28%!important;height:4.2%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;background:none!important;
+ border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;z-index:6!important}
+html body.in-drawing #screen-game .timer-box .clock,html body.in-turnend #screen-game .timer-box .clock{display:none!important}
+html body.in-drawing #timerText,html body.in-turnend #timerText{
+ color:#fff!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+ font-size:calc(var(--stageW)*.052)!important;text-shadow:0 2px 0 rgba(160,90,0,.45)!important;line-height:1!important}
+html body.in-drawing #screen-game .hint-box,html body.in-turnend #screen-game .hint-box{
+ position:absolute!important;left:53%!important;top:12%!important;width:36.5%!important;height:4.2%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;background:none!important;
+ border:0!important;box-shadow:none!important;padding:0 2%!important;margin:0!important;z-index:6!important;overflow:hidden!important}
+html body.in-drawing #hintLabel,html body.in-turnend #hintLabel{display:none!important}
+html body.in-drawing #hintText,html body.in-turnend #hintText{
+ color:#fff!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+ font-size:calc(var(--stageW)*.042)!important;letter-spacing:.14em!important;white-space:nowrap!important;
+ text-shadow:0 2px 0 rgba(80,40,160,.45)!important;line-height:1!important}
+html body.in-drawing #hintText.hint-long{font-size:calc(var(--stageW)*.032)!important}
+html body.in-drawing #hintText.hint-xlong{font-size:calc(var(--stageW)*.024)!important;letter-spacing:.06em!important}
+/* canvas gold frame ke andar */
+html body.in-drawing #screen-game #canvasWrap,html body.in-turnend #screen-game #canvasWrap{
+ position:absolute!important;left:10.5%!important;top:19.6%!important;width:79%!important;height:33.2%!important;
+ display:block!important;background:#fff!important;border:0!important;box-shadow:none!important;
+ padding:0!important;margin:0!important;z-index:5!important;overflow:hidden!important;border-radius:3%!important}
+html body.in-drawing #board,html body.in-turnend #board{
+ width:100%!important;height:100%!important;display:block!important;background:#fff!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;touch-action:none!important}
+/* like/dislike phone: canvas ke neeche-right chhota splash */
+html body.in-drawing #screen-game .rate-box{
+ position:absolute!important;right:1.5%!important;bottom:1.5%!important;display:flex!important;gap:6px!important;z-index:8!important}
+html body.in-drawing #screen-game .rate-box button{
+ border:0!important;border-radius:999px!important;color:transparent!important;font-size:0!important;
+ padding:0!important;width:calc(var(--stageW)*.17)!important;height:calc(var(--stageH)*.034)!important;
+ cursor:pointer!important;position:relative!important;
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.14),0 4px 10px rgba(43,33,64,.25)!important}
+html body.in-drawing #rateUpBtn{background:linear-gradient(180deg,#2dd4bf,#0d9488)!important}
+html body.in-drawing #rateDownBtn{background:linear-gradient(180deg,#ff8fb3,#f43f7f)!important}
+html body.in-drawing #rateUpBtn::after,html body.in-drawing #rateDownBtn::after{
+ position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ color:#fff!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;font-size:calc(var(--stageW)*.032)!important}
+html body.in-drawing #rateUpBtn::after{content:"👍 Like"!important}
+html body.in-drawing #rateDownBtn::after{content:"👎 Dislike"!important}
+html body.in-drawing #screen-game .rate-box button.rate-sel{outline:3px solid #fff!important;box-shadow:0 0 0 5px #5b3df0!important}
+/* toolbar: palette gol rang, brush size, 5 tool photo slot */
+html body.in-drawing #screen-game #toolbar:not(.hidden){
+ position:absolute!important;left:7%!important;top:55%!important;width:86%!important;height:14.2%!important;
+ display:flex!important;flex-direction:column!important;gap:4%!important;background:none!important;border:0!important;
+ box-shadow:none!important;padding:0!important;margin:0!important;z-index:6!important;overflow:visible!important}
+html body.in-drawing #palette{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:1.6%!important;
+ height:26%!important;overflow-x:auto!important;overflow-y:hidden!important;padding:1% .5%!important;
+ scrollbar-width:none!important;align-items:center!important}
+html body.in-drawing #palette::-webkit-scrollbar{display:none!important}
+html body.in-drawing #palette .swatch{
+ flex:0 0 auto!important;width:calc(var(--stageW)*.072)!important;height:calc(var(--stageW)*.072)!important;
+ border-radius:50%!important;border:3px solid #fff!important;cursor:pointer!important;padding:0!important;
+ box-shadow:0 3px 7px rgba(43,33,64,.28),inset 0 3px 0 rgba(255,255,255,.55)!important}
+html body.in-drawing #palette .swatch.sel{outline:3px solid #5b3df0!important;transform:scale(1.12)!important}
+html body.in-drawing #screen-game .brush-row{
+ display:flex!important;align-items:center!important;justify-content:center!important;height:20%!important;
+ background:linear-gradient(180deg,#fffdf6,#f7ead2)!important;border:1px solid rgba(210,180,140,.5)!important;
+ border-radius:999px!important;padding:0 4%!important;box-shadow:inset 0 2px 4px rgba(120,80,40,.12)!important}
+html body.in-drawing #screen-game .brush-row .tool-label,html body.in-drawing #currentColour{display:none!important}
+html body.in-drawing #brushSizes{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important}
+html body.in-drawing #brushSizes .brush-dot{
+ flex:1!important;height:calc(var(--stageH)*.026)!important;background:none!important;border:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important}
+html body.in-drawing #brushSizes .brush-dot i{background:#8a6d3b!important;border-radius:50%!important;display:block!important}
+html body.in-drawing #brushSizes .brush-dot.sel i{background:#f59e0b!important;box-shadow:0 0 0 3px #fff,0 0 0 5px #f59e0b!important}
+html body.in-drawing #screen-game .tools-row{
+ display:flex!important;flex-direction:row!important;gap:2.2%!important;height:42%!important;align-items:stretch!important}
+html body.in-drawing #screen-game .tool-btn{
+ flex:1!important;border:0!important;border-radius:22%!important;color:transparent!important;font-size:0!important;
+ cursor:pointer!important;position:relative!important;padding:0!important;margin:0!important;
+ box-shadow:inset 0 4px 0 rgba(255,255,255,.5),inset 0 -6px 0 rgba(0,0,0,.14),0 5px 12px rgba(43,33,64,.24)!important}
+html body.in-drawing #screen-game .tool-btn::after{
+ position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ font-size:calc(var(--stageW)*.052)!important;color:#fff!important}
+html body.in-drawing .tool-btn[data-tool="brush"]{background:linear-gradient(180deg,#2dd4bf,#0d9488)!important}
+html body.in-drawing .tool-btn[data-tool="brush"]::after{content:"🖌️"!important}
+html body.in-drawing .tool-btn[data-tool="fill"]{background:linear-gradient(180deg,#fde68a,#f59e0b)!important}
+html body.in-drawing .tool-btn[data-tool="fill"]::after{content:"🪣"!important}
+html body.in-drawing .tool-btn[data-tool="eraser"]{background:linear-gradient(180deg,#2dd4bf,#0d9488)!important}
+html body.in-drawing .tool-btn[data-tool="eraser"]::after{content:"🧽"!important}
+html body.in-drawing #undoBtn{background:linear-gradient(180deg,#a78bfa,#7c3aed)!important}
+html body.in-drawing #undoBtn::after{content:"↩️"!important}
+html body.in-drawing #redoBtn{display:none!important}
+html body.in-drawing #clearBtn{background:linear-gradient(180deg,#ff8fb3,#f43f7f)!important}
+html body.in-drawing #clearBtn::after{content:"🗑️"!important}
+html body.in-drawing #screen-game .tool-btn.active{outline:3px solid #fff!important;box-shadow:0 0 0 5px #5b3df0,0 6px 14px rgba(43,33,64,.3)!important}
+html body.in-drawing #screen-game .tool-btn:disabled{opacity:.45!important;cursor:default!important}
+/* players + guess photo slot, naam/chat sync */
+html body.in-drawing #screen-game #playersList,html body.in-turnend #screen-game #playersList{
+ position:absolute!important;left:7.5%!important;top:76.4%!important;width:40%!important;height:15.8%!important;
+ overflow-y:auto!important;overflow-x:hidden!important;background:none!important;border:0!important;box-shadow:none!important;
+ padding:0!important;margin:0!important;z-index:6!important;scrollbar-width:none!important;list-style:none!important}
+html body.in-drawing #screen-game #playersList::-webkit-scrollbar{display:none!important}
+html body.in-drawing #screen-game #playersList .player-row,html body.in-turnend #screen-game #playersList .player-row{
+ display:flex!important;align-items:center!important;gap:3%!important;min-height:44%!important;
+ background:rgba(255,255,255,.55)!important;border:1px solid rgba(210,180,140,.35)!important;border-radius:999px!important;
+ box-shadow:none!important;padding:1% 4% 1% 1%!important;margin:0 0 3%!important;cursor:pointer!important;color:#2b2140!important}
+html body.in-drawing #playersList .p-rank,html body.in-turnend #playersList .p-rank{display:none!important}
+html body.in-drawing #playersList .p-avatar,html body.in-turnend #playersList .p-avatar{
+ width:calc(var(--stageW)*.085)!important;height:calc(var(--stageW)*.085)!important;flex:0 0 auto!important;
+ border-radius:50%!important;overflow:hidden!important;border:2px solid #f9a8c9!important;background:#fff!important}
+html body.in-drawing #playersList .p-avatar svg,html body.in-drawing #playersList .p-avatar img,
+html body.in-turnend #playersList .p-avatar svg,html body.in-turnend #playersList .p-avatar img{width:100%!important;height:100%!important;display:block!important}
+html body.in-drawing #playersList .p-info,html body.in-turnend #playersList .p-info{display:flex!important;flex-direction:column!important;min-width:0!important;flex:1!important}
+html body.in-drawing #playersList .p-name,html body.in-turnend #playersList .p-name{
+ color:#2b2140!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+ font-size:calc(var(--stageW)*.034)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body.in-drawing #playersList .p-score,html body.in-turnend #playersList .p-score{
+ color:#0d9488!important;font-weight:800!important;font-size:calc(var(--stageW)*.028)!important}
+html body.in-drawing #playersList .p-likes,html body.in-turnend #playersList .p-likes{display:none!important}
+html body.in-drawing #playersList .you-tag,html body.in-turnend #playersList .you-tag{
+ background:#8b5cf6!important;color:#fff!important;border-radius:999px!important;padding:.1em .5em!important;
+ font-size:calc(var(--stageW)*.022)!important;font-weight:800!important}
+html body.in-drawing #playersList .p-badges,html body.in-turnend #playersList .p-badges{font-size:calc(var(--stageW)*.026)!important;flex:0 0 auto!important}
+html body.in-drawing #screen-game #chatBox,html body.in-turnend #screen-game #chatBox{
+ position:absolute!important;left:52.5%!important;top:76.4%!important;width:40%!important;height:10.6%!important;
+ overflow-y:auto!important;overflow-x:hidden!important;background:none!important;border:0!important;box-shadow:none!important;
+ padding:0!important;margin:0!important;z-index:6!important;scrollbar-width:none!important}
+html body.in-drawing #screen-game #chatBox::-webkit-scrollbar{display:none!important}
+html body.in-drawing #chatBox .msg,html body.in-turnend #chatBox .msg{
+ background:#e9e4ff!important;color:#2b2140!important;border-radius:14px 14px 14px 5px!important;
+ padding:.35em .6em!important;margin:0 0 4%!important;width:fit-content!important;max-width:96%!important;
+ font-size:calc(var(--stageW)*.029)!important;line-height:1.2!important;font-weight:700!important;word-break:break-word!important}
+html body.in-drawing #chatBox .msg-avatar,html body.in-turnend #chatBox .msg-avatar{display:none!important}
+html body.in-drawing #guessForm,html body.in-turnend #guessForm{
+ position:fixed!important;left:calc((100vw - var(--stageW))/2 + var(--stageW)*.525)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.878)!important;
+ width:calc(var(--stageW)*.40)!important;height:calc(var(--stageH)*.040)!important;
+ display:flex!important;align-items:center!important;gap:2.5%!important;background:none!important;border:0!important;
+ box-shadow:none!important;padding:0!important;margin:0!important;z-index:30!important;transform:none!important}
+html body.in-drawing #guessForm #guessInput,html body.in-turnend #guessForm #guessInput{
+ flex:1 1 auto!important;min-width:0!important;height:100%!important;background:#fffdf8!important;
+ border:1px solid rgba(210,180,140,.55)!important;border-radius:999px!important;color:#2b2140!important;
+ font-size:calc(var(--stageW)*.031)!important;padding:0 7%!important;box-sizing:border-box!important;font-weight:700!important}
+html body.in-drawing #guessForm .counter,html body.in-turnend #guessForm .counter{display:none!important}
+html body.in-drawing #guessForm button[type="submit"],html body.in-turnend #guessForm button[type="submit"]{
+ flex:0 0 auto!important;width:calc(var(--stageW)*.082)!important;height:calc(var(--stageW)*.082)!important;
+ min-width:0!important;border-radius:50%!important;border:3px solid #fff!important;
+ background:radial-gradient(circle at 35% 30%,#ff8fb3,#f43f7f)!important;color:transparent!important;font-size:0!important;
+ cursor:pointer!important;box-shadow:0 4px 10px rgba(160,10,70,.4)!important;position:relative!important;padding:0!important}
+html body.in-drawing #guessForm button[type="submit"]::after,html body.in-turnend #guessForm button[type="submit"]::after{
+ content:"➤"!important;color:#fff!important;font-size:calc(var(--stageW)*.036)!important;position:absolute!important;
+ inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body.in-drawing>#copyInviteBtn,html body.in-turnend>#copyInviteBtn,html body.in-choosing>#copyInviteBtn,html body.in-podium>#copyInviteBtn{display:none!important}
+/* ---------- CHOOSE photo stage ---------- */
+html body #overlay.photo-choose:not(.hidden){
+ position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;
+ width:min(100vw,55.33dvh)!important;height:min(180.7vw,100dvh)!important;max-width:none!important;
+ background:url("assets/choose-photo-928.webp") center/100% 100% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;
+ display:block!important;overflow:hidden!important;z-index:90!important;container-type:size}
+html body #overlay.photo-choose:not(.hidden)::before{display:none!important;content:none!important}
+html body #overlay.photo-choose h2{
+ position:absolute!important;left:8%!important;top:19.5%!important;width:84%!important;margin:0!important;
+ color:#7c3aed!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+ font-size:9.5cqw!important;text-align:center!important;text-shadow:none!important;line-height:1.05!important}
+html body #overlay.photo-choose .refresh-words-btn{
+ position:absolute!important;left:24%!important;top:30.2%!important;width:52%!important;height:5.2%!important;
+ background:linear-gradient(180deg,#2dd4bf,#0d9488)!important;color:#fff!important;border:0!important;
+ border-radius:999px!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+ font-size:4.2cqw!important;cursor:pointer!important;padding:0 4%!important;
+ box-shadow:inset 0 4px 0 rgba(255,255,255,.5),inset 0 -6px 0 rgba(0,0,0,.14),0 6px 14px rgba(43,33,64,.25)!important}
+html body #overlay.photo-choose .word-choices{
+ position:absolute!important;left:13%!important;top:38%!important;width:74%!important;height:47%!important;
+ display:flex!important;flex-direction:column!important;justify-content:space-between!important;padding:0!important;gap:0!important}
+html body #overlay.photo-choose .word-choices button{
+ flex:0 0 29%!important;width:100%!important;border:0!important;border-radius:999px!important;color:#fff!important;
+ font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;font-size:8.2cqw!important;
+ cursor:pointer!important;padding:0 6%!important;position:relative!important;overflow:visible!important;
+ text-shadow:0 2px 0 rgba(0,0,0,.16)!important;
+ box-shadow:inset 0 6px 0 rgba(255,255,255,.5),inset 0 -8px 0 rgba(0,0,0,.14),0 8px 18px rgba(43,33,64,.28)!important}
+html body #overlay.photo-choose .word-choices button::before,html body #overlay.photo-choose .word-choices button::after{
+ content:""!important;position:absolute!important;top:50%!important;width:7cqw!important;height:7cqw!important;
+ border-radius:50% 50% 50% 6px!important;pointer-events:none!important}
+html body #overlay.photo-choose .word-choices button::before{left:-3.2cqw!important;transform:translateY(-50%) rotate(45deg)!important}
+html body #overlay.photo-choose .word-choices button::after{right:-3.2cqw!important;transform:translateY(-50%) rotate(-135deg)!important}
+html body #overlay.photo-choose .word-choices button:nth-child(1){background:linear-gradient(180deg,#ff8fb3,#f43f7f)!important}
+html body #overlay.photo-choose .word-choices button:nth-child(1)::before,html body #overlay.photo-choose .word-choices button:nth-child(1)::after{background:#f43f7f!important}
+html body #overlay.photo-choose .word-choices button:nth-child(2){background:linear-gradient(180deg,#2dd4bf,#0d9488)!important}
+html body #overlay.photo-choose .word-choices button:nth-child(2)::before,html body #overlay.photo-choose .word-choices button:nth-child(2)::after{background:#0d9488!important}
+html body #overlay.photo-choose .word-choices button:nth-child(3){background:linear-gradient(180deg,#a78bfa,#7c3aed)!important}
+html body #overlay.photo-choose .word-choices button:nth-child(3)::before,html body #overlay.photo-choose .word-choices button:nth-child(3)::after{background:#7c3aed!important}
+html body #overlay.photo-choose .avatar-preview{
+ position:absolute!important;left:38%!important;top:42%!important;width:24%!important;aspect-ratio:1!important;
+ border-radius:50%!important;overflow:hidden!important;border:4px solid #fff!important;background:#fff!important;
+ box-shadow:0 10px 24px rgba(43,33,64,.3)!important}
+html body #overlay.photo-choose .avatar-preview svg,html body #overlay.photo-choose .avatar-preview img{width:100%!important;height:100%!important;display:block!important}
+/* ---------- WINNER photo stage ---------- */
+html body #overlay.photo-winner:not(.hidden){
+ position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;
+ width:min(100vw,56.22dvh)!important;height:min(177.87vw,100dvh)!important;max-width:none!important;
+ background:url("assets/winner-photo-928.webp") center/100% 100% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;
+ display:block!important;overflow:hidden!important;z-index:90!important;container-type:size}
+html body #overlay.photo-winner:not(.hidden)::before{display:none!important;content:none!important}
+html body #overlay.photo-winner .confetti,html body #overlay.photo-winner .victory-trophy,
+html body #overlay.photo-winner .victory-title,html body #overlay.photo-winner .victory-winner,
+html body #overlay.photo-winner .victory-name,html body #overlay.photo-winner .victory-points{display:none!important}
+html body #overlay.photo-winner .podium-stand{position:absolute!important;inset:0!important;display:block!important;margin:0!important;padding:0!important}
+html body #overlay.photo-winner .podium-step{position:absolute!important;display:block!important;text-align:center!important;margin:0!important;padding:0!important}
+html body #overlay.photo-winner .podium-step.empty{display:none!important}
+html body #overlay.photo-winner .podium-step.rank-1{left:33%!important;top:33.6%!important;width:34%!important}
+html body #overlay.photo-winner .podium-step.rank-2{left:7%!important;top:56.6%!important;width:34%!important}
+html body #overlay.photo-winner .podium-step.rank-3{left:59%!important;top:56.6%!important;width:34%!important}
+html body #overlay.photo-winner .podium-avatar{
+ width:52%!important;aspect-ratio:1!important;margin:0 auto!important;border-radius:50%!important;overflow:hidden!important;
+ border:3px solid #fff!important;background:#fff!important;box-shadow:0 6px 16px rgba(43,33,64,.25)!important}
+html body #overlay.photo-winner .podium-avatar svg,html body #overlay.photo-winner .podium-avatar img{width:100%!important;height:100%!important;display:block!important}
+html body #overlay.photo-winner .podium-name{
+ color:#fff!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+ font-size:5.2cqw!important;line-height:1.15!important;margin-top:9%!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ text-shadow:0 2px 0 rgba(0,0,0,.18)!important}
+html body #overlay.photo-winner .podium-step.rank-1 .podium-name{margin-top:7%!important;color:#7c2d12!important;text-shadow:none!important}
+html body #overlay.photo-winner .podium-score{
+ color:#fff!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+ font-size:5.6cqw!important;line-height:1.2!important;text-shadow:0 2px 0 rgba(0,0,0,.18)!important}
+html body #overlay.photo-winner .podium-block{display:none!important}
+html body #overlay.photo-winner .victory-rest{
+ position:absolute!important;left:12%!important;top:79.5%!important;width:76%!important;max-height:4.5%!important;
+ overflow-y:auto!important;background:rgba(255,255,255,.85)!important;border-radius:999px!important;
+ padding:1% 4%!important;color:#2b2140!important;font-weight:800!important;font-size:3.4cqw!important;z-index:5!important}
+html body #overlay.photo-winner .victory-actions{
+ position:absolute!important;left:6%!important;top:86%!important;width:88%!important;height:7.5%!important;
+ display:flex!important;gap:4%!important;margin:0!important;padding:0!important}
+html body #overlay.photo-winner .victory-actions button{
+ flex:1!important;border:0!important;border-radius:999px!important;color:#fff!important;
+ font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;font-size:6cqw!important;
+ cursor:pointer!important;padding:0 3%!important;position:relative!important;overflow:visible!important;
+ text-shadow:0 2px 0 rgba(0,0,0,.16)!important;
+ box-shadow:inset 0 6px 0 rgba(255,255,255,.5),inset 0 -8px 0 rgba(0,0,0,.14),0 8px 18px rgba(43,33,64,.28)!important}
+html body #overlay.photo-winner #victoryAgainBtn{background:linear-gradient(180deg,#ff8fb3,#f43f7f)!important}
+html body #overlay.photo-winner #victoryHomeBtn{background:linear-gradient(180deg,#2dd4bf,#0d9488)!important}
+html body #overlay.photo-winner .victory-actions button:disabled{opacity:.75!important;cursor:default!important;font-size:4.2cqw!important}
+/* ---------- SUMMARY card drawing stage ke upar ---------- */
+html body #overlay.photo-summary:not(.hidden){
+ position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+ width:min(92vw,480px)!important;max-width:92vw!important;max-height:88dvh!important;overflow-y:auto!important;
+ z-index:90!important;text-align:center!important}
+/* ---------- PC / landscape drawing photo ---------- */
+@media(min-aspect-ratio:1/1){
+ html body.in-drawing,html body.in-turnend{--stageW:min(100vw,177.87dvh);--stageH:min(56.22vw,100dvh)}
+ html body.in-drawing #screen-game,html body.in-turnend #screen-game{
+  background-image:url("assets/drawing-pc-928.webp")!important}
+ html body.in-drawing .topnav #backBtn,html body.in-turnend .topnav #backBtn{
+  left:calc((100vw - var(--stageW))/2 + var(--stageW)*.032)!important;top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.045)!important;
+  width:calc(var(--stageW)*.055)!important;height:calc(var(--stageH)*.095)!important}
+ html body.in-drawing .topnav #micBtn,html body.in-turnend .topnav #micBtn{
+  left:calc((100vw - var(--stageW))/2 + var(--stageW)*.56)!important;top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.045)!important;
+  width:calc(var(--stageW)*.05)!important;height:calc(var(--stageH)*.095)!important}
+ html body.in-drawing .topnav #deafenBtn,html body.in-turnend .topnav #deafenBtn{
+  left:calc((100vw - var(--stageW))/2 + var(--stageW)*.615)!important;top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.045)!important;
+  width:calc(var(--stageW)*.05)!important;height:calc(var(--stageH)*.095)!important}
+ html body.in-drawing #screen-game .timer-box,html body.in-turnend #screen-game .timer-box{
+  left:69%!important;top:7.2%!important;width:8.5%!important;height:6.6%!important}
+ html body.in-drawing #timerText,html body.in-turnend #timerText{font-size:calc(var(--stageW)*.03)!important}
+ html body.in-drawing #screen-game .hint-box,html body.in-turnend #screen-game .hint-box{
+  left:80.5%!important;top:7.2%!important;width:15%!important;height:6.6%!important}
+ html body.in-drawing #hintText,html body.in-turnend #hintText{font-size:calc(var(--stageW)*.026)!important}
+ html body.in-drawing #hintText.hint-long{font-size:calc(var(--stageW)*.02)!important}
+ html body.in-drawing #hintText.hint-xlong{font-size:calc(var(--stageW)*.015)!important}
+ html body.in-drawing #screen-game #canvasWrap,html body.in-turnend #screen-game #canvasWrap{
+  left:31.2%!important;top:20.6%!important;width:36.1%!important;height:45.2%!important}
+ html body.in-drawing #screen-game #playersList,html body.in-turnend #screen-game #playersList{
+  left:4.2%!important;top:34.4%!important;width:20.6%!important;height:45%!important}
+ html body.in-drawing #screen-game #playersList .player-row,html body.in-turnend #screen-game #playersList .player-row{min-height:26%!important}
+ html body.in-drawing #playersList .p-avatar,html body.in-turnend #playersList .p-avatar{
+  width:calc(var(--stageW)*.052)!important;height:calc(var(--stageW)*.052)!important}
+ html body.in-drawing #playersList .p-name,html body.in-turnend #playersList .p-name{font-size:calc(var(--stageW)*.021)!important}
+ html body.in-drawing #playersList .p-score,html body.in-turnend #playersList .p-score{font-size:calc(var(--stageW)*.018)!important}
+ html body.in-drawing #screen-game #chatBox,html body.in-turnend #screen-game #chatBox{
+  left:73.2%!important;top:34.4%!important;width:23.4%!important;height:34%!important}
+ html body.in-drawing #chatBox .msg,html body.in-turnend #chatBox .msg{font-size:calc(var(--stageW)*.017)!important}
+ html body.in-drawing #guessForm,html body.in-turnend #guessForm{
+  left:calc((100vw - var(--stageW))/2 + var(--stageW)*.732)!important;
+  top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.705)!important;
+  width:calc(var(--stageW)*.234)!important;height:calc(var(--stageH)*.075)!important}
+ html body.in-drawing #guessForm #guessInput,html body.in-turnend #guessForm #guessInput{font-size:calc(var(--stageW)*.017)!important}
+ html body.in-drawing #guessForm button[type="submit"],html body.in-turnend #guessForm button[type="submit"]{
+  width:calc(var(--stageW)*.042)!important;height:calc(var(--stageW)*.042)!important}
+ /* like/dislike baked photo par invisible hotspot */
+ html body.in-drawing #screen-game .rate-box{
+  position:absolute!important;left:30.5%!important;top:69.5%!important;width:38%!important;height:13%!important;
+  display:flex!important;gap:4%!important;right:auto!important;bottom:auto!important}
+ html body.in-drawing #screen-game .rate-box button{
+  flex:1!important;width:auto!important;height:100%!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;opacity:0!important}
+ html body.in-drawing #screen-game .rate-box button.rate-sel{opacity:1!important;background:rgba(255,255,255,.28)!important;outline:3px solid #fff!important}
+ /* drawer toolbar like/dislike jagah, invite neeche same */
+ html body.in-drawing #screen-game #toolbar:not(.hidden){
+  left:29.5%!important;top:68.5%!important;width:39.5%!important;height:15.5%!important;
+  background:linear-gradient(180deg,#fff9ec,#fff2da)!important;border:3px solid #fff!important;border-radius:22px!important;
+  box-shadow:0 10px 26px rgba(43,33,64,.3)!important;padding:1.2% 2%!important;box-sizing:border-box!important}
+ html body.in-drawing #palette .swatch{width:calc(var(--stageW)*.03)!important;height:calc(var(--stageW)*.03)!important}
+ html body.in-drawing #screen-game .tool-btn::after{font-size:calc(var(--stageW)*.026)!important}
+ html body.in-drawing #redoBtn{display:block!important;background:linear-gradient(180deg,#fde68a,#f59e0b)!important}
+ html body.in-drawing #redoBtn::after{content:"↪️"!important}
+ /* invite baked splash par hotspot, working */
+ html body.in-drawing>#copyInviteBtn,html body.in-turnend>#copyInviteBtn{
+  display:block!important;position:fixed!important;
+  left:calc((100vw - var(--stageW))/2 + var(--stageW)*.35)!important;
+  top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.845)!important;
+  width:calc(var(--stageW)*.285)!important;height:calc(var(--stageH)*.125)!important;
+  opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
+  color:transparent!important;font-size:0!important;cursor:pointer!important;z-index:40!important;padding:0!important;margin:0!important}
+}
+@media(max-aspect-ratio:1/1){
+ html body.in-drawing,html body.in-turnend,html body.in-choosing,html body.in-podium{--stageW:100vw;--stageH:100dvh}
+ html body.in-drawing #screen-game,html body.in-turnend #screen-game{width:100vw!important;height:100dvh!important}
+}
+/* BUILD928b slot theek: choose title duplicate nahi, word pill photo jagah */
+html body #overlay.photo-choose:has(.refresh-words-btn) h2{display:none!important}
+html body #overlay.photo-choose:not(:has(.refresh-words-btn)) h2{
+ background:#fff6e3!important;border-radius:999px!important;padding:2% 4%!important;top:18.5%!important;font-size:7.5cqw!important}
+html body #overlay.photo-choose .word-choices{top:38.5%!important;height:38.5%!important}
+html body.in-drawing #palette .swatch{width:calc(var(--stageW)*.064)!important;height:calc(var(--stageW)*.064)!important}
+@media(min-aspect-ratio:1/1){html body.in-drawing #palette .swatch{width:calc(var(--stageW)*.03)!important;height:calc(var(--stageW)*.03)!important}}
+/* BUILD928c canvas frame ke andar exact, timer pill centre */
+html body.in-drawing #screen-game #canvasWrap,html body.in-turnend #screen-game #canvasWrap{
+ left:12%!important;top:20.5%!important;width:76%!important;height:31.5%!important}
+html body.in-drawing #screen-game .timer-box,html body.in-drawing #screen-game .hint-box{top:12.5%!important}
+@media(min-aspect-ratio:1/1){
+ html body.in-drawing #screen-game #canvasWrap,html body.in-turnend #screen-game #canvasWrap{
+  left:32.5%!important;top:21.5%!important;width:34%!important;height:43.5%!important}}
