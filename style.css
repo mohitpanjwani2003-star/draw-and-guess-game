@@ -15742,3 +15742,22 @@ opacity:0!important;width:28px!important;height:28px!important;background:transp
 html body #screen-settings .d3pop #muteInput::after,
 html body #screen-settings .d3pop #voiceAnnounceInput::after{content:none!important;display:none!important}
 html body .d3pop .d3-avatar-overlay{display:none!important}
+
+/* BUILD862: Quick/Friend backdrop intercept fix (app.js .d3pop exclusion);
+   Random/Photo avatar baked circle ke EXACT andar (540x980 map:
+   inner teal circle x208-313 y283-388) — baked face cover, duplicate
+   nahi, extra visible nahi, white ring photo wala hi. */
+html body #screen-settings .d3pop .d3-avatar-overlay{
+display:block!important;position:absolute!important;
+left:38.5%!important;top:28.9%!important;width:19.4%!important;
+aspect-ratio:1!important;border-radius:50%!important;overflow:hidden!important;
+z-index:2!important;pointer-events:none!important;background:#5fb6ba!important;
+border:0!important;box-shadow:none!important;margin:0!important;padding:0!important}
+html body #screen-settings .d3pop .d3-avatar-overlay .dg-av,
+html body #screen-settings .d3pop .d3-avatar-overlay .dg-av-photo{
+display:block!important;width:100%!important;height:100%!important}
+html body #screen-settings .d3pop .d3-avatar-overlay img{
+width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+html body .dg-photo-input{position:fixed!important;left:0!important;top:0!important;
+width:1px!important;height:1px!important;opacity:0!important;
+pointer-events:none!important;border:0!important;padding:0!important;margin:0!important}

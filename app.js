@@ -735,7 +735,7 @@ function applyAvatarStyle(i){if(typeof isMirrorTab!=='undefined'&&isMirrorTab&&i
 }
 document.querySelectorAll('[data-avatar-photo]').forEach(b=>b.onclick=()=>{
   if(typeof isMirrorTab!=='undefined'&&isMirrorTab&&inRoom){toast('Edit profile in your other tab');return} /* audit: mirror photo avatar false-success band */
-  const inp=$('avatarPhotoInput');if(inp)inp.click()});
+  const inp=$('avatarPhotoInput');if(inp){inp.value='';try{if(inp.showPicker)inp.showPicker();else inp.click()}catch(e){inp.click()}}}); /* BUILD862 Photo picker: same photo dobara bhi change fire, iOS picker */
 /* Custom photo: centre-crop to a tiny square JPEG before saving/sending,
    so other players see it without any joining delay. */
 let _photoGen=0; /* BUILD 335 cancel ke baad async photo apply na ho */
@@ -771,7 +771,7 @@ async function setAvatarPhoto(file){
 }
 {const inp=$('avatarPhotoInput');
  if(inp)inp.addEventListener('change',()=>{setAvatarPhoto(inp.files&&inp.files[0]);inp.value=''})}
-function randomAvatar(){const cur=cleanAvatar(avatar).style%AVATAR_STYLES.length;const cg=AVATAR_STYLES[cur].g;const pool=AVATAR_STYLES.map((st,i)=>i).filter(i=>AVATAR_STYLES[i].g!==cg);applyAvatarStyle(pool[ri(pool.length)])} /* Mohit: Random male-female-male-female alternate, lagatar same gender nahi */
+let _lastRandomStyle=-1;function randomAvatar(){const cur=cleanAvatar(avatar).style%AVATAR_STYLES.length;const cg=AVATAR_STYLES[cur].g;const pool=AVATAR_STYLES.map((st,i)=>i).filter(i=>AVATAR_STYLES[i].g!==cg&&i!==cur&&i!==_lastRandomStyle);const pick=pool[ri(pool.length)];_lastRandomStyle=cur;applyAvatarStyle(pick)} /* BUILD862 Random repeat nahi: pichla style bhi exclude */ /* Mohit: Random male-female-male-female alternate, lagatar same gender nahi */
 function ri(n){return Math.floor(Math.random()*n)}
 $('avatarRandom').onclick=randomAvatar;$('avatarRandom2').onclick=randomAvatar;
 function bindName(input){
@@ -2268,7 +2268,7 @@ $('playPanelClose').onclick=closePlayPanel;
 document.addEventListener('click',e=>{
   const open=['playPanel','howtoCard','recordPanel'].some(id=>!$(id).classList.contains('hidden'));
   if(!open||!e.target.closest)return;
-  if(e.target.closest('.design3-popup,.modal,.menu-drawer,#playBtn,#howtoBtn,#homeRecordBtn,#optionsBtn,#hsPlay,#hsHow,#hsRecord,#hsOptions,#menuBtn,#profileChip,#musicBtn,#homeJoinRoomBtn,#homeCreateRoomBtn,#homeMusicBtn'))return; /* BUILD724 Join Room click panel kholte hi isi handler se band ho jata tha (opener exclusion me nahi tha) */
+  if(e.target.closest('.d3pop,.design3-popup,.modal,.menu-drawer,#playBtn,#howtoBtn,#homeRecordBtn,#optionsBtn,#hsPlay,#hsHow,#hsRecord,#hsOptions,#menuBtn,#profileChip,#musicBtn,#homeJoinRoomBtn,#homeCreateRoomBtn,#homeMusicBtn'))return; /* BUILD724 Join Room click panel kholte hi isi handler se band ho jata tha (opener exclusion me nahi tha) */
   closePlayPanel();closeHomePopups();
   ['howtoBtn','homeRecordBtn'].forEach(id=>{const b=$(id);if(b)b.setAttribute('aria-expanded','false')});
 });
