@@ -130,7 +130,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 #pw-stage [data-area="hint"],#pw-stage [data-area="timer"]{white-space:nowrap;overflow:hidden}
 
 /* BUILD943 runtime stylesheet stamp and final layout safeguards. */
-:root{--pw-css-build:20261215-943}
+:root{--pw-css-build:20261216-944}
 #pw-build{position:fixed;z-index:90;right:max(5px,env(safe-area-inset-right));top:max(3px,env(safe-area-inset-top));color:#3d3150;background:#fff1d9;border-radius:7px;padding:2px 5px;font:600 10px/1.3 system-ui,sans-serif;pointer-events:none}
 #pw-release-block{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;background:#fff0d6;color:#3d3150;font:600 18px/1.45 FredokaPW,system-ui,sans-serif}
 #pw-release-block button{border:2px solid #bc6887;background:#ffd0e0;padding:8px;border-radius:12px}
@@ -175,7 +175,10 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 #pw-stage .pw-start-status.pw-placed{bottom:auto;right:auto;display:grid;place-items:center;white-space:nowrap;line-height:1.2;font-weight:700;font-size:22px;color:#612f47;pointer-events:none;background:#fff3d9;border-radius:12px;z-index:5;text-align:center}
 #pw-stage .pw-start-status.pw-placed:empty{display:none}
 #pw-stage[data-kind="lobby-phone"] .pw-start-status.pw-placed{font-size:20px}
-#pw-stage[data-kind="invite"] .pw-invite-url{display:block;resize:none;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;border-radius:12px;font-size:22px;line-height:1.18;padding:4px 9px;scrollbar-width:auto;user-select:text}
+#pw-stage[data-kind="invite"]{background:transparent}
+#pw-stage[data-kind="invite"] .pw-invite-url{display:block;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;border-radius:12px;font-size:20px;line-height:1.18;padding:4px 9px;scrollbar-width:thin;user-select:text}
+.pw-chat-area{overflow-y:auto;scrollbar-gutter:stable}
+.pw-message{flex:none}
 #pw-stage[data-kind="invite"] :is([data-control="copylink"],[data-control="copycode"]){background:#f9efdb;border-radius:20px}
 #pw-stage[data-kind="invite"] :is([data-control="copylink"],[data-control="copycode"]) .pw-caption{font-size:37px!important;white-space:nowrap;text-shadow:0 2px 2px #563647}
 #pw-stage[data-kind="options"] [data-area="name"] input{font-size:24px!important;text-align:center}

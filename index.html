@@ -27,14 +27,14 @@
 
 
 <script>
-window.BUILD_VERSION='20261215-943';
+window.BUILD_VERSION='20261216-944';
 (function(){
  const b=window.BUILD_VERSION,u=new URL(location.href);
  if(!u.searchParams.get('room')||!u.searchParams.get('v')||u.searchParams.get('v')===b){u.searchParams.set('v',b);history.replaceState(null,'',u);}
  window.pw943Block=function(reason){
   const old=document.getElementById('pw-release-block');if(old)return;
   const box=document.createElement('section');box.id='pw-release-block';box.setAttribute('role','alert');
-  const title=document.createElement('strong');title.textContent='BUILD943 — update required';
+  const title=document.createElement('strong');title.textContent='BUILD944 — update required';
   const msg=document.createElement('div');msg.textContent=reason;
   const retry=document.createElement('button');retry.textContent='Reload latest build';retry.onclick=()=>{const next=new URL(location.href);next.searchParams.set('v',b);next.searchParams.set('_u',Date.now());if(next.searchParams.get('room')&&u.searchParams.get('v')&&u.searchParams.get('v')!==b)next.searchParams.delete('room');location.replace(next)};
   box.append(title,msg,retry);document.body.append(box);
@@ -99,10 +99,10 @@ window.BUILD_VERSION='20261215-943';
   window.addEventListener('focus',function(){check()});
 })();
 </script>
-<script src="pw-network-config.js?v=20261215-943"></script>
+<script src="pw-network-config.js?v=20261216-944"></script>
 <script src="vendor/peerjs.min.js" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
 <script src="vendor/mqtt.min.js" onerror="window.__mqttHeadFailed=true"></script>
-<link rel="stylesheet" href="pw-clean-943.css?v=20261215-943">
+<link rel="stylesheet" href="pw-clean-943.css?v=20261216-944">
 </head>
 <body class="on-home">
 <div id="pw-engine" inert aria-hidden="true">
@@ -429,11 +429,11 @@ window.BUILD_VERSION='20261215-943';
 </div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="assets/pw943/manifest-943.js?v=20261215-943"></script>
-<script>if(new URL(location.href).searchParams.get("room")&&new URL(location.href).searchParams.get("v")!=="20261215-943"){const u=new URL(location.href);u.searchParams.delete("room");u.searchParams.set("v","20261215-943");history.replaceState(null,"",u);window.pw943OldInvite=true;}</script>
-<script src="app-943.js?v=20261215-943"></script>
-<script src="pw-ui-943.js?v=20261215-943"></script>
-<script>if(window.PW_UI_BUILD!=="20261215-943")window.pw943Block("BUILD943 interface was not loaded. Reload the verified preview.");else if(window.pw943OldInvite)window.pw943Block("This room link belongs to an older build. Ask the host for a fresh BUILD943 invite.");</script>
+<script src="assets/pw943/manifest-943.js?v=20261216-944"></script>
+<script>if(new URL(location.href).searchParams.get("room")&&new URL(location.href).searchParams.get("v")!=="20261216-944"){const u=new URL(location.href);u.searchParams.delete("room");u.searchParams.set("v","20261216-944");history.replaceState(null,"",u);window.pw943OldInvite=true;}</script>
+<script src="app-943.js?v=20261216-944"></script>
+<script src="pw-ui-943.js?v=20261216-944"></script>
+<script>if(window.PW_UI_BUILD!=="20261216-944")window.pw943Block("BUILD944 interface was not loaded. Reload the verified preview.");else if(window.pw943OldInvite)window.pw943Block("This room link belongs to an older build. Ask the host for a fresh BUILD943 invite.");</script>
 <script>/* BUILD811 Screenfull soch: fullscreen toggle, game logic untouched */
 /* BUILD812 asli 3D photo par halka parallax, PC hover only */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){addEventListener('pointermove',function(e){

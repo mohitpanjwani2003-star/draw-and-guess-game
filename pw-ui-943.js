@@ -1,16 +1,16 @@
 /* Paint World UI, BUILD943. Only actual reference slices or native controls
    are visible. The BUILD938 engine DOM is inert, kept for API compatibility. */
 (()=>{'use strict';
-window.PW_UI_BUILD='20261215-943';
+window.PW_UI_BUILD='20261216-944';
 if(!window.pw943Ready())return;
 const D=document,A='assets/pw941/',B='assets/pw943/',art=window.PW_ART,el=id=>D.getElementById(id);
 const asset=(name)=>((name.startsWith('choose-pc-')||name==='drawing-pc-plate.png'||name==='drawing-timer-skin.png'||name==='drawing-hint-skin.png')?B:A)+name;
 const qa=!!window.__dgTestMode;
 const app=D.createElement('div');app.id='pw-app';if(qa)app.classList.add('qa');
-const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261215-943';if(qa){const v=D.createElement('span');v.textContent='BUILD943';nav.append(v)}
+const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261216-944';if(qa){const v=D.createElement('span');v.textContent='BUILD944';nav.append(v)}
 const views=['home','play','friend','join','howto','record','options','identity','lobby','solo','choose','drawing','guessing','winner','invite','profile'];
 for(const v of views){const b=D.createElement('button');b.type='button';b.textContent=v==='solo'?'Solo lobby':v[0].toUpperCase()+v.slice(1);if(v===window.__dgTestMode)b.setAttribute('aria-current','page');b.onclick=()=>{const u=new URL(location.href);u.search='';u.searchParams.set('test',v);location.href=u};nav.append(b)}
-app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const backdrop=D.createElement('canvas');backdrop.id='pw-backdrop';backdrop.setAttribute('aria-hidden','true');frame.append(backdrop);const stage=D.createElement('main');stage.id='pw-stage';frame.append(stage);D.body.append(app);const stamp=D.createElement('span');stamp.id='pw-build';stamp.textContent='BUILD943';stamp.setAttribute('aria-label','Loaded build 943');D.body.append(stamp);
+app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const backdrop=D.createElement('canvas');backdrop.id='pw-backdrop';backdrop.setAttribute('aria-hidden','true');frame.append(backdrop);const stage=D.createElement('main');stage.id='pw-stage';frame.append(stage);D.body.append(app);const stamp=D.createElement('span');stamp.id='pw-build';stamp.textContent='BUILD944';stamp.setAttribute('aria-label','Loaded build 944');D.body.append(stamp);
 let current='',sig={},nodes={},model=null,kind='',lastRoom='',lastPhase='',updateQueued=false;
 let backdropKey='',backdropJob=0;const backgrounds={};
 function loaded(url){if(!backgrounds[url])backgrounds[url]=new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>resolve(null);i.src=url});return backgrounds[url]}
@@ -20,14 +20,14 @@ function backdropPaint(w,h,f){
  const ratio=w/h,scene=ratio>1.95?'wide':ratio>1.35?'169':ratio>1.08?'43':ratio>.85?'square':ratio>.65?'tablet':ratio>.49?'tall':'xtall';
  // No reflected pixels, no edge strips. The PC lobby uses the clean scene
  // as its only background. Other full-photo plates keep FIT rather than cropping controls.
- const layered=kind==='lobby-pc';
+ const layered=kind==='lobby-pc'||kind==='invite';
  loaded('assets/bg-islands-'+scene+'.webp').then(bg=>{
   if(token!==backdropJob)return;
   const d=Math.min(1,1920/Math.max(w,h)),W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));
   backdrop.width=W;backdrop.height=H;const c=backdrop.getContext('2d');
   c.fillStyle='#a7d1ea';c.fillRect(0,0,W,H);
   if(!bg||!layered)return;
-  const z=Math.min(W/bg.width,H/bg.height);
+  const z=Math.max(W/bg.width,H/bg.height);
   c.drawImage(bg,(W-bg.width*z)/2,(H-bg.height*z)/2,bg.width*z,bg.height*z);
  });
 }
@@ -109,7 +109,7 @@ function playerList(){
  for(const p of ps){const b=D.createElement('button');b.type='button';b.className='pw-player';b.setAttribute('aria-label','View '+p.name);const av=D.createElement('span');av.className='pw-player-avatar';setAvatar(av,p.avatar);const v=D.createElement('span');v.className='pw-player-info';const line=D.createElement('span');line.className='pw-player-name-row';if(p.host){const crown=D.createElement('span');crown.className='pw-host-crown';crown.textContent='👑';crown.setAttribute('aria-label','Host');line.append(crown)}const name=D.createElement('span');name.className='pw-player-name';name.textContent=p.name+(p.id===myId?' (You)':'');name.title=name.textContent;line.append(name);v.append(line);if(p.connected===false){const status=D.createElement('small');status.className='pw-player-reconnect';status.textContent='Reconnecting…';v.append(status)}if(kind.startsWith('drawing')){const score=D.createElement('small');score.className='pw-player-score';score.textContent=((p.score||0)+(state?.phase==='drawing'?(state.turnPoints?.[p.id]||0):0))+' pts';v.append(score)}b.append(av,v);b.onclick=()=>{openProfile(p);update()};box.append(b)}
  box.scrollTop=oldScroll;
 }
-function chatList(){if(!nodes.chat)return;const cb=el('chatBox');const messages=[...cb.children].slice(-100).map(x=>x.textContent.trim()).filter(Boolean);const k=JSON.stringify(messages);if(sig.chat===k)return;sig.chat=k;let b=nodes.chat;const pinned=b.scrollHeight-b.scrollTop-b.clientHeight<25;const old=b.scrollTop;b.replaceChildren(...messages.map(x=>{let n=D.createElement('span');n.className='pw-message';n.textContent=x;return n}));b.scrollTop=pinned?b.scrollHeight:old}
+function chatList(){if(!nodes.chat)return;const cb=el('chatBox');const messages=[...cb.children].slice(-100).map(x=>x.textContent.trim()).filter(Boolean);const k=JSON.stringify(messages);if(sig.chat===k)return;sig.chat=k;let b=nodes.chat;const pinned=b.scrollHeight-b.scrollTop-b.clientHeight<25;const old=b.scrollTop;b.replaceChildren(...messages.map(x=>{let n=D.createElement('span');n.className='pw-message';n.textContent=x;return n}));const maxScroll=Math.max(0,b.scrollHeight-b.clientHeight);b.scrollTop=pinned?maxScroll:Math.min(old,maxScroll)}
 function fit(){if(!model)return;const vv=window.visualViewport;const vh=vv&&vv.height<innerHeight-40?vv.height:innerHeight;app.style.height=vh+'px';const r=frame.getBoundingClientRect();let f=Math.min(r.width/model.w,r.height/model.h);const transform='translate(-50%,-50%) scale('+Math.max(.01,f)+')';if(stage.style.transform!==transform||stage.style.width!==model.w+'px'||stage.style.height!==model.h+'px'){stage.style.width=model.w+'px';stage.style.height=model.h+'px';stage.style.transform=transform;stage.dataset.scale=f;try{boardRect=null}catch(e){}}backdropPaint(r.width,r.height,f)}
 
 function wide(){const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight;return w>=h*1.05}
@@ -144,7 +144,7 @@ function drawTools(){
  const sizeRect=kind==='drawing'?[89,565,240,27]:model.areas.brushsize;const r=area('brushsize','pw-range','input',sizeRect);r.type='range';r.min=2;r.max=24;r.step=2;r.value=brushSize;r.setAttribute('aria-label','Brush size');r.oninput=()=>{brushSize=+r.value};
  nodes.colors=col;
 }
-function build(k){closeSetting();current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261215-943';stage.dataset.viewport=wide()?'landscape':'portrait';sig={};nodes={};
+function build(k){closeSetting();current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261216-944';stage.dataset.viewport=wide()?'landscape':'portrait';sig={};nodes={};
  if(board.parentElement===stage||stage.contains(board))el('canvasWrap').prepend(board);
  stage.replaceChildren();model=art[k]||art.profile;
  if(k==='identity')model=art.identity||art.profile;if(k==='connecting')model=art['lobby-phone'];
@@ -183,7 +183,7 @@ function build(k){closeSetting();current=k;kind=k;stage.dataset.kind=k;stage.dat
   if(state?.phase==='turnEnd'){const t=area('roundEnd','pw-status','div',kind==='drawing-pc'?[340,160,220,72]:[100,300,306,94]);t.textContent='Round complete! '+(state.lastWord||'')}
  }
  else if(k==='winner'){header();for(let i=1;i<=3;i++){const n=area('top'+i,'pw-podium');let a=D.createElement('div');a.className='pw-avatar';let name=D.createElement('strong');let score=D.createElement('span');n.append(a,name,score);n.face=a;n.nameBox=name;n.scoreBox=score;n.dataset.rank=i}area('rest','pw-rest');slice('again','Play Again',()=>{if(isHost&&state?.phase==='podium')backToLobby()});slice('home','Home',()=>PW_GAME.leave())}
- else if(k==='invite'){artBtn('close','Close Invite','inviteClose');slice('copylink','Copy Link',()=>click('inviteCopyLinkBtn'),'Copy Link',model.buttons.copylink,A+'lobby-phone-setting1.png');slice('copycode','Copy Code',()=>click('inviteCopyCodeBtn'),'Copy Code',model.buttons.copycode,A+'lobby-phone-setting0.png');output('code',el('inviteRoomCode').textContent,null,false,86);const root=area('link','pw-form');const i=D.createElement('textarea');i.readOnly=true;i.rows=2;i.wrap='soft';i.className='pw-input pw-invite-url';i.value=el('inviteModalLink').value;i.setAttribute('aria-label','Room invite link');root.append(i);nodes.link=i}
+ else if(k==='invite'){artBtn('close','Close Invite','inviteClose');slice('copylink','Copy Link',()=>click('inviteCopyLinkBtn'),'Copy Link',model.buttons.copylink,A+'lobby-phone-setting1.png');slice('copycode','Copy Code',()=>click('inviteCopyCodeBtn'),'Copy Code',model.buttons.copycode,A+'lobby-phone-setting0.png');output('code',el('inviteRoomCode').textContent,null,false,86);const root=area('link','pw-form');const i=D.createElement('input');i.type='text';i.readOnly=true;i.className='pw-input pw-invite-url';i.value=el('inviteModalLink').value;i.setAttribute('aria-label','Room invite link');root.append(i);nodes.link=i}
  else if(k==='profile'){artBtn('close','Close','profileClose');artBtn('close2','Close','profileClose');artBtn('kick','Kick player','profileKick');picture('avatar',profilePlayer?.avatar||avatar);output('name',profilePlayer?.name||'',null,false,48);for(const a of ['games','wins','likes','dislikes'])output(a,'0',null,true,46)}
  backdropKey='';fit();
 }
