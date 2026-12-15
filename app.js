@@ -129,9 +129,9 @@ try{mySessionId=sessionStorage.getItem('dg2_sessionId')||''}catch(e){}
 if(!mySessionId){mySessionId='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   try{sessionStorage.setItem('dg2_sessionId',mySessionId)}catch(e){}}
 /* Refresh auto-rejoin: remember the active room for this tab session. */
-function saveActiveRoomSession(host){if(typeof intentionalLeave!=='undefined'&&intentionalLeave)return; /* BUILD648 leave ke baad delayed conn session wapas save karke auto-rejoin karta tha */ try{sessionStorage.setItem('dg2_activeRoom',JSON.stringify({code:roomCode,host:!!host,guestUid:host?'':joinFriendCodeOverride,ts:Date.now()}))}catch(e){}}
-function clearActiveRoomSession(){try{sessionStorage.removeItem('dg2_activeRoom')}catch(e){}}
-function loadActiveRoomSession(){try{const v=JSON.parse(sessionStorage.getItem('dg2_activeRoom')||'null');
+function saveActiveRoomSession(host){if(typeof intentionalLeave!=='undefined'&&intentionalLeave)return; /* BUILD648 leave ke baad delayed conn session wapas save karke auto-rejoin karta tha */ try{sessionStorage.setItem('dg940_activeRoom',JSON.stringify({code:roomCode,host:!!host,guestUid:host?'':joinFriendCodeOverride,ts:Date.now()}))}catch(e){}}
+function clearActiveRoomSession(){try{sessionStorage.removeItem('dg940_activeRoom')}catch(e){}}
+function loadActiveRoomSession(){try{const v=JSON.parse(sessionStorage.getItem('dg940_activeRoom')||'null');
   const _code=v?strictStoredRoomCode(v.code):'';
   if(v&&_code&&typeof v.ts==='number'&&isFinite(v.ts)&&v.ts<=Date.now()&&Date.now()-v.ts<2*60*60*1000)return Object.assign({},v,{code:_code}); /* BUILD760 garbage code guest join fail/host galat room; BUILD561 future ts */
   if(v)clearActiveRoomSession(); /* BUILD760 invalid/expired session har reload par dobara try na ho */}catch(e){}return null}
@@ -148,21 +148,21 @@ function saveHostSnapshotNow(){
   if(!isHost||!state||!roomCode)return;
   const snap={code:roomCode,ts:Date.now(),state:state,actions:actions,
     secretKeys:[...secretRevealKeys],secretEverKeys:[...secretEverKeys],secretMirrorWanted:_cleanMirrorWanted([...secretMirrorWanted]),kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,actionsSeq:actionsSeq, /* BUILD565 host refresh par mirror 12345 wanted snapshot me, warna reveal chup-chaap band */kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]]))}; /* BUILD 419 host refresh par vote-kick votes kho jate the */ /* BUILD 313 actionsSeq bina guest purane seq se naye stroke drop karte the */
-  try{sessionStorage.setItem('dg2_hostSnap',JSON.stringify(snap))}
-  catch(e){try{snap.actions=[];sessionStorage.setItem('dg2_hostSnap',JSON.stringify(snap))}catch(e2){}}
+  try{sessionStorage.setItem('dg940_hostSnap',JSON.stringify(snap))}
+  catch(e){try{snap.actions=[];sessionStorage.setItem('dg940_hostSnap',JSON.stringify(snap))}catch(e2){}}
 }
 function scheduleHostSnapshot(){
   if(_hostSnapTimer)return;
   _hostSnapTimer=setTimeout(()=>{_hostSnapTimer=null;saveHostSnapshotNow()},8000); /* BUILD 287: poora state+actions stringify har 800ms host ko lag karta tha */
 }
 function loadHostSnapshot(code){
-  try{const v=JSON.parse(sessionStorage.getItem('dg2_hostSnap')||'null');
+  try{const v=JSON.parse(sessionStorage.getItem('dg940_hostSnap')||'null');
     if(v&&normalizeShortCode(v.code)===normalizeShortCode(code)&&
        typeof v.ts==='number'&&isFinite(v.ts)&&Date.now()-v.ts<10*60*1000&&Date.now()-v.ts>-60000&&v.state&&Array.isArray(v.state.players)&&
        v.state.players.some(p=>p&&typeof p==='object'&&typeof p.id==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(p.id)&&!['__proto__','constructor','prototype'].includes(p.id)))return v /* audit: future-ts snapshot endsAt peeche dhakel kar turn turant khatam karta tha; bina valid-id player wala snapshot sanitize ke baad khaali hokar restore crash karta tha */}catch(e){} /* audit: corrupt snapshot restore crash/NaN timer */
   return null;
 }
-function clearHostSnapshot(){try{sessionStorage.removeItem('dg2_hostSnap')}catch(e){}}
+function clearHostSnapshot(){try{sessionStorage.removeItem('dg940_hostSnap')}catch(e){}}
 
 /* Avatar: custom photo (small compressed data URL, saved + sent to other
    players) OR a built-in character style. Photo is capped tiny so joining
@@ -484,7 +484,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
   st.settings.wordCount=3;st.settings.customOnly=!!st.settings.customOnly;
   return st}
 let toastTimer=null;
-function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),ms||3200)}
+function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),ms||6500)}
 async function copyText(text,msg){
   /* BUILD 335: pehle toast pehle aa jata tha, copy fail ho tab bhi
      'copied' dikhta tha. Ab success par hi success toast. */
@@ -874,6 +874,7 @@ const PEER_CONFIG={debug:0,config:{iceServers:[
   {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
   {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
 ],iceCandidatePoolSize:4}};
+if(window.PW_NETWORK?.peerConfig)Object.assign(PEER_CONFIG,window.PW_NETWORK.peerConfig);
 /* PeerJS loads async so a slow CDN can never make buttons look dead.
    Create/Join wait for it here (with visible feedback), not at page load. */
 let peerScriptPromise=null;
@@ -1011,7 +1012,7 @@ function _cleanKickVotes(obj){const out={};if(obj&&typeof obj==='object')Object.
 function _absorbKickVotes(obj){const _c=_cleanKickVotes(obj);Object.entries(_c).forEach(([k,v])=>{kickVotes[k]=kickVotes[k]||new Set();v.forEach(x=>{if(kickVotes[k].size<8)kickVotes[k].add(x)})})}
 let hostBackup=null,_lastBackupHash='',_lastBackupSeq=0,_lastBackupAt=0; /* delayed purana backup naye ko overwrite na kare */ /* BUILD 286: successor ko private host-backup (customWords/usedWords/12345 keys/6789 queue) — net-drop election par ye sab kho jata tha */
 let quickPlayQueue=[],quickPlayJoining=false; /* BUILD 286: Quick Play fallback queue */ /* BUILD 277: choosing me 6789 queue */ // host: code likhne wale players (friendCode/id), sirf unhi ko word private jayega
-const roomPeerId=code=>'dg2-room-'+String(code).toLowerCase();
+const roomPeerId=code=>'dg940-room-'+String(code).toLowerCase();
 function roomLink(){return location.origin+location.pathname+'?room='+roomCode}
 function defaultSettings(){const base={maxPlayers:8,language:'English',drawTime:80,rounds:3,gameMode:'Medium',wordCount:3,hints:2,customWords:'',customOnly:false};const saved=store.get('roomSettings_'+friendCode,null);const out=saved?Object.assign(base,saved):base;const _mig=saved&&(!['Easy','Medium','Hard'].includes(saved.gameMode)||![15,30,45,60,80,90,120,150,180,240].includes(+saved.drawTime));if(!['Easy','Medium','Hard'].includes(out.gameMode))out.gameMode='Medium';out.wordCount=3;if(![15,30,45,60,80,90,120,150,180,240].includes(+out.drawTime))out.drawTime=80;else out.drawTime=+out.drawTime;if(![1,2,3,4,5,6,7,8,9,10].includes(+out.rounds))out.rounds=3;else out.rounds=+out.rounds;if(![0,1,2,3,4,5].includes(+out.hints))out.hints=2;else out.hints=+out.hints;if(!['English','Spanish','French','German','Portuguese','Italian'].includes(out.language))out.language='English';out.customOnly=!!out.customOnly; /* BUILD 310 purani/corrupt saved setting se drawTime 0 + NaN points */out.maxPlayers=[2,3,4,5,6,7,8].includes(+out.maxPlayers)?+out.maxPlayers:8;out.customWords=String(out.customWords||'').slice(0,20000);if(_mig)try{store.set('roomSettings_'+friendCode,out)}catch(e){} /* BUILD629 purana Classic/invalid drawTime saved setting se hamesha ke liye Medium/80 migrate; Draw240 valid persisted option waisa hi */out.language='English';out.wordCount=3;out.customWords='';out.customOnly=false;return out} /* BUILD 400 maxPlayers 2.5 / customWords uncapped */
 function saveRoomSettings(){if(state&&state.settings&&normalizeShortCode(state.creatorCode||'')===normalizeShortCode(friendCode))store.set('roomSettings_'+friendCode,state.settings)} /* BUILD533 promoted guest creator ke custom words apne storage me le jata tha */
@@ -1152,7 +1153,7 @@ function ensureMqtt(cb,onFail){
    8081) jo kai network/cloud browser me band hote hain, aur
    mqtt.eclipseprojects.io broker band ho chuka hai. Neeche wale do
    443 broker asal pub/sub test se verify hue hain (9 Dec 2026). */
-const MQTT_BROKERS=[
+const MQTT_BROKERS=Array.isArray(window.PW_NETWORK?.mqttBrokers)&&window.PW_NETWORK.mqttBrokers.length?window.PW_NETWORK.mqttBrokers:[
   {url:'wss://public.cloud.shiftr.io',username:'public',password:'public'},
   {url:'wss://mqtt.iotbhai.io'},
   {url:'wss://broker.emqx.io:8084/mqtt'},
@@ -1161,7 +1162,7 @@ const MQTT_BROKERS=[
    dono ka WebSocket 8s me bhi open nahi hua, aur har 3s reconnect churn
    host+guest dono taraf chal raha tha. Upar ke 4 broker (2x443 +
    2x8084) asal test me ~1-1.4s me connect hue. */
-const mqttBase=()=>'dg2drawguess/room/'+String(roomCode).toLowerCase();
+const mqttBase=()=>'dg940drawguess/room/'+String(roomCode).toLowerCase();
 function mqttSeen(mid){
   if(typeof mid!=='string'||!mid||mid.length>64)return false; /* BUILD525 huge mid memory bloat band */
   if(mqttSeenIds.has(mid))return true;
@@ -1195,7 +1196,7 @@ function clearHostHeartbeat(){
   mqttHostClients.forEach(c=>{try{if(c.connected)c.publish(mqttBase()+'/host','',{qos:1,retain:true})}catch(e){}});
   clearPublicRoom();
 }
-function publicRoomTopic(code){return 'dg2drawguess/public/'+String(code||roomCode).toLowerCase()}
+function publicRoomTopic(code){return 'dg940drawguess/public/'+String(code||roomCode).toLowerCase()}
 function publishPublicRoom(){
   if(!roomPublic||!isHost||!inRoom||!mqttHostClients.length)return;
   const players=state?state.players.filter(p=>p.connected!==false).length:1;
@@ -1211,7 +1212,7 @@ function publishPublicRoom(){
      ek exact common topic par bhi bhejo (retain NAHI: shared topic
      par ek host ka clear dusre host ka announce mita deta; heartbeat
      har 5s aata hai isliye waiting subscriber ko mil jayega). */
-  mqttPublishAll(mqttHostClients,'dg2drawguess/public',_ann,false);
+  mqttPublishAll(mqttHostClients,'dg940drawguess/public',_ann,false);
 }
 function clearPublicRoom(){
   if(!roomCode||!mqttHostClients.length)return;
@@ -1314,7 +1315,7 @@ function confirmHostRoom(viaMqtt){
     if(viaMqtt)hostViaMqtt=true;
     myId='host-'+roomCode;
     /* PeerJS peer DESTROY NAHI karna: wo baad me register hokar
-       dg2-room-<code> par guest ke PeerJS join ko bhi accept karega. */
+       dg940-room-<code> par guest ke PeerJS join ko bhi accept karega. */
   }
   setRoomConfirmed(true);
   if(state){state.hostEpoch=hostEpoch;state.hostId=myId}
@@ -1473,7 +1474,7 @@ function createRoom(codeOverride,opts){
   joinFriendCodeOverride='';
   createIntent=true;roomPublic=!!(opts&&opts.public);
   leaveRoom(true);intentionalLeave=false;roomPublic=!!(opts&&opts.public);
-  roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):roomCodeForUid(friendCode);
+  roomCode=isShortCode(normalizeShortCode(codeOverride))?normalizeShortCode(codeOverride):((opts&&opts.fresh)?randNumericUid():roomCodeForUid(friendCode));
   /* audit: ownRooms me code probe se PEHLE mat daalo — Quick Play ka
      random code kisi chalti room se takra jaye to ownRoom claim khud
      ban jata tha aur creator absent ho to ajnabi host cheen leta tha.
@@ -1538,6 +1539,8 @@ function createRoom(codeOverride,opts){
   if(_snap)sendSecretToHolders(); /* BUILD512 host refresh par apna 12345 banner wapas */
   if(_snap&&actions.length)redrawAll();
   setRoomBusy(true,roomPublic?'⚡ Quick Play':'＋ Create Invite');setConnStatus('');
+  const connectGen=_joinGen;
+  setTimeout(()=>{if(inRoom&&isHost&&!roomConfirmed&&_joinGen===connectGen){leaveRoom(true);showScreen('home',false);toast('Could not create a room: no network transport connected. Please retry.',12000)}},30000);
   /* Host migration: agar ye room pehle se kisi (migrated) host ke paas
      chal raha hai to duplicate host mat bano — guest bankar join karo.
      Lobby UI turant khul gayi hai, probe background me ~1s chalega;
@@ -1593,7 +1596,6 @@ function createRoom(codeOverride,opts){
     }
     try{const _own=store.get('ownRooms',[]);const _ownArr=Array.isArray(_own)?_own:[];if(!_ownArr.includes(roomCode))_ownArr.push(roomCode);{const _derived=roomCodeForUid(friendCode);const _others=_ownArr.filter(c=>c!==_derived);store.set('ownRooms',(_ownArr.includes(_derived)?[_derived]:[]).concat(_others.slice(-11)))} /* BUILD526 creator room ownRooms se kabhi evict nahi (QP random rooms 59583 ko bahar kar dete the) */}catch(e){} /* BUILD 273 apni rooms yaad rakho — audit: sirf asal me banayi room */
     startMqttHost(probeClients); // probe clients reuse, reconnect nahi
-    confirmHostRoom(false);
     setConnStatus('');
     ensurePeer(()=>{if(_probeToken===createProbeToken&&inRoom&&isHost)startHostPeer(0)},()=>{ /* audit: lib-load callback purani room se nayi room me duplicate peer/toast na laye */
       if(_probeToken!==createProbeToken||!inRoom||!isHost)return;
@@ -1616,7 +1618,7 @@ function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 rest
   };
   ensureMqtt(()=>{
     if(token>0&&token!==createProbeToken){finish(false);return}
-    const base='dg2drawguess/room/'+String(code).toLowerCase();
+    const base='dg940drawguess/room/'+String(code).toLowerCase();
     /* BUILD 233: pehle broker ke subscribe hote hi not-found timer
        chal padta tha — host heartbeat retained sirf dusre broker par
        ho aur wo broker der se jude to probe false-negative dekar
@@ -1719,8 +1721,8 @@ function joinRoom(code,explicitGuest){
   if(!isShortCode(clean)){toast('Enter the 5-character room code or invite link');return}
   if(explicitGuest){
     window._pwJoinRetried=false;
-    let uid='';try{uid=sessionStorage.getItem('pw939_guest_'+clean)||''}catch(e){}
-    if(!isNumericUid(uid)||uid===friendCode){uid=randNumericUid();try{sessionStorage.setItem('pw939_guest_'+clean,uid)}catch(e){}}
+    let uid='';try{uid=sessionStorage.getItem('pw940_guest_'+clean)||''}catch(e){}
+    if(!isNumericUid(uid)||uid===friendCode){uid=randNumericUid();try{sessionStorage.setItem('pw940_guest_'+clean,uid)}catch(e){}}
     joinFriendCodeOverride=uid;_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom='';
     startJoinRoom(clean);return;
   }
@@ -1831,7 +1833,7 @@ function _scheduleAoRetry(code){
     const _sess=loadActiveRoomSession();
     setRoomBusy(false);
     _aoRetrying=true;try{startJoinRoom(code)}finally{_aoRetrying=false}
-    if(_sess&&normalizeShortCode(_sess.code)===code){try{sessionStorage.setItem('dg2_activeRoom',JSON.stringify(_sess))}catch(e){}}
+    if(_sess&&normalizeShortCode(_sess.code)===code){try{sessionStorage.setItem('dg940_activeRoom',JSON.stringify(_sess))}catch(e){}}
     else saveActiveRoomSession(false);
   },_delay);
   setConnStatus('🔄 Room already open — retrying…');setRoomBusy(true,'Joining…');
@@ -2379,7 +2381,7 @@ function quickPlay(){
       if(done)return; /* BUILD 310 cancel ke baad MQTT clients leak */
       const subscribed=new Set();let graceTimer=null;
       clients=mqttConnectAll(client=>{
-        client.subscribe(['dg2drawguess/public/+','dg2drawguess/public'],{qos:1},err=>{
+        client.subscribe(['dg940drawguess/public/+','dg940drawguess/public'],{qos:1},err=>{
           if(err||done)return;
           /* BUILD 236: pehle subscribe par hi announce-cycle timer.
              Pehle SAARE broker subscribe hone ka wait tha — ek broker
@@ -4254,7 +4256,7 @@ function guestOnData(data,conn){
   else if(data.type==='rejected'){if(data.reasonCode==='already-open'&&roomConfirmed&&state&&lastStateAt&&Date.now()-lastStateAt<15000)return; /* BUILD520 superseded tab stale UI me frozen na rahe */ /* BUILD 474 andar hote hue duplicate-transport reject home na bheje */
     if(['already-open','already-open-device'].includes(data.reasonCode)&&inRoom&&!isHost&&!roomConfirmed&&!window._pwJoinRetried){
       window._pwJoinRetried=true;joinFriendCodeOverride=randNumericUid();
-      const rc=roomCode;try{sessionStorage.setItem('pw939_guest_'+rc,joinFriendCodeOverride)}catch(e){}
+      const rc=roomCode;try{sessionStorage.setItem('pw940_guest_'+rc,joinFriendCodeOverride)}catch(e){}
       setRoomBusy(false);setTimeout(()=>{if(inRoom&&!roomConfirmed&&roomCode===rc)startJoinRoom(rc)},400);return;
     }
     if(Date.now()-(window._rejGuardAt||0)<2000)return;window._rejGuardAt=Date.now();const r=data.reason||'Could not join';_clearAoRetry();leaveRoom(true);if(data.reasonCode==='already-open'||data.reasonCode==='removed'){quickPlayJoining=false;quickPlayQueue=[]} /* BUILD 420 QP already-open/removed ko chup-chaap dusri room me daal deta tha, wajah gayab */ else if(quickPlayFallback())return;screenStack=[];showScreen('home',false);toast(r)} /* BUILD 405 */ /* BUILD 314 dual-transport duplicate rejected fallback room ko na mare */
@@ -4284,6 +4286,14 @@ function sendToHost(msg){
   for(const _c of [hostConn,peerGuestConn,mqttGuestConn]){if(_c&&_c.open&&!_c._closed){try{if(_c.send(msg)!==false)return true}catch(e){}}} /* BUILD491 dusra transport try */
   toast('Reconnecting… please try again');return false;
 }
+/* BUILD940: visible UI uses engine commands directly, not hidden overlay buttons. */
+window.PW_GAME={
+  choose(word){if(!state||state.phase!=='choosing'||state.drawerId!==myId||isMirrorTab||!state.choices.includes(word))return false;return sendToHost({type:'choose',word,gameId:state.gameId,turnSeq:state.turnSeq||0})},
+  refresh(){if(!state||state.phase!=='choosing'||state.drawerId!==myId||isMirrorTab||state.wordRefreshUsed)return false;return sendToHost({type:'refreshWords',gameId:state.gameId,turnSeq:state.turnSeq||0})},
+  submit(text){const v=String(text||'').trim().slice(0,60);if(!v)return false;if(!inRoom||!roomConfirmed||!state){toast('Room not connected — message kept.');return false}return sendToHost({type:'guess',text:v,gameId:state.gameId,turnSeq:state.turnSeq||0})},
+  leave(){leaveRoom();screenStack=[];showScreen('home',false)},
+  setTool(name){if(!canDraw()||!['brush','fill','eraser'].includes(name))return false;tool=name;return true}
+};
 /* ---------- canvas ---------- */
 const board=$('board'),ctx=board.getContext('2d');
 let tool='brush',colour='#000000',brushSize=6,drawing=false,lastPt=null,curStrokeId=null,pendingPts=[],flushTimer=null,strokeEmitted=false;

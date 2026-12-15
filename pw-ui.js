@@ -1,10 +1,10 @@
-/* Paint World UI, BUILD939. Only actual reference slices or native controls
+/* Paint World UI, BUILD940. Only actual reference slices or native controls
    are visible. The BUILD938 engine DOM is inert, kept for API compatibility. */
 (()=>{'use strict';
 const D=document,A='assets/pw939/',art=window.PW_ART,el=id=>D.getElementById(id);
 const qa=!!window.__dgTestMode;
 const app=D.createElement('div');app.id='pw-app';if(qa)app.classList.add('qa');
-const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Mock frame navigation');nav.hidden=!qa;
+const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;
 const views=['home','play','friend','join','howto','record','options','identity','lobby','solo','choose','drawing','guessing','winner','invite','profile'];
 for(const v of views){const b=D.createElement('button');b.type='button';b.textContent=v==='solo'?'Solo lobby':v[0].toUpperCase()+v.slice(1);if(v===window.__dgTestMode)b.setAttribute('aria-current','page');b.onclick=()=>{const u=new URL(location.href);u.search='';u.searchParams.set('test',v);location.href=u};nav.append(b)}
 app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const stage=D.createElement('main');stage.id='pw-stage';frame.append(stage);D.body.append(app);
@@ -22,8 +22,8 @@ function picture(key,avatarData,r){const b=area(key,'pw-avatar','div',r);setAvat
 function setAvatar(e,a){let v=cleanAvatar(a||avatar);let src=v.photo||'assets/avatar-'+v.style+'.webp';if(e.dataset.src===src)return;e.dataset.src=src;const img=D.createElement('img');img.src=src;img.alt='';e.replaceChildren(img)}
 function output(key,value,r,white=false,fs){const e=area(key,'pw-number'+(white?' pw-white':''),'output',r);e.textContent=value;e.style.fontSize=(fs||Math.min((r||model.areas[key])[3]*.8,34))+'px';return e}
 function input(key,label,id,r){const e=area(key,'pw-form','div',r),i=D.createElement('input');i.className='pw-input';i.type='text';i.setAttribute('aria-label',label);i.placeholder=label;i.maxLength=id==='joinCodeInput'?500: id==='guessInput'?60:16;i.value=el(id)?.value||'';i.autocomplete='off';i.style.fontSize=Math.max(12,Math.min((r||model.areas[key])[3]*.52,24))+'px';i.oninput=()=>setInput(id,i.value);i.onchange=()=>setInput(id,i.value,'change');e.append(i);nodes[key]=i;return i}
-function send(){const i=nodes.input;if(!i||!i.value.trim())return;el('guessInput').value=i.value;el('guessForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));if(!el('guessInput').value)i.value='';update()}
-function header(){for(const [k,id,n]of [['back','backBtn','Back'],['mic','micBtn','Microphone'],['deafen','deafenBtn','Deafen']])if(model.buttons[k])artBtn(k,n,id)}
+function send(){const i=nodes.input;if(!i||!i.value.trim())return;if(window.PW_GAME.submit(i.value)){i.value='';el('guessInput').value='';}update()}
+function header(){for(const [k,id,n]of [['back','backBtn','Back'],['mic','micBtn','Microphone'],['deafen','deafenBtn','Deafen']])if(model.buttons[k]){if(k==='back')slice(k,n,()=>PW_GAME.leave());else artBtn(k,n,id)}}
 const keys=[['setMaxPlayers','Players','maxPlayers'],['setDrawTime','Draw Time','drawTime'],['setRounds','Rounds','rounds'],['setGameMode','Game Mode','gameMode'],['setHints','Hints','hints']];
 function settings(){for(let i=0;i<5;i++){const [id,label,key]=keys[i],e=area('setting'+i,'pw-value','select',model.buttons['setting'+i]);e.style.backgroundImage='url('+A+kind+'-setting'+i+'.png)';e.style.fontSize=Math.min(model.buttons['setting'+i][3]*.48,model.buttons['setting'+i][2]*.19)+'px';e.setAttribute('aria-label',label);for(const o of el(id).options){const op=D.createElement('option');op.value=o.value;op.textContent=o.value;e.append(op)}e.value=String(state?.settings?.[key]??el(id).value);e.onchange=()=>{if(isHost&&!isMirrorTab){setInput(id,e.value,'change');update()}}}}
 function players(){area('players','pw-player-area')}
@@ -35,7 +35,7 @@ function playerList(){
  const next=JSON.stringify(ps.map(p=>[p.id,p.name,p.score,p.host,p.avatar,p.mic,p.deafened,p.id===myId]));
  if(sig.players===next)return;sig.players=next;
  const box=nodes.players;const oldScroll=box.scrollTop;box.replaceChildren();
- for(const p of ps){const b=D.createElement('button');b.type='button';b.className='pw-player';b.setAttribute('aria-label','View '+p.name);const av=D.createElement('span');av.className='pw-player-avatar';setAvatar(av,p.avatar);const v=D.createElement('span');v.className='pw-player-info';v.textContent=(p.host?'👑 ':'')+p.name+(p.id===myId?' (You)':'');if(kind.startsWith('drawing')){const score=D.createElement('small');score.className='pw-player-score';score.textContent=(p.score||0)+' pts';v.append(score)}b.append(av,v);b.onclick=()=>{openProfile(p);update()};box.append(b)}
+ for(const p of ps){const b=D.createElement('button');b.type='button';b.className='pw-player';b.setAttribute('aria-label','View '+p.name);const av=D.createElement('span');av.className='pw-player-avatar';setAvatar(av,p.avatar);const v=D.createElement('span');v.className='pw-player-info';v.textContent=(p.host?'👑 ':'')+p.name+(p.id===myId?' (You)':'');if(kind.startsWith('drawing')){const score=D.createElement('small');score.className='pw-player-score';score.textContent=((p.score||0)+(state?.phase==='drawing'?(state.turnPoints?.[p.id]||0):0))+' pts';v.append(score)}b.append(av,v);b.onclick=()=>{openProfile(p);update()};box.append(b)}
  box.scrollTop=oldScroll;
 }
 function chatList(){if(!nodes.chat)return;const cb=el('chatBox');const messages=[...cb.children].slice(-100).map(x=>x.textContent.trim()).filter(Boolean);const k=JSON.stringify(messages);if(sig.chat===k)return;sig.chat=k;let b=nodes.chat;const pinned=b.scrollHeight-b.scrollTop-b.clientHeight<25;const old=b.scrollTop;b.replaceChildren(...messages.map(x=>{let n=D.createElement('span');n.className='pw-message';n.textContent=x;return n}));b.scrollTop=pinned?b.scrollHeight:old}
@@ -52,7 +52,7 @@ function getKind(){
   if(show('recordPanel'))return 'record';
   return wide()?'home-pc':'home-phone'
  }
- if(!state)return 'connecting';
+ if(!state||!roomConfirmed&&inRoom&&!isHost)return 'connecting';
  if(state.phase==='lobby')return wide()?'lobby-pc':'lobby-phone';
  if(state.phase==='choosing')return 'choose';
  if(state.phase==='podium')return 'winner';
@@ -63,10 +63,10 @@ function drawTools(){
  if(kind==='drawing-pc'){
   const b=model.areas.pcTools;const w=b[2]/10;
   for(let i=0;i<10;i++)slice('color'+i,'Color '+col[i],()=>{colour=col[i];update()},'',[b[0]+i*w,b[1],w,26],A+'drawing-color'+i+'.png');
-  for(let i=0;i<5;i++){const key=['brush','fill','eraser','undo','clear'][i];slice(key,key,()=>key==='undo'||key==='clear'?click(key+'Btn'):D.querySelector('[data-tool="'+key+'"]').click(),'', [b[0]+i*b[2]/5,b[1]+28,b[2]/5,40],A+'drawing-'+key+'.png')}
+  for(let i=0;i<5;i++){const key=['brush','fill','eraser','undo','clear'][i];slice(key,key,()=>key==='undo'||key==='clear'?click(key+'Btn'):PW_GAME.setTool(key),'', [b[0]+i*b[2]/5,b[1]+28,b[2]/5,40],A+'drawing-'+key+'.png')}
  }else{
   for(let i=0;i<10;i++)slice('color'+i,'Color '+col[i],()=>{colour=col[i];update()});
-  for(const k of ['brush','fill','eraser','undo','clear'])slice(k,k,()=>k==='undo'||k==='clear'?click(k+'Btn'):D.querySelector('[data-tool="'+k+'"]').click());
+  for(const k of ['brush','fill','eraser','undo','clear'])slice(k,k,()=>k==='undo'||k==='clear'?click(k+'Btn'):PW_GAME.setTool(k));
  }
  const sizeRect=kind==='drawing'?[89,565,250,27]:model.areas.brushsize;const r=area('brushsize','pw-range','input',sizeRect);r.type='range';r.min=2;r.max=24;r.step=2;r.value=brushSize;r.setAttribute('aria-label','Brush size');r.oninput=()=>{brushSize=+r.value};
  nodes.colors=col;
@@ -98,14 +98,14 @@ function build(k){current=k;kind=k;stage.dataset.kind=k;sig={};nodes={};
  }
  else if(k==='choose'){
   header();const drawer=state?.drawerId===myId&&!isMirrorTab;
-  if(drawer){slice('refresh','Refresh words',()=>D.querySelector('#overlay .refresh-words-btn')?.click());for(let i=0;i<3;i++)slice('word'+i,'Word '+(i+1),()=>D.querySelectorAll('#overlay .word-choices button')[i]?.click(),'…')}
+  if(drawer){slice('refresh','Refresh words',()=>PW_GAME.refresh());for(let i=0;i<3;i++)slice('word'+i,'Word '+(i+1),()=>PW_GAME.choose(state?.choices?.[i]),'…')}
   else {area('refreshCover','pw-status','div',model.buttons.refresh);const t=area('waiting','pw-status','div',[65,357,381,424]);t.textContent=(state?.players.find(p=>p.id===state.drawerId)?.name||'Drawer')+' is choosing a word';}
  }
  else if(k.startsWith('drawing')){
   header();const wrap=area('board','pw-board');wrap.append(board);board.classList.remove('hidden');if(kind==='drawing-pc'){for(const k of ['timer','hint']){const im=area(k+'skin','pw-timer-skin','img',k==='timer'?[617,25,102,67]:[720,25,147,67]);im.src=A+'drawing-'+k+'-skin.png';im.alt=''}}output('timer','80',null,true,kind==='drawing-pc'?24:28);output('hint','—',null,true,kind==='drawing-pc'?21:25);
   players();chat();
   if(kind==='drawing-pc'){artBtn('invite','Invite friends','copyInviteBtn')}
-  if(canDraw()){if(kind==='drawing-pc'){area('pcToolSurface','pw-status','div',[270,352,363,78]);}drawTools();if(kind==='drawing')slice('invite','Invite friends',()=>click('copyInviteBtn'),'', [350,561,93,35],A+'lobby-phone-invite.png')}
+  if(canDraw()){if(kind==='drawing-pc'){area('pcToolSurface','pw-status','div',[270,352,363,69]);}drawTools();if(kind==='drawing')slice('invite','Invite friends',()=>click('copyInviteBtn'),'', [350,561,93,35],A+'lobby-phone-invite.png')}
   else{if(kind==='drawing'){area('unusedPalette','pw-status','div',[65,516,377,78]);area('unusedTools','pw-status','div',[64,599,382,58]);}if(kind==='drawing-pc'){artBtn('like','Like','rateUpBtn');artBtn('dislike','Dislike','rateDownBtn')}else{slice('like','Like',()=>click('rateUpBtn'),'', [65,599,182,57],A+'drawing-pc-like.png');slice('dislike','Dislike',()=>click('rateDownBtn'),'', [258,599,182,57],A+'drawing-pc-dislike.png');slice('invite','Invite friends',()=>click('copyInviteBtn'),'', [270,555,169,42],A+'lobby-phone-invite.png')}}
   if(state?.phase==='turnEnd'){const t=area('roundEnd','pw-status','div',kind==='drawing-pc'?[340,160,220,72]:[100,300,306,94]);t.textContent='Round complete! '+(state.lastWord||'')}
  }
@@ -115,16 +115,16 @@ function build(k){current=k;kind=k;stage.dataset.kind=k;sig={};nodes={};
  fit();
 }
 function sync(){if(kind.startsWith('lobby')){for(let i=0;i<5;i++){const x=nodes['setting'+i],[id,,k]=keys[i];if(x&&D.activeElement!==x)x.value=String(state?.settings?.[k]??el(id).value);if(x)x.disabled=!isHost||isMirrorTab||!roomConfirmed}
- const count=(state?.players||[]).filter(p=>p.connected!==false).length;nodes.start.disabled=!isHost||isMirrorTab||!roomConfirmed||count<2;nodes.start.setAttribute('aria-label',!isHost?'Waiting for host':count<2?'Need 2+ players':'Start Game');}
+ const count=(state?.players||[]).filter(p=>p.connected!==false).length;nodes.start.disabled=!isHost||isMirrorTab||!roomConfirmed||count<2;nodes.start.setAttribute('aria-label',!isHost?'Waiting for host':count<2?'Need 2+ players':!roomConfirmed?'Connecting to room':'Start Game');}
  if(nodes.players)playerList();if(nodes.chat)chatList();
  if(nodes.mic)nodes.mic.setAttribute('aria-pressed',String(!!micOn));if(nodes.deafen)nodes.deafen.setAttribute('aria-pressed',String(!!deafened));
- if(kind==='choose'&&nodes.word0){const words=[...D.querySelectorAll('#overlay .word-choices button')].map(b=>b.textContent);for(let i=0;i<3;i++){let b=nodes['word'+i];b.caption.textContent=words[i]||'…';b.disabled=!words[i];b.setAttribute('aria-label',words[i]||'Waiting for word');b.caption.style.fontSize=(words[i]?.length>18?30:38)+'px'}nodes.refresh.disabled=!!state.wordRefreshUsed}
+ if(kind==='choose'&&nodes.word0){const words=Array.isArray(state?.choices)?state.choices:[];for(let i=0;i<3;i++){let b=nodes['word'+i];b.caption.textContent=words[i]||'…';b.disabled=!words[i];b.setAttribute('aria-label',words[i]||'Waiting for word');b.caption.style.fontSize=(words[i]?.length>18?30:38)+'px'}nodes.refresh.disabled=!!state.wordRefreshUsed}
  if(kind.startsWith('drawing')){
   nodes.timer.textContent=el('timerText').textContent;
   const isDrawer=state?.drawerId===myId&&!isMirrorTab;nodes.hint.textContent=isDrawer?(state.word||'—'):(el('hintText').textContent||'—');nodes.hint.style.fontSize=Math.min(kind==='drawing-pc'?21:25,(kind==='drawing-pc'?125:155)/Math.max(3,nodes.hint.textContent.length)*1.7)+'px';
   if(nodes.colors)for(let i=0;i<nodes.colors.length;i++)nodes['color'+i].setAttribute('aria-pressed',String(colour===nodes.colors[i]));
   if(nodes.brush)for(const k of ['brush','fill','eraser'])nodes[k].setAttribute('aria-pressed',String(tool===k));
-  if(nodes.input){nodes.input.disabled=!!el('guessInput').disabled;nodes.input.placeholder=isDrawer?'Type a message...':'Type your guess...'}
+  if(nodes.input){nodes.input.disabled=!roomConfirmed||!inRoom;nodes.input.placeholder=isDrawer?'Type a message...':'Type your guess...'}
  }
  if(kind==='record')for(const [a,id]of [['games','recGames'],['wins','recWins'],['likes','recLikes'],['dislikes','recDislikes']])nodes[a].textContent=el(id).textContent;
  if(kind==='options'||kind==='identity')setAvatar(nodes.avatar,avatar);
@@ -136,7 +136,7 @@ function sync(){if(kind.startsWith('lobby')){for(let i=0;i<5;i++){const x=nodes[
   nodes.rest.textContent=sorted.slice(3).map((p,i)=>(i+4)+'. '+p.name+' '+p.score+' pts').join(' · ');nodes.again.disabled=!isHost;
  }
 }
-function update(){if(updateQueued)return;updateQueued=true;requestAnimationFrame(()=>{updateQueued=false;try{const k=getKind(),phase=state?.phase||'',room=roomCode||'',variant=k.startsWith('drawing')?String(canDraw())+'|'+phase:k==='choose'?String(state?.drawerId===myId&&!isMirrorTab):'';const key=k+'|'+variant;if(key!==lastRoom||phase!==lastPhase){lastRoom=key;lastPhase=phase;build(k)}sync();fit()}catch(err){console.error('Paint World UI',err)}})}
+function update(){if(updateQueued)return;updateQueued=true;requestAnimationFrame(()=>{updateQueued=false;try{const k=getKind(),phase=state?.phase||'',room=roomCode||'',variant=k.startsWith('drawing')?String(canDraw())+'|'+phase:k==='choose'?String(state?.drawerId===myId&&!isMirrorTab):'';const key=k+'|'+variant+'|'+room;if(key!==lastRoom||phase!==lastPhase){lastRoom=key;lastPhase=phase;build(k)}sync();fit()}catch(err){console.error('Paint World UI',err)}})}
 window.addEventListener('resize',update);window.visualViewport?.addEventListener('resize',update);
 setInterval(update,120);update();
 })();

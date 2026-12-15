@@ -72,3 +72,11 @@ body.test-mode #toast{top:74px}
 #pw-stage[data-kind="invite"] [data-area="code"]{color:#ee6491;-webkit-text-stroke:1px #fff6e5;text-shadow:0 4px 0 #944660,0 2px 2px #854b5e}
 #pw-stage[data-kind="drawing-pc"] .pw-timer-skin{object-fit:contain;background:#f7edda}
 body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!important}
+
+/* BUILD940: keep card rows wholly inside their own scrolling panel; do not shrink avatars. */
+.pw-player-area{overflow-x:hidden;scroll-snap-type:y proximity}
+.pw-player{min-width:0;scroll-snap-align:start}
+.pw-player-info{word-break:normal;overflow-wrap:anywhere}
+#pw-stage[data-kind="drawing"] .pw-player{min-height:36px;font-size:16px}
+#pw-stage[data-kind="drawing"] .pw-player-avatar{width:30px;height:30px}
+#pw-stage[data-kind="drawing"] .pw-player-score{font-size:12px}
