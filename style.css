@@ -15656,3 +15656,17 @@ html body #voiceAnnounceInput{left:46%!important;top:74.5%!important;width:36%!i
 html body #optionsDone{display:none!important}
 html body #playPanel .friend-view,html body #joinFriendView{left:16%!important;right:16%!important;top:55%!important}
 html body #playBackArrow{left:5%!important;top:13%!important}
+
+/* BUILD859 Mohit approved edges-color-loop PNGs + patch, purane 858 PNG remove: popup open par background shift/clip band,
+   Options slider/toggle/name/avatar baked artwork se match + working visible */
+html body:has(#playPanel.d3pop:not(.hidden),#howtoCard.d3pop:not(.hidden),#recordPanel.d3pop:not(.hidden),#screen-settings:not(.hidden) .d3pop) #screen-home .home-art{transform:none!important}
+html body .d3pop #settingsNameInput{opacity:1!important;color:#222!important;background:#f7ead6!important;text-align:center!important;font-weight:800!important;font-size:clamp(13px,3.4vw,19px)!important;border-radius:8px!important}
+html body .d3pop .d3-avatar-overlay{position:absolute!important;left:41.2%!important;top:32.6%!important;width:17.6%!important;aspect-ratio:1!important;border-radius:50%!important;overflow:hidden!important;z-index:2!important;pointer-events:none!important;background:#bfe8ef!important}
+html body .d3pop .d3-avatar-overlay img,html body .d3pop .d3-avatar-overlay svg{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+html body .d3pop #musicInput,html body .d3pop #volumeInput{left:46.5%!important;width:31%!important;opacity:1!important}
+html body .d3pop #musicInput::-webkit-slider-runnable-track,html body .d3pop #volumeInput::-webkit-slider-runnable-track{background:transparent!important}
+html body .d3pop #musicInput::-webkit-slider-thumb,html body .d3pop #volumeInput::-webkit-slider-thumb{-webkit-appearance:none!important;appearance:none!important;opacity:1!important;width:22px!important;height:22px!important;border-radius:50%!important;background:#fff!important;border:2px solid rgba(0,0,0,.18)!important;box-shadow:0 2px 6px rgba(0,0,0,.35)!important;cursor:pointer!important}
+html body .d3pop #musicInput::-moz-range-thumb,html body .d3pop #volumeInput::-moz-range-thumb{opacity:1!important;width:20px!important;height:20px!important;border-radius:50%!important;background:#fff!important;border:2px solid rgba(0,0,0,.18)!important;cursor:pointer!important}
+html body .d3pop #muteInput,html body .d3pop #voiceAnnounceInput{left:64%!important;width:14%!important;opacity:1!important;cursor:pointer!important;background:transparent!important}
+html body .d3pop #muteInput::after,html body .d3pop #voiceAnnounceInput::after{content:""!important;position:absolute!important;top:50%!important;left:8%!important;width:34%!important;aspect-ratio:1!important;transform:translateY(-50%)!important;border-radius:50%!important;background:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.35)!important;transition:left .15s!important}
+html body .d3pop #muteInput:checked::after,html body .d3pop #voiceAnnounceInput:checked::after{left:58%!important}
