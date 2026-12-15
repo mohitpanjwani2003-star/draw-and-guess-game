@@ -15670,3 +15670,35 @@ html body .d3pop #musicInput::-moz-range-thumb,html body .d3pop #volumeInput::-m
 html body .d3pop #muteInput,html body .d3pop #voiceAnnounceInput{left:64%!important;width:14%!important;opacity:1!important;cursor:pointer!important;background:transparent!important}
 html body .d3pop #muteInput::after,html body .d3pop #voiceAnnounceInput::after{content:""!important;position:absolute!important;top:50%!important;left:8%!important;width:34%!important;aspect-ratio:1!important;transform:translateY(-50%)!important;border-radius:50%!important;background:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.35)!important;transition:left .15s!important}
 html body .d3pop #muteInput:checked::after,html body .d3pop #voiceAnnounceInput:checked::after{left:58%!important}
+
+/* BUILD860 Mohit screenshot fix: duplicate avatar/name/slider/toggle
+   overlay HATAYA. Sirf baked design dikhega, sab button/control
+   baked jagah par INVISIBLE working. Design change nahi. */
+html body .d3pop .d3-avatar-overlay{display:none!important}
+html body .d3pop .hotspot,html body .d3pop .hotspot-input{
+opacity:0!important;background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;color:transparent!important;
+caret-color:transparent!important;outline:none!important;
+-webkit-appearance:none!important;appearance:none!important;
+box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+padding:0!important;margin:0!important;text-shadow:none!important}
+html body .d3pop .hotspot-input::-webkit-slider-runnable-track{background:transparent!important;border:0!important}
+html body .d3pop .hotspot-input::-webkit-slider-thumb{-webkit-appearance:none!important;appearance:none!important;opacity:0!important;width:28px!important;height:28px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body .d3pop .hotspot-input::-moz-range-track{background:transparent!important;border:0!important}
+html body .d3pop .hotspot-input::-moz-range-thumb{opacity:0!important;width:28px!important;height:28px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body .d3pop #muteInput::after,html body .d3pop #voiceAnnounceInput::after{content:none!important;display:none!important}
+/* naam sirf type karte time, baked Mohit ki exact jagah, bahar nahi */
+html body .d3pop #settingsNameInput:focus{opacity:1!important;color:#222!important;
+background:#f7ead6!important;text-align:center!important;font-weight:800!important;
+font-size:clamp(13px,3.4vw,19px)!important;border-radius:8px!important;caret-color:#222!important}
+/* hotspot baked button/control par exact (540x980 PNG map) */
+html body #playPanelClose,html body #howtoClose,html body #recordClose,html body #optionsClose{left:70%!important;top:10.5%!important;width:15%!important;height:8%!important}
+html body #quickMatchBtn{left:17%!important;top:52.5%!important;width:66%!important;height:10%!important}
+html body #playWithFriendBtn{left:17%!important;top:65%!important;width:66%!important;height:10%!important}
+html body #settingsNameInput{left:36%!important;top:40.6%!important;width:28%!important;height:4.2%!important}
+html body #avatarRandom2{left:20%!important;top:45.2%!important;width:26%!important;height:5.8%!important}
+html body #optionsPhotoBtn{left:50%!important;top:45.2%!important;width:26%!important;height:5.8%!important}
+html body #musicInput{left:44%!important;top:52.6%!important;width:30%!important;height:4.6%!important}
+html body #volumeInput{left:44%!important;top:58.1%!important;width:30%!important;height:4.6%!important}
+html body #muteInput{left:44%!important;top:63.6%!important;width:30%!important;height:4.6%!important}
+html body #voiceAnnounceInput{left:44%!important;top:69.1%!important;width:30%!important;height:4.6%!important}
