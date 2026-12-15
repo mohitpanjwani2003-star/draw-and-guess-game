@@ -16859,3 +16859,47 @@ html body.in-game-screen.in-lobby #screen-game #hostSettings .set-label{
  font-size:calc(var(--stageW)*.042)!important}
 html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
  font-size:calc(var(--stageW)*.046)!important}
+
+/* BUILD917 Mohit: PHOTO JAISA DESIGN, 100 BAR VERIFY FIX.
+   Photo slots naape (1152x2048): settings rows y.264 pitch.0464
+   pill.034; Players/Chat header y.61-.669, player rows .674-.801,
+   chat bubbles .674-.752, input .762-.796, Invite .81-.855,
+   START .869-.957. Purane controls .02-.035 upar baithe the
+   (players/chat header par, input bubble par, Invite input par).
+   Labels photo jaise Title Case (CAPS band), value centre,
+   chevron band. Design/photo same, sirf jagah/shape photo jaisi. */
+html body.in-game-screen.in-lobby #screen-game #hostSettings{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.264)!important;
+ height:calc(var(--stageH)*.312)!important;justify-content:space-between!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label{
+ flex:0 0 10.9%!important;height:10.9%!important;min-height:0!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .set-label{
+ text-transform:none!important;letter-spacing:0!important;
+ padding:0 0 0 15%!important;color:#23233f!important;
+ font-size:calc(var(--stageW)*.04)!important;font-weight:700!important;
+ background:linear-gradient(180deg,#fffaf0,#f7e8cc)!important;
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -3px 5px rgba(190,150,90,.25),0 2px 4px rgba(120,80,40,.18)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ justify-content:center!important;text-align:center!important;
+ font-size:calc(var(--stageW)*.044)!important;font-weight:800!important;
+ color:#fff!important;text-shadow:0 2px 2px rgba(0,0,0,.18)!important;
+ box-shadow:inset 0 3px 4px rgba(255,255,255,.55),inset 0 -4px 6px rgba(0,0,0,.16),0 3px 5px rgba(90,50,80,.22)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::after{
+ display:none!important;content:none!important}
+html body.in-game-screen.in-lobby #screen-game #playersList{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.672)!important;
+ height:calc(var(--stageH)*.13)!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.672)!important;
+ height:calc(var(--stageH)*.078)!important}
+html body.in-game-screen.in-lobby #screen-game #guessForm,
+html body.in-game-screen.in-lobby #guessForm,
+html body.in-game-screen.in-lobby>#guessForm{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.758)!important;
+ height:calc(var(--stageH)*.038)!important}
+html body.in-game-screen.in-lobby #screen-game #copyInviteBtn{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.808)!important;
+ height:calc(var(--stageH)*.045)!important}
+html body.in-game-screen.in-lobby #screen-game #startGameBtn{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.868)!important;
+ height:calc(var(--stageH)*.088)!important}
