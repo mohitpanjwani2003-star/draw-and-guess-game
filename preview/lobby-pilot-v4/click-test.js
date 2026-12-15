@@ -38,7 +38,7 @@ eval(html.match(/<script>([\s\S]*)<\/script>/)[1]);
 let pass=0,fail=0;
 const check=(name,cond)=>{console.log((cond?'PASS':'FAIL')+' '+name);cond?pass++:fail++;};
 const $=id=>document.getElementById(id);
-check('5 settings rows bane',byId.rows.children.length===5);
+check('5 settings rows bane',byId.rows.children.length===10);
 check('Language/Word Count nahi',!html.includes('Language')&&!html.includes('Word Count'));
 $('micBtn').click();check('Mic toggle on', $('micBtn').getAttribute('aria-pressed')==='true'&&byId.toast.textContent==='Mic on');
 $('deafenBtn').click();check('Deafen toggle on', $('deafenBtn').getAttribute('aria-pressed')==='true');

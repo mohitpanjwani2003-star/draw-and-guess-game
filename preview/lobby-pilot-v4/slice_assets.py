@@ -1,85 +1,64 @@
 #!/usr/bin/env python3
-"""Slice lobby artwork components from the approved master photo.
-No new art is generated: every asset is a crop of master-blank-clean.png
-(1008x2240, 5 settings, dynamic plates already blank). Edge-connected
-sky/cream background is made transparent so slices sit on any background
-without seams. Dynamic text (names/chat/values) is NOT in any slice."""
+"""Lobby pilot v4 slices: approved 5-settings master (1008x2240) se exact
+component tukde, har tukda apni asli master jagah par. No new art.
+Background layer master wala hi hai (component rects ke neeche flat fill,
+jo kabhi dikhta nahi kyunki slice opaque hai; gaps me master scenery exact).
+Dynamic text (value/naam/chat) kisi slice me baked nahi — master plates
+pehle se blank hain, text real HTML/PIL se aata hai."""
 import json, os
-import numpy as np
 from PIL import Image, ImageDraw
-from scipy import ndimage
 
 SRC = os.path.expanduser("~/workspace/lobby-pilot-v2/master-blank-clean.png")
 OUT = os.path.join(os.path.dirname(__file__), "assets")
 os.makedirs(OUT, exist_ok=True)
 master = Image.open(SRC).convert("RGB")
+assert master.size == (1008, 2240), master.size
 
-# name -> crop box in master pixels (stage is 504x1120 = master / 2)
-# Coordinates measured from the master by colour-component detection
-# (pink/teal/purple plate bounding boxes), not guessed.
+# name -> (x0,y0,x1,y1) master pixels, rang-component naap + grid verify.
+# Settings rows uneven hain (Draw Time-Rounds, Game Mode-Hints bade gap) —
+# Language/Word Count ki khali jagah master jaisi hi rakhi hai.
 CROPS = {
-    "header":        (30, 35, 978, 270),
-    "pencil":        (85, 230, 280, 470),
-    "brushchar":     (750, 230, 940, 450),
-    "settings-drip": (62, 405, 946, 545),
-    "label-plate":   (148, 568, 475, 662),
-    "plate-pink":    (575, 548, 868, 656),
-    "plate-teal":    (575, 667, 868, 778),
-    "plate-purple":  (575, 970, 868, 1077),
-    "players-head":  (90, 1342, 498, 1495),
-    "chat-head":     (512, 1342, 920, 1495),
-    "avatar-host":   (118, 1518, 238, 1638),
-    "avatar-you":    (118, 1692, 238, 1812),
-    "bubble-lav":    (542, 1500, 882, 1595),
-    "bubble-teal":   (542, 1600, 715, 1676),
-    "invite":        (546, 1814, 882, 1950),
-    "start":         (52, 1938, 930, 2154),
+    "header":        (50, 50, 955, 250),
+    "btn-back":      (88, 102, 192, 212),
+    "btn-mic":       (722, 102, 826, 212),
+    "btn-deafen":    (828, 102, 932, 212),
+    "pencil":        (82, 228, 285, 475),
+    "brushchar":     (752, 228, 945, 455),
+    "settings-panel":(58, 398, 952, 1348),
+    "label-players": (140, 560, 477, 655),
+    "label-drawtime":(140, 679, 477, 775),
+    "label-rounds":  (140, 873, 477, 966),
+    "label-mode":    (140, 983, 477, 1076),
+    "label-hints":   (140, 1192, 477, 1287),
+    "value-players": (572, 547, 870, 657),
+    "value-drawtime":(572, 666, 870, 778),
+    "value-rounds":  (572, 861, 870, 969),
+    "value-mode":    (572, 969, 870, 1077),
+    "value-hints":   (572, 1179, 870, 1289),
+    "players-panel": (58, 1338, 502, 1932),
+    "chat-panel":    (502, 1338, 952, 1812),
+    "btn-send":      (812, 1688, 898, 1782),
+    "invite":        (538, 1805, 888, 1958),
+    "start":         (42, 1930, 960, 2180),
 }
+BG_HIDE = ["header", "pencil", "brushchar", "settings-panel",
+           "players-panel", "chat-panel", "invite", "start"]
 
-def edge_transparent(img):
-    """Make border-connected sky/cream pixels transparent (flood by component)."""
-    a = np.asarray(img).astype(int)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    sky = (b > 195) & (b > g + 22) & (r > 55)
-    cream = (r > 238) & (g > 222) & (b > 195)
-    mask = sky | cream
-    lab, _ = ndimage.label(mask)
-    border = set(np.unique(np.concatenate(
-        [lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-    alpha = np.where(np.isin(lab, list(border)), 0, 255).astype(np.uint8)
-    # soften edge 1px
-    alpha = np.asarray(Image.fromarray(alpha).filter(
-        __import__("PIL.ImageFilter", fromlist=["GaussianBlur"]).GaussianBlur(0.6)))
-    out = img.convert("RGBA")
-    out.putalpha(Image.fromarray(alpha))
-    return out
-
-def blank_label(img):
-    """Erase baked label text: stretch a clean cream column across the middle."""
-    a = np.asarray(img).copy()
-    col = a[:, 18:24].mean(axis=1, keepdims=True)
-    a[:, 30:-30] = np.repeat(col, a.shape[1] - 60, axis=1)
-    return Image.fromarray(a)
+bg = master.copy()
+d = ImageDraw.Draw(bg)
+for name in BG_HIDE:
+    x0,y0,x1,y1=CROPS[name]; d.rectangle([x0,y0,x1-1,y1-1], fill=(141,208,245))
+bg.save(os.path.join(OUT, "bg-master.webp"), lossless=True)
 
 coord = {}
 for name, box in CROPS.items():
-    crop = master.crop(box)
-    if name == "label-plate":
-        crop = blank_label(crop)
-    if name.startswith("avatar"):
-        m = Image.new("L", crop.size, 0)
-        ImageDraw.Draw(m).ellipse([2, 2, crop.size[0] - 3, crop.size[1] - 3], fill=255)
-        crop = crop.convert("RGBA"); crop.putalpha(m)
-    elif name.startswith(("plate-", "bubble-", "label-", "players-head", "chat-head")):
-        pass  # rectangular slice; its cream bg matches the panel it sits on
-    else:
-        crop = edge_transparent(crop)
-    crop.save(os.path.join(OUT, name + ".webp"), lossless=True)
-    coord[name] = {"master_box": box,
-                   "stage": [round(box[0] / 2), round(box[1] / 2),
-                             round((box[2] - box[0]) / 2), round((box[3] - box[1]) / 2)]}
-    print(name, crop.size)
+    master.crop(box).save(os.path.join(OUT, name + ".webp"), lossless=True)
+    coord[name] = {"x": box[0], "y": box[1],
+                   "w": box[2] - box[0], "h": box[3] - box[1]}
+    print(name, box)
 
 with open(os.path.join(os.path.dirname(__file__), "coordinate-map.json"), "w") as f:
-    json.dump({"stage": [504, 1120], "master": [1008, 2240], "slices": coord}, f, indent=1)
+    json.dump({"stage": [1008, 2240], "master": [1008, 2240],
+               "note": "stage = master pixels, ek FIT scale, stretch zero",
+               "slices": coord}, f, indent=1)
 print("done")

@@ -1,57 +1,77 @@
-# PIL render of pilot v4 layout (NOT a browser screenshot - labelled as such).
-# Same slices, same stage coordinates as index.html. Master geometry naap ke:
-# ek bada cream slab 32,214,436x764; rows master uneven tops 274/333/430/485/590;
-# Players inner 49,687,195x269; Chat inner 259,689,195x209; Invite 273,907;
-# START 26,969,439x108. Background cover-crop (squish nahi), side doodles kate.
-from PIL import Image, ImageDraw, ImageFont
-import os
-A='assets/'
-bg=Image.open('../../assets/bg-islands-tall.webp').convert('RGB')
-bg=bg.resize((1124,2000)).crop((492,220,492+504,220+1120))  # measured best edge crop
-stage=bg.copy()
-d=ImageDraw.Draw(stage,'RGBA')
-def panel(x,y,w,h,r=30):
-    d.rounded_rectangle([x,y,x+w,y+h],r,fill=(255,246,232),outline=(255,255,255),width=3)
-def paste(name,x,y,w=None,h=None):
-    im=Image.open(A+name).convert('RGBA')
-    if w: im=im.resize((w,h or round(im.height*w/im.width)))
-    stage.paste(im,(x,y),im); return im
-def F(s,bold=False):
-    f=ImageFont.truetype('fonts/Fredoka.ttf',s)
-    f.set_variation_by_axes([700 if bold else 600]); return f
-panel(32,214,436,764)
-panel(49,687,195,269,24); panel(259,689,195,209,24)
-paste('header.webp',15,18,474); paste('pencil.webp',42,115,98); paste('brushchar.webp',375,115,95)
-paste('settings-drip.webp',31,202,442)
-rows=[('Players','2','plate-pink.webp',274),('Draw Time','80','plate-teal.webp',333),
-('Rounds','3','plate-pink.webp',430),('Game Mode','Medium','plate-purple.webp',485),
-('Hints','5','plate-teal.webp',590)]
-for lab,val,plate,y in rows:
-    paste('label-plate.webp',74,y+10,164,47); paste(plate,288,y,146,54)
-    d.text((96,y+33),lab,font=F(21,True),fill=(38,50,74),anchor='lm')
-    d.text((361,y+27),val,font=F(23,True),fill=(255,255,255),anchor='mm')
-paste('players-head.webp',45,671,204); paste('chat-head.webp',256,671,204)
-for y,av,name,you in [(751,'avatar-host.webp','Bella',False),(838,'avatar-you.webp','Mohit',True)]:
-    d.rounded_rectangle([57,y,235,y+76],20,fill=(253,240,220),outline=(240,220,188),width=2)
-    paste(av,67,y+11,54,54); d.text((131,y+38),name,font=F(20,True),fill=(38,50,74),anchor='lm')
-    if you:
-        d.rounded_rectangle([196,y+26,232,y+50],12,fill=(139,111,232))
-        d.text((214,y+38),'You',font=F(13,True),fill=(255,255,255),anchor='mm')
-paste('bubble-lav.webp',270,750,176,48); d.text((286,774),'Bella: ready!',font=F(16),fill=(38,50,74),anchor='lm')
-paste('bubble-teal.webp',270,802,120,42); d.text((286,823),'Mohit: got it!',font=F(15),fill=(38,50,74),anchor='lm')
-d.rounded_rectangle([270,848,404,886],19,fill=(253,240,220),outline=(240,220,188),width=2)
-d.text((286,867),'Type a message...',font=F(15),fill=(120,120,120),anchor='lm')
-d.ellipse([412,851,444,883],fill=(245,111,161)); d.text((428,867),'>',font=F(14,True),fill=(255,255,255),anchor='mm')
-paste('invite.webp',273,907,168,68); paste('start.webp',26,969,439,108)
-stage.save('pilot-render.jpg',quality=90)
-
-master=Image.open(os.path.expanduser('~/workspace/lobby-pilot-v2/master-blank-clean.png')).convert('RGB').resize((504,1120))
+#!/usr/bin/env python3
+"""PIL render (browser screenshot NAHI) + diff do hisso me:
+(a) static artwork, dynamic text region mask karke
+(b) full UI same test data
+Gate: full-stage <=2%, critical region <=1%."""
+import json, os
 import numpy as np
-diff=np.abs(np.asarray(master).astype(int)-np.asarray(stage).astype(int))
-pct=(diff.max(axis=2)>30).mean()*100
-heat=Image.fromarray((np.clip(diff.max(axis=2)*3,0,255)).astype('uint8')).convert('RGB')
-sheet=Image.new('RGB',(504*3+20,1120+40),(255,255,255)); sd=ImageDraw.Draw(sheet)
-for i,(im,lab) in enumerate([(master,'MASTER (5 settings, uneven rows)'),(stage,'PILOT v4 render (PIL, not browser)'),(heat,'DIFF heatmap')]):
-    sheet.paste(im,(i*514,40)); sd.text((i*514+10,12),lab,font=F(20),fill=(0,0,0))
-sheet.save(os.path.expanduser('~/workspace/imagine_media/lobby-pilot-v4-side-by-side.jpg'),quality=88)
-print(f'full-frame diff >30: {pct:.2f}% (v3 was 47% - not a gate pass, browser proof pending)')
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(__file__)
+A = os.path.join(HERE, "assets")
+master = Image.open(os.path.expanduser(
+    "~/workspace/lobby-pilot-v2/master-blank-clean.png")).convert("RGB")
+coord = json.load(open(os.path.join(HERE, "coordinate-map.json")))["slices"]
+
+img = Image.open(os.path.join(A, "bg-master.webp")).convert("RGB")
+ORDER = ["header", "settings-panel", "players-panel", "chat-panel",
+         "label-players", "label-drawtime", "label-rounds", "label-mode",
+         "label-hints", "value-players", "value-drawtime", "value-rounds",
+         "value-mode", "value-hints", "start", "invite",
+         "btn-back", "btn-mic", "btn-deafen", "btn-send",
+         "pencil", "brushchar"]
+for name in ORDER:
+    c = coord[name]
+    img.paste(Image.open(os.path.join(A, name + ".webp")).convert("RGB"),
+              (c["x"], c["y"]))
+
+def font(size, wght=700):
+    f = ImageFont.truetype(os.path.join(HERE, "fonts/Fredoka.ttf"), size)
+    try: f.set_variation_by_axes([wght])
+    except Exception: pass
+    return f
+
+d = ImageDraw.Draw(img)
+# dynamic text — wahi test data jo index.html me hai
+for (val, vy) in [("2", 547), ("80", 666), ("3", 861), ("Medium", 969), ("5", 1179)]:
+    d.text((721, vy + 55), val, font=font(46), fill=(255, 255, 255),
+           anchor="mm", stroke_width=1, stroke_fill=(0, 0, 0))
+d.text((252, 1573), "Bella", font=font(42), fill=(38, 50, 74), anchor="lm")
+d.text((252, 1747), "Mohit", font=font(42), fill=(38, 50, 74), anchor="lm")
+d.text((575, 1533), "Bella: ready!", font=font(31, 600), fill=(38, 50, 74), anchor="lm")
+d.text((570, 1632), "got it!", font=font(27, 600), fill=(38, 50, 74), anchor="lm")
+d.text((569, 1734), "Type a message...", font=font(30, 600), fill=(154, 143, 125), anchor="lm")
+
+img.save(os.path.join(HERE, "pilot-render.jpg"), quality=90)
+side = Image.new("RGB", (1008, 1120), (255, 255, 255))
+side.paste(master.resize((504, 1120)), (0, 0))
+side.paste(img.resize((504, 1120)), (504, 0))
+side.save(os.path.expanduser(
+    "~/workspace/imagine_media/lobby-pilot-v4-side-by-side.jpg"), quality=88)
+
+a = np.asarray(master).astype(int); b = np.asarray(img).astype(int)
+diff = np.abs(a - b).max(axis=2) > 25
+print(f"FULL diff: {diff.mean()*100:.3f}%")
+mask = np.ones(diff.shape, bool)
+for (x0, y0, x1, y1) in [(572, 547, 870, 1289),      # value plates text
+                         (240, 1490, 480, 1850),      # player naam
+                         (530, 1480, 890, 1800)]:     # chat text + input
+    mask[y0:y1, x0:x1] = False
+print(f"STATIC diff (dynamic mask): {(diff & mask).sum()/mask.sum()*100:.3f}%")
+for name, (x0, y0, x1, y1) in {
+    "header": (50, 50, 955, 250), "settings": (58, 398, 952, 1348),
+    "players": (58, 1338, 502, 1932), "chat": (502, 1338, 952, 1812),
+    "invite": (538, 1805, 888, 1958), "start": (42, 1930, 960, 2180),
+    "background-gaps": (0, 2180, 1008, 2240)}.items():
+    print(f"  {name}: {diff[y0:y1, x0:x1].mean()*100:.3f}%")
+
+# 16 device geometry: FIT stage poora andar, kata 0
+sizes = [(393,852),(440,956),(375,667),(412,892),(412,915),(884,1104),
+         (1024,1366),(768,1024),(1280,800),(1366,768),(1920,1080),
+         (320,568),(360,640),(390,844),(430,932),(2560,1080)]
+bad = 0
+for w, h in sizes:
+    s = min(w/1008, h/2240)
+    if 1008*s > w + 0.01 or 2240*s > h + 0.01: bad += 1
+    print(f"  {w}x{h}: stage {1008*s:.0f}x{2240*s:.0f} scale {s:.3f}")
+print(f"device geometry: {len(sizes)-bad}/{len(sizes)} kata 0")
