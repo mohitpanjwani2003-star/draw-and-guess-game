@@ -16728,3 +16728,15 @@ html body.in-game-screen #screen-game #chatBox .chat-line,html body.in-game-scre
 html body #screen-game #lobbyStatus,html body #connStatus{display:none!important;visibility:hidden!important}
 html body.in-lobby #screen-game #startGameBtn{left:3%!important;top:85%!important;width:94%!important;height:13%!important;z-index:9!important}
 @media (max-aspect-ratio:3/4){html body.in-lobby #screen-game #startGameBtn{left:5%!important;top:87%!important;width:90%!important;height:10%!important}}
+/* BUILD885 upar pink strip artifact hatao: drawing photo ke top par
+   flat solid pink rectangle (baked TIME blank karne wala) gaya.
+   Original photo banner/drip restore, timer pill khaali glossy pill,
+   real TIME text usi pill par exact align. Purani topnav/game-top
+   pink drip strip bhi pakka band. */
+html body.in-game-screen:not(.in-lobby) #screen-game{background-image:url(assets/photo885-drawing-pc.webp)!important}
+html body.in-game-screen header.topnav,html body.in-game-screen #screen-game .game-top{background-image:none!important;border-image:none!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .timer-box{left:41.1%!important;top:4.4%!important;width:18.1%!important;height:6.7%!important;background:none!important;background-image:none!important;border:0!important;border-image:none!important;box-shadow:none!important}
+@media (max-aspect-ratio:3/4){
+ html body.in-game-screen:not(.in-lobby) #screen-game{background-image:url(assets/photo885-drawing-phone.webp)!important}
+ html body.in-game-screen:not(.in-lobby) #screen-game .timer-box{left:32%!important;top:6.3%!important;width:28.5%!important;height:3.4%!important}
+}
