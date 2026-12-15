@@ -16793,3 +16793,47 @@ html body.in-game-screen.in-lobby #screen-game #copyInviteBtn{
 html body.in-game-screen.in-lobby #screen-game #startGameBtn{
  top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.85)!important;
  height:calc(var(--stageH)*.08)!important}
+
+/* BUILD915 Mohit: CHAT INPUT TOP FIX, PHOTO SLOT.
+   Root cause: .chat-panel par purana container-type:inline-size
+   (line ~13677) layout containment banata hai — desktop par form
+   chat-panel ke andar hota hai, isliye position:fixed viewport ki
+   jagah panel/containment se bandh ke screen ke top par chala jata
+   tha (phone par form body me hota hai, isliye wahan slot sahi tha).
+   Ab lobby me saare ancestors containment/transform/filter band,
+   form pakka photo ke input slot par: x.525, y.728, send gol. */
+html body.in-game-screen.in-lobby #screen-game,
+html body.in-game-screen.in-lobby #screen-game .game-grid,
+html body.in-game-screen.in-lobby #screen-game .players-panel,
+html body.in-game-screen.in-lobby #screen-game .chat-panel,
+html body.in-game-screen.in-lobby #screen-game .canvas-panel,
+html body.in-game-screen.in-lobby #screen-game .chat-wrap{
+ container-type:normal!important;contain:none!important;
+ transform:none!important;filter:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body.in-game-screen.in-lobby #screen-game #guessForm,
+html body.in-game-screen.in-lobby #guessForm,
+html body.in-game-screen.in-lobby>#guessForm{
+ position:fixed!important;display:flex!important;flex-direction:row!important;
+ align-items:center!important;gap:2%!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.525)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.728)!important;
+ right:auto!important;bottom:auto!important;transform:none!important;
+ width:calc(var(--stageW)*.34)!important;height:calc(var(--stageH)*.04)!important;
+ margin:0!important;padding:0!important;z-index:60!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html body.in-game-screen.in-lobby #guessForm #guessInput,
+html body.in-game-screen.in-lobby>#guessForm #guessInput{
+ flex:1 1 auto!important;min-width:0!important;height:100%!important;
+ margin:0!important;visibility:visible!important;opacity:1!important;
+ font-size:calc(var(--stageW)*.032)!important}
+html body.in-game-screen.in-lobby #guessForm .counter,
+html body.in-game-screen.in-lobby>#guessForm .counter{display:none!important}
+html body.in-game-screen.in-lobby #guessForm button[type="submit"],
+html body.in-game-screen.in-lobby>#guessForm button[type="submit"]{
+ flex:0 0 calc(var(--stageW)*.07)!important;
+ width:calc(var(--stageW)*.07)!important;height:calc(var(--stageW)*.07)!important;
+ min-width:0!important;min-height:0!important;max-width:calc(var(--stageW)*.07)!important;
+ max-height:calc(var(--stageW)*.07)!important;aspect-ratio:1!important;
+ align-self:center!important;border-radius:50%!important;padding:0!important;margin:0!important;
+ visibility:visible!important;opacity:1!important}
