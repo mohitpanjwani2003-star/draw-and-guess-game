@@ -131,6 +131,10 @@ function openMenu(s){
   menu.style.left="560px";
   menu.style.top=Math.min(s.vy+118,2240-90-menu.children.length*86)+"px";
   menu.style.display="block";
+  /* Lambi list (Draw Time/Rounds 10 option) me chuna hua option
+     scroll karke dikhao, warna menu aadha khali lagta hai. */
+  var selBtn=menu.querySelector(".sel");
+  if(selBtn)menu.scrollTop=Math.max(0,selBtn.offsetTop-160);
 }
 stage.addEventListener("click",function(e){
   if(!menu.contains(e.target)&&!e.target.closest("#pwRows")){

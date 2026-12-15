@@ -24,6 +24,30 @@ ok("guest waiting",ad.startLabel(false,false,2)==="Waiting for host");
 const fakeSel={options:[{value:"2"},{value:"3"},{value:"8"}]};
 ok("options from select",ad.settingOptions(fakeSel).join(",")==="2,3,8");
 ok("options missing select",ad.settingOptions(null).length===0);
+
+/* Asal dropdown option + default index.html se naap ke (andaza nahi):
+   Players 2-8 default 8, Draw Time default 80, Rounds 1-10 default 3,
+   Game Mode default Medium, Hints 0-5 default 2. Adapter menu inhi
+   select se banta hai, isliye miss/extra option mumkin nahi. */
+const indexHtml=fs.readFileSync(path.join(root,"index.html"),"utf8");
+function selOpts(id){
+  const m=indexHtml.match(new RegExp('<select id="'+id+'">([\\s\\S]*?)</select>'));
+  if(!m)return{opts:[],def:null};
+  const opts=[...m[1].matchAll(/<option( selected)?>([^<]+)<\/option>/g)];
+  return{opts:opts.map(o=>o[2]),
+    def:(opts.find(o=>o[1])||[])[2]||null};
+}
+const EXPECT={
+  setMaxPlayers:{opts:"2,3,4,5,6,7,8",def:"8"},
+  setDrawTime:{opts:"15,30,45,60,80,90,120,150,180,240",def:"80"},
+  setRounds:{opts:"1,2,3,4,5,6,7,8,9,10",def:"3"},
+  setGameMode:{opts:"Easy,Medium,Hard",def:"Medium"},
+  setHints:{opts:"0,1,2,3,4,5",def:"2"}};
+for(const s of ad.SETTINGS){
+  const got=selOpts(s.sel),exp=EXPECT[s.sel];
+  ok(s.label+" options "+exp.opts,got.opts.join(",")===exp.opts);
+  ok(s.label+" default "+exp.def,got.def===exp.def);
+}
 /* naam escape (XSS nahi) */
 ok("esc",ad.esc('<b>"x"</b>')==="&lt;b&gt;&quot;x&quot;&lt;/b&gt;");
 /* wiring: adapter asal handler bulata hai, photo-only nahi */
@@ -70,7 +94,7 @@ for(const r of refs)
   if(!fs.existsSync(path.join(root,"assets/lobby-pw",r)))missing.push(r);
 ok("missing asset zero ("+refs.size+" check)",missing.length===0);
 if(missing.length)console.log("missing:",missing.join(","));
-for(const bg of ["bg-islands-tall.webp","bg-islands-wide.webp"])
+for(const bg of ["lobby-pw/bg-master.webp"])
   ok("bg "+bg,fs.existsSync(path.join(root,"assets",bg)));
 console.log("\n"+pass+" pass, "+fail+" fail");
 process.exit(fail?1:0);
