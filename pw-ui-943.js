@@ -15,29 +15,37 @@ let current='',sig={},nodes={},model=null,kind='',lastRoom='',lastPhase='',updat
 let backdropKey='',backdropJob=0;const backgrounds={};
 function loaded(url){if(!backgrounds[url])backgrounds[url]=new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>resolve(null);i.src=url});return backgrounds[url]}
 function backdropPaint(w,h,f){
- const key=kind+'|'+w+'|'+h+'|'+f;if(key===backdropKey)return;backdropKey=key;const token=++backdropJob;
+ const key=kind+'|'+w+'|'+h+'|'+f;if(key===backdropKey)return;
+ backdropKey=key;const token=++backdropJob;
  const ratio=w/h,scene=ratio>1.95?'wide':ratio>1.35?'169':ratio>1.08?'43':ratio>.85?'square':ratio>.65?'tablet':ratio>.49?'tall':'xtall';
- const plate=stage.querySelector('.pw-plate');const url=plate?.src;
- Promise.all([loaded('assets/bg-islands-'+scene+'.webp'),url?loaded(url):Promise.resolve(null)]).then(([bg,skin])=>{
+ // No reflected pixels, no edge strips. The PC lobby uses the clean scene
+ // as its only background. Other full-photo plates keep FIT rather than cropping controls.
+ const layered=kind==='lobby-pc';
+ loaded('assets/bg-islands-'+scene+'.webp').then(bg=>{
   if(token!==backdropJob)return;
-  // Existing clean art is used only outside the complete, aspect-preserved reference stage.
-  // A narrow edge blend uses existing boundary pixels, not a stretched whole photograph.
-  const d=Math.min(1,1350/Math.max(w,h)),W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));
-  backdrop.width=W;backdrop.height=H;const c=backdrop.getContext('2d');c.fillStyle='#a7d1ea';c.fillRect(0,0,W,H);
-  if(bg){const scale=Math.max(W/bg.width,H/bg.height);c.drawImage(bg,(W-bg.width*scale)/2,(H-bg.height*scale)/2,bg.width*scale,bg.height*scale)}
-  if(!skin)return;
-  const sw=model.w*f*d,sh=model.h*f*d,x=(W-sw)/2,y=(H-sh)/2,edge=Math.min(52,Math.max(10,Math.round(Math.min(W,H)*.08)));
-  // match the reference boundary exactly and fade reflected edge pixels into continuous scene.
-  const drawEdge=(sx,sy,ssw,ssh,dx,dy,dw,dh,axis,reverse)=>{
-   if(dw<=0||dh<=0)return;const layer=D.createElement('canvas');layer.width=Math.max(1,Math.ceil(dw));layer.height=Math.max(1,Math.ceil(dh));const lc=layer.getContext('2d');
-   lc.save();if(axis==='x'){lc.translate(layer.width,0);lc.scale(-1,1)}else{lc.translate(0,layer.height);lc.scale(1,-1)}
-   lc.drawImage(skin,sx,sy,ssw,ssh,0,0,layer.width,layer.height);lc.restore();
-   lc.globalCompositeOperation='destination-in';const g=axis==='x'?lc.createLinearGradient(0,0,layer.width,0):lc.createLinearGradient(0,0,0,layer.height);g.addColorStop(0,reverse?'rgba(0,0,0,1)':'rgba(0,0,0,0)');g.addColorStop(1,reverse?'rgba(0,0,0,0)':'rgba(0,0,0,1)');lc.fillStyle=g;lc.fillRect(0,0,layer.width,layer.height);c.drawImage(layer,dx,dy,dw,dh);
-  };
-  const ex=Math.min(edge,x),ey=Math.min(edge,y),srcX=Math.max(1,ex/(f*d)),srcY=Math.max(1,ey/(f*d));
-  if(ex>0.5){drawEdge(0,0,srcX,skin.height,x-ex,y,ex,sh,'x',false);drawEdge(skin.width-srcX,0,srcX,skin.height,x+sw,y,ex,sh,'x',true)}
-  if(ey>0.5){drawEdge(0,0,skin.width,srcY,x,y-ey,sw,ey,'y',false);drawEdge(0,skin.height-srcY,skin.width,srcY,x,y+sh,sw,ey,'y',true)}
+  const d=Math.min(1,1920/Math.max(w,h)),W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));
+  backdrop.width=W;backdrop.height=H;const c=backdrop.getContext('2d');
+  c.fillStyle='#a7d1ea';c.fillRect(0,0,W,H);
+  if(!bg||!layered)return;
+  const z=Math.min(W/bg.width,H/bg.height);
+  c.drawImage(bg,(W-bg.width*z)/2,(H-bg.height*z)/2,bg.width*z,bg.height*z);
  });
+}
+function pcLobbySkin(){
+ // Only the original header/settings/header strips are painted, not the
+ // 1920x945 composite whose central rectangle contains baked seam strips.
+ for(const [key,[sx,sy,sw,sh,x,y,z]] of Object.entries(model.pieces)){
+  const e=D.createElement('div');e.className='pw-pc-skin pw-pc-'+key;
+  e.setAttribute('aria-hidden','true');
+  e.style.backgroundImage='url('+A+'lobby-pc-plate.png)';
+  e.style.backgroundSize=(1920*z)+'px '+(945*z)+'px';
+  e.style.backgroundPosition=(-sx*z)+'px '+(-sy*z)+'px';
+  px(e,[x,y,sw*z,sh*z]);
+ }
+ for(const [key,r] of [['players',[818,175,350,234]],['chat',[818,405,350,219]]]){
+  const e=D.createElement('div');e.className='pw-pc-card';
+  e.setAttribute('aria-hidden','true');px(e,r);stage.prepend(e);
+ }
 }
 
 const show=id=>el(id)&&!el(id).classList.contains('hidden');
@@ -62,15 +70,17 @@ function openSetting(i,button){
  if(button.disabled)return;if(settingMenu?.button===button){closeSetting(true);return}closeSetting();
  const [id,label,k]=keys[i],r=model.buttons['setting'+i],scale=+stage.dataset.scale||1;
  const menu=D.createElement('div');menu.className='pw-setting-menu';menu.id='pw-setting-menu';menu.setAttribute('role','listbox');menu.setAttribute('aria-label',label+' options');
- const width=Math.min(model.w-16,Math.max(r[2],170,170/scale)),height=Math.min(model.h*.56,440/scale);
- const x=kind==='lobby-pc'?Math.min(model.w-width-8,r[0]+r[2]+10):Math.max(8,Math.min(model.w-width-8,r[0]+r[2]-width));
- const y=Math.max(8,Math.min(model.h-height-8,r[1]));
- Object.assign(menu.style,{left:x+'px',top:y+'px',width:width+'px',maxHeight:height+'px',fontSize:Math.max(18,14/scale)+'px'});
- let active;for(const o of el(id).options){const b=D.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(o.value===button.dataset.value));b.textContent=o.value;b.dataset.value=o.value;b.style.minHeight=Math.max(34,37/scale)+'px';
- b.onclick=()=>{if(isHost&&!isMirrorTab&&roomConfirmed){setInput(id,o.value,'change');closeSetting(true);update()}};menu.append(b);if(o.value===button.dataset.value)active=b}
+ const [bx,by,bw,bh]=model.menuBounds||[50,270,404,385];
+ const pad=8,width=Math.min(bw-pad*2,Math.max(r[2],220,160/scale));
+ const height=bh-pad*2;
+ const x=Math.max(bx+pad,Math.min(bx+bw-width-pad,r[0]+r[2]-width));
+ const y=Math.max(by+pad,Math.min(by+bh-height-pad,r[1]));
+ Object.assign(menu.style,{left:x+'px',top:y+'px',width:width+'px',maxHeight:height+'px',fontSize:Math.max(21,15/scale)+'px'});
+ for(const o of el(id).options){const b=D.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(o.value===button.dataset.value));b.textContent=o.value;b.dataset.value=o.value;b.style.minHeight=Math.max(34,40/scale)+'px';
+ b.onclick=()=>{if(isHost&&!isMirrorTab&&roomConfirmed){setInput(id,o.value,'change');closeSetting(true);update()}};menu.append(b)}
  stage.append(menu);settingMenu={button,menu};button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',menu.id);
- menu.addEventListener('keydown',e=>{const opts=[...menu.children],j=opts.indexOf(D.activeElement);let n;if(e.key==='Escape'){e.preventDefault();closeSetting(true);return}if(e.key==='ArrowDown')n=Math.min(opts.length-1,j+1);else if(e.key==='ArrowUp')n=Math.max(0,j-1);else if(e.key==='Home')n=0;else if(e.key==='End')n=opts.length-1;else return;e.preventDefault();opts[n].focus()});
- (active||menu.firstElementChild)?.focus({preventScroll:true});active?.scrollIntoView({block:'nearest'});
+ menu.addEventListener('keydown',e=>{const opts=[...menu.children],j=opts.indexOf(D.activeElement);let n;if(e.key==='Escape'){e.preventDefault();closeSetting(true);return}if(e.key==='ArrowDown')n=Math.min(opts.length-1,j+1);else if(e.key==='ArrowUp')n=Math.max(0,j-1);else if(e.key==='Home')n=0;else if(e.key==='End')n=opts.length-1;else return;e.preventDefault();opts[n].focus({preventScroll:true});opts[n].scrollIntoView({block:'nearest',inline:'nearest'})});
+ menu.scrollTop=0;menu.firstElementChild?.focus({preventScroll:true});
 }
 D.addEventListener('pointerdown',e=>{if(settingMenu&&!settingMenu.menu.contains(e.target)&&!settingMenu.button.contains(e.target))closeSetting()});
 function settings(){for(let i=0;i<5;i++){const [id,label,key]=keys[i],e=area('setting'+i,'pw-value','button',model.buttons['setting'+i]);e.type='button';e.dataset.control='setting'+i;e.style.backgroundImage='url('+A+kind+'-setting'+i+'.png)';e.style.fontSize=Math.min(model.buttons['setting'+i][3]*.48,model.buttons['setting'+i][2]*.19)+'px';e.setAttribute('aria-label',label);e.setAttribute('aria-haspopup','listbox');e.setAttribute('aria-expanded','false');e.dataset.value=String(state?.settings?.[key]??el(id).value);e.textContent=e.dataset.value;e.onclick=()=>openSetting(i,e);e.addEventListener('keydown',ev=>{if(ev.key==='ArrowDown'){ev.preventDefault();openSetting(i,e)}if(ev.key==='Escape')closeSetting(true)})}}
@@ -82,7 +92,7 @@ function fitChatPlaceholder(){
  const factor=+stage.dataset.scale||1;const st=getComputedStyle(i),avail=Math.max(0,i.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)-8);
  const drawingView=kind.startsWith('drawing'),drawer=drawingView&&pwDrawerRole();
  const phrases=drawingView&&!drawer?['Type your guess…','Your guess…','Guess…']:['Type a message…','Message…','Chat…'];
- const min=Math.max(13,11/factor),max=Math.max(min,16);
+ const min=Math.max(kind==='lobby-pc'?20:13,11/factor),max=Math.max(min,kind==='lobby-pc'?23:16);
  const measure=(text,size)=>{placeholderMeasure.font='600 '+size+'px FredokaPW, system-ui, sans-serif';return placeholderMeasure.measureText(text).width};
  let selected=phrases.find(t=>measure(t,min)<=avail)||phrases.at(-1);
  let size=Math.max(10,Math.min(max,i.clientHeight*.49));while(size>10&&measure(selected,size)>avail)size-=.5;
@@ -96,7 +106,7 @@ function playerList(){
  const next=JSON.stringify(ps.map(p=>[p.id,p.name,p.score,p.host,p.avatar,p.mic,p.deafened,p.id===myId,p.connected]));
  if(sig.players===next)return;sig.players=next;
  const box=nodes.players;const oldScroll=box.scrollTop;box.replaceChildren();
- for(const p of ps){const b=D.createElement('button');b.type='button';b.className='pw-player';b.setAttribute('aria-label','View '+p.name);const av=D.createElement('span');av.className='pw-player-avatar';setAvatar(av,p.avatar);const v=D.createElement('span');v.className='pw-player-info';const line=D.createElement('span');line.className='pw-player-name-row';if(p.host){const crown=D.createElement('span');crown.className='pw-host-crown';crown.textContent='👑';crown.setAttribute('aria-label','Host');line.append(crown)}const name=D.createElement('span');name.className='pw-player-name';name.textContent=p.name+(p.id===myId?' (You)':'');line.append(name);v.append(line);if(p.connected===false){const status=D.createElement('small');status.className='pw-player-reconnect';status.textContent='Reconnecting…';v.append(status)}if(kind.startsWith('drawing')){const score=D.createElement('small');score.className='pw-player-score';score.textContent=((p.score||0)+(state?.phase==='drawing'?(state.turnPoints?.[p.id]||0):0))+' pts';v.append(score)}b.append(av,v);b.onclick=()=>{openProfile(p);update()};box.append(b)}
+ for(const p of ps){const b=D.createElement('button');b.type='button';b.className='pw-player';b.setAttribute('aria-label','View '+p.name);const av=D.createElement('span');av.className='pw-player-avatar';setAvatar(av,p.avatar);const v=D.createElement('span');v.className='pw-player-info';const line=D.createElement('span');line.className='pw-player-name-row';if(p.host){const crown=D.createElement('span');crown.className='pw-host-crown';crown.textContent='👑';crown.setAttribute('aria-label','Host');line.append(crown)}const name=D.createElement('span');name.className='pw-player-name';name.textContent=p.name+(p.id===myId?' (You)':'');name.title=name.textContent;line.append(name);v.append(line);if(p.connected===false){const status=D.createElement('small');status.className='pw-player-reconnect';status.textContent='Reconnecting…';v.append(status)}if(kind.startsWith('drawing')){const score=D.createElement('small');score.className='pw-player-score';score.textContent=((p.score||0)+(state?.phase==='drawing'?(state.turnPoints?.[p.id]||0):0))+' pts';v.append(score)}b.append(av,v);b.onclick=()=>{openProfile(p);update()};box.append(b)}
  box.scrollTop=oldScroll;
 }
 function chatList(){if(!nodes.chat)return;const cb=el('chatBox');const messages=[...cb.children].slice(-100).map(x=>x.textContent.trim()).filter(Boolean);const k=JSON.stringify(messages);if(sig.chat===k)return;sig.chat=k;let b=nodes.chat;const pinned=b.scrollHeight-b.scrollTop-b.clientHeight<25;const old=b.scrollTop;b.replaceChildren(...messages.map(x=>{let n=D.createElement('span');n.className='pw-message';n.textContent=x;return n}));b.scrollTop=pinned?b.scrollHeight:old}
@@ -138,7 +148,7 @@ function build(k){closeSetting();current=k;kind=k;stage.dataset.kind=k;stage.dat
  if(board.parentElement===stage||stage.contains(board))el('canvasWrap').prepend(board);
  stage.replaceChildren();model=art[k]||art.profile;
  if(k==='identity')model=art.identity||art.profile;if(k==='connecting')model=art['lobby-phone'];
- let img=D.createElement('img');img.className='pw-plate';img.alt='';img.src=asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png');stage.append(img);
+ let img=D.createElement('img');img.className='pw-plate';img.alt='';img.src=asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png');if(k==='lobby-pc')pcLobbySkin();else stage.append(img);
  if(k.startsWith('home')){artBtn('play','PLAY','playBtn');artBtn('howto','How to Play','howtoBtn');artBtn('record','Your Record','homeRecordBtn');artBtn('options','Options','optionsBtn')}
  else if(k==='play'){artBtn('close','Close','playPanelClose');artBtn('quick','Quick Play','quickMatchBtn');artBtn('friend','Play with Friend','playWithFriendBtn')}
  else if(k==='friend'){artBtn('close','Close','playPanelClose');artBtn('create','Create Invite','createInviteBtn');artBtn('join','Join Friend','joinFriendBtn');slice('back','Back',()=>click('playBackArrow'),'',model.areas.back,A+'join-back.png')}
@@ -153,7 +163,7 @@ function build(k){closeSetting();current=k;kind=k;stage.dataset.kind=k;stage.dat
   slice('close','Cancel',()=>click('identityClose'),'',model.buttons.close,A+'identity-close.png');picture('avatar',avatar);input('name','Your username','nameInput');slice('random','Random avatar',()=>click('avatarRandom'));slice('photo','Photo',()=>el('avatarPhotoInput').click());slice('save','Save username',()=>click('saveUsernameBtn'),'Save',model.buttons.save,A+'lobby-phone-setting0.png');output('title','Username',model.areas.title,true,40);const t=area('status','pw-status','div',model.areas.status);t.textContent='Choose your name and avatar';nodes.name.addEventListener('keydown',e=>{if(e.key==='Enter')click('saveUsernameBtn')})
  }
  else if(k.startsWith('lobby')){
-  header();settings();players();chat();artBtn('invite','Invite friends','copyInviteBtn');artBtn('start','Start Game','startGameBtn');
+  header();settings();players();chat();artBtn('invite','Invite friends','copyInviteBtn');artBtn('start','Start Game','startGameBtn');const status=area('startStatus','pw-start-status','div',model.areas.startStatus||[27,1092,446,28]);status.setAttribute('role','status');
  }
  else if(k==='connecting'){
   // no baked controls on a connecting screen: use a separate clean card
@@ -173,12 +183,12 @@ function build(k){closeSetting();current=k;kind=k;stage.dataset.kind=k;stage.dat
   if(state?.phase==='turnEnd'){const t=area('roundEnd','pw-status','div',kind==='drawing-pc'?[340,160,220,72]:[100,300,306,94]);t.textContent='Round complete! '+(state.lastWord||'')}
  }
  else if(k==='winner'){header();for(let i=1;i<=3;i++){const n=area('top'+i,'pw-podium');let a=D.createElement('div');a.className='pw-avatar';let name=D.createElement('strong');let score=D.createElement('span');n.append(a,name,score);n.face=a;n.nameBox=name;n.scoreBox=score;n.dataset.rank=i}area('rest','pw-rest');slice('again','Play Again',()=>{if(isHost&&state?.phase==='podium')backToLobby()});slice('home','Home',()=>PW_GAME.leave())}
- else if(k==='invite'){artBtn('close','Close Invite','inviteClose');artBtn('copylink','Copy Link','inviteCopyLinkBtn');artBtn('copycode','Copy Code','inviteCopyCodeBtn');output('code',el('inviteRoomCode').textContent,null,false,86);const root=area('link','pw-form');const i=D.createElement('input');i.readOnly=true;i.className='pw-input';i.value=el('inviteModalLink').value;i.setAttribute('aria-label','Room invite link');i.style.fontSize='22px';i.onfocus=()=>i.select();root.append(i);nodes.link=i}
+ else if(k==='invite'){artBtn('close','Close Invite','inviteClose');slice('copylink','Copy Link',()=>click('inviteCopyLinkBtn'),'Copy Link',model.buttons.copylink,A+'lobby-phone-setting1.png');slice('copycode','Copy Code',()=>click('inviteCopyCodeBtn'),'Copy Code',model.buttons.copycode,A+'lobby-phone-setting0.png');output('code',el('inviteRoomCode').textContent,null,false,86);const root=area('link','pw-form');const i=D.createElement('textarea');i.readOnly=true;i.rows=2;i.wrap='soft';i.className='pw-input pw-invite-url';i.value=el('inviteModalLink').value;i.setAttribute('aria-label','Room invite link');root.append(i);nodes.link=i}
  else if(k==='profile'){artBtn('close','Close','profileClose');artBtn('close2','Close','profileClose');artBtn('kick','Kick player','profileKick');picture('avatar',profilePlayer?.avatar||avatar);output('name',profilePlayer?.name||'',null,false,48);for(const a of ['games','wins','likes','dislikes'])output(a,'0',null,true,46)}
  backdropKey='';fit();
 }
 function sync(){if(kind.startsWith('lobby')){for(let i=0;i<5;i++){const x=nodes['setting'+i],[id,,k]=keys[i];if(x){x.dataset.value=String(state?.settings?.[k]??el(id).value);x.textContent=x.dataset.value;x.disabled=!isHost||isMirrorTab||!roomConfirmed;if(x.disabled&&settingMenu?.button===x)closeSetting()}}
- const count=(state?.players||[]).filter(p=>p.connected!==false).length;nodes.start.disabled=!isHost||isMirrorTab||!roomConfirmed||count<2;let status=nodes.start.querySelector('.pw-start-status');if(!status){status=D.createElement('span');status.className='pw-start-status';nodes.start.append(status)}status.textContent=count<2?'Need 2+ players':!isHost?'Waiting for host':'';nodes.start.setAttribute('aria-label',!isHost?'Waiting for host':count<2?'Need 2+ players':!roomConfirmed?'Connecting to room':'Start Game');}
+ const count=(state?.players||[]).filter(p=>p.connected!==false).length;nodes.start.disabled=!isHost||isMirrorTab||!roomConfirmed||count<2;const status=nodes.startStatus;const statusText=!roomConfirmed?'Connecting to room':count<2?'Need 2+ players':!isHost?'Waiting for host':'';if(status.textContent!==statusText)status.textContent=statusText;nodes.start.setAttribute('aria-label',statusText||'Start Game');}
  if(nodes.players)playerList();if(nodes.chat)chatList();
  if(nodes.mic)nodes.mic.setAttribute('aria-pressed',String(!!micOn));if(nodes.deafen)nodes.deafen.setAttribute('aria-pressed',String(!!deafened));
  if(kind.startsWith('choose')&&nodes.word0){const words=Array.isArray(state?.choices)?state.choices:[];for(let i=0;i<3;i++){let b=nodes['word'+i];b.caption.textContent=words[i]||'…';b.disabled=!words[i];b.setAttribute('aria-label',words[i]||'Waiting for word');b.caption.style.fontSize=Math.min(kind==='choose-pc'?25:38,(model.buttons['word'+i][2]*1.62)/Math.max(8,words[i]?.length||8))+'px'}nodes.refresh.disabled=!!state.wordRefreshUsed}
@@ -199,7 +209,7 @@ function sync(){if(kind.startsWith('lobby')){for(let i=0;i<5;i++){const x=nodes[
  }
  if(kind==='record')for(const [a,id]of [['games','recGames'],['wins','recWins'],['likes','recLikes'],['dislikes','recDislikes']])nodes[a].textContent=el(id).textContent;
  if(kind==='options'||kind==='identity')setAvatar(nodes.avatar,avatar);
- if(kind==='invite'){nodes.code.textContent=el('inviteRoomCode').textContent;nodes.link.value=el('inviteModalLink').value;for(const [k,id]of [['copylink','inviteCopyLinkBtn'],['copycode','inviteCopyCodeBtn']]){let b=nodes[k];if(el(id).textContent.includes('Copied!')){b.setAttribute('aria-label','Copied!');b.dataset.copied='true'}else{b.setAttribute('aria-label',k==='copylink'?'Copy Link':'Copy Code');delete b.dataset.copied}}}
+ if(kind==='invite'){nodes.code.textContent=el('inviteRoomCode').textContent;if(nodes.link.value!==el('inviteModalLink').value)nodes.link.value=el('inviteModalLink').value;for(const [k,id]of [['copylink','inviteCopyLinkBtn'],['copycode','inviteCopyCodeBtn']]){let b=nodes[k];if(el(id).textContent.includes('Copied!')){b.setAttribute('aria-label','Copied!');b.caption.textContent='Copied!';b.dataset.copied='true'}else{const label=k==='copylink'?'Copy Link':'Copy Code';b.setAttribute('aria-label',label);b.caption.textContent=label;delete b.dataset.copied}}}
  if(kind==='profile'&&profilePlayer){const p=profilePlayer,r=p.id===myId?myRecord():p;nodes.name.textContent=p.name;for(const a of ['games','wins','likes','dislikes'])nodes[a].textContent=r[a]??'—';nodes.kick.disabled=!isHost||p.host||p.id===myId}
  if(kind==='winner'){
   const raw=state?.podiumSnapshot||state?.players||[],seen=new Set(),sorted=raw.filter(p=>{let k=p.friendCode||p.id;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));

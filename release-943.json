@@ -4,8 +4,8 @@
     "index.html": "98d0cde1cbe08113a1ddec9a81e6c4fa98e2a27e2a926579eda8b381c0091a1c",
     "version.json": "524c8ada6c3590cbc328eb3662daadb945ccda9590982b164e810a9b93a0bc8a",
     "app-943.js": "bbeb03e614df61feb0609be1296ab352c57174b6a0e1c3c1d9feae2a8c029694",
-    "pw-ui-943.js": "0366e8bf48eb2546f8dfbff21b13556dba6edfbf7fd5b689219494b85659fe28",
-    "pw-clean-943.css": "b9922f8fd196027cfc9cf6a1fe8a0a9f256354dd1fc707c6933f0838098de281",
+    "pw-ui-943.js": "f763050ad7913c9744a905830d1879c555451763dc68ae5579d52826f6031d96",
+    "pw-clean-943.css": "5687ae117265aa067f72c9e00a83caca82fc306c63330a7da46ed21c52d72f13",
     "pw-network-config.js": "b63dc4d8243bc4ccd82d7693604b8135df5408d80394d3c47791e1f066cf304a",
     "vendor/peerjs.min.js": "ad5d8870d1e389914f9cba8d35be313c4327c69ee0a221e482e9bf7621136fe5",
     "vendor/mqtt.min.js": "b088a7f9045df4e478dbc378f41125066e43d9c602755ee4c5cda0f3e9380ba0",
@@ -21,6 +21,6 @@
     "assets/pw943/drawing-hint-skin.png": "c872208ecb36f0d2686ad1eba087331bef2bc9b74d448c928ca37a56ce3ec58e",
     "assets/pw943/drawing-pc-plate.png": "c5853d88f9c34dd66a0ae62d22f79eea9f71e43df5033d553d5afd1e8321c23a",
     "assets/pw943/drawing-timer-skin.png": "9607994cf7a8e600bf8eb1e1d672d0c55efb6860eff87abf0b2b28454120898b",
-    "assets/pw943/manifest-943.js": "904d0c9c3cb8ebd71bbe8c102e355a57264a38537b90b8bba12579ef50a23ca1"
+    "assets/pw943/manifest-943.js": "b28b28a5284f37d02963bb721a1dfd45f1b76927c1869dbb143c90049060ed35"
   }
 }
