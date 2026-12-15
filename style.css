@@ -16614,3 +16614,54 @@ html body.in-lobby #screen-game #guessInput::placeholder{color:#9a8a7a!important
 @media (max-aspect-ratio:3/4){
  html body.in-lobby #screen-game #guessInput{left:55%!important;top:75.3%!important;width:27%!important;height:4.6%!important;padding:0 .8em!important}
 }
+/* BUILD880 drawing screenshot fix: wooden Cancel/extra overlay hatao,
+   mic/deafen gol sahi icon, background poora, tools saaf.
+   Root cause: joiningPanel lobby-panel display:contents tha, uske
+   h2/p/Cancel bacche photo par overlay ban rahe the. */
+html body.in-game-screen #screen-game #joiningPanel,
+html body.in-game-screen #screen-game #copyRoomLinkBtn{display:none!important}
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)) .hint-box,
+html body.in-game-screen:not(.in-lobby) #screen-game:has(#joiningPanel:not(.hidden)) .timer-box{display:none!important}
+/* background poora: side blue nahi, photo hi cover me peeche bhi */
+html body.in-game-screen{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+html body.in-game-screen.in-lobby{background-image:url(assets/photo878-lobby-pc.webp)!important}
+html body.in-game-screen:not(.in-lobby){background-image:url(assets/photo877-drawing-pc.webp)!important}
+/* mic/deafen: oval nahi, gol, icon bada saaf */
+html body.in-game-screen:not(.in-lobby) .topnav #micBtn,
+html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{
+ width:calc(min(56.25vw,100dvh)*.085)!important;height:calc(min(56.25vw,100dvh)*.085)!important;
+ aspect-ratio:1!important;border-radius:50%!important;padding:0!important;margin:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:linear-gradient(180deg,#fb5e96,#e11d63)!important;border:3px solid #fff!important;
+ box-shadow:0 3px 0 rgba(0,0,0,.2)!important;color:#fff!important}
+html body.in-game-screen:not(.in-lobby) .topnav #micBtn{left:calc(50% - min(50vw,88.89dvh) + min(100vw,177.78dvh)*.68)!important;top:calc(50dvh - min(28.125vw,50dvh) + min(56.25vw,100dvh)*.035)!important}
+html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{left:calc(50% - min(50vw,88.89dvh) + min(100vw,177.78dvh)*.735)!important;top:calc(50dvh - min(28.125vw,50dvh) + min(56.25vw,100dvh)*.035)!important}
+html body.in-game-screen .topnav #micBtn svg,html body.in-game-screen .topnav #deafenBtn svg{width:58%!important;height:58%!important;display:block!important}
+/* tools saaf: cream pill, dark text, swatch gol, scrollbar nahi */
+html body.in-game-screen:not(.in-lobby) #screen-game #toolbar{overflow:hidden!important}
+html body.in-game-screen:not(.in-lobby) #screen-game #palette,
+html body.in-game-screen:not(.in-lobby) #screen-game .tools-row{overflow:hidden!important;scrollbar-width:none!important}
+html body.in-game-screen:not(.in-lobby) #screen-game #palette .swatch{
+ flex:1 1 0!important;min-width:0!important;aspect-ratio:1!important;height:auto!important;
+ border-radius:50%!important;border:2px solid rgba(90,50,20,.35)!important;box-shadow:none!important;padding:0!important}
+html body.in-game-screen:not(.in-lobby) #screen-game #palette .swatch.sel{border-color:#2b1d3d!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #e11d63!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .tool-btn{
+ flex:1 1 0!important;min-width:0!important;background:#fff6e3!important;background-image:none!important;
+ border:2px solid rgba(150,100,50,.35)!important;border-radius:999px!important;color:#2b1d3d!important;
+ font-weight:900!important;font-size:clamp(11px,1.25vw,19px)!important;padding:.45em .2em!important;
+ box-shadow:0 2px 0 rgba(150,100,50,.3)!important;opacity:1!important;white-space:nowrap!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .tool-btn.active{background:linear-gradient(180deg,#a855f7,#7c3aed)!important;color:#fff!important;border-color:#fff!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .tool-btn:disabled{opacity:.45!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .brush-row{justify-content:center!important;color:#2b1d3d!important;font-weight:900!important}
+html body.in-game-screen:not(.in-lobby) #screen-game .tool-label{color:#2b1d3d!important;font-size:clamp(11px,1.2vw,18px)!important}
+html body.in-game-screen:not(.in-lobby) #screen-game #currentColour{border:2px solid rgba(90,50,20,.4)!important;border-radius:50%!important}
+@media (max-aspect-ratio:3/4){
+ html body.in-game-screen.in-lobby{background-image:url(assets/photo877-lobby-phone.webp)!important}
+ html body.in-game-screen:not(.in-lobby){background-image:url(assets/photo877-drawing-phone.webp)!important}
+ html body.in-game-screen:not(.in-lobby) .topnav #micBtn,
+ html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{
+  width:calc(min(177.78vw,100dvh)*.05)!important;height:calc(min(177.78vw,100dvh)*.05)!important;
+  background:linear-gradient(180deg,#fb5e96,#e11d63)!important;border:3px solid #fff!important;color:#fff!important}
+ html body.in-game-screen:not(.in-lobby) .topnav #micBtn{left:calc(50% - min(50vw,28.125dvh) + min(100vw,56.25dvh)*.585)!important;top:calc(50dvh - min(88.89vw,50dvh) + min(177.78vw,100dvh)*.025)!important}
+ html body.in-game-screen:not(.in-lobby) .topnav #deafenBtn{left:calc(50% - min(50vw,28.125dvh) + min(100vw,56.25dvh)*.66)!important;top:calc(50dvh - min(88.89vw,50dvh) + min(177.78vw,100dvh)*.025)!important}
+}
