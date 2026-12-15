@@ -2140,7 +2140,7 @@ function showPlayView(view){
   playView=view;
   /* BUILD866 approved PaintWorld Play: main=Quick/Friend PNG,
      friend/join=Create/Join PNG, purana Play PNG hataya */
-  {const _im=$('playPanelImg');if(_im)_im.src=view==='main'?'assets/design3-play-866.png':'assets/design3-play-friend-866.png'}
+  {const _im=$('playPanelImg');if(_im)_im.src=view==='main'?'assets/design3-play-866.png':view==='friend'?'assets/design3-play-friend-866.png':'assets/design3-join-867.png';$('playPanel').dataset.view=view}
   $('playMainView').classList.toggle('hidden',view!=='main');
   $('friendPlayView').classList.toggle('hidden',view!=='friend');
   $('joinFriendView').classList.toggle('hidden',view!=='join');
@@ -2168,6 +2168,7 @@ $('playBackArrow').onclick=()=>{cancelJoinCheck(); /* BUILD 405 */
   else closePlayPanel();
 };
 $('playWithFriendBtn').onclick=()=>showPlayView('friend');
+['assets/design3-play-866.png','assets/design3-play-friend-866.png','assets/design3-join-867.png'].forEach(u=>{const i=new Image();i.src=u}); /* BUILD867 friend/join PNG preload, click par khaali/purana nahi dikhega */
 $('joinFriendBtn').onclick=()=>{joinDirect=false;showPlayView('join')};
 $('createInviteBtn').onclick=()=>{
   requireIdentity(()=>{closePlayPanel();createRoom(null,{public:false});
