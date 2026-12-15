@@ -16669,3 +16669,53 @@ html body.in-game-screen.in-lobby #screen-game #playersList .p-avatar{
 html body.in-game-screen.in-lobby #screen-game #playersList .p-name{font-size:calc(var(--stageW)*.043)!important}
 html body.in-game-screen.in-lobby #screen-game #playersList .p-score{font-size:calc(var(--stageW)*.029)!important}
 html body.in-game-screen.in-lobby #screen-game #chatBox .msg{font-size:calc(var(--stageW)*.034)!important}
+
+/* BUILD913 Mohit: CHAT TOP + LABELS HIDDEN + HINTS OVERFLOW FIX.
+   Photo vs live: labels LEFT, values RIGHT — photo ke exact slots.
+   Settings rows photo par y .263-.566 (7 rows, pill height .030);
+   BUILD912 container .256-.582 tha isliye Hints slot se neeche
+   overflow karta tha aur pehli row upar chadhti thi. Chat/players
+   header drip y .669 tak hai; boxes .668 se shuru hoke label dhak
+   rahe the aur input .758 par Invite splash par chadha tha.
+   Ab: settings exact .263+.303, chat/players header ke neeche
+   .672 se, input photo slot .728-.760. Design/photo same. */
+html body.in-game-screen.in-lobby #screen-game #hostSettings{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.263)!important;
+ height:calc(var(--stageH)*.303)!important;overflow:visible!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label,
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(2),
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(6){
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex:0 0 9.9%!important;height:9.9%!important;min-height:0!important;
+ width:100%!important;margin:0!important;padding:0!important;overflow:visible!important;
+ visibility:visible!important;opacity:1!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .set-label{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ width:44%!important;height:100%!important;flex:0 0 44%!important;
+ padding:0 6%!important;box-sizing:border-box!important;white-space:nowrap!important;
+ background:linear-gradient(180deg,#fff8ea,#f6e7cd)!important;
+ border:1px solid rgba(210,180,140,.5)!important;border-radius:999px!important;
+ color:#3a2a4a!important;text-shadow:none!important;
+ font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+ font-size:calc(var(--stageW)*.04)!important;line-height:1!important;
+ visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select{
+ width:38%!important;height:100%!important;flex:0 0 38%!important;margin-left:auto!important;
+ display:block!important;position:relative!important;visibility:visible!important;opacity:1!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ width:100%!important;height:100%!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;font-size:calc(var(--stageW)*.044)!important;line-height:1!important;
+ white-space:nowrap!important;visibility:visible!important;opacity:1!important}
+html body.in-game-screen.in-lobby #screen-game #playersList{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.672)!important;
+ height:calc(var(--stageH)*.15)!important;overflow-y:auto!important;overflow-x:hidden!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.672)!important;
+ height:calc(var(--stageH)*.052)!important;overflow-y:auto!important;overflow-x:hidden!important;
+ box-sizing:border-box!important}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg{
+ max-width:100%!important;box-sizing:border-box!important;overflow-wrap:break-word!important}
+html body.in-game-screen.in-lobby #guessForm,
+html body.in-game-screen.in-lobby>#guessForm{
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.728)!important;
+ height:calc(var(--stageH)*.032)!important}
