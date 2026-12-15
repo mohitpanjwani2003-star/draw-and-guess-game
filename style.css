@@ -16837,3 +16837,25 @@ html body.in-game-screen.in-lobby>#guessForm button[type="submit"]{
  max-height:calc(var(--stageW)*.07)!important;aspect-ratio:1!important;
  align-self:center!important;border-radius:50%!important;padding:0!important;margin:0!important;
  visibility:visible!important;opacity:1!important}
+
+/* BUILD916 Mohit: LANGUAGE + WORD COUNT REMOVE, DESIGN SAME.
+   Photo/design bilkul same (lobby-photo-912, baked rows pehle se
+   blank). Language (row 2) aur Word Count (row 6) UI se gayab —
+   logic untouched: language English default, word choices auto 3.
+   Bachi 5 rows (Players/Draw Time/Rounds/Game Mode/Hints) wahi
+   photo panel me barabar phaili, label LEFT cream pill, value
+   RIGHT splash pill centre, rang photo order me hi. */
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(2),
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(6){
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(2) *,
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:nth-child(6) *{
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings{
+ justify-content:space-between!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label{
+ flex:0 0 13.5%!important;height:13.5%!important;min-height:0!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .set-label{
+ font-size:calc(var(--stageW)*.042)!important}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
+ font-size:calc(var(--stageW)*.046)!important}
