@@ -6059,7 +6059,7 @@ function renderState(s){
   $('copyRoomLinkBtn').classList.toggle('hidden',inLobby||!roomConfirmed); /* BUILD 240 duplicate Copy link */
   $('canvasWrap').classList.toggle('hidden',s.phase==='lobby');
   $('toolbar').classList.toggle('hidden',!(!isMirrorTab&&s.phase==='drawing'&&s.drawerId===myId));
-  {const _gi=$('guessInput');if(_gi)_gi.placeholder=s.phase==='lobby'?'Message…':((s.phase==='drawing'&&s.drawerId===myId&&!isMirrorTab)?'You are drawing…':'Type your guess…');_gi.setAttribute('aria-label',_gi.placeholder.replace('…','')) /* BUILD795 lobby chat aria guess nahi */} /* BUILD 447 drawer ko guess ka jhootha invite nahi; 6789 ke liye input khula */
+  {const _gi=$('guessInput');if(_gi)_gi.placeholder=s.phase==='lobby'?'Type a message…':((s.phase==='drawing'&&s.drawerId===myId&&!isMirrorTab)?'You are drawing…':'Type your guess…');_gi.setAttribute('aria-label',_gi.placeholder.replace('…','')) /* BUILD795 lobby chat aria guess nahi */} /* BUILD 447 drawer ko guess ka jhootha invite nahi; 6789 ke liye input khula */
   document.querySelector('.rate-box').style.display=(!isMirrorTab&&s.phase==='drawing'&&s.drawerId!==myId)?'':'none'; /* BUILD481 mirror false-success rate */
   {const _tk2=s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0);if((s.phase==='choosing'||s.phase==='drawing')&&s.drawerId===myId&&renderState._toolKey!==_tk2){renderState._toolKey=_tk2;if(typeof tool!=='undefined'&&tool!=='brush'){tool='brush';document.querySelectorAll('[data-tool]').forEach(x=>{const _on=x.dataset.tool==='brush';x.classList.toggle('active',_on);x.setAttribute('aria-pressed',String(_on))})}}} /* BUILD 338 pichhle turn ka fill/eraser naye turn ki pehli tap flood na kare */
   if(renderState._rateKey!==s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0)){renderState._rateKey=s.phase+'|'+s.drawerId+'|'+(s.turnSeq||0);ratedThisTurn=null;paintRateBtns()} /* BUILD 338 disconnect me turn miss + wahi drawer dobara = purana like atka rehta tha */
@@ -6073,7 +6073,7 @@ function renderState(s){
     const dis=!isHost;
     ['setMaxPlayers','setLanguage','setDrawTime','setRounds','setGameMode','setWordCount','setHints','setCustomWords','setCustomOnly']
       .forEach(id=>$(id).disabled=dis);
-    $('startGameBtn').disabled=(!isHost&&!isMirrorTab)||!roomConfirmed||s.players.filter(p=>p.connected!==false).length<2; /* BUILD648 mirror visible tab Start dabaye to host reclaim, other-tab dead-end nahi */ /* BUILD624 solo lobby me Start bright/enabled dikhta tha, click par sirf toast — disabled state text 'Need 2+ players' se match kare */
+    $('startGameBtn').disabled=(!isHost&&!isMirrorTab)||!roomConfirmed; /* BUILD910 solo host Start tap par toast feedback, photo button dead na lage */ /* BUILD648 mirror visible tab Start dabaye to host reclaim, other-tab dead-end nahi */ /* BUILD624 solo lobby me Start bright/enabled dikhta tha, click par sirf toast — disabled state text 'Need 2+ players' se match kare */
     /* BUILD 250: mirror tab (host ki dusri tab) par crown/(You) dikhta hai
        lekin button 'Waiting for host…' bolta tha — host khud user hai,
        controls pehli tab me hain, wahi sach batao. */
