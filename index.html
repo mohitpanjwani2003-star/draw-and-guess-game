@@ -27,7 +27,25 @@
 
 
 <script>
-window.BUILD_VERSION='20261215-942';
+window.BUILD_VERSION='20261215-943';
+(function(){
+ const b=window.BUILD_VERSION,u=new URL(location.href);
+ if(!u.searchParams.get('room')||!u.searchParams.get('v')||u.searchParams.get('v')===b){u.searchParams.set('v',b);history.replaceState(null,'',u);}
+ window.pw943Block=function(reason){
+  const old=document.getElementById('pw-release-block');if(old)return;
+  const box=document.createElement('section');box.id='pw-release-block';box.setAttribute('role','alert');
+  const title=document.createElement('strong');title.textContent='BUILD943 — update required';
+  const msg=document.createElement('div');msg.textContent=reason;
+  const retry=document.createElement('button');retry.textContent='Reload latest build';retry.onclick=()=>{const next=new URL(location.href);next.searchParams.set('v',b);next.searchParams.set('_u',Date.now());if(next.searchParams.get('room')&&u.searchParams.get('v')&&u.searchParams.get('v')!==b)next.searchParams.delete('room');location.replace(next)};
+  box.append(title,msg,retry);document.body.append(box);
+ };
+ window.pw943Ready=function(){
+  const css=getComputedStyle(document.documentElement).getPropertyValue('--pw-css-build').trim();
+  const ok=[window.PW_ENGINE_BUILD,window.PW_MANIFEST_BUILD,window.PW_UI_BUILD,css].every(x=>x===b);
+  if(!ok)window.pw943Block('The loaded game, artwork or stylesheet is from another build. Do not start a room. Reload the verified preview.');
+  return ok;
+ };
+})();
 (function(){
   /* BUILD894 auto-refresh cache pakka: purana build kabhi atka na rahe.
      - Fresh load (pehle 10s) par naya build mile to turant reload, room
@@ -67,7 +85,7 @@ window.BUILD_VERSION='20261215-942';
           if(tries>=3)return;
           sessionStorage.setItem(key,d.version+':'+(tries+1));
         }catch(e){}
-        try{if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
+
         var u=new URL(location.href);
         u.searchParams.set('v',d.version);
         u.searchParams.set('_u',Date.now());
@@ -81,10 +99,10 @@ window.BUILD_VERSION='20261215-942';
   window.addEventListener('focus',function(){check()});
 })();
 </script>
-<script src="pw-network-config.js?v=20261215-942"></script>
+<script src="pw-network-config.js?v=20261215-943"></script>
 <script src="vendor/peerjs.min.js" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
 <script src="vendor/mqtt.min.js" onerror="window.__mqttHeadFailed=true"></script>
-<link rel="stylesheet" href="pw-clean-942.css?v=20261215-942">
+<link rel="stylesheet" href="pw-clean-943.css?v=20261215-943">
 </head>
 <body class="on-home">
 <div id="pw-engine" inert aria-hidden="true">
@@ -411,9 +429,11 @@ window.BUILD_VERSION='20261215-942';
 </div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="app-942.js?v=20261215-942"></script>
-<script src="assets/pw942/manifest-942.js"></script>
-<script src="pw-ui-942.js?v=20261215-942"></script>
+<script src="assets/pw943/manifest-943.js?v=20261215-943"></script>
+<script>if(new URL(location.href).searchParams.get("room")&&new URL(location.href).searchParams.get("v")!=="20261215-943"){const u=new URL(location.href);u.searchParams.delete("room");u.searchParams.set("v","20261215-943");history.replaceState(null,"",u);window.pw943OldInvite=true;}</script>
+<script src="app-943.js?v=20261215-943"></script>
+<script src="pw-ui-943.js?v=20261215-943"></script>
+<script>if(window.PW_UI_BUILD!=="20261215-943")window.pw943Block("BUILD943 interface was not loaded. Reload the verified preview.");else if(window.pw943OldInvite)window.pw943Block("This room link belongs to an older build. Ask the host for a fresh BUILD943 invite.");</script>
 <script>/* BUILD811 Screenfull soch: fullscreen toggle, game logic untouched */
 /* BUILD812 asli 3D photo par halka parallax, PC hover only */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){addEventListener('pointermove',function(e){
