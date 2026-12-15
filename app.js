@@ -5977,7 +5977,7 @@ function renderState(s){
   // host must include hint display for guessers who cannot see word
   $('timerText').textContent=fmtTimer(s.phase==='lobby'?0:s.timeLeft);
   $('roundText').textContent=s.phase==='lobby'?'Waiting':('Round '+s.round+' of '+s.settings.rounds);
-  document.body.classList.toggle('in-lobby',s.phase==='lobby');
+  document.body.classList.toggle('in-lobby',s.phase==='lobby');{const _gi=$('guessInput');if(_gi)_gi.placeholder=s.phase==='lobby'?'Type a message...':'Guess...'} /* BUILD932 placeholder phase */
   document.body.classList.toggle('in-podium',s.phase==='podium');document.body.classList.toggle('in-choosing',s.phase==='choosing');document.body.classList.toggle('in-drawing',s.phase==='drawing');document.body.classList.toggle('in-turnend',s.phase==='turnEnd'); /* BUILD928 photo stage: choose/drawing/winner */
   if(s.creatorCode&&normalizeShortCode(s.creatorCode)===normalizeShortCode(friendCode)&&roomCode&&renderState._ownSavedFor!==roomCode){try{const _o=store.get('ownRooms',[]);const _arr=Array.isArray(_o)?_o:[];if(_arr.includes(roomCode))renderState._ownSavedFor=roomCode;else{_arr.push(roomCode);const _derived=roomCodeForUid(friendCode);const _others=_arr.filter(c=>c!==_derived);const _next=(_arr.includes(_derived)?[_derived]:[]).concat(_others.slice(-11));if(store.set('ownRooms',_next))renderState._ownSavedFor=roomCode}}catch(e){}} /* BUILD526 creator room recovery; BUILD534 derived room evict nahi, save fail par retry */
   $('roomCodeText').textContent='Room '+roomCode;
@@ -6031,7 +6031,7 @@ function renderState(s){
     li.dataset.player=p.id;
     li.innerHTML=`<span class="p-rank">#${rankOf[p.id]}${_delta>0?'<span class="rank-move up">▲</span>':_delta<0?'<span class="rank-move down">▼</span>':''}</span>
       <span class="p-avatar">${avatarSVG(p.avatar,0,false,p.id)}</span>
-      <span class="p-info"><span class="p-name" title="${esc(p.name)}"><span class="p-name-text">${esc(p.name)}</span>${_isMe?'<span class="you-tag">(You)</span>':''}${p.host?'<span class="host-crown" title="Host" aria-label="Host">👑</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' <span class="p-likes">· 👍'+(p.likes||0)+' 👎'+(p.dislikes||0)+'</span>':''}</span></span>
+      <span class="p-info"><span class="p-name" title="${esc(p.name)}"><span class="p-name-text">${esc(p.name)}</span>${_isMe?'<span class="you-tag">You</span>':''}${p.host?'<span class="host-crown" title="Host" aria-label="Host">👑</span>':''}</span><span class="p-score">${effScore(p)} pts${(p.likes||p.dislikes)?' <span class="p-likes">· 👍'+(p.likes||0)+' 👎'+(p.dislikes||0)+'</span>':''}</span></span>
       <span class="p-badges">${s.drawerId===p.id?'✏️':''}${p.mic?MIC_SVG_ON_SMALL:''}${p.deafened?'<span class="mic-badge" title="Deafened">'+HEADPHONE_SVG_OFF+'</span>':''}${p.connected===false?'🔌':''}${s.guessed.includes(p.id)?'✅':''}</span>`;
     li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label','View '+p.name); /* BUILD 287: keyboard se profile/mute/kick */
     li.onclick=()=>{try{const _f=560+i*37; /* BUILD 416 har row pakka alag note (hash collision) */ /* BUILD 313 rank-based: tied players ek sound, rank badle to sound badle */beep(_f,.07,'sine',0,.45);beep(_f*1.33,.09,'sine',.06,.4)}catch(e){}openProfile(p)}; /* BUILD 309 har player row alag */ /* BUILD 277: player-row click sound */

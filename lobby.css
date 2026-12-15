@@ -1,16 +1,16 @@
-/* BUILD931 Mohit: "bana ker deka" — pilot v2 clean master lobby live.
+/* BUILD932 lobby defects fix (931 same-to-same, surgical). BUILD931 Mohit: "bana ker deka" — pilot v2 clean master lobby live.
    Old BUILD929 master DELETE, overlay layer nahi. Ek aspect-locked stage
    (1008x2240, ratio .45, stretch zero), har real button/name/chat
    coordinate-map.json wali exact jagah par. Sirf 5 settings. */
 html body.in-game-screen.in-lobby{
  --stageW:min(100vw,50.15dvh);--stageH:min(199.4vw,100dvh);
- background:#79c7f2 url("assets/bg-islands-wide.webp") center/cover no-repeat}
+ background:linear-gradient(180deg,#6ec1f0,#a8dcf7)!important}
 html body.in-game-screen.in-lobby .bg,
 html body.in-game-screen.in-lobby .doodle-field{display:none}
 html body.in-game-screen.in-lobby #screen-game{
  display:block!important;position:fixed!important;inset:0!important;margin:auto!important;
  width:var(--stageW)!important;height:var(--stageH)!important;padding:0!important;
- background:url("assets/lobby-master-931.webp") center/100% 100% no-repeat!important;
+ background:url("assets/lobby-master-932.webp") center/100% 100% no-repeat!important;
  border:0!important;box-shadow:none!important;overflow:hidden!important;z-index:1}
 html body.in-game-screen.in-lobby #screen-game>*{display:none}
 html body.in-game-screen.in-lobby #screen-game>.game-grid{display:contents}
@@ -37,14 +37,15 @@ html body.in-game-screen.in-lobby .topnav .nav-actions{display:contents}
 html body.in-game-screen.in-lobby .topnav #backBtn,
 html body.in-game-screen.in-lobby .topnav #micBtn,
 html body.in-game-screen.in-lobby .topnav #deafenBtn{
- position:fixed!important;top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.058)!important;
- width:calc(var(--stageW)*.115)!important;height:calc(var(--stageW)*.115)!important;
+ position:fixed!important;top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.060)!important;
+ width:calc(var(--stageW)*.095)!important;height:calc(var(--stageH)*.050)!important;
+ min-width:0!important;min-height:0!important;
  opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
  color:transparent!important;pointer-events:auto!important;cursor:pointer!important;z-index:121!important;
  padding:0!important;margin:0!important;touch-action:manipulation}
-html body.in-game-screen.in-lobby .topnav #backBtn{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.085)}
-html body.in-game-screen.in-lobby .topnav #micBtn{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.725)}
-html body.in-game-screen.in-lobby .topnav #deafenBtn{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.825)}
+html body.in-game-screen.in-lobby .topnav #backBtn{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.090)}
+html body.in-game-screen.in-lobby .topnav #micBtn{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.716)}
+html body.in-game-screen.in-lobby .topnav #deafenBtn{left:calc((100vw - var(--stageW))/2 + var(--stageW)*.814)}
 /* settings: label photo me baked, value plate par real text.
    Label+value dono tap = dropdown. Rows pilot coordinate map se. */
 html body.in-game-screen.in-lobby #screen-game #lobbyPanel{display:contents}
@@ -53,13 +54,13 @@ html body.in-game-screen.in-lobby #screen-game .lobby-share-row,
 html body.in-game-screen.in-lobby #screen-game .lobby-mode-note{display:none}
 html body.in-game-screen.in-lobby #screen-game #hostSettings{display:contents}
 html body.in-game-screen.in-lobby #screen-game #hostSettings>label{
- position:absolute!important;left:14.7%!important;width:70.6%!important;height:4.2%!important;margin:0!important;padding:0!important;
+ position:absolute!important;left:14.7%!important;width:70.6%!important;height:4.0%!important;margin:0!important;padding:0!important;
  display:flex!important;align-items:center!important;background:none!important;border:0!important;box-shadow:none!important;z-index:6;cursor:pointer}
-html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setMaxPlayers){top:27.3%}
-html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setDrawTime){top:32.4%}
-html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setRounds){top:37.9%}
-html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setGameMode){top:43.1%}
-html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setHints){top:48.9%}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setMaxPlayers){top:27.2%}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setDrawTime){top:32.1%}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setRounds){top:37.4%}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setGameMode){top:42.7%}
+html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setHints){top:48.4%}
 html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setLanguage),
 html body.in-game-screen.in-lobby #screen-game #hostSettings>label:has(#setWordCount),
 html body.in-game-screen.in-lobby #screen-game #hostSettings .custom-words{display:none}
@@ -68,28 +69,47 @@ html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select{
  margin-left:auto!important;width:38.7%!important;height:100%!important;position:relative}
 html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn{
  width:100%!important;height:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;
- color:#fff!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:600!important;
+ color:#fff!important;font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;
+ min-height:0!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
  font-size:calc(var(--stageW)*.042)!important;text-align:center!important;cursor:pointer!important;
  text-shadow:0 2px 0 rgba(0,0,0,.18)!important;padding:0}
 html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::before,
 html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn::after{display:none}
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn:disabled,
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn[disabled],
+html body.in-game-screen.in-lobby #screen-game #hostSettings .glass-select-btn.disabled{
+ opacity:1!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
 html body.in-game-screen.in-lobby #screen-game #hostSettings select{display:none}
 /* players: photo rows y66.7-82.4, real avatar baked circle par, naam real */
 html body.in-game-screen.in-lobby #screen-game #playersList{
- position:absolute!important;left:10.8%!important;top:59.8%!important;width:36.3%!important;height:19.8%!important;
+ position:absolute!important;left:10.8%!important;top:62.7%!important;width:36.3%!important;height:18.1%!important;
  margin:0!important;padding:0!important;list-style:none!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:6}
 html body.in-game-screen.in-lobby #screen-game #playersList .player-row{
  display:flex!important;align-items:center!important;gap:3%!important;background:none!important;border:0!important;box-shadow:none!important;
- height:47%!important;padding:0 4%!important;margin:0!important;color:#1e1e3c!important;cursor:pointer}
+ height:45.9%!important;padding:0 4%!important;margin:0!important;color:#1e1e3c!important;cursor:pointer}
 html body.in-game-screen.in-lobby #screen-game #playersList .p-avatar{
- width:calc(var(--stageW)*.115)!important;height:calc(var(--stageW)*.115)!important;flex:0 0 auto;border-radius:50%}
+ width:calc(var(--stageW)*.115)!important;height:calc(var(--stageW)*.115)!important;
+ min-width:calc(var(--stageW)*.115)!important;max-width:calc(var(--stageW)*.115)!important;
+ min-height:calc(var(--stageW)*.115)!important;max-height:calc(var(--stageW)*.115)!important;
+ flex:0 0 auto;border-radius:50%}
 html body.in-game-screen.in-lobby #screen-game #playersList .p-name{
+ color:#1e1e3c!important;
  font-family:Fredoka,Nunito,sans-serif!important;font-weight:600!important;
  font-size:calc(var(--stageW)*.044)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis}
 html body.in-game-screen.in-lobby #screen-game #playersList .p-score{display:none}
 html body.in-game-screen.in-lobby #screen-game #playersList .you-tag{
  background:#9678dc!important;color:#fff!important;border-radius:999px!important;
- font-size:calc(var(--stageW)*.034)!important;font-weight:600!important;padding:1px 8px!important;white-space:nowrap}
+ font-size:calc(var(--stageW)*.034)!important;font-weight:600!important;padding:1px 8px!important;white-space:nowrap;margin-left:4px}
+html body.in-game-screen.in-lobby #screen-game #playersList .player-row:nth-child(2){margin-top:3.3%!important}
+html body.in-game-screen.in-lobby #screen-game #playersList:has(>.player-row:nth-child(3)) .player-row{height:31%!important}
+html body.in-game-screen.in-lobby #screen-game #playersList:has(>.player-row:nth-child(3)) .player-row:nth-child(2){margin-top:0!important}
+html body.in-game-screen.in-lobby #screen-game #playersList:has(>.player-row:nth-child(3)) .p-avatar{
+ width:calc(var(--stageW)*.085)!important;height:calc(var(--stageW)*.085)!important;
+ min-width:calc(var(--stageW)*.085)!important;max-width:calc(var(--stageW)*.085)!important;
+ min-height:calc(var(--stageW)*.085)!important;max-height:calc(var(--stageW)*.085)!important}
+html body.in-game-screen.in-lobby #screen-game #playersList:has(>.player-row:nth-child(5)) .player-row{height:23%!important}
+html body.in-game-screen.in-lobby #screen-game #playersList .host-crown{
+ font-size:calc(var(--stageW)*.04)!important;margin-left:4px!important;line-height:1!important}
 /* chat: photo bubbles x53.5 y66.8 w34 h7.6, text real */
 html body.in-game-screen.in-lobby #screen-game #chatBox{
  position:absolute!important;left:53.5%!important;top:60.2%!important;width:34%!important;height:11.4%!important;
@@ -98,42 +118,46 @@ html body.in-game-screen.in-lobby #screen-game #chatBox .msg{
  font-size:calc(var(--stageW)*.030)!important;color:#28285a!important;background:#ddd3f2!important;border-radius:14px!important;
  border:0!important;padding:5px 9px!important;margin:0 0 6px!important;width:fit-content!important;max-width:100%!important;
  font-weight:600!important;word-break:break-word}
+html body.in-game-screen.in-lobby #screen-game #chatBox .msg-avatar{display:none!important}
 html body.in-game-screen.in-lobby #guessForm{
  position:absolute!important;left:53.5%!important;top:72.4%!important;width:36%!important;height:4.2%!important;
  display:flex!important;align-items:center!important;background:none!important;border:0!important;box-shadow:none!important;
  padding:0!important;margin:0!important;z-index:7}
 html body.in-game-screen.in-lobby #guessForm #guessInput{
  flex:1!important;min-width:0!important;height:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;
- color:#333!important;font-size:calc(var(--stageW)*.030)!important;font-weight:600!important;
+ color:#333!important;font-size:max(16px,calc(var(--stageW)*.030))!important;font-weight:600!important;
  padding:0 2% 0 5%!important;outline:none}
 html body.in-game-screen.in-lobby #guessForm #guessInput::placeholder{color:#968c82}
 html body.in-game-screen.in-lobby #guessForm #guessCounter{display:none}
 html body.in-game-screen.in-lobby #guessForm button[type="submit"]{
  flex:0 0 auto!important;width:calc(var(--stageW)*.080)!important;height:calc(var(--stageW)*.080)!important;
  border-radius:50%!important;background:transparent!important;border:0!important;box-shadow:none!important;
- color:transparent!important;font-size:0!important;cursor:pointer!important;padding:0}
+ color:transparent!important;font-size:0!important;cursor:pointer!important;padding:0;
+ min-height:0!important;min-width:0!important}
 /* invite: photo splash x54 y81.2 w33.8 h2.7; button body par (iPhone tap pakka) */
 html body:not(.in-lobby)>#copyInviteBtn{display:none}
 html body.in-game-screen.in-lobby>#copyInviteBtn{
  position:fixed!important;display:block!important;
- left:calc((100vw - var(--stageW))/2 + var(--stageW)*.54)!important;
- top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.812)!important;
- width:calc(var(--stageW)*.338)!important;height:calc(var(--stageH)*.045)!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.546)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.794)!important;
+ width:calc(var(--stageW)*.323)!important;height:calc(var(--stageH)*.044)!important;
+ min-height:0!important;min-width:0!important;
  margin:0!important;padding:0!important;opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
  color:transparent!important;font-size:0!important;cursor:pointer!important;z-index:90!important;
  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent}
 /* start: photo splash x5.4 y86.7 w87.4 h4.5 */
 html body.in-game-screen.in-lobby #screen-game .lobby-actions{display:contents}
 html body.in-game-screen.in-lobby #screen-game #startGameBtn{
- position:absolute!important;left:5.4%!important;top:88.6%!important;width:87.4%!important;height:7.5%!important;
+ position:absolute!important;left:5.4%!important;top:86.0%!important;width:87.4%!important;height:9.8%!important;
+ min-height:0!important;min-width:0!important;
  background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;
  font-size:0!important;cursor:pointer!important;z-index:7!important;padding:0!important;margin:0!important;
  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent}
 html body.in-game-screen.in-lobby #screen-game #lobbyStatus{
- position:absolute!important;left:50%!important;top:96.3%!important;transform:translateX(-50%)!important;
+ position:absolute!important;left:50%!important;top:97.3%!important;max-width:92%!important;overflow:hidden!important;text-overflow:ellipsis!important;transform:translateX(-50%)!important;
  background:#f45b8c!important;color:#fff!important;border:2px solid #fff!important;border-radius:999px!important;
  font-family:Fredoka,Nunito,sans-serif!important;font-weight:600!important;
- font-size:calc(var(--stageW)*.027)!important;padding:2px 12px!important;white-space:nowrap!important;z-index:7!important;margin:0}
+ font-size:calc(var(--stageW)*.024)!important;padding:2px 12px!important;white-space:nowrap!important;z-index:7!important;margin:0}
 /* invite modal + toast stage ke upar */
 html body.in-game-screen.in-lobby #inviteModal:not(.hidden),
 html body.in-game-screen.in-lobby #profileModal:not(.hidden),
