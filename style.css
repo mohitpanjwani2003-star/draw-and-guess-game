@@ -17017,8 +17017,39 @@ html body.in-lobby #guessForm button[type="submit"]{position:static!important;fl
    aur input ke paas dhaka laga. Ab solid pink, input shrink hoga,
    button flex none + upar layer, poora gol dikhega. */
 html body #guessForm{overflow:visible!important}
-html body #guessForm #guessInput{position:relative!important;z-index:1!important;flex:1 1 auto!important;min-width:0!important}
-html body #guessForm button[type="submit"]{position:relative!important;z-index:3!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;align-self:center!important;background-color:#e11d63!important;background-image:linear-gradient(180deg,#fb5e96,#e11d63)!important;border:2px solid #fff!important;border-radius:50%!important;box-shadow:0 2px 0 rgba(160,10,70,.55)!important;color:#fff!important;font-size:0!important;padding:0!important;box-sizing:border-box!important;opacity:1!important;visibility:visible!important}
+html body.in-lobby #guessForm #guessInput{position:relative!important;z-index:1!important;flex:1 1 auto!important;min-width:0!important}
+html body.in-lobby #guessForm button[type="submit"]{position:relative!important;z-index:3!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;align-self:center!important;background-color:#e11d63!important;background-image:linear-gradient(180deg,#fb5e96,#e11d63)!important;border:2px solid #fff!important;border-radius:50%!important;box-shadow:0 2px 0 rgba(160,10,70,.55)!important;color:#fff!important;font-size:0!important;padding:0!important;box-sizing:border-box!important;opacity:1!important;visibility:visible!important}
 @media (max-aspect-ratio:3/4){
  html body.in-lobby #guessForm button[type="submit"]{flex-basis:36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important}
+}
+
+/* BUILD898 send button abhi bhi dhaka: input pakka chhota
+   (button ki jagah chhod ke), button poora gol alag dikhe.
+   Input flex-grow band, width = form - button - gap, height
+   button barabar; button margin-left auto, kabhi overlap nahi. */
+html body.in-lobby #guessForm{display:flex!important;align-items:center!important;gap:8px!important;overflow:visible!important}
+html body.in-lobby #guessForm #guessInput{position:relative!important;z-index:1!important;flex:0 1 calc(100% - 52px)!important;width:calc(100% - 52px)!important;max-width:calc(100% - 52px)!important;min-width:0!important;height:40px!important;max-height:40px!important;align-self:center!important;box-sizing:border-box!important}
+html body.in-lobby #guessForm button[type="submit"]{position:relative!important;z-index:5!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;max-height:42px!important;margin-left:auto!important;align-self:center!important;background-color:#e11d63!important;background-image:linear-gradient(180deg,#fb5e96,#e11d63)!important;border:2px solid #fff!important;border-radius:50%!important;box-shadow:0 2px 0 rgba(160,10,70,.55)!important;color:#fff!important;font-size:0!important;padding:0!important;box-sizing:border-box!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+html body.in-lobby #guessForm .counter{display:none!important}
+@media (max-aspect-ratio:3/4){
+ html body.in-lobby #guessForm{top:69.8%!important;height:4.6%!important;padding:.2em .5em!important;gap:6px!important}
+ html body.in-lobby #guessForm #guessInput{flex-basis:calc(100% - 40px)!important;width:calc(100% - 40px)!important;max-width:calc(100% - 40px)!important;height:32px!important;max-height:32px!important;font-size:12.5px!important;padding:0 .7em!important}
+ html body.in-lobby #guessForm button[type="submit"]{flex-basis:34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important}
+}
+/* BUILD898 side-by-side photo: phone settings chhote splash,
+   labels cream chhote, players/chat header ke neeche sahi. */
+@media (max-aspect-ratio:3/4){
+ html body.in-lobby #screen-game #hostSettings{left:12%!important;top:20%!important;width:76%!important;height:38%!important;gap:1%!important}
+ html body.in-lobby #screen-game #hostSettings>label{flex:1 1 0!important;align-items:center!important;gap:4%!important}
+ html body.in-lobby #screen-game #hostSettings .set-label{flex:1 1 auto!important;height:58%!important;min-height:0!important;background:linear-gradient(180deg,#fffaf0,#ffefd2)!important;border:2px solid #f0dcbb!important;border-radius:999px!important;box-shadow:0 2px 0 rgba(180,130,60,.22)!important;color:#2b1d3d!important;font-size:clamp(11px,3.4vw,15px)!important;font-weight:900!important;text-transform:none!important;padding:.1em .9em!important}
+ html body.in-lobby #screen-game #hostSettings .glass-select{flex:0 0 40%!important;width:40%!important;height:100%!important;align-items:center!important}
+ html body.in-lobby #screen-game #hostSettings .glass-select-btn{height:62%!important;min-height:0!important;border:0!important;border-radius:58% 42% 55% 45%/70% 65% 70% 60%!important;box-shadow:0 3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.45)!important;color:#fff!important;font-size:clamp(11px,3.4vw,15px)!important;font-weight:900!important;padding:.1em 1.3em!important}
+ html body.in-lobby #screen-game #hostSettings>label:nth-child(1) .glass-select-btn{background:linear-gradient(180deg,#fb7185,#e11d63)!important}
+ html body.in-lobby #screen-game #hostSettings>label:nth-child(3) .glass-select-btn{background:linear-gradient(180deg,#2dd4bf,#0d9488)!important}
+ html body.in-lobby #screen-game #hostSettings>label:nth-child(4) .glass-select-btn{background:linear-gradient(180deg,#fb7185,#e11d63)!important}
+ html body.in-lobby #screen-game #hostSettings>label:nth-child(5) .glass-select-btn{background:linear-gradient(180deg,#c084fc,#9333ea)!important}
+ html body.in-lobby #screen-game #hostSettings>label:nth-child(7) .glass-select-btn{background:linear-gradient(180deg,#2dd4bf,#0d9488)!important}
+ html body.in-lobby #screen-game #playersList{left:9.4%!important;top:66.2%!important;width:35%!important;height:13%!important;padding:.2em!important}
+ html body.in-lobby #screen-game #chatBox{left:49.4%!important;top:66.2%!important;width:41.1%!important;height:6.6%!important;border-radius:14px 14px 0 0!important;padding:.35em .5em .15em!important}
+ html body.in-lobby #guessForm{left:49.4%!important;top:72.8%!important;width:41.1%!important;height:4.6%!important}
 }
