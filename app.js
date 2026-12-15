@@ -842,6 +842,20 @@ function startMusic(keep){if(keep&&musicTimer){applyMusicGain();return} /* BUILD
 }
 $('musicInput').value=musicVolume;musicLabel();
 $('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);if(musicVolume>0)store.set('musicPrevVolume',musicVolume);musicLabel(); /* BUILD 419 slider 0 ke baad restore purani stale volume par jata tha */if(musicVolume<=0)stopMusic();else startMusic(true);const _mb=$('musicBtn');if(_mb){_mb.textContent=(musicVolume>0&&!muted&&volume>0)?'🎶':'🎵';_mb.setAttribute('aria-pressed',(musicVolume>0&&!muted&&volume>0)?'true':'false') /* BUILD 314 */ /* BUILD 305 muted par icon jhooth nahi */}}; /* BUILD 301 icon sync */
+/* BUILD865 Options visual sync: slider fill + name size photo wali
+   jagah par hi update, duplicate/extra visible nahi. */
+function syncOptions865(){const m=$('musicInput'),v=$('volumeInput'),n=$('settingsNameInput');
+ [m,v].forEach(el=>{if(!el)return;const val=+el.value||0;
+  el.style.setProperty('--fill',val+'%');
+  el.style.setProperty('--capL',val>0?'#2e2e2e':'#d8c2a4');
+  el.style.setProperty('--capR',val>=100?'#2e2e2e':'#d8c2a4')});
+ if(n){const len=Math.max(1,(n.value||'').length);n.style.fontSize=Math.min(5,62/len)+'cqw'}}
+['musicInput','volumeInput','settingsNameInput'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',syncOptions865)});
+syncOptions865();
+{const lbl=$('optionsPhotoBtn');if(lbl)lbl.addEventListener('click',e=>{
+ if(typeof isMirrorTab!=='undefined'&&isMirrorTab&&inRoom){e.preventDefault();toast('Edit profile in your other tab');return}
+ const inp=$('avatarPhotoInput');if(inp)inp.value=''; /* same photo dobara select par bhi change fire */
+});}
 document.addEventListener('pointerdown',()=>{if(musicVolume>0&&(!musicTimer||(audioCtx&&audioCtx.state!=='running')))startMusic()}); /* BUILD 313 suspended ctx par pehla chord 4s late aata tha */
 try{startMusic()}catch(e){}
 setInterval(()=>{if(!document.body.classList.contains('on-home')&&!(currentScreen==='settings'&&!inRoom)&&(musicTimer||musicNodes.length))stopMusic()},400); /* BUILD709 */ /* BUILD 301 settings preview */

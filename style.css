@@ -15905,3 +15905,87 @@ html body #playPanel .friend-view button,
 html body #playPanel #joinFriendView button,
 html body #playPanel #joinFriendView input,
 html body #playPanel #joinFriendView label{pointer-events:auto!important}
+
+/* BUILD865 Options visual fix: baked name/track/thumb PNG se hataye
+   (design3-options-865.png, design same), ab photo wali jagah par
+   EK hi visible control hai jo sach me move/update hota hai.
+   Duplicate/extra visible bilkul nahi. Map 540x980:
+   track x248-402, centres y558/622/684/750, name y400-438. */
+html body #screen-settings .d3pop{container-type:inline-size!important}
+html body #screen-settings .d3pop #settingsNameInput,
+html body #screen-settings .d3pop #settingsNameInput:focus{
+left:30%!important;top:40.2%!important;width:40%!important;height:4.8%!important;
+opacity:1!important;background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;outline:none!important;
+color:#202020!important;-webkit-text-fill-color:#202020!important;caret-color:#202020!important;
+text-align:center!important;font-weight:800!important;font-size:5cqw!important;
+line-height:1!important;padding:0!important;margin:0!important;text-shadow:none!important;
+-webkit-appearance:none!important;appearance:none!important;pointer-events:auto!important;z-index:4!important}
+html body #screen-settings .d3pop #settingsNameInput::placeholder{color:rgba(32,32,32,.45)!important;-webkit-text-fill-color:rgba(32,32,32,.45)!important}
+html body #screen-settings .d3pop #musicInput,
+html body #screen-settings .d3pop #volumeInput,
+html body #screen-settings .d3pop #muteInput,
+html body #screen-settings .d3pop #voiceAnnounceInput{
+left:45.9%!important;width:28.5%!important;height:4.6%!important;
+opacity:1!important;border:0!important;box-shadow:none!important;outline:none!important;
+border-radius:999px!important;box-sizing:border-box!important;
+padding:0!important;margin:0!important;background-repeat:no-repeat!important;
+-webkit-appearance:none!important;appearance:none!important;
+pointer-events:auto!important;cursor:pointer!important;z-index:4!important}
+html body #screen-settings .d3pop #musicInput{top:54.6%!important}
+html body #screen-settings .d3pop #volumeInput{top:61.2%!important}
+html body #screen-settings .d3pop #muteInput{top:67.5%!important}
+html body #screen-settings .d3pop #voiceAnnounceInput{top:74.2%!important}
+html body #screen-settings .d3pop #musicInput,
+html body #screen-settings .d3pop #volumeInput{
+background-image:radial-gradient(closest-side,var(--capL,#2e2e2e) 98%,transparent 100%),radial-gradient(closest-side,var(--capR,#d8c2a4) 98%,transparent 100%),linear-gradient(90deg,#2e2e2e 0 var(--fill,50%),#d8c2a4 var(--fill,50%) 100%)!important;
+background-size:3.4cqw 40%,3.4cqw 40%,calc(100% - 3.4cqw) 40%!important;
+background-position:left center,right center,center!important}
+html body #screen-settings .d3pop #musicInput::-webkit-slider-runnable-track,
+html body #screen-settings .d3pop #volumeInput::-webkit-slider-runnable-track{background:transparent!important;border:0!important;height:100%!important}
+html body #screen-settings .d3pop #musicInput::-webkit-slider-thumb,
+html body #screen-settings .d3pop #volumeInput::-webkit-slider-thumb{
+-webkit-appearance:none!important;appearance:none!important;opacity:1!important;
+width:5.2cqw!important;height:5.2cqw!important;border-radius:50%!important;
+background:radial-gradient(circle at 35% 30%,#fff,#f4f4f4 70%,#dcdcdc)!important;
+border:.35cqw solid rgba(0,0,0,.16)!important;box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.35)!important;cursor:pointer!important}
+html body #screen-settings .d3pop #musicInput::-moz-range-track,
+html body #screen-settings .d3pop #volumeInput::-moz-range-track{background:transparent!important;border:0!important}
+html body #screen-settings .d3pop #musicInput::-moz-range-thumb,
+html body #screen-settings .d3pop #volumeInput::-moz-range-thumb{
+opacity:1!important;width:4.6cqw!important;height:4.6cqw!important;border-radius:50%!important;
+background:radial-gradient(circle at 35% 30%,#fff,#f4f4f4 70%,#dcdcdc)!important;
+border:.35cqw solid rgba(0,0,0,.16)!important;box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.35)!important;cursor:pointer!important}
+html body #screen-settings .d3pop #muteInput,
+html body #screen-settings .d3pop #voiceAnnounceInput{
+position:absolute!important;--capL:#d8c2a4;--capR:#d8c2a4;
+background-image:radial-gradient(closest-side,var(--capL) 98%,transparent 100%),radial-gradient(closest-side,var(--capR) 98%,transparent 100%),linear-gradient(90deg,#d8c2a4,#d8c2a4)!important;
+background-size:3.4cqw 40%,3.4cqw 40%,calc(100% - 3.4cqw) 40%!important;
+background-position:left center,right center,center!important}
+html body #screen-settings .d3pop #muteInput:checked,
+html body #screen-settings .d3pop #voiceAnnounceInput:checked{
+--capL:#2e2e2e;--capR:#2e2e2e;
+background-image:radial-gradient(closest-side,var(--capL) 98%,transparent 100%),radial-gradient(closest-side,var(--capR) 98%,transparent 100%),linear-gradient(90deg,#2e2e2e,#2e2e2e)!important}
+html body #screen-settings .d3pop #muteInput::after,
+html body #screen-settings .d3pop #voiceAnnounceInput::after{
+content:""!important;display:block!important;position:absolute!important;
+top:50%!important;left:0!important;width:5.2cqw!important;height:5.2cqw!important;
+transform:translateY(-50%)!important;border-radius:50%!important;
+background:radial-gradient(circle at 35% 30%,#fff,#f4f4f4 70%,#dcdcdc)!important;
+border:.35cqw solid rgba(0,0,0,.16)!important;box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.35)!important;
+box-sizing:border-box!important;pointer-events:none!important}
+html body #screen-settings .d3pop #muteInput:checked::after,
+html body #screen-settings .d3pop #voiceAnnounceInput:checked::after{
+left:calc(100% - 5.2cqw)!important}
+html body #screen-settings .d3pop #musicInput:hover,
+html body #screen-settings .d3pop #volumeInput:hover,
+html body #screen-settings .d3pop #muteInput:hover,
+html body #screen-settings .d3pop #voiceAnnounceInput:hover,
+html body #screen-settings .d3pop #musicInput:focus-visible,
+html body #screen-settings .d3pop #volumeInput:focus-visible,
+html body #screen-settings .d3pop #muteInput:focus-visible,
+html body #screen-settings .d3pop #voiceAnnounceInput:focus-visible{opacity:1!important;transform:none!important}
+html body #screen-settings .d3pop #optionsPhotoBtn{
+display:block!important;position:absolute!important;cursor:pointer!important;z-index:5!important}
+html body .dg-photo-input{position:fixed!important;left:0!important;top:0!important;
+width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
