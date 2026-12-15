@@ -16507,3 +16507,88 @@ html body.in-game-screen.in-lobby .invite-card{
  border-radius:24px!important;max-width:min(92vw,420px)!important;box-sizing:border-box!important}
 html body.in-game-screen.in-lobby #inviteModalLink{
  width:100%!important;box-sizing:border-box!important;text-overflow:ellipsis!important}
+
+/* BUILD911 Mohit: CHAT INPUT UPAR + SETTINGS GAYAB FIX, DESIGN SAME.
+   Photo/design bilkul same (lobby-photo-910). Root cause: settings/
+   players/chat display:contents ancestors + container-unit (cqw) par
+   nirbhar the — phone par settings gayab aur chat input apni jagah
+   se upar dikha. Ab saare lobby controls stage hisaab se position:fixed
+   exact photo ki jagah par, koi ancestor/container dependency nahi. */
+html body.in-game-screen.in-lobby #screen-game .game-grid,
+html body.in-game-screen.in-lobby #screen-game .canvas-panel,
+html body.in-game-screen.in-lobby #screen-game #lobbyPanel,
+html body.in-game-screen.in-lobby #screen-game .players-panel,
+html body.in-game-screen.in-lobby #screen-game .chat-panel,
+html body.in-game-screen.in-lobby #screen-game .chat-wrap,
+html body.in-game-screen.in-lobby #screen-game .lobby-share-row,
+html body.in-game-screen.in-lobby #screen-game .lobby-actions{display:contents!important}
+html body.in-game-screen.in-lobby #hostSettings,
+html body.in-game-screen.in-lobby #playersList,
+html body.in-game-screen.in-lobby #chatBox,
+html body.in-game-screen.in-lobby #guessForm{
+ position:fixed!important;bottom:auto!important;right:auto!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:50!important;margin:0!important}
+html body.in-game-screen.in-lobby #hostSettings{display:flex!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.13)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.252)!important;
+ width:calc(var(--stageW)*.74)!important;height:calc(var(--stageH)*.305)!important;
+ flex-direction:column!important;justify-content:space-between!important}
+html body.in-game-screen.in-lobby #hostSettings>label{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ height:12.2%!important;width:100%!important;margin:0!important;padding:0!important;
+ visibility:visible!important;opacity:1!important}
+html body.in-game-screen.in-lobby #hostSettings .set-label{
+ width:44%!important;height:100%!important;font-size:calc(var(--stageW)*.042)!important;
+ display:flex!important;align-items:center!important;visibility:visible!important;opacity:1!important}
+html body.in-game-screen.in-lobby #hostSettings .glass-select{
+ width:38%!important;height:100%!important;display:block!important;position:relative!important;
+ visibility:visible!important;opacity:1!important}
+html body.in-game-screen.in-lobby #hostSettings .glass-select select{display:none!important}
+html body.in-game-screen.in-lobby #hostSettings .glass-select-btn{
+ width:100%!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ font-size:calc(var(--stageW)*.046)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html body.in-game-screen.in-lobby #hostSettings .custom-words{display:none!important}
+html body.in-game-screen.in-lobby #playersList{display:block!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.111)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.638)!important;
+ width:calc(var(--stageW)*.368)!important;height:calc(var(--stageH)*.14)!important;overflow-y:auto!important}
+html body.in-game-screen.in-lobby #playersList .p-avatar{width:calc(var(--stageW)*.11)!important;height:calc(var(--stageW)*.11)!important}
+html body.in-game-screen.in-lobby #playersList .p-name{font-size:calc(var(--stageW)*.043)!important}
+html body.in-game-screen.in-lobby #playersList .p-score{font-size:calc(var(--stageW)*.029)!important}
+html body.in-game-screen.in-lobby #chatBox{display:block!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.528)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.638)!important;
+ width:calc(var(--stageW)*.365)!important;height:calc(var(--stageH)*.072)!important;overflow-y:auto!important}
+html body.in-game-screen.in-lobby #chatBox .msg{font-size:calc(var(--stageW)*.034)!important}
+html body.in-game-screen.in-lobby #guessForm{display:flex!important;align-items:center!important;
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.528)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.718)!important;
+ width:calc(var(--stageW)*.365)!important;height:calc(var(--stageH)*.04)!important}
+html body.in-game-screen.in-lobby #guessForm #guessInput{
+ flex:1 1 auto!important;min-width:0!important;height:100%!important;
+ font-size:calc(var(--stageW)*.036)!important;visibility:visible!important;opacity:1!important}
+html body.in-game-screen.in-lobby #guessForm button[type="submit"]{
+ flex:0 0 auto!important;width:calc(var(--stageW)*.085)!important;height:calc(var(--stageW)*.085)!important;
+ visibility:visible!important;opacity:1!important}
+html body.in-game-screen.in-lobby #copyInviteBtn,
+html body.in-game-screen.in-lobby #startGameBtn{
+ position:fixed!important;bottom:auto!important;right:auto!important;z-index:51!important;margin:0!important}
+html body.in-game-screen.in-lobby #copyInviteBtn{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.53)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.789)!important;
+ width:calc(var(--stageW)*.36)!important;height:calc(var(--stageH)*.046)!important}
+html body.in-game-screen.in-lobby #startGameBtn{
+ left:calc((100vw - var(--stageW))/2 + var(--stageW)*.07)!important;
+ top:calc((100dvh - var(--stageH))/2 + var(--stageH)*.85)!important;
+ width:calc(var(--stageW)*.86)!important;height:calc(var(--stageH)*.083)!important}
+/* BUILD911 container/ancestor fixed-position trap band: screen-game
+   ka size-containment fixed controls ko stage ke andar band kar deta
+   tha, glass panels ka backdrop-filter bhi. Dono band, design same. */
+html body.in-game-screen.in-lobby #screen-game{container-type:normal!important}
+html body.in-game-screen.in-lobby #screen-game .game-grid,
+html body.in-game-screen.in-lobby #screen-game .canvas-panel,
+html body.in-game-screen.in-lobby #screen-game #lobbyPanel,
+html body.in-game-screen.in-lobby #screen-game .players-panel,
+html body.in-game-screen.in-lobby #screen-game .chat-panel,
+html body.in-game-screen.in-lobby #screen-game .chat-wrap{
+ transform:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
