@@ -16148,3 +16148,71 @@ body.in-game-screen #inviteInGameBtn.hidden{display:none!important}
 #lobbyPanel .lobby-share-row #inviteCodeBtn,
 #lobbyPanel .lobby-share-row #inviteLinkInput{display:none!important}
 #lobbyPanel .lobby-share-row{justify-content:center!important}
+
+/* BUILD871 Join double-pill fix + Lobby/Drawing Paint World approved.
+   Join: baked pill photo se hataya (design3-join-871.png), sirf EK
+   real pill exact baked jagah (x98-452 y532-622 / 540x980).
+   Lobby/Drawing: lakdi panel/button poora hata, cream Paint World
+   panels, pink/teal/purple/orange paint buttons, layout/logic same.
+   Settings sirf Players/Rounds/DrawTime/GameMode/Hints dikhenge. */
+html body #playPanel[data-view="join"] #joinCodeInput{
+left:18.1%!important;top:54.3%!important;width:65.6%!important;height:9.2%!important}
+html body #screen-game .game-top,html body #screen-game .players-panel,
+html body #screen-game .canvas-panel,html body #screen-game .chat-panel,
+html body #screen-game .lobby-panel{
+background:linear-gradient(180deg,#fff8ea,#f9eeda)!important;background-image:linear-gradient(180deg,#fff8ea,#f9eeda)!important;
+border:3px solid rgba(255,255,255,.9)!important;border-top:14px solid #ff5f9e!important;
+border-radius:24px!important;box-shadow:0 8px 0 rgba(160,10,70,.25),0 18px 36px rgba(60,30,90,.28)!important;color:#3a2a4a!important}
+html body #screen-game .players-panel{border-top-color:#14b8a6!important}
+html body #screen-game .chat-panel{border-top-color:#8b5cf6!important}
+html body #screen-game .canvas-panel{border-top-color:#ff8a1e!important}
+html body #screen-game .panel-title,html body #screen-game .lobby-head h2{
+font-family:Fredoka,Nunito,sans-serif!important;color:#7c3aed!important;background:none!important;text-shadow:none!important}
+html body #screen-game .players-panel .panel-title{color:#0f766e!important}
+html body #screen-game .chat-panel .panel-title{color:#db2777!important}
+html body #screen-game .timer-box,html body #screen-game .round-box,html body #screen-game .hint-box{
+background:linear-gradient(180deg,#ff7ab0,#ec4899)!important;background-image:linear-gradient(180deg,#ff7ab0,#ec4899)!important;
+border:3px solid rgba(255,255,255,.85)!important;border-radius:999px!important;color:#fff!important;
+box-shadow:0 4px 0 rgba(160,10,70,.6)!important}
+html body #screen-game .settings-grid label:has(>#setLanguage),
+html body #screen-game .settings-grid label:has(>#setWordCount){display:none!important}
+html body #screen-game .settings-grid label{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;
+border-radius:18px!important;color:#3a2a4a!important;box-shadow:0 3px 8px rgba(120,80,40,.12)!important}
+html body #screen-game .settings-grid select{
+background:linear-gradient(180deg,#ff7ab0,#ec4899)!important;background-image:linear-gradient(180deg,#ff7ab0,#ec4899)!important;
+border:2px solid rgba(255,255,255,.85)!important;border-radius:999px!important;color:#fff!important;
+font-family:Fredoka,Nunito,sans-serif!important;font-weight:700!important;box-shadow:0 3px 0 rgba(160,10,70,.55)!important}
+html body #screen-game .settings-grid label:nth-child(3) select{background:linear-gradient(180deg,#2dd4bf,#0d9488)!important}
+html body #screen-game .settings-grid label:nth-child(4) select{background:linear-gradient(180deg,#a78bfa,#7c3aed)!important}
+html body #screen-game .settings-grid label:nth-child(5) select{background:linear-gradient(180deg,#fbbf24,#f97316)!important}
+html body #screen-game .settings-grid label:nth-child(7) select{background:linear-gradient(180deg,#38bdf8,#0284c7)!important}
+html body #screen-game #startGameBtn{
+background:linear-gradient(180deg,#ff7ab0,#e91e63)!important;background-image:linear-gradient(180deg,#ff7ab0,#e91e63)!important;
+border:3px solid rgba(255,255,255,.9)!important;border-radius:999px!important;color:#fff!important;
+font-family:Fredoka,Nunito,sans-serif!important;box-shadow:0 6px 0 rgba(160,10,70,.7)!important}
+html body #screen-game #copyInviteBtn,html body #screen-game #copyRoomLinkBtn{
+background:linear-gradient(180deg,#2dd4bf,#0d9488)!important;background-image:linear-gradient(180deg,#2dd4bf,#0d9488)!important;
+border:3px solid rgba(255,255,255,.9)!important;border-radius:999px!important;color:#fff!important;
+font-family:Fredoka,Nunito,sans-serif!important;box-shadow:0 5px 0 rgba(13,84,74,.65)!important}
+html body #screen-game .guess-form button[type="submit"]{
+background:linear-gradient(180deg,#fbbf24,#f97316)!important;background-image:linear-gradient(180deg,#fbbf24,#f97316)!important;
+border:3px solid rgba(255,255,255,.9)!important;border-radius:999px!important;color:#fff!important;
+font-family:Fredoka,Nunito,sans-serif!important;box-shadow:0 4px 0 rgba(154,52,18,.65)!important}
+html body #screen-game #guessInput,html body #screen-game #chatBox{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;border-radius:18px!important;color:#3a2a4a!important}
+html body #screen-game .tool-btn,html body #screen-game .rate-box button{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;
+border-radius:999px!important;color:#3a2a4a!important;font-family:Fredoka,Nunito,sans-serif!important;
+box-shadow:0 3px 0 rgba(120,80,40,.35)!important}
+html body #screen-game .tool-btn.active{
+background:linear-gradient(180deg,#ff7ab0,#ec4899)!important;background-image:linear-gradient(180deg,#ff7ab0,#ec4899)!important;color:#fff!important}
+html body #screen-game .players-list li{
+background:#fffdf8!important;background-image:none!important;border:2px solid #f3ddba!important;border-radius:16px!important;color:#3a2a4a!important}
+html body #screen-game #board{border:4px solid #f3ddba!important;border-radius:18px!important;background:#fff!important}
+html body .invite-card,html body .pause-card{
+background:linear-gradient(180deg,#fff8ea,#f9eeda)!important;background-image:linear-gradient(180deg,#fff8ea,#f9eeda)!important;
+border-top:14px solid #ff5f9e!important;border-radius:24px!important;color:#3a2a4a!important}
+html body .invite-card .modal-x,html body .pause-card .wood-x{
+background:linear-gradient(180deg,#ff7ab0,#e91e63)!important;background-image:linear-gradient(180deg,#ff7ab0,#e91e63)!important;
+border:3px solid #fff!important;border-radius:50%!important;color:#fff!important}
