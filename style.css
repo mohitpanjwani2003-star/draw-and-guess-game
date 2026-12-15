@@ -16390,3 +16390,16 @@ html body.in-game-screen.in-lobby #connStatus,
 html body.in-game-screen.in-lobby #secretWordBanner,
 html body.in-game-screen.in-lobby .glass-select-menu,
 html body.in-game-screen.in-lobby #profileChip{display:none!important}
+
+/* BUILD908 Mohit: UPAR PLAYER/CHAT GLASS HATAO, PHOTO SAME.
+   Panels display:contents par the, isliye sirf list/box band karna
+   phone par kaafi nahi hua. Ab poori players-panel aur chat-panel
+   lobby me band, unke saare bacche bhi invisible. Photo untouched,
+   sirf back/mic/deafen/Invite/START invisible hotspot rahenge. */
+html body.in-game-screen.in-lobby .players-panel,
+html body.in-game-screen.in-lobby .chat-panel{display:none!important}
+html body.in-game-screen.in-lobby .players-panel *,
+html body.in-game-screen.in-lobby .chat-panel *,
+html body.in-game-screen.in-lobby #playersList *,
+html body.in-game-screen.in-lobby #chatBox *{
+ visibility:hidden!important;opacity:0!important;pointer-events:none!important}
