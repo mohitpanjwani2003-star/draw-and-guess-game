@@ -16124,3 +16124,14 @@ html body #playPanel[data-view="join"] #playBackArrow{
 opacity:0!important;background:transparent!important;background-image:none!important;
 border:0!important;box-shadow:none!important;color:transparent!important}
 html body #playPanel[data-view="join"] #playBackArrow::after{content:none!important;display:none!important}
+
+/* BUILD869 Mohit: Create Invite/Friend view white back hata kar
+   Join wala hi cream/red back arrow baked photo me lagaya
+   (design3-play-friend-869.png, sirf friend view). Real button
+   ab sirf invisible hotspot baked arrow par, aur jagah back nahi. */
+html body #playPanel[data-view="friend"] #playBackArrow{
+left:9.5%!important;top:18.5%!important;width:17%!important;height:10%!important;
+opacity:0!important;background:transparent!important;background-image:none!important;
+border:0!important;box-shadow:none!important;color:transparent!important;
+z-index:31!important;pointer-events:auto!important;cursor:pointer!important}
+html body #playPanel[data-view="friend"] #playBackArrow::after{content:none!important;display:none!important}
