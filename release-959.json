@@ -1,0 +1,897 @@
+{
+  "build": "BUILD959",
+  "version": "20261216-959",
+  "base_branch": "paint-world-v2",
+  "base_commit": "de02d557be383b80579676811fe8b0f3c38ed457",
+  "gate": "HOLD",
+  "files": [
+    {
+      "path": "APPLY.md",
+      "bytes": 4139,
+      "sha256": "a72d7d15eb899a67617cc2ff13b719583160308fdaf2d1fb37a184871f536c16"
+    },
+    {
+      "path": "app-959.js",
+      "bytes": 776096,
+      "sha256": "3854604ad7ca3464b67549eaf514e84e46915839a7ae21d6b7cc6208634df560"
+    },
+    {
+      "path": "assets/pw959/drawing-pc-foreground.png",
+      "bytes": 273828,
+      "sha256": "f010da08b890e468c65b449f1248beb3549c5311241a90e0a957e3d6b0b646f2"
+    },
+    {
+      "path": "assets/pw959/howto-foreground.png",
+      "bytes": 404519,
+      "sha256": "d6f093a760427d119bdf280f8161aa52c6bdeb4c37af3c30e58ca16251d0bcec"
+    },
+    {
+      "path": "assets/pw959/manifest-959.js",
+      "bytes": 9640,
+      "sha256": "af6ead3d7cd80a85f412fe4faa601a667faf99ab5c80517a2d8eafc03a337b7f"
+    },
+    {
+      "path": "assets/pw959/options-foreground.png",
+      "bytes": 376048,
+      "sha256": "65ee44bb0f24206d3ccb020b38c8eefa659c95304c5533a938f61f013336d18b"
+    },
+    {
+      "path": "assets/pw959/winner-pc-foreground.png",
+      "bytes": 228721,
+      "sha256": "dab61b14d7956db0332ba5553a3766a62be08e0b4ab103a6bdd4ef1b74946f6e"
+    },
+    {
+      "path": "index-959.html",
+      "bytes": 38460,
+      "sha256": "4ed473a3feed896b3bb302030f233b26460a6ee2651737b6522da78ac7b58cf4"
+    },
+    {
+      "path": "index.html",
+      "bytes": 38460,
+      "sha256": "4ed473a3feed896b3bb302030f233b26460a6ee2651737b6522da78ac7b58cf4"
+    },
+    {
+      "path": "pw-clean-959.css",
+      "bytes": 32871,
+      "sha256": "1ee229a2682583d73e545d56cf8c4425aa2d02ea3390042464e142f41ed42240"
+    },
+    {
+      "path": "pw-ui-959.js",
+      "bytes": 47796,
+      "sha256": "b1d9212eee18f5a07ac835e56ac1638f75d9fd9e2af7154fc4adb1da320c482d"
+    },
+    {
+      "path": "version.json",
+      "bytes": 27,
+      "sha256": "22b5f0a2532b6451e31415b77bba10db5796edf0c1a6fb37e1845df8f770762f"
+    }
+  ],
+  "manifest_note": "SHA256SUMS includes payload plus manifest, excluding itself.",
+  "verification": {
+    "environment": "Local headless Chromium 158, QA fixture state, external requests blocked. No real public networking test.",
+    "local_cases": 53,
+    "element_bounds_checked": 761,
+    "failures": [],
+    "page_or_paint_world_ui_errors": [],
+    "cases": [
+      {
+        "case": "320x568 howto",
+        "count": 3,
+        "checks": [
+          "howto",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "320x568 options",
+        "count": 11,
+        "checks": [
+          "options",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "320x568 drawing",
+        "count": 31,
+        "checks": [
+          "drawing",
+          {
+            "colors": 10,
+            "tools": true,
+            "range": true,
+            "board": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "320x568 lobby",
+        "count": 16,
+        "checks": [
+          "lobby-phone",
+          {
+            "rows": 3,
+            "visible": 3,
+            "scroll": 0,
+            "name": "\ud83d\udc51\nGuest956 (You)",
+            "name2": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "settingCount": 5,
+            "logicalHeight": 207,
+            "rowHeights": [
+              38,
+              38,
+              38
+            ]
+          },
+          {
+            "count": 8,
+            "lastVisible": true,
+            "scroll": 133
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "320x568 guessing",
+        "count": 19,
+        "checks": [
+          "drawing",
+          {
+            "board": true,
+            "input": true,
+            "noDrawTools": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "320x568 invite",
+        "count": 7,
+        "checks": [
+          "invite",
+          {
+            "url": "http://127.0.0.1:8759/index.html?v=20261216-959&room=TEST1",
+            "fit": true,
+            "copy": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "320x568 winner",
+        "count": 11,
+        "checks": [
+          "winner",
+          {
+            "rankCount": 2,
+            "fullName": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "actions": [
+              true,
+              true
+            ],
+            "geometry": [
+              true,
+              true
+            ]
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "360x800 howto",
+        "count": 3,
+        "checks": [
+          "howto",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "360x800 options",
+        "count": 11,
+        "checks": [
+          "options",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "360x800 drawing",
+        "count": 31,
+        "checks": [
+          "drawing",
+          {
+            "colors": 10,
+            "tools": true,
+            "range": true,
+            "board": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "360x800 lobby",
+        "count": 16,
+        "checks": [
+          "lobby-phone",
+          {
+            "rows": 3,
+            "visible": 3,
+            "scroll": 0,
+            "name": "\ud83d\udc51\nGuest956 (You)",
+            "name2": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "settingCount": 5,
+            "logicalHeight": 207,
+            "rowHeights": [
+              38,
+              38,
+              38
+            ]
+          },
+          {
+            "count": 8,
+            "lastVisible": true,
+            "scroll": 133
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "360x800 guessing",
+        "count": 19,
+        "checks": [
+          "drawing",
+          {
+            "board": true,
+            "input": true,
+            "noDrawTools": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "360x800 winner",
+        "count": 11,
+        "checks": [
+          "winner",
+          {
+            "rankCount": 2,
+            "fullName": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "actions": [
+              true,
+              true
+            ],
+            "geometry": [
+              true,
+              true
+            ]
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "360x800 invite",
+        "count": 7,
+        "checks": [
+          "invite",
+          {
+            "url": "http://127.0.0.1:8759/index.html?v=20261216-959&room=TEST1",
+            "fit": true,
+            "copy": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "390x844 howto",
+        "count": 3,
+        "checks": [
+          "howto",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "390x844 options",
+        "count": 11,
+        "checks": [
+          "options",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "390x844 drawing",
+        "count": 31,
+        "checks": [
+          "drawing",
+          {
+            "colors": 10,
+            "tools": true,
+            "range": true,
+            "board": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "390x844 lobby",
+        "count": 16,
+        "checks": [
+          "lobby-phone",
+          {
+            "rows": 3,
+            "visible": 3,
+            "scroll": 0,
+            "name": "\ud83d\udc51\nGuest956 (You)",
+            "name2": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "settingCount": 5,
+            "logicalHeight": 207,
+            "rowHeights": [
+              38,
+              38,
+              38
+            ]
+          },
+          {
+            "count": 8,
+            "lastVisible": true,
+            "scroll": 133
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "390x844 guessing",
+        "count": 19,
+        "checks": [
+          "drawing",
+          {
+            "board": true,
+            "input": true,
+            "noDrawTools": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "390x844 invite",
+        "count": 7,
+        "checks": [
+          "invite",
+          {
+            "url": "http://127.0.0.1:8759/index.html?v=20261216-959&room=TEST1",
+            "fit": true,
+            "copy": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "390x844 winner",
+        "count": 11,
+        "checks": [
+          "winner",
+          {
+            "rankCount": 2,
+            "fullName": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "actions": [
+              true,
+              true
+            ],
+            "geometry": [
+              true,
+              true
+            ]
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "768x1024 howto",
+        "count": 3,
+        "checks": [
+          "howto",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "768x1024 options",
+        "count": 11,
+        "checks": [
+          "options",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "768x1024 drawing",
+        "count": 31,
+        "checks": [
+          "drawing",
+          {
+            "colors": 10,
+            "tools": true,
+            "range": true,
+            "board": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "768x1024 lobby",
+        "count": 16,
+        "checks": [
+          "lobby-phone",
+          {
+            "rows": 3,
+            "visible": 3,
+            "scroll": 0,
+            "name": "\ud83d\udc51\nGuest956 (You)",
+            "name2": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "settingCount": 5,
+            "logicalHeight": 207,
+            "rowHeights": [
+              38,
+              38,
+              38
+            ]
+          },
+          {
+            "count": 8,
+            "lastVisible": true,
+            "scroll": 133
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "768x1024 guessing",
+        "count": 19,
+        "checks": [
+          "drawing",
+          {
+            "board": true,
+            "input": true,
+            "noDrawTools": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "768x1024 invite",
+        "count": 7,
+        "checks": [
+          "invite",
+          {
+            "url": "http://127.0.0.1:8759/index.html?v=20261216-959&room=TEST1",
+            "fit": true,
+            "copy": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "768x1024 winner",
+        "count": 11,
+        "checks": [
+          "winner",
+          {
+            "rankCount": 2,
+            "fullName": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "actions": [
+              true,
+              true
+            ],
+            "geometry": [
+              true,
+              true
+            ]
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "1365x647 options",
+        "count": 11,
+        "checks": [
+          "options",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "1365x647 howto",
+        "count": 3,
+        "checks": [
+          "howto",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "1365x647 drawing",
+        "count": 32,
+        "checks": [
+          "drawing-pc",
+          {
+            "colors": 10,
+            "tools": true,
+            "range": true,
+            "board": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "1365x647 lobby",
+        "count": 19,
+        "checks": [
+          "lobby-pc",
+          {
+            "rows": 3,
+            "visible": 3,
+            "scroll": 0,
+            "name": "\ud83d\udc51\nGuest956 (You)",
+            "name2": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "settingCount": 5,
+            "logicalHeight": 148,
+            "rowHeights": [
+              41,
+              41,
+              41
+            ]
+          },
+          {
+            "count": 8,
+            "lastVisible": true,
+            "scroll": 216
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "1365x647 guessing",
+        "count": 17,
+        "checks": [
+          "drawing-pc",
+          {
+            "board": true,
+            "input": true,
+            "noDrawTools": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "1365x647 winner",
+        "count": 11,
+        "checks": [
+          "winner-pc",
+          {
+            "rankCount": 2,
+            "fullName": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "actions": [
+              true,
+              true
+            ],
+            "geometry": [
+              true,
+              true
+            ]
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "1365x647 invite",
+        "count": 7,
+        "checks": [
+          "invite",
+          {
+            "url": "http://127.0.0.1:8759/index.html?v=20261216-959&room=TEST1",
+            "fit": true,
+            "copy": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "1920x1080 howto",
+        "count": 3,
+        "checks": [
+          "howto",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "1920x1080 options",
+        "count": 11,
+        "checks": [
+          "options",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "1920x1080 drawing",
+        "count": 32,
+        "checks": [
+          "drawing-pc",
+          {
+            "colors": 10,
+            "tools": true,
+            "range": true,
+            "board": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "1920x1080 lobby",
+        "count": 19,
+        "checks": [
+          "lobby-pc",
+          {
+            "rows": 3,
+            "visible": 3,
+            "scroll": 0,
+            "name": "\ud83d\udc51\nGuest956 (You)",
+            "name2": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "settingCount": 5,
+            "logicalHeight": 148,
+            "rowHeights": [
+              41,
+              41,
+              41
+            ]
+          },
+          {
+            "count": 8,
+            "lastVisible": true,
+            "scroll": 216
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "1920x1080 guessing",
+        "count": 17,
+        "checks": [
+          "drawing-pc",
+          {
+            "board": true,
+            "input": true,
+            "noDrawTools": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "1920x1080 winner",
+        "count": 11,
+        "checks": [
+          "winner-pc",
+          {
+            "rankCount": 2,
+            "fullName": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "actions": [
+              true,
+              true
+            ],
+            "geometry": [
+              true,
+              true
+            ]
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "1920x1080 invite",
+        "count": 7,
+        "checks": [
+          "invite",
+          {
+            "url": "http://127.0.0.1:8759/index.html?v=20261216-959&room=TEST1",
+            "fit": true,
+            "copy": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "3840x2160 howto",
+        "count": 3,
+        "checks": [
+          "howto",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "3840x2160 options",
+        "count": 11,
+        "checks": [
+          "options",
+          "Close X reopened home"
+        ],
+        "bad": []
+      },
+      {
+        "case": "3840x2160 lobby",
+        "count": 19,
+        "checks": [
+          "lobby-pc",
+          {
+            "rows": 3,
+            "visible": 3,
+            "scroll": 0,
+            "name": "\ud83d\udc51\nGuest956 (You)",
+            "name2": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "settingCount": 5,
+            "logicalHeight": 148,
+            "rowHeights": [
+              41,
+              41,
+              41
+            ]
+          },
+          {
+            "count": 8,
+            "lastVisible": true,
+            "scroll": 216
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "3840x2160 drawing",
+        "count": 32,
+        "checks": [
+          "drawing-pc",
+          {
+            "colors": 10,
+            "tools": true,
+            "range": true,
+            "board": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "3840x2160 guessing",
+        "count": 17,
+        "checks": [
+          "drawing-pc",
+          {
+            "board": true,
+            "input": true,
+            "noDrawTools": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "3840x2160 invite",
+        "count": 7,
+        "checks": [
+          "invite",
+          {
+            "url": "http://127.0.0.1:8759/index.html?v=20261216-959&room=TEST1",
+            "fit": true,
+            "copy": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "3840x2160 winner",
+        "count": 11,
+        "checks": [
+          "winner-pc",
+          {
+            "rankCount": 2,
+            "fullName": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "actions": [
+              true,
+              true
+            ],
+            "geometry": [
+              true,
+              true
+            ]
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "844x390 winner",
+        "count": 11,
+        "checks": [
+          "winner-pc",
+          {
+            "rankCount": 2,
+            "fullName": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "actions": [
+              true,
+              true
+            ],
+            "geometry": [
+              true,
+              true
+            ]
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "844x390 drawing",
+        "count": 32,
+        "checks": [
+          "drawing-pc",
+          {
+            "colors": 10,
+            "tools": true,
+            "range": true,
+            "board": true
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "844x390 lobby",
+        "count": 19,
+        "checks": [
+          "lobby-pc",
+          {
+            "rows": 3,
+            "visible": 3,
+            "scroll": 0,
+            "name": "\ud83d\udc51\nGuest956 (You)",
+            "name2": "ABCDEFGHIJKLMNOPQRSTUVWX",
+            "settingCount": 5,
+            "logicalHeight": 148,
+            "rowHeights": [
+              41,
+              41,
+              41
+            ]
+          },
+          {
+            "count": 8,
+            "lastVisible": true,
+            "scroll": 216
+          }
+        ],
+        "bad": []
+      },
+      {
+        "case": "844x390 invite",
+        "count": 7,
+        "checks": [
+          "invite",
+          {
+            "url": "http://127.0.0.1:8759/index.html?v=20261216-959&room=TEST1",
+            "fit": true,
+            "copy": true
+          }
+        ],
+        "bad": []
+      }
+    ],
+    "test_runner_note": "First installed wrapper lacked binary; downloaded Chromium. First test launch had isolated server; fixed by same shell. First substantive run completed 48 cases, headless single-process context cleanup interrupted last case. Reran remaining 4K winner with separate context plus four landscape emulation cases, all passed. Audio/autoplay and mDNS warnings are expected in offline fixture; no voice/network test.",
+    "static_engine_diff": "Only PW_ENGINE_BUILD version stamp changed.",
+    "not_tested": [
+      "BUILD959 live public multiplayer incl distinct profiles/devices, 3 rounds and Play Again",
+      "physical phone/touch and Mohit approval",
+      "clipboard paste and voice/mic",
+      "Quick Play two independent clients",
+      "exact owner reference-art acceptance"
+    ]
+  }
+}
