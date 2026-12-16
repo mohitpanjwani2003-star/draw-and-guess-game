@@ -1,41 +1,55 @@
-# Paint World BUILD959 — targeted visual release candidate
-Version `20261216-959` • Base `de02d557be383b80579676811fe8b0f3c38ed457` (BUILD958, paint-world-v2). Delta package, not a standalone repo. Do not touch main or the live site.
+# Paint World BUILD960 — targeted tablet portrait seam fix
+Version: 20261216-960. Base: branch paint-world-v2, exact BUILD959 commit 944063124db13dcca4d50aa18b02af987e9c03fd.
+No commit, push, publish or live-main modification was performed. Owner approval is required for branch deployment. Do not apply to live main.
+
+## Why
+At 768x1024, the portrait Home and Lobby PNGs include opaque scenery at their edges. The runtime also draws a different tablet backdrop. The two images meet in visible vertical seams. The same cause was observed on the portrait Drawing plate in local QA.
 
 ## Changes
-- D01: Original How to Play and Options PNGs receive a narrow colour-matched wavy painted rim on previously straight sides and bottom; existing characters, controls, text, dimensions and positions unchanged.
-- D02: Desktop winner foreground retains original header position and purple panel. The broken mascot fragments at the panel top are repaired with adjacent original trim and complete pencil/brush cutouts taken from the existing phone winner art. Header, title, controls, rankings and full panel height remain separate. Phone winner is unchanged.
-- D03: Original desktop drawing toolbar cream strip is masked to a wavy teal painted silhouette, preserving actual palette, brush-size and tool controls. No change to drawing coordinates or phone drawing art.
-- D04: Desktop lobby player area height 142→148 logical px. Conditional compact 41px rows (32px avatars) when 3 or more players; original larger rows for one/two players. Keep crown, names, `(You)`, button actions, order and scroll access to all eight players. Phone lobby unchanged.
-- D05: Quick Play transport and fallback unchanged. One player searching 25 seconds without a match is inconclusive; test two eligible independent users using Quick Play.
-- D06: Real phone and touch verdict remains pending. Owner must approve reference-art fidelity. Original baked-in cloud artwork unchanged.
-- Engine `app-959.js` is identical to `app-958.js` except `PW_ENGINE_BUILD` version. Exactly five settings remained (Players, Draw Time, Rounds, Game Mode, Hints). All network logic, scores, rounds, guess/chat, voice, clipboard and Play Again preserved. New artwork files are edits of existing PNGs, not a redesigned scene.
+- pw-ui-960.js: tabletPortrait() selects compact tablet treatment only where layout viewport is portrait, width >= 600 CSS px, ratio >= 0.60. Home uses the existing transparent PC foreground/buttons at a tablet-specific fit, centered on the existing portrait sky/islands background. The original home-phone model is retained for small phones. Lobby and drawing keep original portrait control coords, with scenery trimmed from their existing plates. Tablet-only Invite and START use existing clean painted cutouts; guesser Invite is separate from Like/Dislike. Resize key recreates proper asset when crossing phone/tablet/landscape. Frozen-frame fitting follows tablet inset.
+- assets/pw960/lobby-tablet-foreground.png (504x1120 RGBA): antialiased masks of pixels from original assets/pw941/lobby-phone-plate.png. Original header/mascots/panel, with matching cream backing inside existing panel holes, retained. No independent sky strip.
+- assets/pw960/drawing-tablet-foreground.png (506x900 RGBA): same treatment of original assets/pw941/drawing-plate.png. Original board/toolbar/player/chat geometry retained.
+- pw-clean-960.css: tablet-only circular paint-swatch image clipping; native button remains operable.
+- app-960.js: exact BUILD959 engine bytes except PW_ENGINE_BUILD stamp, verified by byte comparison. No room/chat/settings/round/scoring/stroke/role/guess/network logic edits.
+- assets/pw960/manifest-960.js: BUILD959 geometry and values unchanged, version and comment stamp only.
+- index.html, index-960.html and version.json: consistent 20261216-960 identity and versioned asset references.
+- No new illustration, no modified existing asset files, no external libraries, no hotspot logic; current five settings and existing frame navigation retained.
 
-## Apply only after Mohit approves — do not push main
-Extract the ZIP into a separate folder. Set PATCH_DIR to the extracted files. In the local checkout:
+## Apply to preview branch only
+1. Owner checks out paint-world-v2 and confirms HEAD is the base commit above; ensure clean working tree and back up.
+2. Extract ZIP into a temporary directory and run sha256sum -c SHA256SUMS there. Documentation files are not website runtime.
+3. Copy/replace the following files at the exact relative paths in the existing repository root. Keep all earlier source/artwork files. Do not replace assets/pw959 with pw960; new UI still references existing original art.
+   - app-960.js
+   - assets/pw960/drawing-tablet-foreground.png
+   - assets/pw960/lobby-tablet-foreground.png
+   - assets/pw960/manifest-960.js
+   - index-960.html
+   - index.html
+   - pw-clean-960.css
+   - pw-ui-960.js
+   - version.json
 
-```bash
-git status --short
-git switch paint-world-v2
-git rev-parse HEAD
-# Expect de02d557be383b80579676811fe8b0f3c38ed457. Stop if different.
-git diff --exit-code
-git diff --cached --exit-code
-PATCH_DIR=/absolute/path/to/extracted/BUILD959
-(cd "$PATCH_DIR" && sha256sum -c SHA256SUMS)
-cp -a "$PATCH_DIR"/. .
-node --check app-959.js
-node --check pw-ui-959.js
-node --check assets/pw959/manifest-959.js
-git status --short
-python3 -m http.server 8000
-```
+4. Run node --check app-960.js, node --check pw-ui-960.js, and node --check assets/pw960/manifest-960.js. Verify version.json and BUILD960 badge. Review diff and test locally. If owner approves preview deployment, commit to preview branch only, then use the new commit-pinned raw.githack URL. Do not use mutable branch URL as build proof; old CDN responses can persist. Do not push main.
+5. On new pinned preview, test 768x1024 Home -> PLAY -> Play with Friend -> Create Invite. Verify continuous background across both edges, correct 5 settings, all dropdowns, readable full invite (same pinned base and current version/room), chat, name/avatar, solo START guard. Verify backdrop changes correctly upon loading/rotating/resizing between 390x844, 768x1024, and 844x390.
+6. Run real two-client public test on same pinned version with distinct names/profiles. Both roles draw and guess; check score, all three rounds, winner, Play Again retains settings; manual join, Quick Play independent queue, actual clipboard paste, mic/voice. Test physical phone portrait/landscape/touch/keyboard and all required sizes, with Mohit's approval.
 
-`index.html`, `version.json` replace their root versions; other versioned code and `assets/pw959/` are additions. Preserve all old folders/files, which are used by current original art. No push or commit command supplied. Local preview `http://localhost:8000/index.html?test=winner` (QA fixture, NOT public multiplayer).
+## Local verification completed (not public)
+- Exact pinned source archive retrieved. Engine byte comparison (only stamp), JS syntax checks.
+- Headless Chromium local HTTP, built-in QA frame fixtures (not real multiplayer): 34 layout-boundary checks at 10 viewport sizes. Each Home/Lobby/Drawing visible control's outer bounding box checked against frame; extra tablet Guessing/Choose/Winner/Invite.
+- 768x1024 before and after screenshots personally inspected: large central scenic seams removed on Home/Lobby/Drawing; non-drawer Invite moved into upper unused palette area. Existing scene and decorative character layering remain. No screenshots shipped.
+- In-place resize 768x1024 -> 390x844 -> 768x1024 -> 844x390 -> 768x1024 selects correct assets. No local JS exceptions or HTTP >=400 for checked views.
+- This is geometry and selected visual verification, not assertion of zero visual defects at all sizes. Small-phone source art unchanged, and local 390x844 fixtures still showed narrow background margins at the original portrait stage boundary; physical phone test is still required. Do not claim phone fixed.
+- 320x568: home, lobby, drawing — control bounds PASS.
+- 360x800: home, lobby, drawing — control bounds PASS.
+- 390x844: home, lobby, drawing — control bounds PASS.
+- 430x932: home, lobby, drawing — control bounds PASS.
+- 768x1024: home, lobby, drawing, guessing, choose, winner, invite — control bounds PASS.
+- 844x390: home, lobby, drawing — control bounds PASS.
+- 1024x768: home, lobby, drawing — control bounds PASS.
+- 1365x647: home, lobby, drawing — control bounds PASS.
+- 1920x1080: home, lobby, drawing — control bounds PASS.
+- 3840x2160: home, lobby, drawing — control bounds PASS.
 
-## Retest
-1. Load BUILD959 from approved isolated test deployment, confirm visible stamp, no seams, no blocked controls. Test at 320x568, 360x800, 390x844, 768x1024, 1365x647, 1920x1080 and 3840x2160. Check phone portrait and landscape on actual touch device.
-2. Compare original artwork: How to Play, Options, Winner and drawing toolbar; no header/mascot cutoff/overlap. Verify two-player and three-player podium. Test tool actions with actual drawing, guesser view, role swap.
-3. Desktop lobby with 3 distinct profiles, see 3 complete rows and own `(You)`. Test long usernames and scroll to all 8 players, open profile from last row. Preserve 5 settings, no other ones or Done, old glass UI or transparent hotspots.
-4. Repeat public 3-round 6-turn multiplayer, read-only guest settings sync, chat, stroke both ways, guesses, scores, winner and Play Again retention. Verify current-build invite full link via actual clipboard paste and manual code join. Voice/mic not verified.
-5. Quick Play independent clients with compatible room settings, verify both join the same public room automatically; back cancellation works. No change to quick match engine.
-6. Mohit final phone and visual review, including original cloud occlusion. HOLD until acceptance. No live main push.
+NOT TESTED: BUILD960 actual public preview, live two-client game/Quick Play, distinct profiles/devices, physical phone/touch/keyboard, real clipboard paste, voice. Prior BUILD959 successes are not BUILD960 public test proof.
+
+Release gate HOLD — until BUILD960 pinned-public responsive and gameplay regression checks, Mohit's phone and visual verdict, and remaining acceptance tests are complete. Main not approved.
