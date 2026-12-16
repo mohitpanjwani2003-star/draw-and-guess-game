@@ -35,24 +35,21 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261216-963';
+window.BUILD_VERSION='20261216-964';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0;
  const original=new URL(location.href);
  const u=new URL(original.href),oldVersion=u.searchParams.get('v');
- // Keep valid BUILD963/unversioned room links. An explicitly old-room link
+ // Keep valid BUILD964/unversioned room links. An explicitly old-room link
  // opens Home with a non-blocking message rather than joining the wrong build.
- if(oldVersion&&oldVersion!==b){
-  for(const k of [...u.searchParams.keys()])if(k.toLowerCase()==='room'){
-   window.pw962OldInvite=true;u.searchParams.delete(k);
-  }
-  if(/\broom[=:\/]/i.test(u.hash)){window.pw962OldInvite=true;u.hash='';}
- }
+ // Preserve the room code when browser cache/link parameters are old.
+ // The current versioned document is authoritative for startup, and joining
+ // still requires a real host handshake.
  u.searchParams.set('v',b);
  try{history.replaceState(null,'',u.href)}catch(e){}
  function repairURL(attempt){
-  const next=new URL('index-963.html',location.href);
+  const next=new URL('index-964.html',location.href);
   next.search=location.search;next.hash=location.hash;
   next.searchParams.set('v',b);next.searchParams.set('_pwAttempt',String(attempt));
   next.searchParams.set('_u',Date.now()+'-'+Math.random().toString(36).slice(2));
@@ -67,7 +64,7 @@ window.BUILD_VERSION='20261216-963';
  // possibly cached index.html. No repeat navigation during active gameplay.
  window.pw943Block=function(reason,retryInPlace){
   if(navigating||retryTimer)return;
-  console.warn('BUILD963 startup/artwork recovery:',reason);
+  console.warn('BUILD964 startup/artwork recovery:',reason);
   const requested=Number(new URL(location.href).searchParams.get('_pwAttempt')||0);
   const attempt=Number.isFinite(requested)?Math.max(0,Math.min(2,Math.floor(requested))):0;
   const inPlace=typeof retryInPlace==='function'&&(everReady||!(window.PW_GAME?.canAutoReload?.()));
@@ -141,7 +138,7 @@ window.BUILD_VERSION='20261216-963';
     if(document.documentElement.dataset.pwBoot!=='ready')return false;
     if(new URL(location.href).searchParams.has('room'))return false;
     if(!window.PW_GAME?.canAutoReload?.())return false;
-    if(!/^home-(pc|phone)$/.test(document.querySelector('#pw-stage')?.dataset.kind||''))return false;
+    if(!/^home-(pc|phone|tablet)$/.test(document.querySelector('#pw-stage')?.dataset.kind||''))return false;
     var ae=document.activeElement;
     return !(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&ae.value);
   }
@@ -175,11 +172,11 @@ window.BUILD_VERSION='20261216-963';
   window.addEventListener('focus',function(){check()});
 })();
 </script>
-<script src="pw-network-config.js?v=20261216-963"></script>
-<script async src="vendor/peerjs.min.js?v=20261216-963" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261216-963" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261216-963">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261216-963) format("truetype");font-display:swap}
+<script src="pw-network-config.js?v=20261216-964"></script>
+<script async src="vendor/peerjs.min.js?v=20261216-964" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261216-964" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261216-964">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261216-964) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -227,7 +224,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .pw-podium{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:6px;text-shadow:0 1px 1px #593b47;font-weight:700;color:white}
 .pw-podium .pw-avatar{width:80%;max-width:100px;height:auto;aspect-ratio:1}
 .pw-podium strong,.pw-podium span{overflow-wrap:anywhere;max-width:100%;line-height:1.05}
-.pw-rest{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;background:#fff3d6bb;border-radius:6px;overflow:auto;padding:2px;font-size:12px}
+.pw-rest{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;background:#fff3d6;border-radius:6px;overflow:auto;padding:2px;font-size:12px}
 .pw-id-card{background:#fff4df;border:3px solid #d191ba;border-radius:22px;box-shadow:0 3px 7px #60504488;padding:16px;display:grid;gap:15px;align-content:start;text-align:center}
 #pw-qa{background:#f8e6ce;color:#32263e;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;padding:4px;flex:none}
 #pw-qa button{font:600 12px FredokaPW,system-ui;padding:4px 7px;border:1px solid #ca986a;border-radius:10px;background:#fff5df}
@@ -235,7 +232,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
 #pw-app.qa ~ #toast{top:75px}
 #voiceAudios{display:none}
-:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261216-963) center/cover no-repeat}
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261216-964) center/cover no-repeat}
 .pw-art-button img{object-fit:contain}
 :is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] .pw-board :is(#board,[data-frozen-board]){max-width:100%;height:auto}
 .pw-value{padding:0 6px;color:white;font-weight:700}
@@ -252,7 +249,7 @@ body.test-mode #toast{top:74px}
 :is(#pw-stage,#pw-transition-frame)[data-kind="drawing"] .pw-player-score{font-size:10px}
 :is(#pw-stage,#pw-transition-frame)[data-kind="invite"] [data-area="code"]{color:#ee6491;-webkit-text-stroke:1px #fff6e5;text-shadow:0 4px 0 #944660,0 2px 2px #854b5e}
 
-body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!important}
+body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkle{display:none!important}
 
 /* BUILD940: keep card rows wholly inside their own scrolling panel; do not shrink avatars. */
 .pw-player-area{overflow-x:hidden;scroll-snap-type:y proximity}
@@ -311,7 +308,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 :is(#pw-stage,#pw-transition-frame) [data-area="hint"],:is(#pw-stage,#pw-transition-frame) [data-area="timer"]{white-space:nowrap;overflow:hidden}
 
 /* BUILD943 runtime stylesheet stamp and final layout safeguards. */
-:root{--pw-css-build:20261216-963}
+:root{--pw-css-build:20261216-964}
 #pw-build{position:fixed;z-index:90;right:max(5px,env(safe-area-inset-right));top:max(3px,env(safe-area-inset-top));color:#3d3150;background:#fff1d9;border-radius:7px;padding:2px 5px;font:600 10px/1.3 system-ui,sans-serif;pointer-events:none}
 :is(#pw-stage,#pw-transition-frame) .pw-timer-skin{background:none!important;object-fit:contain!important}
 :is(#pw-stage,#pw-transition-frame) .pw-number[data-area="timer"],:is(#pw-stage,#pw-transition-frame) .pw-number[data-area="hint"]{background:transparent!important;border:0!important}
@@ -508,13 +505,13 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 :is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="2"] .pw-rank-base {height:40px}
 :is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="3"] .pw-rank-base {height:31px}
 
-/* BUILD963: name and self marker share available line; no forced ellipsis.
+/* BUILD964: name and self marker share available line; no forced ellipsis.
    A long name may wrap, retaining all characters and a nonbreaking (You). */
 :is(#pw-stage,#pw-transition-frame) .pw-player-name-row .pw-player-label {display:block;flex:1;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.14}
 :is(#pw-stage,#pw-transition-frame) .pw-player-name-row .pw-player-name {display:inline;flex:none;white-space:inherit;font-size:inherit;overflow:visible;word-break:normal;overflow-wrap:anywhere;text-overflow:clip}
 :is(#pw-stage,#pw-transition-frame) .pw-player-name-row .pw-player-you {display:inline-block;white-space:nowrap;font-size:.84em;margin:0;line-height:1.1;color:#654f79;vertical-align:baseline}
 
-/* BUILD963: three desktop lobby rows visible before scrolling; preserve full names
+/* BUILD964: three desktop lobby rows visible before scrolling; preserve full names
    and original roomy cards for one or two players. Larger rooms keep scrolling. */
 :is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-player-area.pw-player-compact{
  padding:4px;gap:4px;scrollbar-gutter:stable;
@@ -526,17 +523,33 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
  width:32px;height:32px;
 }
 
-/* BUILD963 tablet: original round pigments, without the old photographed sky corners.
+/* BUILD964 tablet: original round pigments, without the old photographed sky corners.
    The real button retains its full hit target. */
 :is(#pw-stage,#pw-transition-frame)[data-tablet="true"][data-kind="drawing"] [data-control^="color"] img {clip-path:circle(49%);}
 
-/* BUILD963: phone home is one opaque full-frame composition. All other
+/* BUILD964: phone home is one opaque full-frame composition. All other
    scenes use the same continuous original Paint World landscape, without
    opaque portrait rectangles or separate side strips. */
 :is(#pw-stage,#pw-transition-frame)[data-kind="home-phone"] .pw-art-button:focus-visible{outline-offset:-3px}
 :is(#pw-stage,#pw-transition-frame)[data-kind="join"] [data-control="back"] img{clip-path:circle(46%)}
 :is(#pw-stage,#pw-transition-frame)[data-kind="drawing"] [data-control^="color"] img{clip-path:circle(49%)}
 :is(#pw-stage,#pw-transition-frame)[data-kind="invite"] [data-area="link"] textarea.pw-invite-url{flex:1 1 auto;height:100%;min-height:0;max-height:100%}
+
+/* BUILD964 restores the original painted source art, not generic glass cards.
+   Transparency is used solely for empty space surrounding artwork, never for panel surfaces. */
+#pw-stage,#pw-transition-frame,#pw-stage *,#pw-transition-frame *,#toast {
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+:is(#pw-stage,#pw-transition-frame)[data-kind="join"] [data-control="back"] img{clip-path:none}
+:is(#pw-stage,#pw-transition-frame)[data-kind="friend"] [data-control="back"]{border-radius:0;overflow:visible}
+:is(#pw-stage,#pw-transition-frame)[data-kind="record"] .pw-number {
+ background:transparent!important;border:0!important;border-radius:0;box-shadow:none;
+}
+:is(#pw-stage,#pw-transition-frame)[data-kind="home-tablet"] .pw-art-button:focus-visible{outline-offset:-3px}
+
+/* The Home source is drawn into the full viewport canvas, with the actual painted
+   image buttons in front. Do not draw the old whole portrait plate a second time. */
+:is(#pw-stage,#pw-transition-frame):is([data-kind="home-tablet"],[data-kind="home-phone"]) .pw-plate{visibility:hidden}
 
 </style>
 </head>
@@ -548,7 +561,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 
 <div class="doodle-field" aria-hidden="true"><span style="left:4%;top:6%;width:90px;height:90px;transform:rotate(-12deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 8 l10 24 26 3-19 18 5 26-22-13-22 13 5-26-19-18 26-3z"/></svg></span><span style="left:86%;top:8%;width:110px;height:110px;transform:rotate(14deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 84 q-38-32-18-56 q13-15 30 2 q17-17 30-2 q20 24-18 56 l-12 10z"/></svg></span><span style="left:8%;top:78%;width:120px;height:120px;transform:rotate(10deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M66 14 a38 38 0 1 0 20 58 a46 46 0 1 1-20-58z"/></svg></span><span style="left:88%;top:74%;width:96px;height:96px;transform:rotate(-16deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M56 6 L26 56 h22 L36 94 l40-56 H52 l16-32z"/></svg></span><span style="left:46%;top:3%;width:70px;height:70px;transform:rotate(8deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 6 q26 24 18 62 l-36 0 q-8-38 18-62z"/></svg></span><span style="left:2%;top:42%;width:76px;height:76px;transform:rotate(20deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18 l56 64 q-30 16-58 2z"/></svg></span><span style="left:92%;top:40%;width:84px;height:84px;transform:rotate(-8deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 8 l10 24 26 3-19 18 5 26-22-13-22 13 5-26-19-18 26-3z"/></svg></span><span style="left:30%;top:88%;width:88px;height:88px;transform:rotate(-10deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 84 q-38-32-18-56 q13-15 30 2 q17-17 30-2 q20 24-18 56 l-12 10z"/></svg></span><span style="left:68%;top:90%;width:76px;height:76px;transform:rotate(16deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M66 14 a38 38 0 1 0 20 58 a46 46 0 1 1-20-58z"/></svg></span><span style="left:16%;top:24%;width:64px;height:64px;transform:rotate(-20deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M56 6 L26 56 h22 L36 94 l40-56 H52 l16-32z"/></svg></span><span style="left:78%;top:24%;width:68px;height:68px;transform:rotate(22deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 6 q26 24 18 62 l-36 0 q-8-38 18-62z"/></svg></span><span style="left:58%;top:84%;width:64px;height:64px;transform:rotate(-14deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18 l56 64 q-30 16-58 2z"/></svg></span><span style="left:24%;top:10%;width:58px;height:58px;transform:rotate(-9deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 70 q30-55 60 0 q-30 12-60 0z M50 22 v-10"/></svg></span><span style="left:70%;top:14%;width:62px;height:62px;transform:rotate(12deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 55 q35-40 70 0 q-35 18-70 0z"/></svg></span><span style="left:36%;top:34%;width:54px;height:54px;transform:rotate(7deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 12 a30 30 0 1 1 0 60 a30 30 0 1 1 0-60 M50 32 a10 10 0 1 0 0 20 a10 10 0 1 0 0-20"/></svg></span><span style="left:62%;top:38%;width:66px;height:66px;transform:rotate(-13deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 82 L50 18 L82 82 z M35 58 h30"/></svg></span><span style="left:12%;top:60%;width:60px;height:60px;transform:rotate(15deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M25 25 h50 v50 h-50z M25 45 h50"/></svg></span><span style="left:82%;top:58%;width:56px;height:56px;transform:rotate(-7deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88 q-40-28-28-58 q8-20 28-8 q20-12 28 8 q12 30-28 58z"/></svg></span><span style="left:42%;top:66%;width:58px;height:58px;transform:rotate(10deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50 q36-34 72 0 q-36 34-72 0z M50 38 a12 12 0 1 0 0 24 a12 12 0 1 0 0-24"/></svg></span><span style="left:24%;top:86%;width:54px;height:54px;transform:rotate(-16deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 14 h40 l-6 72 h-28z M30 34 h40"/></svg></span><span style="left:20%;top:46%;width:62px;height:62px;transform:rotate(-18deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="50" cy="50" r="34"/><path d="M50 16v68M16 50h68"/></svg></span><span style="left:74%;top:48%;width:70px;height:70px;transform:rotate(12deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M18 78V38l32-22 32 22v40z M40 78V56h20v22"/></svg></span><span style="left:38%;top:18%;width:56px;height:56px;transform:rotate(9deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M20 62q30-42 60 0q-30 14-60 0z M50 34V20"/></svg></span><span style="left:6%;top:90%;width:66px;height:66px;transform:rotate(-11deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M50 10l9 22 24 3-18 16 5 24-20-12-20 12 5-24-18-16 24-3z"/></svg></span><span style="left:90%;top:90%;width:60px;height:60px;transform:rotate(15deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M50 84q-36-30-17-52q12-14 29 2q17-16 29-2q19 22-17 52l-12 10z"/></svg></span><span style="left:52%;top:54%;width:54px;height:54px;transform:rotate(-7deg)"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M56 6L26 56h22L36 94l40-56H52z"/></svg></span></div>
 
-<header class="topnav glass">
+<header class="topnav">
   <button id="backBtn" class="icon-btn" title="Back" aria-label="Back">← Back</button>
   <div class="logo">Draw <span>&amp; Guess</span></div>
   <div class="nav-actions">
@@ -559,7 +572,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
   </div>
 </header>
 
-<nav id="menuDrawer" class="menu-drawer glass hidden" aria-label="Menu">
+<nav id="menuDrawer" class="menu-drawer hidden" aria-label="Menu">
   <button data-nav="home">🏠 Home</button>
 </nav>
 
@@ -588,7 +601,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
           <a href="terms.html" data-note="388">Terms</a><span aria-hidden="true">·</span>
           <a href="contact.html" data-note="156">Contact</a>
         </footer>
-    <div class="card glass hero menu-scene">
+    <div class="card hero menu-scene">
       <svg class="scene-art" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="800" height="520" fill="#7fd4f2"/>
         <circle cx="690" cy="78" r="42" fill="#ffe066"/><circle cx="690" cy="78" r="58" fill="#ffe066" opacity=".35"/>
@@ -596,37 +609,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
         <path d="M0 390 Q200 320 420 385 T800 375 V520 H0 Z" fill="#8fd14f"/>
         <path d="M0 450 Q260 395 520 445 T800 440 V520 H0 Z" fill="#69b83a"/>
       </svg>
-      <div class="glass-decor" aria-hidden="true">
-        <svg class="glass-texture" viewBox="0 0 440 640" preserveAspectRatio="none">
-          <g fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.6" stroke-linecap="round">
-            <path d="M18 150 q14-18 28 0 q-14 10-28 0 M32 150 v-14"/><path d="M392 120 q14-18 28 0 q-14 10-28 0"/>
-            <path d="M26 300 c-12-14-30 2-16 16 l16 12 16-12 c14-14-4-30-16-16z"/>
-            <path d="M414 300 c-12-14-30 2-16 16 l16 12 16-12 c14-14-4-30-16-16z"/>
-            <path d="M24 470 q10-34 34-48 M34 448 q-16-4-20-18 q16 0 20 18 M44 434 q-4-16 6-26 q8 14-6 26"/>
-            <path d="M416 470 q-10-34-34-48 M406 448 q16-4 20-18 q-16 0-20 18 M396 434 q4-16-6-26 q-8 14 6 26"/>
-            <path d="M60 596 q22-18 44 0 q22-14 40 2"/><path d="M300 600 q22-18 44 0 q22-14 40 2"/>
-            <path d="M70 60 l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M370 560 l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
-            <circle cx="52" cy="220" r="3"/><circle cx="388" cy="220" r="3"/><circle cx="52" cy="400" r="3"/><circle cx="388" cy="400" r="3"/>
-            <path d="M120 24 q8-12 20-6 q12-8 22 4"/><path d="M280 24 q8-12 20-6 q12-8 22 4"/>
-          </g>
-        </svg>
-        <svg class="decor-pencils" viewBox="0 0 100 110">
-          <g stroke="#3a2a4a" stroke-width="2" stroke-linejoin="round">
-            <g transform="rotate(-14 30 60)"><rect x="22" y="22" width="13" height="66" fill="#ff6fae"/><path d="M22 22 L28.5 6 L35 22z" fill="#ffe3c2"/><path d="M26 12 L28.5 6 L31 12z" fill="#ff6fae"/></g>
-            <g transform="rotate(-5 45 60)"><rect x="38" y="18" width="13" height="70" fill="#ffd23f"/><path d="M38 18 L44.5 2 L51 18z" fill="#ffe3c2"/><path d="M42 8 L44.5 2 L47 8z" fill="#ffd23f"/></g>
-            <g transform="rotate(5 60 60)"><rect x="54" y="18" width="13" height="70" fill="#2ec4b6"/><path d="M54 18 L60.5 2 L67 18z" fill="#ffe3c2"/><path d="M58 8 L60.5 2 L63 8z" fill="#2ec4b6"/></g>
-            <g transform="rotate(14 75 60)"><rect x="68" y="22" width="13" height="66" fill="#8d99ae"/><path d="M68 22 L74.5 6 L81 22z" fill="#ffe3c2"/><path d="M72 12 L74.5 6 L77 12z" fill="#8d99ae"/></g>
-            <path d="M18 58 q32 12 64 0 l0 12 q-32 12-64 0z" fill="#c98a4b"/>
-          </g>
-        </svg>
-        <svg class="decor-palette" viewBox="0 0 110 92">
-          <path d="M55 6 a48 40 0 1 0 20 76 q14 2 16-10 q2-14-12-16 q-14-3-10-16 q3-12-6-20 q-4-8-8-14z" fill="#f7e8c9" stroke="#3a2a4a" stroke-width="2.5"/>
-          <circle cx="30" cy="28" r="9" fill="#12b5c9"/><circle cx="55" cy="20" r="9" fill="#ffd23f"/><circle cx="80" cy="28" r="9" fill="#ff5964"/>
-          <circle cx="24" cy="52" r="9" fill="#3a5ccc"/><circle cx="52" cy="46" r="9" fill="#ff9f1c"/><circle cx="76" cy="56" r="8" fill="#2ec66d"/>
-          <circle cx="42" cy="70" r="7" fill="#ff6fae"/>
-        </svg>
-        <span class="decor-crayon left">🖍️</span><span class="decor-crayon right">✏️</span>
-      </div>
+
       <div class="menu-content">
       <div class="home-topbar">
         <button id="profileChip" class="profile-chip" type="button" aria-label="Edit profile">
@@ -702,7 +685,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 
   <!-- GAME -->
   <section id="screen-game" class="screen hidden">
-    <div class="game-top glass">
+    <div class="game-top">
       <div class="timer-box"><span class="clock">⏰</span><strong id="timerText">00:00</strong></div>
       <div class="round-box" id="roundText">Waiting</div>
       <div class="hint-box">
@@ -718,12 +701,12 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
     <span id="connStatus" class="conn-status hidden" role="status"></span>
     <div id="secretWordBanner" class="secret-word-banner hidden" role="status"></div>
     <div class="game-grid">
-      <aside class="players-panel glass">
+      <aside class="players-panel">
         <div class="panel-title">Players <span id="playerCount"></span></div>
         <ul id="playersList" class="players-list" tabindex="0" aria-label="Players"></ul>
       </aside>
 
-      <div class="canvas-panel glass">
+      <div class="canvas-panel">
         <div id="joiningPanel" class="lobby-panel hidden">
           <h2 id="joiningText">Joining room…</h2>
           <p class="status">Connecting to the host, please wait…</p>
@@ -792,7 +775,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
         </div>
       </div>
 
-      <aside class="chat-panel glass">
+      <aside class="chat-panel">
         <div class="panel-title">Chat</div>
         <div class="chat-wrap">
           <div id="chatBox" class="chat-box" tabindex="0" role="log" aria-live="polite" aria-label="Chat"></div>
@@ -809,7 +792,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 </main>
 
 <div id="identityModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="identityTitle">
-  <div class="modal-card glass identity-card">
+  <div class="modal-card identity-card">
     <button id="identityClose" class="icon-btn modal-x" aria-label="Close">×</button>
     <h3 id="identityTitle">Set your username</h3>
     <label class="username-label">Username
@@ -830,7 +813,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 </div>
 
 <div id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" class="modal hidden">
-  <div class="modal-card glass wood-panel pause-card">
+  <div class="modal-card wood-panel pause-card">
     <button id="pauseClose" class="wood-x" aria-label="Close menu">×</button>
     <h3 id="pauseTitle">Menu</h3>
     <button id="pauseResumeBtn" class="menu-btn small green">▶ Resume game</button>
@@ -839,7 +822,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 </div>
 
 <div id="inviteModal" role="dialog" aria-modal="true" aria-labelledby="inviteTitle" class="modal hidden">
-  <div class="modal-card glass invite-card">
+  <div class="modal-card invite-card">
     <button id="inviteClose" class="icon-btn modal-x" aria-label="Close">×</button>
     <h3 id="inviteTitle">🎮 Invite to this room</h3>
     <p class="sub">Room code</p><div id="inviteRoomCode" class="invite-code-big"></div><input id="inviteModalLink" type="text" readonly aria-label="Room invite link">
@@ -849,7 +832,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 </div>
 
 <div id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileName" class="modal hidden">
-  <div class="modal-card glass">
+  <div class="modal-card">
     <button id="profileClose" class="icon-btn modal-x" aria-label="Close">×</button>
     <div id="profileAvatar" class="avatar-preview big"></div>
     <h3 id="profileName"></h3>
@@ -866,7 +849,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261216-963';
+window.PW_MANIFEST_BUILD='20261216-964';
 window.PW_ART={"home-phone":{"w":416,"h":900,"buttons":{"play":[108,345,221,229],"howto":[6,708,133,110],"record":[145,705,124,124],"options":[276,727,140,88]},"areas":{}},"home-pc":{"w":900,"h":506,"buttons":{"play":[326,125,272,188],"howto":[150,370,193,91],"record":[370,369,165,109],"options":[565,377,195,85]},"areas":{}},"play":{"w":450,"h":600,"buttons":{"close":[313,86,65,69],"quick":[108,346,235,104],"friend":[107,450,231,97]},"areas":{}},"friend":{"w":450,"h":600,"buttons":{"close":[312,86,66,69],"create":[86,348,251,101],"join":[94,449,247,97]},"areas":{"back":[82,113,40,40]}},"join":{"w":506,"h":900,"buttons":{"back":[67,177,66,70],"close":[371,146,86,85],"join":[111,599,305,139]},"areas":{"input":[100,498,303,65]}},"howto":{"w":206,"h":420,"buttons":{"close":[143,82,42,40]},"areas":{}},"record":{"w":540,"h":980,"buttons":{"close":[403,133,101,101]},"areas":{"games":[395,415,62,55],"wins":[395,498,62,55],"likes":[395,580,62,55],"dislikes":[395,662,62,55]}},"options":{"w":540,"h":980,"buttons":{"close":[370,118,78,89],"random":[115,438,148,76],"photo":[263,438,148,76]},"areas":{"avatar":[207,273,126,126],"name":[99,410,342,32],"music":[255,536,176,42],"sound":[255,596,176,42],"mute":[255,659,176,42],"voice":[255,723,176,42]}},"lobby-phone":{"w":504,"h":1120,"buttons":{"back":[45,54,51,56],"mic":[353,54,57,56],"deafen":[410,54,52,56],"invite":[268,911,178,68],"start":[27,977,446,115],"send":[408,847,39,47],"setting0":[286,278,148,56],"setting1":[286,339,148,53],"setting2":[286,433,148,54],"setting3":[286,489,148,57],"setting4":[286,593,148,55]},"areas":{"players":[58,746,178,207],"chat":[270,745,176,96],"input":[273,853,133,38]}},"lobby-pc":{"w":1920,"h":945,"buttons":{"back":[763,52,51,52],"mic":[1063,52,47,51],"deafen":[1110,52,47,51],"setting0":[992,249,139,54],"setting1":[993,299,137,51],"setting2":[993,350,137,50],"setting3":[992,400,139,53],"setting4":[992,453,139,53],"send":[1107,691,34,40],"invite":[977,745,162,67],"start":[748,805,417,111]},"areas":{"players":[777,592,168,193],"chat":[972,590,174,93],"input":[977,691,128,39]}},"choose":{"w":498,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"refresh":[120,282,260,73],"word0":[65,357,381,136],"word1":[65,503,381,136],"word2":[65,648,381,133]},"areas":{"waiting":[83,350,332,395]}},"drawing":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"brush":[64,599,73,57],"fill":[139,599,72,57],"eraser":[215,599,72,57],"undo":[292,599,76,57],"clear":[373,599,72,57],"send":[403,795,40,43],"color0":[68,519,35,35],"color1":[105,519,35,35],"color2":[142,519,35,35],"color3":[180,519,35,35],"color4":[217,519,35,35],"color5":[254,519,35,35],"color6":[291,519,35,35],"color7":[328,519,35,35],"color8":[365,519,35,35],"color9":[402,519,35,35]},"areas":{"board":[74,220,358,267],"timer":[115,123,109,42],"hint":[270,120,163,48],"brushsize":[89,565,331,27],"players":[65,727,175,126],"chat":[267,726,175,67],"input":[269,799,132,37],"rate":[270,567,177,29],"timerSkin":[59,116,191,58],"hintSkin":[256,116,193,58]}},"winner":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"again":[31,773,222,96],"home":[254,773,214,96]},"areas":{"top1":[191,327,125,183],"top2":[55,529,144,190],"top3":[308,528,143,188],"rest":[83,733,340,36]}},"invite":{"w":709,"h":1280,"buttons":{"close":[552,244,74,74],"copylink":[107,854,236,128],"copycode":[365,854,243,128]},"areas":{"code":[173,566,365,108],"link":[172,742,409,63]}},"profile":{"w":709,"h":1280,"buttons":{"close":[551,139,84,83],"kick":[50,1016,302,138],"close2":[353,1016,293,138]},"areas":{"avatar":[238,216,237,237],"name":[152,470,407,83],"games":[169,674,104,64],"wins":[431,674,104,64],"likes":[169,866,104,64],"dislikes":[431,866,104,64]}},"identity":{"w":540,"h":980,"buttons":{"close":[370,118,78,89],"random":[115,438,148,76],"photo":[263,438,148,76],"save":[115,521,148,67]},"areas":{"avatar":[207,273,126,126],"name":[100,405,340,42],"status":[100,605,340,74],"title":[90,171,360,66]}},"drawing-pc":{"w":900,"h":506,"buttons":{"back":[32,33,56,57],"mic":[511,33,51,57],"deafen":[562,33,53,57],"like":[270,352,178,69],"dislike":[451,352,182,69],"invite":[307,421,288,84],"send":[829,368,37,36]},"areas":{"board":[307,124,276,207],"timer":[643,40,75,29],"hint":[736,38,119,33],"players":[36,202,218,204],"chat":[651,201,217,164],"input":[658,368,171,36],"pcTools":[278,353,348,68],"brushsize":[291,377,322,13],"timerSkin":[619,38,106,34],"hintSkin":[727,34,137,42]}},"choose-pc":{"w":900,"h":506,"buttons":{"back":[122,41,54,53],"mic":[680,41,51,53],"deafen":[731,41,53,53],"refresh":[343,267,214,60],"word0":[105,350,222,79],"word1":[339,350,222,79],"word2":[573,350,222,78]},"areas":{"waiting":[152,269,596,165]}}};
 
 /* D01: desktop centre reflow, based on the existing 1920x945 lobby artwork. */
@@ -942,18 +925,22 @@ for(const key of ['games','wins','likes','dislikes']){
  const r=window.PW_ART.record.areas[key];window.PW_ART.record.areas[key]=[305,r[1]+3,51,r[3]-6];
 }
 
-/* BUILD963: real Copy controls slightly inset/upward away from corner mascots.
+/* BUILD964: real Copy controls slightly inset/upward away from corner mascots.
    Invite URL's full readable region and existing behavior unchanged. */
 window.PW_ART.invite.buttons.copylink=[180,851,166,86];
 window.PW_ART.invite.buttons.copycode=[353,851,166,86];
 
-/* BUILD963: 3 compact rows fit between existing title and bottom paint rim. */
+/* BUILD964: 3 compact rows fit between existing title and bottom paint rim. */
 window.PW_ART["lobby-pc"].areas.players=[835,250,316,148];
+
+Object.assign(window.PW_ART,{"play":{"w":540,"h":980,"buttons":{"close":[408,157,97,97],"quick":[93,550,354,145],"friend":[120,700,300,147]},"areas":{}},"friend":{"w":540,"h":980,"buttons":{"close":[410,157,97,97],"back":[55,188,81,76],"create":[110,550,345,146],"join":[108,701,339,153]},"areas":{}},"join":{"w":540,"h":980,"buttons":{"close":[410,157,97,97],"back":[55,188,81,76],"join":[115,643,335,166]},"areas":{"input":[87,544,366,76]}},"howto":{"w":540,"h":980,"buttons":{"close":[365,148,90,90]},"areas":{}},"record":{"w":540,"h":980,"buttons":{"close":[403,132,101,101]},"areas":{"games":[396,411,58,55],"wins":[396,495,58,55],"likes":[396,577,58,55],"dislikes":[396,660,58,55]}},"options":{"w":540,"h":980,"buttons":{"close":[370,118,78,89],"random":[115,438,148,76],"photo":[263,438,148,76]},"areas":{"avatar":[207,273,126,126],"name":[99,410,342,32],"music":[255,536,176,42],"sound":[255,596,176,42],"mute":[255,659,176,42],"voice":[255,723,176,42]}},"home-phone":{"w":416,"h":900,"buttons":{"play":[108,345,221,229],"howto":[6,708,133,110],"record":[145,705,124,124],"options":[276,727,140,88]},"areas":{}},"home-tablet":{"w":672,"h":896,"buttons":{"play":[213,356,281,197],"howto":[39,706,200,111],"record":[251,700,159,122],"options":[431,721,192,100]},"areas":{}}});
+
+Object.assign(window.PW_ART.record.areas,{games:[399,419,46,56],wins:[399,502,46,56],likes:[399,584,46,56],dislikes:[399,666,46,56]});
 
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261216-963';
+window.PW_ENGINE_BUILD='20261216-964';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -1772,7 +1759,7 @@ let musicTimer=null,musicStep=0,musicNodes=[],musicGain=null,musicGeneration=0;f
 function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)';$('musicInput').style.setProperty('--fill',musicVolume+'%')}
 function stopMusic(){musicGeneration++;if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[]}
 function startMusic(keep){
-  // BUILD963: guard first, including the existing-timer path.
+  // BUILD964: guard first, including the existing-timer path.
   // Options saves the preference; only Home can play background music.
   if(currentScreen!=='home'||!document.body.classList.contains('on-home')||musicVolume<=0||muted||volume<=0){stopMusic();return}
   if(keep&&musicTimer){applyMusicGain();return}
@@ -1799,7 +1786,7 @@ function startMusic(keep){
   playChord();musicTimer=setInterval(playChord,4000);
 }
 $('musicInput').value=musicVolume;musicLabel();
-$('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);musicLabel();if(musicVolume<=0)stopMusic();else startMusic(true);}; /* BUILD963 Options slider only */
+$('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);musicLabel();if(musicVolume<=0)stopMusic();else startMusic(true);}; /* BUILD964 Options slider only */
 /* BUILD865 Options visual sync: slider fill + name size photo wali
    jagah par hi update, duplicate/extra visible nahi. */
 function syncOptions865(){const m=$('musicInput'),v=$('volumeInput'),n=$('settingsNameInput');
@@ -2255,7 +2242,7 @@ function mqttConnectAll(onClient,onAllFail){
     let client;
     try{client=mqtt.connect(b.url,{clientId:'dg2-'+Math.random().toString(36).slice(2,12),
       username:b.username,password:b.password,
-      connectTimeout:4000,reconnectPeriod:2000,clean:true,keepalive:30})}catch(e){failed++;return}
+      connectTimeout:10000,reconnectPeriod:2500,clean:true,keepalive:30})}catch(e){failed++;return}
     clients.push(client);
     client.on('connect',()=>{connected++;onClient(client)});
     client.on('error',()=>{});
@@ -2263,7 +2250,7 @@ function mqttConnectAll(onClient,onAllFail){
   });
   setTimeout(()=>{
     if(!connected&&onAllFail)onAllFail();
-  },5000);
+  },12000);
   return clients;
 }
 function mqttAdapter(peerId,sendFn){
@@ -2301,25 +2288,32 @@ function confirmHostRoom(viaMqtt){
   setRoomBusy(false);setConnStatus('');renderState(sanitizedState(myId)); /* audit: confirm par raw state render host-guesser ko word-naam/hint leak karta tha, broadcast wala mask bypass */
   sysMsg('Room created! Share the room link.','join');
 }
+// BUILD964: SUBACK success is not simply absence of an error. A broker
+// can reject wildcard subscriptions while accepting exact topics.
+function mqttSubscribeGranted(client,topic,cb){
+  try{client.subscribe(topic,{qos:1},(err,granted)=>{
+    cb(!err&&Array.isArray(granted)&&granted.some(g=>g.topic===topic&&Number(g.qos)>=0&&Number(g.qos)<=2));
+  })}catch(e){cb(false)}
+}
 function bindMqttHostClient(client){
       if(!isHost||!inRoom)return;
-      client.subscribe([mqttBase()+'/to-host/+',mqttBase()+'/host'],{qos:1},err=>{
-        if(err||!isHost||!inRoom)return;
+      const base=mqttBase(),gen=_joinGen;
+      const ready=ok=>{
+        if(!ok||!isHost||!inRoom||_joinGen!==gen||mqttBase()!==base||!client.connected)return;
         mqttHostReady=true;hostViaMqtt=true;
         if(roomConfirmed)setConnStatus('');else confirmHostRoom(true);
-        /* BUILD 229: broker judte hi heartbeat turant bhejo — promote ke
-           baad MQTT connect hone me time lagta tha aur pehla heartbeat
-           5s interval par jaata tha, tab tak rank-1 guest bhi promote
-           ho chuka hota tha (split-brain). */
         publishHostHeartbeat();
-      });
+      };
+      mqttSubscribeGranted(client,base+'/to-host',ready);
+      mqttSubscribeGranted(client,base+'/to-host/+',ready);
+      mqttSubscribeGranted(client,base+'/host',()=>{});
       if(client._dgMsgBound)return;client._dgMsgBound=true;
       client.on('message',(topic,payload)=>{
         if(!isHost||!inRoom||!payload||payload.length>8000000)return; /* audit: huge MQTT payload JSON.parse se pehle cap — nakli multi-MB message host phone freeze karta tha (asli actions-sync <=1.5MB) */
         let env=null;try{env=JSON.parse(payload.toString())}catch(e){return}
         if(!env||!env.msg||mqttSeen(env.mid))return;
         if(topic===mqttBase()+'/host'){handleHostHeartbeat(env.msg);return}
-        if(topic.indexOf(mqttBase()+'/to-host/')!==0)return; /* audit: leave ke baad 2.1s zinda purane MQTT client ka dusri room ka join nayi room me ghus jata tha */
+        if(topic!==mqttBase()+'/to-host'&&topic!==mqttBase()+'/to-host/'+env.from)return; /* audit: leave ke baad 2.1s zinda purane MQTT client ka dusri room ka join nayi room me ghus jata tha */
         if(env.from===myId||env.from==='host-'+roomCode||(state&&state.players.some(x=>x.host&&x.id===env.from)))return; /* BUILD535 MQTT from=host-id impersonation: bina join host kick/draw/guess band */
         if(typeof env.from!=='string'||env.from==='__proto__'||env.from==='constructor'||env.from==='prototype'||!/^[A-Za-z0-9_-]{1,64}$/.test(env.from))return; /* BUILD481 proto id maps todta tha */
         let conn=mqttHostConns[env.from];
@@ -2379,8 +2373,14 @@ function startMqttGuest(force){
     let opened=false;
     const _gBase=mqttBase(); /* audit: stale guest conn nayi room ke topic par purana guess/join na bheje */
     const conn=mqttAdapter(roomPeerId(roomCode),obj=>{ /* audit: return bina guess/rate/secret-off broker-down par bhi 'sent' lagta tha */
-      return mqttPublishAll(mqttGuestClients,_gBase+'/to-host/'+guestId,
-        {mid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,10),from:guestId,msg:obj});
+      const env={mid:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,10),from:guestId,msg:obj};
+      const ready=mqttGuestClients.filter(c=>c._pwGuestInboxReady&&c.connected);
+      // Exact route works even on brokers denying wildcard subscriptions.
+      // Same mid on legacy route allows old hosts to receive without double-processing.
+      const a=mqttPublishAll(ready,_gBase+'/to-host',env);
+      const b=mqttPublishAll(ready,_gBase+'/to-host/'+guestId,env);
+      return Math.max(a,b);
+
     });
     conn._myId=guestId;mqttGuestConn=conn;
     if(!hostConn||hostConn._closed||!hostConn.open)hostConn=conn;
@@ -2395,14 +2395,13 @@ function startMqttGuest(force){
     });
     const clients=mqttConnectAll(client=>{
       if(_gGen!==_joinGen||roomCode!==_gRoom||!inRoom||isHost)return;
-      client.subscribe([_gBase+'/to-guest/'+guestId,_gBase+'/host'],{qos:1},err=>{
-        if(err||_gGen!==_joinGen||roomCode!==_gRoom||!inRoom||isHost||conn._closed)return;
-        conn.open=true;
-        /* Har broker subscribe par join bhejo: host jis broker par bhi
-           ho, usi par join pahunchega (pehle sirf pehle broker par
-           jaata tha, host dusre subset par ho to join kho jaata tha). */
+      client._pwGuestInboxReady=false;
+      mqttSubscribeGranted(client,_gBase+'/host',()=>{});
+      mqttSubscribeGranted(client,_gBase+'/to-guest/'+guestId,ok=>{
+        if(!ok||_gGen!==_joinGen||roomCode!==_gRoom||!inRoom||isHost||conn._closed||!client.connected)return;
+        client._pwGuestInboxReady=true;conn.open=true;
         if(!opened){opened=true;onHostConnOpen(conn,false)}
-        else if(conn._sendJoin&&!_otherWinnerFresh(conn)&&Date.now()-(conn._lastJoinAt||0)>800){ /* BUILD552 baaki broker subscribe par loser MQTT winner row na chheene */
+        else if(conn._sendJoin&&!_otherWinnerFresh(conn)){
           conn._lastJoinAt=Date.now();conn._sendJoin(roomConfirmed);
         }
       });
@@ -2750,37 +2749,10 @@ function joinRoom(code,explicitGuest){
     }
     startJoinRoom(clean);return}
   joinFriendCodeOverride='';
-  /* Room exist hi nahi karta to Joining screen nahi dikhayenge:
-     pehle host heartbeat probe, na mile to seedha home. */
-  const seq=++joinProbeSeq;_joinChecking=true; /* BUILD 405 */
-  /* BUILD 249: probe ~6-7s leta hai, 'Checking' toast 3.2s me gayab
-     hokar dialog khaali/idle lagta tha — user dobara Join dabata tha.
-     Probe ke dauran button busy + toast poori der dikhe. */
-  setRoomBusy(true,'Checking…');
-  if(!_createReclaim&&!createIntent)toast('Checking the room…',9000); /* BUILD 357 */
-  /* BUILD 233: ek probe miss par seedha home mat bhejo — dusra probe
-     bhi chalao (broker subset/der se connect par pehla miss ho sakta
-     hai). Dono miss hon tabhi room nonexistent mano. */
-  const _probeJoin=attempt=>{
-    probeExistingHost(clean,-seq,(found,probeClients,subCount)=>{
-      if(probeClients)probeClients.forEach(c=>{try{c.end(true)}catch(e){}});
-      if(seq!==joinProbeSeq)return;
-      if(found){_joinChecking=false;setRoomBusy(false);startJoinRoom(clean)}
-      else if(!subCount){/* audit: ek bhi broker subscribe nahi hua = probe inconclusive, room nonexistent sabit nahi — PeerJS se host mil sakta hai, seedha join try karo (45s deadline error dega); pehle MQTT band network par har join 'room does not exist' timeout hota tha */
-        _joinChecking=false;setRoomBusy(false);startJoinRoom(clean)}
-      else if(attempt<2)_probeJoin(attempt+1);
-      else{_joinChecking=false;_createReclaim=false;_reclaimJoinPending=false;_reclaimRoom='';setRoomBusy(false);/* audit: probe fail ke baad stale reclaim agle join me na ghuse */
-        /* BUILD 251: galat/nonexistent code Join input me pre-filled reh
-           jata tha — dobara Join kholo to wahi galat code dikhta tha.
-           Fail par input clear (Recent chip waisa hi rahega). */
-        const _ji=$('joinCodeInput');if(_ji)_ji.value='';
-        clearRoomUrlParam();
-        if(quickPlayFallback())return; /* BUILD 286 */
-        {const _ownF=(()=>{try{const _o=store.get('ownRooms',[]);return Array.isArray(_o)&&_o.includes(clean)}catch(e){return false}})();if(_ownF||clean===roomCodeForUid(friendCode)){createRoom(clean,{restore:true});return}} /* BUILD526 creator room dead ho to host recreate, not-exist kabhi nahi */
-        toast('This room does not exist — taking you home',4500);showScreen('home',false)}
-    },1600);
-  };
-  _probeJoin(1);
+  // BUILD964: absence of retained heartbeat is not proof of a missing
+  // room. A different broker subset or PeerJS-only host can still be reachable.
+  _joinChecking=false;setRoomBusy(false);startJoinRoom(clean);
+
 }
 /* BUILD 474: refresh par purani conn/lastSeen zinda hone se host
    already-open reject karta tha aur leaveRoom active session clear
@@ -2848,10 +2820,10 @@ function startJoinRoom(code){
       if(_aoRetry&&_aoRetry.code===roomCode)return; /* BUILD 474 retry chal raha hai, deadline home na bheje */
       if(lastHostPong&&Date.now()-lastHostPong<10000&&joinStartedAt&&Date.now()-joinStartedAt<180000){joinDeadlineTimer=setTimeout(_joinDeadline,15000);return} /* BUILD502 host zinda, deadline rearm 3min cap */
       setConnStatus('');setRoomBusy(false);
-      leaveRoom(true);
+      const retryCode=roomCode;leaveRoom(true);
       if(quickPlayFallback())return; /* BUILD 286 */
-      toast('Could not join the room — check the code, or make sure the host is in the room.');
-      showScreen('home',false);
+      showScreen('home',false);closeHomePopups('playPanel');$('playPanel').classList.remove('hidden');showPlayView('join');$('joinCodeInput').value=retryCode;
+      toast('Room not reachable yet. Check that the host is online, then retry Join.',7000);
     }
   },45000);
   /* MQTT data transport turant parallel (PeerJS ke saath race, host
@@ -7693,35 +7665,7 @@ document.addEventListener('visibilitychange',()=>{
   }
 })();
 
-/* BUILD 20261210-124: mouse/finger move par glass tilt + sparkle */
-(function(){
-  let last=0;
-  function sparkle(x,y){
-    const now=performance.now(); if(now-last<150)return; last=now;
-    const s=document.createElement('span'); s.className='glass-sparkle';
-    const size=14+Math.random()*10;
-    const cols=['#f472b6','#38bdf8','#facc15','#4ade80','#a78bfa','#fb923c'];s.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:50% 46% 54% 48%`;
-    document.body.appendChild(s); s.style.transition='opacity 2.5s ease'; requestAnimationFrame(()=>{s.style.opacity='0'}); setTimeout(()=>s.remove(),2700);
-  }
-  function move(e){
-    const card=e.target.closest&&e.target.closest(
-      '.design3-popup,#screen-settings .photo-popup,.home-art-stage');
-    if(document.body.classList.contains('on-home')&&!(e.target.closest&&e.target.closest('.design3-popup,.modal-card,.menu-drawer,.card,button,input,select,textarea,a')))sparkle(e.clientX,e.clientY);
-    if(!card||card.classList.contains('home-art-stage'))return;
-    const r=card.getBoundingClientRect();
-    const px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
-    card.style.setProperty('--tilt-x',(px*7).toFixed(2)+'deg');
-    card.style.setProperty('--tilt-y',(-py*7).toFixed(2)+'deg');
-  }
-  document.addEventListener('pointermove',move,{passive:true});
-  document.addEventListener('pointerleave',()=>{
-    document.querySelectorAll('.design3-popup,#screen-settings .photo-popup').forEach(c=>{
-      c.style.setProperty('--tilt-x','0deg');c.style.setProperty('--tilt-y','0deg')});
-  },true);
-})();
-
-
-/* BUILD963: background music uses the visible Options slider only.
+/* BUILD964: background music uses the visible Options slider only.
    No standalone Music toggle or hidden Options-opening hotspot. */
 
 /* ===== TEST MODE (temporary, sirf ?test= par) =====
@@ -7823,7 +7767,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
 /* Paint World UI, BUILD943. Only actual reference slices or native controls
    are visible. The BUILD938 engine DOM is inert, kept for API compatibility. */
 (()=>{'use strict';
-window.PW_UI_BUILD='20261216-963';
+window.PW_UI_BUILD='20261216-964';
 if(!window.pw943Ready())return;
 const D=document,A='assets/pw941/',B='assets/pw943/',C='assets/pw945/',E='assets/pw946/',F='assets/pw947/',G='assets/pw948/',H='assets/pw949/',J='assets/pw951/',K='assets/pw953/',L='assets/pw955/',M='assets/pw956/',N='assets/pw957/',P='assets/pw958/',Q='assets/pw959/',art=window.PW_ART,el=id=>D.getElementById(id);
 const freshAssets=new Set([
@@ -7836,19 +7780,20 @@ const freshAssets=new Set([
 ]);
 const seamAssets=new Set(['home-pc','home-phone','winner'].flatMap(k=>(k==='winner'?['back','mic','deafen','again','home']:['play','howto','record','options']).map(b=>k+'-'+b)).concat(['play-close','play-quick','play-friend','friend-close','friend-create','friend-join','invite-close']));
 const revisedAssets=new Set(["friend-close", "friend-create", "friend-join", "home-pc-howto", "home-pc-options", "home-pc-play", "home-pc-record", "howto-close", "options-close", "options-photo", "options-random", "play-close", "play-friend", "play-quick", "record-close"]);
-const asset=(name)=>(name==='choose-plate.png'?M:name==='drawing-pc-invite.png'?L:revisedAssets.has(name.replace(/\.png$/,''))?F:seamAssets.has(name.replace(/\.png$/,''))?E:freshAssets.has(name.replace(/\.png$/,''))?C:
+const originalAssetNames=new Set(["options-photo.png", "options-random.png", "join-foreground.png", "home-phone-foreground.png", "home-phone-scene.png", "friend-back.png", "play-close.png", "friend-close.png", "join-close.png", "home-tablet-play.png", "options-close.png", "home-tablet-scene.png", "record-close.png", "howto-foreground.png", "join-back.png", "friend-join.png", "friend-create.png", "home-tablet-record.png", "friend-foreground.png", "record-foreground.png", "home-phone-record.png", "options-foreground.png", "home-phone-howto.png", "play-friend.png", "home-tablet-foreground.png", "play-foreground.png", "join-join.png", "home-phone-options.png", "home-tablet-howto.png", "play-quick.png", "howto-close.png", "home-phone-play.png", "home-tablet-options.png"]);
+const asset=(name)=>originalAssetNames.has(name)?'assets/pw964/'+name:(name==='choose-plate.png'?M:name==='drawing-pc-invite.png'?L:revisedAssets.has(name.replace(/\.png$/,''))?F:seamAssets.has(name.replace(/\.png$/,''))?E:freshAssets.has(name.replace(/\.png$/,''))?C:
  (name.startsWith('choose-pc-')||name==='drawing-pc-plate.png'||name==='drawing-timer-skin.png'||name==='drawing-hint-skin.png')?B:A)+name;
 const foregrounds=new Set(['home-pc','home-phone','play','friend','join','howto','record','options','profile','invite','winner','winner-pc','drawing-pc','choose-pc','connecting']);
 const qa=!!window.__dgTestMode;
 const app=D.createElement('div');app.id='pw-app';if(qa)app.classList.add('qa');
-const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261216-963';if(qa){const v=D.createElement('span');v.textContent='BUILD963';nav.append(v)}
+const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261216-964';if(qa){const v=D.createElement('span');v.textContent='BUILD964';nav.append(v)}
 const views=['home','play','friend','join','howto','record','options','identity','lobby','solo','choose','drawing','guessing','winner','invite','profile'];
 for(const v of views){const b=D.createElement('button');b.type='button';b.textContent=v==='solo'?'Solo lobby':v[0].toUpperCase()+v.slice(1);if(v===window.__dgTestMode)b.setAttribute('aria-current','page');b.onclick=()=>{const u=new URL(location.href);u.search='';u.searchParams.set('test',v);location.href=u};nav.append(b)}
-app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const backdrop=D.createElement('canvas');backdrop.id='pw-backdrop';backdrop.setAttribute('aria-hidden','true');frame.append(backdrop);const stage=D.createElement('main');stage.id='pw-stage';stage.dataset.ready='false';stage.inert=true;frame.append(stage);D.body.append(app);const stamp=D.createElement('span');stamp.id='pw-build';stamp.textContent='BUILD963';stamp.setAttribute('aria-label','Loaded build 963');D.body.append(stamp);
+app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const backdrop=D.createElement('canvas');backdrop.id='pw-backdrop';backdrop.setAttribute('aria-hidden','true');frame.append(backdrop);const stage=D.createElement('main');stage.id='pw-stage';stage.dataset.ready='false';stage.inert=true;frame.append(stage);D.body.append(app);const stamp=D.createElement('span');stamp.id='pw-build';stamp.textContent='BUILD964';stamp.setAttribute('aria-label','Loaded build 964');D.body.append(stamp);
 let current='',sig={},nodes={},model=null,kind='',lastRoom='',lastPhase='',updateQueued=false;
 let transitionFrame=null,transitionBackdrop=null,transitionFit=null;
 let backdropKey='',backdropJob=0,backdropPending=Promise.resolve(false),paintGeneration=0,paintStarted=false;const backgrounds={};
-// BUILD963: a successfully loaded image is valid even if WebKit's optional
+// BUILD964: a successfully loaded image is valid even if WebKit's optional
 // decode() rejects. Cache failures are not permanent, and a retry uses a
 // fresh URL. The very same successful URL is installed on the real controls.
 function versioned(u){
@@ -7959,8 +7904,8 @@ function freezePreviousFrame(){
 // a frozen transition. Only a full-frame illustration may stretch; game and
 // panel geometry (including the board and gesture coordinates) stays uniform.
 const portraitBounds={
- play:[16,16,512,631],friend:[16,16,512,631],join:[10,36,490,866],
- howto:[0,60,412,832],record:[0,0,412,870],options:[0,0,412,870],
+ play:[10,44,530,936],friend:[10,42,530,937],join:[20,44,520,936],
+ howto:[40,31,495,938],record:[30,32,521,948],options:[45,30,495,948],
  profile:[40,104,665,1180],invite:[10,220,699,1092],
  'lobby-phone':[18,18,486,1120],drawing:[25,14,481,886],
  choose:[0,20,498,880],winner:[0,20,506,889]
@@ -7969,11 +7914,14 @@ function placeStage(node,m,k,r){
  const w=Math.max(1,r.width),h=Math.max(1,r.height);
  node.style.width=m.w+'px';node.style.height=m.h+'px';
  node.style.transformOrigin='0 0';
- if(k==='home-phone'){
-  const sx=w/m.w,sy=h/m.h;
-  node.style.left='0px';node.style.top='0px';
-  node.style.transform='scale('+sx+','+sy+')';
-  node.dataset.scale=Math.min(sx,sy);return Math.min(sx,sy);
+ if(k==='home-phone'||k==='home-tablet'){
+  const f=Math.min(w/m.w,h/m.h);
+  node.style.left=((w-m.w*f)/2)+'px';node.style.top=((h-m.h*f)/2)+'px';
+  node.style.transform='scale('+f+')';node.style.maskImage='none';node.style.webkitMaskImage='none';
+  for(const button of node.querySelectorAll('[data-control]')){
+    const q=m.buttons[button.dataset.control];if(q)button.style.top=q[1]+'px';
+  }
+  node.dataset.scale=f;return f;
  }
  const safe=k==='home-pc'&&tabletPortrait()?Math.round(w*.09):k==='home-pc'&&wide()?34:(k.startsWith('home')||k.startsWith('lobby'))&&wide()?22:wide()?12:6;
  const q=!wide()&&portraitBounds[k]?portraitBounds[k]:[0,0,m.w,m.h];
@@ -7996,9 +7944,43 @@ function backdropPaint(w,h,f){
  // Home's opaque portrait is already the sole full-bleed scene. No unrelated
  // backdrop may peek round it. Use the original central cloud/island scene for
  // portrait panels so their own illustrated mascots do not overlap twin figures.
- if(kind==='home-phone'){
-  backdrop.width=1;backdrop.height=1;
-  backdropPending=Promise.resolve(true);return backdropPending;
+ if(kind==='home-phone'||kind==='home-tablet'){
+  const k=kind;
+  backdropPending=Promise.all([loaded('assets/pw964/'+k+'-scene.png'),loaded('assets/bg-islands-169.webp')]).then(([fg,bg])=>{
+   if(token!==backdropJob||!fg||!bg)return false;
+   const W=Math.max(1,Math.round(w)),H=Math.max(1,Math.round(h)),z=Math.min(W/fg.width,H/fg.height);
+   const dw=Math.max(1,Math.round(fg.width*z)),dh=Math.max(1,Math.round(fg.height*z)),x=Math.round((W-dw)/2),y=Math.round((H-dh)/2);
+   backdrop.width=W;backdrop.height=H;const c=backdrop.getContext('2d',{willReadFrequently:true});
+   const a=Math.max(W/bg.width,H/bg.height);c.drawImage(bg,(W-bg.width*a)/2,(H-bg.height*a)/2,bg.width*a,bg.height*a);
+   // Single scene composite: match the original image boundary exactly and
+   // blend smoothly OUTWARD into real Paint World sky/cloud pixels. No repeated
+   // border rows, mirrored wallpaper, blur filter or stretched character/button.
+   const clean=c.getImageData(0,0,W,H).data;
+   c.drawImage(fg,x,y,dw,dh);
+   const pixels=c.getImageData(0,0,W,H),d=pixels.data;
+   for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){
+    const ix=Math.max(x,Math.min(x+dw-1,xx)),iy=Math.max(y,Math.min(y+dh-1,yy));
+    if(xx===ix&&yy===iy)continue;
+    const span=yy<y?y:yy>=y+dh?H-y-dh:xx<x?x:W-x-dw;
+    const dist=Math.max(Math.abs(xx-ix),Math.abs(yy-iy));
+    const t=Math.min(1,Math.max(0,(dist-1)/Math.max(1,span)));const alpha=1-t*t*(3-2*t);
+    const to=(yy*W+xx)*4;
+    // Match low-frequency boundary color, but preserve the real backdrop's
+    // texture. As distance grows, average a wider neighbourhood so original
+    // high-frequency edge detail cannot turn into a streak.
+    const radius=Math.min(48,Math.floor(dist*.9)),step=Math.max(1,Math.floor(radius/5));
+    const horizontalBand=yy!==iy;const diff=[0,0,0];let n=0;
+    for(let q=-radius;q<=radius;q+=step){
+     const sx=horizontalBand?Math.max(x,Math.min(x+dw-1,ix+q)):ix;
+     const sy=horizontalBand?iy:Math.max(y,Math.min(y+dh-1,iy+q));
+     const f=(sy*W+sx)*4;
+     for(let j=0;j<3;j++)diff[j]+=d[f+j]-clean[f+j];n++;
+    }
+    for(let j=0;j<3;j++)d[to+j]=Math.max(0,Math.min(255,Math.round(clean[to+j]+diff[j]/n*alpha)));
+
+   }
+   c.putImageData(pixels,0,0);return true;
+  });return backdropPending;
  }
  const ratio=w/h,scene=!wide()?'169':ratio>1.95?'wide':ratio>1.35?'169':ratio>1.08?'43':ratio>.85?'square':ratio>.65?'tablet':ratio>.49?'tall':'xtall';
  // No reflected pixels, no edge strips. The PC lobby uses the clean scene
@@ -8196,7 +8178,7 @@ function fit(){
  fitFrozen(r);backdropPaint(r.width,r.height,f);
 }
  
-// BUILD963: a portrait tablet has room for the existing transparent wide Home
+// BUILD964: a portrait tablet has room for the existing transparent wide Home
 // artwork; the compact lobby retains its phone geometry but not its baked sky.
 // Use actual layout viewport (not device type / UA).
 function tabletPortrait(){const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight;return !wide()&&w>=600&&w/h>=0.60}
@@ -8211,7 +8193,7 @@ function getKind(){
   if(show('playPanel'))return playView==='friend'?'friend':playView==='join'?'join':'play';
   if(show('howtoCard'))return 'howto';
   if(show('recordPanel'))return 'record';
-  return wide()||tabletPortrait()?'home-pc':'home-phone'
+  return wide()||innerWidth/Math.max(1,window.visualViewport?.height||innerHeight)>.83?'home-pc':(innerWidth/Math.max(1,window.visualViewport?.height||innerHeight) >=.47?'home-tablet':'home-phone')
  }
  if(!state||!roomConfirmed&&inRoom&&!isHost)return 'connecting';
  if(state.phase==='lobby')return wide()?'lobby-pc':'lobby-phone';
@@ -8240,7 +8222,7 @@ function syncChooseWaiting(){
  if(t.textContent!==message)t.textContent=message;
  if(t.hidden)t.hidden=false;
 }
-function build(k){closeSetting();freezePreviousFrame();paintGeneration++;paintStarted=false;stage.dataset.ready='false';stage.inert=true;current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261216-963';stage.dataset.viewport=wide()?'landscape':'portrait';stage.dataset.tablet=String(tabletPortrait());sig={};nodes={};
+function build(k){closeSetting();freezePreviousFrame();paintGeneration++;paintStarted=false;stage.dataset.ready='false';stage.inert=true;current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261216-964';stage.dataset.viewport=wide()?'landscape':'portrait';stage.dataset.tablet=String(tabletPortrait());sig={};nodes={};
  if(board.parentElement===stage||stage.contains(board))el('canvasWrap').prepend(board);
  stage.replaceChildren();model=art[k]||art.profile;
  if(k==='identity')model=art.identity||art.profile;if(k==='connecting'&&wide())model=art['connecting-pc'];
@@ -8248,10 +8230,10 @@ function build(k){closeSetting();freezePreviousFrame();paintGeneration++;paintSt
   const shift=o=>Object.fromEntries(Object.entries(o).map(([key,r])=>[key,[r[0],r[1]-184,r[2],r[3]]]));
   model={...model,h:936,buttons:shift(model.buttons),areas:shift(model.areas)};
  }
- let img=D.createElement('img');img.className='pw-plate';img.alt='';img.src=versioned(foregrounds.has(k)?(['drawing-pc','howto','options','winner-pc'].includes(k)?Q:['join','play','friend'].includes(k)?P:['invite','record'].includes(k)?N:['choose-pc','connecting'].includes(k)?M:k==='winner'?L:k==='home-pc'?F:['home-phone','winner'].includes(k)?E:C)+(k==='invite'&&wide()?'invite-pc':k)+'-foreground.png':asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png'));if(['play','friend','join'].includes(k))img.src=versioned('assets/pw963/'+k+'-foreground.png');if(k==='home-phone')img.src=versioned('assets/pw963/home-phone-full.png');if(['lobby-phone','drawing'].includes(k))img.src=versioned('assets/pw960/'+(k==='drawing'?'drawing':'lobby')+'-tablet-foreground.png');if(k==='lobby-pc')pcLobbySkin();else if(k==='connecting'&&model.areas.plate)px(img,model.areas.plate);else stage.append(img);
+ let img=D.createElement('img');img.className='pw-plate';img.alt='';img.src=versioned(foregrounds.has(k)?(['drawing-pc','howto','options','winner-pc'].includes(k)?Q:['join','play','friend'].includes(k)?P:['invite','record'].includes(k)?N:['choose-pc','connecting'].includes(k)?M:k==='winner'?L:k==='home-pc'?F:['home-phone','winner'].includes(k)?E:C)+(k==='invite'&&wide()?'invite-pc':k)+'-foreground.png':asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png'));if(['home-phone','home-tablet','play','friend','join','howto','record','options'].includes(k))img.src=versioned('assets/pw964/'+k+'-foreground.png');if(['lobby-phone','drawing'].includes(k))img.src=versioned('assets/pw960/'+(k==='drawing'?'drawing':'lobby')+'-tablet-foreground.png');if(k==='lobby-pc')pcLobbySkin();else if(k==='connecting'&&model.areas.plate)px(img,model.areas.plate);else stage.append(img);
  if(k.startsWith('home')){artBtn('play','PLAY','playBtn');artBtn('howto','How to Play','howtoBtn');artBtn('record','Your Record','homeRecordBtn');artBtn('options','Options','optionsBtn')}
  else if(k==='play'){artBtn('close','Close','playPanelClose');artBtn('quick','Quick Play','quickMatchBtn');artBtn('friend','Play with Friend','playWithFriendBtn')}
- else if(k==='friend'){artBtn('close','Close','playPanelClose');artBtn('create','Create Invite','createInviteBtn');artBtn('join','Join Friend','joinFriendBtn');slice('back','Back',()=>click('playBackArrow'),'',model.areas.back,A+'join-back.png')}
+ else if(k==='friend'){artBtn('close','Close','playPanelClose');artBtn('create','Create Invite','createInviteBtn');artBtn('join','Join Friend','joinFriendBtn');artBtn('back','Back','playBackArrow')}
  else if(k==='join'){artBtn('close','Close','playPanelClose');artBtn('back','Back','playBackArrow');artBtn('join','Join room','joinRoomBtn');const i=input('input','Enter room code','joinCodeInput');i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)click('joinRoomBtn')})}
  else if(k==='howto'){artBtn('close','Close','howtoClose')}
  else if(k==='record'){artBtn('close','Close','recordClose');for(const [a,id] of recordFields)output(a,el(id).textContent,null,true,25);syncRecordValues(true)}
@@ -8370,7 +8352,7 @@ function stageArtworkReady(){
   if(!ok){window.pw943Block('Some artwork could not be downloaded.',retry);return}
   fit();fitPlayerNames(true);if(nodes.name)fitNameInput(nodes.name);preparePopupFootprint();
   stage.dataset.ready='true';stage.inert=false;releaseFrozen();window.pw962FinishBoot();
-  // BUILD963: warm only the next likely phase's main plate, without delaying current controls.
+  // BUILD964: warm only the next likely phase's main plate, without delaying current controls.
   const next=kind.startsWith('home')?[P+'play-foreground.png',Q+'howto-foreground.png',N+'record-foreground.png',Q+'options-foreground.png']:
     kind==='play'?[P+'friend-foreground.png']:
     kind==='friend'?[P+'join-foreground.png']:kind.startsWith('lobby')?[wide()?M+'choose-pc-foreground.png':M+'choose-plate.png',N+(wide()?'invite-pc':'invite')+'-foreground.png']:
