@@ -1,0 +1,352 @@
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf) format("truetype");font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
+button,input,select,output{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd64e;outline-offset:2px}
+button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
+.hidden,[hidden]{display:none!important}
+#pw-engine,#overlay,#chatNewBtn,#copyInviteBtn,#guessForm,#avatarPhotoInput{display:none!important}
+#pw-app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;overflow:hidden;background:#263c50}
+#pw-frame{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;display:grid;place-items:center}
+:is(#pw-stage,#pw-transition-frame){position:absolute;top:50%;left:50%;transform-origin:center;isolation:isolate;overflow:hidden;background:#f9f0dc}
+.pw-plate{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;display:block}
+.pw-placed{position:absolute;min-width:0;min-height:0;margin:0}
+.pw-art-button{display:grid;place-items:center;border:0;background:none;padding:0;isolation:isolate}
+.pw-art-button img{width:100%;height:100%;object-fit:fill;display:block;user-select:none;pointer-events:none}
+.pw-art-button .pw-caption{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:#fff;text-shadow:0 1px 2px #402f4d,0 -1px 1px #402f4d;overflow-wrap:anywhere;padding:5%}
+.pw-art-button[aria-pressed="true"]{outline:3px solid #ffdc46;outline-offset:-4px}
+.pw-art-button:active:not(:disabled){filter:brightness(.94)}
+.pw-value{border:none;background-color:transparent;background-repeat:no-repeat;background-size:100% 100%;appearance:none;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 2px #502f4d;padding:0 7%;cursor:pointer}
+.pw-value option{background:#fff6e7;color:#252036;text-shadow:none}
+.pw-player-area,.pw-chat-area{background:#f8efdc;border-radius:7px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;min-height:0;padding:4px}
+.pw-player-area{display:flex;flex-direction:column;gap:4px}
+.pw-player{border:0;border-radius:9px;background:#f0e4d3;display:flex;align-items:center;text-align:left;padding:4px 6px;gap:7px;min-height:38px;flex:0 0 auto;width:100%;color:#211b35;font-size:16px;font-weight:700}
+.pw-player-avatar,.pw-avatar{aspect-ratio:1;border-radius:50%;overflow:hidden;background:#f8e4b3;border:2px solid #e4b45c;display:grid;place-items:center;flex:none}
+.pw-player-avatar{width:38px;height:38px}
+.pw-player-avatar img,.pw-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pw-player-info{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.1}
+.pw-player-score{font-size:.8em;color:#087c85;display:block}
+.pw-chat-area{display:flex;flex-direction:column;gap:4px;align-items:flex-start;font-size:14px;line-height:1.18}
+.pw-message{max-width:100%;background:#ddd1ed;border-radius:9px;padding:5px 7px;overflow-wrap:anywhere;color:#242036}
+.pw-message:nth-child(even){background:#bce7e7}
+.pw-input{border:1px solid #dfcfb4;background:#fff8e8;border-radius:999px;padding:2px 9px;color:#31263c;min-width:0;width:100%;height:100%;font-weight:600}
+.pw-input::placeholder{color:#746959}
+.pw-form{display:flex;min-width:0}
+.pw-number{display:grid;place-items:center;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.pw-white{color:white;text-shadow:0 1px 2px #4c2e50}
+.pw-status{border-radius:12px;background:#fff5df;border:2px solid #dcbd82;color:#28213f;text-align:center;display:grid;place-items:center;overflow-wrap:anywhere;padding:5px}
+#board{display:block;width:100%;height:100%;background:#fff;touch-action:none;user-select:none;pointer-events:auto;border:none;padding:0;position:static;max-width:none;max-height:none}
+.pw-board{display:grid;place-items:center;background:#fff;overflow:hidden}
+.pw-board :is(#board,[data-frozen-board]){width:100%;height:auto;aspect-ratio:4/3;max-height:100%;object-fit:contain}
+.pw-range{width:100%;height:100%;margin:0;accent-color:#f3be48}
+.pw-switch{width:100%;height:100%;margin:0;accent-color:#24a7b5}
+.pw-pill{border:2px solid #fff4e0;box-shadow:0 2px 3px #80674180;border-radius:999px;background:#f1b4cc;color:#30213a;font-weight:700;display:grid;place-items:center;text-align:center;padding:3px}
+.pw-pill.teal{background:#7ed5d6}
+.pw-podium{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:6px;text-shadow:0 1px 1px #593b47;font-weight:700;color:white}
+.pw-podium .pw-avatar{width:80%;max-width:100px;height:auto;aspect-ratio:1}
+.pw-podium strong,.pw-podium span{overflow-wrap:anywhere;max-width:100%;line-height:1.05}
+.pw-rest{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;background:#fff3d6bb;border-radius:6px;overflow:auto;padding:2px;font-size:12px}
+.pw-id-card{background:#fff4df;border:3px solid #d191ba;border-radius:22px;box-shadow:0 3px 7px #60504488;padding:16px;display:grid;gap:15px;align-content:start;text-align:center}
+#pw-qa{background:#f8e6ce;color:#32263e;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;padding:4px;flex:none}
+#pw-qa button{font:600 12px FredokaPW,system-ui;padding:4px 7px;border:1px solid #ca986a;border-radius:10px;background:#fff5df}
+#pw-qa button[aria-current="page"]{background:#f39cbd}
+#toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
+#pw-app.qa ~ #toast{top:75px}
+#voiceAudios{display:none}
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp) center/cover no-repeat}
+.pw-art-button img{object-fit:contain}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] .pw-board :is(#board,[data-frozen-board]){max-width:100%;height:auto}
+.pw-value{padding:0 6px;color:white;font-weight:700}
+.pw-timer-skin{object-fit:fill;pointer-events:none}
+.pw-podium{gap:4px;justify-content:flex-start}
+.pw-podium .pw-avatar{width:96px;height:96px;max-width:85%}
+.pw-podium strong,.pw-podium span{font-size:24px;max-width:100%;overflow-wrap:anywhere}
+.pw-podium[data-rank="1"] .pw-avatar{margin-bottom:3px}
+body.test-mode #toast{top:74px}
+#pw-app{height:100dvh}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing"] .pw-player-area{padding:2px;gap:2px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing"] .pw-player{min-height:29px;padding:2px 4px;gap:5px;font-size:13px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing"] .pw-player-avatar{width:25px;height:25px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing"] .pw-player-score{font-size:10px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] [data-area="code"]{color:#ee6491;-webkit-text-stroke:1px #fff6e5;text-shadow:0 4px 0 #944660,0 2px 2px #854b5e}
+
+body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!important}
+
+/* BUILD940: keep card rows wholly inside their own scrolling panel; do not shrink avatars. */
+.pw-player-area{overflow-x:hidden;scroll-snap-type:y proximity}
+.pw-player{min-width:0;scroll-snap-align:start}
+.pw-player-info{word-break:normal;overflow-wrap:anywhere}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing"] .pw-player{min-height:36px;font-size:16px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing"] .pw-player-avatar{width:30px;height:30px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing"] .pw-player-score{font-size:12px}
+
+/* BUILD941: stage remains uniform FIT, separate scene continuation, no navy side strips. */
+#pw-backdrop{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#pw-frame,#pw-app,html,body{background:#a7d1ea}
+:is(#pw-stage,#pw-transition-frame){z-index:1;box-shadow:none}
+.pw-placed{box-sizing:border-box}
+.pw-board{z-index:2;overflow:hidden;contain:layout paint;background:#fff;display:flex;align-items:center;justify-content:center}
+:is(#pw-stage,#pw-transition-frame) .pw-board :is(#board,[data-frozen-board]){display:block!important;position:static!important;flex:none;width:100%!important;height:auto!important;max-width:100%!important;max-height:100%!important;aspect-ratio:4/3;object-fit:contain;touch-action:none!important;pointer-events:auto!important;transform:none!important;border:0!important;margin:0!important}
+:is(#pw-stage,#pw-transition-frame) [data-area="input"],:is(#pw-stage,#pw-transition-frame) [data-control="send"]{z-index:3}
+:is(#pw-stage,#pw-transition-frame) [data-area="input"]{overflow:hidden}
+:is(#pw-stage,#pw-transition-frame) .pw-input{padding:2px 6px;min-width:0;max-width:100%;line-height:1.15}
+:is(#pw-stage,#pw-transition-frame) [data-control^="color"]{border-radius:50%;overflow:hidden;aspect-ratio:1}
+:is(#pw-stage,#pw-transition-frame) [data-control^="color"] img{object-fit:contain;aspect-ratio:1;border-radius:50%}
+:is(#pw-stage,#pw-transition-frame) .pw-player-avatar,:is(#pw-stage,#pw-transition-frame) .pw-avatar{aspect-ratio:1;flex:0 0 auto;border-radius:50%;overflow:hidden;object-fit:cover}
+:is(#pw-stage,#pw-transition-frame) .pw-player-avatar img,:is(#pw-stage,#pw-transition-frame) .pw-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+:is(#pw-stage,#pw-transition-frame) .pw-player{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px;padding:4px;position:relative}
+:is(#pw-stage,#pw-transition-frame) .pw-player-info{min-width:0;overflow-wrap:anywhere;white-space:normal}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-player{min-height:70px;font-size:21px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-player-avatar{width:48px;height:48px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-chat-area{font-size:16px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-value{padding:0 10px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] [data-area="code"]{text-decoration:none;line-height:1;overflow:hidden;font-variant-numeric:tabular-nums}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] [data-area="link"] input{padding:5px 8px;font-size:24px!important;white-space:nowrap;overflow:auto}
+#toast{top:max(8px,env(safe-area-inset-top));left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:max-content;max-width:min(86vw,360px);height:auto;max-height:none;font-size:clamp(12px,2.8vw,15px);line-height:1.25;padding:7px 12px;border-radius:12px;white-space:normal;overflow-wrap:anywhere;z-index:1000;overflow:visible}
+#pw-app.qa ~ #toast{top:8px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="friend"] [data-control="back"]{border-radius:50%;overflow:hidden}
+:is(#pw-stage,#pw-transition-frame):has([data-area="board"]) [data-control="invite"]{z-index:4}
+
+/* Operable, stage-bounded Paint World settings list. Scroll rather than clip. */
+.pw-setting-menu{position:absolute;z-index:50;display:flex;flex-direction:column;gap:4px;padding:9px;overflow-y:auto;overscroll-behavior:contain;background:#fff4df;border:4px solid #ca8bc7;border-radius:18px;box-shadow:0 5px 13px #493a5c66;scrollbar-width:thin}
+.pw-setting-menu button{flex:0 0 auto;border:1px solid #cfae93;border-radius:12px;background:#f5e7d0;color:#28213d;font-weight:700;font-size:inherit;padding:5px 9px;text-align:center}
+.pw-setting-menu button[aria-selected="true"]{background:#41b6bc;color:#fff;border-color:#268d98}
+.pw-setting-menu button:focus-visible{outline:3px solid #9b67c4;outline-offset:-3px}
+.pw-start-status{position:absolute;bottom:3%;left:0;right:0;text-align:center;font-size:clamp(12px,1.5vw,19px);font-weight:700;color:#612f47;line-height:1;pointer-events:none}
+
+/* BUILD943: actual gold/purple plate art, no painted rectangular backing. */
+:is(#pw-stage,#pw-transition-frame) .pw-timer-skin{background:transparent!important;object-fit:contain;pointer-events:none}
+:is(#pw-stage,#pw-transition-frame) [data-area="timer"],:is(#pw-stage,#pw-transition-frame) [data-area="hint"]{z-index:2;line-height:1.05;overflow-wrap:anywhere}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] [data-area="pcToolSurface"]{background:transparent;border:0}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] [data-area="brushsize"]{z-index:3;accent-color:#f3be48}
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose-pc"] .pw-art-button .pw-caption{padding:5px 14px;line-height:1.1}
+:is(#pw-stage,#pw-transition-frame) .pw-waiting{font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.2}
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose-pc"] .pw-waiting{background:transparent;border:0;color:#7854b1;font-size:27px}
+:is(#pw-stage,#pw-transition-frame) .pw-input{white-space:nowrap;text-overflow:clip}
+/* Bind the actual image box to the tested button box (grid intrinsic sizing
+   previously allowed a tool image to protrude into the Invite band). */
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] :is([data-control="brush"],[data-control="fill"],[data-control="eraser"],[data-control="undo"],[data-control="clear"]) img{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+:is(#pw-stage,#pw-transition-frame) [data-area="hint"],:is(#pw-stage,#pw-transition-frame) [data-area="timer"]{white-space:nowrap;overflow:hidden}
+
+/* BUILD943 runtime stylesheet stamp and final layout safeguards. */
+:root{--pw-css-build:20261216-961}
+#pw-build{position:fixed;z-index:90;right:max(5px,env(safe-area-inset-right));top:max(3px,env(safe-area-inset-top));color:#3d3150;background:#fff1d9;border-radius:7px;padding:2px 5px;font:600 10px/1.3 system-ui,sans-serif;pointer-events:none}
+#pw-release-block{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;background:#fff0d6;color:#3d3150;font:600 18px/1.45 FredokaPW,system-ui,sans-serif}
+#pw-release-block button{border:2px solid #bc6887;background:#ffd0e0;padding:8px;border-radius:12px}
+:is(#pw-stage,#pw-transition-frame) .pw-timer-skin{background:none!important;object-fit:contain!important}
+:is(#pw-stage,#pw-transition-frame) .pw-number[data-area="timer"],:is(#pw-stage,#pw-transition-frame) .pw-number[data-area="hint"]{background:transparent!important;border:0!important}
+:is(#pw-stage,#pw-transition-frame) .pw-form[data-area="input"]{overflow:visible}
+:is(#pw-stage,#pw-transition-frame) .pw-form[data-area="input"] input{min-width:0;width:100%;box-sizing:border-box;text-overflow:clip;padding-inline:5px;}
+.pw-player-name-row{display:flex;align-items:center;gap:4px;min-width:0}
+.pw-host-crown{flex:none;font-size:.85em}
+.pw-player-name{min-width:0;overflow-wrap:anywhere}
+.pw-player-reconnect{display:block;color:#715765;font-size:.75em}
+.pw-art-button[aria-pressed="true"]{outline:none;border-radius:20%;filter:drop-shadow(0 0 2px #ffda46) drop-shadow(0 0 3px #ad6829)}
+.pw-art-button:focus-visible{outline:2px solid #9957b5;border-radius:16%;outline-offset:0}
+.pw-start-status{bottom:10%;line-height:1.15;font-size:18px;}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-phone"] .pw-start-status{font-size:20px}
+
+/* BUILD943 D01-D11 — desktop reflow and real-control fixes. */
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"]{background:transparent}
+.pw-pc-skin{pointer-events:none;background-repeat:no-repeat;z-index:0}
+.pw-pc-header{border-radius:34px;filter:drop-shadow(0 5px 4px #76503f55)}
+.pw-pc-settings{background-color:#f9efdb;border-radius:30px;box-shadow:0 5px 9px #76503f55}
+.pw-pc-card{background:#f9efdb;border:3px solid #d9bd95;border-radius:22px;box-shadow:0 5px 8px #76503f55}
+.pw-pc-playersTitle,.pw-pc-chatTitle{border-radius:14px 14px 0 0}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-art-button,
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-value,
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-player-area,
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-chat-area{z-index:1}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-player{min-height:62px;font-size:22px;gap:9px;padding:6px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-player-avatar{width:44px;height:44px}
+:is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw-player-info,
+:is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw-player-name{white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.15;min-width:0}
+:is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw-player-name-row{gap:6px;align-items:flex-start}
+:is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw-player-name{display:block;flex:1;overflow:visible;text-overflow:clip}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-phone"] .pw-player-name-row{gap:3px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-phone"] .pw-player{font-size:15px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-phone"] .pw-player-avatar{width:30px;height:30px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-chat-area{font-size:21px;line-height:1.3;padding:6px;gap:5px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-message{padding:7px 9px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-form[data-area="input"] input{padding-inline:10px}
+:is(#pw-stage,#pw-transition-frame) .pw-setting-menu{box-sizing:border-box;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:auto;scroll-padding-block:8px;touch-action:pan-y}
+:is(#pw-stage,#pw-transition-frame) .pw-setting-menu button{flex-shrink:0}
+:is(#pw-stage,#pw-transition-frame) .pw-start-status.pw-placed{bottom:auto;right:auto;display:grid;place-items:center;white-space:nowrap;line-height:1.2;font-weight:700;font-size:22px;color:#612f47;pointer-events:none;background:#fff3d9;border-radius:12px;z-index:5;text-align:center}
+:is(#pw-stage,#pw-transition-frame) .pw-start-status.pw-placed:empty{display:none}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-phone"] .pw-start-status.pw-placed{font-size:20px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"]{background:transparent}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] .pw-invite-url{display:block;width:100%;min-height:0;box-sizing:border-box;border-radius:12px;font-size:20px;scrollbar-width:thin;user-select:text}
+.pw-chat-area{overflow-y:auto;scrollbar-gutter:stable}
+.pw-message{flex:none}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] :is([data-control="copylink"],[data-control="copycode"]){background:#f9efdb;border-radius:20px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] :is([data-control="copylink"],[data-control="copycode"]) .pw-caption{font-size:37px!important;white-space:nowrap;text-shadow:0 2px 2px #563647}
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"] [data-area="name"] input{text-align:center}
+:is(#pw-stage,#pw-transition-frame) .pw-art-button:focus-visible{outline:3px solid #9957b5;outline-offset:-2px;border-radius:18%}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-art-button img,
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] :is([data-control="copylink"],[data-control="copycode"]) img{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+
+/* BUILD957: original cutout pixels, one continuous scene and viewport-safe controls. */
+:is(#pw-stage,#pw-transition-frame),:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:transparent}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-pc-card{background-color:transparent;background-repeat:no-repeat;background-size:100% 100%;border:0;box-shadow:none;border-radius:0;pointer-events:none}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] :is(.pw-player-area,.pw-chat-area){background:transparent}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-chat-area{font-size:21px;line-height:1.18;padding:4px;gap:4px;position:absolute}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-message{padding:4px 7px}
+.pw-chat-area::after{content:"";display:var(--pw-chat-tail-display,none);flex:0 0 var(--pw-chat-tail,0px);width:1px;pointer-events:none}
+.pw-chat-area .pw-message{flex:0 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+:is(#pw-stage,#pw-transition-frame) .pw-setting-menu{scroll-snap-type:y proximity;scroll-padding-block:12px}
+:is(#pw-stage,#pw-transition-frame) .pw-setting-menu button{scroll-snap-align:start;box-sizing:border-box;flex:none;min-height:0}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] :is([data-control="copylink"],[data-control="copycode"]){background:transparent;border:0;border-radius:0}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] :is([data-control="copylink"],[data-control="copycode"]) .pw-caption{font-size:29px!important;padding:6px 10px}
+/* BUILD957: readable, selectable complete URL and live version/room metadata. */
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] .pw-invite-linkbox{display:flex;flex-direction:column;gap:3px;overflow:visible}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] [data-area="link"] textarea.pw-invite-url{display:block;font-size:25px;line-height:1.12;flex:0 0 119px;height:119px;min-height:119px;max-height:119px;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;overflow-x:hidden;overflow-y:auto;resize:none;direction:ltr;cursor:text;padding:5px 9px;font-family:inherit;box-sizing:border-box;background:transparent;border:0;border-radius:20px;color:#31263c}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] .pw-invite-meta{flex:none;color:#47324a;font-size:21px;font-weight:700;line-height:1.15;white-space:nowrap;text-align:center;min-height:25px;padding-left:24px;box-sizing:border-box}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner"] .pw-rest{background:transparent;border:0;box-shadow:none}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner"] .pw-rest:empty{display:none}
+:is(#pw-stage,#pw-transition-frame) .pw-art-button:focus-visible{outline:3px solid #9957b5;outline-offset:2px;border-radius:24px}
+:is(#pw-stage,#pw-transition-frame) .pw-art-button[data-control="close"]:focus-visible{border-radius:50%}
+:is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw-start-status.pw-placed{font-size:22px;line-height:1.2}
+
+/* BUILD957: scale complete foreground silhouettes with their actual controls. */
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"] [data-area="name"] input{text-align:center}
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"] :is(.pw-range,.pw-switch){margin:0}
+
+/* BUILD957: visible keyboard focus for the genuine multi-line link field. */
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] textarea.pw-invite-url:focus-visible{outline:3px solid #9457a0;outline-offset:-2px}
+
+/* BUILD957: hide incomplete fitted artwork, keep controls genuinely disabled
+ until the image/model fit is ready. No legacy UI underneath. */
+#pw-stage:not([data-ready="true"]){visibility:hidden;pointer-events:none}
+:is(#pw-stage,#pw-transition-frame) .pw-player-name{min-width:0;flex:1;overflow:visible;word-break:normal;overflow-wrap:anywhere;text-overflow:clip}
+:is(#pw-stage,#pw-transition-frame) .pw-player-name-row{align-items:center}
+:is(#pw-stage,#pw-transition-frame) .pw-pc-settings-art{object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #76503f44);background:transparent}
+
+/* BUILD957: decorative original-art canvas only, never a hit-testing surface. */
+.pw-rim-art{pointer-events:none;user-select:none;display:block}
+.pw-pc-card>.pw-rim-art{position:absolute;inset:0;width:100%;height:100%}
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"] [data-area="name"] input{box-sizing:border-box;min-width:0;max-width:100%;text-overflow:clip;}
+
+/* BUILD957: actual scrolling remains available; browser anchoring must not shift
+   the just-positioned message line by a fractional amount. */
+:is(#pw-stage,#pw-transition-frame) .pw-chat-area{overflow-anchor:none;scroll-behavior:auto;}
+
+/* BUILD957: match the existing painted rims' relief without changing their alpha
+   silhouette, artwork, control geometry or click targets. */
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-pc-card {
+  filter:drop-shadow(0 3px 3px #76503f44);
+}
+/* Keep real record numbers inward from the brush-tip edges. All values use
+   their existing engine outputs; measured size prevents ordinary count clipping. */
+:is(#pw-stage,#pw-transition-frame)[data-kind="record"] .pw-number {
+  white-space:nowrap;overflow-wrap:normal;word-break:normal;
+  font-variant-numeric:tabular-nums;line-height:1.12;
+  text-shadow:0 1px 2px #3c205c, 0 0 1px #3c205c;
+}
+
+/* BUILD957: real read-only guest status inside the original choosing panel.
+   The existing decorative plate and all interactive controls are unchanged. */
+:is(#pw-stage,#pw-transition-frame)[data-kind^="choose"] .pw-waiting[data-area="waiting"]{
+  position:absolute;
+  z-index:6;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:#503070;
+  font-size:28px;
+  font-weight:700;
+  line-height:1.22;
+  white-space:normal;
+  overflow-wrap:break-word;
+  padding:8px 18px;
+  text-shadow:none;
+  pointer-events:none;
+  opacity:1;
+  background:transparent;
+  border:0;
+}
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose"] .pw-waiting-fill{background:#fbeddd;pointer-events:none;}
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose-pc"] .pw-waiting[data-area="waiting"]{
+  background:transparent;
+  border:0;
+  font-size:32px;
+}
+
+/* BUILD957: name rows must grow for real full names, never an ellipsis or a clipped score. */
+:is(#pw-stage,#pw-transition-frame) .pw-player {height:auto;max-height:none;overflow:visible;align-content:center;}
+:is(#pw-stage,#pw-transition-frame) .pw-player-name-row {width:100%;min-width:0;}
+:is(#pw-stage,#pw-transition-frame) .pw-player-name {display:block;min-width:0;max-width:100%;flex:1;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;}
+:is(#pw-stage,#pw-transition-frame) .pw-player-info {height:auto;max-height:none;overflow:visible;}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] [data-control="invite"] {background:transparent;border:0;}
+
+/* BUILD957: only the previous, inert decorative frame is shown until the next
+  real view has decoded, fitted and synchronized. Never duplicate live controls. */
+#pw-transition-frame{z-index:3;pointer-events:none!important;user-select:none;}
+#pw-transition-frame *{pointer-events:none!important;}
+#pw-transition-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;pointer-events:none;}
+:is(#pw-stage,#pw-transition-frame)[data-kind="connecting"] .pw-connecting-status{
+ display:grid;place-items:center;text-align:center;color:#503070;font-size:36px;font-weight:700;line-height:1.2;padding:12px 20px;background:transparent;border:0;
+}
+:is(#pw-stage,#pw-transition-frame)[data-kind="connecting"] .pw-art-button .pw-caption{font-size:35px!important;}
+:is(#pw-stage,#pw-transition-frame)[data-kind="record"] .pw-number{
+ color:#fff;background:#523081;border:1px solid #f4dbff;border-radius:13px;justify-items:center;
+ padding:1px 3px;text-shadow:0 1px 2px #27133d;white-space:nowrap;overflow:hidden;
+}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-podium{
+ display:grid;grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);gap:8px;align-items:center;
+ color:#42284f;text-shadow:none;padding:5px;text-align:center;
+}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-podium[hidden]{display:none!important}
+.pw-rank-art{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;pointer-events:none;user-select:none;}
+.pw-rank-info{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-width:0;height:100%}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-podium .pw-avatar{width:68px;height:68px;max-width:100%;flex:none;}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rank-info strong{display:block;font-weight:700;line-height:1.12;white-space:normal;overflow-wrap:anywhere;}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rank-info span{font-size:21px;line-height:1.1;color:#5b3481;font-weight:700}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rest{background:transparent;border:0;font-size:14px;font-weight:600;line-height:1.18;color:#42284f;white-space:normal;overflow:auto;text-align:center;display:block}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rest:empty{display:none}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] .pw-invite-linkbox{gap:0}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] [data-area="link"] textarea.pw-invite-url{flex:0 0 136px;height:136px;min-height:136px;max-height:136px;}
+
+/* BUILD957 — authoritative name plus independent self marker: no ellipsis or hidden suffix. */
+:is(#pw-stage,#pw-transition-frame) .pw-player-name {overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.12;max-width:100%}
+:is(#pw-stage,#pw-transition-frame) .pw-player-you {display:block;font-size: .76em;line-height:1.15;white-space:nowrap;color:#654f79;font-weight:700;margin-top:2px}
+:is(#pw-stage,#pw-transition-frame) .pw-player-info {min-height:0;overflow:visible;height:auto;max-height:none}
+:is(#pw-stage,#pw-transition-frame) .pw-player {height:auto;min-width:0;flex-shrink:0}
+:is(#pw-stage,#pw-transition-frame) .pw-player-avatar {flex-shrink:0;aspect-ratio:1}
+/* Original pedestal art with centered player above the steps; different heights. */
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-podium {
+ display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;
+ padding:0 6px;overflow:visible;text-shadow:none
+}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rank-medal {width:43px;height:29px;flex:none;object-fit:contain}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rank-info {flex:none;height:auto;width:100%;gap:2px;min-width:0;justify-content:center}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-podium .pw-avatar {width:48px;height:48px;flex:none}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rank-info strong {line-height:1.05;max-width:100%;font-size:17px;white-space:normal;overflow-wrap:anywhere}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rank-info span {font-size:18px;line-height:1.05}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rank-base {width:125px;max-width:90%;flex:none;object-fit:contain;object-position:bottom center}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="1"] .pw-rank-base {height:52px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="2"] .pw-rank-base {height:40px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="3"] .pw-rank-base {height:31px}
+
+/* BUILD961: name and self marker share available line; no forced ellipsis.
+   A long name may wrap, retaining all characters and a nonbreaking (You). */
+:is(#pw-stage,#pw-transition-frame) .pw-player-name-row .pw-player-label {display:block;flex:1;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.14}
+:is(#pw-stage,#pw-transition-frame) .pw-player-name-row .pw-player-name {display:inline;flex:none;white-space:inherit;font-size:inherit;overflow:visible;word-break:normal;overflow-wrap:anywhere;text-overflow:clip}
+:is(#pw-stage,#pw-transition-frame) .pw-player-name-row .pw-player-you {display:inline-block;white-space:nowrap;font-size:.84em;margin:0;line-height:1.1;color:#654f79;vertical-align:baseline}
+
+/* BUILD961: three desktop lobby rows visible before scrolling; preserve full names
+   and original roomy cards for one or two players. Larger rooms keep scrolling. */
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-player-area.pw-player-compact{
+ padding:4px;gap:4px;scrollbar-gutter:stable;
+}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-player-compact .pw-player{
+ min-height:41px;padding:3px 6px;gap:7px;font-size:19px;
+}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-player-compact .pw-player-avatar{
+ width:32px;height:32px;
+}
+
+/* BUILD961 tablet: original round pigments, without the old photographed sky corners.
+   The real button retains its full hit target. */
+:is(#pw-stage,#pw-transition-frame)[data-tablet="true"][data-kind="drawing"] [data-control^="color"] img {clip-path:circle(49%);}
