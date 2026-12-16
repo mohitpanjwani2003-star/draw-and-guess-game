@@ -35,13 +35,13 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261216-962';
+window.BUILD_VERSION='20261216-963';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0;
  const original=new URL(location.href);
  const u=new URL(original.href),oldVersion=u.searchParams.get('v');
- // Keep valid BUILD962/unversioned room links. An explicitly old-room link
+ // Keep valid BUILD963/unversioned room links. An explicitly old-room link
  // opens Home with a non-blocking message rather than joining the wrong build.
  if(oldVersion&&oldVersion!==b){
   for(const k of [...u.searchParams.keys()])if(k.toLowerCase()==='room'){
@@ -52,7 +52,7 @@ window.BUILD_VERSION='20261216-962';
  u.searchParams.set('v',b);
  try{history.replaceState(null,'',u.href)}catch(e){}
  function repairURL(attempt){
-  const next=new URL('index-962.html',location.href);
+  const next=new URL('index-963.html',location.href);
   next.search=location.search;next.hash=location.hash;
   next.searchParams.set('v',b);next.searchParams.set('_pwAttempt',String(attempt));
   next.searchParams.set('_u',Date.now()+'-'+Math.random().toString(36).slice(2));
@@ -67,7 +67,7 @@ window.BUILD_VERSION='20261216-962';
  // possibly cached index.html. No repeat navigation during active gameplay.
  window.pw943Block=function(reason,retryInPlace){
   if(navigating||retryTimer)return;
-  console.warn('BUILD962 startup/artwork recovery:',reason);
+  console.warn('BUILD963 startup/artwork recovery:',reason);
   const requested=Number(new URL(location.href).searchParams.get('_pwAttempt')||0);
   const attempt=Number.isFinite(requested)?Math.max(0,Math.min(2,Math.floor(requested))):0;
   const inPlace=typeof retryInPlace==='function'&&(everReady||!(window.PW_GAME?.canAutoReload?.()));
@@ -175,11 +175,11 @@ window.BUILD_VERSION='20261216-962';
   window.addEventListener('focus',function(){check()});
 })();
 </script>
-<script src="pw-network-config.js?v=20261216-962"></script>
-<script async src="vendor/peerjs.min.js?v=20261216-962" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261216-962" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261216-962">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261216-962) format("truetype");font-display:swap}
+<script src="pw-network-config.js?v=20261216-963"></script>
+<script async src="vendor/peerjs.min.js?v=20261216-963" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261216-963" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261216-963">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261216-963) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -235,7 +235,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
 #pw-app.qa ~ #toast{top:75px}
 #voiceAudios{display:none}
-:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261216-962) center/cover no-repeat}
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261216-963) center/cover no-repeat}
 .pw-art-button img{object-fit:contain}
 :is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] .pw-board :is(#board,[data-frozen-board]){max-width:100%;height:auto}
 .pw-value{padding:0 6px;color:white;font-weight:700}
@@ -311,7 +311,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 :is(#pw-stage,#pw-transition-frame) [data-area="hint"],:is(#pw-stage,#pw-transition-frame) [data-area="timer"]{white-space:nowrap;overflow:hidden}
 
 /* BUILD943 runtime stylesheet stamp and final layout safeguards. */
-:root{--pw-css-build:20261216-962}
+:root{--pw-css-build:20261216-963}
 #pw-build{position:fixed;z-index:90;right:max(5px,env(safe-area-inset-right));top:max(3px,env(safe-area-inset-top));color:#3d3150;background:#fff1d9;border-radius:7px;padding:2px 5px;font:600 10px/1.3 system-ui,sans-serif;pointer-events:none}
 :is(#pw-stage,#pw-transition-frame) .pw-timer-skin{background:none!important;object-fit:contain!important}
 :is(#pw-stage,#pw-transition-frame) .pw-number[data-area="timer"],:is(#pw-stage,#pw-transition-frame) .pw-number[data-area="hint"]{background:transparent!important;border:0!important}
@@ -508,13 +508,13 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 :is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="2"] .pw-rank-base {height:40px}
 :is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="3"] .pw-rank-base {height:31px}
 
-/* BUILD962: name and self marker share available line; no forced ellipsis.
+/* BUILD963: name and self marker share available line; no forced ellipsis.
    A long name may wrap, retaining all characters and a nonbreaking (You). */
 :is(#pw-stage,#pw-transition-frame) .pw-player-name-row .pw-player-label {display:block;flex:1;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.14}
 :is(#pw-stage,#pw-transition-frame) .pw-player-name-row .pw-player-name {display:inline;flex:none;white-space:inherit;font-size:inherit;overflow:visible;word-break:normal;overflow-wrap:anywhere;text-overflow:clip}
 :is(#pw-stage,#pw-transition-frame) .pw-player-name-row .pw-player-you {display:inline-block;white-space:nowrap;font-size:.84em;margin:0;line-height:1.1;color:#654f79;vertical-align:baseline}
 
-/* BUILD962: three desktop lobby rows visible before scrolling; preserve full names
+/* BUILD963: three desktop lobby rows visible before scrolling; preserve full names
    and original roomy cards for one or two players. Larger rooms keep scrolling. */
 :is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw-player-area.pw-player-compact{
  padding:4px;gap:4px;scrollbar-gutter:stable;
@@ -526,9 +526,17 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
  width:32px;height:32px;
 }
 
-/* BUILD962 tablet: original round pigments, without the old photographed sky corners.
+/* BUILD963 tablet: original round pigments, without the old photographed sky corners.
    The real button retains its full hit target. */
 :is(#pw-stage,#pw-transition-frame)[data-tablet="true"][data-kind="drawing"] [data-control^="color"] img {clip-path:circle(49%);}
+
+/* BUILD963: phone home is one opaque full-frame composition. All other
+   scenes use the same continuous original Paint World landscape, without
+   opaque portrait rectangles or separate side strips. */
+:is(#pw-stage,#pw-transition-frame)[data-kind="home-phone"] .pw-art-button:focus-visible{outline-offset:-3px}
+:is(#pw-stage,#pw-transition-frame)[data-kind="join"] [data-control="back"] img{clip-path:circle(46%)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="drawing"] [data-control^="color"] img{clip-path:circle(49%)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] [data-area="link"] textarea.pw-invite-url{flex:1 1 auto;height:100%;min-height:0;max-height:100%}
 
 </style>
 </head>
@@ -858,7 +866,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu{display:none!impor
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261216-962';
+window.PW_MANIFEST_BUILD='20261216-963';
 window.PW_ART={"home-phone":{"w":416,"h":900,"buttons":{"play":[108,345,221,229],"howto":[6,708,133,110],"record":[145,705,124,124],"options":[276,727,140,88]},"areas":{}},"home-pc":{"w":900,"h":506,"buttons":{"play":[326,125,272,188],"howto":[150,370,193,91],"record":[370,369,165,109],"options":[565,377,195,85]},"areas":{}},"play":{"w":450,"h":600,"buttons":{"close":[313,86,65,69],"quick":[108,346,235,104],"friend":[107,450,231,97]},"areas":{}},"friend":{"w":450,"h":600,"buttons":{"close":[312,86,66,69],"create":[86,348,251,101],"join":[94,449,247,97]},"areas":{"back":[82,113,40,40]}},"join":{"w":506,"h":900,"buttons":{"back":[67,177,66,70],"close":[371,146,86,85],"join":[111,599,305,139]},"areas":{"input":[100,498,303,65]}},"howto":{"w":206,"h":420,"buttons":{"close":[143,82,42,40]},"areas":{}},"record":{"w":540,"h":980,"buttons":{"close":[403,133,101,101]},"areas":{"games":[395,415,62,55],"wins":[395,498,62,55],"likes":[395,580,62,55],"dislikes":[395,662,62,55]}},"options":{"w":540,"h":980,"buttons":{"close":[370,118,78,89],"random":[115,438,148,76],"photo":[263,438,148,76]},"areas":{"avatar":[207,273,126,126],"name":[99,410,342,32],"music":[255,536,176,42],"sound":[255,596,176,42],"mute":[255,659,176,42],"voice":[255,723,176,42]}},"lobby-phone":{"w":504,"h":1120,"buttons":{"back":[45,54,51,56],"mic":[353,54,57,56],"deafen":[410,54,52,56],"invite":[268,911,178,68],"start":[27,977,446,115],"send":[408,847,39,47],"setting0":[286,278,148,56],"setting1":[286,339,148,53],"setting2":[286,433,148,54],"setting3":[286,489,148,57],"setting4":[286,593,148,55]},"areas":{"players":[58,746,178,207],"chat":[270,745,176,96],"input":[273,853,133,38]}},"lobby-pc":{"w":1920,"h":945,"buttons":{"back":[763,52,51,52],"mic":[1063,52,47,51],"deafen":[1110,52,47,51],"setting0":[992,249,139,54],"setting1":[993,299,137,51],"setting2":[993,350,137,50],"setting3":[992,400,139,53],"setting4":[992,453,139,53],"send":[1107,691,34,40],"invite":[977,745,162,67],"start":[748,805,417,111]},"areas":{"players":[777,592,168,193],"chat":[972,590,174,93],"input":[977,691,128,39]}},"choose":{"w":498,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"refresh":[120,282,260,73],"word0":[65,357,381,136],"word1":[65,503,381,136],"word2":[65,648,381,133]},"areas":{"waiting":[83,350,332,395]}},"drawing":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"brush":[64,599,73,57],"fill":[139,599,72,57],"eraser":[215,599,72,57],"undo":[292,599,76,57],"clear":[373,599,72,57],"send":[403,795,40,43],"color0":[68,519,35,35],"color1":[105,519,35,35],"color2":[142,519,35,35],"color3":[180,519,35,35],"color4":[217,519,35,35],"color5":[254,519,35,35],"color6":[291,519,35,35],"color7":[328,519,35,35],"color8":[365,519,35,35],"color9":[402,519,35,35]},"areas":{"board":[74,220,358,267],"timer":[115,123,109,42],"hint":[270,120,163,48],"brushsize":[89,565,331,27],"players":[65,727,175,126],"chat":[267,726,175,67],"input":[269,799,132,37],"rate":[270,567,177,29],"timerSkin":[59,116,191,58],"hintSkin":[256,116,193,58]}},"winner":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"again":[31,773,222,96],"home":[254,773,214,96]},"areas":{"top1":[191,327,125,183],"top2":[55,529,144,190],"top3":[308,528,143,188],"rest":[83,733,340,36]}},"invite":{"w":709,"h":1280,"buttons":{"close":[552,244,74,74],"copylink":[107,854,236,128],"copycode":[365,854,243,128]},"areas":{"code":[173,566,365,108],"link":[172,742,409,63]}},"profile":{"w":709,"h":1280,"buttons":{"close":[551,139,84,83],"kick":[50,1016,302,138],"close2":[353,1016,293,138]},"areas":{"avatar":[238,216,237,237],"name":[152,470,407,83],"games":[169,674,104,64],"wins":[431,674,104,64],"likes":[169,866,104,64],"dislikes":[431,866,104,64]}},"identity":{"w":540,"h":980,"buttons":{"close":[370,118,78,89],"random":[115,438,148,76],"photo":[263,438,148,76],"save":[115,521,148,67]},"areas":{"avatar":[207,273,126,126],"name":[100,405,340,42],"status":[100,605,340,74],"title":[90,171,360,66]}},"drawing-pc":{"w":900,"h":506,"buttons":{"back":[32,33,56,57],"mic":[511,33,51,57],"deafen":[562,33,53,57],"like":[270,352,178,69],"dislike":[451,352,182,69],"invite":[307,421,288,84],"send":[829,368,37,36]},"areas":{"board":[307,124,276,207],"timer":[643,40,75,29],"hint":[736,38,119,33],"players":[36,202,218,204],"chat":[651,201,217,164],"input":[658,368,171,36],"pcTools":[278,353,348,68],"brushsize":[291,377,322,13],"timerSkin":[619,38,106,34],"hintSkin":[727,34,137,42]}},"choose-pc":{"w":900,"h":506,"buttons":{"back":[122,41,54,53],"mic":[680,41,51,53],"deafen":[731,41,53,53],"refresh":[343,267,214,60],"word0":[105,350,222,79],"word1":[339,350,222,79],"word2":[573,350,222,78]},"areas":{"waiting":[152,269,596,165]}}};
 
 /* D01: desktop centre reflow, based on the existing 1920x945 lobby artwork. */
@@ -934,18 +942,18 @@ for(const key of ['games','wins','likes','dislikes']){
  const r=window.PW_ART.record.areas[key];window.PW_ART.record.areas[key]=[305,r[1]+3,51,r[3]-6];
 }
 
-/* BUILD962: real Copy controls slightly inset/upward away from corner mascots.
+/* BUILD963: real Copy controls slightly inset/upward away from corner mascots.
    Invite URL's full readable region and existing behavior unchanged. */
 window.PW_ART.invite.buttons.copylink=[180,851,166,86];
 window.PW_ART.invite.buttons.copycode=[353,851,166,86];
 
-/* BUILD962: 3 compact rows fit between existing title and bottom paint rim. */
+/* BUILD963: 3 compact rows fit between existing title and bottom paint rim. */
 window.PW_ART["lobby-pc"].areas.players=[835,250,316,148];
 
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261216-962';
+window.PW_ENGINE_BUILD='20261216-963';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -1764,7 +1772,7 @@ let musicTimer=null,musicStep=0,musicNodes=[],musicGain=null,musicGeneration=0;f
 function musicLabel(){$('musicLabel').textContent='('+musicVolume+'%)';$('musicInput').style.setProperty('--fill',musicVolume+'%')}
 function stopMusic(){musicGeneration++;if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[]}
 function startMusic(keep){
-  // BUILD962: guard first, including the existing-timer path.
+  // BUILD963: guard first, including the existing-timer path.
   // Options saves the preference; only Home can play background music.
   if(currentScreen!=='home'||!document.body.classList.contains('on-home')||musicVolume<=0||muted||volume<=0){stopMusic();return}
   if(keep&&musicTimer){applyMusicGain();return}
@@ -1791,7 +1799,7 @@ function startMusic(keep){
   playChord();musicTimer=setInterval(playChord,4000);
 }
 $('musicInput').value=musicVolume;musicLabel();
-$('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);musicLabel();if(musicVolume<=0)stopMusic();else startMusic(true);}; /* BUILD962 Options slider only */
+$('musicInput').oninput=e=>{musicVolume=+e.target.value;e.target.style.setProperty('--fill',musicVolume+'%');store.set('musicVolume',musicVolume);musicLabel();if(musicVolume<=0)stopMusic();else startMusic(true);}; /* BUILD963 Options slider only */
 /* BUILD865 Options visual sync: slider fill + name size photo wali
    jagah par hi update, duplicate/extra visible nahi. */
 function syncOptions865(){const m=$('musicInput'),v=$('volumeInput'),n=$('settingsNameInput');
@@ -7713,7 +7721,7 @@ document.addEventListener('visibilitychange',()=>{
 })();
 
 
-/* BUILD962: background music uses the visible Options slider only.
+/* BUILD963: background music uses the visible Options slider only.
    No standalone Music toggle or hidden Options-opening hotspot. */
 
 /* ===== TEST MODE (temporary, sirf ?test= par) =====
@@ -7815,7 +7823,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
 /* Paint World UI, BUILD943. Only actual reference slices or native controls
    are visible. The BUILD938 engine DOM is inert, kept for API compatibility. */
 (()=>{'use strict';
-window.PW_UI_BUILD='20261216-962';
+window.PW_UI_BUILD='20261216-963';
 if(!window.pw943Ready())return;
 const D=document,A='assets/pw941/',B='assets/pw943/',C='assets/pw945/',E='assets/pw946/',F='assets/pw947/',G='assets/pw948/',H='assets/pw949/',J='assets/pw951/',K='assets/pw953/',L='assets/pw955/',M='assets/pw956/',N='assets/pw957/',P='assets/pw958/',Q='assets/pw959/',art=window.PW_ART,el=id=>D.getElementById(id);
 const freshAssets=new Set([
@@ -7833,14 +7841,14 @@ const asset=(name)=>(name==='choose-plate.png'?M:name==='drawing-pc-invite.png'?
 const foregrounds=new Set(['home-pc','home-phone','play','friend','join','howto','record','options','profile','invite','winner','winner-pc','drawing-pc','choose-pc','connecting']);
 const qa=!!window.__dgTestMode;
 const app=D.createElement('div');app.id='pw-app';if(qa)app.classList.add('qa');
-const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261216-962';if(qa){const v=D.createElement('span');v.textContent='BUILD962';nav.append(v)}
+const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261216-963';if(qa){const v=D.createElement('span');v.textContent='BUILD963';nav.append(v)}
 const views=['home','play','friend','join','howto','record','options','identity','lobby','solo','choose','drawing','guessing','winner','invite','profile'];
 for(const v of views){const b=D.createElement('button');b.type='button';b.textContent=v==='solo'?'Solo lobby':v[0].toUpperCase()+v.slice(1);if(v===window.__dgTestMode)b.setAttribute('aria-current','page');b.onclick=()=>{const u=new URL(location.href);u.search='';u.searchParams.set('test',v);location.href=u};nav.append(b)}
-app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const backdrop=D.createElement('canvas');backdrop.id='pw-backdrop';backdrop.setAttribute('aria-hidden','true');frame.append(backdrop);const stage=D.createElement('main');stage.id='pw-stage';stage.dataset.ready='false';stage.inert=true;frame.append(stage);D.body.append(app);const stamp=D.createElement('span');stamp.id='pw-build';stamp.textContent='BUILD962';stamp.setAttribute('aria-label','Loaded build 962');D.body.append(stamp);
+app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const backdrop=D.createElement('canvas');backdrop.id='pw-backdrop';backdrop.setAttribute('aria-hidden','true');frame.append(backdrop);const stage=D.createElement('main');stage.id='pw-stage';stage.dataset.ready='false';stage.inert=true;frame.append(stage);D.body.append(app);const stamp=D.createElement('span');stamp.id='pw-build';stamp.textContent='BUILD963';stamp.setAttribute('aria-label','Loaded build 963');D.body.append(stamp);
 let current='',sig={},nodes={},model=null,kind='',lastRoom='',lastPhase='',updateQueued=false;
 let transitionFrame=null,transitionBackdrop=null,transitionFit=null;
 let backdropKey='',backdropJob=0,backdropPending=Promise.resolve(false),paintGeneration=0,paintStarted=false;const backgrounds={};
-// BUILD962: a successfully loaded image is valid even if WebKit's optional
+// BUILD963: a successfully loaded image is valid even if WebKit's optional
 // decode() rejects. Cache failures are not permanent, and a retry uses a
 // fresh URL. The very same successful URL is installed on the real controls.
 function versioned(u){
@@ -7943,16 +7951,41 @@ function freezePreviousFrame(){
  transitionBackdrop.width=backdrop.width;transitionBackdrop.height=backdrop.height;
  try{transitionBackdrop.getContext('2d').drawImage(backdrop,0,0)}catch(e){console.warn('Could not retain scene picture',e)}
  frame.append(transitionBackdrop,old);transitionFrame=old;
- transitionFit={w:model.w,h:model.h,home:kind==='home-pc',lobby:kind.startsWith('lobby'),isHome:kind.startsWith('home')};
+ transitionFit={model,kind};
  const originalScrollable=[...stage.querySelectorAll('.pw-chat-area,.pw-player-area,.pw-rest,textarea')];
  [...old.querySelectorAll('.pw-chat-area,.pw-player-area,.pw-rest,textarea')].forEach((n,i)=>{n.scrollTop=originalScrollable[i].scrollTop;n.scrollLeft=originalScrollable[i].scrollLeft});
 }
+// The same coordinate transform applies to art and its real controls, including
+// a frozen transition. Only a full-frame illustration may stretch; game and
+// panel geometry (including the board and gesture coordinates) stays uniform.
+const portraitBounds={
+ play:[16,16,512,631],friend:[16,16,512,631],join:[10,36,490,866],
+ howto:[0,60,412,832],record:[0,0,412,870],options:[0,0,412,870],
+ profile:[40,104,665,1180],invite:[10,220,699,1092],
+ 'lobby-phone':[18,18,486,1120],drawing:[25,14,481,886],
+ choose:[0,20,498,880],winner:[0,20,506,889]
+};
+function placeStage(node,m,k,r){
+ const w=Math.max(1,r.width),h=Math.max(1,r.height);
+ node.style.width=m.w+'px';node.style.height=m.h+'px';
+ node.style.transformOrigin='0 0';
+ if(k==='home-phone'){
+  const sx=w/m.w,sy=h/m.h;
+  node.style.left='0px';node.style.top='0px';
+  node.style.transform='scale('+sx+','+sy+')';
+  node.dataset.scale=Math.min(sx,sy);return Math.min(sx,sy);
+ }
+ const safe=k==='home-pc'&&tabletPortrait()?Math.round(w*.09):k==='home-pc'&&wide()?34:(k.startsWith('home')||k.startsWith('lobby'))&&wide()?22:wide()?12:6;
+ const q=!wide()&&portraitBounds[k]?portraitBounds[k]:[0,0,m.w,m.h];
+ const f=Math.max(.01,Math.min(Math.max(1,w-2*safe)/(q[2]-q[0]),Math.max(1,h-2*safe)/(q[3]-q[1])));
+ const lift=k==='home-pc'&&wide()?Math.min(14,safe/2):0;
+ node.style.left=(w/2)+'px';node.style.top=(h/2-lift)+'px';
+ node.style.transform='translate('+(-(q[0]+q[2])/2*f)+'px,'+(-(q[1]+q[3])/2*f)+'px) scale('+f+')';
+ node.dataset.scale=f;return f;
+}
 function fitFrozen(r){
  if(!transitionFrame||!transitionFit)return;
- const m=transitionFit,safe=m.home&&tabletPortrait()?Math.round(r.width*.09):m.home&&wide()?34:(m.isHome||m.lobby)&&wide()?22:wide()?12:5;
- const f=Math.max(.01,Math.min(Math.max(1,r.width-2*safe)/m.w,Math.max(1,r.height-2*safe)/m.h));
- const lift=m.home&&wide()?Math.min(14,safe/2):0;
- transitionFrame.style.transform='translate(-50%,calc(-50% - '+lift+'px)) scale('+f+')';
+ placeStage(transitionFrame,transitionFit.model,transitionFit.kind,r);
 }
 function releaseFrozen(){
  transitionFrame?.remove();transitionBackdrop?.remove();transitionFrame=transitionBackdrop=transitionFit=null;
@@ -7960,7 +7993,14 @@ function releaseFrozen(){
 function backdropPaint(w,h,f){
  const key=kind+'|'+w+'|'+h+'|'+f;if(key===backdropKey)return backdropPending;
  backdropKey=key;const token=++backdropJob;
- const ratio=w/h,scene=ratio>1.95?'wide':ratio>1.35?'169':ratio>1.08?'43':ratio>.85?'square':ratio>.65?'tablet':ratio>.49?'tall':'xtall';
+ // Home's opaque portrait is already the sole full-bleed scene. No unrelated
+ // backdrop may peek round it. Use the original central cloud/island scene for
+ // portrait panels so their own illustrated mascots do not overlap twin figures.
+ if(kind==='home-phone'){
+  backdrop.width=1;backdrop.height=1;
+  backdropPending=Promise.resolve(true);return backdropPending;
+ }
+ const ratio=w/h,scene=!wide()?'169':ratio>1.95?'wide':ratio>1.35?'169':ratio>1.08?'43':ratio>.85?'square':ratio>.65?'tablet':ratio>.49?'tall':'xtall';
  // No reflected pixels, no edge strips. The PC lobby uses the clean scene
  // as its only background. Other full-photo plates keep FIT rather than cropping controls.
  // One continuous, aspect-preserving scene for every screen; no solid side strips.
@@ -8003,7 +8043,7 @@ const area=(key,cls,tag='div',r)=>{const e=D.createElement(tag);e.className=cls;
 function slice(key,label,fn,caption='',r,src){const e=D.createElement('button');e.type='button';e.className='pw-art-button';e.setAttribute('aria-label',label);e.dataset.control=key;
 const im=D.createElement('img');im.src=versioned(src||asset(kind+'-'+key+'.png'));im.alt='';im.draggable=false;e.append(im);if(caption){const t=D.createElement('span');t.className='pw-caption';t.textContent=caption;t.style.fontSize=Math.min((r||model.buttons[key])[3]*.44,(r||model.buttons[key])[2]*.20)+'px';e.append(t);e.caption=t}e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key])}
 const artBtn=(key,label,id)=>slice(key,label,()=>click(id),'',undefined,
- kind==='lobby-phone'&&tabletPortrait()&&['start','invite'].includes(key)?asset('lobby-pc-'+key+'.png'):undefined);
+ kind==='lobby-phone'&&['start','invite'].includes(key)?asset('lobby-pc-'+key+'.png'):undefined);
 function plain(key,label,fn,r,teal=false){const b=area(key,'pw-pill'+(teal?' teal':''),'button',r);b.type='button';b.textContent=label;b.onclick=()=>{fn();update()};b.setAttribute('aria-label',label);return b}
 function picture(key,avatarData,r){const b=area(key,'pw-avatar','div',r);setAvatar(b,avatarData);return b}
 function setAvatar(e,a){let v=cleanAvatar(a||avatar);let src=v.photo||'assets/avatar-'+v.style+'.webp';if(e.dataset.src===src)return;e.dataset.src=src;const img=D.createElement('img');img.src=src;img.alt='';e.replaceChildren(img)}
@@ -8145,9 +8185,18 @@ function chatList(){
  box.scrollTop=target;
 
 }
-function fit(){if(!model)return;const vv=window.visualViewport;const vh=vv&&vv.height<innerHeight-40?vv.height:innerHeight;app.style.height=vh+'px';const r=frame.getBoundingClientRect();const safe=kind==='home-pc'&&tabletPortrait()?Math.round(r.width*.09):kind==='home-pc'&&wide()?34:(kind.startsWith('home')||kind.startsWith('lobby'))&&wide()?22:wide()?12:5;let f=Math.min(Math.max(1,r.width-2*safe)/model.w,Math.max(1,r.height-2*safe)/model.h);const lift=kind==='home-pc'&&wide()?Math.min(14,safe/2):0;const transform='translate(-50%,calc(-50% - '+lift+'px)) scale('+Math.max(.01,f)+')';if(stage.style.transform!==transform||stage.style.width!==model.w+'px'||stage.style.height!==model.h+'px'){stage.style.width=model.w+'px';stage.style.height=model.h+'px';stage.style.transform=transform;stage.dataset.scale=f;try{boardRect=null}catch(e){}}fitFrozen(r);backdropPaint(r.width,r.height,f)}
-
-// BUILD962: a portrait tablet has room for the existing transparent wide Home
+function fit(){
+ if(!model)return;
+ const vv=window.visualViewport;
+ const vh=vv&&Number.isFinite(vv.height)&&vv.height>0&&vv.scale<=1.05?Math.min(innerHeight,vv.height):innerHeight;
+ app.style.height=vh+'px';
+ const r=frame.getBoundingClientRect(),old=stage.style.transform;
+ const f=placeStage(stage,model,kind,r);
+ if(old!==stage.style.transform)try{boardRect=null}catch(e){}
+ fitFrozen(r);backdropPaint(r.width,r.height,f);
+}
+ 
+// BUILD963: a portrait tablet has room for the existing transparent wide Home
 // artwork; the compact lobby retains its phone geometry but not its baked sky.
 // Use actual layout viewport (not device type / UA).
 function tabletPortrait(){const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight;return !wide()&&w>=600&&w/h>=0.60}
@@ -8191,7 +8240,7 @@ function syncChooseWaiting(){
  if(t.textContent!==message)t.textContent=message;
  if(t.hidden)t.hidden=false;
 }
-function build(k){closeSetting();freezePreviousFrame();paintGeneration++;paintStarted=false;stage.dataset.ready='false';stage.inert=true;current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261216-962';stage.dataset.viewport=wide()?'landscape':'portrait';stage.dataset.tablet=String(tabletPortrait());sig={};nodes={};
+function build(k){closeSetting();freezePreviousFrame();paintGeneration++;paintStarted=false;stage.dataset.ready='false';stage.inert=true;current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261216-963';stage.dataset.viewport=wide()?'landscape':'portrait';stage.dataset.tablet=String(tabletPortrait());sig={};nodes={};
  if(board.parentElement===stage||stage.contains(board))el('canvasWrap').prepend(board);
  stage.replaceChildren();model=art[k]||art.profile;
  if(k==='identity')model=art.identity||art.profile;if(k==='connecting'&&wide())model=art['connecting-pc'];
@@ -8199,7 +8248,7 @@ function build(k){closeSetting();freezePreviousFrame();paintGeneration++;paintSt
   const shift=o=>Object.fromEntries(Object.entries(o).map(([key,r])=>[key,[r[0],r[1]-184,r[2],r[3]]]));
   model={...model,h:936,buttons:shift(model.buttons),areas:shift(model.areas)};
  }
- let img=D.createElement('img');img.className='pw-plate';img.alt='';img.src=versioned(foregrounds.has(k)?(['drawing-pc','howto','options','winner-pc'].includes(k)?Q:['join','play','friend'].includes(k)?P:['invite','record'].includes(k)?N:['choose-pc','connecting'].includes(k)?M:k==='winner'?L:k==='home-pc'?F:['home-phone','winner'].includes(k)?E:C)+(k==='invite'&&wide()?'invite-pc':k)+'-foreground.png':asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png'));if(tabletPortrait()&&['lobby-phone','drawing'].includes(k))img.src=versioned('assets/pw960/'+(k==='drawing'?'drawing':'lobby')+'-tablet-foreground.png');if(k==='lobby-pc')pcLobbySkin();else if(k==='connecting'&&model.areas.plate)px(img,model.areas.plate);else stage.append(img);
+ let img=D.createElement('img');img.className='pw-plate';img.alt='';img.src=versioned(foregrounds.has(k)?(['drawing-pc','howto','options','winner-pc'].includes(k)?Q:['join','play','friend'].includes(k)?P:['invite','record'].includes(k)?N:['choose-pc','connecting'].includes(k)?M:k==='winner'?L:k==='home-pc'?F:['home-phone','winner'].includes(k)?E:C)+(k==='invite'&&wide()?'invite-pc':k)+'-foreground.png':asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png'));if(['play','friend','join'].includes(k))img.src=versioned('assets/pw963/'+k+'-foreground.png');if(k==='home-phone')img.src=versioned('assets/pw963/home-phone-full.png');if(['lobby-phone','drawing'].includes(k))img.src=versioned('assets/pw960/'+(k==='drawing'?'drawing':'lobby')+'-tablet-foreground.png');if(k==='lobby-pc')pcLobbySkin();else if(k==='connecting'&&model.areas.plate)px(img,model.areas.plate);else stage.append(img);
  if(k.startsWith('home')){artBtn('play','PLAY','playBtn');artBtn('howto','How to Play','howtoBtn');artBtn('record','Your Record','homeRecordBtn');artBtn('options','Options','optionsBtn')}
  else if(k==='play'){artBtn('close','Close','playPanelClose');artBtn('quick','Quick Play','quickMatchBtn');artBtn('friend','Play with Friend','playWithFriendBtn')}
  else if(k==='friend'){artBtn('close','Close','playPanelClose');artBtn('create','Create Invite','createInviteBtn');artBtn('join','Join Friend','joinFriendBtn');slice('back','Back',()=>click('playBackArrow'),'',model.areas.back,A+'join-back.png')}
@@ -8228,8 +8277,8 @@ function build(k){closeSetting();freezePreviousFrame();paintGeneration++;paintSt
   header();const wrap=area('board','pw-board');wrap.append(board);board.classList.remove('hidden');board.removeAttribute('style');if(board.width!==800||board.height!==600){board.width=800;board.height=600;redrawAll()}else if(!drawing)redrawAll();for(const k of ['timer','hint']){const im=area(k+'skin','pw-timer-skin','img',model.areas[k+'Skin']);im.src=asset('drawing-'+k+'-skin.png');im.alt=''}output('timer','80',null,true,kind==='drawing-pc'?18:28);output('hint','—',null,true,kind==='drawing-pc'?18:25);
   players();chat();
   if(kind==='drawing-pc'){artBtn('invite','Invite friends','copyInviteBtn')}
-  if(pwDrawerRole()){if(kind==='drawing-pc'){area('pcToolSurface','pw-status','div',[270,352,363,69]);}drawTools();if(kind==='drawing')slice('invite','Invite friends',()=>click('copyInviteBtn'),'', [350,561,93,35],tabletPortrait()?asset('lobby-pc-invite.png'):A+'lobby-phone-invite.png')}
-  else{if(kind==='drawing'){area('unusedPalette','pw-status','div',[65,516,377,78]);area('unusedTools','pw-status','div',[64,599,382,58]);}if(kind==='drawing-pc'){artBtn('like','Like','rateUpBtn');artBtn('dislike','Dislike','rateDownBtn')}else{slice('like','Like',()=>click('rateUpBtn'),'', [65,599,182,57],tabletPortrait()?asset('drawing-pc-like.png'):A+'drawing-pc-like.png');slice('dislike','Dislike',()=>click('rateDownBtn'),'', [258,599,182,57],tabletPortrait()?asset('drawing-pc-dislike.png'):A+'drawing-pc-dislike.png');slice('invite','Invite friends',()=>click('copyInviteBtn'),'', tabletPortrait()?[170,528,166,50]:[270,555,169,42],tabletPortrait()?asset('lobby-pc-invite.png'):A+'lobby-phone-invite.png')}}
+  if(pwDrawerRole()){if(kind==='drawing-pc'){area('pcToolSurface','pw-status','div',[270,352,363,69]);}drawTools();if(kind==='drawing')slice('invite','Invite friends',()=>click('copyInviteBtn'),'', [350,561,93,35],asset('lobby-pc-invite.png'))}
+  else{if(kind==='drawing'){area('unusedPalette','pw-status','div',[65,516,377,78]);area('unusedTools','pw-status','div',[64,599,382,58]);}if(kind==='drawing-pc'){artBtn('like','Like','rateUpBtn');artBtn('dislike','Dislike','rateDownBtn')}else{slice('like','Like',()=>click('rateUpBtn'),'', [65,599,182,57],asset('drawing-pc-like.png'));slice('dislike','Dislike',()=>click('rateDownBtn'),'', [258,599,182,57],asset('drawing-pc-dislike.png'));slice('invite','Invite friends',()=>click('copyInviteBtn'),'', [170,528,166,50],asset('lobby-pc-invite.png'))}}
   if(state?.phase==='turnEnd'){const t=area('roundEnd','pw-status','div',kind==='drawing-pc'?[340,160,220,72]:[100,300,306,94]);t.textContent='Round complete! '+(state.lastWord||'')}
  }
  else if(k.startsWith('winner')){header();for(let i=1;i<=3;i++){
@@ -8321,16 +8370,16 @@ function stageArtworkReady(){
   if(!ok){window.pw943Block('Some artwork could not be downloaded.',retry);return}
   fit();fitPlayerNames(true);if(nodes.name)fitNameInput(nodes.name);preparePopupFootprint();
   stage.dataset.ready='true';stage.inert=false;releaseFrozen();window.pw962FinishBoot();
-  // BUILD962: warm only the next likely phase's main plate, without delaying current controls.
+  // BUILD963: warm only the next likely phase's main plate, without delaying current controls.
   const next=kind.startsWith('home')?[P+'play-foreground.png',Q+'howto-foreground.png',N+'record-foreground.png',Q+'options-foreground.png']:
     kind==='play'?[P+'friend-foreground.png']:
     kind==='friend'?[P+'join-foreground.png']:kind.startsWith('lobby')?[wide()?M+'choose-pc-foreground.png':M+'choose-plate.png',N+(wide()?'invite-pc':'invite')+'-foreground.png']:
-    kind.startsWith('choose')?[wide()?Q+'drawing-pc-foreground.png':A+'drawing-plate.png']:
+    kind.startsWith('choose')?[wide()?Q+'drawing-pc-foreground.png':'assets/pw960/drawing-tablet-foreground.png']:
     kind.startsWith('drawing')?(wide()?[Q+'winner-pc-foreground.png',...Array.from({length:3},(_,i)=>[N+'winner-medal'+(i+1)+'.png',N+'winner-base'+(i+1)+'.png']).flat()]:[L+'winner-foreground.png']):[];
   for(const path of next)loaded(versioned(path)).catch(()=>{});
   if(kind.startsWith('lobby')||kind.startsWith('choose')){
    const dk=wide()?'drawing-pc':'drawing';
-   const paths=[wide()?Q+'drawing-pc-foreground.png':A+'drawing-plate.png',
+   const paths=[wide()?Q+'drawing-pc-foreground.png':'assets/pw960/drawing-tablet-foreground.png',
     ...['back','mic','deafen','send'].map(x=>asset(dk+'-'+x+'.png')),
     ...(wide()?['invite','like','dislike'].map(x=>asset(dk+'-'+x+'.png')):[A+'lobby-phone-invite.png',A+'drawing-pc-like.png',A+'drawing-pc-dislike.png']),
     ...Array.from({length:10},(_,i)=>A+'drawing-color'+i+'.png'),
