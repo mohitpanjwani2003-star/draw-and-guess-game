@@ -1,0 +1,13 @@
+{
+  "version": "20261216-952",
+  "base_commit": "854522e",
+  "sha256": {
+    "version.json": "c97cd04133df9462a692112ea8b35d79f12ea5a7dc731e528717cc46b6a8c20b",
+    "pw-clean-952.css": "6458961c8c130611268b92d307446f4a82d8d45239823c0d45b24afb426e1b44",
+    "pw-ui-952.js": "4a395ddd9db96841ed21199c37962f34bbf6204bd9cb6dbd2543f0a244f6a3d5",
+    "app-952.js": "ba75b0d78061d0601d24e364ceb0ef77a3849326a083da72223455bc6234deb0",
+    "index-952.html": "0c94858ddb824c66e50a7b93f690244337cdf1024b64ffd12bf54cfc9d0d64fc",
+    "index.html": "0c94858ddb824c66e50a7b93f690244337cdf1024b64ffd12bf54cfc9d0d64fc",
+    "assets/pw952/manifest-952.js": "6e91c69c79614ac6ba6bb2c6743ce8c87ff1d07272b66790c6c864bd5267861e"
+  }
+}
