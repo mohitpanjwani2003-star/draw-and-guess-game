@@ -1,0 +1,16 @@
+{
+  "version": "20261216-953",
+  "base_commit": "4a1aff9",
+  "sha256": {
+    "app-953.js": "64bfe07e247f53c5f3c7fa59c12284be8419ae49274e0b349c5b5a85edeaa05b",
+    "assets/pw953/lobby-pc-chat-frame.png": "4e696211ba1d2c225d1dc111bf047c362cfbea57c932cb869661332ffd639700",
+    "assets/pw953/lobby-pc-players-frame.png": "b264c7e873a293d84f6b9d60e3f7692383d872ffee6e6d948e59212b80ccea00",
+    "assets/pw953/manifest-953.js": "085a2f2858a536db1479356c57d271dce6927bc511075eaaa2acbe1ca6c30a29",
+    "assets/pw953/room-settings-foreground.png": "db37379ca2fbf4af44ea0d9bbc4f6de0e1ed2b66269b10bfbc1447a9eabee591",
+    "index-953.html": "03060995d7cab0d751c3df3fc1d3320325a55a133f10a042b80e30578742776f",
+    "index.html": "03060995d7cab0d751c3df3fc1d3320325a55a133f10a042b80e30578742776f",
+    "pw-clean-953.css": "fa4742562b30bc11dd7ecefc0536e1a99d610ee3770016d4a3d7142a158c30c1",
+    "pw-ui-953.js": "754d04452005249c437c578678e7d68d4415cd01193dc3b8aed7da698d752091",
+    "version.json": "ba5564b206e70abd3527da00546c0f481220c050774338c72f277a26f8651358"
+  }
+}
