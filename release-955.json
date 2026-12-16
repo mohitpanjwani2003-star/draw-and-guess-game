@@ -1,0 +1,18 @@
+{
+  "version": "20261216-955",
+  "base_commit": "173d803",
+  "sha256": {
+    "app-955.js": "67656e2984814a2c1f69d5ee703ad67dbb7e0b8258a01550cdbd1d0fe46c89f6",
+    "assets/pw955/choose-pc-foreground.png": "14258ef4fa626830f63356541ea28d13156bf3a8ff01712bf9b5f428bf0a1939",
+    "assets/pw955/choose-plate.png": "c7591ea82f6ba38f5bdc56acafdb97ffe62eef0f165867a1984cc09c508c3dff",
+    "assets/pw955/drawing-pc-foreground.png": "4dbf7be73e6af5f7f4aad55749137faf93b4a5d902ba677c31f68b0e411349e6",
+    "assets/pw955/drawing-pc-invite.png": "3b20a95be3e8a6fadc93bcf0498b1f4b760956350630e019d10055ea8737ab9f",
+    "assets/pw955/manifest-955.js": "f11c590e454846c3a7687c1b7945c993424f3d951b0ff5277e5bfc4357d4b6a5",
+    "assets/pw955/winner-foreground.png": "fd350d5f532ec85125a2545dc1e0450b6a1a7fa2913d85396ccd9408d51159a3",
+    "index-955.html": "8cfdc9beb4b8f5a4845daa090f1f875a758bb576b26e32f087c16a102afcf412",
+    "index.html": "8cfdc9beb4b8f5a4845daa090f1f875a758bb576b26e32f087c16a102afcf412",
+    "pw-clean-955.css": "4ff9f198d71cb108c09acb7ee2651b71cf6b5cd85e7e93f72f6f828e272adbc7",
+    "pw-ui-955.js": "8516968fd0a8f3a0d2d2224d5b6cd7258b335fefcf433ce2886dd492042c542d",
+    "version.json": "1fc00a0c252f3a8571f5daeeef68e5f7b49826a2ac4b99cec1cfb74449a18b1e"
+  }
+}
