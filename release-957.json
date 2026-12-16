@@ -1,0 +1,264 @@
+{
+  "build": "BUILD957",
+  "version": "20261216-957",
+  "base_branch": "paint-world-v2",
+  "base_commit": "0340847f1c2fffe1984cd1b8e2c20b9115a35372",
+  "base_verification": "Full codeload archive SHA comment confirmed pinned commit; runtime/art payload from previous BUILD956 archive compared with pinned repo.",
+  "engine": "Byte for byte identical to app-956.js except version string. No networking, rounds, scoring, gameplay, chat dedup or settings logic edit.",
+  "artwork": "Existing original art only, alpha/rim/split crops, original background unchanged.",
+  "verification": {
+    "syntax": "PASS all three JavaScript files",
+    "local_browser": "Chromium 158.0.8127.0, localhost, existing mock QA states (not real public multiplayer)",
+    "sizes": [
+      "320x568",
+      "360x800",
+      "390x844",
+      "768x1024",
+      "1365x647",
+      "1920x1080",
+      "3840x2160"
+    ],
+    "first_full_sweep": "112 cases attempted; progress logging reached 98 completed with zero geometry failures, but the Chromium process closed during final cases before final report persisted. Not counted as a completed sweep.",
+    "screen_size_combinations": 28,
+    "element_bounds_checks": 453,
+    "failures": [],
+    "page_errors": [],
+    "case_results": [
+      {
+        "case": "320x568 invite",
+        "kind": "invite",
+        "errors": [],
+        "count": 7
+      },
+      {
+        "case": "320x568 lobby",
+        "kind": "lobby-phone",
+        "errors": [],
+        "count": 16
+      },
+      {
+        "case": "320x568 drawing",
+        "kind": "drawing",
+        "errors": [],
+        "count": 31
+      },
+      {
+        "case": "320x568 winner",
+        "kind": "winner",
+        "errors": [],
+        "count": 9
+      },
+      {
+        "case": "360x800 invite",
+        "kind": "invite",
+        "errors": [],
+        "count": 7
+      },
+      {
+        "case": "360x800 lobby",
+        "kind": "lobby-phone",
+        "errors": [],
+        "count": 16
+      },
+      {
+        "case": "360x800 drawing",
+        "kind": "drawing",
+        "errors": [],
+        "count": 31
+      },
+      {
+        "case": "360x800 winner",
+        "kind": "winner",
+        "errors": [],
+        "count": 9
+      },
+      {
+        "case": "390x844 invite",
+        "kind": "invite",
+        "errors": [],
+        "count": 7
+      },
+      {
+        "case": "390x844 lobby",
+        "kind": "lobby-phone",
+        "errors": [],
+        "count": 16
+      },
+      {
+        "case": "390x844 drawing",
+        "kind": "drawing",
+        "errors": [],
+        "count": 31
+      },
+      {
+        "case": "390x844 winner",
+        "kind": "winner",
+        "errors": [],
+        "count": 9
+      },
+      {
+        "case": "768x1024 lobby",
+        "kind": "lobby-phone",
+        "errors": [],
+        "count": 16
+      },
+      {
+        "case": "768x1024 invite",
+        "kind": "invite",
+        "errors": [],
+        "count": 7
+      },
+      {
+        "case": "768x1024 drawing",
+        "kind": "drawing",
+        "errors": [],
+        "count": 31
+      },
+      {
+        "case": "768x1024 winner",
+        "kind": "winner",
+        "errors": [],
+        "count": 9
+      },
+      {
+        "case": "1365x647 invite",
+        "kind": "invite",
+        "errors": [],
+        "count": 7
+      },
+      {
+        "case": "1365x647 lobby",
+        "kind": "lobby-pc",
+        "errors": [],
+        "count": 19
+      },
+      {
+        "case": "1365x647 drawing",
+        "kind": "drawing-pc",
+        "errors": [],
+        "count": 32
+      },
+      {
+        "case": "1365x647 winner",
+        "kind": "winner-pc",
+        "errors": [],
+        "count": 9
+      },
+      {
+        "case": "1920x1080 lobby",
+        "kind": "lobby-pc",
+        "errors": [],
+        "count": 19
+      },
+      {
+        "case": "1920x1080 invite",
+        "kind": "invite",
+        "errors": [],
+        "count": 7
+      },
+      {
+        "case": "1920x1080 drawing",
+        "kind": "drawing-pc",
+        "errors": [],
+        "count": 32
+      },
+      {
+        "case": "1920x1080 winner",
+        "kind": "winner-pc",
+        "errors": [],
+        "count": 9
+      },
+      {
+        "case": "3840x2160 lobby",
+        "kind": "lobby-pc",
+        "errors": [],
+        "count": 19
+      },
+      {
+        "case": "3840x2160 invite",
+        "kind": "invite",
+        "errors": [],
+        "count": 7
+      },
+      {
+        "case": "3840x2160 drawing",
+        "kind": "drawing-pc",
+        "errors": [],
+        "count": 32
+      },
+      {
+        "case": "3840x2160 winner",
+        "kind": "winner-pc",
+        "errors": [],
+        "count": 9
+      }
+    ],
+    "checks": "visible direct stage/panel/control bounds, image loads, five settings, 24-character mock state name and self marker overflow, two-player winner and unequal pedestal heights; manually viewed desktop drawing/lobby/winner/invite/friend screenshots. No claim of pixel-perfect agreement or comprehensive individual text bounds."
+  },
+  "known_limits": [
+    "Public BUILD957 test, real phone, distinct device/profile, clipboard paste and Quick Play NOT TESTED.",
+    "Baked original cloud occlusion unchanged; owner decision pending.",
+    "Saved name previously truncated cannot be recovered; re-enter in Options.",
+    "Immediate rejoin notification can be suppressed by intentional anti-spam (unchanged)."
+  ],
+  "release_gate": "HOLD; no live push approved.",
+  "sha256": {
+    "APPLY.md": "93fce90816b319b2b3fb2e01a4566d592b3f0ab0cfd5c3c765cb7ccb42495e22",
+    "app-957.js": "25b6bad5f5b3c97d55ccca054a120ca209f72ba52e22edd1363ffc794ca910b3",
+    "assets/pw957/drawing-pc-foreground.png": "d4deb977a54284ca0521ffccb76bba47ef7459402c13e5f007e7b0c272691083",
+    "assets/pw957/friend-foreground.png": "749881133647eb47176af4d6a1bde5d6ffe068790dcabb797f1d9fa52e958a3b",
+    "assets/pw957/howto-foreground.png": "b2b335320427121a4ae9386be20e36dd13ba21fd528f84aeb2c6c9d667e31eb8",
+    "assets/pw957/invite-foreground.png": "3d6476b422dfc8b6ea363609d67df91017915a346fdd81f602aa0f563c186206",
+    "assets/pw957/invite-pc-foreground.png": "18bc5ab4f3bd35c8b17eb5282f2860cf2afd8cbab3d3e05d96d993b69e9c882b",
+    "assets/pw957/join-foreground.png": "a1339923987d74cc6f382a95086c711c14fa330153974609f77e1703bc559741",
+    "assets/pw957/lobby-pc-chat-frame.png": "38e17679887f9e8679d6418c7311180dfb8d78bee815c38a261839b223457eeb",
+    "assets/pw957/lobby-pc-players-frame.png": "312ac0b844f4fa4db6b5000347a3be3f5024609fe251b77c203cc74a17c26087",
+    "assets/pw957/manifest-957.js": "8d52e92f1e4f64a44b0e35c08ed543e7b262c48a817ada29866ed0be6eab3c44",
+    "assets/pw957/options-foreground.png": "8e941300e09c76caa11debcecf17472518da498b6912d2c74ab7d11ec2bf9d4c",
+    "assets/pw957/play-foreground.png": "293e012ec2750cd9990191c7a8d9448f79e4dc2d344789c22a61aadababf212a",
+    "assets/pw957/record-foreground.png": "892dc2666cf04b160e37171ec71f487c2a9c35ccef85066919c4a5181fd30b5d",
+    "assets/pw957/room-settings-foreground.png": "0867cdc0750476f4432eaf63936a1f0ec35634111a819f0e7b005e3e9581db59",
+    "assets/pw957/winner-base1.png": "6347d1b0c18113a865e3b93947764cd892c895752385db0a9dd0a181a78011f1",
+    "assets/pw957/winner-base2.png": "5f23697b1f7bda732ffaf1d4c2e434c028ed10988b036f98e6bc76b050951b44",
+    "assets/pw957/winner-base3.png": "4ac0292dcb0bfcbd223ba04b901f4a516dd017e65e3ed03287b9cfec5bb10379",
+    "assets/pw957/winner-medal1.png": "8c083957b896310501348c1c8523fc361300e9f6ffc6baba3b49588adca5b65f",
+    "assets/pw957/winner-medal2.png": "f32700aaea135d586b758872df917061bdcd8c15e54a05d5cd52c12a38d70acf",
+    "assets/pw957/winner-medal3.png": "cfd57ad6d3608bea00867ed3be45a6f3a741888c264bd942e3097c2c68a0c3f5",
+    "index-957.html": "65e71b2bf79f33b439ffda5279da865b16ec4860ae84115dd09521d85394a476",
+    "index.html": "65e71b2bf79f33b439ffda5279da865b16ec4860ae84115dd09521d85394a476",
+    "pw-clean-957.css": "7478cc1ba6d4bcfe958a9cbf981507459677f712a5abf838e7de8ce4f0048cbe",
+    "pw-ui-957.js": "204649ae3f3bae93610567109257a0352c67f50f74df425ee24796ed0e988db2",
+    "version.json": "f60343dc50c5e0e35e6f50715610292d26ea414c522a37b1326250512824e051"
+  },
+  "file_list": [
+    "APPLY.md",
+    "app-957.js",
+    "assets/pw957/drawing-pc-foreground.png",
+    "assets/pw957/friend-foreground.png",
+    "assets/pw957/howto-foreground.png",
+    "assets/pw957/invite-foreground.png",
+    "assets/pw957/invite-pc-foreground.png",
+    "assets/pw957/join-foreground.png",
+    "assets/pw957/lobby-pc-chat-frame.png",
+    "assets/pw957/lobby-pc-players-frame.png",
+    "assets/pw957/manifest-957.js",
+    "assets/pw957/options-foreground.png",
+    "assets/pw957/play-foreground.png",
+    "assets/pw957/record-foreground.png",
+    "assets/pw957/room-settings-foreground.png",
+    "assets/pw957/winner-base1.png",
+    "assets/pw957/winner-base2.png",
+    "assets/pw957/winner-base3.png",
+    "assets/pw957/winner-medal1.png",
+    "assets/pw957/winner-medal2.png",
+    "assets/pw957/winner-medal3.png",
+    "index-957.html",
+    "index.html",
+    "pw-clean-957.css",
+    "pw-ui-957.js",
+    "version.json",
+    "release-957.json",
+    "SHA256SUMS"
+  ],
+  "checksum_note": "SHA256SUMS covers all files except itself. release-957.json SHA256 map covers payload files."
+}
