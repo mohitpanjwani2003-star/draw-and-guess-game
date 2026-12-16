@@ -1,0 +1,89 @@
+{
+  "build": "BUILD956",
+  "version": "20261216-956",
+  "base_commit": "93dfc4284968ef430c1e4ca03d817150be0580d3",
+  "base_branch": "paint-world-v2",
+  "base_verified": "13 BUILD955 package payload files matched pinned raw repository; full codeload archive SHA comment matched commit",
+  "artwork": "Recomposed/cropped from the pinned existing reference images; no image generation. Original backgrounds untouched.",
+  "engine": "app-956.js matches app-955.js byte for byte when the single PW_ENGINE_BUILD stamp change is reversed.",
+  "verification": {
+    "syntax": "PASS: app-956.js, pw-ui-956.js, manifest-956.js",
+    "initial_local_geometry": {
+      "browser": "Chromium 158.0.8127.0 (local headless, existing QA frame state)",
+      "screen_size_combinations": 112,
+      "checked_visible_element_bounds": 840,
+      "failed_combinations": 0,
+      "javascript_errors": [],
+      "failures": []
+    },
+    "final_changed_art_recheck": {
+      "browser": "Chromium 158.0.8127.0 (local headless, existing QA frame state)",
+      "screen_size_combinations": 28,
+      "checked_visible_element_bounds": 182,
+      "failed_combinations": 0,
+      "javascript_errors": [],
+      "failures": []
+    },
+    "final_connecting_recheck": {
+      "browser": "Chromium 158.0.8127.0 (local headless, existing QA frame state)",
+      "screen_size_combinations": 7,
+      "checked_visible_element_bounds": 14,
+      "failed_combinations": 0,
+      "javascript_errors": [],
+      "failures": []
+    },
+    "delayed_transition": "PASS in Chromium local browser test: real PLAY click under 1-second art delay retained prior frame with both stage and clone inert; clone removed when new stage ready.",
+    "winner2": "PASS, two visible rank nodes in local QA state at desktop. Also three-rank test.",
+    "join_placeholder": "PASS: Enter room code",
+    "invite": "PASS: value contains version and room; duplicate metadata absent in local QA; actual clipboard paste not tested.",
+    "not_tested": [
+      "public BUILD956 deployment",
+      "real distinct client/device and phone",
+      "public 3-round game / Play Again regression",
+      "clipboard paste",
+      "Quick Play matchmaking",
+      "all drawing/audio controls end-to-end",
+      "pixel-exact comparison to all reference photos"
+    ]
+  },
+  "gate": "HOLD \u2014 local checks only, owner acceptance/public multiplayer/real phone pending",
+  "sha256": {
+    "APPLY.md": "6e1235ef70fb460206d8f7e7ab2295ccd226e4d87f36aa8c29b8f567f5611598",
+    "app-956.js": "0a5aea5e4f32da1ff8bbf780c1f0b3c788c7e01aa70f67f3ae4420a6bd0a3550",
+    "assets/pw956/choose-pc-foreground.png": "655e5297853c2d44db7b105e42198e80be12f4e1e0931076cee1ad678706b9c6",
+    "assets/pw956/choose-plate.png": "b366319677db3a8e6093e1ab475e1b1733533e6c494c46ff1a9bfa5858ebfef6",
+    "assets/pw956/connecting-foreground.png": "e96a8e2e27b35de90abfc460e179c22817a57c4fa752a126a1ec438df7e2f0ad",
+    "assets/pw956/drawing-pc-foreground.png": "cc6f2a52d7875f0532d5f49103b721542d5060ed14fd586e5c600dd52699994b",
+    "assets/pw956/manifest-956.js": "3a592cc91940d6ad0f98f5ee48eafa0b88c57efe8d68db26cb8e113c7b01af05",
+    "assets/pw956/winner-pc-foreground.png": "206716fa5e7cd7491c4c9ff2a8a407a6f61b86f647acece65540404fcc3d470b",
+    "assets/pw956/winner-rank1.png": "80bf666c535b97c5dc6418c5f82d6b6c86d2560c259e51c8e718fd5925dce174",
+    "assets/pw956/winner-rank2.png": "b3abcc2a58f129f169a75ffa7415dbb7ff0df70326cd90694ac5a61867ae9f1e",
+    "assets/pw956/winner-rank3.png": "86b19b796e7d11edbe7b2ff4e51704c51664722b7bf8fc6b7b1392aed60cb8fa",
+    "index-956.html": "4c149ac1a15c825dbe9cb33fb65f2696477bda83cf90aa04906f33df4dc665bd",
+    "index.html": "4c149ac1a15c825dbe9cb33fb65f2696477bda83cf90aa04906f33df4dc665bd",
+    "pw-clean-956.css": "999b40a6d4d7dc7917454ed5c12cc0aeecbd43a1006bb4b45d7d1bbcb1faef9d",
+    "pw-ui-956.js": "fbde7cb75ccb6cbe969357dbe36fd034b982e013864edcf49c72d5d444d80bfe",
+    "version.json": "bec992522f2b9e8884b62374f1de4adb11f1912f9c459e040569c91856d7a4ba"
+  },
+  "file_list": [
+    "APPLY.md",
+    "app-956.js",
+    "assets/pw956/choose-pc-foreground.png",
+    "assets/pw956/choose-plate.png",
+    "assets/pw956/connecting-foreground.png",
+    "assets/pw956/drawing-pc-foreground.png",
+    "assets/pw956/manifest-956.js",
+    "assets/pw956/winner-pc-foreground.png",
+    "assets/pw956/winner-rank1.png",
+    "assets/pw956/winner-rank2.png",
+    "assets/pw956/winner-rank3.png",
+    "index-956.html",
+    "index.html",
+    "pw-clean-956.css",
+    "pw-ui-956.js",
+    "version.json",
+    "release-956.json",
+    "SHA256SUMS"
+  ],
+  "checksum_note": "JSON manifest hashes payload only; SHA256SUMS verifies all other entries including this JSON, except itself."
+}
