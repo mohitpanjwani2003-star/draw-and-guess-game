@@ -1,48 +1,44 @@
-# Paint World — BUILD957 fix package
-Version: `20261216-957`. Base: **paint-world-v2**, pinned **0340847f1c2fffe1984cd1b8e2c20b9115a35372** (BUILD956). This is a delta, not a standalone replacement repository. Only apply to the verified base or review the diff against any later commit. Do not apply to live main.
+# Paint World BUILD958 — targeted fix
+Version: 20261216-958. Verified base: branch paint-world-v2, **17207e19d5bceeb6283ba48e17c647b2adc9dcd6** (BUILD957). This delta is NOT a standalone repository. No live main change is authorized.
 
-## What changed
-- Removed the full-width pasted purple/pink strip from the PC drawing foreground. Invite+ remains the real existing button, with its original painted slice and handler.
-- Reinforced existing painted edge treatment using existing reference pixels: PC lobby settings/Players/Chat, drawing Players/Chat and header, and Play/Friend/Join/How/Record/Options/Invite plates. No new generated images, logo or character art. Original background and phone lobby/drawing controls/coordinates are unchanged. Exact reference matching still needs the owner's visual review.
-- Winner PC: centered original rank badge, avatar, name and score, with the existing podium art separated below; 1st/2nd/3rd have descending pedestal heights and 2-player case still hides 3rd. No podium ranking logic change.
-- Render the authoritative player name without ellipsis and show (You) in a separate non-clipping line. Longer names may wrap where necessary. Previously saved shortened names cannot be reconstructed; re-enter the full name (up to 24 characters) in Options and save by Enter or blur. Crown and settings behavior unchanged.
-- All active runtime version stamps, cache keys and invite-version guard updated to 957. Prior frozen-frame transition, guest waiting behavior and 3-round/Play Again behavior retained.
-- Engine file is byte-for-byte BUILD956 except the build version stamp. Rejoin announcement rate limiting (host 30 seconds, chat duplicate 20 seconds) is deliberately retained; an immediate rejoin may not emit a second join message. This does not change joining or chat transport. A separate explicit leave/rejoin announcement feature requires owner-approved event semantics and multiplayer regression testing.
-- Baked original cloud occlusion is not repaired or claimed repaired.
+## Scope and exact changes
+- D01: pw-ui-958.js registers a click listener on the existing visible frame (no overlay or hotspot). Only a ready auxiliary popup can close, via its existing X/button handler. The same-origin transparent art's row bounds distinguish panel contents (including cutout interiors) from outer sky; controls inside are excluded. Applies to Play, Friend, Join, How, Record, Options, Invite and Profile. Never dismisses active lobby/game/identity/connecting or a frozen frame. Native close actions remain unchanged.
+- D02/D03: assets/pw958/play-foreground.png, friend-foreground.png, join-foreground.png and drawing-pc-foreground.png retain all original art except narrow outer rim treatment. Stronger wavy side contours and original paint-toned rim relief; Join bottom between mascots and PC drawing panels' lower rim curved. No new photos, no new characters, no stretching of original full artwork. Phone drawing plate, background artwork and lobby layout untouched.
+- D04: assets/pw958/manifest-958.js insets actual Copy Link and Copy Code buttons to [180,851,166,86] and [353,851,166,86] in the existing 709x1280 invite coordinates (PC existing y-184). Keeps full URL area and original button actions.
+- D05: name and optional (You) share one label, auto-size to available width with reasonable text floor, allow full long names and self marker to wrap rather than ellipsize. Crown remains a separate inline icon. The engine's 24-character name cap remains unchanged. Existing already-truncated stored names cannot be reconstructed.
+- D06: pw-ui-958.js normalizes image-cache keys and prewarms drawing plate and controls for both roles ahead of the transition; immediate visible-tab flush cancels any pending animation-frame update on visibility/focus/pageshow. Existing server/transport authority and waiting panel retained. This mitigates UI decode/render lag, but does not prove the reported delay was only rendering. Live latency test required.
+- D07: Quick Play unchanged. Existing 14-second search cap and public waiting-room fallback are intentional; a lone search does not prove a defect. Test two independent players through Quick Play (not by sharing a code); same-room auto matchmaking must be verified.
+- app-958.js exactly matches app-957.js except version stamp. No scoring/rules/rounds/Play Again/network logic modifications. No settings added. Phone device tests still required.
 
-## Apply safely
-1. Download this archive, extract it into a separate temporary directory (not main). Set PATCH_DIR to that extraction directory.
-2. In the game repository, ensure your working tree is clean. No push is required or authorized by this package.
+## Apply (only after owner approves; never main)
+Extract archive to a separate directory. Set PATCH_DIR to that directory. In the local working repository:
 
 ```bash
 git status --short
 git switch paint-world-v2
 git rev-parse HEAD
-# Must be 0340847f1c2fffe1984cd1b8e2c20b9115a35372.
-# If it isn't, stop and review differences before applying.
+# Expected: 17207e19d5bceeb6283ba48e17c647b2adc9dcd6. Stop if different.
 git diff --exit-code
 git diff --cached --exit-code
-PATCH_DIR=/absolute/path/to/extracted/BUILD957
+PATCH_DIR=/absolute/path/to/extracted/BUILD958
 (cd "$PATCH_DIR" && sha256sum -c SHA256SUMS)
 cp -a "$PATCH_DIR"/. .
+node --check app-958.js
+node --check pw-ui-958.js
+node --check assets/pw958/manifest-958.js
 git status --short
-git diff -- index.html version.json
-node --check app-957.js
-node --check pw-ui-957.js
-node --check assets/pw957/manifest-957.js
 python3 -m http.server 8000
 ```
 
-3. `index.html` and `version.json` replace the existing root files. The new versioned root files and `assets/pw957/` are additions; leave every previous asset file intact. `index-957.html` is a versioned backup. APPLY.md, release-957.json and SHA256SUMS are documentation/checksums. Don't delete old assets because BUILD957 still references earlier original reference slices.
-4. Test at http://localhost:8000/index.html locally. Use ?test=home, ?test=lobby, ?test=choose, ?test=drawing, ?test=guessing, ?test=winner, ?test=invite, ?test=join to access the existing QA frame navigation; this is **mock state**, not public multiplayer.
-5. Only after Mohit explicitly approves a test deployment, use an isolated preview commit on paint-world-v2 (never main). Use the commit-pinned URL; raw.githack branch URLs can serve a cached old index independently of query strings. Verify the badge, the loaded runtime stamps, and version.json all say 957. Do not reuse older-build invitation links; generate a fresh invitation.
+index.html and version.json replace root files. Other root versioned files and assets/pw958/ are additions. All earlier artwork paths must remain. APPLY.md, release-958.json and SHA256SUMS document scope and results. No commit/push command is provided.
+Visit http://localhost:8000/index.html and existing ?test=... frames for local mock checks. For a public preview only after owner approval, use an isolated commit on paint-world-v2, not main. Verify version label and current-version room links on the pinned commit URL; raw.githack branch cache can be stale.
 
-## Required acceptance tests (public + devices)
-- At 320x568, 360x800, 390x844, 768x1024, 1365x647, 1920x1080, 3840x2160: home, menus, panels, lobby settings and player rows, chooser/waiting, both drawing roles, winner, invite. Verify no unintended clipping/overlap; real device keyboard, touch drawing, scrolling, and tablet orientation are not covered by desktop viewport emulation.
-- Two distinct browser profiles/devices, two distinct names (including a 24-character name): fresh room, correct 2 player rows and host crown, full name and (You), actual manual code and invite-link join/rejoin. Verify room/version in clipboard after pasting elsewhere. Check both ways chat, earlier history and intentional rapid-rejoin announcement suppression.
-- Host settings exactly Players, Draw Time, Rounds, Game Mode, Hints; guest read-only. Check all options and sync. No Done, Language, Word Count or Custom Words UI.
-- Set Rounds=3, Draw Time=30, Easy; solo START rejects, second client joins, START starts. Each of 6 turns gets exactly three word choices for drawer, guesser sees waiting and never secret, host and guest each draw with stroke visible to other, guesses/points correct. Verify timer/hint, toolbar, Invite+ no pasted strip, game header and panel rim artwork. Verify winner order/score, visible two unequal-height podiums only, Play Again returns both with settings retained.
-- Quick Play, tools, audio, clipboard paste, actual phone and distinct device remain acceptance tasks. Mohit must approve artwork and original cloud occlusion separately.
+## Next acceptance tests
+- At 320x568, 360x800, 390x844, 768x1024, 1365x647, 1920x1080 and 3840x2160: compare original Paint World art and check fitting, scroll and controls. Record/Play/Friend/Join/How/Options/Invite: clicks inside do not close, outside clicks and real X close. Check touch on real phone. Check character feet, wavy contour and actual button borders.
+- In Invite click both Copy buttons, verify visible Copied! caption is clear of mascots and paste exact full link/code; invite link version=958 and room correct. Do not reuse old links.
+- Separate profiles and distinct names: short Guest956 and full newly entered 24-character username; name and (You) are inline where room allows, long name wraps without truncation.
+- Rounds=3, Draw Time=30, Easy; both clients, 6 turns, 3 words per drawer, correct guessing and score, both directions of stroke sync, winning scores and Play Again retains settings. Test foreground/background waiting transition during actual host selection and first stroke. Observe several switches to determine transport lag vs rendering lag. No new settings beyond Players, Draw Time, Rounds, Game Mode, Hints. Guest read-only.
+- Quick Play two independent browser profiles: first opens public waiting lobby; second uses Quick Play (not a code), verify same room and both visible. Also test simultaneous searches and real phone. Clipboard paste and game audio still need device verification.
+- Original baked cloud occlusion and exact artist-approved painted finish still require owner visual acceptance.
 
-## Gate
-HOLD until public BUILD957 test, actual phone/other device tests and visual owner approval. No live main update is authorized. See release-957.json and QA results for checks actually performed in this packaging run.
+Gate: HOLD. Local QA state/layout is not proof of actual game networking or mobile touch. No live main push.

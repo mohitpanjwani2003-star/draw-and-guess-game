@@ -1,0 +1,458 @@
+{
+  "build": "BUILD958",
+  "version": "20261216-958",
+  "base_branch": "paint-world-v2",
+  "base_commit": "17207e19d5bceeb6283ba48e17c647b2adc9dcd6",
+  "gate": "HOLD",
+  "files": [
+    {
+      "path": "APPLY.md",
+      "bytes": 5488,
+      "sha256": "e43dd918dac92c98734ba2ebc1eef9bea0dc2f8dc29f7296d6019a1d9b1420ea"
+    },
+    {
+      "path": "app-958.js",
+      "bytes": 776096,
+      "sha256": "9e67534174ee681179a35d91e1ecfe1d4241b8f4896a49de0990eebf8a123cff"
+    },
+    {
+      "path": "assets/pw958/drawing-pc-foreground.png",
+      "bytes": 269335,
+      "sha256": "43b1311a603f383133caad16ad4f967f7c0a27463816de8e808f32250efd0a45"
+    },
+    {
+      "path": "assets/pw958/friend-foreground.png",
+      "bytes": 223190,
+      "sha256": "47f9f666d491e2637e3b900b83e9947a02a52f7d03f20ba61ee8d95ab993551d"
+    },
+    {
+      "path": "assets/pw958/join-foreground.png",
+      "bytes": 469955,
+      "sha256": "3b1abc00c69a496ade7522157c99a864d13ac3291ddf1c63d5800a5a1d0b182f"
+    },
+    {
+      "path": "assets/pw958/manifest-958.js",
+      "bytes": 9500,
+      "sha256": "83b0dca58c886ddcd2f8c12bea6f3214676fad58d631acc72a852e21f2e42088"
+    },
+    {
+      "path": "assets/pw958/play-foreground.png",
+      "bytes": 224152,
+      "sha256": "9490adc89ba6caaa3f237b94705d955b3e41b6d868daeda4bae9841c4480b755"
+    },
+    {
+      "path": "index-958.html",
+      "bytes": 38460,
+      "sha256": "cfc9e617976f7fd8555fd539f6c67247afb67353b63cc81d666363d2471679a0"
+    },
+    {
+      "path": "index.html",
+      "bytes": 38460,
+      "sha256": "cfc9e617976f7fd8555fd539f6c67247afb67353b63cc81d666363d2471679a0"
+    },
+    {
+      "path": "pw-clean-958.css",
+      "bytes": 32290,
+      "sha256": "de8bf56cd62f4a4e09f17befdd87775fd09f7e4002117a4753a7458578584ba1"
+    },
+    {
+      "path": "pw-ui-958.js",
+      "bytes": 47593,
+      "sha256": "8d38f3195223b60432c45f2e9f6488702c4731c1a735e0fd34201fb361ac9625"
+    },
+    {
+      "path": "version.json",
+      "bytes": 27,
+      "sha256": "f5122f23d2140af862ce0223298a56b6f047486d2d4960697b64422195c634d9"
+    }
+  ],
+  "manifest_note": "SHA256SUMS includes payload and this manifest; the checksum list cannot hash itself.",
+  "verification": {
+    "environment": "Local headless Chromium 158 with fixture state; external networking blocked. No public/live testing or push.",
+    "viewport_sizes": [
+      "320x568",
+      "360x800",
+      "390x844",
+      "768x1024",
+      "1365x647",
+      "1920x1080",
+      "3840x2160"
+    ],
+    "local_cases": 37,
+    "element_bounds_checked": 612,
+    "errors": [],
+    "failures": [],
+    "cases": [
+      {
+        "case": "320x568 lobby",
+        "checks": [
+          "lobby-phone geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":108,\"overflow\":false,\"inline\":true,\"rows\":17}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":108,\"overflow\":false,\"inline\":false,\"rows\":41}"
+        ],
+        "count": 16,
+        "bad": []
+      },
+      {
+        "case": "320x568 drawing",
+        "checks": [
+          "drawing geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":107,\"overflow\":false,\"inline\":true,\"rows\":18}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":107,\"overflow\":false,\"inline\":false,\"rows\":41}"
+        ],
+        "count": 31,
+        "bad": []
+      },
+      {
+        "case": "320x568 invite",
+        "checks": [
+          "invite geometry",
+          "invite buttons and full URL {\"code\":[353,851,166,86],\"link\":[180,851,166,86],\"url\":\"http://127.0.0.1:8758/index.html?v=20261216-958&room=TEST1\",\"scroll\":false,\"clearance\":true}"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "320x568 record",
+        "checks": [
+          "record geometry",
+          "inside remains; outside dismisses record"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "320x568 play",
+        "checks": [
+          "play geometry",
+          "friend geometry",
+          "join geometry",
+          "outside dismisses Join"
+        ],
+        "count": 17,
+        "bad": []
+      },
+      {
+        "case": "360x800 lobby",
+        "checks": [
+          "lobby-phone geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":108,\"overflow\":false,\"inline\":true,\"rows\":17}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":108,\"overflow\":false,\"inline\":false,\"rows\":41}"
+        ],
+        "count": 16,
+        "bad": []
+      },
+      {
+        "case": "360x800 invite",
+        "checks": [
+          "invite geometry",
+          "invite buttons and full URL {\"code\":[353,851,166,86],\"link\":[180,851,166,86],\"url\":\"http://127.0.0.1:8758/index.html?v=20261216-958&room=TEST1\",\"scroll\":false,\"clearance\":true}"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "360x800 drawing",
+        "checks": [
+          "drawing geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":107,\"overflow\":false,\"inline\":true,\"rows\":18}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":107,\"overflow\":false,\"inline\":false,\"rows\":41}"
+        ],
+        "count": 31,
+        "bad": []
+      },
+      {
+        "case": "360x800 record",
+        "checks": [
+          "record geometry",
+          "inside remains; outside dismisses record"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "360x800 play",
+        "checks": [
+          "play geometry",
+          "friend geometry",
+          "join geometry",
+          "outside dismisses Join"
+        ],
+        "count": 17,
+        "bad": []
+      },
+      {
+        "case": "390x844 lobby",
+        "checks": [
+          "lobby-phone geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":108,\"overflow\":false,\"inline\":true,\"rows\":17}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":108,\"overflow\":false,\"inline\":false,\"rows\":41}"
+        ],
+        "count": 16,
+        "bad": []
+      },
+      {
+        "case": "390x844 invite",
+        "checks": [
+          "invite geometry",
+          "invite buttons and full URL {\"code\":[353,851,166,86],\"link\":[180,851,166,86],\"url\":\"http://127.0.0.1:8758/index.html?v=20261216-958&room=TEST1\",\"scroll\":false,\"clearance\":true}"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "390x844 drawing",
+        "checks": [
+          "drawing geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":107,\"overflow\":false,\"inline\":true,\"rows\":18}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":107,\"overflow\":false,\"inline\":false,\"rows\":41}"
+        ],
+        "count": 31,
+        "bad": []
+      },
+      {
+        "case": "390x844 record",
+        "checks": [
+          "record geometry",
+          "inside remains; outside dismisses record"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "390x844 play",
+        "checks": [
+          "play geometry",
+          "friend geometry",
+          "join geometry",
+          "outside dismisses Join"
+        ],
+        "count": 17,
+        "bad": []
+      },
+      {
+        "case": "768x1024 lobby",
+        "checks": [
+          "lobby-phone geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":108,\"overflow\":false,\"inline\":true,\"rows\":17}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":108,\"overflow\":false,\"inline\":false,\"rows\":41}"
+        ],
+        "count": 16,
+        "bad": []
+      },
+      {
+        "case": "768x1024 drawing",
+        "checks": [
+          "drawing geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":107,\"overflow\":false,\"inline\":true,\"rows\":18}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":107,\"overflow\":false,\"inline\":false,\"rows\":41}"
+        ],
+        "count": 31,
+        "bad": []
+      },
+      {
+        "case": "768x1024 invite",
+        "checks": [
+          "invite geometry",
+          "invite buttons and full URL {\"code\":[353,851,166,86],\"link\":[180,851,166,86],\"url\":\"http://127.0.0.1:8758/index.html?v=20261216-958&room=TEST1\",\"scroll\":false,\"clearance\":true}"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "768x1024 record",
+        "checks": [
+          "record geometry",
+          "inside remains; outside dismisses record"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "768x1024 play",
+        "checks": [
+          "play geometry",
+          "friend geometry",
+          "join geometry",
+          "outside dismisses Join"
+        ],
+        "count": 17,
+        "bad": []
+      },
+      {
+        "case": "1365x647 lobby",
+        "checks": [
+          "lobby-pc geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":214,\"overflow\":false,\"inline\":true,\"rows\":25}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":214,\"overflow\":false,\"inline\":false,\"rows\":31}"
+        ],
+        "count": 19,
+        "bad": []
+      },
+      {
+        "case": "1365x647 drawing",
+        "checks": [
+          "drawing-pc geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":138,\"overflow\":false,\"inline\":true,\"rows\":19}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":138,\"overflow\":false,\"inline\":true,\"rows\":27}"
+        ],
+        "count": 32,
+        "bad": []
+      },
+      {
+        "case": "1365x647 invite",
+        "checks": [
+          "invite geometry",
+          "invite buttons and full URL {\"code\":[353,667,166,86],\"link\":[180,667,166,86],\"url\":\"http://127.0.0.1:8758/index.html?v=20261216-958&room=TEST1\",\"scroll\":false,\"clearance\":true}"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "1365x647 record",
+        "checks": [
+          "record geometry",
+          "inside remains; outside dismisses record"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "1920x1080 lobby",
+        "checks": [
+          "lobby-pc geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":214,\"overflow\":false,\"inline\":true,\"rows\":25}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":214,\"overflow\":false,\"inline\":false,\"rows\":31}"
+        ],
+        "count": 19,
+        "bad": []
+      },
+      {
+        "case": "1365x647 play",
+        "checks": [
+          "play geometry",
+          "friend geometry",
+          "join geometry",
+          "outside dismisses Join"
+        ],
+        "count": 17,
+        "bad": []
+      },
+      {
+        "case": "1920x1080 drawing",
+        "checks": [
+          "drawing-pc geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":138,\"overflow\":false,\"inline\":true,\"rows\":19}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":138,\"overflow\":false,\"inline\":true,\"rows\":27}"
+        ],
+        "count": 32,
+        "bad": []
+      },
+      {
+        "case": "1920x1080 invite",
+        "checks": [
+          "invite geometry",
+          "invite buttons and full URL {\"code\":[353,667,166,86],\"link\":[180,667,166,86],\"url\":\"http://127.0.0.1:8758/index.html?v=20261216-958&room=TEST1\",\"scroll\":false,\"clearance\":true}"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "1920x1080 record",
+        "checks": [
+          "record geometry",
+          "inside remains; outside dismisses record"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "1920x1080 play",
+        "checks": [
+          "play geometry",
+          "friend geometry",
+          "join geometry",
+          "outside dismisses Join"
+        ],
+        "count": 17,
+        "bad": []
+      },
+      {
+        "case": "3840x2160 lobby",
+        "checks": [
+          "lobby-pc geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":214,\"overflow\":false,\"inline\":true,\"rows\":25}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":214,\"overflow\":false,\"inline\":false,\"rows\":31}"
+        ],
+        "count": 19,
+        "bad": []
+      },
+      {
+        "case": "3840x2160 invite",
+        "checks": [
+          "invite geometry",
+          "invite buttons and full URL {\"code\":[353,667,166,86],\"link\":[180,667,166,86],\"url\":\"http://127.0.0.1:8758/index.html?v=20261216-958&room=TEST1\",\"scroll\":false,\"clearance\":true}"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "3840x2160 drawing",
+        "checks": [
+          "drawing-pc geometry",
+          "short name inline {\"text\":\"Guest956\",\"you\":\"(You)\",\"width\":138,\"overflow\":false,\"inline\":true,\"rows\":19}",
+          "24-char full name {\"text\":\"ABCDEFGHIJKLMNOPQRSTUVWX\",\"you\":\"(You)\",\"width\":138,\"overflow\":false,\"inline\":true,\"rows\":27}"
+        ],
+        "count": 32,
+        "bad": []
+      },
+      {
+        "case": "3840x2160 record",
+        "checks": [
+          "record geometry",
+          "inside remains; outside dismisses record"
+        ],
+        "count": 7,
+        "bad": []
+      },
+      {
+        "case": "3840x2160 play",
+        "checks": [
+          "play geometry",
+          "friend geometry",
+          "join geometry",
+          "outside dismisses Join"
+        ],
+        "count": 17,
+        "bad": []
+      },
+      {
+        "case": "1365x647 choose",
+        "checks": [
+          "choose-pc geometry",
+          "mock foreground catch-up waiting to guess UI"
+        ],
+        "count": 26,
+        "bad": []
+      },
+      {
+        "case": "390x844 choose",
+        "checks": [
+          "choose geometry",
+          "mock foreground catch-up waiting to guess UI"
+        ],
+        "count": 28,
+        "bad": []
+      }
+    ],
+    "engine_diff": "Version string only; otherwise identical to BUILD957 app.",
+    "not_tested": [
+      "BUILD958 live two-client multiplayer (including distinct profiles/devices), 3-round Play Again",
+      "physical phone portrait/landscape and touch",
+      "clipboard paste and full Copy feedback after reposition",
+      "Quick Play two independent clients",
+      "public network latency of waiting/drawing",
+      "owner approval of exact artwork appearance"
+    ]
+  }
+}
