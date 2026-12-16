@@ -34,14 +34,14 @@ html[data-pw-boot="loading"] #pw-boot-status{display:grid}
 
 
 <script>
-window.BUILD_VERSION='20261216-953';
+window.BUILD_VERSION='20261216-954';
 (function(){
  const b=window.BUILD_VERSION,u=new URL(location.href);
  if(!u.searchParams.get('room')||!u.searchParams.get('v')||u.searchParams.get('v')===b){u.searchParams.set('v',b);history.replaceState(null,'',u);}
  window.pw943Block=function(reason){
   document.documentElement.dataset.pwBoot='error';const old=document.getElementById('pw-release-block');if(old)return;
   const box=document.createElement('section');box.id='pw-release-block';box.setAttribute('role','alert');
-  const title=document.createElement('strong');title.textContent='BUILD953 — update required';
+  const title=document.createElement('strong');title.textContent='BUILD954 — update required';
   const msg=document.createElement('div');msg.textContent=reason;
   const retry=document.createElement('button');retry.textContent='Reload latest build';retry.onclick=()=>{const next=new URL(location.href);next.searchParams.set('v',b);next.searchParams.set('_u',Date.now());if(next.searchParams.get('room')&&u.searchParams.get('v')&&u.searchParams.get('v')!==b)next.searchParams.delete('room');location.replace(next)};
   box.append(title,msg,retry);document.body.append(box);
@@ -104,10 +104,10 @@ window.BUILD_VERSION='20261216-953';
   window.addEventListener('focus',function(){check()});
 })();
 </script>
-<script src="pw-network-config.js?v=20261216-953"></script>
+<script src="pw-network-config.js?v=20261216-954"></script>
 <script src="vendor/peerjs.min.js" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
 <script src="vendor/mqtt.min.js" onerror="window.__mqttHeadFailed=true"></script>
-<link rel="stylesheet" href="pw-clean-953.css?v=20261216-953">
+<link rel="stylesheet" href="pw-clean-954.css?v=20261216-954">
 </head>
 <body class="on-home">
 <div id="pw-boot-status" role="status">Loading Paint World…</div>
@@ -435,12 +435,12 @@ window.BUILD_VERSION='20261216-953';
 </div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="voiceAudios"></div>
-<script src="assets/pw953/manifest-953.js?v=20261216-953"></script>
-<script>if(new URL(location.href).searchParams.get("room")&&new URL(location.href).searchParams.get("v")!=="20261216-953"){const u=new URL(location.href);window.pw943OldInvite={room:u.searchParams.get("room"),version:u.searchParams.get("v")};u.searchParams.delete("room");u.searchParams.set("v",window.BUILD_VERSION);history.replaceState(null,"",u);}</script>
-<script src="app-953.js?v=20261216-953"></script>
-<script src="pw-ui-953.js?v=20261216-953"></script>
+<script src="assets/pw954/manifest-954.js?v=20261216-954"></script>
+<script>if(new URL(location.href).searchParams.get("room")&&new URL(location.href).searchParams.get("v")!=="20261216-954"){const u=new URL(location.href);window.pw943OldInvite={room:u.searchParams.get("room"),version:u.searchParams.get("v")};u.searchParams.delete("room");u.searchParams.set("v",window.BUILD_VERSION);history.replaceState(null,"",u);}</script>
+<script src="app-954.js?v=20261216-954"></script>
+<script src="pw-ui-954.js?v=20261216-954"></script>
 <script>setTimeout(()=>{if(document.documentElement.dataset.pwBoot==='loading')window.pw943Block('Paint World artwork did not finish loading. Reload the verified preview.')},20000)</script>
-<script>if(window.PW_UI_BUILD!=="20261216-953")window.pw943Block("BUILD953 interface was not loaded. Reload the verified preview.");else if(window.pw943OldInvite)window.pw943Block("This room link belongs to an older build. Ask the host for a fresh BUILD953 invite.");</script>
+<script>if(window.PW_UI_BUILD!=="20261216-954")window.pw943Block("BUILD954 interface was not loaded. Reload the verified preview.");else if(window.pw943OldInvite)window.pw943Block("This room link belongs to an older build. Ask the host for a fresh BUILD954 invite.");</script>
 <script>/* BUILD811 Screenfull soch: fullscreen toggle, game logic untouched */
 /* BUILD812 asli 3D photo par halka parallax, PC hover only */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){addEventListener('pointermove',function(e){
