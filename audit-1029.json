@@ -1,0 +1,23 @@
+{
+  "pc": {
+    "scene": "pw1021/pc-scene.png",
+    "button": "pw1020/pc-play.png",
+    "target_pixels_before": 19,
+    "target_pixels_after": 0,
+    "note": "PC right edge ROI x642\u2013644 y229\u2013240; other devices rendered but no targeted edit."
+  },
+  "phone": {
+    "scene": "pw1021/0-scene.png",
+    "button": "pw997/0-play.png",
+    "target_pixels_before": null,
+    "target_pixels_after": null,
+    "note": "PC right edge ROI x642\u2013644 y229\u2013240; other devices rendered but no targeted edit."
+  },
+  "tablet": {
+    "scene": "pw1021/5-scene.png",
+    "button": "pw997/5-play.png",
+    "target_pixels_before": null,
+    "target_pixels_after": null,
+    "note": "PC right edge ROI x642\u2013644 y229\u2013240; other devices rendered but no targeted edit."
+  }
+}
