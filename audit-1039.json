@@ -1,0 +1,16 @@
+{
+  "base": "BUILD1038",
+  "home_rollback": "BUILD1032",
+  "restored_assets": [
+    "assets/pw1021/pc-scene.png",
+    "assets/pw1021/0-scene.png",
+    "assets/pw1021/5-scene.png",
+    "assets/pw1020/pc-play.png",
+    "assets/pw997/0-play.png",
+    "assets/pw997/5-play.png"
+  ],
+  "reason": "Earliest available package before 1033\u20131038 reconstruction and sprite trimming; not certified clean.",
+  "preserved": "All other assets and source except version strings, including Invite/Winner and hover handlers.",
+  "limitations": "Asset composites, not browser screenshots; existing arc/seam may remain.",
+  "gate": "HOLD"
+}
