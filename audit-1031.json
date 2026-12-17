@@ -1,0 +1,76 @@
+{
+  "source": "assets/pw1021/pc-scene.png",
+  "changed_pixels": 17,
+  "coordinates_xy": [
+    [
+      607,
+      179
+    ],
+    [
+      608,
+      179
+    ],
+    [
+      608,
+      180
+    ],
+    [
+      612,
+      183
+    ],
+    [
+      613,
+      183
+    ],
+    [
+      618,
+      186
+    ],
+    [
+      618,
+      187
+    ],
+    [
+      619,
+      188
+    ],
+    [
+      632,
+      207
+    ],
+    [
+      633,
+      208
+    ],
+    [
+      625,
+      292
+    ],
+    [
+      626,
+      292
+    ],
+    [
+      624,
+      293
+    ],
+    [
+      625,
+      293
+    ],
+    [
+      624,
+      294
+    ],
+    [
+      625,
+      294
+    ],
+    [
+      624,
+      295
+    ]
+  ],
+  "method": "inward opaque texture sampling on visible right silhouette; alpha unchanged",
+  "phone_tablet": "existing composites visually inspected, no edits"
+}
