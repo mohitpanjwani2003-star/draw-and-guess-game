@@ -1,0 +1,26 @@
+{
+  "base": "BUILD1033",
+  "build": "BUILD1034",
+  "changes": {
+    "assets/pw1021/pc-scene.png": {
+      "alpha_pixels_removed": 95,
+      "rgb_changed": 0
+    },
+    "assets/pw1020/pc-play.png": {
+      "alpha_pixels_removed": 17,
+      "rgb_changed": 0
+    },
+    "assets/pw997/0-play.png": {
+      "alpha_pixels_removed": 0,
+      "rgb_changed": 0
+    },
+    "assets/pw997/5-play.png": {
+      "alpha_pixels_removed": 0,
+      "rgb_changed": 0
+    }
+  },
+  "verification": "Native-size asset composites normal and simulated hover; browser navigation blocked by administrator. Phone/tablet scene alpha fully opaque, no cyan semi-transparent PLAY edge pixels found; no edits there. No RGB changes. Full arc elimination not established.",
+  "gate": "HOLD",
+  "visual_review": "Inspected all three simulated hover composites. PC bottom control art omitted from asset-only composite; some existing edge discontinuities remain possible. No full browser claim.",
+  "file_count": 964
+}
