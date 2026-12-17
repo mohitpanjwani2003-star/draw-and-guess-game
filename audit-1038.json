@@ -1,0 +1,11 @@
+{
+  "base": "BUILD1037",
+  "changes": {
+    "assets/pw1021/pc-scene.png": 33415,
+    "assets/pw1021/0-scene.png": 25920,
+    "assets/pw1021/5-scene.png": 34029
+  },
+  "method": "Reference PLAY silhouette mask; nearby original wood RGB samples reconstructed behind moving sprite.",
+  "limitations": "Experimental texture reconstruction; simulated composites, not browser screenshots. Exact seamlessness not established.",
+  "gate": "HOLD"
+}
