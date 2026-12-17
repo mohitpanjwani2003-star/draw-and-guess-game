@@ -1,0 +1,11 @@
+{
+  "legacy_plate_redirects": {
+    "assets/boot985/0.webp": "assets/pw1021/0-scene.png",
+    "assets/boot985/5.webp": "assets/pw1021/5-scene.png",
+    "assets/boot985/10.webp": "assets/pw1021/pc-scene.png"
+  },
+  "active_scene_assets_changed": false,
+  "root_cause_confirmed": false,
+  "visual_verification": "legacy PC plate and active PC plate inspected; no new composite rendered",
+  "note": "No inpainting because legacy plate is not referenced by current home render."
+}
