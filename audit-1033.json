@@ -1,0 +1,23 @@
+{
+  "base": "BUILD1032",
+  "build": "BUILD1033",
+  "asset_changes": {
+    "assets/pw1021/0-scene.png": 57550,
+    "assets/pw1021/5-scene.png": 78198,
+    "assets/pw1021/pc-scene.png": 511,
+    "assets/pw1004/play.png": "dimensions changed"
+  },
+  "source_changes": [
+    "portrait bottom controls use continuous original plate; real button handlers retained, bottom image hover removed on portrait",
+    "PLAY popup original lower artwork restored and fit height expanded 30px",
+    "visible build and cache version updated"
+  ],
+  "limitations": [
+    "experimental; no browser/device or multiplayer verification",
+    "PC arc repair is targeted color/edge reconstruction; complete arc and all seam elimination not established",
+    "portrait wood reconstruction may show texture discontinuities during PLAY hover",
+    "popup shoe opacity and alignment not visually verified"
+  ],
+  "gate": "HOLD",
+  "file_count": 956
+}
