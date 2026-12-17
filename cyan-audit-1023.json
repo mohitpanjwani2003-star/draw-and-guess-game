@@ -1,0 +1,97 @@
+{
+  "threshold": "G>130 B>150 G-R>25 B-R>40; targeted polygons only; visible means alpha>0",
+  "results": {
+    "pc": {
+      "polygon": [
+        [
+          260,
+          200
+        ],
+        [
+          270,
+          165
+        ],
+        [
+          310,
+          142
+        ],
+        [
+          355,
+          128
+        ],
+        [
+          410,
+          128
+        ],
+        [
+          410,
+          142
+        ],
+        [
+          355,
+          146
+        ],
+        [
+          315,
+          160
+        ],
+        [
+          280,
+          187
+        ]
+      ],
+      "before_all": 1353,
+      "before_visible": 5,
+      "after_all": 0,
+      "after_visible": 0
+    },
+    "0": {
+      "polygon": [
+        [
+          170,
+          375
+        ],
+        [
+          290,
+          375
+        ],
+        [
+          290,
+          390
+        ],
+        [
+          170,
+          390
+        ]
+      ],
+      "before_all": 0,
+      "before_visible": 0,
+      "after_all": 0,
+      "after_visible": 0
+    },
+    "5": {
+      "polygon": [
+        [
+          270,
+          365
+        ],
+        [
+          460,
+          365
+        ],
+        [
+          460,
+          410
+        ],
+        [
+          270,
+          410
+        ]
+      ],
+      "before_all": 0,
+      "before_visible": 0,
+      "after_all": 0,
+      "after_visible": 0
+    }
+  }
+}
