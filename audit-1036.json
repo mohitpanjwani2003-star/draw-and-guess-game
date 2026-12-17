@@ -1,0 +1,22 @@
+{
+  "base": "BUILD1035",
+  "build": "BUILD1036",
+  "changes": {
+    "assets/pw1020/pc-play.png": {
+      "alpha_pixels_changed": 10399,
+      "rgb_pixels_changed": 0
+    },
+    "assets/pw997/0-play.png": {
+      "alpha_pixels_changed": 2782,
+      "rgb_pixels_changed": 0
+    },
+    "assets/pw997/5-play.png": {
+      "alpha_pixels_changed": 3736,
+      "rgb_pixels_changed": 0
+    }
+  },
+  "method": "Pink segmentation, enclosed lettering retained, exterior non-pink alpha removed from independent PLAY sprites only. Scene untouched.",
+  "limitations": "Approximate asset composites using prior normal renders; underlying stationary PLAY art may still show on hover. Browser/device rendering not verified; existing seams not repaired.",
+  "gate": "HOLD",
+  "file_count": 982
+}
