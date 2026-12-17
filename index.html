@@ -1142,7 +1142,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 <script id="pw-embedded-startup-art">
 window.PW_BOOT_REVISION="D25-D26-r2";
 (function(){
-window.PW_BOOT_ART={"assets/pw964/home-phone-foreground.png":"assets/boot985/0.webp","assets/pw964/home-phone-scene.png":"assets/boot985/0.webp","assets/pw964/home-phone-play.png":"assets/boot985/1.webp","assets/pw964/home-phone-howto.png":"assets/boot985/2.webp","assets/pw964/home-phone-record.png":"assets/boot985/3.webp","assets/pw964/home-phone-options.png":"assets/boot985/4.webp","assets/pw964/home-tablet-foreground.png":"assets/boot985/5.webp","assets/pw964/home-tablet-scene.png":"assets/boot985/5.webp","assets/pw964/home-tablet-play.png":"assets/boot985/6.webp","assets/pw964/home-tablet-howto.png":"assets/boot985/7.webp","assets/pw964/home-tablet-record.png":"assets/boot985/8.webp","assets/pw964/home-tablet-options.png":"assets/boot985/9.webp","assets/pw947/home-pc-foreground.png":"assets/boot985/10.webp","assets/pw947/home-pc-play.png":"assets/boot985/11.webp","assets/pw947/home-pc-howto.png":"assets/boot985/12.webp","assets/pw947/home-pc-record.png":"assets/boot985/13.webp","assets/pw947/home-pc-options.png":"assets/boot985/14.webp","assets/bg-islands-169.webp":"assets/boot985/15.webp","assets/bg-islands-43.webp":"assets/boot985/16.webp","assets/bg-islands-square.webp":"assets/boot985/17.webp","assets/bg-islands-tablet.webp":"assets/boot985/18.webp","assets/bg-islands-tall.webp":"assets/boot985/19.webp","assets/bg-islands-wide.webp":"assets/boot985/20.webp","assets/bg-islands-xtall.webp":"assets/boot985/21.webp","assets/pw956/connecting-foreground.png":"assets/boot985/22.png","assets/pw945/lobby-phone-setting1.png":"assets/boot985/23.png"};
+window.PW_BOOT_ART={"assets/pw964/home-phone-foreground.png":"assets/boot985/0.webp","assets/pw964/home-phone-scene.png":"assets/boot985/0.webp","assets/pw964/home-phone-play.png":"assets/boot985/1.webp","assets/pw964/home-phone-howto.png":"assets/boot985/2.webp","assets/pw964/home-phone-record.png":"assets/boot985/3.webp","assets/pw964/home-phone-options.png":"assets/boot985/4.webp","assets/pw964/home-tablet-foreground.png":"assets/boot985/5.webp","assets/pw964/home-tablet-scene.png":"assets/boot985/5.webp","assets/pw964/home-tablet-play.png":"assets/boot985/6.webp","assets/pw964/home-tablet-howto.png":"assets/boot985/7.webp","assets/pw964/home-tablet-record.png":"assets/boot985/8.webp","assets/pw964/home-tablet-options.png":"assets/boot985/9.webp","assets/pw1017/pc-scene.png":"assets/boot985/10.webp","assets/pw947/home-pc-play.png":"assets/boot985/11.webp","assets/pw947/home-pc-howto.png":"assets/boot985/12.webp","assets/pw947/home-pc-record.png":"assets/boot985/13.webp","assets/pw947/home-pc-options.png":"assets/boot985/14.webp","assets/bg-islands-169.webp":"assets/boot985/15.webp","assets/bg-islands-43.webp":"assets/boot985/16.webp","assets/bg-islands-square.webp":"assets/boot985/17.webp","assets/bg-islands-tablet.webp":"assets/boot985/18.webp","assets/bg-islands-tall.webp":"assets/boot985/19.webp","assets/bg-islands-wide.webp":"assets/boot985/20.webp","assets/bg-islands-xtall.webp":"assets/boot985/21.webp","assets/pw956/connecting-foreground.png":"assets/boot985/22.png","assets/pw945/lobby-phone-setting1.png":"assets/boot985/23.png"};
 })();
 </script>
 <script id="pw-bundled-manifest">
@@ -3680,7 +3680,7 @@ function quickPlay(){
       const subscribed=new Set();let graceTimer=null;
       clients=mqttConnectAll(client=>{
         if(done)return;
-        // BUILD1016: check actual SUBACK grants separately; actively ask hosts to announce.
+        // BUILD1017: check actual SUBACK grants separately; actively ask hosts to announce.
         const onGranted=ok=>{
           if(!ok||done)return;
           if(!subscribed.has(client)){subscribed.add(client);subscribedCount=subscribed.size;}
@@ -8169,7 +8169,7 @@ Object.assign(art["home-tablet"].buttons,{"play": [217, 365, 275, 182], "howto":
 const foregrounds=new Set(['home-pc','home-phone','play','friend','join','howto','record','options','profile','invite','winner','winner-pc','drawing-pc','choose-pc','connecting']);
 const qa=!!window.__dgTestMode;
 const app=D.createElement('div');app.id='pw-app';if(qa)app.classList.add('qa');
-const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261218-1016';if(qa){const v=D.createElement('span');v.textContent='BUILD1016';nav.append(v)}
+const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261218-1016';if(qa){const v=D.createElement('span');v.textContent='BUILD1017';nav.append(v)}
 const views=['home','play','friend','join','howto','record','options','identity','lobby','solo','choose','drawing','guessing','winner','invite','profile'];
 for(const v of views){const b=D.createElement('button');b.type='button';b.textContent=v==='solo'?'Solo lobby':v[0].toUpperCase()+v.slice(1);if(v===window.__dgTestMode)b.setAttribute('aria-current','page');b.onclick=()=>{const u=new URL(location.href);u.search='';u.searchParams.set('test',v);location.href=u};nav.append(b)}
 app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const backdrop=D.createElement('canvas');backdrop.id='pw-backdrop';backdrop.setAttribute('aria-hidden','true');frame.append(backdrop);const scene=D.createElement('div');scene.id='pw-scene';frame.append(scene);const stage=D.createElement('main');stage.id='pw-stage';stage.dataset.ready='false';scene.append(stage);D.body.append(app);const stamp=D.createElement('span');stamp.id='pw-build';const buildNumber=String(window.BUILD_VERSION).split('-').pop();stamp.textContent='BUILD'+buildNumber;stamp.setAttribute('aria-label','Loaded build '+buildNumber);D.body.append(stamp);
@@ -8360,7 +8360,7 @@ function placeStage(node,m,k,r){
   // Use actual measured frame width and height, also updated by visualViewport.
   // Clamp inset for very short windows; keep a useful, centered uniform fit.
   const inset=Math.min(16,Math.max(4,Math.min(w,h)*.035));
-  const widthFactor=1; // BUILD1016: uniform reference proportions for every popup
+  const widthFactor=1; // BUILD1017: uniform reference proportions for every popup
   const f=Math.min(Math.max(1,w-inset*2)/(cw*widthFactor),Math.max(1,h-inset*2)/ch);
   const fx=f*widthFactor;
   node.style.left=((w-cw*fx)/2-l*fx)+'px';
@@ -8648,7 +8648,7 @@ const px=(e,r)=>{e.classList.add('pw-placed');Object.assign(e.style,{left:r[0]+'
 const area=(key,cls,tag='div',r)=>{const e=D.createElement(tag);e.className=cls;e.dataset.area=key;nodes[key]=e;return px(e,r||model.areas[key])};
 function slice(key,label,fn,caption='',r,src){const e=D.createElement('button');e.type='button';e.className='pw-art-button';e.setAttribute('aria-label',label);e.dataset.control=key;
 if((kind==='record'||kind==='options')&&key==='close'){e.classList.add('pw1005-close');e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);}
-// BUILD1016: options buttons are extracted from the plate; no second painted copy.
+// BUILD1017: options buttons are extracted from the plate; no second painted copy.
 if(kind==='options'&&['random','photo'].includes(key)){e.classList.add('pw1010-moving');const im=D.createElement('img');im.alt='';im.draggable=false;im.src=versioned('assets/pw1010/'+key+'.png');e.append(im);e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);}
 // These popup plates already contain their original button art. Do not paint another copy over it.
 if(['play','friend','join','howto'].includes(kind)){e.classList.add('pw1010-baked');e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);}
@@ -8932,9 +8932,9 @@ function build(k){closeSetting();freezePreviousFrame();frame.scrollTop=0;paintGe
  model=compactPopup1004(compactPopup1003(model,k),k);
  if(k==='record'||k==='options'){const cut=k==='record'?64:70;model={...model,h:model.h-cut,popupBounds:[0,0,model.w,model.h-cut],buttons:{...model.buttons,close:k==='record'?[403,106,91,87]:[370,90,78,78]}};}
 
- // BUILD1016: use the final 540x907 artwork coordinate system directly.
+ // BUILD1017: use the final 540x907 artwork coordinate system directly.
  if(k==='options')model={...model,w:540,h:907,popupBounds:[0,0,540,907],buttons:{close:[370,90,78,78],random:[114,414,148,69],photo:[268,414,144,69]},areas:{avatar:[202,245,120,120],name:[99,375,342,32],music:[255,490,176,42],sound:[255,553,176,42],mute:[255,615,176,42],voice:[255,679,176,42]}};
- let img=D.createElement('img');img.className='pw-plate';img.alt='';let plateSrc=foregrounds.has(k)?(['drawing-pc','howto','options','winner-pc'].includes(k)?Q:['join','play','friend'].includes(k)?P:['invite','record'].includes(k)?N:['choose-pc','connecting'].includes(k)?M:k==='winner'?L:k==='home-pc'?F:['home-phone','winner'].includes(k)?E:C)+(k==='invite'&&wide()?'invite-pc':k)+'-foreground.png':asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png');if(['home-phone','home-tablet','play','friend','join','howto','record','options'].includes(k))plateSrc='assets/pw964/'+k+'-foreground.png';if(repairedPopupPlates.has(k))plateSrc='assets/pw965/'+k+'-foreground.png';if(k==='options')plateSrc='assets/pw1002/options-foreground.png';if(k==='record')plateSrc='assets/pw971/record-foreground.png';/* BUILD971 D36 dislikes thumbs-down */if(['lobby-phone','drawing'].includes(k))plateSrc='assets/pw960/'+(k==='drawing'?'drawing':'lobby')+'-tablet-foreground.png';if(k==='home-pc')plateSrc='assets/pw947/home-pc-foreground.png';if(k==='home-phone')plateSrc='assets/pw997/0-scene.png';if(k==='home-tablet')plateSrc='assets/pw997/5-scene.png';
+ let img=D.createElement('img');img.className='pw-plate';img.alt='';let plateSrc=foregrounds.has(k)?(['drawing-pc','howto','options','winner-pc'].includes(k)?Q:['join','play','friend'].includes(k)?P:['invite','record'].includes(k)?N:['choose-pc','connecting'].includes(k)?M:k==='winner'?L:k==='home-pc'?F:['home-phone','winner'].includes(k)?E:C)+(k==='invite'&&wide()?'invite-pc':k)+'-foreground.png':asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png');if(['home-phone','home-tablet','play','friend','join','howto','record','options'].includes(k))plateSrc='assets/pw964/'+k+'-foreground.png';if(repairedPopupPlates.has(k))plateSrc='assets/pw965/'+k+'-foreground.png';if(k==='options')plateSrc='assets/pw1002/options-foreground.png';if(k==='record')plateSrc='assets/pw971/record-foreground.png';/* BUILD971 D36 dislikes thumbs-down */if(['lobby-phone','drawing'].includes(k))plateSrc='assets/pw960/'+(k==='drawing'?'drawing':'lobby')+'-tablet-foreground.png';if(k==='home-pc')plateSrc='assets/pw1017/pc-scene.png';if(k==='home-phone')plateSrc='assets/pw1017/0-scene.png';if(k==='home-tablet')plateSrc='assets/pw1017/5-scene.png';
  const compactKey=k==='invite'&&wide()?'invite-pc':k;
  if(pw1003PopupGeometry[compactKey])plateSrc='assets/pw1004/'+compactKey+'.png';
  if(k==='record')plateSrc='assets/pw1005/record.png';if(k==='options')plateSrc='assets/pw1010/options.png';
