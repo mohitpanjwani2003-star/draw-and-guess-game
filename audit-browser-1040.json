@@ -1,0 +1,152 @@
+[
+  [
+    "phone",
+    "home",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=home\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.ht"
+  ],
+  [
+    "phone",
+    "play",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=play\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.ht"
+  ],
+  [
+    "phone",
+    "options",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=options\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index"
+  ],
+  [
+    "phone",
+    "record",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=record\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index."
+  ],
+  [
+    "phone",
+    "howto",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=howto\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.h"
+  ],
+  [
+    "phone",
+    "invite",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=invite\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index."
+  ],
+  [
+    "phone",
+    "winner",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=winner\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index."
+  ],
+  [
+    "phone",
+    "lobby",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=lobby\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.h"
+  ],
+  [
+    "phone",
+    "drawing",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=drawing\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index"
+  ],
+  [
+    "phone",
+    "guessing",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=guessing\nCall log:\n  - navigating to \"http://127.0.0.1:8765/inde"
+  ],
+  [
+    "tablet",
+    "home",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=home\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.ht"
+  ],
+  [
+    "tablet",
+    "play",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=play\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.ht"
+  ],
+  [
+    "tablet",
+    "options",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=options\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index"
+  ],
+  [
+    "tablet",
+    "record",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=record\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index."
+  ],
+  [
+    "tablet",
+    "howto",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=howto\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.h"
+  ],
+  [
+    "tablet",
+    "invite",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=invite\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index."
+  ],
+  [
+    "tablet",
+    "winner",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=winner\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index."
+  ],
+  [
+    "tablet",
+    "lobby",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=lobby\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.h"
+  ],
+  [
+    "tablet",
+    "drawing",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=drawing\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index"
+  ],
+  [
+    "tablet",
+    "guessing",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=guessing\nCall log:\n  - navigating to \"http://127.0.0.1:8765/inde"
+  ],
+  [
+    "pc",
+    "home",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=home\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.ht"
+  ],
+  [
+    "pc",
+    "play",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=play\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.ht"
+  ],
+  [
+    "pc",
+    "options",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=options\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index"
+  ],
+  [
+    "pc",
+    "record",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=record\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index."
+  ],
+  [
+    "pc",
+    "howto",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=howto\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.h"
+  ],
+  [
+    "pc",
+    "invite",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=invite\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index."
+  ],
+  [
+    "pc",
+    "winner",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=winner\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index."
+  ],
+  [
+    "pc",
+    "lobby",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=lobby\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.h"
+  ],
+  [
+    "pc",
+    "drawing",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=drawing\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index"
+  ],
+  [
+    "pc",
+    "guessing",
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html?test=guessing\nCall log:\n  - navigating to \"http://127.0.0.1:8765/inde"
+  ]
+]

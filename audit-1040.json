@@ -1,0 +1,13 @@
+{
+  "base": "BUILD1039",
+  "build": "BUILD1040",
+  "changes": [
+    "CSS guardrails for player names, chat message wrapping, input bounds, avatar image aspect, winner names, focus outlines and reduced motion"
+  ],
+  "limitations": [
+    "Browser navigation blocked by administrator for all 30 preview attempts; no new screenshots or visual confirmation.",
+    "No reference artwork changes; home seams, arc, ghost, popup feet, paint shapes and audio remain pending.",
+    "No multiplayer tests."
+  ],
+  "release": "HOLD"
+}
