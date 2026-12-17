@@ -1,0 +1,18 @@
+{
+  "base": "BUILD1034",
+  "build": "BUILD1035",
+  "changes": {
+    "assets/pw1021/pc-scene.png": {
+      "rgb_pixels_changed": 76,
+      "alpha_pixels_changed": 0
+    },
+    "assets/pw1020/pc-play.png": {
+      "rgb_pixels_changed": 7,
+      "alpha_pixels_changed": 0
+    }
+  },
+  "method": "Localized cyan edge RGB replaced with nearest opaque warm texture sample within 14 pixels; finger hole excluded; portrait PLAY edges had no matching cyan candidates in prior strict edge scan.",
+  "limitations": "Asset-only composites, simulated hover; PC bottom controls omitted; no browser/device testing; full arc removal not established. Existing seams may remain.",
+  "gate": "HOLD",
+  "file_count": 972
+}
