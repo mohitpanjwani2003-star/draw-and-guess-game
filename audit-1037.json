@@ -1,0 +1,14 @@
+{
+  "base": "BUILD1036",
+  "build": "BUILD1037",
+  "interpretation": "Oval pillar interpreted as lower central Your Record island support; exact intended object uncertain.",
+  "changes_pixels": {
+    "assets/pw1021/pc-scene.png": 372,
+    "assets/pw1021/0-scene.png": 0,
+    "assets/pw1021/5-scene.png": 0
+  },
+  "method": "Original same-coordinate reference pixels restored; PC moving button rectangle excluded. No resampling of edited artwork.",
+  "limitations": "Asset composites only; no browser testing; other seams and exact target unverified.",
+  "gate": "HOLD",
+  "file_count": 989
+}
