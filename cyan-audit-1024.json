@@ -1,0 +1,96 @@
+{
+  "threshold": "G>130 B>150 G-R>25 B-R>40",
+  "note": "visible cyan includes genuine paint; no claim of zero visible arc; PC palette moved as one connected component, no inpainting",
+  "layers": {
+    "assets/pw1024/pc-scene.png": {
+      "visible_before": 6076,
+      "visible_after": 6076,
+      "transparent_before": 206,
+      "transparent_after": 0
+    },
+    "assets/pw1024/pc-play-palette.png": {
+      "visible_before": 1524,
+      "visible_after": 1524,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/pw1021/0-scene.png": {
+      "visible_before": 77522,
+      "visible_after": 77522,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/pw1021/5-scene.png": {
+      "visible_before": 131142,
+      "visible_after": 131142,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/pw997/0-play.png": {
+      "visible_before": 0,
+      "visible_after": 0,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/pw997/0-howto.png": {
+      "visible_before": 2605,
+      "visible_after": 2605,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/pw997/0-record.png": {
+      "visible_before": 116,
+      "visible_after": 116,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/pw997/0-options.png": {
+      "visible_before": 4,
+      "visible_after": 4,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/pw997/5-play.png": {
+      "visible_before": 0,
+      "visible_after": 0,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/pw997/5-howto.png": {
+      "visible_before": 3778,
+      "visible_after": 3778,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/pw997/5-record.png": {
+      "visible_before": 160,
+      "visible_after": 160,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/pw997/5-options.png": {
+      "visible_before": 13,
+      "visible_after": 13,
+      "transparent_before": 0,
+      "transparent_after": 0
+    },
+    "assets/boot985/12.webp": {
+      "visible_before": 3061,
+      "visible_after": 3061,
+      "transparent_before": 158,
+      "transparent_after": 0
+    },
+    "assets/boot985/13.webp": {
+      "visible_before": 263,
+      "visible_after": 263,
+      "transparent_before": 303,
+      "transparent_after": 0
+    },
+    "assets/boot985/14.webp": {
+      "visible_before": 10,
+      "visible_after": 10,
+      "transparent_before": 168,
+      "transparent_after": 0
+    }
+  }
+}
