@@ -1,1 +1,2 @@
 HOLD. Local BUILD1045 revised base. Single column full width settings; raster pigment texture; record icon reconstruction. Browser and commit equivalence unverified. No push.
+Revision: lower PLAY exposed cream pigment and recessed shading, unchanged mascot and button geometry. No structural shortening. Preload updated. Browser verification pending.

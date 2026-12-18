@@ -859,7 +859,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 #pw-stage .pw-art-button img{user-select:none;-webkit-user-drag:none}
 #pw-stage .pw-art-button:focus-visible{outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){#pw-stage .pw-art-button,#pw-stage .pw-art-button img{animation:none!important;transition:none!important;transform:none!important}}
-</style><link rel="preload" as="image" href="assets/pw1041/play.png?v=20261218-1046&amp;rev=D25-D26-r4">
+</style><link rel="preload" as="image" href="assets/pw1046/play.png?v=20261218-1046&amp;rev=D25-D26-r4">
 <style id="pw1041-contours">
 /* 1041. Keep intrinsic outlines on moving controls. Disabled still means disabled. */
 #pw-app :is(#pw-stage,#pw-transition-frame)[data-kind="home-pc"] .pw997-home-control[data-control="play"] img{object-fit:fill!important}
@@ -9236,7 +9236,7 @@ function stageArtworkReady(){
   fit();fitPlayerNames(true);if(nodes.name)fitNameInput(nodes.name);preparePopupFootprint();
   stage.dataset.ready='true';releaseFrozen();window.pw962FinishBoot();
   // BUILD970: warm only the next likely phase's main plate, without delaying current controls.
-  const next=kind.startsWith('home')?['assets/pw1041/play.png','assets/pw1041/play-quick.png','assets/pw1041/play-friend.png','assets/pw1041/play-close.png','assets/pw1046/howto-revision.png','assets/pw1046/options-revision.png','assets/pw1046/record-revision.png']:
+  const next=kind.startsWith('home')?['assets/pw1046/play.png','assets/pw1041/play-quick.png','assets/pw1041/play-friend.png','assets/pw1041/play-close.png','assets/pw1046/howto-revision.png','assets/pw1046/options-revision.png','assets/pw1046/record-revision.png']:
     kind==='play'?['assets/pw1004/friend.png']:
     kind==='friend'?['assets/pw1004/join.png']:kind.startsWith('lobby')?[wide()?M+'choose-pc-foreground.png':M+'choose-plate.png',N+(wide()?'invite-pc':'invite')+'-foreground.png']:
     kind.startsWith('choose')?[wide()?Q+'drawing-pc-foreground.png':'assets/pw960/drawing-tablet-foreground.png']:
