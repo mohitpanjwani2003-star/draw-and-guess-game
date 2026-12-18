@@ -1,0 +1,2 @@
+Base: recovered BUILD1044-revised archive; commit 3a772f4 not independently verified. HOLD. No deployment.
+Changes: absolute-positioned smaller options switches, compact popup artwork, original record thumb crop, subtle cream shading, panel-contained grid selection menu (two columns for long lists). Home and PLAY unchanged. Existing lobby frame art retained. Browser and multiplayer regression tests not performed; visual fidelity, artifact removal and all viewport fit not certified.
