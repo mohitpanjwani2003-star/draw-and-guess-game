@@ -1,0 +1,1 @@
+HOLD. Revision removes 50 internal artwork rows from Invite on both orientations; bottom artwork preserved byte-for-byte at pixel level. Explicit 709x799 model, controls inside bounds. Geometry checks only; no browser or multiplayer verification. No live push.
