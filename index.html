@@ -31,7 +31,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261218-1051';
+window.BUILD_VERSION='20261218-1052';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -179,10 +179,10 @@ window.BUILD_VERSION='20261218-1051';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261218-1051" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261218-1051" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261218-1051">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261218-1051) format("truetype");font-display:swap}
+<script async src="vendor/peerjs.min.js?v=20261218-1052" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261218-1052" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261218-1052">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261218-1052) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -238,7 +238,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
 #pw-app.qa ~ #toast{top:75px}
 #voiceAudios{display:none}
-:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261218-1051) center/cover no-repeat}
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261218-1052) center/cover no-repeat}
 .pw-art-button img{object-fit:contain}
 :is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] .pw-board :is(#board,[data-frozen-board]){max-width:100%;height:auto}
 .pw-value{padding:0 6px;color:white;font-weight:700}
@@ -314,7 +314,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 :is(#pw-stage,#pw-transition-frame) [data-area="hint"],:is(#pw-stage,#pw-transition-frame) [data-area="timer"]{white-space:nowrap;overflow:hidden}
 
 /* BUILD943 runtime stylesheet stamp and final layout safeguards. */
-:root{--pw-css-build:20261218-1051}
+:root{--pw-css-build:20261218-1052}
 #pw-build{position:fixed;z-index:90;right:max(5px,env(safe-area-inset-right));top:max(3px,env(safe-area-inset-top));color:#3d3150;background:#fff1d9;border-radius:7px;padding:2px 5px;font:600 10px/1.3 system-ui,sans-serif;pointer-events:none}
 :is(#pw-stage,#pw-transition-frame) .pw-timer-skin{background:none!important;object-fit:contain!important}
 :is(#pw-stage,#pw-transition-frame) .pw-number[data-area="timer"],:is(#pw-stage,#pw-transition-frame) .pw-number[data-area="hint"]{background:transparent!important;border:0!important}
@@ -753,9 +753,9 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 </style>
 <style id="pw988-reference">
 /* BUILD992: original Play artwork-derived splash skins, live labels retained. */
-.pw976-button:is([data-control="start"],[data-control="again"],[data-control="dislike"],[data-control="copycode"],[data-control="word0"],[data-control="setting0"],[data-control="setting2"]){--painted:url("assets/pw1051/pink.png")}
-.pw976-button:is([data-control="invite"],[data-control="like"],[data-control="refresh"],[data-control="home"],[data-control="copylink"],[data-control="word1"],[data-control="setting1"],[data-control="setting4"]){--painted:url("assets/pw1051/teal.png")}
-.pw976-button:is([data-control="word2"],[data-control="setting3"]){--painted:url("assets/pw1051/purple.png")}
+.pw976-button:is([data-control="start"],[data-control="again"],[data-control="dislike"],[data-control="copycode"],[data-control="word0"],[data-control="setting0"],[data-control="setting2"]){--painted:url("assets/pw1052/pink.png")}
+.pw976-button:is([data-control="invite"],[data-control="like"],[data-control="refresh"],[data-control="home"],[data-control="copylink"],[data-control="word1"],[data-control="setting1"],[data-control="setting4"]){--painted:url("assets/pw1052/teal.png")}
+.pw976-button:is([data-control="word2"],[data-control="setting3"]){--painted:url("assets/pw1052/purple.png")}
 .pw976-button:not(.tool){-webkit-text-stroke:.045em #352038;paint-order:stroke fill;text-shadow:0 .06em .05em #352038!important}
 .pw976-button:not(.tool):before{filter:none}
 </style><style>
@@ -779,9 +779,9 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 </style><style id="pw992-defects">
 #pw-stage .pw-setting-menu{background:#fff4df;border:0;border-radius:0;box-shadow:0 5px 13px #493a5c44;padding:12px;isolation:isolate;}
 #pw-stage .pw-setting-menu:before{content:"";position:absolute;inset:0;border:12px solid transparent;border-image:url('assets/pw990/purple-frame.png') 68 32 48 32 fill / 12px;pointer-events:none;z-index:-1}
-#pw-stage .pw-setting-menu button{background:url('assets/pw1051/teal.png') center/contain no-repeat;border:0;border-radius:0;color:#fffced;text-shadow:0 1px 2px #352038;-webkit-text-stroke:.035em #352038;paint-order:stroke fill;padding:4px 18px;}
-#pw-stage .pw-setting-menu[data-paint-tone="pink"] button{background-image:url('assets/pw1051/pink.png')}
-#pw-stage .pw-setting-menu[data-paint-tone="purple"] button{background-image:url('assets/pw1051/purple.png')}
+#pw-stage .pw-setting-menu button{background:url('assets/pw1052/teal.png') center/contain no-repeat;border:0;border-radius:0;color:#fffced;text-shadow:0 1px 2px #352038;-webkit-text-stroke:.035em #352038;paint-order:stroke fill;padding:4px 18px;}
+#pw-stage .pw-setting-menu[data-paint-tone="pink"] button{background-image:url('assets/pw1052/pink.png')}
+#pw-stage .pw-setting-menu[data-paint-tone="purple"] button{background-image:url('assets/pw1052/purple.png')}
 #pw-stage .pw-setting-menu button[aria-selected="true"]{outline:2px solid #d2a34e;outline-offset:-2px;color:#fffced}
 :is(#pw-stage,#pw-transition-frame) .pw976-button:is([data-control="like"],[data-control="dislike"],[data-control^="word"],[data-control="refresh"]){overflow:visible!important;box-sizing:border-box;padding:3px 12%;padding-inline:12px;gap:5px;line-height:1.1;}
 :is(#pw-stage,#pw-transition-frame) .pw976-button:is([data-control="like"],[data-control="dislike"],[data-control^="word"],[data-control="refresh"]):before{background-size:contain!important;inset:0!important;}
@@ -859,7 +859,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 #pw-stage .pw-art-button img{user-select:none;-webkit-user-drag:none}
 #pw-stage .pw-art-button:focus-visible{outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){#pw-stage .pw-art-button,#pw-stage .pw-art-button img{animation:none!important;transition:none!important;transform:none!important}}
-</style><link rel="preload" as="image" href="assets/pw1051/play.png?v=20261218-1051&amp;rev=D25-D26-r4">
+</style><link rel="preload" as="image" href="assets/pw1052/play.png?v=20261218-1052&amp;rev=D25-D26-r4">
 <style id="pw1041-contours">
 /* 1041. Keep intrinsic outlines on moving controls. Disabled still means disabled. */
 #pw-app :is(#pw-stage,#pw-transition-frame)[data-kind="home-pc"] .pw997-home-control[data-control="play"] img{object-fit:fill!important}
@@ -886,13 +886,13 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 #pw-app :is(#pw-stage,#pw-transition-frame) .pw976-button[data-control="start"]:disabled{color:#fff8ed!important;opacity:.78!important;cursor:not-allowed!important;text-shadow:0 1px 0 #55404b!important}
 #pw-app :is(#pw-stage,#pw-transition-frame) .pw976-button[data-control="start"]:disabled:before{filter:grayscale(1)!important;opacity:1!important}
 #pw-app :is(#pw-stage,#pw-transition-frame)[data-kind="options"] .pw1010-moving img{display:block!important;width:100%!important;height:100%!important;pointer-events:none}
-#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw976-card.purple:not(.pw976-banner){--frame-art:url('assets/pw1051/purple-frame.svg')}
-#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw976-card.teal:not(.pw976-banner){--frame-art:url('assets/pw1051/teal-frame.svg')}
-#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw976-card.pink:not(.pw976-banner){--frame-art:url('assets/pw1051/pink-frame.svg')}
+#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw976-card.purple:not(.pw976-banner){--frame-art:url('assets/pw1052/purple-frame.svg')}
+#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw976-card.teal:not(.pw976-banner){--frame-art:url('assets/pw1052/teal-frame.svg')}
+#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw976-card.pink:not(.pw976-banner){--frame-art:url('assets/pw1052/pink-frame.svg')}
 </style><style id="pw1043-values">
-#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] [data-control="setting0"],#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] [data-control="setting2"]{--painted:url('assets/pw1051/pink.png')}
-#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] [data-control="setting1"],#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] [data-control="setting4"]{--painted:url('assets/pw1051/teal.png')}
-#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] [data-control="setting3"]{--painted:url('assets/pw1051/purple.png')}
+#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] [data-control="setting0"],#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] [data-control="setting2"]{--painted:url('assets/pw1052/pink.png')}
+#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] [data-control="setting1"],#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] [data-control="setting4"]{--painted:url('assets/pw1052/teal.png')}
+#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] [data-control="setting3"]{--painted:url('assets/pw1052/purple.png')}
 </style><style id="pw1044-fixes">
 #pw-stage[data-setting-open] .pw976-label,#pw-stage[data-setting-open] [data-control^="setting"]{visibility:hidden!important}
 #pw-app #pw-stage .pw-setting-menu{box-sizing:border-box!important;overflow:auto!important;scrollbar-gutter:stable;scroll-snap-type:none;gap:5px;padding:10px;overscroll-behavior:contain;background:#fff4df;isolation:isolate}
@@ -915,39 +915,40 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 #pw-app #pw-stage[data-kind="options"] .pw-switch{position:absolute!important;box-sizing:border-box!important;background:linear-gradient(165deg,#d6b995,#b18a64)!important}
 #pw-app #pw-stage[data-kind="options"] .pw-switch:checked{background:linear-gradient(165deg,#42b5bb,#218c96)!important}
 </style><style id="pw1045-revision">
-#pw-app #pw-stage .pw-setting-menu{box-sizing:border-box!important;min-height:0;grid-auto-rows:minmax(0,1fr);scroll-snap-type:none!important;background-image:url(assets/pw1051/master-grain.png)!important;background-color:#f4dfbf!important}
+#pw-app #pw-stage .pw-setting-menu{box-sizing:border-box!important;min-height:0;grid-auto-rows:minmax(0,1fr);scroll-snap-type:none!important;background-image:url(assets/pw1052/master-grain.png)!important;background-color:#f4dfbf!important}
 #pw-app #pw-stage .pw-setting-menu button{box-sizing:border-box!important;min-height:0!important;max-height:100%;margin:0!important;align-self:stretch;overflow:hidden;white-space:nowrap;line-height:1!important}
 #pw-app #pw-stage .pw-setting-menu .pw1044-menu-back{height:100%;min-height:0!important}
-#pw-app #pw-stage[data-kind^="lobby"] :is(.pw-player-area,.pw-chat-area){background-image:url(assets/pw1051/master-grain.png)!important}
-#pw-app #pw-stage[data-kind="options"] .pw-switch{max-width:82px!important;max-height:34px!important;background-image:url(assets/pw1051/master-grain.png)!important;background-color:#c9aa85!important}
+#pw-app #pw-stage[data-kind^="lobby"] :is(.pw-player-area,.pw-chat-area){background-image:url(assets/pw1052/master-grain.png)!important}
+#pw-app #pw-stage[data-kind="options"] .pw-switch{max-width:82px!important;max-height:34px!important;background-image:url(assets/pw1052/master-grain.png)!important;background-color:#c9aa85!important}
 #pw-app #pw-stage[data-kind="options"] .pw-switch:checked{background-color:#24a7b5!important}
 </style><style id="pw1051-painted">
-#pw-app #pw-stage .pw-setting-menu{grid-template-columns:minmax(0,1fr)!important;gap:2px!important;padding:4px!important;background-image:url(assets/pw1051/paint-grain.png)!important}
+#pw-app #pw-stage .pw-setting-menu{grid-template-columns:minmax(0,1fr)!important;gap:2px!important;padding:4px!important;background-image:url(assets/pw1052/paint-grain.png)!important}
 #pw-app #pw-stage .pw-setting-menu button:not(.pw1044-menu-back){background-size:100% 100%!important;min-width:0!important;padding:0 8px!important}
 #pw-app #pw-stage .pw-setting-menu button[aria-selected=true]{filter:brightness(.85);text-decoration:underline double!important}
 #pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^=lobby] .pw976-label{visibility:hidden!important}
 #pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^=lobby] [data-setting-label]{text-align:right!important;padding-right:9%!important;justify-content:flex-end!important}
 #pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^=lobby] [data-setting-label]::after{content:attr(data-setting-label);position:absolute;left:9%;top:50%;transform:translateY(-50%);color:inherit;pointer-events:none}
 #pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^=lobby] [data-setting-label]::before{background-size:100% 100%!important;inset:0!important}
-#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^=lobby] :is(.pw-player-area,.pw-chat-area){background-image:url(assets/pw1051/paint-grain.png)!important}
+#pw-app :is(#pw-stage,#pw-transition-frame)[data-kind^=lobby] :is(.pw-player-area,.pw-chat-area){background-image:url(assets/pw1052/paint-grain.png)!important}
 </style><style id="pw1051-matte">
-#pw-app :is(#pw-stage,#pw-transition-frame) :is(.pw-setting-menu,.pw-invite-url,.pw-switch){box-shadow:inset 0 2px 3px #79503538!important;background-image:url(assets/pw1051/paint-grain.png)!important;background-blend-mode:multiply!important}
+#pw-app :is(#pw-stage,#pw-transition-frame) :is(.pw-setting-menu,.pw-invite-url,.pw-switch){box-shadow:inset 0 2px 3px #79503538!important;background-image:url(assets/pw1052/paint-grain.png)!important;background-blend-mode:multiply!important}
 #pw-app :is(#pw-stage,#pw-transition-frame)[data-kind="invite"] .pw-invite-linkbox{overflow:hidden!important}
 </style><style id="pw1051-matte-controls">
-#pw-app :is(#pw-stage,#pw-transition-frame) :is(.pw-room-code,.pw-invite-url,.pw-switch){background-image:url(assets/pw1051/paint-grain.png)!important;background-color:#f4dfbf!important;background-blend-mode:multiply!important;box-shadow:inset 0 2px 3px #79503538,0 1px 0 #a57c58!important}
-#pw-app #pw-stage .pw-setting-menu button:not(.pw1044-menu-back){background-image:url(assets/pw1051/teal.png)!important}
-#pw-app #pw-stage .pw-setting-menu[data-paint-tone=pink] button:not(.pw1044-menu-back){background-image:url(assets/pw1051/pink.png)!important}
-#pw-app #pw-stage .pw-setting-menu[data-paint-tone=purple] button:not(.pw1044-menu-back){background-image:url(assets/pw1051/purple.png)!important}
-#qpCancelBtn{background-image:url(assets/pw1051/pink.png)!important;background-size:100% 100%!important;box-shadow:none!important}
+#pw-app :is(#pw-stage,#pw-transition-frame) :is(.pw-room-code,.pw-invite-url,.pw-switch){background-image:url(assets/pw1052/paint-grain.png)!important;background-color:#f4dfbf!important;background-blend-mode:multiply!important;box-shadow:inset 0 2px 3px #79503538,0 1px 0 #a57c58!important}
+#pw-app #pw-stage .pw-setting-menu button:not(.pw1044-menu-back){background-image:url(assets/pw1052/teal.png)!important}
+#pw-app #pw-stage .pw-setting-menu[data-paint-tone=pink] button:not(.pw1044-menu-back){background-image:url(assets/pw1052/pink.png)!important}
+#pw-app #pw-stage .pw-setting-menu[data-paint-tone=purple] button:not(.pw1044-menu-back){background-image:url(assets/pw1052/purple.png)!important}
+#qpCancelBtn{background-image:url(assets/pw1052/pink.png)!important;background-size:100% 100%!important;box-shadow:none!important}
 </style><style id="pw1051-fixes">
 #pw-app #pw-stage[data-kind="options"] .pw-range{appearance:none;background:transparent;cursor:pointer;}
 #pw-app #pw-stage[data-kind="options"] .pw-range::-webkit-slider-runnable-track{height:16px;border-radius:45% 48% 44% 46%;background:linear-gradient(180deg,#b6e0d8,#278e95 55%,#17666d);border:2px solid #397a77;box-shadow:inset 0 2px 3px #f6e4b577,0 2px 3px #79503566;}
 #pw-app #pw-stage[data-kind="options"] .pw-range::-webkit-slider-thumb{appearance:none;width:27px;height:27px;margin-top:-7px;border-radius:46% 50% 43% 48%;background:radial-gradient(at 35% 25%,#fff0c9,#d7a66d 75%);border:2px solid #986c45;box-shadow:0 2px 3px #79503588;}
-#pw-app #pw-stage[data-kind="options"] .pw-switch{background-image:url(assets/pw1051/master-grain.png),linear-gradient(160deg,#d6b995,#a78059)!important;box-shadow:inset 0 3px 4px #79503566,0 2px 2px #79503555!important;}
-#pw-app #pw-stage[data-kind="options"] .pw-switch:checked{background-image:url(assets/pw1051/master-grain.png),linear-gradient(160deg,#62c2c1,#197782)!important;}
+#pw-app #pw-stage[data-kind="options"] .pw-switch{background-image:url(assets/pw1052/master-grain.png),linear-gradient(160deg,#d6b995,#a78059)!important;box-shadow:inset 0 3px 4px #79503566,0 2px 2px #79503555!important;}
+#pw-app #pw-stage[data-kind="options"] .pw-switch:checked{background-image:url(assets/pw1052/master-grain.png),linear-gradient(160deg,#62c2c1,#197782)!important;}
 #pw-app #pw-stage[data-kind="options"] .pw-switch:after{background:radial-gradient(at 35% 25%,#fff4df,#d5ae7b);box-shadow:0 2px 3px #79503588;}
 #pw-app #pw-stage[data-kind="options"] .pw-avatar{border:4px solid #e5cba0;box-shadow:0 0 0 2px #438e91,0 3px 5px #79503566;}
 #pw-app #pw-stage[data-kind="connecting"] .pw1051-spinner-status:before{content:'';display:block;width:38px;height:38px;border:7px solid #d5b5df;border-top-color:#713d9d;border-right-color:#26a4a9;border-radius:50%;animation:pw1051-spin .85s linear infinite;}
+#pw-app #pw-stage[data-kind="connecting"] .pw1051-spinner-status{z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:visible;font-size:24px;padding:0;}
 @keyframes pw1051-spin{to{transform:rotate(360deg)}}
 </style></head>
 <body class="on-home">
@@ -1116,28 +1117,20 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
             <input id="inviteLinkInput" type="text" readonly aria-label="Room invite link">
             <button id="copyInviteBtn" class="big-btn blue" type="button">🔗 Invite</button>
           </div>
-          <div class="settings-grid" id="hostSettings">
+          <div hidden inert><input id="setLanguage" value="English"><input id="setWordCount" value="3"><input id="setCustomWords" value=""><input id="setCustomOnly" type="checkbox"><p id="customWordsError" hidden></p></div><div class="settings-grid" id="hostSettings">
             <label><span class="set-label">Players</span>
               <select id="setMaxPlayers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option></select></label>
-            <label><span class="set-label">Language</span>
-              <select id="setLanguage"><option selected>English</option><option>Spanish</option><option>French</option><option>German</option><option>Portuguese</option><option>Italian</option></select></label>
+            
             <label><span class="set-label">Draw Time</span>
               <select id="setDrawTime"><option>15</option><option>30</option><option>45</option><option>60</option><option selected>80</option><option>90</option><option>120</option><option>150</option><option>180</option><option>240</option></select></label>
             <label><span class="set-label">Rounds</span>
               <select id="setRounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
             <label><span class="set-label">Game Mode</span>
               <select id="setGameMode"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>
-            <label><span class="set-label">Word Count</span>
-              <select id="setWordCount"><option selected>3</option></select></label>
+            
             <label><span class="set-label">Hints</span>
               <select id="setHints"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
-            <details class="custom-words" hidden style="display:none!important">
-              <summary>Custom words</summary>
-              <textarea id="setCustomWords" aria-label="Custom words, comma separated" rows="2" maxlength="20000" placeholder="Minimum 10 words, separated by commas"></textarea>
-              <p class="tiny sub">Custom words are used in Hard mode, or tick "Use custom words only" below.</p>
-              <p id="customWordsError" class="error-text hidden" role="alert"></p>
-              <label class="check-row"><input id="setCustomOnly" type="checkbox"> Use custom words only</label>
-            </details>
+            
           </div>
           <p class="tiny sub lobby-mode-note">Game Mode: Easy = easy words only. Medium = medium words only. Hard = medium + hard words mix.</p>
           <div class="lobby-actions">
@@ -1248,11 +1241,11 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 <script id="pw-embedded-startup-art">
 window.PW_BOOT_REVISION="D25-D26-r4";
 (function(){
-window.PW_BOOT_ART={"assets/pw964/home-phone-foreground.png":"assets/pw1051/boot-home-phone-foreground.png","assets/pw964/home-phone-scene.png":"assets/pw1051/boot-home-phone-scene.png","assets/pw964/home-phone-play.png":"assets/pw1051/boot-home-phone-play.png","assets/pw964/home-phone-howto.png":"assets/pw1051/boot-home-phone-howto.png","assets/pw964/home-phone-record.png":"assets/pw1051/boot-home-phone-record.png","assets/pw964/home-phone-options.png":"assets/pw1051/boot-home-phone-options.png","assets/pw964/home-tablet-foreground.png":"assets/pw1051/boot-home-tablet-foreground.png","assets/pw964/home-tablet-scene.png":"assets/pw1051/boot-home-tablet-scene.png","assets/pw964/home-tablet-play.png":"assets/pw1051/boot-home-tablet-play.png","assets/pw964/home-tablet-howto.png":"assets/pw1051/boot-home-tablet-howto.png","assets/pw964/home-tablet-record.png":"assets/pw1051/boot-home-tablet-record.png","assets/pw964/home-tablet-options.png":"assets/pw1051/boot-home-tablet-options.png","assets/pw947/home-pc-play.png":"assets/pw1051/boot-home-pc-play.png","assets/pw947/home-pc-howto.png":"assets/pw1051/boot-home-pc-howto.png","assets/pw947/home-pc-record.png":"assets/pw1051/boot-home-pc-record.png","assets/pw947/home-pc-options.png":"assets/pw1051/boot-home-pc-options.png","assets/bg-islands-169.webp":"assets/boot985/15.webp","assets/bg-islands-43.webp":"assets/boot985/16.webp","assets/bg-islands-square.webp":"assets/boot985/17.webp","assets/bg-islands-tablet.webp":"assets/boot985/18.webp","assets/bg-islands-tall.webp":"assets/boot985/19.webp","assets/bg-islands-wide.webp":"assets/boot985/20.webp","assets/bg-islands-xtall.webp":"assets/boot985/21.webp","assets/pw956/connecting-foreground.png":"assets/pw1051/connecting.png","assets/pw945/lobby-phone-setting1.png":"assets/boot985/23.png"};
+window.PW_BOOT_ART={"assets/pw964/home-phone-foreground.png":"assets/pw1052/boot-home-phone-foreground.png","assets/pw964/home-phone-scene.png":"assets/pw1052/boot-home-phone-scene.png","assets/pw964/home-phone-play.png":"assets/pw1052/boot-home-phone-play.png","assets/pw964/home-phone-howto.png":"assets/pw1052/boot-home-phone-howto.png","assets/pw964/home-phone-record.png":"assets/pw1052/boot-home-phone-record.png","assets/pw964/home-phone-options.png":"assets/pw1052/boot-home-phone-options.png","assets/pw964/home-tablet-foreground.png":"assets/pw1052/boot-home-tablet-foreground.png","assets/pw964/home-tablet-scene.png":"assets/pw1052/boot-home-tablet-scene.png","assets/pw964/home-tablet-play.png":"assets/pw1052/boot-home-tablet-play.png","assets/pw964/home-tablet-howto.png":"assets/pw1052/boot-home-tablet-howto.png","assets/pw964/home-tablet-record.png":"assets/pw1052/boot-home-tablet-record.png","assets/pw964/home-tablet-options.png":"assets/pw1052/boot-home-tablet-options.png","assets/pw947/home-pc-play.png":"assets/pw1052/boot-home-pc-play.png","assets/pw947/home-pc-howto.png":"assets/pw1052/boot-home-pc-howto.png","assets/pw947/home-pc-record.png":"assets/pw1052/boot-home-pc-record.png","assets/pw947/home-pc-options.png":"assets/pw1052/boot-home-pc-options.png","assets/bg-islands-169.webp":"assets/boot985/15.webp","assets/bg-islands-43.webp":"assets/boot985/16.webp","assets/bg-islands-square.webp":"assets/boot985/17.webp","assets/bg-islands-tablet.webp":"assets/boot985/18.webp","assets/bg-islands-tall.webp":"assets/boot985/19.webp","assets/bg-islands-wide.webp":"assets/boot985/20.webp","assets/bg-islands-xtall.webp":"assets/boot985/21.webp","assets/pw956/connecting-foreground.png":"assets/pw1052/connecting.png","assets/pw945/lobby-phone-setting1.png":"assets/boot985/23.png"};
 })();
 </script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261218-1051';
+window.PW_MANIFEST_BUILD='20261218-1052';
 window.PW_ART={"home-phone":{"w":416,"h":900,"buttons":{"play":[108,345,221,229],"howto":[6,708,133,110],"record":[145,705,124,124],"options":[276,727,140,88]},"areas":{}},"home-pc":{"w":900,"h":506,"buttons":{"play":[326,125,272,188],"howto":[150,370,193,91],"record":[370,369,165,109],"options":[565,377,195,85]},"areas":{}},"play":{"w":450,"h":600,"buttons":{"close":[313,86,65,69],"quick":[108,346,235,104],"friend":[107,450,231,97]},"areas":{}},"friend":{"w":450,"h":600,"buttons":{"close":[312,86,66,69],"create":[86,348,251,101],"join":[94,449,247,97]},"areas":{"back":[82,113,40,40]}},"join":{"w":506,"h":900,"buttons":{"back":[67,177,66,70],"close":[371,146,86,85],"join":[111,599,305,139]},"areas":{"input":[100,498,303,65]}},"howto":{"w":206,"h":420,"buttons":{"close":[143,82,42,40]},"areas":{}},"record":{"w":540,"h":980,"buttons":{"close":[403,133,101,101]},"areas":{"games":[395,415,62,55],"wins":[395,498,62,55],"likes":[395,580,62,55],"dislikes":[395,662,62,55]}},"options":{"w":540,"h":1060,"buttons":{"close":[370,118,78,89],"random":[115,438,148,76],"photo":[263,438,148,76]},"areas":{"avatar":[207,273,126,126],"name":[99,410,342,32],"music":[255,536,176,42],"sound":[255,596,176,42],"mute":[255,659,145,42],"voice":[255,710,145,42]}},"lobby-phone":{"w":504,"h":1120,"buttons":{"back":[45,54,51,56],"mic":[353,54,57,56],"deafen":[410,54,52,56],"invite":[268,911,178,68],"start":[27,977,446,115],"send":[408,847,39,47],"setting0":[286,278,148,56],"setting1":[286,339,148,53],"setting2":[286,433,148,54],"setting3":[286,489,148,57],"setting4":[286,593,148,55]},"areas":{"players":[58,746,178,207],"chat":[270,745,176,96],"input":[273,853,133,38]}},"lobby-pc":{"w":1920,"h":945,"buttons":{"back":[763,52,51,52],"mic":[1063,52,47,51],"deafen":[1110,52,47,51],"setting0":[992,249,139,54],"setting1":[993,299,137,51],"setting2":[993,350,137,50],"setting3":[992,400,139,53],"setting4":[992,453,139,53],"send":[1107,691,34,40],"invite":[977,745,162,67],"start":[748,805,417,111]},"areas":{"players":[777,592,168,193],"chat":[972,590,174,93],"input":[977,691,128,39]}},"choose":{"w":498,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"refresh":[120,282,260,73],"word0":[65,357,381,136],"word1":[65,503,381,136],"word2":[65,648,381,133]},"areas":{"waiting":[83,350,332,395]}},"drawing":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"brush":[64,599,73,57],"fill":[139,599,72,57],"eraser":[215,599,72,57],"undo":[292,599,76,57],"clear":[373,599,72,57],"send":[403,795,40,43],"color0":[68,519,35,35],"color1":[105,519,35,35],"color2":[142,519,35,35],"color3":[180,519,35,35],"color4":[217,519,35,35],"color5":[254,519,35,35],"color6":[291,519,35,35],"color7":[328,519,35,35],"color8":[365,519,35,35],"color9":[402,519,35,35]},"areas":{"board":[74,220,358,267],"timer":[115,123,109,42],"hint":[270,120,163,48],"brushsize":[89,565,331,27],"players":[65,727,175,126],"chat":[267,726,175,67],"input":[269,799,132,37],"rate":[270,567,177,29],"timerSkin":[59,116,191,58],"hintSkin":[256,116,193,58]}},"winner":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"again":[31,773,222,96],"home":[254,773,214,96]},"areas":{"top1":[190,332,126,130],"top2":[65,535,125,130],"top3":[316,535,125,130],"rest":[83,733,340,36]}},"invite":{"w":709,"h":1280,"buttons":{"close":[552,244,74,74],"copylink":[107,854,236,128],"copycode":[365,854,243,128]},"areas":{"code":[173,566,365,108],"link":[172,742,409,63]}},"profile":{"w":709,"h":1280,"buttons":{"close":[551,139,84,83],"kick":[50,1016,302,138],"close2":[353,1016,293,138]},"areas":{"avatar":[238,216,237,237],"name":[152,470,407,83],"games":[169,674,104,64],"wins":[431,674,104,64],"likes":[169,866,104,64],"dislikes":[431,866,104,64]}},"identity":{"w":540,"h":980,"buttons":{"close":[370,118,78,89],"random":[115,438,148,76],"photo":[263,438,148,76],"save":[115,521,148,67]},"areas":{"avatar":[207,273,126,126],"name":[100,405,340,42],"status":[100,605,340,74],"title":[90,171,360,66]}},"drawing-pc":{"w":900,"h":506,"buttons":{"back":[32,33,56,57],"mic":[511,33,51,57],"deafen":[562,33,53,57],"like":[270,352,178,69],"dislike":[451,352,182,69],"invite":[307,421,288,84],"send":[829,368,37,36]},"areas":{"board":[307,124,276,207],"timer":[643,40,75,29],"hint":[736,38,119,33],"players":[36,202,218,204],"chat":[651,201,217,164],"input":[658,368,171,36],"pcTools":[278,353,348,68],"brushsize":[291,377,322,13],"timerSkin":[619,38,106,34],"hintSkin":[727,34,137,42]}},"choose-pc":{"w":900,"h":506,"buttons":{"back":[122,41,54,53],"mic":[680,41,51,53],"deafen":[731,41,53,53],"refresh":[343,267,214,60],"word0":[105,350,222,79],"word1":[339,350,222,79],"word2":[573,350,222,78]},"areas":{"waiting":[152,269,596,165]}}};
 
 /* D01: desktop centre reflow, based on the existing 1920x945 lobby artwork. */
@@ -1393,7 +1386,7 @@ window.PW_ART.drawing.areas.board=[75,220,356,267];
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261218-1051';
+window.PW_ENGINE_BUILD='20261218-1052';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -8253,7 +8246,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
 /* Paint World UI, BUILD943. Only actual reference slices or native controls
    are visible. The BUILD938 engine DOM is inert, kept for API compatibility. */
 (()=>{'use strict';
-window.PW_UI_BUILD='20261218-1051';
+window.PW_UI_BUILD='20261218-1052';
 if(!window.pw943Ready())return;
 const D=document,A='assets/pw941/',B='assets/pw943/',C='assets/pw945/',E='assets/pw946/',F='assets/pw947/',G='assets/pw948/',H='assets/pw949/',J='assets/pw951/',K='assets/pw953/',L='assets/pw955/',M='assets/pw956/',N='assets/pw957/',P='assets/pw958/',Q='assets/pw959/',art=window.PW_ART,el=id=>D.getElementById(id);
 const freshAssets=new Set([
@@ -8277,7 +8270,7 @@ art['home-pc'].buttons.play=[687,246.5625,605,399.375];
 const foregrounds=new Set(['home-pc','home-phone','play','friend','join','howto','record','options','profile','invite','winner','winner-pc','drawing-pc','choose-pc','connecting']);
 const qa=!!window.__dgTestMode;
 const app=D.createElement('div');app.id='pw-app';if(qa)app.classList.add('qa');
-const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261218-1051';if(qa){const v=D.createElement('span');v.textContent='BUILD1051';nav.append(v)}
+const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261218-1052';if(qa){const v=D.createElement('span');v.textContent='BUILD1052';nav.append(v)}
 const views=['home','play','friend','join','howto','record','options','identity','lobby','solo','choose','drawing','guessing','winner','invite','profile'];
 for(const v of views){const b=D.createElement('button');b.type='button';b.textContent=v==='solo'?'Solo lobby':v[0].toUpperCase()+v.slice(1);if(v===window.__dgTestMode)b.setAttribute('aria-current','page');b.onclick=()=>{const u=new URL(location.href);u.search='';u.searchParams.set('test',v);location.href=u};nav.append(b)}
 app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const backdrop=D.createElement('canvas');backdrop.id='pw-backdrop';backdrop.setAttribute('aria-hidden','true');frame.append(backdrop);const scene=D.createElement('div');scene.id='pw-scene';frame.append(scene);const stage=D.createElement('main');stage.id='pw-stage';stage.dataset.ready='false';scene.append(stage);D.body.append(app);const stamp=D.createElement('span');stamp.id='pw-build';const buildNumber=String(window.BUILD_VERSION).split('-').pop();stamp.textContent='BUILD'+buildNumber;stamp.setAttribute('aria-label','Loaded build '+buildNumber);D.body.append(stamp);
@@ -8814,7 +8807,7 @@ const area=(key,cls,tag='div',r)=>{const e=D.createElement(tag);e.className=cls;
 function slice(key,label,fn,caption='',r,src){const e=D.createElement('button');e.type='button';e.className='pw-art-button';e.setAttribute('aria-label',label);e.dataset.control=key;
 if((kind==='record'||kind==='options')&&key==='close'){e.classList.add('pw1005-close');e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);}
 // BUILD1032: options buttons are extracted from the plate; no second painted copy.
-if(kind==='options'&&['random','photo'].includes(key)){e.classList.add('pw1010-moving');const im=D.createElement('img');im.alt='';im.draggable=false;im.src=versioned('assets/pw1051/'+key+'.png');e.append(im);e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);}
+if(kind==='options'&&['random','photo'].includes(key)){e.classList.add('pw1010-moving');const im=D.createElement('img');im.alt='';im.draggable=false;im.src=versioned('assets/pw1052/'+key+'.png');e.append(im);e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);}
 // These popup plates already contain their original button art. Do not paint another copy over it.
 if(kind==='play'&&['quick','friend','close'].includes(key)){
  const im=D.createElement('img');im.alt='';im.draggable=false;
@@ -8827,7 +8820,7 @@ if(kind==='invite'&&key.startsWith('copy')){
  e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);
 }
 if(kind.startsWith('home')){
- e.classList.add('pw997-home-control');const im=D.createElement('img');im.alt='';im.draggable=false;im.src=versioned(kind==='home-pc'?({play:'assets/pw1051/pc-play.png',howto:'assets/boot985/12.webp',record:'assets/boot985/13.webp',options:'assets/boot985/14.webp'}[key]):(key==='play'?'assets/pw1051/':'assets/pw1042/')+(kind==='home-phone'?'0':'5')+'-'+key+'.png');e.append(im);e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);
+ e.classList.add('pw997-home-control');const im=D.createElement('img');im.alt='';im.draggable=false;im.src=versioned(kind==='home-pc'?({play:'assets/pw1052/pc-play.png',howto:'assets/boot985/12.webp',record:'assets/boot985/13.webp',options:'assets/boot985/14.webp'}[key]):(key==='play'?'assets/pw1052/':'assets/pw1042/')+(kind==='home-phone'?'0':'5')+'-'+key+'.png');e.append(im);e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);
 }
 if(game976(kind)||kind.startsWith('choose')||kind==='winner-pc'){
  const text={start:'START GAME',invite:'Invite +',like:'Like',dislike:'Dislike',refresh:'Refresh words (1 time)',again:'Play Again',home:'Home'};
@@ -8859,6 +8852,7 @@ function header(){for(const [k,id,n]of [['back','backBtn','Back'],['mic','micBtn
 }}
 function pw975Voice(b,on,svg){if(!b)return;const next=String(on);if(b.dataset.iconState!==next){b.dataset.iconState=next;b.innerHTML=svg}b.setAttribute('aria-pressed',next)}
 
+const allowed1052=[[2,3,4,5,6,7,8],[15,30,45,60,80,90,120,150,180,240],[1,2,3,4,5,6,7,8,9,10],['Easy','Medium','Hard'],[0,1,2,3,4,5]];
 const keys=[['setMaxPlayers','Players','maxPlayers'],['setDrawTime','Draw Time','drawTime'],['setRounds','Rounds','rounds'],['setGameMode','Game Mode','gameMode'],['setHints','Hints','hints']];
 let settingMenu=null;
 function closeSetting(returnFocus=false){if(!settingMenu)return;const {button,menu}=settingMenu;settingMenu=null;menu.remove();stage.removeAttribute('data-setting-open');button.setAttribute('aria-expanded','false');if(returnFocus&&button.isConnected)button.focus();}
@@ -8868,12 +8862,12 @@ function openSetting(i,button){
  const [id,label,k]=keys[i],r=model.buttons['setting'+i],scale=+stage.dataset.scale||1;
  const menu=D.createElement('div');menu.className='pw-setting-menu';menu.dataset.paintTone=([0,2].includes(i)?'pink':i===3?'purple':'teal');menu.id='pw-setting-menu';menu.setAttribute('role','listbox');menu.setAttribute('aria-label',label+' options');
  const [bx,by,bw,bh]=model.menuBounds||[50,270,404,385];
- const pad=8,width=bw-pad*2,count=i===0?7:el(id).options.length,cols=1;
+ const pad=8,width=bw-pad*2,count=allowed1052[i].length,cols=1;
  const height=Math.max(1,bh-pad*2),x=bx+pad,y=by+pad; const row=Math.floor((height-48-12-4*Math.ceil(count/cols))/Math.ceil(count/cols));menu.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;menu.style.gridTemplateRows=`minmax(0,36px) repeat(${Math.ceil(count/cols)},minmax(0,1fr))`;
  Object.assign(menu.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px',maxHeight:height+'px',fontSize:Math.min(26,Math.max(12,Math.floor(row*.62)))+'px'});
  stage.dataset.settingOpen=String(i);
  const heading=D.createElement('button');heading.type='button';heading.className='pw1044-menu-back';heading.textContent='‹ '+label+' · '+button.dataset.value;heading.setAttribute('aria-label','Back to room settings');heading.onclick=()=>closeSetting(true);menu.append(heading);
- for(const o of (i===0?[2,3,4,5,6,7,8].map(v=>({value:String(v)})):el(id).options)){const b=D.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(o.value===button.dataset.value));b.textContent=(o.value===button.dataset.value?'✓ ':'')+o.value;b.dataset.value=o.value;b.style.height='100%';b.style.minHeight='0';
+ for(const o of allowed1052[i].map(v=>({value:String(v)}))){const b=D.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(o.value===button.dataset.value));b.textContent=(o.value===button.dataset.value?'✓ ':'')+o.value;b.dataset.value=o.value;b.style.height='100%';b.style.minHeight='0';
  b.onclick=()=>{if(isHost&&!isMirrorTab&&roomConfirmed){setInput(id,o.value,'change');closeSetting(true);update()}};menu.append(b)}
  stage.append(menu);settingMenu={button,menu};button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',menu.id);
  menu.addEventListener('keydown',e=>{const opts=[...menu.querySelectorAll('button')],j=opts.indexOf(D.activeElement);let n;if(e.key==='Escape'){e.preventDefault();closeSetting(true);return}if(e.key==='ArrowDown')n=Math.min(opts.length-1,j+1);else if(e.key==='ArrowUp')n=Math.max(0,j-1);else if(e.key==='Home')n=0;else if(e.key==='End')n=opts.length-1;else return;e.preventDefault();opts[n].focus({preventScroll:true});opts[n].scrollIntoView({block:'nearest',inline:'nearest'})});
@@ -9050,7 +9044,7 @@ function getKind(){
  // D28: the real Quick Play search must never leave an apparently idle Home.
  // Keep the same painted Connecting view through unconfirmed Quick Play
  // join/create, with the existing engine cancellation assigned to its control.
- if(quickPlaySearching||(inRoom&&!roomConfirmed))return 'connecting';
+ if(quickPlaySearching||(inRoom&&!roomConfirmed)||show('joiningPanel')&&currentScreen==='game'&&!roomConfirmed)return 'connecting';
  if(currentScreen==='settings')return 'options';
  if(currentScreen==='home'){
   if(show('playPanel'))return playView==='friend'?'friend':playView==='join'?'join':'play';
@@ -9087,13 +9081,13 @@ function syncChooseWaiting(){
  if(t.textContent!==message)t.textContent=message;
  if(t.hidden)t.hidden=false;
 }
-function build(k){closeSetting();freezePreviousFrame();frame.scrollTop=0;paintGeneration++;paintStarted=false;stage.dataset.ready='false';current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261218-1051';stage.dataset.viewport=wide()?'landscape':'portrait';stage.dataset.tablet=String(tabletPortrait());sig={};nodes={};
+function build(k){closeSetting();freezePreviousFrame();frame.scrollTop=0;paintGeneration++;paintStarted=false;stage.dataset.ready='false';current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261218-1052';stage.dataset.viewport=wide()?'landscape':'portrait';stage.dataset.tablet=String(tabletPortrait());sig={};nodes={};
  if(board.parentElement===stage||stage.contains(board))el('canvasWrap').prepend(board);
  stage.replaceChildren();delete stage.dataset.keyboard976;model=k==='lobby-pc'&&desktopLobbyThree()?art['lobby-pc-three']:(art[k]||art.profile);
  if(game976(k))model=model976(k,frame.clientWidth,frame.clientHeight);
  if(k==='lobby-pc')stage.dataset.lobbyLayout='three-columns';else delete stage.dataset.lobbyLayout;
  if(k==='identity')model=art.identity||art.profile;if(k==='connecting'&&wide())model=art['connecting-pc'];
- // BUILD1051 revision: shared compact invite artwork coordinates for every viewport.
+ // BUILD1052 revision: shared compact invite artwork coordinates for every viewport.
  if(k==='invite')model={...model,w:709,h:799,popupBounds:[21,0,688,799],buttons:{close:[552,13,74,74],copylink:[166,608,179,76],copycode:[364,608,179,76]},areas:{code:[173,335,365,108],link:[116,480,477,104]}};
  else model=compactPopup1004(compactPopup1003(model,k),k);
  if(k==='play'){
@@ -9104,17 +9098,17 @@ function build(k){closeSetting();freezePreviousFrame();frame.scrollTop=0;paintGe
  // BUILD1032: use the final 540x907 artwork coordinate system directly.
  if(k==='options')model={...model,w:540,h:907,popupBounds:[0,0,540,907],buttons:{close:[370,90,78,78],random:[114,414,148,69],photo:[268,414,144,69]},areas:{avatar:[202,245,120,120],name:[99,375,342,32],music:[255,490,176,42],sound:[255,553,176,42],mute:[338,615,82,34],voice:[338,679,82,34]}};
  if(['howto','record','options'].includes(k)){const cut={howto:131,record:87,options:74}[k];model={...model,h:model.h-cut,popupBounds:[0,0,model.w,model.h-cut]};}
- if(k==='record'){model={...model,h:880,popupBounds:[0,0,540,880],areas:{...model.areas,games:[399,392,46,56],wins:[399,475,46,56],likes:[399,557,46,56],dislikes:[399,639,46,56]}};}
- let img=D.createElement('img');img.className='pw-plate';img.alt='';let plateSrc=foregrounds.has(k)?(['drawing-pc','howto','options','winner-pc'].includes(k)?Q:['join','play','friend'].includes(k)?P:['invite','record'].includes(k)?N:['choose-pc','connecting'].includes(k)?M:k==='winner'?L:k==='home-pc'?F:['home-phone','winner'].includes(k)?E:C)+(k==='invite'&&wide()?'invite-pc':k)+'-foreground.png':asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png');if(['home-phone','home-tablet','play','friend','join','howto','record','options'].includes(k))plateSrc='assets/pw964/'+k+'-foreground.png';if(repairedPopupPlates.has(k))plateSrc='assets/pw965/'+k+'-foreground.png';if(k==='options')plateSrc='assets/pw1002/options-foreground.png';if(k==='play')plateSrc='assets/pw1051/play.png';
- if(k==='howto')plateSrc='assets/pw1051/howto-revision.png';
+ if(k==='record'){model={...model,h:936,popupBounds:[0,0,540,936],buttons:{...model.buttons,close:[403,106,91,87]},areas:{...model.areas,games:[399,390,46,56],wins:[399,472,46,56],likes:[399,555,46,56],dislikes:[399,637,46,56]}};}
+ let img=D.createElement('img');img.className='pw-plate';img.alt='';let plateSrc=foregrounds.has(k)?(['drawing-pc','howto','options','winner-pc'].includes(k)?Q:['join','play','friend'].includes(k)?P:['invite','record'].includes(k)?N:['choose-pc','connecting'].includes(k)?M:k==='winner'?L:k==='home-pc'?F:['home-phone','winner'].includes(k)?E:C)+(k==='invite'&&wide()?'invite-pc':k)+'-foreground.png':asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png');if(['home-phone','home-tablet','play','friend','join','howto','record','options'].includes(k))plateSrc='assets/pw964/'+k+'-foreground.png';if(repairedPopupPlates.has(k))plateSrc='assets/pw965/'+k+'-foreground.png';if(k==='options')plateSrc='assets/pw1002/options-foreground.png';if(k==='play')plateSrc='assets/pw1052/play.png';
+ if(k==='howto')plateSrc='assets/pw1052/howto-revision.png';
  if(k==='record')plateSrc='assets/pw971/record-foreground.png';/* BUILD971 D36 dislikes thumbs-down */if(['lobby-phone','drawing'].includes(k))plateSrc='assets/pw960/'+(k==='drawing'?'drawing':'lobby')+'-tablet-foreground.png';if(k==='home-pc')plateSrc='assets/pw1043/pc-scene.png';if(k==='home-phone')plateSrc='assets/pw1043/0-scene.png';if(k==='home-tablet')plateSrc='assets/pw1043/5-scene.png';
  const compactKey=k==='invite'&&wide()?'invite-pc':k;
- if(k!=='invite'&&pw1003PopupGeometry[compactKey])plateSrc=(['friend','join','identity','profile'].includes(compactKey)?'assets/pw1051/':'assets/pw1004/')+compactKey+'.png';
- if(k==='play')plateSrc='assets/pw1051/play.png';
- if(k==='howto')plateSrc='assets/pw1051/howto-revision.png';
- if(k==='record')plateSrc='assets/pw1051/record-revision.png';if(k==='options')plateSrc='assets/pw1051/options-revision.png';
- if(k==='invite')plateSrc='assets/pw1051/'+(wide()?'invite-pc':'invite')+'-compact.png';
- if(k==='connecting')plateSrc='assets/pw1051/connecting.png';
+ if(k!=='invite'&&pw1003PopupGeometry[compactKey])plateSrc=(['friend','join','identity','profile'].includes(compactKey)?'assets/pw1052/':'assets/pw1004/')+compactKey+'.png';
+ if(k==='play')plateSrc='assets/pw1052/play.png';
+ if(k==='howto')plateSrc='assets/pw1052/howto-revision.png';
+ if(k==='record')plateSrc='assets/pw1052/record-revision.png';if(k==='options')plateSrc='assets/pw1052/options-revision.png';
+ if(k==='invite')plateSrc='assets/pw1052/'+(wide()?'invite-pc':'invite')+'-compact.png';
+ if(k==='connecting')plateSrc='assets/pw1052/connecting.png';
  const drawn=game976(k)||k==='choose-pc'||k==='winner-pc';
  if(!drawn)img.src=versioned(plateSrc);
  if(drawn)skin976(k);
@@ -9185,7 +9179,7 @@ function syncInviteLink(){
  if(nodes.link.value!==value){nodes.link.value=value;nodes.link.title=value;fitInviteUrl(nodes.link);}
 }
 function sync(){
- if(state?.settings){state.settings.maxPlayers=roomSettings955(state.settings).maxPlayers;}
+ if(state?.settings){Object.assign(state.settings,roomSettings955(state.settings));}
  const ps=el('setMaxPlayers');if(ps&&[...ps.options].map(o=>o.value).join(',')!=='2,3,4,5,6,7,8'){const v=String(roomSettings955({maxPlayers:ps.value}).maxPlayers);ps.replaceChildren(...[2,3,4,5,6,7,8].map(n=>new Option(String(n),String(n))));ps.value=v;}
  if(kind==='connecting'&&nodes.status){
   const text=quickPlaySearching?'Finding a game…':'Connecting to room…';
@@ -9257,7 +9251,7 @@ function stageArtworkReady(){
   fit();fitPlayerNames(true);if(nodes.name)fitNameInput(nodes.name);preparePopupFootprint();
   stage.dataset.ready='true';releaseFrozen();window.pw962FinishBoot();
   // BUILD970: warm only the next likely phase's main plate, without delaying current controls.
-  const next=kind.startsWith('home')?['assets/pw1051/play.png','assets/pw1051/play-quick.png','assets/pw1051/play-friend.png','assets/pw1041/play-close.png','assets/pw1051/howto-revision.png','assets/pw1051/options-revision.png','assets/pw1051/record-revision.png']:
+  const next=kind.startsWith('home')?['assets/pw1052/play.png','assets/pw1052/play-quick.png','assets/pw1052/play-friend.png','assets/pw1041/play-close.png','assets/pw1052/howto-revision.png','assets/pw1052/options-revision.png','assets/pw1052/record-revision.png']:
     kind==='play'?['assets/pw1004/friend.png']:
     kind==='friend'?['assets/pw1004/join.png']:kind.startsWith('lobby')?[wide()?M+'choose-pc-foreground.png':M+'choose-plate.png',N+(wide()?'invite-pc':'invite')+'-foreground.png']:
     kind.startsWith('choose')?[wide()?Q+'drawing-pc-foreground.png':'assets/pw960/drawing-tablet-foreground.png']:
