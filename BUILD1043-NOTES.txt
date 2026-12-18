@@ -1,0 +1,1 @@
+BUILD1043 revision 2, HOLD. Local rock facet remapping on three scene assets, PC pink fringe cleanup, popup alpha debris cleanup and central base contour, reduced value highlights. Existing popup feet retained, not reconstructed. No live push. Browser and multiplayer unverified.
