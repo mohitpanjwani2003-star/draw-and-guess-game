@@ -1,0 +1,1 @@
+Candidate only. Gate HOLD. Local BUILD1050 revised base; pinned commit equivalence and browser/network behavior unverified. Record reconstruction and Options styling experimental. No live push.
