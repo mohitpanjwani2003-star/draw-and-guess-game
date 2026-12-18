@@ -1,0 +1,2 @@
+Experimental BUILD1042, based on recovered BUILD1041 ZIP. Gate HOLD; no live push.
+Actual edits: Options Random/Photo image insertion, disabled Start visual, lobby paper depth, localized popup edge cleanup and lower-space compression, small home control alpha fragment cleanup. Home scene rectangular patches and full 3D reconstruction remain unresolved; popup contours/feet and setting pills not fully reconstructed. Master Play assets unchanged. Version and invite engine version updated. Browser and multiplayer verification pending. Historical HTML retained.
