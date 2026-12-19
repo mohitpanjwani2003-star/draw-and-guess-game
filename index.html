@@ -31,7 +31,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261219-1192';
+window.BUILD_VERSION='20261219-1193';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -4127,7 +4127,7 @@ function sanitizedState(forId,hideWord){
     let idx=0;
     s.hintParts=state.word.split(' ').map(w=>{
       /* BUILD 294: hyphen/punctuation literal dikhe, count sirf letters ka (arc-en-ciel 11 blank tha) */
-      const chars=[...w].map(ch=>{const _i=idx++;return /[a-z0-9]/i.test(ch)?(state.revealed.includes(_i)?ch:'_'):ch});
+      const chars=[...w].map(ch=>{const _i=idx++;return /[a-z0-9]/i.test(ch)?'_':ch /* BUILD1193 no hint letter */});
       idx++; // skip the space between words
       return{count:[...w].filter(ch=>/[a-z0-9]/i.test(ch)).length,chars:chars};
     });
@@ -4532,6 +4532,7 @@ function chooseWord(p,word,force){
   if(_pendBp){const _bc=_pendBp.conn;sendTo(p.id,{type:'blueprint',word:state.word,gameId:state.gameId||null,turnSeq:state.turnSeq||0},(guestConns[p.id]&&guestConns[p.id]!==_bc)?guestConns[p.id]:((_bc&&_bc.open!==false)?_bc:guestConns[p.id])) /* BUILD487 stale reconnect conn par blueprint gayab band */ /* BUILD 474 */ /* BUILD 374 reconnect par purana conn dead, blueprint gayab hota tha */}
 }
 function hintSchedule(){
+  return; /* BUILD1193 Mohit: guesser ko hint letter nahi, sirf dashes */
   // Reveal up to Hints letters at even fractions of draw time (all modes).
   const total=state.settings.drawTime,elapsed=total-state.timeLeft;
   let hints=state.settings.hints;
@@ -8050,7 +8051,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
 /* Paint World UI, BUILD943. Only actual reference slices or native controls
    are visible. The BUILD938 engine DOM is inert, kept for API compatibility. */
 (()=>{'use strict';
-window.PW_UI_BUILD='20261219-1192';
+window.PW_UI_BUILD='20261219-1193';
 if(!window.pw943Ready())return;
 const D=document,A='assets/pw941/',B='assets/pw943/',C='assets/pw945/',E='assets/pw946/',F='assets/pw947/',G='assets/pw948/',H='assets/pw949/',J='assets/pw951/',K='assets/pw953/',L='assets/pw955/',M='assets/pw956/',N='assets/pw957/',P='assets/pw958/',Q='assets/pw959/',art=window.PW_ART,el=id=>D.getElementById(id);
 const freshAssets=new Set([
@@ -8437,13 +8438,13 @@ function model976(k,w,h){
  }else if(lobby){
   p.banner=[140,25,1160,103];b.back=[160,48,65,65];b.mic=[897,48,65,65];b.deafen=[974,48,65,65];
   a.roomCode=[1056,52,218,55];
-  p.settings=[49,172,465,470];p.people=[530,172,390,470];p.talk=[936,172,455,470];
+  p.people=[49,172,390,470];p.settings=[455,172,465,470];p.talk=[936,172,455,470];
   p.pencil=[248,20,91,111];p.brushMascot=[797,26,87,102];
-  for(let i=0;i<5;i++){p['label'+i]=[73,259+i*74,203,56];b['setting'+i]=[288,254+i*74,202,66]}
-  m.menuBounds=[58,238,447,397];
-  a.players=[545,248,360,375];a.chat=[952,248,423,305];
+  for(let i=0;i<5;i++){p['label'+i]=[479,259+i*74,203,56];b['setting'+i]=[694,254+i*74,202,66]}
+  m.menuBounds=[464,238,447,397];
+  a.players=[64,248,360,300];a.chat=[952,248,423,305];
   a.input=[955,565,354,55];b.send=[1318,565,55,55];
-  b.invite=[1034,666,259,93];b.start=[504,682,432,110];a.startStatus=[537,647,366,33];
+  b.invite=[104,556,280,70];b.start=[504,682,432,110];a.startStatus=[537,647,366,33];
  }else{
   p.banner=[23,15,854,73];b.back=[37,30,47,47];b.mic=[475,30,47,47];b.deafen=[531,30,47,47];
   p.pencil=[102,8,68,83];a.timer=[591,35,94,37];a.hint=[693,35,168,37];
@@ -8513,9 +8514,9 @@ function panel976(key,r,title,tone){
 function skin976(k){
  const p=model.parts||{};
  if(game976(k)){
-  panel976('banner',p.banner,'Draw & Guess','pink');
+  panel976('banner',p.banner,'Draw & Guess','teal');
   if(p.settings){
-   panel976('settings',p.settings,'Room Settings','purple');
+   panel976('settings',p.settings,'Room Settings','teal');
    for(let i=0;i<5;i++){const key='label'+i;piece976(key,p[key],'pw976-label').textContent=keys[i][1]}
   }
   for(const key of ['pencil','brushMascot'])if(p[key])mascot976(key,p[key]);
@@ -8891,7 +8892,7 @@ function build(k){closeSetting();freezePreviousFrame();frame.scrollTop=0;paintGe
  else if(k==='connecting'&&model.areas.plate)px(img,model.areas.plate);else stage.append(img);
  if(k.startsWith('home')){artBtn('play','PLAY','playBtn');artBtn('howto','How to Play','howtoBtn');artBtn('record','Your Record','homeRecordBtn');artBtn('options','Options','optionsBtn')}
  else if(k==='play'){artBtn('close','Close','playPanelClose');artBtn('quick','Quick Play','quickMatchBtn');artBtn('friend','Play with Friend','playWithFriendBtn')}
- else if(k==='friend'){artBtn('close','Close','playPanelClose');artBtn('create','Create Invite','createInviteBtn');artBtn('join','Join Friend','joinFriendBtn');artBtn('back','Back','playBackArrow');slice('backbottom','Back to Play',()=>click('playBackArrow'),'Back',model.buttons.backbottom,'assets/pw965/friend-back-bottom.png')}
+ else if(k==='friend'){artBtn('close','Close','playPanelClose');artBtn('create','Create Invite','createInviteBtn');artBtn('join','Join Friend','joinFriendBtn');artBtn('back','Back','playBackArrow') /* BUILD1193 duplicate Back hataya, ek hi Back */}
  else if(k==='join'){artBtn('close','Close','playPanelClose');artBtn('back','Back','playBackArrow');artBtn('join','Join room','joinRoomBtn');const i=input('input','Enter room code','joinCodeInput');i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)click('joinRoomBtn')})}
  else if(k==='howto'){artBtn('close','Close','howtoClose')}
  else if(k==='record'){artBtn('close','Close','recordClose');for(const [a,id] of recordFields)output(a,el(id).textContent,null,true,25);syncRecordValues(true)}
