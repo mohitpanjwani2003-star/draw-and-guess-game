@@ -38,7 +38,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261220-1234';
+window.BUILD_VERSION='20261220-1235';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -186,10 +186,10 @@ window.BUILD_VERSION='20261220-1234';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261220-1234" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261220-1234" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261220-1234">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261220-1234) format("truetype");font-display:swap}
+<script async src="vendor/peerjs.min.js?v=20261220-1235" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261220-1235" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261220-1235">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261220-1235) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -247,7 +247,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
 #pw-app.qa ~ #toast{top:75px}
 #voiceAudios{display:none}
-:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261220-1234) center/cover no-repeat}
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261220-1235) center/cover no-repeat}
 .pw-art-button img{object-fit:contain}
 :is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] .pw-board :is(#board,[data-frozen-board]){max-width:100%;height:auto}
 .pw-value{padding:0 6px;color:white;font-weight:700}
@@ -323,7 +323,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 :is(#pw-stage,#pw-transition-frame) [data-area="hint"],:is(#pw-stage,#pw-transition-frame) [data-area="timer"]{white-space:nowrap;overflow:hidden}
 
 /* BUILD943 runtime stylesheet stamp and final layout safeguards. */
-:root{--pw-css-build:20261220-1234}
+:root{--pw-css-build:20261220-1235}
 #pw-build{position:fixed;z-index:90;right:max(5px,env(safe-area-inset-right));top:max(3px,env(safe-area-inset-top));color:#3d3150;background:#fff1d9;border-radius:7px;padding:2px 5px;font:600 10px/1.3 system-ui,sans-serif;pointer-events:none}
 :is(#pw-stage,#pw-transition-frame) .pw-timer-skin{background:none!important;object-fit:contain!important}
 :is(#pw-stage,#pw-transition-frame) .pw-number[data-area="timer"],:is(#pw-stage,#pw-transition-frame) .pw-number[data-area="hint"]{background:transparent!important;border:0!important}
@@ -1304,7 +1304,7 @@ window.PW_BOOT_ART=Object.create(null);for(const p in k)window.PW_BOOT_ART[p]=d[
 })();
 </script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261220-1234';
+window.PW_MANIFEST_BUILD='20261220-1235';
 window.PW_ART={"home-phone":{"w":416,"h":900,"buttons":{"play":[108,345,221,229],"howto":[6,708,133,110],"record":[145,705,124,124],"options":[276,727,140,88]},"areas":{}},"home-pc":{"w":900,"h":506,"buttons":{"play":[326,125,272,188],"howto":[150,370,193,91],"record":[370,369,165,109],"options":[565,377,195,85]},"areas":{}},"play":{"w":450,"h":600,"buttons":{"close":[313,86,65,69],"quick":[108,346,235,104],"friend":[107,450,231,97]},"areas":{}},"friend":{"w":450,"h":600,"buttons":{"close":[312,86,66,69],"create":[86,348,251,101],"join":[94,449,247,97]},"areas":{"back":[82,113,40,40]}},"join":{"w":506,"h":900,"buttons":{"back":[67,177,66,70],"close":[371,146,86,85],"join":[111,599,305,139]},"areas":{"input":[100,498,303,65]}},"howto":{"w":206,"h":420,"buttons":{"close":[143,82,42,40]},"areas":{}},"record":{"w":540,"h":980,"buttons":{"close":[403,133,101,101]},"areas":{"games":[395,415,62,55],"wins":[395,498,62,55],"likes":[395,580,62,55],"dislikes":[395,662,62,55]}},"options":{"w":540,"h":897,"buttons":{"close":[386,94,78,89],"random":[115,403,148,76],"photo":[263,403,148,76]},"areas":{"avatar":[207,247,126,126],"name":[99,376,342,26],"music":[255,493,176,42],"sound":[255,553,176,42],"mute":[283,613,120,40],"voice":[283,672,120,40]}},"lobby-phone":{"w":504,"h":1120,"buttons":{"back":[45,54,51,56],"mic":[353,54,57,56],"deafen":[410,54,52,56],"invite":[268,911,178,68],"start":[27,977,446,115],"send":[408,847,39,47],"setting0":[286,278,148,56],"setting1":[286,339,148,53],"setting2":[286,433,148,54],"setting3":[286,489,148,57],"setting4":[286,593,148,55]},"areas":{"players":[58,746,178,207],"chat":[270,745,176,96],"input":[273,853,133,38]}},"lobby-pc":{"w":1920,"h":945,"buttons":{"back":[763,52,51,52],"mic":[1063,52,47,51],"deafen":[1110,52,47,51],"setting0":[992,249,139,54],"setting1":[993,299,137,51],"setting2":[993,350,137,50],"setting3":[992,400,139,53],"setting4":[992,453,139,53],"send":[1107,691,34,40],"invite":[977,745,162,67],"start":[748,805,417,111]},"areas":{"players":[777,592,168,193],"chat":[972,590,174,93],"input":[977,691,128,39]}},"choose":{"w":498,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"refresh":[120,282,260,73],"word0":[65,357,381,136],"word1":[65,503,381,136],"word2":[65,648,381,133]},"areas":{"waiting":[83,350,332,395]}},"drawing":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"brush":[64,599,73,57],"fill":[139,599,72,57],"eraser":[215,599,72,57],"undo":[292,599,76,57],"clear":[373,599,72,57],"send":[403,795,40,43],"color0":[68,519,35,35],"color1":[105,519,35,35],"color2":[142,519,35,35],"color3":[180,519,35,35],"color4":[217,519,35,35],"color5":[254,519,35,35],"color6":[291,519,35,35],"color7":[328,519,35,35],"color8":[365,519,35,35],"color9":[402,519,35,35]},"areas":{"board":[74,220,358,267],"timer":[115,123,109,42],"hint":[270,120,163,48],"brushsize":[89,565,331,27],"players":[65,727,175,126],"chat":[267,726,175,67],"input":[269,799,132,37],"rate":[270,567,177,29],"timerSkin":[59,116,191,58],"hintSkin":[256,116,193,58]}},"winner":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"again":[31,773,222,96],"home":[254,773,214,96]},"areas":{"top1":[191,327,125,183],"top2":[55,529,144,190],"top3":[308,528,143,188],"rest":[83,733,340,36]}},"invite":{"w":709,"h":1280,"buttons":{"close":[552,244,74,74],"copylink":[107,854,236,128],"copycode":[365,854,243,128]},"areas":{"code":[173,566,365,108],"link":[172,742,409,63]}},"profile":{"w":709,"h":1280,"buttons":{"close":[551,139,84,83],"kick":[50,1016,302,138],"close2":[353,1016,293,138]},"areas":{"avatar":[238,216,237,237],"name":[152,470,407,83],"games":[169,674,104,64],"wins":[431,674,104,64],"likes":[169,866,104,64],"dislikes":[431,866,104,64]}},"identity":{"w":540,"h":980,"buttons":{"close":[370,118,78,89],"random":[115,438,148,76],"photo":[263,438,148,76],"save":[115,521,148,67]},"areas":{"avatar":[207,273,126,126],"name":[100,405,340,42],"status":[100,605,340,74],"title":[90,171,360,66]}},"drawing-pc":{"w":900,"h":506,"buttons":{"back":[32,33,56,57],"mic":[511,33,51,57],"deafen":[562,33,53,57],"like":[270,352,178,69],"dislike":[451,352,182,69],"invite":[307,421,288,84],"send":[829,368,37,36]},"areas":{"board":[307,124,276,207],"timer":[643,40,75,29],"hint":[736,38,119,33],"players":[36,202,218,204],"chat":[651,201,217,164],"input":[658,368,171,36],"pcTools":[278,353,348,68],"brushsize":[291,377,322,13],"timerSkin":[619,38,106,34],"hintSkin":[727,34,137,42]}},"choose-pc":{"w":900,"h":506,"buttons":{"back":[122,41,54,53],"mic":[680,41,51,53],"deafen":[731,41,53,53],"refresh":[343,267,214,60],"word0":[105,350,222,79],"word1":[339,350,222,79],"word2":[573,350,222,78]},"areas":{"waiting":[152,269,596,165]}}};
 
 /* D01: desktop centre reflow, based on the existing 1920x945 lobby artwork. */
@@ -1443,7 +1443,7 @@ window.PW_ART.drawing.areas.board=[75,220,356,267];
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261220-1234';
+window.PW_ENGINE_BUILD='20261220-1235';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -8311,7 +8311,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
    Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
    Modern CSS: custom properties, Grid, Flexbox, clamp(), container
    queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
-window.PW_UI_BUILD='20261220-1234';
+window.PW_UI_BUILD='20261220-1235';
 (()=>{'use strict';
 const D=document,$=id=>D.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8790,19 +8790,252 @@ input[type=range]{width:100%;accent-color:var(--pink);height:1.6rem}
  .btn-row{padding-inline:4.2rem}
 }
 
+#pw-app:has(#pw-stage[data-kind^=home-]){background:#ace0f6 url(assets/pw1041/sky.webp) center/cover no-repeat!important}
+#pw-stage[data-kind=home-phone] .art-stage{width:min(100vw,calc(100dvh * 416 / 900));height:auto;aspect-ratio:416/900}
+#pw-stage[data-kind=home-pc] .art-stage{width:min(100vw,calc(100dvh * 16 / 9));height:auto;aspect-ratio:16/9}
+#pw-stage[data-kind^=home-] .scene{mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent),linear-gradient(to bottom,transparent,#000 2%,#000 98%,transparent);mask-composite:intersect}
 </style>`;
 D.head.append(style);
+const paint=D.createElement('style');
+paint.id='paint-1235';paint.textContent=`:root{--ink:#243853;--pink:#ef397c;--pink-d:#bc205a;--teal:#16a7af;--teal-d:#04777f;--green:#39ae64}
+#pw-app{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;background:#a1ddf2 url(assets/pw1041/sky.webp) center/cover no-repeat}
+@media(orientation:landscape){#pw-app{background-image:url(assets/pw1041/sky.webp)}}
+#pw-stage{position:relative;inset:auto;transform:none;display:grid;place-items:center;width:100%;height:100dvh;overflow:visible;visibility:visible!important;opacity:1!important;pointer-events:auto!important;background:transparent!important;color:var(--ink);font-weight:600;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);grid-template: minmax(0,1fr)/minmax(0,1fr)}
+.wrap{position:relative;width:min(97%,460px);height:min(98%,610px);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);container-type:size}
+.wrap:has(.game-glass){width:min(99%,1440px);height:min(99%,990px)}
+.glass{--paint:#05848f;--art:url(assets/pw1041/teal.png);position:relative;display:grid;grid-template:13% minmax(0,1fr)/minmax(0,1fr);background:url(assets/pw1041/teal-frame.svg) center/100% 100% no-repeat;filter:drop-shadow(0 6px 6px #15485e32);padding:0 6% 4cqh}
+.glass.pink{--paint:#d92366;--art:url(assets/pw1041/pink.png);background-image:url(assets/pw1041/pink-frame.svg)}
+.glass.purple{--paint:#8539cf;--art:url(assets/pw1041/purple.png);background-image:url(assets/pw1041/purple-frame.svg)}
+.glass-head,.game-head{display:flex;align-items:center;justify-content:center;min-width:0}
+.glass-title,.game-head h1{color:white;line-height:1;text-align:center;margin:0;font-size:min(8cqw,6.4cqh);text-shadow:0 2px 1px #53254677;overflow-wrap:anywhere;max-width:78%}
+.icon-btn,.head-btn,.send-btn,.tool-row button{background:var(--paint);border:2px solid white;color:white;font-size:20px;border-radius:50%;width:44px;height:44px;padding:0;box-shadow:0 2px 3px #492a5530}
+.icon-btn{position:absolute;top:6.25%;transform:translateY(-50%);z-index:1}
+.back{left:2%}.close{right:2%}
+.glass-body{display:flex;flex-direction:column;gap:clamp(5px,2cqh,16px);min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:4cqh 0 14cqh}
+.glass-body>*{flex:none;max-width:100%;min-width:0}
+.glass-body>:first-child{margin-top:auto}.glass-body>:last-child{margin-bottom:auto}
+.mascot{position:absolute;width:21%;height:16cqh;object-fit:contain;bottom:1%;pointer-events:none}
+.mascot.l{left:0}.mascot.r{right:0}
+.center,.code-box{text-align:center}.muted{color:#506376}
+.splash,.settings h2,.card h3,.timer-pill,.hint-pill,.code-box b,.row-list b,[data-kind=record] .pill,[data-kind=howto] .pill{
+ display:flex;align-items:center;justify-content:center;gap:4px;border:0;color:white;background:var(--art) center/100% 100% no-repeat;text-shadow:0 1.5px 2px #33173999;font-weight:700;text-align:center;line-height:1.1;padding:5px 12%;overflow-wrap:anywhere}
+.splash{min-height:48px;font-size:clamp(16px,4.7cqw,22px)}
+.splash.big{min-height:clamp(56px,13cqh,84px);width:min(100%,315px);align-self:center;font-size:clamp(18px,5.5cqw,26px)}
+.pink:not(.glass),.timer-pill,.row-list b,.code-box b{--art:url(assets/pw1041/pink.png)}
+.teal,.hint-pill{--art:url(assets/pw1041/teal.png)}
+.purple:not(.glass){--art:url(assets/pw1041/purple.png)}
+.green,.orange{--art:url(assets/pw1041/teal.png);filter:hue-rotate(-47deg)}
+button:active{opacity:.88}button:focus-visible{outline:3px solid #f19e12;outline-offset:-3px}
+.pill{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:clamp(15px,4.6cqw,22px);overflow-wrap:anywhere}
+[data-kind=record] .pill,[data-kind=howto] .pill{background:var(--art) center/100% 100% no-repeat!important;min-height:12cqh;padding-inline:10%;justify-content:space-between}
+[data-kind=howto] .pill{justify-content:center}
+[data-kind=howto] .pill:nth-child(2){--art:url(assets/pw1041/pink.png)}
+[data-kind=howto] .pill:last-child{--art:url(assets/pw1041/purple.png)}
+.btn-row,.like-row{display:flex;gap:4px;justify-content:center}
+.btn-row button{width:49%;padding-inline:7%;font-size:clamp(14px,4.5cqw,20px);min-height:55px}
+.avatar-big,.mini,.player img,.pod img{object-fit:cover;aspect-ratio:1;border-radius:50%;border:2px solid var(--paint);background:white;align-self:center}
+.avatar-big{width:min(25cqw,15cqh)}.mini{width:34px}
+input[type=text]{background:#fffdf7;border:2px solid #e7c997;border-radius:14px;color:var(--ink);min-width:0;width:100%;height:44px;font-size:16px;padding:0 8px}
+.slider-row{display:flex;align-items:center;justify-content:space-between;min-height:34px;font-size:clamp(16px,5cqw,22px)}
+input[type=range]{accent-color:var(--pink);width:65%;margin:0}
+.switch{appearance:none;width:60px;height:30px;border-radius:18px;background:#abafa8;padding:3px;margin:0;cursor:pointer}
+.switch:checked{background:var(--teal)}.switch:before{content:'';display:block;width:24px;height:24px;border-radius:50%;background:white}.switch:checked:before{margin-left:auto}
+[data-kind=options] .glass-body{gap:1cqh;padding-bottom:4cqh}
+[data-kind=options] .slider-row{margin-inline:16%}
+[data-kind=options] .avatar-big{width:min(20cqw,12cqh)}
+.code-box b{width:90%;margin:auto;min-height:15cqh;letter-spacing:.1em;font-size:min(9cqw,7cqh)}
+.link-pill{display:block;white-space:nowrap;overflow:auto;padding:10px 0;color:#067e8e;font-size:15px}
+.row-list{display:grid;gap:5px}.row-list b{margin-left:auto;padding:8px 14px;white-space:nowrap}.row-list span{min-width:0}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:4px;align-items:end;text-align:center}
+.pod{display:grid;justify-items:center;min-width:0;gap:3px;overflow-wrap:anywhere;font-size:clamp(12px,3.8cqw,17px)}
+.pod img{width:min(18cqw,12cqh)}.rank{color:white;padding:4px 10px;border-radius:50%}.first .rank:before{content:'👑'}
+.base{width:100%;background:var(--teal);height:11cqh;padding-top:6px;color:white;border-radius:30% 18% 8% 14%;box-shadow:inset 0 -5px #0002}
+.first .base{height:16cqh;background:var(--pink)}.third .base{height:8cqh;background:var(--green)}
+.swirl{width:52px;height:52px;border:6px dashed var(--paint);border-radius:50%;align-self:center;animation:turn 3s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
+.game-glass{padding-inline:5%;grid-template-rows:max(48px,13%) minmax(0,1fr)}
+.game-head{gap:3px}.head-btn{flex:none;font-size:16px;background:#097784}.game-head h1{font-size:clamp(15px,4.8cqw,40px);flex:1}
+.head-btn.off{position:relative}.head-btn.off:after{content:'';position:absolute;width:80%;height:3px;background:#ff4e69;left:10%;top:47%;transform:rotate(-42deg)}
+.game-glass .glass-body{padding:3.6cqh 0 0!important;gap:4px}
+.game-glass .glass-body>*{margin:0}
+.lobby-grid,.draw-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;flex:1!important;min-height:0}
+.lobby-grid{grid-template-rows:minmax(110px, min(45cqh,315px)) minmax(124px,1fr) auto;grid-template-areas:"settings" "duo" "foot"}
+.settings{grid-area:settings;display:flex;flex-direction:column;min-height:0;gap:2px}
+.settings h2,.card h3{margin:0 auto;flex:none;padding:0 8px;font-size:clamp(15px,2.6cqh,24px);height:clamp(30px,5cqh,48px);width:min(100%,175px)}
+.card h3{width:min(100%,138px);font-size:clamp(13px,2.2cqh,21px)}
+.rows,.players,.chat{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1;touch-action:pan-y}
+.set-row{display:grid;grid-template-columns:1fr 48%;align-items:center;min-height:44px;gap:2px;font-size:clamp(15px,4cqw,20px);padding-inline:2%}
+.set-val{width:100%;font-size:inherit;padding:0 10%;height:clamp(44px,6.5cqh,60px);min-height:44px;gap:7px}
+.set-val:after{content:'';width:7px;height:7px;border:solid white;border-width:0 3px 3px 0;transform:rotate(45deg);margin-bottom:4px}
+.set-menu{position:fixed;z-index:40;overflow:auto;overscroll-behavior:contain;background:#fff9e9;border:2px solid #169aa0;border-radius:13px;box-shadow:0 5px 12px #15365038}
+.set-menu button{display:block;background:transparent;width:100%;border:0;min-height:44px;font-size:18px}.set-menu button:is(:hover,.sel){background:#087b84;color:white}
+.duo{grid-area:duo;display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);min-height:0;grid-template-rows:minmax(0,1fr);gap:5px}
+.card{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:0}
+.player,.msg{padding:3px 1px;border-bottom:1px dashed #c69e6d90;overflow-wrap:anywhere;font-size:clamp(12px,3.6cqw,17px)}
+.player{display:flex;align-items:center;gap:3px;cursor:pointer}.player img{width:clamp(22px,5cqw,42px)}.pts{margin-left:auto}
+.msg.sys{color:#066d75}
+.players-card button{font-size:clamp(14px,3.6cqw,20px)!important;min-height:44px;align-self:center;width:min(100%,200px);padding:0 9%}
+.send-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:2px}
+.send-row input{padding-inline:4px}.send-row input::placeholder{font-size:clamp(12px,3.3cqw,16px)}
+.send-btn{background:var(--pink)}
+footer{grid-area:foot;text-align:center;display:grid;justify-items:center}
+footer .splash.big{width:min(82%,310px);min-height:44px;height:clamp(44px,8cqh,80px);padding:0 26px;font-size:clamp(16px,5cqw,25px)}
+#f-lobbystatus{font-size:clamp(11px,2cqh,16px);line-height:1.1;overflow-wrap:anywhere}
+.draw-grid{grid-template-areas:"main" "duo";grid-template-rows:auto minmax(126px,1fr)}
+.draw-main{grid-area:main;min-width:0;display:grid;gap:4px}
+.timer-row{display:flex;justify-content:center;gap:4px}
+.timer-pill,.hint-pill{min-height:clamp(30px,5cqh,52px);padding:2px 16px;font-size:clamp(14px,3cqh,23px);min-width:0;max-width:70%}
+.board-wrap{position:relative;aspect-ratio:4/3;background:white;width:min(100%,max(148px,calc((78cqh - 227px)*4/3)));margin:auto;overflow:hidden;border-radius:7px}
+.board-wrap canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none}
+.tools{display:grid;gap:4px;grid-template-columns:1fr auto;align-items:center}
+.colors{display:flex;justify-content:space-around;grid-column:1/-1}
+.colors button{width:clamp(23px,7cqw,36px);aspect-ratio:1;border:2px solid white;border-radius:50%;padding:0}
+.tools input{width:100%;min-width:0}.tool-row{display:flex;gap:3px}
+.tool-row button{width:clamp(34px,10cqw,44px);height:clamp(34px,10cqw,44px)}
+.tools .sel{outline:2px solid #15345a}
+.like-row button{width:min(47%,145px);min-height:44px;padding:0 10px;font-size:15px}
+[data-kind=guessing] .board-wrap{width:min(100%,max(152px,calc((78cqh - 208px)*4/3)))}
+@container (max-height:530px){
+ .lobby-grid{grid-template-rows:minmax(108px,1fr) 128px auto}
+ .game-glass .glass-body{padding-top:2.8cqh!important}
+ .card h3,.settings h2{height:26px}
+ .glass:not(.game-glass) .glass-body{gap:4px}
+ .glass-title{font-size:min(7cqw,6cqh)}
+ .btn-row button{min-height:44px}
+}
+@container (min-width:760px){
+ .duo{display:contents}
+ .lobby-grid,.draw-grid{grid-template-columns:minmax(0,24fr) minmax(0,50fr) minmax(0,26fr);gap:1.2cqw}
+ .lobby-grid{grid-template-areas:"people settings talk" "foot foot foot";grid-template-rows:minmax(180px,1fr) auto}
+ .draw-grid{grid-template-areas:"people main talk";grid-template-rows:minmax(0,1fr)}
+ .players-card{grid-area:people}.chat-card{grid-area:talk}
+ .settings{justify-content:center}.rows{flex:0 1 auto}
+ .set-row{min-height:clamp(44px,8.4cqh,78px)}
+ .set-val{max-width:205px;justify-self:end}
+ .card{gap:8px}.player,.msg{padding-block:9px}
+ .game-head{gap:14px}.game-head h1{margin-left:58px}
+ .game-glass .glass-body{padding-top:4.4cqh!important}
+ .draw-main{align-content:center}
+ .board-wrap,[data-kind=guessing] .board-wrap{width:min(100%,max(185px,calc((72cqh - 125px)*4/3)))}
+ .tools{gap:8px}.tool-row{gap:8px}
+ .send-row input::placeholder{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.swirl{animation:none}}
+.row-list b{color:white!important;min-width:92px;font-size:clamp(14px,4cqw,18px)}
+#f-lobbystatus:empty{display:none}
+@container(max-width:759px) and (min-height:430px) and (max-height:530px){
+ .lobby-grid{grid-template-rows:160px minmax(120px,1fr) auto}
+ .rows{scrollbar-width:auto}
+ .settings h2{width:155px}
+}
+@container(min-width:760px){
+ .lobby-grid{grid-template-columns:minmax(0,27fr) minmax(0,40fr) minmax(0,33fr)}
+ .settings h2{width:220px}
+ .game-glass footer .big{width:260px;min-height:54px}
+ .settings{justify-content:flex-start}
+}
+@container(max-height:420px) and (min-width:510px){
+ .lobby-grid{grid-template-areas:"settings duo" "foot foot";grid-template-columns:38% 1fr;grid-template-rows:minmax(115px,1fr) auto}
+ .set-row{font-size:13px;padding:0}
+ .set-val{font-size:12px;gap:2px;padding:0}
+ .set-val:after{width:5px;height:5px;border-width:0 2px 2px 0}
+ footer{display:flex;gap:5px;justify-content:center}
+ footer .splash.big{width:175px;padding:0 12px}
+ .draw-grid{grid-template-areas:"main duo";grid-template-columns:44% 1fr;grid-template-rows:minmax(145px,1fr)}
+ .colors button{width:8.5%}.tool-row button{width:28px;height:28px;font-size:15px}
+ .board-wrap{width:min(100%,max(122px,calc((70cqh - 107px)*4/3)))}
+ [data-kind=guessing] .board-wrap{width:min(100%,max(122px,calc((70cqh - 90px)*4/3)))}
+ .like-row button{font-size:13px;padding:0}
+ .game-glass .glass-body{padding-top:1cqh!important}
+}
+#f-join{letter-spacing:.16em!important;font-size:20px!important}#f-join::placeholder{font-size:16px;letter-spacing:normal}
+.link-pill{white-space:normal;overflow-wrap:anywhere;font-size:14px}
+[data-kind=invite] .link-pill:before{content:'🔗 '}
+[data-kind=choose] .splash{gap:10px}
+[data-kind=choose] .word-icon{font-size:1.25em}
+[data-kind=profile] .glass-title{font-size:min(6cqw,4.5cqh)}
+[data-kind=summary] .row-list .pill{display:grid;grid-template-columns:auto minmax(0,1fr) auto;text-align:left}
+[data-kind=lobby] .game-glass .glass-body{padding-bottom:1px!important}
+@container(max-height:380px){
+ .glass:not(.game-glass) .glass-body{padding-inline:12%}
+ .mascot{width:14%}
+ [data-kind=options] .slider-row{margin-inline:0}
+}
+`;
+D.head.append(paint);
+const originalBoard=$('board'),parking=originalBoard.parentNode;
+let pop=null,anchor=null,anchorTop=0;
+function dismissMenu(){
+ if(pop){pop.remove();anchor?.setAttribute('aria-expanded','false')}
+ pop=anchor=null;
+}
+function refreshLobby(){
+ for(const el of stage.querySelectorAll('[data-set]')){
+  const sel=$(el.dataset.set);
+  if(el.textContent!==sel.value)el.textContent=sel.value;
+  el.disabled=sel.disabled;
+ }
+ const st=$('f-lobbystatus'),msg=$('lobbyStatus').textContent;
+ if(st&&st.textContent!==msg)st.textContent=msg;
+ stage.querySelector('[data-act=start]').disabled=$('startGameBtn').disabled;
+}
+function showMenu(btn){
+ const same=anchor===btn;dismissMenu();if(same||btn.disabled)return;
+ const sel=$(btn.dataset.set), list=SETTINGS.find(r=>r[1]===sel.id)[3];
+ const menu=D.createElement('div');menu.className='set-menu';
+ const frame=btn.closest('.glass');
+ const r=btn.getBoundingClientRect(),f=frame.getBoundingClientRect();
+ const top=Math.max(0,f.top)+10,end=Math.min(innerHeight,f.bottom)-10;
+ const below=end-r.bottom-2,above=r.top-top-2;
+ const down=below>=Math.min(list.length*44+8,300)||below>=above;
+ const h=Math.min(300,Math.max(above,below,0),down?below:above),w=Math.min(f.width-24,Math.max(146,r.width));
+ if(h<48)return;
+ Object.assign(menu.style,{width:w+'px',left:Math.max(f.left+12,Math.min(f.right-12-w,r.right-w))+'px',maxHeight:h+'px'});
+ if(down)menu.style.top=(r.bottom+2)+'px';else menu.style.bottom=(innerHeight-r.top+2)+'px';
+ for(const value of list){
+  const opt=D.createElement('button');opt.textContent=value;
+  if(sel.value===value){opt.className='sel';opt.textContent+=' ✓'}
+  opt.onclick=()=>{dismissMenu();sel.value=value;sel.dispatchEvent(new Event('change',{bubbles:true}));refreshLobby();btn.focus({preventScroll:true})};
+  menu.append(opt);
+ }
+ anchorTop=r.top;anchor=btn;pop=menu;stage.append(menu);btn.setAttribute('aria-expanded','true');
+ const cur=menu.querySelector('.sel')||menu.firstChild;
+ menu.scrollTop=cur.offsetTop-44;cur.focus({preventScroll:true});
+ menu.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();dismissMenu();btn.focus({preventScroll:true})}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();(e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling)?.focus()}
+ };
+}
+for(const event of ['pointerdown','focusin'])D.addEventListener(event,e=>{
+ if(pop&&!pop.contains(e.target)&&!anchor.contains(e.target))dismissMenu()
+},true);
+addEventListener('resize',dismissMenu);
+window.visualViewport?.addEventListener('resize',dismissMenu);
+function setupPaint(screen){
+ if(screen==='lobby')refreshLobby();
+ for(const list of stage.querySelectorAll('.rows,.glass-body'))list.onscroll=()=>{if(anchor&&Math.abs(anchor.getBoundingClientRect().top-anchorTop)>.5)dismissMenu()};
+ for(const el of stage.querySelectorAll('[data-person]')){
+  el.onclick=()=>{const p=state?.players?.find(x=>String(x.id)===el.dataset.person);if(p){openProfile(p);render(true)}};
+  el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.click()}};
+ }
+ const join=$('f-join');if(join)join.setAttribute('aria-label','Enter room code or link');
+}
+function wordIllustration(word){
+ const symbols=new Map(Object.entries({apple:'🍎',house:'🏠',car:'🚗',castle:'🏰',elephant:'🐘',guitar:'🎸',tree:'🌳',banana:'🍌',cat:'🐱',dog:'🐶',star:'⭐',sun:'☀️',bird:'🐦',flower:'🌷',ball:'⚽',fish:'🐟',rainbow:'🌈',pizza:'🍕',cake:'🎂',heart:'❤️',moon:'🌙',book:'📖'}));
+ return '<span class="word-icon" aria-hidden="true">'+(symbols.get(String(word).toLowerCase())||'✎')+'</span>';
+}
+
 
 const app=D.createElement('div');app.id='pw-app';
 const stage=D.createElement('main');stage.id='pw-stage';app.append(stage);D.body.append(app);
 
+const ART='<img class="mascot l" src="assets/pw1041/pencil.png" alt=""><img class="mascot r" src="assets/pw1041/bluebrush.png" alt="">';
 const MASCOTS=`<img class="mascot l" src="assets/ref1231/mascot-green.png" alt=""><img class="mascot r" src="assets/ref1231/mascot-brush.png" alt="">`;
 function glass({title,cls='',tube=true,back='',close='',body}){
  return `<div class="wrap"><section class="glass ${cls}">
   ${back?`<button class="icon-btn back" data-act="${back}" aria-label="Back">←</button>`:''}
   ${close?`<button class="icon-btn close" data-act="${close}" aria-label="Close">✕</button>`:''}
-  <header class="glass-head">${tube?'<img class="tube" src="assets/ref1231/tube-top.png" alt="">':''}<h1 class="glass-title">${title}</h1></header>
-  <div class="glass-body">${body}</div></section>${MASCOTS}</div>`;
+  <header class="glass-head">${tube&&stage.dataset.kind==="friend"?'<img class="tube" src="assets/ref1231/tube-top.png" alt="">':''}<h1 class="glass-title">${title}</h1></header>
+  <div class="glass-body">${body}</div></section>${stage.dataset.kind==="friend"?MASCOTS:ART}</div>`;
 }
 function gameHead(){
  const mic=$('micBtn'),def=$('deafenBtn');
@@ -8814,7 +9047,7 @@ function gameHead(){
 const avatarOf=p=>p?.avatar?.photo||`assets/avatar-${p?.avatar?.style??0}.webp`;
 function playersHTML(withPts=true){
  const ps=(typeof state!=='undefined'&&state?.players)||[];
- return ps.map(p=>`<div class="player"><img src="${esc(avatarOf(p))}" alt=""><span>${p.host?'👑 ':''}${esc(p.name)}${p.id===myId?' (You)':''}</span>${withPts?`<span class="pts">${p.score||0}</span>`:''}</div>`).join('')||'<div class="muted center">Waiting…</div>';
+ return ps.map(p=>`<div class="player" data-person="${esc(p.id)}" role="button" tabindex="0"><img src="${esc(avatarOf(p))}" alt=""><span>${p.host?'👑 ':''}${esc(p.name)}${p.id===myId?' (You)':''}</span>${withPts?`<span class="pts">${p.score||0}</span>`:''}</div>`).join('')||'<div class="muted center">Waiting…</div>';
 }
 function chatHTML(){
  const box=$('chatBox');if(!box)return'';
@@ -8833,7 +9066,7 @@ const SETTINGS=[
 function settingVal(id){const s=$(id);return s?s.value:''}
 
 const SCREENS={
- loading:()=>glass({title:'Loading…',body:`<div class="pill center" style="justify-content:center">Loading…</div><div class="swirl"></div>`}),
+ loading:()=>glass({title:'Loading…',body:`<div class="swirl"></div>`}),
  home:()=>{
   const wide=innerWidth>innerHeight;
   return `<div class="art-stage"><img class="scene" src="${wide?'assets/pw976/home-pc.webp':'assets/pw964/home-phone-scene.png'}" alt="Draw and Guess">
@@ -8855,9 +9088,9 @@ const SCREENS={
    <input type="text" id="f-join" placeholder="Enter room code" autocapitalize="characters" autocomplete="off" style="text-align:center;letter-spacing:.3em;font-size:1.5rem">
    <button class="splash pink big" data-act="doJoin">Join</button>`}),
  howto:()=>glass({title:'How to Play',close:'closeHowto',body:`
-   <div class="pill"><span>💙 1. Draw the word</span></div>
-   <div class="pill"><span>💛 2. Guess fast</span></div>
-   <div class="pill"><span>💚 3. Score points</span></div>`}),
+   <div class="pill"><span>✎ 1. Draw the word</span></div>
+   <div class="pill"><span>💬 2. Guess fast</span></div>
+   <div class="pill"><span>★ 3. Score points</span></div>`}),
  record:()=>glass({title:'Your Record',cls:'purple',close:'closeRecord',body:`
    <div class="pill" style="background:linear-gradient(180deg,#b06bff,#8b3dff);color:#fff;border:0"><span>⭐ Games played</span><b>${esc($('recGames')?.textContent||0)}</b></div>
    <div class="pill" style="background:linear-gradient(180deg,#b06bff,#8b3dff);color:#fff;border:0"><span>⭐ Games won</span><b>${esc($('recWins')?.textContent||0)}</b></div>
@@ -8901,28 +9134,29 @@ const SCREENS={
       <div class="send-row"><input type="text" id="f-msg" placeholder="Type a message…" maxlength="60">
       <button class="send-btn" data-act="send" aria-label="Send">➤</button></div></div>
     </div>
-    <div class="settings"><h2>Room Settings</h2>
+    <div class="settings"><h2>Room Settings</h2><div class="rows">
      ${SETTINGS.map(([label,id,color])=>`<div class="set-row"><span class="set-label">${label}</span>
-      <button class="splash ${color} set-val" data-set="${id}">${esc(settingVal(id))} ▾</button></div>`).join('')}
-     <button class="splash pink big" data-act="start" style="margin-top:.4rem">START GAME</button>
+      <button class="splash ${color} set-val" aria-label="${label}" aria-haspopup="true" aria-expanded="false" data-set="${id}">${esc(settingVal(id))}</button></div>`).join('')}
+    </div></div><footer>
+     <button class="splash pink big" data-act="start">START GAME</button>
      <div class="center muted" id="f-lobbystatus">${esc($('lobbyStatus')?.textContent||'')}</div>
-    </div>
+    </footer>
    </div></div></section></div>`,
  choose:()=>{
   const words=(state?.choices||[]).slice(0,3),colors=['teal','pink','green'];
   return glass({title:'Choose a word!',tube:false,back:'back',body:`
    <div class="pill center" style="justify-content:center">⏰ Time: <b id="f-timer">${state?.timeLeft??''}</b></div>
-   ${words.map((w,i)=>`<button class="splash ${colors[i]} big" data-word="${esc(w)}">${esc(w)}</button>`).join('')||'<div class="center muted">Waiting for drawer…</div>'}
+   ${words.map((w,i)=>`<button class="splash ${colors[i]} big" data-word="${esc(w)}">${wordIllustration(w)}${esc(w)}</button>`).join('')||'<div class="center muted">Waiting for drawer…</div>'}
    `});
  },
  drawing:()=>drawingHTML(true),
  guessing:()=>drawingHTML(false),
  summary:()=>{
-  const tp=state?.turnPoints||{},rows=[...(state?.players||[])].map(p=>({n:p.name,pts:Math.round(tp[p.id]||0)})).sort((a,b)=>b.pts-a.pts);
+  const tp=state?.turnPoints||{},rows=[...(state?.players||[])].map(p=>({av:avatarOf(p),n:p.name,pts:Math.round(tp[p.id]||0)})).sort((a,b)=>b.pts-a.pts);
   const any=rows.some(r=>r.pts>0);
   return glass({title:any?'Round Complete!':'No one guessed!',tube:false,body:`
    <div class="pill center" style="justify-content:center">The word was <b>${esc(state?.lastWord||'')}</b></div>
-   <div class="row-list">${rows.map(r=>`<div class="pill"><span>${esc(r.n)}</span><b style="color:var(--pink-d)">+${r.pts} pts</b></div>`).join('')}</div>
+   <div class="row-list">${rows.map(r=>`<div class="pill"><img class="mini" src="${esc(r.av)}" alt=""><span>${esc(r.n)}</span><b style="color:var(--pink-d)">+${r.pts} pts</b></div>`).join('')}</div>
    `});
  },
  winner:()=>{
@@ -8946,14 +9180,14 @@ const SCREENS={
   return glass({title:'Invite Friends',cls:'pink',tube:false,close:'closeInvite',body:`
    <div class="center muted">Share this code with friends to join the room!</div>
    <div class="code-box">Room Code<b>${esc(code)}</b></div>
-   <div class="pill link-pill">${esc(link)}</div>
+   <div class="pill link-pill" tabindex="0">${esc(link)}</div>
    <div class="btn-row" style="margin:0"><button class="splash teal" data-act="copyLink">Copy Link</button>
    <button class="splash pink" data-act="copyCode">Copy Code</button></div>`});
  },
  profile:()=>glass({title:esc($('profileName')?.textContent||'Player'),cls:'pink',tube:false,close:'closeProfile',body:`
    <img class="avatar-big" src="${esc($('profileAvatar')?.querySelector('img')?.src||'assets/avatar-0.webp')}" alt="">
    <div class="pill center" style="justify-content:center">${esc($('profileMeta')?.textContent||'')}</div>
-   <div class="btn-row" style="margin:0"><button class="splash pink" data-act="kick">Kick</button>
+   <div class="btn-row" style="margin:0"><button class="splash pink" data-act="kick" ${$('profileKick').style.display==="none"?"hidden":""}>${esc($('profileKick').textContent||"Kick")}</button>
    <button class="splash teal" data-act="closeProfile">✕ Close</button></div>`}),
  oops:()=>glass({title:'Oops!',tube:false,body:`
    <div class="pill center" style="justify-content:center">⚠ Something went wrong</div>
@@ -9027,20 +9261,27 @@ let lastScreen='',lastSig='';
 function sigOf(screen){
  let s=screen+'|'+(state?.phase||'')+'|'+(state?.players||[]).map(p=>p.id+p.score).join(',')+'|'+(state?.choices||[]).join(',')+'|'+(roomCode||'');
  if(screen==='options'||screen==='identity')s+='|'+myName;
+ if(screen==='drawing'||screen==='guessing')s+='|'+state?.turnSeq+'|'+(screen==='drawing'?state?.word:state?.hintDisplay?.length);
  return s;
 }
 function render(force=false){
  const screen=currentScreen(),sig=sigOf(screen);
  const ae=D.activeElement,typing=ae&&stage.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName);
  if(!force&&screen===lastScreen&&(sig===lastSig||typing)){
-  const t=$('f-timer');if(t&&state)t.textContent=state.timeLeft??'';
+  if(screen==='lobby')refreshLobby();const t=$('f-timer');if(t&&state)t.textContent=state.timeLeft??'';
   const c=$('f-chat');if(c){const h=chatHTML();if(c.innerHTML!==h){c.innerHTML=h;c.scrollTop=c.scrollHeight}}
   return;
  }
  lastScreen=screen;lastSig=sig;
  stage.dataset.kind=screen==='home'?(innerWidth>innerHeight?'home-pc':'home-phone'):screen;
- stage.innerHTML=SCREENS[screen]();
- const bw=$('f-board'),board=$('board');
+ dismissMenu();
+const locked=['play','friend','home'].includes(screen);
+if(stage.contains(originalBoard))parking.append(originalBoard);
+stage.replaceChildren();
+style.disabled=!locked;paint.disabled=locked;
+stage.innerHTML=SCREENS[screen]();
+if(!locked) setupPaint(screen);
+ const bw=$('f-board'),board=originalBoard;
  if(bw&&board){bw.append(board);try{redrawAll()}catch(e){}}
  const c=$('f-chat');if(c)c.scrollTop=c.scrollHeight;
  bind(screen);
@@ -9052,7 +9293,7 @@ function syncInput(id,target,ev='input'){
 function bind(screen){
  stage.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
  stage.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{
-  try{chooseWord(me,b.dataset.word)}catch(e){try{sendAction({type:'choose',word:b.dataset.word})}catch(_){}}
+  window.PW_GAME.choose(b.dataset.word)
  });
  stage.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{
   stage.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('sel',x===b));
@@ -9066,17 +9307,7 @@ function bind(screen){
   stage.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('sel',x===b));
   D.querySelector(`.tool-btn[data-tool="${b.dataset.tool}"]`)?.click();
  });
- stage.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{
-  stage.querySelector('.set-menu')?.remove();
-  const [,id,,opts]=SETTINGS.find(s=>s[1]===b.dataset.set);
-  const menu=D.createElement('div');menu.className='set-menu';
-  menu.innerHTML=opts.map(o=>`<button class="${o===settingVal(id)?'sel':''}" data-v="${o}">${o}${o===settingVal(id)?' ✓':''}</button>`).join('');
-  b.parentElement.append(menu);
-  menu.querySelectorAll('button').forEach(o=>o.onclick=()=>{
-   const sel=$(id);if(sel){sel.value=o.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}))}
-   menu.remove();render(true);
-  });
- });
+ stage.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>showMenu(b));
  const msg=$('f-msg');
  if(msg)msg.addEventListener('keydown',e=>{if(e.key==='Enter')act('send')});
  const join=$('f-join');
@@ -9092,8 +9323,8 @@ function act(a){
  const A={
   play:()=>click('playBtn'),quick:()=>click('quickMatchBtn'),friend:()=>click('playWithFriendBtn'),
   create:()=>click('createInviteBtn'),join:()=>click('joinFriendBtn'),
-  closePlay:()=>click('playPanelClose'),backPlay:()=>{click('playBackArrow');render(true)},
-  backFriend:()=>{click('playWithFriendBtn');render(true)},
+  closePlay:()=>click('playPanelClose'),backPlay:()=>click('playBackArrow'),
+  backFriend:()=>click('playBackArrow'),
   doJoin:()=>{const v=$('f-join')?.value||'';const t=$('joinCodeInput');if(t)t.value=v;click('joinRoomBtn')},
   howto:()=>click('howtoBtn'),closeHowto:()=>click('howtoClose'),
   record:()=>click('homeRecordBtn'),closeRecord:()=>click('recordClose'),
