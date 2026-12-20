@@ -38,7 +38,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261220-1230';
+window.BUILD_VERSION='20261220-1231';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -186,10 +186,10 @@ window.BUILD_VERSION='20261220-1230';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261220-1230" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261220-1230" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261220-1230">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261220-1230) format("truetype");font-display:swap}
+<script async src="vendor/peerjs.min.js?v=20261220-1231" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261220-1231" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261220-1231">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261220-1231) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -247,7 +247,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
 #pw-app.qa ~ #toast{top:75px}
 #voiceAudios{display:none}
-:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261220-1230) center/cover no-repeat}
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261220-1231) center/cover no-repeat}
 .pw-art-button img{object-fit:contain}
 :is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] .pw-board :is(#board,[data-frozen-board]){max-width:100%;height:auto}
 .pw-value{padding:0 6px;color:white;font-weight:700}
@@ -323,7 +323,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 :is(#pw-stage,#pw-transition-frame) [data-area="hint"],:is(#pw-stage,#pw-transition-frame) [data-area="timer"]{white-space:nowrap;overflow:hidden}
 
 /* BUILD943 runtime stylesheet stamp and final layout safeguards. */
-:root{--pw-css-build:20261220-1230}
+:root{--pw-css-build:20261220-1231}
 #pw-build{position:fixed;z-index:90;right:max(5px,env(safe-area-inset-right));top:max(3px,env(safe-area-inset-top));color:#3d3150;background:#fff1d9;border-radius:7px;padding:2px 5px;font:600 10px/1.3 system-ui,sans-serif;pointer-events:none}
 :is(#pw-stage,#pw-transition-frame) .pw-timer-skin{background:none!important;object-fit:contain!important}
 :is(#pw-stage,#pw-transition-frame) .pw-number[data-area="timer"],:is(#pw-stage,#pw-transition-frame) .pw-number[data-area="hint"]{background:transparent!important;border:0!important}
@@ -1304,7 +1304,7 @@ window.PW_BOOT_ART=Object.create(null);for(const p in k)window.PW_BOOT_ART[p]=d[
 })();
 </script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261220-1230';
+window.PW_MANIFEST_BUILD='20261220-1231';
 window.PW_ART={"home-phone":{"w":416,"h":900,"buttons":{"play":[108,345,221,229],"howto":[6,708,133,110],"record":[145,705,124,124],"options":[276,727,140,88]},"areas":{}},"home-pc":{"w":900,"h":506,"buttons":{"play":[326,125,272,188],"howto":[150,370,193,91],"record":[370,369,165,109],"options":[565,377,195,85]},"areas":{}},"play":{"w":450,"h":600,"buttons":{"close":[313,86,65,69],"quick":[108,346,235,104],"friend":[107,450,231,97]},"areas":{}},"friend":{"w":450,"h":600,"buttons":{"close":[312,86,66,69],"create":[86,348,251,101],"join":[94,449,247,97]},"areas":{"back":[82,113,40,40]}},"join":{"w":506,"h":900,"buttons":{"back":[67,177,66,70],"close":[371,146,86,85],"join":[111,599,305,139]},"areas":{"input":[100,498,303,65]}},"howto":{"w":206,"h":420,"buttons":{"close":[143,82,42,40]},"areas":{}},"record":{"w":540,"h":980,"buttons":{"close":[403,133,101,101]},"areas":{"games":[395,415,62,55],"wins":[395,498,62,55],"likes":[395,580,62,55],"dislikes":[395,662,62,55]}},"options":{"w":540,"h":897,"buttons":{"close":[386,94,78,89],"random":[115,403,148,76],"photo":[263,403,148,76]},"areas":{"avatar":[207,247,126,126],"name":[99,376,342,26],"music":[255,493,176,42],"sound":[255,553,176,42],"mute":[283,613,120,40],"voice":[283,672,120,40]}},"lobby-phone":{"w":504,"h":1120,"buttons":{"back":[45,54,51,56],"mic":[353,54,57,56],"deafen":[410,54,52,56],"invite":[268,911,178,68],"start":[27,977,446,115],"send":[408,847,39,47],"setting0":[286,278,148,56],"setting1":[286,339,148,53],"setting2":[286,433,148,54],"setting3":[286,489,148,57],"setting4":[286,593,148,55]},"areas":{"players":[58,746,178,207],"chat":[270,745,176,96],"input":[273,853,133,38]}},"lobby-pc":{"w":1920,"h":945,"buttons":{"back":[763,52,51,52],"mic":[1063,52,47,51],"deafen":[1110,52,47,51],"setting0":[992,249,139,54],"setting1":[993,299,137,51],"setting2":[993,350,137,50],"setting3":[992,400,139,53],"setting4":[992,453,139,53],"send":[1107,691,34,40],"invite":[977,745,162,67],"start":[748,805,417,111]},"areas":{"players":[777,592,168,193],"chat":[972,590,174,93],"input":[977,691,128,39]}},"choose":{"w":498,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"refresh":[120,282,260,73],"word0":[65,357,381,136],"word1":[65,503,381,136],"word2":[65,648,381,133]},"areas":{"waiting":[83,350,332,395]}},"drawing":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"brush":[64,599,73,57],"fill":[139,599,72,57],"eraser":[215,599,72,57],"undo":[292,599,76,57],"clear":[373,599,72,57],"send":[403,795,40,43],"color0":[68,519,35,35],"color1":[105,519,35,35],"color2":[142,519,35,35],"color3":[180,519,35,35],"color4":[217,519,35,35],"color5":[254,519,35,35],"color6":[291,519,35,35],"color7":[328,519,35,35],"color8":[365,519,35,35],"color9":[402,519,35,35]},"areas":{"board":[74,220,358,267],"timer":[115,123,109,42],"hint":[270,120,163,48],"brushsize":[89,565,331,27],"players":[65,727,175,126],"chat":[267,726,175,67],"input":[269,799,132,37],"rate":[270,567,177,29],"timerSkin":[59,116,191,58],"hintSkin":[256,116,193,58]}},"winner":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"again":[31,773,222,96],"home":[254,773,214,96]},"areas":{"top1":[191,327,125,183],"top2":[55,529,144,190],"top3":[308,528,143,188],"rest":[83,733,340,36]}},"invite":{"w":709,"h":1280,"buttons":{"close":[552,244,74,74],"copylink":[107,854,236,128],"copycode":[365,854,243,128]},"areas":{"code":[173,566,365,108],"link":[172,742,409,63]}},"profile":{"w":709,"h":1280,"buttons":{"close":[551,139,84,83],"kick":[50,1016,302,138],"close2":[353,1016,293,138]},"areas":{"avatar":[238,216,237,237],"name":[152,470,407,83],"games":[169,674,104,64],"wins":[431,674,104,64],"likes":[169,866,104,64],"dislikes":[431,866,104,64]}},"identity":{"w":540,"h":980,"buttons":{"close":[370,118,78,89],"random":[115,438,148,76],"photo":[263,438,148,76],"save":[115,521,148,67]},"areas":{"avatar":[207,273,126,126],"name":[100,405,340,42],"status":[100,605,340,74],"title":[90,171,360,66]}},"drawing-pc":{"w":900,"h":506,"buttons":{"back":[32,33,56,57],"mic":[511,33,51,57],"deafen":[562,33,53,57],"like":[270,352,178,69],"dislike":[451,352,182,69],"invite":[307,421,288,84],"send":[829,368,37,36]},"areas":{"board":[307,124,276,207],"timer":[643,40,75,29],"hint":[736,38,119,33],"players":[36,202,218,204],"chat":[651,201,217,164],"input":[658,368,171,36],"pcTools":[278,353,348,68],"brushsize":[291,377,322,13],"timerSkin":[619,38,106,34],"hintSkin":[727,34,137,42]}},"choose-pc":{"w":900,"h":506,"buttons":{"back":[122,41,54,53],"mic":[680,41,51,53],"deafen":[731,41,53,53],"refresh":[343,267,214,60],"word0":[105,350,222,79],"word1":[339,350,222,79],"word2":[573,350,222,78]},"areas":{"waiting":[152,269,596,165]}}};
 
 /* D01: desktop centre reflow, based on the existing 1920x945 lobby artwork. */
@@ -1443,7 +1443,7 @@ window.PW_ART.drawing.areas.board=[75,220,356,267];
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261220-1230';
+window.PW_ENGINE_BUILD='20261220-1231';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -8307,1123 +8307,538 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
 
 </script>
 <script id="pw-bundled-ui">
-/* Paint World UI, BUILD943. Only actual reference slices or native controls
-   are visible. The BUILD938 engine DOM is inert, kept for API compatibility. */
+/* BUILD1231 FRESH UI — pura purana UI hata ke modern CSS se dobara.
+   Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
+   Modern CSS: custom properties, Grid, Flexbox, clamp(), container
+   queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
+window.PW_UI_BUILD='20261220-1231';
 (()=>{'use strict';
-window.PW_UI_BUILD='20261220-1230';
-if(!window.pw943Ready())return;
-const D=document,A='assets/pw941/',B='assets/pw943/',C='assets/pw945/',E='assets/pw946/',F='assets/pw947/',G='assets/pw948/',H='assets/pw949/',J='assets/pw951/',K='assets/pw953/',L='assets/pw955/',M='assets/pw956/',N='assets/pw957/',P='assets/pw958/',Q='assets/pw959/',art=window.PW_ART,el=id=>D.getElementById(id);
-const freshAssets=new Set([
- 'home-pc-play','home-pc-howto','home-pc-record','home-pc-options',
- 'play-close','play-quick','play-friend','friend-close','friend-create','friend-join',
- 'join-back','join-close','join-join','howto-close','lobby-pc-start','lobby-pc-invite',
- 'lobby-phone-start','lobby-phone-invite','lobby-phone-setting0','lobby-phone-setting1','drawing-pc-invite',
- 'winner-again','winner-home','drawing-pc-like','drawing-pc-dislike',
- 'invite-close','profile-close','record-close','options-close','identity-close'
-]);
-const seamAssets=new Set(['home-pc','home-phone','winner'].flatMap(k=>(k==='winner'?['back','mic','deafen','again','home']:['play','howto','record','options']).map(b=>k+'-'+b)).concat(['play-close','play-quick','play-friend','friend-close','friend-create','friend-join','invite-close']));
-const revisedAssets=new Set(["friend-close", "friend-create", "friend-join", "home-pc-howto", "home-pc-options", "home-pc-play", "home-pc-record", "howto-close", "options-close", "options-photo", "options-random", "play-close", "play-friend", "play-quick", "record-close"]);
-const originalAssetNames=new Set(["options-photo.png", "options-random.png", "join-foreground.png", "home-phone-foreground.png", "home-phone-scene.png", "friend-back.png", "play-close.png", "friend-close.png", "join-close.png", "home-tablet-play.png", "options-close.png", "home-tablet-scene.png", "record-close.png", "howto-foreground.png", "join-back.png", "friend-join.png", "friend-create.png", "home-tablet-record.png", "friend-foreground.png", "record-foreground.png", "home-phone-record.png", "options-foreground.png", "home-phone-howto.png", "play-friend.png", "home-tablet-foreground.png", "play-foreground.png", "join-join.png", "home-phone-options.png", "home-tablet-howto.png", "play-quick.png", "howto-close.png", "home-phone-play.png", "home-tablet-options.png"]);
-const asset=(name)=>['options-close.png','options-random.png','options-photo.png'].includes(name)?'assets/pw1201/'+name:['friend-create.png','friend-join.png','friend-back.png'].includes(name)?'assets/pw1195/'+name:originalAssetNames.has(name)?'assets/pw964/'+name:(name==='choose-plate.png'?M:name==='drawing-pc-invite.png'?L:revisedAssets.has(name.replace(/\.png$/,''))?F:seamAssets.has(name.replace(/\.png$/,''))?E:freshAssets.has(name.replace(/\.png$/,''))?C:
- (name.startsWith('choose-pc-')||name==='drawing-pc-plate.png'||name==='drawing-timer-skin.png'||name==='drawing-hint-skin.png')?B:A)+name;
-const repairedPopupPlates=new Set(['play','friend','howto','record','options']);
-const foregrounds=new Set(['home-pc','home-phone','play','friend','join','howto','record','options','profile','invite','winner','winner-pc','drawing-pc','choose-pc','connecting']);
-const qa=!!window.__dgTestMode;
-const app=D.createElement('div');app.id='pw-app';if(qa)app.classList.add('qa');
-const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261220-1230';if(qa){const v=D.createElement('span');v.textContent='BUILD'+String(window.BUILD_VERSION||'').slice(-4) /* BUILD1216 QA label dynamic */;nav.append(v)}
-const views=['home','play','friend','join','howto','record','options','identity','lobby','solo','choose','drawing','guessing','winner','invite','profile'];
-for(const v of views){const b=D.createElement('button');b.type='button';b.textContent=v==='solo'?'Solo lobby':v[0].toUpperCase()+v.slice(1);if(v===window.__dgTestMode)b.setAttribute('aria-current','page');b.onclick=()=>{const u=new URL(location.href);u.search='';u.searchParams.set('test',v);location.href=u};nav.append(b)}
-app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const backdrop=D.createElement('canvas');backdrop.id='pw-backdrop';backdrop.setAttribute('aria-hidden','true');frame.append(backdrop);const scene=D.createElement('div');scene.id='pw-scene';frame.append(scene);const stage=D.createElement('main');stage.id='pw-stage';stage.dataset.ready='false';scene.append(stage);D.body.append(app);const stamp=D.createElement('span');stamp.id='pw-build';const buildNumber=String(window.BUILD_VERSION).split('-').pop();stamp.textContent='BUILD'+buildNumber;stamp.setAttribute('aria-label','Loaded build '+buildNumber);D.body.append(stamp);
-let current='',sig={},nodes={},model=null,kind='',lastRoom='',lastPhase='',updateQueued=false;
-let transitionFrame=null,transitionBackdrop=null,transitionFit=null;
-let backdropKey='',backdropJob=0,backdropPending=Promise.resolve(false),paintGeneration=0,paintStarted=false;const backgrounds={};
-// BUILD970: a successfully loaded image is valid even if WebKit's optional
-// decode() rejects. Cache failures are not permanent, and a retry uses a
-// fresh URL. The very same successful URL is installed on the real controls.
-// D26: startup art is in the same document. No separate CDN/cache request
-// is necessary for the real Home plate or its four actual artwork buttons.
-const bootArt=window.PW_BOOT_ART||{},embeddedPaths=new Map();
-for(const p of Object.keys(bootArt))if(!embeddedPaths.has(bootArt[p]))embeddedPaths.set(bootArt[p],p);
-const assetsRoot=new URL('assets/',D.baseURI).pathname;
-function networkVersioned(u){
- if(typeof u!=='string'||u.startsWith('data:')||u.startsWith('blob:'))return u;
- const x=new URL(u,D.baseURI);
- if(x.origin===location.origin&&x.pathname.startsWith(assetsRoot)){
-  x.searchParams.set('v',window.BUILD_VERSION);x.searchParams.set('rev',window.PW_BOOT_REVISION||'D25-D26-r2');return x.href;
- }
- return u;
+const D=document,$=id=>D.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const click=id=>{const e=$(id);if(e)e.click()};
+const vis=id=>{const e=$(id);return !!e&&!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none'};
+
+const style=D.createElement('style');style.id='fresh-ui-css';
+style.textContent=`
+:root{
+ --teal:#12b5c9;--teal-d:#0a8fa3;--teal-dd:#08707f;--pink:#f43f7f;--pink-d:#d81b60;
+ --green:#37b24d;--purple:#8b3dff;--orange:#f76707;--cream:#fff6e3;--cream2:#ffedcb;
+ --ink:#173a4d;--radius:clamp(22px,6vw,34px);
+ --shadow:0 .6rem 1.6rem rgb(4 60 80/.35),inset 0 2px 0 #fff;
+ --font:FredokaPW,system-ui,sans-serif;
 }
-function versioned(u){
- if(typeof u!=='string'||u.startsWith('data:')||u.startsWith('blob:'))return u;
- const x=new URL(u,D.baseURI);
- if(x.origin===location.origin&&x.pathname.startsWith(assetsRoot)){
-  const p='assets/'+x.pathname.slice(assetsRoot.length);
-  if(bootArt[p])return bootArt[p];
- }
- return networkVersioned(u);
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font);color:var(--ink)}
+#pw-engine{display:none!important}
+#pw-app{position:fixed;inset:0;display:grid;place-items:center;
+ background:url(assets/bg-islands-tall.webp) center/cover no-repeat #8fd3f4}
+@media(min-aspect-ratio:1/1){#pw-app{background-image:url(assets/bg-islands-wide.webp)}}
+#pw-stage{position:relative;top:auto;left:auto;transform:none;background:transparent;overflow:visible;visibility:visible!important;opacity:1!important;display:grid;place-items:center;width:100%;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{position:relative;display:grid;place-items:center;max-height:100%}
+.glass{container-type:inline-size;height:auto;min-height:min(80dvh,46rem);position:relative;display:grid;grid-template-rows:auto 1fr;
+ width:min(96vw,27.5rem);max-height:97dvh;overflow:hidden;
+ background:linear-gradient(180deg,var(--cream) 0%,var(--cream2) 100%);
+ border:.28rem solid var(--teal-d);border-radius:var(--radius);box-shadow:var(--shadow)}
+.glass.pink{border-color:var(--pink-d)} .glass.purple{border-color:#6d28c9}
+.glass-head{position:relative;display:grid;justify-items:center;gap:.2rem;text-align:center;
+ padding:clamp(.7rem,3cqw,1.1rem) 3.4rem clamp(1.6rem,7cqw,2.4rem);
+ background:linear-gradient(180deg,#2fd3e6,var(--teal) 70%,var(--teal-d));color:#fff}
+.glass.pink .tube{filter:hue-rotate(115deg) saturate(1.4) drop-shadow(0 .3rem .3rem rgb(0 0 0/.25))}.glass.purple .tube{filter:hue-rotate(55deg) saturate(1.3) drop-shadow(0 .3rem .3rem rgb(0 0 0/.25))}.glass.pink .glass-head{background:linear-gradient(180deg,#ff7aa8,var(--pink) 70%,var(--pink-d))}
+.glass.purple .glass-head{background:linear-gradient(180deg,#b06bff,var(--purple) 70%,#6d28c9)}
+.glass-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:clamp(2rem,9cqw,3rem);
+ background:inherit;clip-path:polygon(0 0,100% 0,100% 18%,96% 18%,95% 72%,92% 100%,89% 72%,88% 30%,80% 30%,79% 88%,76% 100%,73% 88%,72% 22%,62% 22%,61% 64%,58% 92%,55% 64%,54% 34%,45% 34%,44% 96%,41% 100%,38% 96%,37% 26%,28% 26%,27% 70%,24% 96%,21% 70%,20% 20%,12% 20%,11% 82%,8% 100%,5% 82%,4% 30%,0 30%)}
+.glass-head .tube{width:clamp(5rem,24cqw,7rem);margin-bottom:-.4rem;filter:drop-shadow(0 .3rem .3rem rgb(0 0 0/.25))}
+.glass-title{margin:0;font-size:clamp(1.9rem,11cqw,3rem);line-height:1.02;font-weight:700;letter-spacing:.01em;
+ text-shadow:0 .14rem 0 rgb(0 60 80/.35),0 .3rem .6rem rgb(0 0 0/.25)}
+.glass-body{position:relative;display:flex;flex-direction:column;gap:clamp(.55rem,2.6cqw,.95rem);
+ padding:clamp(.7rem,3.4cqw,1.15rem);padding-bottom:clamp(4.8rem,21cqw,6.4rem);overflow-y:auto;scrollbar-width:none;justify-content:space-evenly}
+.glass-body::-webkit-scrollbar{display:none}
+.mascot{position:absolute;bottom:-.6rem;width:clamp(4.4rem,21vw,6.2rem);z-index:6;pointer-events:none;z-index:3;
+ filter:drop-shadow(0 .35rem .35rem rgb(0 60 80/.3))}
+.mascot.l{left:-.4rem}.mascot.r{right:-.4rem}
+.icon-btn{position:absolute;top:.65rem;z-index:5;width:2.7rem;aspect-ratio:1;border:.18rem solid #fff;border-radius:50%;
+ display:grid;place-items:center;font-size:1.25rem;font-weight:700;color:#fff;cursor:pointer;
+ background:radial-gradient(circle at 35% 30%,#ff8fab,var(--pink) 65%,var(--pink-d));box-shadow:0 .3rem .6rem rgb(0 0 0/.3)}
+.icon-btn.close{right:.65rem}.icon-btn.back{left:.65rem;background:radial-gradient(circle at 35% 30%,#7fe7f2,var(--teal) 65%,var(--teal-d))}
+.splash{border:0;cursor:pointer;color:#fff;font-family:var(--font);font-weight:700;text-align:center;
+ padding:.85em 1.2em;font-size:clamp(1.15rem,6cqw,1.6rem);line-height:1.05;
+ border-radius:2.4rem 1.7rem 2.6rem 1.9rem/1.9rem 2.5rem 1.8rem 2.6rem;
+ text-shadow:0 .1rem 0 rgb(0 0 0/.25);box-shadow:0 .45rem .9rem rgb(0 60 80/.35),inset 0 .18rem .3rem rgb(255 255 255/.55),inset 0 -.35rem .5rem rgb(0 0 0/.18);
+ transition:transform .12s ease}
+.splash:active{transform:scale(.96)}
+.splash.pink{background:linear-gradient(180deg,#ff7aa8,var(--pink) 60%,var(--pink-d))}
+.splash.teal{background:linear-gradient(180deg,#2fd3e6,var(--teal) 60%,var(--teal-d))}
+.splash.green{background:linear-gradient(180deg,#69db7c,var(--green) 60%,#1e7a34)}
+.splash.purple{background:linear-gradient(180deg,#b06bff,var(--purple) 60%,#6d28c9)}
+.splash.orange{background:linear-gradient(180deg,#ffa94d,var(--orange) 60%,#c24e02)}
+.splash.big{font-size:clamp(1.5rem,8.5cqw,2.2rem);padding:.8em 1em}
+.pill{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border-radius:999px;
+ padding:.65em 1em;background:#fffdf4;border:.14rem solid #f0d9a8;font-weight:600;
+ font-size:clamp(1rem,5cqw,1.25rem);box-shadow:inset 0 2px 0 #fff,0 .25rem .5rem rgb(120 80 0/.12)}
+input[type=text],input:not([type]){font-family:var(--font);font-size:clamp(1.05rem,5.4cqw,1.35rem);font-weight:600;
+ color:var(--ink);background:#fffdf4;border:.16rem solid #f0d9a8;border-radius:999px;padding:.7em 1em;width:100%;outline:none}
+input:focus{border-color:var(--teal)}
+/* Home + locked Play: original artwork, aspect-ratio stage */
+.art-stage{position:relative;height:min(100dvh,58rem);aspect-ratio:416/900;max-width:100vw}
+.art-stage img.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.art-stage .hot{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:2rem}
+.art-stage .hot:active{background:rgb(255 255 255/.18)}
+@media(min-aspect-ratio:1/1){.art-stage{aspect-ratio:900/506;width:min(100vw,calc(100dvh*900/506));height:auto}}
+.play-stage{position:relative;height:min(97dvh,58rem);aspect-ratio:540/980;max-width:96vw}
+.play-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .8rem 1.4rem rgb(4 60 80/.4))}
+.play-stage .hot{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:2rem}
+/* Lobby / game */
+.game-glass{width:min(98vw,72rem);height:min(98dvh,58rem);min-height:0}
+.game-head{display:flex;align-items:center;gap:.6rem;padding:.55rem .8rem 1.5rem;color:#fff;
+ background:linear-gradient(180deg,#2fd3e6,var(--teal) 70%,var(--teal-d));position:relative}
+.game-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1.3rem;background:inherit;
+ clip-path:polygon(0 0,100% 0,100% 25%,94% 25%,93% 90%,90% 100%,87% 90%,86% 35%,76% 35%,75% 80%,72% 100%,69% 80%,68% 28%,57% 28%,56% 95%,53% 100%,50% 95%,49% 38%,39% 38%,38% 75%,35% 100%,32% 75%,31% 26%,21% 26%,20% 88%,17% 100%,14% 88%,13% 34%,5% 34%,4% 80%,1% 100%,0 80%)}
+.game-head h1{margin:0;font-size:clamp(1.2rem,5.5cqw,1.7rem);text-shadow:0 .12rem 0 rgb(0 60 80/.35)}
+.head-btn{width:2.5rem;aspect-ratio:1;border:.16rem solid #fff;border-radius:50%;display:grid;place-items:center;
+ color:#fff;font-size:1.1rem;cursor:pointer;background:radial-gradient(circle at 35% 30%,#7fe7f2,var(--teal) 65%,var(--teal-d));flex:none}
+.head-btn.off{opacity:.65;filter:grayscale(.4)}
+.spacer{flex:1}
+.lobby-grid{display:grid;gap:.7rem;grid-template-columns:1fr;grid-template-areas:'settings' 'duo';flex:1;min-height:0}.lobby-grid .settings{grid-area:settings}.lobby-grid .duo{grid-area:duo}
+.settings{display:flex;flex-direction:column;gap:.5rem}
+.settings h2{margin:0;text-align:center;color:#fff;font-size:clamp(1.35rem,7cqw,1.9rem);
+ background:linear-gradient(180deg,#2fd3e6,var(--teal-d));padding:.35em .8em;
+ border-radius:58% 42% 55% 45%/80% 75% 70% 72%;text-shadow:0 .12rem 0 rgb(0 60 80/.4);
+ box-shadow:0 .4rem .8rem rgb(0 60 80/.3),inset 0 .15rem .25rem rgb(255 255 255/.5)}
+.set-row{display:grid;grid-template-columns:1fr 1.05fr;gap:.55rem;align-items:stretch;position:relative}
+.set-label{display:flex;align-items:center;padding:.5em .9em;border-radius:999px;background:#fffdf4;
+ border:.14rem solid #f0d9a8;font-weight:700;font-size:clamp(1rem,5cqw,1.25rem)}
+.set-val{font-size:clamp(1.05rem,5.4cqw,1.35rem);padding:.45em .8em}
+.set-menu{position:absolute;right:0;top:calc(100% + .3rem);z-index:20;min-width:8.5rem;display:flex;flex-direction:column;
+ background:#fffdf4;border:.18rem solid var(--teal-d);border-radius:1.1rem;overflow:hidden;box-shadow:0 .8rem 1.6rem rgb(0 60 80/.35)}
+.set-menu button{border:0;background:transparent;padding:.55em 1em;font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer;text-align:center}
+.set-menu button.sel{background:var(--pink);color:#fff}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;min-height:0}
+.card{display:flex;flex-direction:column;gap:.45rem;background:rgb(255 253 244/.75);
+ border:.14rem solid #f0d9a8;border-radius:1.2rem;padding:.6rem;min-height:0}
+.card h3{margin:0;text-align:center;font-size:clamp(1rem,5cqw,1.25rem)}
+.card h3.teal{color:var(--teal-dd)}.card h3.pink{color:var(--pink-d)}
+.players{display:flex;flex-direction:column;gap:.4rem;overflow-y:auto;scrollbar-width:none;flex:1}
+.player{display:flex;align-items:center;gap:.4rem;font-size:.94rem;background:#fff;border:.12rem solid #f3e2b8;border-radius:.9rem;padding:.3rem .55rem;font-weight:700}
+.player img{width:1.85rem;aspect-ratio:1;border-radius:50%;object-fit:cover;border:.14rem solid var(--teal)}
+.player .pts{margin-left:auto;color:var(--pink-d)}
+.chat{flex:1;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:.35rem;font-size:.95rem;font-weight:600}
+.chat .msg{background:#e7f7fb;border-radius:.8rem;padding:.35em .6em;align-self:flex-start;max-width:95%}
+.chat .msg.me{background:#ffe3ee;align-self:flex-end}
+.chat .msg.sys{background:transparent;color:#5b7a8a;text-align:center;align-self:center;font-size:.85rem}
+.send-row{display:grid;grid-template-columns:minmax(0,1fr) 3rem;gap:.45rem}.send-row input{min-width:0;padding:.55em .65em;font-size:.88rem}
+.send-btn{border:.16rem solid #fff;border-radius:50%;color:#fff;font-size:1.2rem;cursor:pointer;
+ background:radial-gradient(circle at 35% 30%,#ff8fab,var(--pink) 65%,var(--pink-d));box-shadow:0 .3rem .6rem rgb(0 0 0/.25)}
+/* Drawing */
+.draw-grid{display:grid;gap:.65rem;flex:1;min-height:0;grid-template-columns:1fr;grid-template-areas:'main' 'duo'}.draw-grid .duo{grid-area:duo}.draw-main{grid-area:main;display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.timer-row{display:grid;grid-template-columns:auto 1fr;gap:.6rem;align-items:center}
+.timer-pill{background:linear-gradient(180deg,#ff7aa8,var(--pink-d));color:#fff;font-weight:700;
+ border-radius:999px;padding:.4em 1em;font-size:clamp(1.1rem,5.5cqw,1.45rem);text-align:center;
+ box-shadow:inset 0 .15rem .25rem rgb(255 255 255/.5),0 .35rem .7rem rgb(0 60 80/.3)}
+.hint-pill{background:linear-gradient(180deg,#2fd3e6,var(--teal-d));color:#fff;font-weight:700;letter-spacing:.35em;
+ border-radius:999px;padding:.4em 1em;font-size:clamp(1.1rem,5.5cqw,1.45rem);text-align:center;
+ box-shadow:inset 0 .15rem .25rem rgb(255 255 255/.5),0 .35rem .7rem rgb(0 60 80/.3)}
+.board-wrap{position:relative;background:#fff;border:.22rem solid var(--teal-d);border-radius:1.3rem;overflow:hidden;
+ aspect-ratio:4/3;width:min(100%,max(15rem,calc((100dvh - 24rem)*4/3)));margin-inline:auto;box-shadow:inset 0 0 0 .3rem #eaf9fc}
+.board-wrap canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none}
+.tools{display:flex;flex-direction:column;gap:.5rem}
+.colors{display:flex;justify-content:space-between;gap:.3rem}
+.colors button{flex:1;aspect-ratio:1;max-width:2.4rem;border-radius:50%;border:.16rem solid #fff;cursor:pointer;
+ box-shadow:0 .25rem .5rem rgb(0 0 0/.25)}
+.colors button.sel{outline:.22rem solid var(--ink);outline-offset:1px}
+.tool-row{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.tool-row button{border:0;border-radius:1rem;padding:.55em 0;font-size:1.25rem;cursor:pointer;color:#fff;
+ box-shadow:0 .35rem .7rem rgb(0 60 80/.3),inset 0 .15rem .25rem rgb(255 255 255/.5)}
+.tool-row button.sel{outline:.22rem solid var(--ink)}
+input[type=range]{width:100%;accent-color:var(--pink);height:1.6rem}
+.like-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+/* Winner / summary */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:.6rem;align-items:end;text-align:center}
+.pod{display:flex;flex-direction:column;align-items:center;gap:.3rem;font-weight:700}
+.pod img{width:clamp(3.6rem,18cqw,5.2rem);aspect-ratio:1;border-radius:50%;object-fit:cover;border:.25rem solid #fff;box-shadow:0 .4rem .8rem rgb(0 60 80/.35)}
+.pod .rank{width:2.6rem;aspect-ratio:1;display:grid;place-items:center;color:#fff;font-size:1.4rem;font-weight:700;
+ border-radius:58% 42% 55% 45%/72% 68% 60% 64%;box-shadow:0 .35rem .7rem rgb(0 60 80/.35)}
+.pod .base{width:100%;border-radius:.9rem .9rem .4rem .4rem;color:#fff;padding:.5em .2em;
+ box-shadow:inset 0 .18rem .3rem rgb(255 255 255/.5),0 .4rem .8rem rgb(0 60 80/.3)}
+.pod.first .base{height:6.2rem;background:linear-gradient(180deg,#ffb3c9,var(--pink))}
+.pod.second .base{height:4.6rem;background:linear-gradient(180deg,#7fe7f2,var(--teal-d))}
+.pod.third .base{height:3.8rem;background:linear-gradient(180deg,#8ce99a,var(--green))}
+.row-list{display:flex;flex-direction:column;gap:.55rem}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:auto;padding-inline:clamp(3.2rem,14cqw,4.2rem)}
+.avatar-big{width:clamp(4.8rem,24cqw,6.4rem);aspect-ratio:1;border-radius:50%;object-fit:cover;
+ border:.3rem solid #fff;box-shadow:0 .5rem 1rem rgb(0 60 80/.35);margin-inline:auto}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.stat{border-radius:1.2rem;color:#fff;text-align:center;padding:.8em .4em;font-weight:700;
+ box-shadow:inset 0 .18rem .3rem rgb(255 255 255/.5),0 .4rem .8rem rgb(0 60 80/.3)}
+.stat b{display:block;font-size:1.7rem}
+.slider-row{display:grid;grid-template-columns:4.6rem 1fr;align-items:center;gap:.6rem;font-weight:700;font-size:1.05rem;padding-inline:.4rem}
+.switch{position:relative;width:4.2rem;height:2.1rem;appearance:none;border-radius:999px;cursor:pointer;
+ background:#e9dcc0;border:.14rem solid #f0d9a8;transition:background .15s}
+.switch::after{content:"";position:absolute;top:.16rem;left:.2rem;width:1.55rem;aspect-ratio:1;border-radius:50%;
+ background:#fff;box-shadow:0 .25rem .5rem rgb(0 0 0/.3);transition:left .15s}
+.switch:checked{background:var(--pink)} .switch:checked::after{left:calc(100% - 1.8rem)}
+.swirl{width:clamp(7rem,36cqw,10rem);aspect-ratio:1;border-radius:50%;margin:1rem auto;
+ background:conic-gradient(var(--pink),var(--orange),#ffd43b,var(--green),var(--teal),var(--purple),var(--pink));
+ -webkit-mask:radial-gradient(circle,transparent 34%,#000 36%);mask:radial-gradient(circle,transparent 34%,#000 36%);
+ animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.center{text-align:center}.muted{color:#5b7a8a;font-weight:600}
+.code-box{background:linear-gradient(180deg,#ffd6e7,#ffb3c9);border:.2rem solid var(--pink);border-radius:1.4rem;
+ text-align:center;padding:1rem;font-weight:700}
+.code-box b{display:block;font-size:clamp(2.2rem,13cqw,3.4rem);color:var(--pink-d);letter-spacing:.08em}
+.link-pill{word-break:break-all;font-size:.92rem}
+/* PC: container/media layout — lobby & drawing bade, popup glass bada */
+@media(min-width:56rem){
+ .glass{width:min(92vw,34rem)}
+ .game-glass{width:min(97vw,78rem)}
+ .lobby-grid{grid-template-columns:1fr 1.25fr 1fr;grid-template-areas:'players settings chat';align-items:stretch}.players-card{grid-area:players}.chat-card{grid-area:chat}
+ .lobby-grid .duo{display:contents}
+ .draw-grid{grid-template-columns:15rem 1fr 16rem;grid-template-areas:'players main chat';align-items:start}
+ .draw-grid .duo{display:contents}
+ .board-wrap{width:min(100%,calc((100dvh - 21.5rem)*4/3))}.settings{gap:.85rem}.set-row{flex:1}.player{font-size:1.05rem;padding:.55rem .7rem}.chat{font-size:1.05rem}.card h3{font-size:1.3rem}
 }
-function imageAttempt(url){
- return new Promise(resolve=>{
-  const i=new Image();let done=false;
-  const complete=ok=>{if(done)return;done=true;clearTimeout(timer);i.onload=i.onerror=null;resolve(ok&&i.naturalWidth>0?i:null)};
-  const timer=setTimeout(()=>complete(false),11000);
-  i.onload=()=>complete(true);i.onerror=()=>complete(false);i.src=url;
-  if(i.complete&&i.naturalWidth)complete(true);
- });
+@container (max-width:22rem){
+ .glass-title{font-size:1.7rem}.splash{font-size:1.05rem}.set-label{font-size:.95rem}
 }
-let artNonce=0;
-function loaded(url){
- const source=versioned(url),embedded=embeddedPaths.get(source);
- const key=embedded||new URL(source,D.baseURI).href;
- if(backgrounds[key])return backgrounds[key];
- const job=(async()=>{
-  if(embedded){const i=await imageAttempt(source);if(i)return i;}
-  // The original PNG/WebP is also available for an older decoder.
-  const normal=embedded?networkVersioned(embedded):source;
-  if(normal.startsWith('data:')||normal.startsWith('blob:'))return imageAttempt(normal);
-  for(let attempt=0;attempt<3;attempt++){
-   const u=new URL(normal,D.baseURI);
-   if(attempt)u.searchParams.set('_pwAsset',Date.now()+'-'+(++artNonce));
-   const i=await imageAttempt(u.href);
-   if(i)return i;
-  }
-  return null;
- })();
- backgrounds[key]=job;
- job.then(i=>{if(!i&&backgrounds[key]===job)delete backgrounds[key]});
- return job;
+</style>`;
+D.head.append(style);
+
+const app=D.createElement('div');app.id='pw-app';
+const stage=D.createElement('main');stage.id='pw-stage';app.append(stage);D.body.append(app);
+
+const MASCOTS=`<img class="mascot l" src="assets/ref1231/mascot-green.png" alt=""><img class="mascot r" src="assets/ref1231/mascot-brush.png" alt="">`;
+function glass({title,cls='',tube=true,back='',close='',body}){
+ return `<div class="wrap"><section class="glass ${cls}">
+  ${back?`<button class="icon-btn back" data-act="${back}" aria-label="Back">←</button>`:''}
+  ${close?`<button class="icon-btn close" data-act="${close}" aria-label="Close">✕</button>`:''}
+  <header class="glass-head">${tube?'<img class="tube" src="assets/ref1231/tube-top.png" alt="">':''}<h1 class="glass-title">${title}</h1></header>
+  <div class="glass-body">${body}</div></section>${MASCOTS}</div>`;
 }
-function settleElement(i,url){
- return new Promise(resolve=>{
-  let done=false;
-  const finish=ok=>{if(done)return;done=true;clearTimeout(timer);i.removeEventListener('load',onload);i.removeEventListener('error',onerror);resolve(ok&&i.naturalWidth>0)};
-  const onload=()=>finish(true),onerror=()=>finish(false);
-  const timer=setTimeout(()=>finish(false),11000);
-  i.addEventListener('load',onload);i.addEventListener('error',onerror);
-  if(i.src!==url||!i.naturalWidth)i.src=url;
-  if(i.complete&&i.naturalWidth)finish(true);
- });
+function gameHead(){
+ const mic=$('micBtn'),def=$('deafenBtn');
+ return `<header class="game-head"><button class="head-btn" data-act="back" aria-label="Back">←</button>
+ <h1>Draw &amp; Guess</h1><div class="spacer"></div>
+ <button class="head-btn ${mic&&mic.getAttribute('aria-pressed')==='true'?'':'off'}" data-act="mic" aria-label="Mic">🎤</button>
+ <button class="head-btn ${def&&def.getAttribute('aria-pressed')==='true'?'':'off'}" data-act="deafen" aria-label="Deafen">🎧</button></header>`;
 }
-async function repairElement(i){
- if(i.complete&&i.naturalWidth)return true;
- const original=i.src;
- const art=await loaded(original);
- if(!art)return false;
- if(await settleElement(i,art.src))return true;
- // A previously failed DOM request may still have a cached error entry.
- const fallback=embeddedPaths.get(art.src);
- if(art.src.startsWith('data:')&&!fallback)return false;
- const fresh=new URL(fallback?networkVersioned(fallback):art.src,D.baseURI);fresh.searchParams.set('_pwAsset',Date.now()+'-'+(++artNonce));
- return settleElement(i,fresh.href);
+const avatarOf=p=>p?.avatar?.photo||`assets/avatar-${p?.avatar?.style??0}.webp`;
+function playersHTML(withPts=true){
+ const ps=(typeof state!=='undefined'&&state?.players)||[];
+ return ps.map(p=>`<div class="player"><img src="${esc(avatarOf(p))}" alt=""><span>${p.host?'👑 ':''}${esc(p.name)}${p.id===myId?' (You)':''}</span>${withPts?`<span class="pts">${p.score||0}</span>`:''}</div>`).join('')||'<div class="muted center">Waiting…</div>';
 }
-// A frozen frame is decorative only: no duplicate ids, focus, handlers or input.
-// Outside click dismisses home/auxiliary popups only. No overlay or extra click target.
-const outsideKinds=new Set(['play','friend','join','howto','record','options','invite','profile']);
-let popupFootprint=null;
-function preparePopupFootprint(){
- popupFootprint=null;if(!outsideKinds.has(kind))return;
- const im=stage.querySelector('.pw-plate');if(!im||!im.complete||!im.naturalWidth)return;
- try{
-  const c=D.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
-  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);
-  const a=ctx.getImageData(0,0,c.width,c.height).data,rows=[];
-  for(let y=0;y<c.height;y++){let left=c.width,right=-1;
-   for(let x=0;x<c.width;x++)if(a[(y*c.width+x)*4+3]>24){left=Math.min(left,x);right=x}
-   rows.push([left,right]);}
-  popupFootprint={w:c.width,h:c.height,rows};c.width=0;c.height=0;
- }catch(e){/* same-origin art expected; rectangle fallback is safe */}
+function chatHTML(){
+ const box=$('chatBox');if(!box)return'';
+ return [...box.children].slice(-30).map(n=>{
+  const t=n.textContent.trim();if(!t)return'';
+  const sys=/Room created|joined|left|guessed the word/i.test(t)&&!/:/.test(t.split(' ')[0]);
+  return `<div class="msg ${sys?'sys':''}">${esc(t)}</div>`}).join('');
 }
-function insidePopup(e){
- const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- if(x<0||y<0||x>=r.width||y>=r.height)return false;
- if(!popupFootprint)return true;
- const p=popupFootprint,iy=Math.min(p.h-1,Math.max(0,Math.floor(y/r.height*p.h))),ix=x/r.width*p.w;
- // Small tolerance for antialiased rim; transparent holes inside span are panel.
- return p.rows.slice(Math.max(0,iy-3),iy+4).some(([l,h])=>h>=l&&ix>=l-5&&ix<=h+5);
-}
-frame.addEventListener('click',e=>{
- if(stage.dataset.ready!=='true'||!outsideKinds.has(kind)||e.defaultPrevented)return;
- if(e.target.closest?.('button,input,textarea,select,label,[contenteditable],a,.pw-placed'))return;
- if(insidePopup(e))return;
- const close=nodes.close;if(close&&close.isConnected&&!close.disabled)close.click();
-});
-function freezePreviousFrame(){return;/* BUILD1229 purana frame peeche nahi, double glass band */
- if(transitionFrame||stage.dataset.ready!=='true')return;
- const old=stage.cloneNode(true);old.id='pw-transition-frame';old.inert=true;
- old.setAttribute('aria-hidden','true');old.tabIndex=-1;
- old.querySelectorAll('[id]').forEach(n=>{if(n.id==='board')n.dataset.frozenBoard='true';n.removeAttribute('id')});
- for(const n of old.querySelectorAll('button,input,textarea,select,a,[tabindex]'))n.tabIndex=-1;
- const controls=[...stage.querySelectorAll('input,textarea,select')];
- [...old.querySelectorAll('input,textarea,select')].forEach((n,i)=>{const a=controls[i];n.value=a.value;if(n.type==='checkbox')n.checked=a.checked});
- const canvases=[...stage.querySelectorAll('canvas')];
- [...old.querySelectorAll('canvas')].forEach((n,i)=>{const a=canvases[i];n.width=a.width;n.height=a.height;try{n.getContext('2d').drawImage(a,0,0)}catch(e){console.warn('Could not retain canvas picture',e)}});
- transitionBackdrop=D.createElement('canvas');transitionBackdrop.id='pw-transition-backdrop';transitionBackdrop.setAttribute('aria-hidden','true');
- transitionBackdrop.width=backdrop.width;transitionBackdrop.height=backdrop.height;
- try{transitionBackdrop.getContext('2d').drawImage(backdrop,0,0)}catch(e){console.warn('Could not retain scene picture',e)}
- frame.append(transitionBackdrop);scene.append(old);transitionFrame=old;
- transitionFit={model,kind};
- const originalScrollable=[...stage.querySelectorAll('.pw-chat-area,.pw-player-area,.pw-rest,.pw-settings-scroll,textarea')];
- const frozenScroll=originalScrollable.map(n=>[n.scrollTop,n.scrollLeft]);
- const frozenTargets=[...old.querySelectorAll('.pw-chat-area,.pw-player-area,.pw-rest,.pw-settings-scroll,textarea')];
- const applyFrozenScroll=()=>frozenTargets.forEach((n,i)=>{if(frozenScroll[i]){n.scrollTop=frozenScroll[i][0];n.scrollLeft=frozenScroll[i][1]}});
- applyFrozenScroll();
- /* BUILD1211: final layout ke baad dobara copy, clone layout se pehle set
-    kiya scrollTop browser clamp/reset kar sakta hai. */
- requestAnimationFrame(()=>{if(transitionFrame===old)applyFrozenScroll()});
-}
-// The same coordinate transform applies to art and its real controls, including
-// a frozen transition. Only a full-frame illustration may stretch; game and
-// panel geometry (including the board and gesture coordinates) stays uniform.
-const portraitBounds={
- 'lobby-phone':[18,18,486,1120],drawing:[25,14,481,886],
- choose:[28,20,472,876],winner:[18,18,489,882] /* BUILD1229 panel bada */
+const SETTINGS=[
+ ['Players','setMaxPlayers','pink',['2','3','4','5','6','7','8']],
+ ['Draw Time','setDrawTime','teal',['15','30','45','60','80','90','120','150','180','240']],
+ ['Rounds','setRounds','pink',['1','2','3','4','5','6','7','8','9','10']],
+ ['Game Mode','setGameMode','green',['Easy','Medium','Hard']],
+ ['Hints','setHints','teal',['0','1','2','3','4','5']],
+];
+function settingVal(id){const s=$(id);return s?s.value:''}
+
+const SCREENS={
+ loading:()=>glass({title:'Loading…',body:`<div class="pill center" style="justify-content:center">Loading…</div><div class="swirl"></div>`}),
+ home:()=>{
+  const wide=innerWidth>innerHeight;
+  return `<div class="art-stage"><img class="scene" src="${wide?'assets/pw976/home-pc.webp':'assets/pw964/home-phone-scene.png'}" alt="Draw and Guess">
+   <button class="hot" data-act="play" aria-label="Play" style="${wide?'left:36%;top:24%;width:28%;height:38%':'left:22%;top:30%;width:56%;height:26%'}"></button>
+   <button class="hot" data-act="howto" aria-label="How to Play" style="${wide?'left:15%;top:72%;width:16%;height:18%':'left:2%;top:76%;width:30%;height:13%'}"></button>
+   <button class="hot" data-act="record" aria-label="Your Record" style="${wide?'left:41%;top:72%;width:16%;height:18%':'left:35%;top:76%;width:30%;height:13%'}"></button>
+   <button class="hot" data-act="options" aria-label="Options" style="${wide?'left:63%;top:72%;width:16%;height:18%':'left:68%;top:76%;width:30%;height:13%'}"></button></div>`;
+ },
+ play:()=>`<div class="play-stage"><img src="assets/pw1228/play-foreground.png" alt="Play">
+   <button class="hot" data-act="closePlay" aria-label="Close" style="right:4%;top:5%;width:15%;height:8%"></button>
+   <button class="hot" data-act="quick" aria-label="Quick Play" style="left:18%;top:52%;width:64%;height:13%"></button>
+   <button class="hot" data-act="friend" aria-label="Play with Friend" style="left:18%;top:68%;width:64%;height:13%"></button></div>`,
+ friend:()=>glass({title:'Play',cls:'pink',back:'backPlay',close:'closePlay',body:`
+   <div style="flex:1"></div>
+   <button class="splash purple big" data-act="create">Create Invite</button>
+   <button class="splash orange big" data-act="join">Join Friend</button><div style="flex:1.2"></div>`}),
+ join:()=>glass({title:'Join Friend',cls:'pink',back:'backFriend',close:'closePlay',body:`
+   <div style="flex:1"></div>
+   <input type="text" id="f-join" placeholder="Enter room code" autocapitalize="characters" autocomplete="off" style="text-align:center;letter-spacing:.3em;font-size:1.5rem">
+   <button class="splash pink big" data-act="doJoin">Join</button><div style="flex:1.2"></div>`}),
+ howto:()=>glass({title:'How to Play',close:'closeHowto',body:`
+   <div class="pill"><span>💙 1. Draw the word</span></div>
+   <div class="pill"><span>💛 2. Guess fast</span></div>
+   <div class="pill"><span>💚 3. Score points</span></div><div style="flex:1"></div>`}),
+ record:()=>glass({title:'Your Record',cls:'purple',close:'closeRecord',body:`
+   <div class="pill" style="background:linear-gradient(180deg,#b06bff,#8b3dff);color:#fff;border:0"><span>⭐ Games played</span><b>${esc($('recGames')?.textContent||0)}</b></div>
+   <div class="pill" style="background:linear-gradient(180deg,#b06bff,#8b3dff);color:#fff;border:0"><span>⭐ Games won</span><b>${esc($('recWins')?.textContent||0)}</b></div>
+   <div class="pill" style="background:linear-gradient(180deg,#b06bff,#8b3dff);color:#fff;border:0"><span>♥ Likes received</span><b>${esc($('recLikes')?.textContent||0)}</b></div>
+   <div class="pill" style="background:linear-gradient(180deg,#b06bff,#8b3dff);color:#fff;border:0"><span>👎 Dislikes received</span><b>${esc($('recDislikes')?.textContent||0)}</b></div>
+   <div style="flex:1"></div>`}),
+ options:()=>{
+  const av=$('avatarPreview2')?.querySelector('img')?.src||'assets/avatar-0.webp';
+  return glass({title:'Options',cls:'pink',tube:false,close:'closeOptions',body:`
+   <img class="avatar-big" src="${esc(av)}" alt="">
+   <input type="text" id="f-name" value="${esc(myName||$('nameInput')?.value||'')}" placeholder="Your username" maxlength="24" style="text-align:center">
+   <div class="btn-row" style="margin:0"><button class="splash teal" data-act="random">Random</button>
+   <button class="splash pink" data-act="photo">Photo</button></div>
+   <label class="slider-row">Music <input type="range" id="f-music" min="0" max="100" step="5" value="${$('musicInput')?.value??60}"></label>
+   <label class="slider-row">Sound <input type="range" id="f-volume" min="0" max="100" step="5" value="${$('volumeInput')?.value??90}"></label>
+   <label class="slider-row">Mute <input type="checkbox" class="switch" id="f-mute" ${$('muteInput')?.checked?'checked':''}></label>
+   <label class="slider-row">Voice <input type="checkbox" class="switch" id="f-voice" ${$('voiceAnnounceInput')?.checked?'checked':''}></label>`});
+ },
+ identity:()=>{
+  const av=$('avatarPreview')?.querySelector('img')?.src||'assets/avatar-0.webp';
+  return glass({title:'Options',cls:'pink',tube:false,close:'closeIdentity',body:`
+   <img class="avatar-big" src="${esc(av)}" alt="">
+   <input type="text" id="f-idname" value="${esc($('nameInput')?.value||myName||'')}" placeholder="Your username" maxlength="24" style="text-align:center">
+   <div class="btn-row" style="margin:0"><button class="splash teal" data-act="idRandom">Random</button>
+   <button class="splash pink" data-act="idPhoto">Photo</button></div>
+   <button class="splash green big" data-act="idSave">Save</button>`});
+ },
+ finding:()=>glass({title:'Quick Play',tube:false,body:`
+   <div class="swirl"></div><div class="center" style="font-size:1.3rem;font-weight:700">Finding players…</div>
+   <button class="splash pink" data-act="cancelFind" style="margin-top:auto">Cancel</button>`}),
+ connecting:()=>glass({title:'Connecting…',cls:'pink',body:`
+   <div class="swirl"></div><div class="center muted" style="font-size:1.2rem">Please wait</div>
+   <button class="splash teal" data-act="cancelJoin" style="margin-top:auto">Cancel</button>`}),
+ lobby:()=>`<div class="wrap"><section class="glass game-glass">${gameHead()}
+   <div class="glass-body" style="padding-bottom:1rem">
+   <div class="lobby-grid">
+    <div class="duo">
+     <div class="card players-card"><h3 class="teal">👥 Players</h3><div class="players" id="f-players">${playersHTML(false)}</div>
+      <button class="splash teal" data-act="invite" style="font-size:1.1rem">Invite +</button></div>
+     <div class="card chat-card"><h3 class="pink">💬 Chat</h3><div class="chat" id="f-chat">${chatHTML()}</div>
+      <div class="send-row"><input type="text" id="f-msg" placeholder="Type a message…" maxlength="60">
+      <button class="send-btn" data-act="send" aria-label="Send">➤</button></div></div>
+    </div>
+    <div class="settings"><h2>Room Settings</h2>
+     ${SETTINGS.map(([label,id,color])=>`<div class="set-row"><span class="set-label">${label}</span>
+      <button class="splash ${color} set-val" data-set="${id}">${esc(settingVal(id))} ▾</button></div>`).join('')}
+     <button class="splash pink big" data-act="start" style="margin-top:.4rem">START GAME</button>
+     <div class="center muted" id="f-lobbystatus">${esc($('lobbyStatus')?.textContent||'')}</div>
+    </div>
+   </div></div></section></div>`,
+ choose:()=>{
+  const words=(state?.choices||[]).slice(0,3),colors=['teal','pink','green'];
+  return glass({title:'Choose a word!',tube:false,back:'back',body:`
+   <div class="pill center" style="justify-content:center">⏰ Time: <b id="f-timer">${state?.timeLeft??''}</b></div>
+   ${words.map((w,i)=>`<button class="splash ${colors[i]} big" data-word="${esc(w)}">${esc(w)}</button>`).join('')||'<div class="center muted">Waiting for drawer…</div>'}
+   <div style="flex:1"></div>`});
+ },
+ drawing:()=>drawingHTML(true),
+ guessing:()=>drawingHTML(false),
+ summary:()=>{
+  const tp=state?.turnPoints||{},rows=[...(state?.players||[])].map(p=>({n:p.name,pts:Math.round(tp[p.id]||0)})).sort((a,b)=>b.pts-a.pts);
+  const any=rows.some(r=>r.pts>0);
+  return glass({title:any?'Round Complete!':'No one guessed!',tube:false,body:`
+   <div class="pill center" style="justify-content:center">The word was <b>${esc(state?.lastWord||'')}</b></div>
+   <div class="row-list">${rows.map(r=>`<div class="pill"><span>${esc(r.n)}</span><b style="color:var(--pink-d)">+${r.pts} pts</b></div>`).join('')}</div>
+   <div style="flex:1"></div>`});
+ },
+ winner:()=>{
+  const ps=[...(state?.podiumSnapshot||state?.players||[])].sort((a,b)=>(b.score||0)-(a.score||0));
+  const pod=(p,cls,rank)=>p?`<div class="pod ${cls}"><span class="rank" style="background:${cls==='first'?'var(--pink)':cls==='second'?'var(--teal)':'var(--green)'}">${rank}</span>
+   <img src="${esc(p.photo||`assets/avatar-${p.style??p.avatar?.style??0}.webp`)}" alt=""><span>${esc(p.name)}</span>
+   <div class="base">${p.score||0} pts</div></div>`:'<div></div>';
+  return glass({title:'Winner!',tube:false,body:`
+   <div class="podium">${pod(ps[1],'second',2)}${pod(ps[0],'first',1)}${pod(ps[2],'third',3)}</div>
+   ${ps.slice(3).map((p,i)=>`<div class="pill"><span>${i+4}. ${esc(p.name)}</span><b>${p.score||0} pts</b></div>`).join('')}
+   <div class="btn-row"><button class="splash pink" data-act="again">▶ Play Again</button>
+   <button class="splash teal" data-act="home">⌂ Home</button></div>`});
+ },
+ pause:()=>glass({title:'Paused',tube:false,back:'resume',body:`
+   <div class="center" style="font-size:3rem">⏸</div>
+   <button class="splash pink big" data-act="resume">▶ Resume</button>
+   <button class="splash teal big" data-act="pauseOptions">Options</button>
+   <button class="splash orange big" data-act="home">⌂ Home</button><div style="flex:1"></div>`}),
+ invite:()=>{
+  const code=roomCode||'',link=location.origin+location.pathname+'?room='+code;
+  return glass({title:'Invite Friends',cls:'pink',tube:false,close:'closeInvite',body:`
+   <div class="center muted">Share this code with friends to join the room!</div>
+   <div class="code-box">Room Code<b>${esc(code)}</b></div>
+   <div class="pill link-pill">${esc(link)}</div>
+   <div class="btn-row" style="margin:0"><button class="splash teal" data-act="copyLink">Copy Link</button>
+   <button class="splash pink" data-act="copyCode">Copy Code</button></div><div style="flex:1"></div>`});
+ },
+ profile:()=>glass({title:esc($('profileName')?.textContent||'Player'),cls:'pink',tube:false,close:'closeProfile',body:`
+   <img class="avatar-big" src="${esc($('profileAvatar')?.querySelector('img')?.src||'assets/avatar-0.webp')}" alt="">
+   <div class="pill center" style="justify-content:center">${esc($('profileMeta')?.textContent||'')}</div>
+   <div class="btn-row" style="margin:0"><button class="splash pink" data-act="kick">Kick</button>
+   <button class="splash teal" data-act="closeProfile">✕ Close</button></div><div style="flex:1"></div>`}),
+ oops:()=>glass({title:'Oops!',tube:false,body:`
+   <div class="pill center" style="justify-content:center">⚠ Something went wrong</div>
+   <button class="splash pink big" data-act="retry">↻ Try Again</button>
+   <button class="splash teal big" data-act="home">⌂ Home</button><div style="flex:1"></div>`}),
 };
-// BUILD970 — D25: fit the whole popup, including its art, feet, and
-// actual interactive controls. No width-only scaling, overflow workaround,
-// independent art scaling, cropping, or distortion.
-const popupKinds965=new Set(['play','friend','join','howto','record','options','invite','profile','identity','connecting']);
-function popupBounds965(m,k){
- // Six original menu plates fit the entire logical image, including the
- // restored character bottom and the visible lower Back control.
- if(k==='invite'||k==='profile'){
-  // Large transparent padding is harmless; on portrait retain readable
-  // control sizes by fitting the measured opaque envelope AND all controls.
-  const b=k==='invite'?(m.h===936?[21,47,688,896]:[21,231,688,1080]):[49,113,656,1171];
-  let l=b[0],t=b[1],r=b[2],d=b[3];
-  for(const [x,y,w,h] of [...Object.values(m.buttons||{}),...Object.values(m.areas||{})]){
-   l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x+w);d=Math.max(d,y+h);
-  }
-  // Only transparent padding can be outside the frame.
-  const pad=8;
-  l=Math.max(0,l-pad);t=Math.max(0,t-pad);r=Math.min(m.w,r+pad);d=Math.min(m.h,d+pad);
-  return [l,t,r,d];
- }
- const alphaBounds={play:[8,40,532,908],friend:[8,41,532,908],join:[16,40,524,942],howto:[0,70,540,972],record:[26,28,525,972],options:[41,26,499,948],connecting:[2,3,753,366]};
- if(alphaBounds[k]){const b=alphaBounds[k];return [b[0],b[1],Math.min(m.w,b[2]),Math.min(m.h,b[3])]}
- return [0,0,m.w,m.h];
-}
-function placeStage(node,m,k,r){
- if(game976(k))return adapt976(node,m,k,r);
- if(k==='home-pc'&&wide()){
-  const sx=r.width/m.w,sy=r.height/m.h;
-  // The original complete illustration is fitted to ordinary PC displays.
-  // For unusual ratios maintain aspect and keep every interactive crop visible.
-  const normal=r.width/r.height>=1.37&&r.width/r.height<=2.4;
-  const x=normal?sx:Math.min(sx,sy),y=normal?sy:Math.min(sx,sy);
-  Object.assign(node.style,{width:m.w+'px',height:m.h+'px',left:(r.width-m.w*x)/2+'px',top:(r.height-m.h*y)/2+'px',transformOrigin:'0 0',transform:'scale('+x+','+y+')'});
-  node.dataset.scale=Math.min(x,y);return Math.min(x,y);
- }
- const w=Math.max(1,r.width),h=Math.max(1,r.height);
- node.style.width=m.w+'px';node.style.height=m.h+'px';
- node.style.transformOrigin='0 0';
- if(k==='home-phone'||k==='home-tablet'){
-  const f=Math.min(w/m.w,h/m.h);
-  node.style.left=((w-m.w*f)/2)+'px';node.style.top=((h-m.h*f)/2)+'px';
-  node.style.transform='scale('+f+')';node.style.maskImage='none';node.style.webkitMaskImage='none';
-  for(const button of node.querySelectorAll('[data-control]')){
-    const q=m.buttons[button.dataset.control];if(q)button.style.top=q[1]+'px';
-  }
-  node.dataset.scale=f;return f;
- }
- if(popupKinds965.has(k)){
-  const [l,t,r,b]=popupBounds965(m,k),cw=r-l,ch=b-t;
-  // Use actual measured frame width and height, also updated by visualViewport.
-  // Clamp inset for very short windows; keep a useful, centered uniform fit.
-  const inset=Math.min(7,Math.max(3,Math.min(w,h)*.018)); /* BUILD1229 panel bada, side khali kam */
-  const f=Math.min(Math.max(1,w-inset*2)/cw,Math.max(1,h-inset*2)/ch);
-  node.style.left=((w-cw*f)/2-l*f)+'px';
-  node.style.top=((h-ch*f)/2-t*f)+'px';
-  const fy=k==='invite'&&!wide()?f*1.28:k==='options'&&!wide()?f*.92:f; /* BUILD1230 options neeche empty cream kam */
-  node.style.top=((h-ch*fy)/2-t*fy)+'px';
-  node.style.transform='scale('+f+','+fy+')';
-  node.dataset.scale=f;node.dataset.popupFit='contain';
-  return f;
- }
- delete node.dataset.popupFit;
- const safe=k==='home-pc'&&tabletPortrait()?Math.round(w*.09):k==='home-pc'&&wide()?34:(k.startsWith('home')||k.startsWith('lobby'))&&wide()?22:wide()?12:6;
- const q=!wide()&&portraitBounds[k]?portraitBounds[k]:[0,0,m.w,m.h];
- const widthScale=Math.max(1,w-2*safe)/(q[2]-q[0]);
- const heightScale=Math.max(1,h-2*safe)/(q[3]-q[1]);
- // Use the available portrait width, with natural vertical scrolling when
- // browser chrome or a short viewport leaves insufficient height.
- const widthFlow=false;
- let f=Math.max(.01,widthFlow?widthScale:Math.min(widthScale,heightScale));
- const fx=(k==='choose-pc'||k==='winner-pc')?Math.min(widthScale,f*1.12):f; /* BUILD1229 PC card bada */
- const fy=(k==='choose'||k==='winner')?f*1.07:f; /* BUILD1230 phone panel bada reference size */
- const contentHeight=widthFlow?Math.max(h,Math.ceil((q[3]-q[1])*f+2*safe)):h;
- if(node===stage){
-  scene.style.height=contentHeight+'px';
-  frame.dataset.widthFlow=String(contentHeight>h+1);
- }
- const layoutH=widthFlow?contentHeight:h;
- const lift=k==='home-pc'&&wide()?Math.min(14,safe/2):0;
- node.style.left=(w/2)+'px';node.style.top=(layoutH/2-lift)+'px';
- node.style.transform='translate('+(-(q[0]+q[2])/2*fx)+'px,'+(-(q[1]+q[3])/2*fy)+'px) scale('+fx+','+fy+')';
- node.dataset.scale=f;return f;
-}
-function fitFrozen(r){
- if(!transitionFrame||!transitionFit)return;
- placeStage(transitionFrame,transitionFit.model,transitionFit.kind,r);
-}
-function releaseFrozen(){
- transitionFrame?.remove();transitionBackdrop?.remove();transitionFrame=transitionBackdrop=transitionFit=null;
-}
-function backdropFallback(bg,token){
- if(token!==backdropJob||!bg)return false;
- // Only on canvas allocation/readback failure. The original plate and all
- // controls still render; no glass or blocking overlay is introduced.
- frame.style.backgroundImage='url("'+bg.src+'")';
- frame.style.backgroundSize='cover';frame.style.backgroundPosition='center';
- backdrop.style.visibility='hidden';stage.dataset.backdropMode='css-recovery';
- return true;
-}
-function backdropCanvasReady(){
- frame.style.backgroundImage='';backdrop.style.visibility='';
- stage.dataset.backdropMode='canvas';
-}
-function backdropPaint(w,h,f){
- const key=kind+'|'+w+'|'+h+'|'+f;if(key===backdropKey)return backdropPending;
- backdropKey=key;const token=++backdropJob;
- // Home's opaque portrait is already the sole full-bleed scene. No unrelated
- // backdrop may peek round it. Use the original central cloud/island scene for
- // portrait panels so their own illustrated mascots do not overlap twin figures.
- if(kind==='home-phone'||kind==='home-tablet'){
-  const k=kind;
-  backdropPending=Promise.all([loaded('assets/pw964/'+k+'-scene.png'),loaded('assets/bg-islands-169.webp')]).then(([fg,bg])=>{
-   if(token!==backdropJob||!fg||!bg)return false;
-   try{
-   const W=Math.max(1,Math.round(w)),H=Math.max(1,Math.round(h)),z=Math.min(W/fg.width,H/fg.height);
-   const dw=Math.max(1,Math.round(fg.width*z)),dh=Math.max(1,Math.round(fg.height*z)),x=Math.round((W-dw)/2),y=Math.round((H-dh)/2);
-   backdrop.width=W;backdrop.height=H;const c=backdrop.getContext('2d',{willReadFrequently:true});
-   const a=Math.max(W/bg.width,H/bg.height);c.drawImage(bg,(W-bg.width*a)/2,(H-bg.height*a)/2,bg.width*a,bg.height*a);
-   // Single scene composite: match the original image boundary exactly and
-   // blend smoothly OUTWARD into real Paint World sky/cloud pixels. No repeated
-   // border rows, mirrored wallpaper, blur filter or stretched character/button.
-   const clean=c.getImageData(0,0,W,H).data;
-   c.drawImage(fg,x,y,dw,dh);
-   const pixels=c.getImageData(0,0,W,H),d=pixels.data;
-   for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){
-    const ix=Math.max(x,Math.min(x+dw-1,xx)),iy=Math.max(y,Math.min(y+dh-1,yy));
-    if(xx===ix&&yy===iy)continue;
-    const span=yy<y?y:yy>=y+dh?H-y-dh:xx<x?x:W-x-dw;
-    const dist=Math.max(Math.abs(xx-ix),Math.abs(yy-iy));
-    const t=Math.min(1,Math.max(0,(dist-1)/Math.max(1,span)));const alpha=1-t*t*(3-2*t);
-    const to=(yy*W+xx)*4;
-    // Match low-frequency boundary color, but preserve the real backdrop's
-    // texture. As distance grows, average a wider neighbourhood so original
-    // high-frequency edge detail cannot turn into a streak.
-    const radius=Math.min(48,Math.floor(dist*.9)),step=Math.max(1,Math.floor(radius/5));
-    const horizontalBand=yy!==iy;const diff=[0,0,0];let n=0;
-    for(let q=-radius;q<=radius;q+=step){
-     const sx=horizontalBand?Math.max(x,Math.min(x+dw-1,ix+q)):ix;
-     const sy=horizontalBand?iy:Math.max(y,Math.min(y+dh-1,iy+q));
-     const f=(sy*W+sx)*4;
-     for(let j=0;j<3;j++)diff[j]+=d[f+j]-clean[f+j];n++;
-    }
-    for(let j=0;j<3;j++)d[to+j]=Math.max(0,Math.min(255,Math.round(clean[to+j]+diff[j]/n*alpha)));
-
-   }
-   c.putImageData(pixels,0,0);backdropCanvasReady();return true;
-   }catch(e){console.warn('D26: Canvas backdrop unavailable, retaining original scene',e);return backdropFallback(bg,token)}
-  });return backdropPending;
- }
- if(wide()){
-  backdropPending=loaded(versioned('assets/bg-islands-'+(w/h>=1.6?'wide':'43')+'.webp')).then(bg=>{
-   if(!bg||token!==backdropJob)return false;
-   frame.style.backgroundImage='url("'+bg.src+'")';frame.style.backgroundSize='cover';frame.style.backgroundPosition='center';backdrop.style.visibility='hidden';stage.dataset.backdropMode='native-resolution';return true;
-  });return backdropPending;
- }
- const ratio=w/h,scene=!wide()?'169':ratio>1.95?'wide':ratio>1.35?'169':ratio>1.08?'43':ratio>.85?'square':ratio>.65?'tablet':ratio>.49?'tall':'xtall';
- // No reflected pixels, no edge strips. The PC lobby uses the clean scene
- // as its only background. Other full-photo plates keep FIT rather than cropping controls.
- // One continuous, aspect-preserving scene for every screen; no solid side strips.
- backdropPending=loaded(versioned('assets/bg-islands-'+scene+'.webp')).then(bg=>{
-  if(token!==backdropJob)return false;
-  if(!bg)return false;
-  try{
-  const d=Math.min(1,1920/Math.max(w,h)),W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));
-  backdrop.width=W;backdrop.height=H;const c=backdrop.getContext('2d');
-  c.fillStyle='#a7d1ea';c.fillRect(0,0,W,H);
-  if(!bg)return false;
-  const z=Math.max(W/bg.width,H/bg.height);
-  // Preserve the bottom of the original scene on landscape canvas crops.
-  const dy=wide()&&kind.startsWith('home')||wide()&&kind.startsWith('lobby')?H-bg.height*z:(H-bg.height*z)/2;
-  c.drawImage(bg,(W-bg.width*z)/2,dy,bg.width*z,bg.height*z);backdropCanvasReady();return true;
-  }catch(e){return backdropFallback(bg,token)}
- });return backdropPending;
-}
-// BUILD976. Model coordinates describe the actual controls. Only lists scroll
-// during normal play. A keyboard changes the viewport, never the game model.
-const game976=k=>['lobby-phone','lobby-pc','drawing','drawing-pc'].includes(k);
-/* BUILD1210 settings native inner scroll (ChatGPT main + Dot dono A):
-   rows fixed 66u, sirf settings rows ek hi glass ke andar scroll/clip hoti
-   hain; header, Players/Chat, Invite/input/Send, START fixed rehte hain. */
-let settingsScrollY=0,settingsScrollExpected=null,settingsScrollRestore=false;
-/* BUILD1212: native overflow-y scroller hi scroll/clip karta hai. Programmatic
-   reveal/restore ka expected scrollTop yaad rakho — wahi value aaye to dropdown
-   band nahi (Tab Hints + Enter, timing par nirbhar nahi), usse alag value matlab
-   genuine user swipe, menu turant band. Keyboard/adapt ke baad saved scrollTop
-   naye max par clamp karke restore, hidden scroller ka 0 overwrite nahi karta. */
-function applySettingsScroll(){
- if(kind!=='lobby-phone')return;
- const scroller=stage.querySelector('.pw-settings-scroll');
- if(!scroller||scroller.classList.contains('pw976-away'))return;
- if(!settingsScrollRestore){settingsScrollY=scroller.scrollTop;return}
- settingsScrollRestore=false;
- const max=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
- const target=Math.max(0,Math.min(settingsScrollY,max));
- /* BUILD1215: no-op/tiny programmatic scroll par expected mat rakho — scroll event na aaye to stale expected genuine swipe ko rok dega. */
- if(Math.abs(scroller.scrollTop-target)>1){settingsScrollExpected=target;scroller.scrollTop=target}else settingsScrollExpected=null
- settingsScrollY=target;
-}
-function model976(k,w,h){
- const mobile=!k.endsWith('-pc'),lobby=k.startsWith('lobby');
- const H=mobile?Math.max(640,Math.min(1140,Math.round(480*h/Math.max(w,1)))):lobby?810:506;
- const m={w:mobile?480:lobby?1440:900,h:H,buttons:{},areas:{},parts:{}};
- const b=m.buttons,a=m.areas,p=m.parts;
- if(mobile){
-  p.banner=[10,24,460,68];b.back=[20,37,47,47];b.mic=[358,37,47,47];b.deafen=[413,37,47,47];
-  if(lobby){
-   /* BUILD1206 Lobby-phone ek glass (ChatGPT main + Dot direction, reference #11/#12):
-      purani standalone header plate hata di, header frame ki first row hai.
-      Settings/Players/Chat cards frame ke andar 12px inset, Players|Chat barabar,
-      Invite Players ke andar last row, Type-a-message Chat bottom pinned,
-      START frame ke andar bottom row. Room ID chip render nahi, settings sirf 5,
-      locked Play/Create Invite-Join glasses untouched. */
-   p.frame=[10,16,460,H-32];p.banner=[10,16,460,76];
-   /* BUILD1208 tap areas (Dot + main Option B): real button bounds >=66u
-      (=44 CSS px at 320px), visible art reference size centred inside.
-      Header title zone x96-310, icons uske bahar. */
-   b.back=[22,21,66,66];b.mic=[318,21,66,66];b.deafen=[392,21,66,66];
-   const short=H<=780,y=short?80:104,foot=H-(short?104:130); /* BUILD1230 320 lobby settings pure, players/chat scroll kam */
-   const ph=Math.round(Math.min(416,(foot-y-8)*(short?.56:.58))), bottom=y+ph+8, ch=foot-bottom;
-   p.settings=[22,y,436,ph];a.roomCode=[140,92,200,10];
-   p.pencil=[28,y-12,46,56];p.brushMascot=[406,y-12,46,54]; /* BUILD1227 phone mascots header icons se alag, settings corners */
-   /* BUILD1210: pill hamesha 66u (=44px at 320px), shrink kabhi nahi;
-      jagah kam ho to rows settings glass ke andar scroll hoti hain. */
-   const rowH=short?44:66,rowGap=short?3:7,contentH=5*rowH+4*rowGap,viewTop=y+(short?55:49),viewH=Math.max(rowH,ph-(short?63:57)); /* BUILD1230 heading bada + 5 settings bina scroll */
-   m.settingsScroll={top:viewTop,height:viewH,contentH,rowH,rowGap,max:Math.max(0,contentH-viewH)}; /* BUILD1230 rows model size */a.settingsScroll=[22,viewTop,436,viewH]; /* BUILD1210 native scroller slot */
-   for(let i=0;i<5;i++){
-    const sy=viewTop+i*(rowH+rowGap);
-    p['label'+i]=[40,sy+3,196,rowH-6];
-    b['setting'+i]=[252,sy,192,rowH];
-   }
-   m.menuBounds=[28,y+39,424,ph-38];
-   p.people=[22,bottom,214,ch];p.talk=[244,bottom,214,ch];
-   a.players=[30,bottom+44,198,ch-118];a.chat=[252,bottom+44,198,ch-118];
-   a.input=[244,bottom+ch-74,214,66];b.send=[384,bottom+ch-74,66,66]; /* BUILD1219 input chat panel full width, placeholder bada */
-   b.invite=[30,bottom+ch-74,198,66];b.start=short?[22,H-88,436,64]:[22,H-96,436,68];a.startStatus=short?[110,H-108,260,18]:[110,H-122,260,20]; /* BUILD1208 footer 66u rows, START 68u, status START se 6u upar */
-  }else{
-   p.frame=[6,12,468,H-24]; /* BUILD1229 drawing ek outer glass */
-   const draw=pwDrawerRole(),tight=H<720, toolH=draw?(tight?113:126):74;
-   const y=149,dh=Math.min(336,Math.floor((H-y-toolH-49-161)*.88));
-   const bh=Math.max(147,dh),bw=bh*4/3, x=(480-bw)/2;
-   a.timer=[26,99,150,42];a.hint=[186,99,268,42];
-   p.gold=[x-10,y,bw+20,bh+20];a.board=[x,y+10,bw,bh];
-   const ty=y+bh+28,py=ty+toolH+9;
-   p.tools=[10,ty,460,toolH];
-   for(let i=0;i<10;i++)b['color'+i]=[24+44*i,ty+7,36,36];
-   a.brushsize=[34,ty+44,412,20];
-   ['brush','fill','eraser','undo','clear'].forEach((id,i)=>b[id]=[28+i*87,ty+66,76,toolH-73]);
-   b.like=[95,ty+10,130,50];b.dislike=[240,ty+10,130,50]; /* BUILD1196 normal Like/Dislike */
-   p.people=[10,py,192,H-py-12];p.talk=[210,py,260,H-py-12];
-   a.players=[18,py+44,176,H-py-65];a.chat=[220,py+44,240,H-py-92];
-   a.input=[221,H-79,239,66];b.send=[394,H-79,66,66]; /* BUILD1219 guesser Send 66u=44px at 320, input send overlap padding se clearance */
-   a.roundEnd=[82,y+bh/2-35,316,90];
-   // On a squat portrait tablet pair the canvas and tools on one row.
-   if(draw&&H<=735){
-    p.gold=[10,149,348,266];a.board=[20,159,328,246];a.roundEnd=[26,237,316,90];
-    p.tools=[366,149,104,266];
-    for(let i=0;i<10;i++)b['color'+i]=[378+44*(i%2),156+Math.floor(i/2)*28,24,24];
-    a.brushsize=[374,295,88,18];
-    ['brush','fill','eraser','undo','clear'].forEach((id,i)=>b[id]=[374+47*(i%2),316+Math.floor(i/2)*32,i===4?88:41,27]);
-    const panelY=424;
-    p.people=[10,panelY,192,H-panelY-12];p.talk=[210,panelY,260,H-panelY-12];
-    a.players=[18,panelY+44,176,H-panelY-65];a.chat=[220,panelY+44,240,H-panelY-120];
-   }
-  }
- }else if(lobby){
-  /* BUILD1205 Lobby-PC header correction (ChatGPT main + Dot dono): standalone
-     banner cards ke peeche overlap nahi. Header glass ki first row hai —
-     x 49..1391 cards ke outer edges se exact align, bottom 172 = cards top,
-     na overlap na gap. Back/title/mic/deafen ek hi baar header row ke andar
-     centred (centre 98.5). Room ID chip rendered nahi (sync me hidden).
-     Settings values + Back logic untouched. */
-  p.frame=[49,25,1342,768]; /* BUILD1219 PC frame lamba, START paint tips rim cross na karein */p.banner=[49,25,1342,147]; /* BUILD1205 ek continuous outer frame header+cards */b.back=[160,66,65,65];b.mic=[897,66,65,65];b.deafen=[974,66,65,65];
-  a.roomCode=[1056,71,218,55];
-  /* BUILD1205 sim-render defect: cards frame bottom/side rim cover karte the,
-     gaps me rounded-corner notch. Cards ab frame ke andar 12px margin par:
-     x61..1379, y184..630, frame 49..1391 / 25..642, rim har taraf visible. */
-  p.people=[61,184,382,446];p.settings=[459,184,457,446];p.talk=[932,184,447,446];
-  p.pencil=[232,30,96,102];p.brushMascot=[788,32,92,96]; /* BUILD1227 mascots frame rim ke andar, top bahar nahi */
-  for(let i=0;i<5;i++){p['label'+i]=[479,259+i*74,203,56];b['setting'+i]=[694,254+i*74,202,66]}
-  m.menuBounds=[464,238,447,397];
-  a.players=[73,240,351,298];a.chat=[952,240,411,313];
-  a.input=[943,565,354,55];b.send=[1306,565,55,55];
-  b.invite=[112,548,280,70];b.start=[504,672,432,110];a.startStatus=[517,638,406,30]; /* BUILD1219 START bottom 782, frame bottom 793 andar */
- }else{
-  p.frame=[10,8,880,490];p.banner=[10,8,880,80];b.back=[37,24,47,47]; /* BUILD1229 drawing-pc ek glass */b.mic=[475,30,47,47];b.deafen=[531,30,47,47];
-  p.pencil=[102,8,68,83];a.timer=[586,33,76,41] /* BUILD1200 timer headphone overlap fix */;a.hint=[668,33,193,41];
-  p.people=[19,110,235,363];p.talk=[646,110,235,363];
-  a.players=[29,164,215,296];a.chat=[656,164,215,246];
-  a.input=[656,422,173,37];b.send=[834,422,37,37];
-  p.gold=[264,102,372,285];a.board=[276,114,348,261];a.roundEnd=[327,195,246,89];
-  p.tools=[264,393,372,92];a.pcTools=[274,399,352,78];a.brushsize=[282,420,336,24];
-  b.like=[309,415,104,44];b.dislike=[469,415,104,44];
-  for(let i=0;i<10;i++)b['color'+i]=[279+i*35.35,399,24,24];
-  ['brush','fill','eraser','undo','clear'].forEach((id,i)=>b[id]=[285+i*70,444,50,34]);
- }
- return m;
-}
-function adapt976(node,m,k,r){
- const next=model976(k,r.width,r.height);
- if(node===stage&&next.h!==m.h){
-  Object.assign(m,next);closeSetting();
-  for(const el of node.children){
-   const b=m.buttons[el.dataset.control]||m.areas[el.dataset.area]||m.parts[el.dataset.piece];
-   if(b)Object.assign(el.style,{left:b[0]+'px',top:b[1]+'px',width:b[2]+'px',height:b[3]+'px'});
-  }
-  settingsScrollRestore=true;applySettingsScroll();
-  try{boardRect=null}catch(e){}
- }
- const f=Math.min(r.width/m.w,r.height/m.h);
- const fx=k.endsWith('-pc')?Math.min(r.width/m.w,f*1.10):f; /* BUILD1229 PC side khali kam */
- Object.assign(node.style,{width:m.w+'px',height:m.h+'px',left:(r.width-m.w*fx)/2+'px',top:(r.height-m.h*f)/2+'px',transformOrigin:'0 0',transform:'scale('+fx+','+f+')'});
- if(node===stage){scene.style.height=r.height+'px';frame.dataset.widthFlow=String(r.height>frame.clientHeight+1)}
- node.dataset.scale=f;
- return f;
-}
-const artIcons976={
- back:'<path d="M19 12H5m6-6-6 6 6 6" stroke-width="3.7"/>',
- people:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2ZM16 4a4 4 0 0 1 0 7m2 3q4 1 4 7h-3"/>',
- talk:'<path d="M4 17C-3 6 10-1 18 5c9 7 0 17-9 14l-6 3Z"/><path stroke-width="2.8" d="M7.5 11h.1m4.1 0h.1m4.1 0h.1"/>',
- settings:'<path fill="#ffc74b" stroke="#955493" d="M21 10C20 1 6 0 3 9c-3 9 7 16 12 12 3-3-4-6 3-7 3 0 4-1 3-4Z"/><g stroke="none"><circle cx="7.3" cy="10" r="2.1" fill="#e74f83"/><circle cx="12" cy="6.6" r="2.1" fill="#44b8a5"/><circle cx="17" cy="9" r="2.1" fill="#7357cc"/><circle cx="8" cy="15.5" r="2" fill="#3a8dd6"/></g>',
- send:'<path fill="#fff8e8" stroke="#fff8e8" d="m3 11 18-8-7 18-3-7Z"/><path stroke="#c24064" d="m11 14 6-7"/>',
- brush:'<path d="M8 14C11 6 20 1 22 2S16 13 10 16M9 16c3 6-5 4-7 6 2-2 1-10 7-6Z"/>',
- fill:'<path d="m10 4 9 9-8 8a2 2 0 0 1-3 0l-6-6a2 2 0 0 1 0-3ZM5 2l8 8M2 14h16"/><path fill="currentColor" d="M21 16q4 6 0 6t0-6Z" stroke-width="1"/>',
- eraser:'<path d="M3 14 14 3q1-1 2 0l5 5q1 1 0 2L10 21H8l-5-5q-1-1 0-2ZM8 9l8 7M9 21h12"/>',
- undo:'<path d="M8 5 2 11l6 6v-4c6 0 10 0 13 6 0-9-4-11-13-11Z" fill="currentColor"/>',
- clear:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
- like:'<path d="M2 10h5v11H2ZM7 10c4-3 4-4 5-8 3-1 4 3 3 7h5c3 0 1 8-1 12H7Z" fill="currentColor"/>'
-};
-function icon976(key){
- const path=artIcons976[key]||artIcons976.like;
- return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
-}
-function piece976(key,r,classes,tag='div'){
- const e=D.createElement(tag);e.className=classes;e.dataset.piece=key;e.setAttribute('aria-hidden','true');return px(e,r);
-}
-function mascot976(key,r){
- const img=piece976(key,r,'pw976-mascot '+key,'img');img.alt='';img.draggable=false;
- img.src=versioned('assets/pw976/'+(key==='pencil'?'pencil':'brushchar')+'.webp');
-}
-function panel976(key,r,title,tone){
- const e=piece976(key,r,'pw976-card '+tone+' pw976-'+key);
- const drips=D.createElement('div');drips.className='pw976-drips';
- for(const i of [1,2,3,4,5])drips.append(D.createElement('i'));
- e.append(drips);
- if(title){
-  const t=D.createElement('div');t.className='pw976-heading';
-  if(artIcons976[key])t.innerHTML=icon976(key);
-  t.append(D.createTextNode(title));e.append(t);
- }
- return e
-}
-function skin976(k){
- const p=model.parts||{};
- if(game976(k)){
-  if(p.frame)panel976('frame',p.frame,'','teal'); /* BUILD1229 ek hi outer glass frame */
-  panel976('banner',p.banner,'Draw & Guess','teal');
-  if(p.settings){
-   panel976('settings',p.settings,'Room Settings','teal');
-   if(k!=='lobby-phone')for(let i=0;i<5;i++){const key='label'+i;piece976(key,p[key],'pw976-label').textContent=keys[i][1]} /* BUILD1210 phone labels native scroller me */
-  }
-  for(const key of ['pencil','brushMascot'])if(p[key])mascot976(key,p[key]);
-  panel976('people',p.people,'Players','teal');
-  panel976('talk',p.talk,k.startsWith('drawing')&&pwGuessInputMode()?'Guess':'Chat','pink');
-  if(p.gold){
-   piece976('gold',p.gold,'pw976-gold');
-   piece976('tools',p.tools,'pw976-tools');
-  }
- }else{
-  const choose=k.startsWith('choose'),pc=k.endsWith('-pc');
-  if(pc){
-   /* BUILD1229 ek hi bada card, upar doosra banner glass nahi */
-   panel976('prize',[37,12,826,482],choose?'Choose a word':'Winner!','purple');
-   mascot976('pencil',[52,26,66,80]);mascot976('brushMascot',[782,26,64,75]);
-  }
-  /* phone choose/winner: sirf plate glass, banner glass hata diya */
- }
-}
-// Keep the top bar anchored while typing. Reuse the same composer, focus,
-// canvas and messages. No secondary input or hidden click targets.
-function keyboard976(lock,actual,f){
- const chatFocus=lock&&pw975Focus.target===nodes.input&&(kind==='lobby-phone'||kind==='drawing');
- if(kind==='lobby-phone'&&lock){const sc=stage.querySelector('.pw-settings-scroll');if(sc&&!sc.classList.contains('pw976-away'))settingsScrollY=sc.scrollTop;settingsScrollRestore=true}
- const end=Math.floor((actual.height-(parseFloat(stage.style.top)||0))/f)-10;
- const active=chatFocus&&end>=254;
- if(!active&&!stage.dataset.keyboard976)return false;
- const moves={};
- if(active){
-  const lobby=kind==='lobby-phone',top=end>321?146:99;
-  Object.assign(moves,{banner:model.parts.banner,back:model.buttons.back,mic:model.buttons.mic,deafen:model.buttons.deafen});
-  if(lobby){
-   if(top===146)moves.roomCode=model.areas.roomCode;
-   moves.people=[10,top,193,end-top];moves.players=[18,top+44,176,end-top-54];
-  }else{
-   if(top===146){moves.timer=model.areas.timer;moves.hint=model.areas.hint}
-   const bw=Math.min(176,(end-top-22)*4/3),x=106-bw/2;
-   moves.gold=[x-9,top,bw+18,bw*.75+18];moves.board=[x,top+9,bw,bw*.75];
-  }
-  moves.talk=[210,top,260,end-top];moves.chat=[220,top+44,240,end-top-111];
-  moves.input=[221,end-57,185,46];moves.send=[413,end-57,46,46];
-  stage.dataset.keyboard976='true';frame.dataset.widthFlow='false';scene.style.height=actual.height+'px';frame.scrollTop=0;
- }else delete stage.dataset.keyboard976;
- for(const e of stage.children){
-  const id=e.dataset.piece||e.dataset.control||e.dataset.area;
-  if(!id)continue;
-  const b=active?moves[id]:(model.parts?.[id]||model.buttons[id]||model.areas[id]);
-  e.classList.toggle('pw976-away',!!active&&!b);
-  if(b)Object.assign(e.style,{left:b[0]+'px',top:b[1]+'px',width:b[2]+'px',height:b[3]+'px'});
- }
- applySettingsScroll();
- try{boardRect=null}catch(e){}
- return !!active;
+function drawingHTML(drawer){
+ const hint=drawer?(state?.word||'—'):'_ '.repeat(Math.max(3,($('hintText')?.textContent||'').trim().split(/\s+/).filter(Boolean).length||(state?.word||'word').length)).trim();
+ const colors=['#ff0000','#ff7f00','#ffd43b','#37b24d','#12b5c9','#0040ff','#8b3dff','#ff2fb3','#8b4513','#000000'];
+ return `<div class="wrap"><section class="glass game-glass">${gameHead()}
+  <div class="glass-body" style="padding-bottom:.8rem">
+   <div class="timer-row"><span class="timer-pill">⏰ <span id="f-timer">${state?.timeLeft??''}</span></span>
+   <span class="hint-pill">${esc(hint)}</span></div>
+   <div class="draw-grid">
+    <div class="duo">
+     <div class="card players-card"><h3 class="teal">👥 Players</h3><div class="players" id="f-players">${playersHTML()}</div></div>
+     <div class="card chat-card"><h3 class="pink">${drawer?'💬 Chat':'💬 Guess'}</h3><div class="chat" id="f-chat">${chatHTML()}</div>
+      <div class="send-row"><input type="text" id="f-msg" placeholder="${drawer?'Type a message…':'Type your guess…'}" maxlength="60">
+      <button class="send-btn" data-act="send" aria-label="Send">➤</button></div></div>
+    </div>
+    <div class="draw-main">
+     <div class="board-wrap" id="f-board"></div>
+     ${drawer?`<div class="tools"><div class="colors">${colors.map(c=>`<button data-color="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
+      <input type="range" id="f-brush" min="1" max="100" value="30" aria-label="Brush size">
+      <div class="tool-row">
+       <button data-tool="brush" style="background:var(--teal)" aria-label="Brush">✎</button>
+       <button data-tool="fill" style="background:var(--green)" aria-label="Fill">🪣</button>
+       <button data-tool="eraser" style="background:#74c0fc" aria-label="Eraser">⌫</button>
+       <button data-act="undo" style="background:var(--pink)" aria-label="Undo">↩</button>
+       <button data-act="clear" style="background:var(--teal-d)" aria-label="Clear">🗑</button>
+      </div></div>`
+     :`<div class="like-row"><button class="splash teal" data-act="like">👍 Like</button>
+       <button class="splash pink" data-act="dislike">👎 Dislike</button></div>`}
+    </div>
+   </div>
+  </div></section></div>`;
 }
 
-const show=id=>el(id)&&!el(id).classList.contains('hidden');
-const click=id=>{const a=el(id);if(a&&!a.disabled){a.click();update()}};
-// D40: real button tap fallback for iOS WebViews. Native controls, sliders,
-// canvas, swipes and multi-touch retain their own browser handling.
-let pw974Tap=null,pw974Ghost=null;
-frame.addEventListener('touchstart',e=>{
- pw974Tap=null;pw974Ghost=null;
- if(e.touches.length!==1||stage.dataset.ready!=='true')return;
- const t=e.changedTouches[0],b=e.target.closest?.('button');
- if(!b||!stage.contains(b)||b.disabled)return;
- pw974Tap={b,id:t.identifier,x:t.clientX,y:t.clientY,at:Date.now()};
-},{passive:true});
-frame.addEventListener('touchmove',e=>{
- if(!pw974Tap)return;
- const t=Array.from(e.changedTouches).find(t=>t.identifier===pw974Tap.id);
- if(e.touches.length!==1||!t||Math.hypot(t.clientX-pw974Tap.x,t.clientY-pw974Tap.y)>12)pw974Tap=null;
-},{passive:true});
-frame.addEventListener('touchcancel',()=>{pw974Tap=null},{passive:true});
-frame.addEventListener('touchend',e=>{
- const a=pw974Tap;pw974Tap=null;if(!a||e.touches.length||e.defaultPrevented)return;
- const t=Array.from(e.changedTouches).find(t=>t.identifier===a.id);
- if(!t||Date.now()-a.at>1100||Math.hypot(t.clientX-a.x,t.clientY-a.y)>12||
-  !a.b.isConnected||a.b.disabled||stage.dataset.ready!=='true'||
-  !a.b.contains(D.elementFromPoint(t.clientX,t.clientY)))return;
- if(!e.cancelable)return; // let a native click handle a non-cancelable gesture
- e.preventDefault();
- pw974Ghost={x:t.clientX,y:t.clientY,until:Date.now()+650};
- a.b.click(); // synchronous user gesture for clipboard/media APIs
-},{passive:false});
-D.addEventListener('click',e=>{
- const g=pw974Ghost;if(!g||Date.now()>g.until||!e.isTrusted||e.detail===0)return;
- if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<25){e.preventDefault();e.stopImmediatePropagation();pw974Ghost=null}
-},true);
-const setInput=(id,value,event='input')=>{const a=el(id);if(!a)return;if(a.type==='checkbox')a.checked=!!value;else a.value=String(value);a.dispatchEvent(new Event(event,{bubbles:true}));};
-const px=(e,r)=>{e.classList.add('pw-placed');Object.assign(e.style,{left:r[0]+'px',top:r[1]+'px',width:r[2]+'px',height:r[3]+'px'});stage.append(e);return e};
-const area=(key,cls,tag='div',r)=>{const e=D.createElement(tag);e.className=cls;e.dataset.area=key;nodes[key]=e;return px(e,r||model.areas[key])};
-function slice(key,label,fn,caption='',r,src){const e=D.createElement('button');e.type='button';e.className='pw-art-button';e.setAttribute('aria-label',label);e.dataset.control=key;
-if(kind==='invite'&&key.startsWith('copy')){
- e.classList.add('pw976-button');const t=D.createElement('span');t.className='pw-caption';t.textContent=caption;e.append(t);e.caption=t;
- e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);
-}
-if(kind==='home-pc'){
- const [x,y,w,h]=model.buttons[key];const im=D.createElement('img');im.src=versioned('assets/pw976/home-pc.webp');im.draggable=false;im.alt='';
- Object.assign(im.style,{width:model.w+'px',height:model.h+'px',left:-x+'px',top:-y+'px',objectFit:'fill'});e.append(im);
- e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,model.buttons[key]);
-}
-if(game976(kind)||kind==='choose-pc'||kind==='winner-pc'){
- const text={start:'START GAME',invite:'Invite +',like:'Like',dislike:'Dislike',refresh:'Refresh words (1 time)',again:'Play Again',home:'Home'};
- if(key.startsWith('color')){
-  e.classList.add('pw975-swatch');e.style.setProperty('--swatch',label.replace('Color ',''));
- }else{
-  e.classList.add('pw976-button');
-  if(['clear','undo','brush','fill','eraser','send'].includes(key))e.classList.add('tool');
-  if(artIcons976[key]||key==='dislike')e.innerHTML=icon976(key);
-  if(text[key])e.append(D.createTextNode(text[key]));
-  if(key.startsWith('word')){const t=D.createElement('span');t.className='pw-caption';e.append(t);e.caption=t}
+function currentScreen(){
+ if(vis('pauseModal'))return'pause';
+ if(vis('inviteModal'))return'invite';
+ if(vis('profileModal'))return'profile';
+ if(vis('identityModal'))return'identity';
+ if(vis('recordPanel'))return'record';
+ if(vis('howtoCard'))return'howto';
+ if(vis('playPanel')){
+  if(vis('joinFriendView'))return'join';
+  if(vis('friendPlayView'))return'friend';
+  return'play';
  }
- e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key]);
-}
-/* BUILD1201 Options: plate se duplicate hatao, wahi artwork alag real button (pw1201), hotspot nahi */
-const im=D.createElement('img');im.src=versioned(src||asset(kind+'-'+key+'.png'));im.alt='';im.draggable=false;e.append(im);if(caption){const t=D.createElement('span');t.className='pw-caption';t.textContent=caption;t.style.fontSize=Math.min((r||model.buttons[key])[3]*.44,(r||model.buttons[key])[2]*.20)+'px';e.append(t);e.caption=t}e.onclick=()=>{fn?.();update()};nodes[key]=e;return px(e,r||model.buttons[key])}
-const artBtn=(key,label,id)=>slice(key,label,()=>click(id),'',undefined,
- kind==='lobby-phone'&&['start','invite'].includes(key)?asset('lobby-pc-'+key+'.png'):undefined);
-function plain(key,label,fn,r,teal=false){const b=area(key,'pw-pill'+(teal?' teal':''),'button',r);b.type='button';b.textContent=label;b.onclick=()=>{fn();update()};b.setAttribute('aria-label',label);return b}
-function picture(key,avatarData,r){const b=area(key,'pw-avatar','div',r);setAvatar(b,avatarData);return b}
-function setAvatar(e,a){let v=cleanAvatar(a||avatar);let src=v.photo||'assets/avatar-'+v.style+'.webp';if(e.dataset.src===src)return;e.dataset.src=src;const img=D.createElement('img');img.src=src;img.alt='';e.replaceChildren(img)}
-function output(key,value,r,white=false,fs){const e=area(key,'pw-number'+(white?' pw-white':''),'output',r);e.textContent=value;e.style.fontSize=(fs||Math.min((r||model.areas[key])[3]*.8,34))+'px';return e}
-function input(key,label,id,r){const e=area(key,'pw-form','div',r),i=D.createElement('input');i.className='pw-input';i.type='text';i.setAttribute('aria-label',label);i.placeholder=label;i.maxLength=id==='joinCodeInput'?500: id==='guessInput'?60:24;i.value=el(id)?.value||'';i.autocomplete='off';i.style.fontSize=Math.max(12,Math.min((r||model.areas[key])[3]*.40,kind==='lobby-pc'?16:19))+'px';i.oninput=ev=>{if(ev.isComposing&&id==='settingsNameInput')return;setInput(id,i.value);if(key==='name')fitNameInput(i)};i.onchange=()=>{setInput(id,i.value,'change');if(key==='name')fitNameInput(i)};e.append(i);nodes[key]=i;return i}
-function send(){const i=nodes.input;if(!i||!i.value.trim())return;if(window.PW_GAME.submit(i.value)){i.value='';el('guessInput').value='';}update()}
-function header(){for(const [k,id,n]of [['back','backBtn','Back'],['mic','micBtn','Microphone'],['deafen','deafenBtn','Deafen']])if(model.buttons[k]){
- const b=D.createElement('button');b.type='button';b.className='pw975-voice-icon';b.dataset.control=k;b.setAttribute('aria-label',n);
- if(k==='back'){b.innerHTML=icon976('back')}
- else b.innerHTML=k==='mic'?(micOn?MIC_SVG_ON:MIC_SVG_OFF):(deafened?HEADPHONE_SVG_OFF:HEADPHONE_SVG_ON);
- b.onclick=()=>{k==='back'?PW_GAME.leave():click(id);update()};nodes[k]=b;px(b,model.buttons[k]);
-}}
-function pw975Voice(b,on,svg){if(!b)return;const next=String(on);if(b.dataset.iconState!==next){b.dataset.iconState=next;b.innerHTML=svg}b.setAttribute('aria-pressed',next)}
-
-const keys=[['setMaxPlayers','Players','maxPlayers'],['setDrawTime','Draw Time','drawTime'],['setRounds','Rounds','rounds'],['setGameMode','Game Mode','gameMode'],['setHints','Hints','hints']];
-let settingMenu=null;
-function closeSetting(returnFocus=false){if(!settingMenu)return;const {button,menu}=settingMenu;settingMenu=null;menu.remove();button.setAttribute('aria-expanded','false');if(returnFocus&&button.isConnected)button.focus();}
-function openSetting(i,button){
- if(button.disabled)return;if(settingMenu?.button===button){closeSetting(true);return}closeSetting();
- const [id,label,k]=keys[i],r=model.buttons['setting'+i],scale=+stage.dataset.scale||1;
- const menu=D.createElement('div');menu.className='pw-setting-menu';menu.id='pw-setting-menu';menu.setAttribute('role','listbox');menu.setAttribute('aria-label',label+' options');
- const [bx,by,bw,bh]=model.menuBounds||[50,270,404,385];
- const pad=8,width=Math.min(bw-pad*2,Math.max(r[2],220,160/scale));
- const limit=bh-pad*2,row=Math.ceil(Math.max(34,40/scale));
- const visible=Math.max(1,Math.min(el(id).options.length,Math.floor((limit-26+4)/(row+4))));
- const height=26+visible*row+Math.max(0,visible-1)*4;
- const x=Math.max(bx+pad,Math.min(bx+bw-width-pad,r[0]+r[2]-width));
- /* BUILD1211: direction visible space se — Hints (last row) par menu upar
-    khulta hai, glass/fixed chrome ke bahar kabhi nahi, bounds me clamp. */
- const anchorY=r[1]-(kind==='lobby-phone'?settingsScrollY:0);
- const below=(by+bh-pad)-anchorY,above=(anchorY+r[3])-(by+pad);
- const wantY=(height<=below||below>=above)?anchorY:anchorY+r[3]-height;
- const y=Math.max(by+pad,Math.min(by+bh-height-pad,wantY));
- Object.assign(menu.style,{left:x+'px',top:y+'px',width:width+'px',maxHeight:height+'px',fontSize:Math.max(21,15/scale)+'px'});
- for(const o of el(id).options){const b=D.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(o.value===button.dataset.value));b.textContent=o.value;b.dataset.value=o.value;b.style.height=row+'px';b.style.minHeight=row+'px';
- b.onclick=()=>{if(isHost&&!isMirrorTab&&roomConfirmed){setInput(id,o.value,'change');closeSetting(true);update()}};menu.append(b)}
- stage.append(menu);settingMenu={button,menu};button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',menu.id);
- menu.addEventListener('keydown',e=>{const opts=[...menu.children],j=opts.indexOf(D.activeElement);let n;if(e.key==='Escape'){e.preventDefault();closeSetting(true);return}if(e.key==='ArrowDown')n=Math.min(opts.length-1,j+1);else if(e.key==='ArrowUp')n=Math.max(0,j-1);else if(e.key==='Home')n=0;else if(e.key==='End')n=opts.length-1;else return;e.preventDefault();opts[n].focus({preventScroll:true});opts[n].scrollIntoView({block:'nearest',inline:'nearest'})});
- menu.scrollTop=0;menu.firstElementChild?.focus({preventScroll:true});
-}
-D.addEventListener('pointerdown',e=>{if(settingMenu&&!settingMenu.menu.contains(e.target)&&!settingMenu.button.contains(e.target))closeSetting()});
-function settings(){
- /* BUILD1210 (main+Dot A): lobby-phone par 5 rows ek transparent native
-    overflow-y scroller me, usi ek glass ke andar; dropdown menu stage par
-    scroller ke bahar banta hai isliye clip nahi hota, scroll par band ho jata hai.
-    Header/Players/Chat/Invite/input/Send/START scroller ke bahar fixed. */
- let inner=null;
- if(kind==='lobby-phone'){
-  const scroller=D.createElement('div');scroller.className='pw-settings-scroll';scroller.dataset.area='settingsScroll';
-  scroller.setAttribute('aria-label','Room Settings options');
-  px(scroller,model.areas.settingsScroll);
-  inner=D.createElement('div');inner.style.cssText='position:relative;width:436px;height:'+model.settingsScroll.contentH+'px';
-  scroller.append(inner);
-  scroller.addEventListener('scroll',()=>{settingsScrollY=scroller.scrollTop;
-   if(settingsScrollExpected!==null&&Math.abs(scroller.scrollTop-settingsScrollExpected)<=1){settingsScrollExpected=null;return}
-   settingsScrollExpected=null;if(settingMenu)closeSetting()},{passive:true});
+ if(vis('screen-settings'))return'options';
+ if(typeof quickPlaySearching!=='undefined'&&quickPlaySearching)return'finding';
+ const test=window.__dgTestMode;
+ if(test&&!vis('screen-home')){
+  if(test==='solo')return'lobby';
+  if(SCREENS[test])return test;
  }
- for(let i=0;i<5;i++){const [id,label,key]=keys[i];
-  let e;
-  if(inner){
-   const lab=D.createElement('div');lab.className='pw976-label';lab.dataset.piece='label'+i;lab.setAttribute('aria-hidden','true');
-   lab.textContent=label;Object.assign(lab.style,{position:'absolute',left:'18px',top:(i*(model.settingsScroll.rowH+model.settingsScroll.rowGap)+3)+'px',width:'196px',height:(model.settingsScroll.rowH-6)+'px'});
-   inner.append(lab);
-   e=D.createElement('button');e.className='pw-value pw976-button';e.dataset.area='setting'+i;nodes['setting'+i]=e;
-   Object.assign(e.style,{position:'absolute',left:'230px',top:(i*(model.settingsScroll.rowH+model.settingsScroll.rowGap))+'px',width:'192px',height:model.settingsScroll.rowH+'px'});
-   inner.append(e);
-   e.addEventListener('focus',()=>{const sc=inner.parentElement,rowTop=i*(model.settingsScroll.rowH+model.settingsScroll.rowGap);
-    let target=null;
-    if(rowTop<sc.scrollTop)target=rowTop;
-    else if(rowTop+model.settingsScroll.rowH>sc.scrollTop+sc.clientHeight)target=rowTop+model.settingsScroll.rowH-sc.clientHeight;
-    if(target!==null){target=Math.max(0,Math.min(target,Math.max(0,sc.scrollHeight-sc.clientHeight)));if(Math.abs(sc.scrollTop-target)>1){settingsScrollExpected=target;sc.scrollTop=target}else settingsScrollExpected=null}});
-  }else{
-   e=area('setting'+i,'pw-value','button',model.buttons['setting'+i]);e.classList.add('pw976-button');
-  }
-  e.type='button';e.dataset.control='setting'+i;
-  e.style.fontSize=(kind==='lobby-pc'?28:22)+'px';e.setAttribute('aria-label',label);e.setAttribute('aria-haspopup','listbox');e.setAttribute('aria-expanded','false');e.dataset.value=String(state?.settings?.[key]??el(id).value);e.textContent=e.dataset.value;e.onclick=()=>openSetting(i,e);e.addEventListener('keydown',ev=>{if(ev.key==='ArrowDown'){ev.preventDefault();openSetting(i,e)}if(ev.key==='Escape')closeSetting(true)});
+ if(vis('screen-game')){
+  if(vis('joiningPanel'))return'connecting';
+  const ph=state?.phase;
+  if(ph==='lobby')return'lobby';
+  if(ph==='choosing')return'choose';
+  if(ph==='drawing')return(typeof pwDrawerRole==='function'&&pwDrawerRole())?'drawing':'guessing';
+  if(ph==='turnEnd')return'summary';
+  if(ph==='podium')return'winner';
+  return'connecting';
  }
- applySettingsScroll();
+ return'home';
 }
-function players(){area('players','pw-player-area')}
-const placeholderMeasure=D.createElement('canvas').getContext('2d');
-// D34: derive message/guess wording from the same phase and drawer id as scoring.
-// Already-correct guessers and the drawer can still chat; don't clear entered text.
-function pwGuessInputMode(){
- return !!(kind.startsWith('drawing')&&state?.phase==='drawing'&&state.drawerId&&state.drawerId!==myId&&!(state.guessed||[]).includes(myId));
+let lastScreen='',lastSig='';
+function sigOf(screen){
+ let s=screen+'|'+(state?.phase||'')+'|'+(state?.players||[]).map(p=>p.id+p.score).join(',')+'|'+(state?.choices||[]).join(',')+'|'+(roomCode||'');
+ if(screen==='options'||screen==='identity')s+='|'+myName;
+ return s;
 }
-function pwInputLabel(){return pwGuessInputMode()?'Type your guess…':'Type a message…'}
-function fitChatPlaceholder(){
- if(!kind.startsWith('lobby')&&!kind.startsWith('drawing'))return;
- const i=nodes.input;if(!i)return;
- const guessing=pwGuessInputMode();const label=pwInputLabel();
- i.setAttribute('aria-label',label);if(!i.clientWidth){i.placeholder=label;return;}
- const factor=+stage.dataset.scale||1;const _cs=getComputedStyle(i);const avail=Math.max(0,i.offsetWidth-parseFloat(_cs.paddingLeft)-parseFloat(_cs.paddingRight)-parseFloat(_cs.borderLeftWidth)-parseFloat(_cs.borderRightWidth)-4) /* BUILD1227 placeholder ko zyada jagah, Send se 4u gap */; /* BUILD1221 asal text width offsetWidth-padding-border se (clientWidth input par browser-dependent hai: yahan 132 content, Dot render me 212 — isiliye wahan placeholder cut), 10u gap Send se */
- const phrases=guessing?['Type your guess…']:['Type a message…']; /* BUILD1216 reference placeholder */
- const min=Math.max(kind==='lobby-pc'?20:13,16/factor),max=Math.max(min,kind==='lobby-pc'?23:16);
- const measure=(text,size)=>{placeholderMeasure.font='600 '+size+'px FredokaPW, system-ui, sans-serif';return placeholderMeasure.measureText(text).width};
- let selected=phrases.find(t=>measure(t,min)<=avail)||phrases.at(-1);
- let size=Math.max(10,Math.min(max,i.clientHeight*.49));while(size>10&&measure(selected,size)>avail)size-=.5;
- i.style.fontSize=Math.max(size,16/factor)+'px';i.style.setProperty('--pw-ph-size',size+'px');i.placeholder=selected; /* BUILD1217 placeholder clip fix */
- if(nodes.send)nodes.send.setAttribute('aria-label',guessing?'Send guess':'Send message');
-}
-function chat(){area('chat','pw-chat-area');const i=input('input',pwInputLabel(),'guessInput');i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}});slice('send',pwGuessInputMode()?'Send guess':'Send message',send)}
-const nameMeasure=D.createElement('canvas').getContext('2d');
-function fitNameText(text,width,hi,lo){
- let size=hi;
- if(!nameMeasure)return {size:lo,fits:false};
- while(size>lo){nameMeasure.font='700 '+size+'px FredokaPW, system-ui, sans-serif';if(nameMeasure.measureText(text).width<=width)break;size-=.5}
- nameMeasure.font='700 '+size+'px FredokaPW, system-ui, sans-serif';
- return {size,fits:nameMeasure.measureText(text).width<=width};
-}
-const recordFields=[['games','recGames'],['wins','recWins'],['likes','recLikes'],['dislikes','recDislikes']];
-function syncRecordValues(force=false){
- if(kind!=='record')return;
- for(const [key,id] of recordFields){
-  const n=nodes[key],source=el(id);if(!n||!source)continue;
-  const value=source.textContent||'0';
-  if(!force&&n.dataset.recordValue===value)continue;
-  n.dataset.recordValue=value;n.textContent=value;n.title=value;
-  const available=model.areas[key][2]-4;
-  n.style.fontSize=fitNameText(value,available-4,33,12).size+'px';
+function render(force=false){
+ const screen=currentScreen(),sig=sigOf(screen);
+ const ae=D.activeElement,typing=ae&&stage.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName);
+ if(!force&&screen===lastScreen&&(sig===lastSig||typing)){
+  const t=$('f-timer');if(t&&state)t.textContent=state.timeLeft??'';
+  const c=$('f-chat');if(c){const h=chatHTML();if(c.innerHTML!==h){c.innerHTML=h;c.scrollTop=c.scrollHeight}}
+  return;
  }
+ lastScreen=screen;lastSig=sig;
+ stage.dataset.kind=screen==='home'?(innerWidth>innerHeight?'home-pc':'home-phone'):screen;
+ stage.innerHTML=SCREENS[screen]();
+ const bw=$('f-board'),board=$('board');
+ if(bw&&board){bw.append(board);try{redrawAll()}catch(e){}}
+ const c=$('f-chat');if(c)c.scrollTop=c.scrollHeight;
+ bind(screen);
 }
-function fitNameInput(i){
- if(!i||i.tagName!=='INPUT'||!i.isConnected||!i.clientWidth)return;
- const st=getComputedStyle(i),available=Math.max(1,i.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)-4);
- const r=fitNameText(i.value||i.placeholder,available,24,10);
- i.style.fontSize=r.size+'px';i.title=i.value;
+function syncInput(id,target,ev='input'){
+ const e=$(id),t=$(target);if(!e||!t)return;
+ e.addEventListener(ev,()=>{t.value=e.value;t.dispatchEvent(new Event(ev,{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))});
 }
-function commitOptionsName(i){
- if(!i)return;
- if(!(typeof isMirrorTab!=='undefined'&&isMirrorTab&&inRoom)){
-  const clean=i.value.replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'').trim().slice(0,24);
-  if(clean&&clean!==myName)setUsername(clean,false);
- }
- // Engine is authoritative for display. Do not invent the old truncated suffix.
- i.value=myName||'';el('settingsNameInput').value=i.value;fitNameInput(i);
-}
-function bindOptionsName(i){
- i.autocomplete='nickname';i.maxLength=24;i.enterKeyHint='done';
- i.setAttribute('aria-description','Edit your full username, up to 24 characters. Press Enter or leave the field to save.');
- i.addEventListener('focus',()=>i.select());
- i.addEventListener('blur',()=>commitOptionsName(i));
- i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();commitOptionsName(i);i.blur();}});
- i.addEventListener('compositionend',()=>{setInput('settingsNameInput',i.value);fitNameInput(i)});
-}
-function fitPlayerNames(force=false){
- if(!nodes.players)return;
- for(const label of nodes.players.querySelectorAll('.pw-player-label')){
-  const n=label.querySelector('.pw-player-name'),you=label.querySelector('.pw-player-you');
-  const avail=label.clientWidth-2;if(!n||avail<=0)continue;
-  const combined=n.textContent+(you?' (You)':'');
-  const key=avail+'|'+combined;if(!force&&label.dataset.fitKey===key)continue;label.dataset.fitKey=key;
-  const hi=kind==='lobby-pc'?22:kind==='drawing-pc'?17:18;
-  const preferred=Math.min(hi,14),r=fitNameText(combined,avail,hi,preferred);
-  const nameOnly=fitNameText(n.textContent,avail,hi,12);
-  label.style.fontSize=(r.fits?r.size:Math.max(12,nameOnly.size))+'px';
-  label.style.whiteSpace=r.fits?'nowrap':'normal';
-  // Use browser measurement as final authority: never force an overflowing line.
-  if(label.scrollWidth>label.clientWidth+1)label.style.whiteSpace='normal';
- }
-}
-function playerList(){
- if(!nodes.players)return;
- const raw=(state?.players||[]).filter(p=>p&&(p.connected!==false||(kind.startsWith('drawing')&&(state.order||[]).includes(p.id))));
- const ids=new Set(),codes=new Set(), ps=raw.filter(p=>{const k=normalizeShortCode(p.friendCode)||'';if(ids.has(p.id)||(k&&codes.has(k)))return false;ids.add(p.id);if(k)codes.add(k);return true});
- const next=JSON.stringify(ps.map(p=>[p.id,p.name,p.score,p.host,p.avatar,p.mic,p.deafened,p.id===myId,p.connected]));
- if(sig.players===next)return;sig.players=next;
- const box=nodes.players;const oldScroll=box.scrollTop;box.dataset.count=String(ps.length);box.classList.toggle('pw-player-compact',kind==='lobby-pc'&&ps.length>=3);box.replaceChildren();
- for(const p of ps){const b=D.createElement('button');b.type='button';b.className='pw-player';b.setAttribute('aria-label','View '+p.name);const av=D.createElement('span');av.className='pw-player-avatar';setAvatar(av,p.avatar);const v=D.createElement('span');v.className='pw-player-info';const line=D.createElement('span');line.className='pw-player-name-row';if(p.host){const crown=D.createElement('span');crown.className='pw-host-crown';crown.textContent='👑';crown.setAttribute('aria-label','Host');line.append(crown)}const name=D.createElement('span');name.className='pw-player-name';name.textContent=String(p.name||'');name.title=name.textContent;const label=D.createElement('span');label.className='pw-player-label';label.append(name);line.append(label);v.append(line);if(p.id===myId){const you=D.createElement('small');you.className='pw-player-you';you.textContent='(You)';label.append(D.createTextNode(' '),you);b.setAttribute('aria-label','View '+p.name+' (You)')}if(p.connected===false){const status=D.createElement('small');status.className='pw-player-reconnect';status.textContent='Reconnecting…';v.append(status)}if(kind.startsWith('drawing')){const score=D.createElement('small');score.className='pw-player-score';score.textContent=((p.score||0)+(state?.phase==='drawing'?(state.turnPoints?.[p.id]||0):0))+' pts';v.append(score)}b.append(av,v);b.onclick=()=>{openProfile(p);update()};box.append(b)}
- box.scrollTop=oldScroll;
-}
-function chatList(){
- if(!nodes.chat)return;
- const messages=[...el('chatBox').children].slice(-100).map(x=>x.textContent.trim()).filter(Boolean);
- const k=JSON.stringify(messages);if(sig.chat===k)return;sig.chat=k;
- const box=nodes.chat,pinned=box.scrollHeight-box.scrollTop-box.clientHeight<25,old=box.scrollTop;
- box.style.setProperty('--pw-chat-tail','0px');box.style.setProperty('--pw-chat-tail-display','none');
- box.replaceChildren(...messages.map(x=>{const n=D.createElement('span');n.className='pw-message';n.textContent=x;return n}));
- if(!pinned){box.scrollTop=Math.min(old,Math.max(0,box.scrollHeight-box.clientHeight));return;}
- const items=[...box.children];if(!items.length||box.scrollHeight<=box.clientHeight){box.scrollTop=0;return;}
- // The stage is scaled: derive positions in the scroll box's own logical pixels,
- // not screen pixels or offsetParent coordinates. Align the oldest fully visible
- // message when following latest; preserve explicitly scrolled-up history.
- const rect=box.getBoundingClientRect(),sc=rect.height/(box.offsetHeight||1);
- if(!Number.isFinite(sc)||sc<=0){box.scrollTop=box.scrollHeight;return;}
- const style=getComputedStyle(box),pt=parseFloat(style.paddingTop)||0,pb=parseFloat(style.paddingBottom)||0;
- const top=e=>(e.getBoundingClientRect().top-rect.top)/sc+box.scrollTop-box.clientTop;
- const bottom=e=>top(e)+e.getBoundingClientRect().height/sc;
- const end=bottom(items.at(-1)),usable=box.clientHeight-pt-pb;
- const first=items.find(n=>end-top(n)<=usable+.25);
- if(!first){box.scrollTop=box.scrollHeight;return;} // oversized single message can scroll
- const target=Math.max(0,Math.round(top(first)-pt));
- const extra=Math.max(0,target-(box.scrollHeight-box.clientHeight));
- if(extra>0){box.style.setProperty('--pw-chat-tail',Math.ceil(extra+2)+'px');box.style.setProperty('--pw-chat-tail-display','block');}
- box.scrollTop=target;
-
-}
-function pw974KeepBackground(){
- const y=frame.scrollTop;backdrop.style.transform='translateY('+y+'px)';
- if(transitionBackdrop)transitionBackdrop.style.transform='translateY('+y+'px)';
-}
-frame.addEventListener('scroll',pw974KeepBackground,{passive:true});
-let pw975Focus=null;
-const pw975TextField=e=>e?.matches?.('#pw-stage input:not([type="range"]):not([type="checkbox"]):not([type="file"]),#pw-stage textarea:not([readonly])');
-D.addEventListener('focusin',e=>{if(!pw975TextField(e.target))return;
- if(!pw975Focus)pw975Focus={w:D.documentElement.clientWidth||innerWidth,h:innerHeight,frame:frame.clientHeight,scroll:frame.scrollTop,target:e.target};
- else pw975Focus.target=e.target;
-});
-D.addEventListener('focusout',()=>setTimeout(()=>{if(pw975TextField(D.activeElement))return;if(pw975Focus){const s=pw975Focus.scroll;pw975Focus=null;fit();frame.scrollTop=s;update()}},180));
-function pw975LayoutHeight(){return pw975Focus&&Math.abs((D.documentElement.clientWidth||innerWidth)-pw975Focus.w)<24?pw975Focus.h:(D.documentElement.clientHeight||innerHeight)}
-function fit(){
- if(!model)return;
- const vv=window.visualViewport;
- const vh=vv&&Number.isFinite(vv.height)&&vv.height>0&&vv.scale<=1.05?Math.min(innerHeight,vv.height):innerHeight;
- app.style.height=vh+'px';
- const offset=pw975Focus&&vv&&vv.scale<=1.05?Math.max(0,vv.offsetTop):0;
- app.style.top=offset+'px';
- const actual=frame.getBoundingClientRect(),lock=pw975Focus&&Math.abs((D.documentElement.clientWidth||innerWidth)-pw975Focus.w)<24&&actual.height<pw975Focus.frame-50;const r={width:actual.width,height:lock?pw975Focus.frame:actual.height},old=stage.style.transform;
- // Reset only on screen transition, not on each state update or a scroll.
- if(!portraitBounds[kind]||wide()){scene.style.height=r.height+'px';frame.dataset.widthFlow='false'}
- const f=placeStage(stage,model,kind,r);
- if(nodes.name&&f>0&&kind==='options')nodes.name.style.minHeight='100%';
- if(!keyboard976(lock,actual,f)&&lock){frame.dataset.widthFlow='true';const el=pw975Focus.target;if(el?.isConnected){const b=el.getBoundingClientRect();if(b.bottom>actual.bottom-12||b.top<actual.top)frame.scrollTop+=b.bottom-actual.bottom+24;}}
- pw974KeepBackground();
- if(old!==stage.style.transform)try{boardRect=null}catch(e){}
- fitFrozen(r);backdropPaint(r.width,r.height,f);
-}
- 
-// BUILD970: a portrait tablet has room for the existing transparent wide Home
-// artwork; the compact lobby retains its phone geometry but not its baked sky.
-// Use actual layout viewport (not device type / UA).
-function tabletPortrait(){const w=document.documentElement.clientWidth||innerWidth,h=pw975LayoutHeight();return !wide()&&w>=600&&w/h>=0.60}
-function wide(){const w=document.documentElement.clientWidth||innerWidth,h=pw975LayoutHeight();return w>=h*1.05}
-// D27: select three columns only on a sufficiently wide layout viewport.
-function desktopLobbyThree(){return wide()&&(document.documentElement.clientWidth||innerWidth)>=1024}
-function getKind(){
- if(inRoom&&roomConfirmed&&state?.phase==='podium')return wide()?'winner-pc':'winner';
- if(show('identityModal'))return 'identity';
- if(show('inviteModal'))return 'invite';
- if(show('profileModal'))return 'profile';
- // D28: the real Quick Play search must never leave an apparently idle Home.
- // Keep the same painted Connecting view through unconfirmed Quick Play
- // join/create, with the existing engine cancellation assigned to its control.
- if(quickPlaySearching||(inRoom&&!roomConfirmed))return 'connecting';
- if(currentScreen==='settings')return 'options';
- if(currentScreen==='home'){
-  if(show('playPanel'))return playView==='friend'?'friend':playView==='join'?'join':'play';
-  if(show('howtoCard'))return 'howto';
-  if(show('recordPanel'))return 'record';
-  return wide()||innerWidth/Math.max(1,pw975LayoutHeight())>.83?'home-pc':(innerWidth/Math.max(1,pw975LayoutHeight()) >=.47?'home-tablet':'home-phone')
- }
- if(!state||!roomConfirmed&&inRoom&&!isHost)return 'connecting';
- if(state.phase==='lobby')return wide()?'lobby-pc':'lobby-phone';
- if(state.phase==='choosing')return wide()?'choose-pc':'choose';
- if(state.phase==='podium')return wide()?'winner-pc':'winner';
- return wide()&&art['drawing-pc']?'drawing-pc':'drawing';
-}
-function drawTools(){
- const col=['#ff0000','#ff7f00','#ffff00','#00c000','#00b0f0','#0040ff','#8000ff','#ff00bf','#a0522d','#000000'];
- for(let i=0;i<10;i++)slice('color'+i,'Color '+col[i],()=>{colour=col[i];update()});
- for(const k of ['brush','fill','eraser','undo','clear'])slice(k,k,()=>k==='undo'||k==='clear'?click(k+'Btn'):PW_GAME.setTool(k));
- const sizeRect=model.areas.brushsize;const r=area('brushsize','pw-range','input',sizeRect);r.type='range';r.min=2;r.max=24;r.step=2;r.value=brushSize;r.setAttribute('aria-label','Brush size');r.oninput=()=>{brushSize=+r.value};
- nodes.colors=col;
-}
-// D32: read the existing engine clock, including host/guest ticks and reconnect fallback.
-function syncChooseClock(){
- if(!kind.startsWith('choose')||state?.phase!=='choosing'||!nodes.chooseTimer)return;
- const live=String(el('timerText')?.textContent||'').trim();
- const time=/^\d{2,}:\d{2}$/.test(live)?live:fmtTimer(state.timeLeft);
- const text='Time: '+time;
- if(nodes.chooseTimer.textContent!==text)nodes.chooseTimer.textContent=text;
-}
-function syncChooseWaiting(){
- if(!kind.startsWith('choose')||state?.phase!=='choosing'||(state?.drawerId===myId&&!isMirrorTab))return;
- const t=nodes.waiting?.isConnected?nodes.waiting:area('waiting','pw-status pw-waiting','div',model.areas.waiting);
- if(!t.hasAttribute('role')){t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.setAttribute('aria-atomic','true');}
- const message=isMirrorTab&&state?.drawerId===myId?'Choose a word in your other tab':'Waiting for the drawer to choose a word…';
- if(t.textContent!==message)t.textContent=message;
- if(t.hidden)t.hidden=false;
-}
-function build(k){closeSetting();freezePreviousFrame();frame.scrollTop=0;paintGeneration++;paintStarted=false;stage.dataset.ready='false';current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261220-1230';stage.dataset.viewport=wide()?'landscape':'portrait';stage.dataset.tablet=String(tabletPortrait());sig={};nodes={};
- if(board.parentElement===stage||stage.contains(board))el('canvasWrap').prepend(board);
- stage.replaceChildren();delete stage.dataset.keyboard976;model=k==='lobby-pc'&&desktopLobbyThree()?art['lobby-pc-three']:(art[k]||art.profile);
- if(game976(k))model=model976(k,frame.clientWidth,frame.clientHeight);
- if(k==='lobby-pc')stage.dataset.lobbyLayout='three-columns';else delete stage.dataset.lobbyLayout;
- if(k==='identity')model=art.identity||art.profile;if(k==='connecting'&&wide())model=art['connecting-pc'];
- if(k==='invite')model={...model,buttons:{...model.buttons,copylink:[114,847,228,90],copycode:[356,847,228,90]}};
- if(k==='invite'&&wide()){
-  const shift=o=>Object.fromEntries(Object.entries(o).map(([key,r])=>[key,[r[0],r[1]-184,r[2],r[3]]]));
-  model={...model,h:936,buttons:shift(model.buttons),areas:shift(model.areas)};
- }
- let img=D.createElement('img');img.className='pw-plate';img.alt='';let plateSrc=foregrounds.has(k)?(['drawing-pc','howto','options','winner-pc'].includes(k)?Q:['join','play','friend'].includes(k)?P:['invite','record'].includes(k)?N:['choose-pc','connecting'].includes(k)?M:k==='winner'?L:k==='home-pc'?F:['home-phone','winner'].includes(k)?E:C)+(k==='invite'&&wide()?'invite-pc':k)+'-foreground.png':asset((k==='connecting'?'lobby-phone':art[k]?k:'profile')+'-plate.png');if(['home-phone','home-tablet','play','friend','join','howto','record','options'].includes(k))plateSrc='assets/pw964/'+k+'-foreground.png';if(repairedPopupPlates.has(k))plateSrc='assets/pw965/'+k+'-foreground.png';if(['play','friend','options'].includes(k))plateSrc='assets/pw1195/'+k+'-foreground.png';if(['options','join','connecting','choose-pc'].includes(k))plateSrc='assets/pw1197/'+k+'-foreground.png';if(k==='play')plateSrc='assets/pw1228/play-foreground.png'; /* BUILD1228 locked original pink Play restore, friend untouched */if(k==='options')plateSrc='assets/pw1201/options-foreground.png';if(k==='choose')plateSrc='assets/pw1230/choose-plate.png';if(k==='winner')plateSrc='assets/pw1230/winner-foreground.png'; /* BUILD1230 choose teal, winner rank3 green *//* BUILD1201 duplicate-free plate *//* BUILD1200 recolored plates */if(k==='record')plateSrc='assets/pw971/record-foreground.png';/* BUILD971 D36 dislikes thumbs-down */if(['lobby-phone','drawing'].includes(k))plateSrc='assets/pw960/'+(k==='drawing'?'drawing':'lobby')+'-tablet-foreground.png';if(k==='home-pc')plateSrc='assets/pw976/home-pc.webp';
- const drawn=game976(k)||k==='choose-pc'||k==='winner-pc';
- if(!drawn)img.src=versioned(plateSrc);
- if(drawn)skin976(k);
- else if(k==='choose'||k==='winner'){stage.append(img);skin976(k)}
- else if(k==='connecting'&&model.areas.plate)px(img,model.areas.plate);else stage.append(img);
- if(k.startsWith('home')){artBtn('play','PLAY','playBtn');artBtn('howto','How to Play','howtoBtn');artBtn('record','Your Record','homeRecordBtn');artBtn('options','Options','optionsBtn')}
- else if(k==='play'){artBtn('close','Close','playPanelClose');artBtn('quick','Quick Play','quickMatchBtn');artBtn('friend','Play with Friend','playWithFriendBtn')}
- else if(k==='friend'){artBtn('close','Close','playPanelClose');artBtn('create','Create Invite','createInviteBtn');artBtn('join','Join Friend','joinFriendBtn');artBtn('back','Back','playBackArrow') /* BUILD1195 duplicate Back hataya, ek hi Back */}
- else if(k==='join'){artBtn('close','Close','playPanelClose');artBtn('back','Back','playBackArrow');artBtn('join','Join room','joinRoomBtn');const i=input('input','Enter room code','joinCodeInput');i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)click('joinRoomBtn')})}
- else if(k==='howto'){artBtn('close','Close','howtoClose')}
- else if(k==='record'){artBtn('close','Close','recordClose');for(const [a,id] of recordFields)output(a,el(id).textContent,null,true,25);syncRecordValues(true)}
- else if(k==='options'){
-  slice('close','Close Options',()=>{commitOptionsName(nodes.name);click('optionsClose')});artBtn('random','Random avatar','avatarRandom2');slice('photo','Choose photo',()=>el('avatarPhotoInput').click());picture('avatar',avatar);bindOptionsName(input('name','Your username','settingsNameInput'));
-  for(const [a,id,type]of [['music','musicInput','range'],['sound','volumeInput','range'],['mute','muteInput','checkbox'],['voice','voiceAnnounceInput','checkbox']]){const e=area(a,type==='range'?'pw-range':'pw-switch','input');e.type=type;e.setAttribute('aria-label',a);if(type==='range'){e.min=0;e.max=100;e.step=5;e.value=el(id).value}else e.checked=el(id).checked;e.oninput=()=>{setInput(id,type==='range'?e.value:e.checked);setInput(id,type==='range'?e.value:e.checked,'change')}}
- }
- else if(k==='identity'){
-  slice('close','Cancel',()=>click('identityClose'),'',model.buttons.close,A+'identity-close.png');picture('avatar',avatar);input('name','Your username','nameInput');slice('random','Random avatar',()=>click('avatarRandom'));slice('photo','Photo',()=>el('avatarPhotoInput').click());slice('save','Save username',()=>click('saveUsernameBtn'),'Save',model.buttons.save,A+'lobby-phone-setting0.png');output('title','Username',model.areas.title,true,40);const t=area('status','pw-status','div',model.areas.status);t.textContent='Choose your name and avatar';nodes.name.addEventListener('keydown',e=>{if(e.key==='Enter')click('saveUsernameBtn')})
- }
- else if(k.startsWith('lobby')){
-  header();const code=area('roomCode','pw-room-code','output');code.hidden=true;settings();players();chat();artBtn('invite','Invite friends','copyInviteBtn');artBtn('start','Start Game','startGameBtn');const status=area('startStatus','pw-start-status','div',model.areas.startStatus||[27,1092,446,28]);status.setAttribute('role','status');
- }
- else if(k==='connecting'){
-  const t=area('status','pw-connecting-status','div');t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=quickPlaySearching?'Finding a game…':'Connecting to room…';
-  slice('back','Cancel',()=>{
-   if(quickPlaySearching){if(typeof _qpCancel==='function')_qpCancel();update();}
-   else if(inRoom&&!roomConfirmed)click('joiningCancelBtn');
-  },'Cancel',model.buttons.back,C+'lobby-phone-setting1.png');
- }
- else if(k.startsWith('choose')){
-  header();const clock=area('chooseTimer','pw-choose-clock','output');clock.setAttribute('role','timer');clock.setAttribute('aria-live','off');syncChooseClock();
-  const drawer=state?.drawerId===myId&&!isMirrorTab;
-  if(drawer){slice('refresh','Refresh words',()=>PW_GAME.refresh());for(let i=0;i<3;i++)slice('word'+i,'Word '+(i+1),()=>PW_GAME.choose(state?.choices?.[i]),'…')}
-  else {syncChooseWaiting();}
- }
- else if(k.startsWith('drawing')){
-  header();const wrap=area('board','pw-board');wrap.append(board);board.classList.remove('hidden');board.removeAttribute('style');if(board.width!==800||board.height!==600){board.width=800;board.height=600;redrawAll()}else if(!drawing)redrawAll();output('timer','80',null,true,kind==='drawing-pc'?21:28);output('hint','—',null,true,kind==='drawing-pc'?20:25);
-  players();chat();
-  if(pwDrawerRole()){drawTools()}
-  else{artBtn('like','Like','rateUpBtn');artBtn('dislike','Dislike','rateDownBtn')}
-  if(state?.phase==='turnEnd'){const t=area('roundEnd','pw-status pw-round-complete','div',model.areas.roundEnd);const tp=state.turnPoints||{};const rows=(state.players||[]).map(pl=>({n:pl.name||'Player',pts:Math.round(tp[pl.id]||0)})).sort((a,b)=>b.pts-a.pts);const any=rows.some(r=>r.pts>0);t.innerHTML='';const h=D.createElement('strong');h.textContent=any?('Round complete! '+(state.lastWord||'')):'No one guessed! '+(state.lastWord||'');t.append(h);for(const mc of ['pencil','brushchar']){const mi=D.createElement('img');mi.className='pw-rc-mascot '+mc;mi.alt='';mi.src=versioned('assets/pw976/'+mc+'.webp');t.append(mi)} /* BUILD1230 summary mascots reference theme */rows.forEach(r=>{const row=D.createElement('span');row.className='pw-rc-row';const nm=D.createElement('span');nm.textContent=r.n;const pt=D.createElement('b');pt.textContent='+'+r.pts+' pts';row.append(nm,pt);t.append(row)})}
- }
- else if(k.startsWith('winner')){header();for(let i=1;i<=3;i++){
-  const n=area('top'+i,'pw-podium');let a=D.createElement('div');a.className='pw-avatar';let name=D.createElement('strong');let score=D.createElement('span');
-  if(k==='winner-pc'){const medal=D.createElement('img');medal.className='pw-rank-art pw-rank-medal';medal.src=versioned(N+'winner-medal'+i+'.png');medal.alt='Rank '+i;const base=D.createElement('img');base.className='pw-rank-art pw-rank-base';base.src=versioned(N+'winner-base'+i+'.png');base.alt='';const info=D.createElement('div');info.className='pw-rank-info';info.append(a,name,score);n.append(medal,info,base)}
-  else n.append(a,name,score);
-  n.face=a;n.nameBox=name;n.scoreBox=score;n.dataset.rank=i
- }area('rest','pw-rest');const winnerBtn=key=>k==='winner-pc'?asset('winner-'+key+'.png'):undefined;
- slice('again','Play Again',()=>{if(isHost&&state?.phase==='podium')backToLobby()},'',model.buttons.again,winnerBtn('again'));slice('home','Home',()=>PW_GAME.leave(),'',model.buttons.home,winnerBtn('home'))}
- else if(k==='invite'){artBtn('close','Close Invite','inviteClose');slice('copylink','Copy Link',()=>click('inviteCopyLinkBtn'),'Copy Link',model.buttons.copylink,C+'lobby-phone-setting1.png');slice('copycode','Copy Code',()=>click('inviteCopyCodeBtn'),'Copy Code',model.buttons.copycode,C+'lobby-phone-setting0.png');output('code',el('inviteRoomCode').textContent,null,false,86);const root=area('link','pw-form pw-invite-linkbox');const i=D.createElement('textarea');i.readOnly=true;i.rows=4;i.wrap='soft';i.autocomplete='off';i.spellcheck=false;i.className='pw-input pw-invite-url';i.setAttribute('aria-label','Full room invite link');root.append(i);nodes.link=i;syncInviteLink();i.addEventListener('focus',()=>i.select());D.fonts?.ready.then(()=>{if(i.isConnected)fitInviteUrl(i)});}
- else if(k==='profile'){artBtn('close','Close','profileClose');artBtn('close2','Close','profileClose');artBtn('kick','Kick player','profileKick');picture('avatar',profilePlayer?.avatar||avatar);output('name',profilePlayer?.name||'',null,false,48);for(const a of ['games','wins','likes','dislikes'])output(a,'0',null,true,46)}
- backdropKey='';fit();
-}
-// Read the engine's actual invite value. Never reconstruct the link from the
-// browser location, shorten its value, or substitute a hard-coded version.
-// Size the actual read-only textarea, not a fake shortened value. For standard
-// branch and commit-pinned room URLs all rows fit. An exceptionally long URL
-// remains selectable and scrollable instead of being cut or changed.
-function fitInviteUrl(i){
- if(!i||!i.isConnected)return;
- for(let size=32;size>=22;size--){ /* BUILD1230 invite link bada */
-  i.style.fontSize=size+'px';
-  if(i.scrollHeight<=i.clientHeight+1)break;
- }
- i.scrollTop=0;i.scrollLeft=0;
-}
-function syncInviteLink(){
- const value=el('inviteModalLink').value||'';
- if(nodes.link.value!==value){nodes.link.value=value;nodes.link.title=value;fitInviteUrl(nodes.link);}
-}
-function sync(){
- if(kind==='connecting'&&nodes.status){
-  const text=quickPlaySearching?'Finding a game…':'Connecting to room…';
-  if(nodes.status.textContent!==text)nodes.status.textContent=text;
- }
- if(kind.startsWith('lobby')){
- const code=String(roomCode||'');const label=nodes.roomCode;
- if(label){label.hidden=true;if(label.textContent)label.textContent='';} /* BUILD1196 Mohit: no Room ID chip */
- for(let i=0;i<5;i++){const x=nodes['setting'+i],[id,,k]=keys[i];if(x){x.dataset.value=String(state?.settings?.[k]??el(id).value);x.textContent=x.dataset.value;x.disabled=!isHost||isMirrorTab||!roomConfirmed;if(x.disabled&&settingMenu?.button===x)closeSetting()}}
- const count=(state?.players||[]).filter(p=>p.connected!==false).length;nodes.start.disabled=!isHost||isMirrorTab||!roomConfirmed||count<2;const status=nodes.startStatus;const statusText=!roomConfirmed?'Connecting to room':count<2?'Need 2+ players':!isHost?'Waiting for host':'';if(status.textContent!==statusText)status.textContent=statusText;nodes.start.setAttribute('aria-label',statusText||'Start Game');}
- if(nodes.players)playerList();if(nodes.chat)chatList();
- pw975Voice(nodes.mic,!!micOn,micOn?MIC_SVG_ON:MIC_SVG_OFF);pw975Voice(nodes.deafen,!!deafened,deafened?HEADPHONE_SVG_OFF:HEADPHONE_SVG_ON);
- if(kind.startsWith('choose')){syncChooseClock();syncChooseWaiting();}
- if(kind.startsWith('choose')&&nodes.word0){const words=Array.isArray(state?.choices)?state.choices:[];for(let i=0;i<3;i++){let b=nodes['word'+i];b.caption.textContent=words[i]||'…';b.disabled=!words[i];b.setAttribute('aria-label',words[i]||'Waiting for word');b.caption.style.fontSize=Math.min(kind==='choose-pc'?25:38,(model.buttons['word'+i][2]*1.62)/Math.max(8,words[i]?.length||8))+'px'}nodes.refresh.disabled=!!state.wordRefreshUsed}
- if(kind.startsWith('drawing')){
-  nodes.timer.textContent=el('timerText').textContent;
-  const isDrawer=state?.drawerId===myId&&!isMirrorTab;
-  // Read the engine's already-masked DOM, not the host's secret word on a guesser view.
-  const hinted=el('hintText'),groups=[...hinted.querySelectorAll('.hint-word')];
-  const masked=groups.length?groups.map(g=>[...g.querySelectorAll('.hint-char')].map(c=>c.textContent).join('\u2009')).join('  '):hinted.textContent;
-  const privateWord=window.pw975PrivateWord;const hint=isDrawer?(state.word||'—'):(privateWord?.key===pwTurnKey()&&privateWord.room===roomCode&&state.phase==='drawing'&&!state.publicRoom?privateWord.word:(masked||'—'));
-  nodes.hint.textContent=hint;let fs=kind==='drawing-pc'?20:25;const maxW=model.areas.hint[2]-8;
-  placeholderMeasure.font='700 '+fs+'px FredokaPW, system-ui, sans-serif';
-  while(fs>7&&placeholderMeasure.measureText(hint).width>maxW){fs-=.5;placeholderMeasure.font='700 '+fs+'px FredokaPW, system-ui, sans-serif'}
-  nodes.hint.style.fontSize=fs+'px';
-  if(nodes.colors)for(let i=0;i<nodes.colors.length;i++)nodes['color'+i].setAttribute('aria-pressed',String(colour===nodes.colors[i]));
-  if(nodes.brush)for(const k of ['brush','fill','eraser'])nodes[k].setAttribute('aria-pressed',String(tool===k));
-  const talk=stage.querySelector('.pw976-talk .pw976-heading');if(talk?.lastChild?.nodeType===3){const name=pwGuessInputMode()?'Guess':'Chat';if(talk.lastChild.nodeValue!==name)talk.lastChild.nodeValue=name}
-  if(nodes.input){nodes.input.disabled=!roomConfirmed||!inRoom;fitChatPlaceholder()}
- }
- if(kind==='record')syncRecordValues();
- if(kind==='options'||kind==='identity')setAvatar(nodes.avatar,avatar);
- if(kind==='options'&&nodes.name&&D.activeElement!==nodes.name&&nodes.name.value!==myName){nodes.name.value=myName||'';fitNameInput(nodes.name);}
- if(kind==='invite'){nodes.code.textContent=el('inviteRoomCode').textContent;syncInviteLink();for(const [k,id]of [['copylink','inviteCopyLinkBtn'],['copycode','inviteCopyCodeBtn']]){let b=nodes[k];if(el(id).textContent.includes('Copied!')){b.setAttribute('aria-label','Copied!');b.caption.textContent='Copied!';b.dataset.copied='true'}else{const label=k==='copylink'?'Copy Link':'Copy Code';b.setAttribute('aria-label',label);b.caption.textContent=label;delete b.dataset.copied}}}
- if(kind==='profile'&&profilePlayer){const p=profilePlayer,r=p.id===myId?myRecord():p;nodes.name.textContent=p.name;for(const a of ['games','wins','likes','dislikes'])nodes[a].textContent=r[a]??'—';nodes.kick.disabled=!isHost||p.host||p.id===myId}
- if(kind.startsWith('winner')){
-  const raw=state?.podiumSnapshot||state?.players||[],seen=new Set(),sorted=raw.filter(p=>{let k=p.friendCode||p.id;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
-  for(let i=1;i<=3;i++){const n=nodes['top'+i],p=sorted[i-1];n.hidden=!p;if(kind==='winner-pc'){const r=(sorted.length===2?model.twoPlayers:sorted.length===1?model.onePlayer:model.areas)['top'+i];if(r)Object.assign(n.style,{left:r[0]+'px',top:r[1]+'px',width:r[2]+'px',height:r[3]+'px'})}if(p){setAvatar(n.face,p.avatar||state?.players?.find(x=>x.id===p.id)?.avatar||{style:p.style||0,photo:p.photo||''});n.nameBox.textContent=p.name;n.nameBox.style.fontSize=(kind==='winner-pc'?Math.min(22,Math.max(15,260/Math.max(6,p.name.length))):Math.min(24,Math.max(13,155/Math.max(6,p.name.length))))+'px';n.scoreBox.textContent=p.score+' pts'}}
-  nodes.rest.textContent=sorted.slice(3).map((p,i)=>(i+4)+'. '+p.name+' '+p.score+' pts').join(' · ');nodes.again.disabled=!isHost;nodes.again.setAttribute('aria-label',isHost?'Play Again':'Waiting for host');
- }
-}
-
-function stageArtworkReady(){
- if(paintStarted)return;paintStarted=true;
- const gen=paintGeneration;
- const images=[...stage.querySelectorAll('.pw-plate,.pw-art-button img,.pw-pc-settings-art,.pw-rank-art,.pw-timer-skin,.pw976-mascot')].filter(i=>i.src);
- const surfaces=[];
- for(const e of stage.querySelectorAll('.pw-pc-skin,.pw-pc-card,.pw-value')){
-  const raw=e.style.backgroundImage||'';
-  const m=raw.match(/^url\(["']?(.*?)["']?\)$/);if(m)surfaces.push([e,m[1]]);
- }
- const retry=()=>{
-  if(gen!==paintGeneration)return;
-  paintStarted=false;backdropKey='';fit();stageArtworkReady();
- };
- const work=(async()=>{
-  const list=await Promise.all([...images.map(repairElement),...surfaces.map(async([e,url])=>{
-   const i=await loaded(url);if(!i)return false;
-   if(gen===paintGeneration&&e.isConnected)e.style.backgroundImage='url("'+i.src+'")';
-   return true;
-  })]);
-  let p=backdropPending,bg=await p;
-  while(p!==backdropPending){p=backdropPending;bg=await p}
-  return bg&&list.every(Boolean);
- })();
- work.then(ok=>{
-  if(gen!==paintGeneration)return;
-  if(!ok){window.pw943Block('Some artwork could not be downloaded.',retry);return}
-  fit();fitPlayerNames(true);if(nodes.name)fitNameInput(nodes.name);preparePopupFootprint();
-  stage.dataset.ready='true';releaseFrozen();window.pw962FinishBoot();
-  // BUILD970: warm only the next likely phase's main plate, without delaying current controls.
-  const next=kind.startsWith('home')?['play','options'].map(k=>'assets/pw1197/'+k+'-foreground.png').concat('assets/pw965/howto-foreground.png').concat('assets/pw971/record-foreground.png'):
-    kind==='play'?['assets/pw965/friend-foreground.png']:
-    kind==='friend'?['assets/pw1197/join-foreground.png']:kind.startsWith('lobby')?[wide()?M+'choose-pc-foreground.png':M+'choose-plate.png',N+(wide()?'invite-pc':'invite')+'-foreground.png']:
-    kind.startsWith('choose')?[wide()?Q+'drawing-pc-foreground.png':'assets/pw960/drawing-tablet-foreground.png']:
-    kind.startsWith('drawing')?(wide()?[Q+'winner-pc-foreground.png',...Array.from({length:3},(_,i)=>[N+'winner-medal'+(i+1)+'.png',N+'winner-base'+(i+1)+'.png']).flat()]:[L+'winner-foreground.png']):[];
-  for(const path of next)loaded(versioned(path)).catch(()=>{});
-  if(kind.startsWith('lobby')||kind.startsWith('choose')){
-   const dk=wide()?'drawing-pc':'drawing';
-   const paths=[wide()?Q+'drawing-pc-foreground.png':'assets/pw960/drawing-tablet-foreground.png',
-    ...['back','mic','deafen','send'].map(x=>asset(dk+'-'+x+'.png')),
-    ...(wide()?['like','dislike'].map(x=>asset(dk+'-'+x+'.png')):[A+'drawing-pc-like.png',A+'drawing-pc-dislike.png']),
-    ...Array.from({length:10},(_,i)=>A+'drawing-color'+i+'.png'),
-    ...['brush','fill','eraser','undo','clear'].map(x=>A+'drawing-'+x+'.png')];
-   for(const path of paths)loaded(versioned(path)).catch(()=>{});
-   for(const key of ['timer','hint'])loaded(asset('drawing-'+key+'-skin.png')).catch(()=>{});
-  }
- }).catch(err=>{if(gen===paintGeneration)window.pw943Block('Paint World could not finish loading.',retry)});
-}
-D.fonts?.ready.then(()=>{fitPlayerNames(true);if(nodes.name)fitNameInput(nodes.name);syncRecordValues(true)});
-let updateFrame=0,layoutRetryPending=false;
-function updateNow(){updateQueued=false;updateFrame=0;if(layoutRetryPending)return;try{const k=getKind(),phase=state?.phase||'',room=roomCode||'',variant=k.startsWith('drawing')?String(pwDrawerRole())+'|'+phase+'|'+pwTurnKey():k.startsWith('choose')?String(state?.drawerId===myId&&!isMirrorTab):'';const key=k+'|'+variant+'|'+room+'|'+(wide()?'wide':tabletPortrait()?'tablet':'portrait')+(k==='lobby-pc'?(desktopLobbyThree()?'|three':'|stacked'):'');if(key!==lastRoom||phase!==lastPhase){lastRoom=key;lastPhase=phase;build(k)}sync();fit();fitPlayerNames();if(nodes.name&&nodes.name.dataset.fitted!=='yes'){fitNameInput(nodes.name);nodes.name.dataset.fitted='yes'}if(nodes.input)fitChatPlaceholder();stageArtworkReady()}catch(err){
- console.error('Paint World UI',err);
- if(stage.dataset.ready!=='true'&&!layoutRetryPending){
-  layoutRetryPending=true;window.pw943Block('Initial layout: '+String(err.message||err),()=>{
-   layoutRetryPending=false;lastRoom='';lastPhase='';paintStarted=false;backdropKey='';update();
+function bind(screen){
+ stage.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
+ stage.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{
+  try{chooseWord(me,b.dataset.word)}catch(e){try{sendAction({type:'choose',word:b.dataset.word})}catch(_){}}
+ });
+ stage.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{
+  stage.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('sel',x===b));
+  const sw=[...D.querySelectorAll('#palette .swatch')].find(x=>x.title?.toLowerCase()===b.dataset.color||x.style.background);
+  try{colour=b.dataset.color}catch(e){}
+  const pal=[...D.querySelectorAll('#palette .swatch')];
+  const idx=COLOURS.findIndex(c=>c.toLowerCase()===b.dataset.color);
+  if(pal[idx])pal[idx].click();
+ });
+ stage.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
+  stage.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('sel',x===b));
+  D.querySelector(`.tool-btn[data-tool="${b.dataset.tool}"]`)?.click();
+ });
+ stage.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{
+  stage.querySelector('.set-menu')?.remove();
+  const [,id,,opts]=SETTINGS.find(s=>s[1]===b.dataset.set);
+  const menu=D.createElement('div');menu.className='set-menu';
+  menu.innerHTML=opts.map(o=>`<button class="${o===settingVal(id)?'sel':''}" data-v="${o}">${o}${o===settingVal(id)?' ✓':''}</button>`).join('');
+  b.parentElement.append(menu);
+  menu.querySelectorAll('button').forEach(o=>o.onclick=()=>{
+   const sel=$(id);if(sel){sel.value=o.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}))}
+   menu.remove();render(true);
   });
- }
-}}
-function update(){if(updateQueued)return;updateQueued=true;updateFrame=requestAnimationFrame(updateNow)}
-function flushVisible(){if(D.visibilityState!=='visible')return;if(updateFrame)cancelAnimationFrame(updateFrame);updateNow()}
-window.addEventListener('resize',()=>{closeSetting();fit();update()});window.visualViewport?.addEventListener('resize',()=>{fit();update()});
-window.visualViewport?.addEventListener('scroll',()=>{if(pw975Focus)fit()},{passive:true});
-D.addEventListener('visibilitychange',flushVisible);window.addEventListener('focus',flushVisible);window.addEventListener('pageshow',flushVisible);
-setInterval(update,120);update();
+ });
+ const msg=$('f-msg');
+ if(msg)msg.addEventListener('keydown',e=>{if(e.key==='Enter')act('send')});
+ const join=$('f-join');
+ if(join)join.addEventListener('keydown',e=>{if(e.key==='Enter')act('doJoin')});
+ syncInput('f-music','musicInput');syncInput('f-volume','volumeInput');
+ syncInput('f-name','settingsNameInput','change');
+ const mute=$('f-mute');if(mute)mute.onchange=()=>{const t=$('muteInput');if(t){t.checked=mute.checked;t.dispatchEvent(new Event('change',{bubbles:true}))}};
+ const voice=$('f-voice');if(voice)voice.onchange=()=>{const t=$('voiceAnnounceInput');if(t){t.checked=voice.checked;t.dispatchEvent(new Event('change',{bubbles:true}))}};
+ const brush=$('f-brush');
+ if(brush)brush.oninput=()=>{try{brushSize=2+brush.value/100*38}catch(e){}};
+}
+function act(a){
+ const A={
+  play:()=>click('playBtn'),quick:()=>click('quickMatchBtn'),friend:()=>click('playWithFriendBtn'),
+  create:()=>click('createInviteBtn'),join:()=>click('joinFriendBtn'),
+  closePlay:()=>click('playPanelClose'),backPlay:()=>{click('playBackArrow');render(true)},
+  backFriend:()=>{click('playWithFriendBtn');render(true)},
+  doJoin:()=>{const v=$('f-join')?.value||'';const t=$('joinCodeInput');if(t)t.value=v;click('joinRoomBtn')},
+  howto:()=>click('howtoBtn'),closeHowto:()=>click('howtoClose'),
+  record:()=>click('homeRecordBtn'),closeRecord:()=>click('recordClose'),
+  options:()=>click('optionsBtn'),closeOptions:()=>{click('optionsClose');try{showScreen('home',false)}catch(e){}},
+  random:()=>{click('avatarRandom2');setTimeout(()=>render(true),60)},
+  photo:()=>$('optionsPhotoBtn')?.click(),
+  idRandom:()=>{click('avatarRandom');setTimeout(()=>render(true),60)},
+  idPhoto:()=>click('identityPhotoBtn'),
+  idSave:()=>{const t=$('nameInput');if(t)t.value=$('f-idname')?.value||'';click('saveUsernameBtn')},
+  closeIdentity:()=>click('identityCancel'),
+  cancelFind:()=>{click('qpCancelBtn');try{if(typeof _qpCancel==='function'&&_qpCancel)_qpCancel()}catch(e){}},
+  cancelJoin:()=>click('joiningCancelBtn'),
+  start:()=>click('startGameBtn'),invite:()=>{try{openInviteModal()}catch(e){click('copyInviteBtn')}},
+  closeInvite:()=>click('inviteClose'),copyLink:()=>click('inviteCopyLinkBtn'),copyCode:()=>click('inviteCopyCodeBtn'),
+  back:()=>click('backBtn'),mic:()=>click('micBtn'),deafen:()=>click('deafenBtn'),
+  send:()=>{const v=$('f-msg')?.value.trim();if(!v)return;const gi=$('guessInput');if(gi){gi.value=v;
+    $('guessForm')?.requestSubmit?$('guessForm').requestSubmit():$('guessForm')?.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}
+   if($('f-msg'))$('f-msg').value='';setTimeout(()=>render(true),80)},
+  like:()=>click('rateUpBtn'),dislike:()=>click('rateDownBtn'),
+  undo:()=>click('undoBtn'),clear:()=>click('clearBtn'),
+  again:()=>click('victoryAgainBtn'),home:()=>{click('victoryHomeBtn');click('pauseClose');try{showScreen('home',false)}catch(e){}click('backBtn')},
+  resume:()=>click('pauseResumeBtn'),pauseOptions:()=>click('pauseOptionsBtn'),
+  kick:()=>click('profileKick'),closeProfile:()=>click('profileClose'),
+  retry:()=>location.reload(),
+ };
+ (A[a]||(()=>{}))();
+ setTimeout(()=>render(),60);setTimeout(()=>render(),350);
+}
+render(true);
 window.PW_UI_COMPLETE=window.PW_UI_BUILD;
+try{window.pw962FinishBoot()}catch(e){}
+setInterval(()=>render(),400);
+addEventListener('resize',()=>{if(lastScreen==='home')render(true)});
 })();
-
 </script>
+
 <script>window.pw962Watch();</script>
 <script>/* BUILD811 Screenfull soch: fullscreen toggle, game logic untouched */
 /* BUILD812 asli 3D photo par halka parallax, PC hover only */
