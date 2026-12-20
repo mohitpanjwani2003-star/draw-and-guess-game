@@ -38,7 +38,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261220-1228';
+window.BUILD_VERSION='20261220-1229';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -186,10 +186,10 @@ window.BUILD_VERSION='20261220-1228';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261220-1228" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261220-1228" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261220-1228">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261220-1228) format("truetype");font-display:swap}
+<script async src="vendor/peerjs.min.js?v=20261220-1229" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261220-1229" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261220-1229">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261220-1229) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -247,7 +247,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
 #pw-app.qa ~ #toast{top:75px}
 #voiceAudios{display:none}
-:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261220-1228) center/cover no-repeat}
+:is(#pw-stage,#pw-transition-frame)[data-kind="options"],:is(#pw-stage,#pw-transition-frame)[data-kind="identity"],:is(#pw-stage,#pw-transition-frame)[data-kind="record"]{background:url(assets/bg-islands-tall.webp?v=20261220-1229) center/cover no-repeat}
 .pw-art-button img{object-fit:contain}
 :is(#pw-stage,#pw-transition-frame)[data-kind="drawing-pc"] .pw-board :is(#board,[data-frozen-board]){max-width:100%;height:auto}
 .pw-value{padding:0 6px;color:white;font-weight:700}
@@ -323,7 +323,7 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 :is(#pw-stage,#pw-transition-frame) [data-area="hint"],:is(#pw-stage,#pw-transition-frame) [data-area="timer"]{white-space:nowrap;overflow:hidden}
 
 /* BUILD943 runtime stylesheet stamp and final layout safeguards. */
-:root{--pw-css-build:20261220-1228}
+:root{--pw-css-build:20261220-1229}
 #pw-build{position:fixed;z-index:90;right:max(5px,env(safe-area-inset-right));top:max(3px,env(safe-area-inset-top));color:#3d3150;background:#fff1d9;border-radius:7px;padding:2px 5px;font:600 10px/1.3 system-ui,sans-serif;pointer-events:none}
 :is(#pw-stage,#pw-transition-frame) .pw-timer-skin{background:none!important;object-fit:contain!important}
 :is(#pw-stage,#pw-transition-frame) .pw-number[data-area="timer"],:is(#pw-stage,#pw-transition-frame) .pw-number[data-area="hint"]{background:transparent!important;border:0!important}
@@ -879,6 +879,106 @@ body>.design3-popup,body>#profileChip,body>.glass-select-menu,body>.glass-sparkl
 .pw-rc-row b{color:#f43f7f}
 /* Lobby Room Settings splash bada, heading card se chipka nahi */
 :is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw976-banner{margin-bottom:6px}
+/* BUILD1229 SINGLE GLASS — Mohit: "1 ke uper 1 glass lage hue ha".
+   Ek screen = ek hi glass. Andar ke section cards flat/transparent,
+   koi doosra panel/frame/shadow upar nahi. Play/Create Invite locked untouched. */
+#pw-transition-frame,#pw-transition-backdrop{display:none!important}
+/* Lobby/Drawing: sirf outer frame glass hai, banner usi ka top hissa (flush),
+   settings/people/talk/tools/gold andar flat sections hain — alag glass nahi */
+:is(#pw-stage,#pw-transition-frame):is([data-kind^="lobby"],[data-kind^="drawing"]) .pw976-card:not(.pw976-frame):not(.pw976-banner){
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+:is(#pw-stage,#pw-transition-frame):is([data-kind^="lobby"],[data-kind^="drawing"]) .pw976-banner{
+  border:0!important;box-shadow:none!important;border-radius:24px 24px 0 0!important;margin:0!important}
+:is(#pw-stage,#pw-transition-frame):is([data-kind^="lobby"],[data-kind^="drawing"]) .pw976-frame{
+  background:linear-gradient(180deg,#fffaf0,#fff1d8)!important;border:4px solid #12a5ad!important;
+  border-radius:28px!important;box-shadow:inset 0 2px 0 #fff,0 12px 26px #0369a133!important}
+/* section headings saaf dikhen, washed-out nahi */
+:is(#pw-stage,#pw-transition-frame) :is(.pw976-people,.pw976-talk) .pw976-heading{
+  color:#0b6e7a!important;font-size:25px!important;text-shadow:0 1px 0 #fff!important;-webkit-text-stroke:0!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] :is(.pw976-people,.pw976-talk) .pw976-heading{font-size:30px!important}
+:is(#pw-stage,#pw-transition-frame) .pw976-talk .pw976-heading{color:#d6336c!important}
+/* player rows reference jaise bordered, par glass nahi */
+:is(#pw-stage,#pw-transition-frame):is([data-kind^="lobby"],[data-kind^="drawing"]) .pw-player{
+  background:#fffdf6!important;border:2px solid #eed9ae!important;border-radius:14px!important;box-shadow:none!important}
+:is(#pw-stage,#pw-transition-frame):is([data-kind^="lobby"],[data-kind^="drawing"]) :is(.pw-player-area,.pw-chat-area){
+  background:transparent!important;border:0!important;box-shadow:none!important}
+/* Drawing canvas/tools: canvas ek, tools flat row, gold frame glass hata */
+:is(#pw-stage,#pw-transition-frame)[data-kind^="drawing"] .pw976-gold,
+:is(#pw-stage,#pw-transition-frame)[data-kind^="drawing"] .pw976-tools{
+  background:transparent!important;border:0!important;box-shadow:none!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind^="drawing"] .pw976-gold:before{display:none!important}
+/* Choose/Winner phone: sirf plate glass, upar banner glass hata diya (JS) */
+:is(#pw-stage,#pw-transition-frame):is([data-kind="choose"],[data-kind="winner"]) .pw976-banner{display:none!important}
+/* PC Choose/Winner: ek hi bada card, heading saaf teal, khali jagah kam */
+:is(#pw-stage,#pw-transition-frame):is([data-kind="choose-pc"],[data-kind="winner-pc"]) .pw976-banner{display:none!important}
+:is(#pw-stage,#pw-transition-frame):is([data-kind="choose-pc"],[data-kind="winner-pc"]) .pw976-prize{
+  background:linear-gradient(180deg,#fffaf0,#fff1d8)!important;border:4px solid #12a5ad!important;
+  border-radius:30px!important;box-shadow:inset 0 2px 0 #fff,0 12px 26px #0369a133!important}
+:is(#pw-stage,#pw-transition-frame):is([data-kind="choose-pc"],[data-kind="winner-pc"]) .pw976-prize .pw976-heading{
+  color:#fff!important;background:radial-gradient(circle at 30% 20%,#2dd4bf,#0aa6a6 75%);
+  border-radius:58% 42% 55% 45%/75% 70% 30% 25%;margin:14px 22% 0;padding:10px 20px;
+  font-size:46px!important;text-shadow:0 3px 0 #065f68!important;-webkit-text-stroke:0!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose-pc"] .pw976-button[data-control^="word"]{font-size:34px!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-podium{filter:none!important;color:#33203f!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-podium .pw-avatar{width:92px!important;height:92px!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rank-info strong{font-size:27px!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rank-info span{font-size:23px!important;font-weight:800;color:#d6336c}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-rank-base{width:170px!important;max-width:96%!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="1"] .pw-rank-base{height:74px!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="2"] .pw-rank-base{height:58px!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="3"] .pw-rank-base{height:46px!important;filter:hue-rotate(95deg) saturate(1.15)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] [data-rank="3"] .pw-rank-medal{filter:hue-rotate(95deg) saturate(1.15)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner"] .pw-podium{filter:none!important}
+:is(#pw-stage,#pw-transition-frame):is([data-kind="choose-pc"],[data-kind="winner-pc"]) .pw976-button{font-size:27px!important}
+/* Round Complete: drawing ke upar chhota overlay nahi, poori screen ka ek glass */
+.pw-round-complete{left:3%!important;top:3%!important;width:94%!important;height:94%!important;
+  max-height:none!important;min-height:0!important;justify-content:center!important;
+  font-size:30px!important;padding:26px 30px!important;border-width:4px!important;border-radius:30px!important}
+.pw-round-complete>strong{font-size:1.25em;padding:14px 22px}
+.pw-rc-row{padding:12px 20px;border-radius:18px}
+/* Invite/Options/Record/Howto/Join: ek plate glass, andar nested glass nahi */
+:is(#pw-stage,#pw-transition-frame)[data-kind="invite"] :is(.pw-invite-linkbox,.pw-invite-url,[data-area="code"],[data-area="link"]){
+  background:transparent!important;border:0!important;box-shadow:none!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="record"] .pw-plate{filter:hue-rotate(-55deg) saturate(1.06)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="record"] .pw-number{background:#0aa6a6!important;border-color:#d9fff8!important}
+/* Lobby settings labels bade saaf */
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-phone"] .pw976-label{font-size:25px!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind^="lobby"] .pw976-button[data-control^="setting"]{font-size:30px!important}
+
+/* BUILD1229b khali jagah fix */
+.pw-round-complete{font-size:38px!important;gap:16px!important}
+.pw-round-complete>strong{font-size:1.35em!important;padding:20px 26px!important}
+.pw-rc-row{padding:18px 24px!important}
+:is(#pw-stage,#pw-transition-frame):is([data-kind^="lobby"],[data-kind^="drawing"]) .pw-player{flex:1 1 auto!important;max-height:92px}
+:is(#pw-stage,#pw-transition-frame):is([data-kind="lobby-phone"],[data-kind="drawing"]) .pw-chat-area{font-size:19px!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose"] .pw-plate{filter:hue-rotate(-62deg) saturate(1.05)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose-pc"] .pw976-button[data-control^="word"]{transform:translateY(-78px) scale(1.28)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose-pc"] .pw976-button[data-control="refresh"]{transform:translateY(-52px) scale(1.35);white-space:nowrap}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-podium{transform:translateY(26px) scale(1.16)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw976-button{transform:translateY(-14px) scale(1.22)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw976-settings .pw976-heading{font-size:38px!important;height:64px!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="lobby-pc"] .pw976-label{font-size:29px!important}
+@media(min-width:700px){
+ #pw-frame:has(#pw-stage:is([data-kind="play"],[data-kind="friend"],[data-kind="join"],[data-kind="howto"],[data-kind="record"],[data-kind="options"],[data-kind="invite"])) #pw-backdrop{display:none!important}
+ #pw-frame:has(#pw-stage:is([data-kind="play"],[data-kind="friend"],[data-kind="join"],[data-kind="howto"],[data-kind="record"],[data-kind="options"],[data-kind="invite"])){
+  background:linear-gradient(180deg,#8fd3f4 0%,#cdeffd 55%,#fff3d9 100%)!important}
+}
+
+/* BUILD1229c corrections */
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose"] .pw-plate{filter:none!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="record"] .pw-plate{filter:none!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="record"] .pw-number{background:#523081!important}
+.pw-round-complete{justify-content:space-evenly!important}
+.pw-rc-row{flex:1 1 auto;align-items:center;display:flex!important}
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose-pc"] .pw976-button[data-control^="word"]{transform:translateY(-52px) scale(1.22)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="choose-pc"] .pw976-button[data-control="refresh"]{transform:translateY(-30px) scale(1.2)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw-podium{transform:translateY(8px) scale(1.1)}
+:is(#pw-stage,#pw-transition-frame)[data-kind="winner-pc"] .pw976-button{transform:scale(1.18)}
+@media(max-width:340px){
+ :is(#pw-stage,#pw-transition-frame)[data-kind="lobby-phone"] .pw976-button[data-control^="setting"]{font-size:24px!important}
+ :is(#pw-stage,#pw-transition-frame)[data-kind="lobby-phone"] .pw976-label{font-size:21px!important}
+}
+
 </style>
 </head>
 <body class="on-home">
@@ -1185,7 +1285,7 @@ window.PW_BOOT_ART=Object.create(null);for(const p in k)window.PW_BOOT_ART[p]=d[
 })();
 </script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261220-1228';
+window.PW_MANIFEST_BUILD='20261220-1229';
 window.PW_ART={"home-phone":{"w":416,"h":900,"buttons":{"play":[108,345,221,229],"howto":[6,708,133,110],"record":[145,705,124,124],"options":[276,727,140,88]},"areas":{}},"home-pc":{"w":900,"h":506,"buttons":{"play":[326,125,272,188],"howto":[150,370,193,91],"record":[370,369,165,109],"options":[565,377,195,85]},"areas":{}},"play":{"w":450,"h":600,"buttons":{"close":[313,86,65,69],"quick":[108,346,235,104],"friend":[107,450,231,97]},"areas":{}},"friend":{"w":450,"h":600,"buttons":{"close":[312,86,66,69],"create":[86,348,251,101],"join":[94,449,247,97]},"areas":{"back":[82,113,40,40]}},"join":{"w":506,"h":900,"buttons":{"back":[67,177,66,70],"close":[371,146,86,85],"join":[111,599,305,139]},"areas":{"input":[100,498,303,65]}},"howto":{"w":206,"h":420,"buttons":{"close":[143,82,42,40]},"areas":{}},"record":{"w":540,"h":980,"buttons":{"close":[403,133,101,101]},"areas":{"games":[395,415,62,55],"wins":[395,498,62,55],"likes":[395,580,62,55],"dislikes":[395,662,62,55]}},"options":{"w":540,"h":897,"buttons":{"close":[386,94,78,89],"random":[115,403,148,76],"photo":[263,403,148,76]},"areas":{"avatar":[207,247,126,126],"name":[99,376,342,26],"music":[255,493,176,42],"sound":[255,553,176,42],"mute":[283,613,120,40],"voice":[283,672,120,40]}},"lobby-phone":{"w":504,"h":1120,"buttons":{"back":[45,54,51,56],"mic":[353,54,57,56],"deafen":[410,54,52,56],"invite":[268,911,178,68],"start":[27,977,446,115],"send":[408,847,39,47],"setting0":[286,278,148,56],"setting1":[286,339,148,53],"setting2":[286,433,148,54],"setting3":[286,489,148,57],"setting4":[286,593,148,55]},"areas":{"players":[58,746,178,207],"chat":[270,745,176,96],"input":[273,853,133,38]}},"lobby-pc":{"w":1920,"h":945,"buttons":{"back":[763,52,51,52],"mic":[1063,52,47,51],"deafen":[1110,52,47,51],"setting0":[992,249,139,54],"setting1":[993,299,137,51],"setting2":[993,350,137,50],"setting3":[992,400,139,53],"setting4":[992,453,139,53],"send":[1107,691,34,40],"invite":[977,745,162,67],"start":[748,805,417,111]},"areas":{"players":[777,592,168,193],"chat":[972,590,174,93],"input":[977,691,128,39]}},"choose":{"w":498,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"refresh":[120,282,260,73],"word0":[65,357,381,136],"word1":[65,503,381,136],"word2":[65,648,381,133]},"areas":{"waiting":[83,350,332,395]}},"drawing":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"brush":[64,599,73,57],"fill":[139,599,72,57],"eraser":[215,599,72,57],"undo":[292,599,76,57],"clear":[373,599,72,57],"send":[403,795,40,43],"color0":[68,519,35,35],"color1":[105,519,35,35],"color2":[142,519,35,35],"color3":[180,519,35,35],"color4":[217,519,35,35],"color5":[254,519,35,35],"color6":[291,519,35,35],"color7":[328,519,35,35],"color8":[365,519,35,35],"color9":[402,519,35,35]},"areas":{"board":[74,220,358,267],"timer":[115,123,109,42],"hint":[270,120,163,48],"brushsize":[89,565,331,27],"players":[65,727,175,126],"chat":[267,726,175,67],"input":[269,799,132,37],"rate":[270,567,177,29],"timerSkin":[59,116,191,58],"hintSkin":[256,116,193,58]}},"winner":{"w":506,"h":900,"buttons":{"back":[48,50,53,48],"mic":[356,49,49,50],"deafen":[405,49,51,50],"again":[31,773,222,96],"home":[254,773,214,96]},"areas":{"top1":[191,327,125,183],"top2":[55,529,144,190],"top3":[308,528,143,188],"rest":[83,733,340,36]}},"invite":{"w":709,"h":1280,"buttons":{"close":[552,244,74,74],"copylink":[107,854,236,128],"copycode":[365,854,243,128]},"areas":{"code":[173,566,365,108],"link":[172,742,409,63]}},"profile":{"w":709,"h":1280,"buttons":{"close":[551,139,84,83],"kick":[50,1016,302,138],"close2":[353,1016,293,138]},"areas":{"avatar":[238,216,237,237],"name":[152,470,407,83],"games":[169,674,104,64],"wins":[431,674,104,64],"likes":[169,866,104,64],"dislikes":[431,866,104,64]}},"identity":{"w":540,"h":980,"buttons":{"close":[370,118,78,89],"random":[115,438,148,76],"photo":[263,438,148,76],"save":[115,521,148,67]},"areas":{"avatar":[207,273,126,126],"name":[100,405,340,42],"status":[100,605,340,74],"title":[90,171,360,66]}},"drawing-pc":{"w":900,"h":506,"buttons":{"back":[32,33,56,57],"mic":[511,33,51,57],"deafen":[562,33,53,57],"like":[270,352,178,69],"dislike":[451,352,182,69],"invite":[307,421,288,84],"send":[829,368,37,36]},"areas":{"board":[307,124,276,207],"timer":[643,40,75,29],"hint":[736,38,119,33],"players":[36,202,218,204],"chat":[651,201,217,164],"input":[658,368,171,36],"pcTools":[278,353,348,68],"brushsize":[291,377,322,13],"timerSkin":[619,38,106,34],"hintSkin":[727,34,137,42]}},"choose-pc":{"w":900,"h":506,"buttons":{"back":[122,41,54,53],"mic":[680,41,51,53],"deafen":[731,41,53,53],"refresh":[343,267,214,60],"word0":[105,350,222,79],"word1":[339,350,222,79],"word2":[573,350,222,78]},"areas":{"waiting":[152,269,596,165]}}};
 
 /* D01: desktop centre reflow, based on the existing 1920x945 lobby artwork. */
@@ -1324,7 +1424,7 @@ window.PW_ART.drawing.areas.board=[75,220,356,267];
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261220-1228';
+window.PW_ENGINE_BUILD='20261220-1229';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -8191,7 +8291,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
 /* Paint World UI, BUILD943. Only actual reference slices or native controls
    are visible. The BUILD938 engine DOM is inert, kept for API compatibility. */
 (()=>{'use strict';
-window.PW_UI_BUILD='20261220-1228';
+window.PW_UI_BUILD='20261220-1229';
 if(!window.pw943Ready())return;
 const D=document,A='assets/pw941/',B='assets/pw943/',C='assets/pw945/',E='assets/pw946/',F='assets/pw947/',G='assets/pw948/',H='assets/pw949/',J='assets/pw951/',K='assets/pw953/',L='assets/pw955/',M='assets/pw956/',N='assets/pw957/',P='assets/pw958/',Q='assets/pw959/',art=window.PW_ART,el=id=>D.getElementById(id);
 const freshAssets=new Set([
@@ -8211,7 +8311,7 @@ const repairedPopupPlates=new Set(['play','friend','howto','record','options']);
 const foregrounds=new Set(['home-pc','home-phone','play','friend','join','howto','record','options','profile','invite','winner','winner-pc','drawing-pc','choose-pc','connecting']);
 const qa=!!window.__dgTestMode;
 const app=D.createElement('div');app.id='pw-app';if(qa)app.classList.add('qa');
-const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261220-1228';if(qa){const v=D.createElement('span');v.textContent='BUILD'+String(window.BUILD_VERSION||'').slice(-4) /* BUILD1216 QA label dynamic */;nav.append(v)}
+const nav=D.createElement('nav');nav.id='pw-qa';nav.setAttribute('aria-label','Preview frame navigation');nav.hidden=!qa;nav.dataset.build='20261220-1229';if(qa){const v=D.createElement('span');v.textContent='BUILD'+String(window.BUILD_VERSION||'').slice(-4) /* BUILD1216 QA label dynamic */;nav.append(v)}
 const views=['home','play','friend','join','howto','record','options','identity','lobby','solo','choose','drawing','guessing','winner','invite','profile'];
 for(const v of views){const b=D.createElement('button');b.type='button';b.textContent=v==='solo'?'Solo lobby':v[0].toUpperCase()+v.slice(1);if(v===window.__dgTestMode)b.setAttribute('aria-current','page');b.onclick=()=>{const u=new URL(location.href);u.search='';u.searchParams.set('test',v);location.href=u};nav.append(b)}
 app.append(nav);const frame=D.createElement('div');frame.id='pw-frame';app.append(frame);const backdrop=D.createElement('canvas');backdrop.id='pw-backdrop';backdrop.setAttribute('aria-hidden','true');frame.append(backdrop);const scene=D.createElement('div');scene.id='pw-scene';frame.append(scene);const stage=D.createElement('main');stage.id='pw-stage';stage.dataset.ready='false';scene.append(stage);D.body.append(app);const stamp=D.createElement('span');stamp.id='pw-build';const buildNumber=String(window.BUILD_VERSION).split('-').pop();stamp.textContent='BUILD'+buildNumber;stamp.setAttribute('aria-label','Loaded build '+buildNumber);D.body.append(stamp);
@@ -8328,7 +8428,7 @@ frame.addEventListener('click',e=>{
  if(insidePopup(e))return;
  const close=nodes.close;if(close&&close.isConnected&&!close.disabled)close.click();
 });
-function freezePreviousFrame(){
+function freezePreviousFrame(){return;/* BUILD1229 purana frame peeche nahi, double glass band */
  if(transitionFrame||stage.dataset.ready!=='true')return;
  const old=stage.cloneNode(true);old.id='pw-transition-frame';old.inert=true;
  old.setAttribute('aria-hidden','true');old.tabIndex=-1;
@@ -8357,7 +8457,7 @@ function freezePreviousFrame(){
 // panel geometry (including the board and gesture coordinates) stays uniform.
 const portraitBounds={
  'lobby-phone':[18,18,486,1120],drawing:[25,14,481,886],
- choose:[0,0,498,900],winner:[0,0,506,900]
+ choose:[28,20,472,876],winner:[18,18,489,882] /* BUILD1229 panel bada */
 };
 // BUILD970 — D25: fit the whole popup, including its art, feet, and
 // actual interactive controls. No width-only scaling, overflow workaround,
@@ -8379,6 +8479,8 @@ function popupBounds965(m,k){
   l=Math.max(0,l-pad);t=Math.max(0,t-pad);r=Math.min(m.w,r+pad);d=Math.min(m.h,d+pad);
   return [l,t,r,d];
  }
+ const alphaBounds={play:[8,40,532,908],friend:[8,41,532,908],join:[16,40,524,942],howto:[0,70,540,972],record:[26,28,525,972],options:[41,26,499,948],connecting:[2,3,753,366]};
+ if(alphaBounds[k]){const b=alphaBounds[k];return [b[0],b[1],Math.min(m.w,b[2]),Math.min(m.h,b[3])]}
  return [0,0,m.w,m.h];
 }
 function placeStage(node,m,k,r){
@@ -8408,11 +8510,13 @@ function placeStage(node,m,k,r){
   const [l,t,r,b]=popupBounds965(m,k),cw=r-l,ch=b-t;
   // Use actual measured frame width and height, also updated by visualViewport.
   // Clamp inset for very short windows; keep a useful, centered uniform fit.
-  const inset=Math.min(16,Math.max(4,Math.min(w,h)*.035));
+  const inset=Math.min(7,Math.max(3,Math.min(w,h)*.018)); /* BUILD1229 panel bada, side khali kam */
   const f=Math.min(Math.max(1,w-inset*2)/cw,Math.max(1,h-inset*2)/ch);
   node.style.left=((w-cw*f)/2-l*f)+'px';
   node.style.top=((h-ch*f)/2-t*f)+'px';
-  node.style.transform='scale('+f+')';
+  const fy=k==='invite'&&!wide()?f*1.28:f; /* BUILD1229 invite panel lamba, neeche khali nahi */
+  node.style.top=((h-ch*fy)/2-t*fy)+'px';
+  node.style.transform='scale('+f+','+fy+')';
   node.dataset.scale=f;node.dataset.popupFit='contain';
   return f;
  }
@@ -8424,7 +8528,8 @@ function placeStage(node,m,k,r){
  // Use the available portrait width, with natural vertical scrolling when
  // browser chrome or a short viewport leaves insufficient height.
  const widthFlow=false;
- const f=Math.max(.01,widthFlow?widthScale:Math.min(widthScale,heightScale));
+ let f=Math.max(.01,widthFlow?widthScale:Math.min(widthScale,heightScale));
+ const fx=(k==='choose-pc'||k==='winner-pc')?Math.min(widthScale,f*1.12):f; /* BUILD1229 PC card bada */
  const contentHeight=widthFlow?Math.max(h,Math.ceil((q[3]-q[1])*f+2*safe)):h;
  if(node===stage){
   scene.style.height=contentHeight+'px';
@@ -8433,7 +8538,7 @@ function placeStage(node,m,k,r){
  const layoutH=widthFlow?contentHeight:h;
  const lift=k==='home-pc'&&wide()?Math.min(14,safe/2):0;
  node.style.left=(w/2)+'px';node.style.top=(layoutH/2-lift)+'px';
- node.style.transform='translate('+(-(q[0]+q[2])/2*f)+'px,'+(-(q[1]+q[3])/2*f)+'px) scale('+f+')';
+ node.style.transform='translate('+(-(q[0]+q[2])/2*fx)+'px,'+(-(q[1]+q[3])/2*f)+'px) scale('+fx+','+f+')';
  node.dataset.scale=f;return f;
 }
 function fitFrozen(r){
@@ -8570,13 +8675,13 @@ function model976(k,w,h){
       (=44 CSS px at 320px), visible art reference size centred inside.
       Header title zone x96-310, icons uske bahar. */
    b.back=[22,21,66,66];b.mic=[318,21,66,66];b.deafen=[392,21,66,66];
-   const y=104,foot=H-130; /* cards bottom status se 8u upar */
-   const ph=Math.round(Math.min(416,(foot-y-8)*.58)), bottom=y+ph+8, ch=foot-bottom;
+   const short=H<=780,y=short?88:104,foot=H-(short?104:130);
+   const ph=Math.round(Math.min(416,(foot-y-8)*(short?.60:.58))), bottom=y+ph+8, ch=foot-bottom;
    p.settings=[22,y,436,ph];a.roomCode=[140,92,200,10];
    p.pencil=[28,y-12,46,56];p.brushMascot=[406,y-12,46,54]; /* BUILD1227 phone mascots header icons se alag, settings corners */
    /* BUILD1210: pill hamesha 66u (=44px at 320px), shrink kabhi nahi;
       jagah kam ho to rows settings glass ke andar scroll hoti hain. */
-   const rowH=66,rowGap=7,contentH=5*rowH+4*rowGap,viewTop=y+49,viewH=Math.max(rowH,ph-57);
+   const rowH=short?46:66,rowGap=short?5:7,contentH=5*rowH+4*rowGap,viewTop=y+49,viewH=Math.max(rowH,ph-57); /* BUILD1229 chhota phone 5 settings ek saath */
    m.settingsScroll={top:viewTop,height:viewH,contentH,max:Math.max(0,contentH-viewH)};a.settingsScroll=[22,viewTop,436,viewH]; /* BUILD1210 native scroller slot */
    for(let i=0;i<5;i++){
     const sy=viewTop+i*(rowH+rowGap);
@@ -8587,8 +8692,9 @@ function model976(k,w,h){
    p.people=[22,bottom,214,ch];p.talk=[244,bottom,214,ch];
    a.players=[30,bottom+44,198,ch-118];a.chat=[252,bottom+44,198,ch-118];
    a.input=[244,bottom+ch-74,214,66];b.send=[384,bottom+ch-74,66,66]; /* BUILD1219 input chat panel full width, placeholder bada */
-   b.invite=[30,bottom+ch-74,198,66];b.start=[22,H-96,436,68];a.startStatus=[110,H-122,260,20]; /* BUILD1208 footer 66u rows, START 68u, status START se 6u upar */
+   b.invite=[30,bottom+ch-74,198,66];b.start=short?[22,H-88,436,64]:[22,H-96,436,68];a.startStatus=short?[110,H-108,260,18]:[110,H-122,260,20]; /* BUILD1208 footer 66u rows, START 68u, status START se 6u upar */
   }else{
+   p.frame=[6,12,468,H-24]; /* BUILD1229 drawing ek outer glass */
    const draw=pwDrawerRole(),tight=H<720, toolH=draw?(tight?113:126):74;
    const y=149,dh=Math.min(336,Math.floor((H-y-toolH-49-161)*.88));
    const bh=Math.max(147,dh),bw=bh*4/3, x=(480-bw)/2;
@@ -8636,7 +8742,7 @@ function model976(k,w,h){
   a.input=[943,565,354,55];b.send=[1306,565,55,55];
   b.invite=[112,548,280,70];b.start=[504,672,432,110];a.startStatus=[517,638,406,30]; /* BUILD1219 START bottom 782, frame bottom 793 andar */
  }else{
-  p.banner=[23,15,854,73];b.back=[37,30,47,47];b.mic=[475,30,47,47];b.deafen=[531,30,47,47];
+  p.frame=[10,8,880,490];p.banner=[10,8,880,80];b.back=[37,24,47,47]; /* BUILD1229 drawing-pc ek glass */b.mic=[475,30,47,47];b.deafen=[531,30,47,47];
   p.pencil=[102,8,68,83];a.timer=[586,33,76,41] /* BUILD1200 timer headphone overlap fix */;a.hint=[668,33,193,41];
   p.people=[19,110,235,363];p.talk=[646,110,235,363];
   a.players=[29,164,215,296];a.chat=[656,164,215,246];
@@ -8661,7 +8767,8 @@ function adapt976(node,m,k,r){
   try{boardRect=null}catch(e){}
  }
  const f=Math.min(r.width/m.w,r.height/m.h);
- Object.assign(node.style,{width:m.w+'px',height:m.h+'px',left:(r.width-m.w*f)/2+'px',top:(r.height-m.h*f)/2+'px',transformOrigin:'0 0',transform:'scale('+f+')'});
+ const fx=k.endsWith('-pc')?Math.min(r.width/m.w,f*1.10):f; /* BUILD1229 PC side khali kam */
+ Object.assign(node.style,{width:m.w+'px',height:m.h+'px',left:(r.width-m.w*fx)/2+'px',top:(r.height-m.h*f)/2+'px',transformOrigin:'0 0',transform:'scale('+fx+','+f+')'});
  if(node===stage){scene.style.height=r.height+'px';frame.dataset.widthFlow=String(r.height>frame.clientHeight+1)}
  node.dataset.scale=f;
  return f;
@@ -8705,7 +8812,7 @@ function panel976(key,r,title,tone){
 function skin976(k){
  const p=model.parts||{};
  if(game976(k)){
-  if((k==='lobby-pc'||k==='lobby-phone')&&p.frame)panel976('frame',p.frame,'','teal'); /* BUILD1206 outer frame pehle, banner surface nahi */
+  if(p.frame)panel976('frame',p.frame,'','teal'); /* BUILD1229 ek hi outer glass frame */
   panel976('banner',p.banner,'Draw & Guess','teal');
   if(p.settings){
    panel976('settings',p.settings,'Room Settings','teal');
@@ -8721,13 +8828,11 @@ function skin976(k){
  }else{
   const choose=k.startsWith('choose'),pc=k.endsWith('-pc');
   if(pc){
-   panel976('banner',[105,15,690,93],'Draw & Guess','pink');
-   panel976('prize',[87,123,726,353],choose?'Choose a word':'Winner!','purple');
-   mascot976('pencil',[101,103,66,80]);mascot976('brushMascot',[727,105,64,75]);
-  }else{
-   // Retain the supplied portrait podium or card art below its retired header.
-   panel976('banner',[31,27,440,80],'Draw & Guess','pink');
+   /* BUILD1229 ek hi bada card, upar doosra banner glass nahi */
+   panel976('prize',[37,12,826,482],choose?'Choose a word':'Winner!','purple');
+   mascot976('pencil',[52,26,66,80]);mascot976('brushMascot',[782,26,64,75]);
   }
+  /* phone choose/winner: sirf plate glass, banner glass hata diya */
  }
 }
 // Keep the top bar anchored while typing. Reuse the same composer, focus,
@@ -9109,7 +9214,7 @@ function syncChooseWaiting(){
  if(t.textContent!==message)t.textContent=message;
  if(t.hidden)t.hidden=false;
 }
-function build(k){closeSetting();freezePreviousFrame();frame.scrollTop=0;paintGeneration++;paintStarted=false;stage.dataset.ready='false';current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261220-1228';stage.dataset.viewport=wide()?'landscape':'portrait';stage.dataset.tablet=String(tabletPortrait());sig={};nodes={};
+function build(k){closeSetting();freezePreviousFrame();frame.scrollTop=0;paintGeneration++;paintStarted=false;stage.dataset.ready='false';current=k;kind=k;stage.dataset.kind=k;stage.dataset.build='20261220-1229';stage.dataset.viewport=wide()?'landscape':'portrait';stage.dataset.tablet=String(tabletPortrait());sig={};nodes={};
  if(board.parentElement===stage||stage.contains(board))el('canvasWrap').prepend(board);
  stage.replaceChildren();delete stage.dataset.keyboard976;model=k==='lobby-pc'&&desktopLobbyThree()?art['lobby-pc-three']:(art[k]||art.profile);
  if(game976(k))model=model976(k,frame.clientWidth,frame.clientHeight);
