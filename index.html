@@ -38,7 +38,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261221-1252';
+window.BUILD_VERSION='20261221-1253';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -186,10 +186,10 @@ window.BUILD_VERSION='20261221-1252';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261221-1252" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261221-1252" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261221-1252">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1252) format("truetype");font-display:swap}
+<script async src="vendor/peerjs.min.js?v=20261221-1253" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261221-1253" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261221-1253">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1253) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -199,7 +199,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .hidden,[hidden]{display:none!important}
 #pw-engine,#overlay,#chatNewBtn,#copyInviteBtn,#guessForm,#avatarPhotoInput{display:none!important}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
-#voiceAudios{display:none}:root{--pw-css-build:20261221-1252}
+#voiceAudios{display:none}:root{--pw-css-build:20261221-1253}
 </style>
 <style id="pw-responsive-feather-v4">
 /* V4: keep placeArt geometry; feather only the baked scene, never controls. */
@@ -229,12 +229,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
   background: url(pc-wide-background.webp) center / cover no-repeat !important;
   inset:0 !important; width:100%; height:100%;
  }
- #pw-stage[data-kind^="home"] .lb-scene.phone::before {
-  --home-objects: radial-gradient(ellipse 48% 15% at 50% 15%, #000 86%, transparent 100%), radial-gradient(ellipse 49% 27% at 50% 47%, #000 85%, transparent 100%), radial-gradient(ellipse 49% 12% at 50% 88%, #000 85%, transparent 100%);
-  mask-image:var(--home-objects) !important;
-  -webkit-mask-image:var(--home-objects) !important;
-  mask-composite:add !important; -webkit-mask-composite:source-over !important;
- }
+
 }
 </style>
 </head>
@@ -535,12 +530,12 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 <div id="voiceAudios"></div>
 <script></script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261221-1252';
+window.PW_MANIFEST_BUILD='20261221-1253';
 window.PW_ART={source:'assets/art1237/'};
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261221-1252';
+window.PW_ENGINE_BUILD='20261221-1253';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -7415,7 +7410,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
    Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
    Modern CSS: custom properties, Grid, Flexbox, clamp(), container
    queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
-window.PW_UI_BUILD='20261221-1252';
+window.PW_UI_BUILD='20261221-1253';
 (()=>{'use strict';
 const D=document,$=id=>D.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8079,6 +8074,15 @@ html, body, #pw-app { overflow: hidden !important; }
 #pw-stage #f-players .player span:first-of-type { flex: 1 1 0; min-width: 0; }
 #pw-stage #f-msg { min-width: 0; }
 #pw-stage .board-wrap canvas { max-width: 100%; max-height: 100%; }
+</style>
+<style id="pc-home-v6">
+@media (min-aspect-ratio: 1/1) {
+#pw-stage[data-kind^="home"] .lb-scene.phone::before {
+ background: url(pc-home-cutout.png) center / 100% 100% no-repeat !important;
+ mask: none !important; -webkit-mask: none !important;
+ clip-path: none !important; opacity: 1 !important;
+}
+}
 </style>
 </body>
 </html>
