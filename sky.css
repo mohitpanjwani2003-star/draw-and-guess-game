@@ -1,0 +1,12 @@
+/* The only landscape in the document. Keep the controls on their native coordinate grid. */
+html { --scene:url(assets/sky/phone.png); --anchor:50% 46% }
+@media(min-aspect-ratio: 61/100) {html {--scene:url(assets/sky/tablet.png); --anchor:39% 50%}}
+@media(min-aspect-ratio: 9/10) {html {--scene:url(assets/sky/square.png); --anchor:50% 50%}}
+@media(min-aspect-ratio: 6/5) {html {--scene:url(assets/sky/compact.png)}}
+@media(min-aspect-ratio: 177/100) {html {--scene:url(assets/sky/desktop.png)}}
+@media(min-aspect-ratio: 49/20) {html {--scene:url(assets/sky/panorama.png)}}
+html::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background-image:var(--scene);background-position:var(--anchor);
+ background-size:cover;background-repeat:no-repeat;
+}
