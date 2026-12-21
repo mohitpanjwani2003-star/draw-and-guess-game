@@ -20,10 +20,10 @@
 
 <style>
 /* Never paint the hidden legacy engine, even before the external stylesheet. */
-html,body{margin:0;min-height:100%;background:#a7d1ea}
+html,body{margin:0;min-height:100%;}
 #pw-engine{display:none!important}
 html:not([data-pw-boot="ready"]) #pw-app,html:not([data-pw-boot="ready"]) #pw-build{visibility:hidden}
-#pw-boot-status{position:fixed;inset:0;display:none;place-items:center;color:#392d46;background:#a7d1ea;font:600 18px/1.4 system-ui,sans-serif;z-index:89;text-align:center;padding:24px}
+#pw-boot-status{position:fixed;inset:0;display:none;place-items:center;color:#392d46;;font:600 18px/1.4 system-ui,sans-serif;z-index:89;text-align:center;padding:24px}
 html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 #pw-boot-status a,#pw-boot-status button{display:inline-block;min-height:44px;padding:12px 18px;border:2px solid #bc6887;border-radius:12px;background:#ffd0e0;color:#392d46;font:inherit;text-decoration:none;touch-action:manipulation}
 
@@ -38,7 +38,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261221-1265';
+window.BUILD_VERSION='20261221-1267';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -186,12 +186,12 @@ window.BUILD_VERSION='20261221-1265';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261221-1265" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261221-1265" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261221-1265">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1265) format("truetype");font-display:swap}
+<script async src="vendor/peerjs.min.js?v=20261221-1267" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261221-1267" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261221-1267">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1267) format("truetype");font-display:swap}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
 button{cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd64e;outline-offset:2px}
@@ -199,24 +199,21 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .hidden,[hidden]{display:none!important}
 #pw-engine,#overlay,#chatNewBtn,#copyInviteBtn,#guessForm,#avatarPhotoInput{display:none!important}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
-#voiceAudios{display:none}:root{--pw-css-build:20261221-1265}
+#voiceAudios{display:none}:root{--pw-css-build:20261221-1267}
 </style>
-<style id="painted-fit-v1265">
-/* BUILD1265: double background hatao. Inner panel cutout transparent,
-   peeche sirf ek approved background. Home scene ka apna background
-   hi ek background hai, peeche sirf matching sky gradient. */
-#pw-app{background:#4ea8ec url(assets/bg-approved-pc.webp?v=20261221-1265) center/cover no-repeat!important}
-@media(orientation:portrait){#pw-app{background-image:url(assets/bg-approved-phone.webp?v=20261221-1265)!important}}
-#pw-app:has(#pw-stage[data-kind^="home"]){background:linear-gradient(#3fa9ec,#8fd4f7 55%,#dff4fd)!important}
-#pw-app::before,#pw-app::after{display:none!important}
-#pw-stage .lb-scene::before{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;-webkit-mask-image:none!important;mask-image:none!important}
-#pw-stage[data-kind^="home"] .lb-scene::before{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent),linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent),linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)!important;mask-composite:intersect!important}
+<style id="one-scene">
+html{background:url(assets/bg-approved-pc.webp) center/cover no-repeat}
+@media(orientation:portrait){html{background-image:url(assets/bg-approved-phone.webp)}}
+html[data-pw-boot="ready"]:has(#pw-stage[data-kind^="home"]){background:none}
+#pw-stage[data-kind^="home"] .phone:before{inset:-19.53125% -41.66666667%;background-size:100% 100%}
+#pw-stage[data-kind^="home"] .wide:before{inset:-41.66666667% -45.83333333%;background-size:100% 100%}
+
 #pw-stage .native-home .lb-control{background:transparent!important;box-shadow:none!important;border:0!important}
 #pw-stage .native-home .lb-control:focus-visible{outline:3px solid white;outline-offset:-3px}
-#pw-stage .lb-scene.native-home::before{clip-path:none!important}
+
 </style></head>
 <body class="on-home">
-<style>#pw-boot-status:empty{background:#8acdff url(assets/art1237/loading.webp) center/contain no-repeat}</style><div id="pw-boot-status" aria-label="Loading Paint World" role="status"></div>
+<style>#pw-boot-status:empty:before{content:"";width:min(100vw,56.25dvh);aspect-ratio:9/16;position:fixed;inset:0;margin:auto;background:url(assets/art1266/loading.webp) center/contain no-repeat}</style><div id="pw-boot-status" aria-label="Loading Paint World" role="status"></div>
 <div id="pw-engine" style="display:none!important" aria-hidden="true">
 <div class="bg"></div>
 
@@ -512,12 +509,12 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 <div id="voiceAudios"></div>
 <script></script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261221-1265';
-window.PW_ART={source:'assets/art1237/'};
+window.PW_MANIFEST_BUILD='20261221-1267';
+window.PW_ART={source:'assets/art1266/'};
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261221-1265';
+window.PW_ENGINE_BUILD='20261221-1267';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -7392,14 +7389,14 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
    Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
    Modern CSS: custom properties, Grid, Flexbox, clamp(), container
    queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
-window.PW_UI_BUILD='20261221-1265';
+window.PW_UI_BUILD='20261221-1267';
 (()=>{'use strict';
 const D=document,$=id=>D.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const click=id=>{const e=$(id);if(e)e.click()};
 const vis=id=>{const e=$(id);return !!e&&!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none'};
 
-const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;background:linear-gradient(#7ecdf2,#cdeffb 55%,#fff0d6);overflow:hidden}
+const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden}
 #pw-stage{position:relative;inset:auto;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;transform:none;visibility:visible!important;opacity:1!important;pointer-events:auto!important;background:transparent!important;color:#044054;font-weight:600}
 .lb-scene{position:absolute;container-type:inline-size;width:min(100vw,calc(100dvh * var(--ratio)));aspect-ratio:var(--ratio);background:center/contain no-repeat}
 .lb-scene>*{position:absolute;box-sizing:border-box}
@@ -7430,7 +7427,7 @@ const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{positi
 .set-menu button:is(:hover,:focus-visible){background:#a5eae7}
 .set-menu button.sel{color:white;background:var(--select-img) center/100% 100% no-repeat #fff1d5;text-shadow:0 1px 2px #9b003e;background-color:#ec4177;border-radius:14px}
 .lb-scene{isolation:isolate}
-.lb-scene:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--scene) center/contain no-repeat;pointer-events:none;mask-image:linear-gradient(transparent,#000 var(--topSky,0%),#000 calc(100% - var(--bottomSky,0%)),transparent)}
+.lb-scene:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--scene) center/contain no-repeat;pointer-events:none}
 #f-chat .msg{margin-bottom:1.4%;padding:.19em .35em;max-width:99%;scroll-snap-align:end}#f-chat{scroll-snap-type:y proximity}
 #f-players .player{position:relative;padding-left:1%}
 #f-players .player img{border:2px solid #049e9f;box-sizing:border-box}
@@ -7440,7 +7437,7 @@ const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{positi
 .lb-scene .set-val{font-weight:600;letter-spacing:-.02em}
 .set-menu{scrollbar-width:none}
 .set-menu button{font-size:clamp(16px,2.5vh,27px);min-height:clamp(32px,5.2dvh,44px)}
-.set-menu button.sel{background:transparent url(assets/art1237/selected.webp) center/contain no-repeat;border-radius:0;letter-spacing:-.04em;padding-right:4%;font-size:clamp(14px,2.25vh,20px)}
+.set-menu button.sel{background:transparent url(assets/art1266/selected.webp) center/contain no-repeat;border-radius:0;letter-spacing:-.04em;padding-right:4%;font-size:clamp(14px,2.25vh,20px)}
 `;lobbySheet.textContent+=`.piece{box-sizing:border-box;border:0;margin:0;padding:0;min-width:0;min-height:0;font:inherit;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;line-height:1.05;white-space:nowrap}
 .lb-control.choice,.number,.name,.room{font-weight:700;color:white;text-shadow:0 .32cqw .4cqw #52313899;letter-spacing:.015em}
 .lb-control.choice{padding-inline:10%}
@@ -7476,23 +7473,6 @@ const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{positi
 .lb-control.sel{outline:2px solid #4b2443;outline-offset:-2px;border-radius:30%}
 .lb-control[data-act=kick]:disabled{filter:grayscale(1)}
 `;lobbySheet.textContent+=`
-#pw-app:has(.phone){background:linear-gradient(#7ecdf2,#cdeffb 55%,#fff0d6)}
-@media(orientation:landscape){.phone{box-shadow:0 0 26px #32325a59}}
-@media(orientation:portrait){
- #pw-app:has(.phone){background:linear-gradient(#048fef 10%,#aadaff 55%,#d3deef 90%)}
- #pw-app:has(#pw-stage:is([data-kind^=home],[data-kind=friend],[data-kind=join],[data-kind=options],[data-kind=identity],[data-kind=connecting])){background:linear-gradient(#87bff0 10%,#d3e8ff 55%,#d3deef 90%)}
-}
-/* Extend only the sky. Foreground, controls and mascots keep one uniform scale. */
-#pw-app::before{content:"";position:absolute;inset:0;background:url(assets/sky-extension.png) center center / cover no-repeat;pointer-events:none}
-#pw-stage .lb-scene:before{
- --vertical:linear-gradient(to bottom,transparent 0,#000 var(--blend-top),#000 calc(100% - var(--blend-bottom)),transparent 100%);
- --sides:linear-gradient(to right,transparent var(--outer,0%),#000 var(--blend-side),#000 calc(100% - var(--blend-side)),transparent calc(100% - var(--outer,0%)));
- -webkit-mask-image:var(--vertical),var(--sides);-webkit-mask-composite:source-in;
- mask-image:var(--vertical),var(--sides);mask-composite:intersect
-}
-#pw-stage .wide:before{clip-path:inset(.3% .7% .7%)}
-#pw-stage .phone{box-shadow:none}
-#pw-app:has(.wide)::before{background-size:max(144vw,331vh) auto}
 #pw-stage .wide #f-players .player img{max-width:100%}
 #pw-stage #f-board{touch-action:none}
 #pw-stage #f-players .player img{object-position:center;border-radius:50%;background:transparent}
@@ -7623,7 +7603,7 @@ stage.addEventListener('focusout',()=>{editing=null;requestAnimationFrame(placeA
 const keyboardOpen=()=>editing&&editing.field===D.activeElement&&innerWidth===editing.width&&innerHeight<editing.height-90;
 const lobbyWide=()=>innerWidth>(keyboardOpen()?editing.height:innerHeight);
 function renderLobby(){
- const pc=lobbyWide(),id=pc?'wide':'phone',base='assets/art1237/'+id,sceneBase='assets/art1265/'+id;
+ const pc=lobbyWide(),id=pc?'wide':'phone',base='assets/art1266/'+id;
  const {w,h,buttons}=lobbyArt[id];
  const pos=([x,y,b,d])=>'left:'+100*x/w+'%;top:'+100*y/h+'%;width:'+100*b/w+'%;height:'+100*d/h+'%;';
  const actions={back:'Back',mic:'Microphone',deafen:'Deafen',invite:'Invite friends',start:'Start game',send:'Send message'};
@@ -7648,12 +7628,12 @@ function saved(screen){
  if(screen==='home'&&lobbyWide()){
  const rects={play:[690,260,585,390],howto:[326,783,410,205],record:[790,780,350,245],options:[1205,793,415,183]};
  const labels={play:'PLAY',howto:'How to Play',record:'Your Record',options:'Options'};
- return '<section class="lb-scene wide native-home" aria-label="Home" style="--ratio:1.7777777778;--scene:url(assets/pw976/home-pc.webp)">'+Object.entries(rects).map(([key,[x,y,w,h]])=>'<button type="button" class="lb-control" data-act="'+key+'" aria-label="'+labels[key]+'" style="left:'+x/19.2+'%;top:'+y/10.8+'%;width:'+w/19.2+'%;height:'+h/10.8+'%"></button>').join('')+'</section>';
+ return '<section class="lb-scene wide native-home" aria-label="Home" style="--ratio:1.7777777778;--scene:url(assets/desktop.webp)">'+Object.entries(rects).map(([key,[x,y,w,h]])=>'<button type="button" class="lb-control" data-act="'+key+'" aria-label="'+labels[key]+'" style="left:'+x/19.2+'%;top:'+y/10.8+'%;width:'+w/19.2+'%;height:'+h/10.8+'%"></button>').join('')+'</section>';
  }
  if(screen==='lobby')return renderLobby();
  const pc=lobbyWide()&&['drawing','guessing'].includes(screen),scores=window.__dgTestMode==='empty'?{}:state?.turnPoints||{};
  const id=pc?(screen==='drawing'?'D':'G'):(screen==='summary'&&!Object.values(scores).some(x=>x>0)?19:types[screen]);
- const {w,h,buttons}=atlas[id],root='assets/art1237/',sceneRoot=(id===2||id==='2')?'assets/art1237/':'assets/art1265/',r=([x,y,b,d],sz)=>'left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+b/w*100+'%;height:'+d/h*100+'%;font-size:'+sz/w*100+'cqw;';
+ const {w,h,buttons}=atlas[id],root='assets/art1266/',r=([x,y,b,d],sz)=>'left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+b/w*100+'%;height:'+d/h*100+'%;font-size:'+sz/w*100+'cqw;';
  let parts='';
  const box=(pos,html,cls='',size=14,attr='')=>parts+='<div class="piece '+cls+'" style="'+r(pos,size)+'" '+attr+'>'+html+'</div>';
  function field(pos,key,ph,val='',n=60,cls='',size=13){
@@ -7729,7 +7709,7 @@ function saved(screen){
  if(!pc&&!draw)for(const [key,x] of [['like',82],['dislike',183]])parts+='<button class="lb-control" style="'+r([x,373,96,77],12)+'background-image:url('+root+'G-'+key+'.webp)" '+(waiting?'disabled ':'')+'data-act="'+key+'" aria-label="'+key+'"></button>';
  break}
  }
- return '<section class="lb-scene '+(pc?'wide':'phone')+'" aria-label="'+screen+'" style="--ratio:'+w/h+';--scene:url('+root+id+'.webp)">'+parts+'</section>';
+ return '<section class="lb-scene '+(pc?'wide':'phone')+'" aria-label="'+screen+'" style="--ratio:'+w/h+';--scene:url('+(screen==='home'?'assets/mobile':root+id)+'.webp)">'+parts+'</section>';
 }
 // Reference bounds include every drip, mascot foot and interactive control.
 // Only the blank outer sky can pass beyond the viewport.
@@ -7742,6 +7722,7 @@ const artLimits={
  winner:[2,75,268,447],oops:[3,46,267,443],lobby:[0,9,360,615],
  drawing:[0,8,360,613],guessing:[0,8,360,613]
 };
+
 function placeArt(){
  const panel=stage.querySelector('.lb-scene');
  if(!panel)return;
@@ -7756,15 +7737,6 @@ function placeArt(){
  if(dh<=vh)top=Math.max(0,Math.min(vh-dh,top));
  else top=Math.min(0,Math.max(vh-dh,top));
  Object.assign(panel.style,{width:dw+'px',height:dh+'px',left:left+'px',top:top+'px'});
- panel.style.setProperty('--topSky',top>.5?Math.max(0,y0-1)/h*100+'%':'0%');
- panel.style.setProperty('--bottomSky',top+dh<vh-.5?Math.max(0,h-y1-1)/h*100+'%':'0%');
- const xPad=left+l;
- const yPad=top+t;
- const fade=wide?5.4:game?1.45:(['play','howto','join','record','options','identity','pause','connecting','invite','profile'].includes(lastScreen)?8:3.8);
- panel.style.setProperty('--outer',wide?'1.1%':'0%');
- panel.style.setProperty('--blend-side',xPad>0.5||wide?fade+'%':'0%');
- panel.style.setProperty('--blend-top',yPad>-1?(wide?2:game?3:Math.max(0,Math.min(8,(y0-1)/h*100)))+'%':'0%');
- panel.style.setProperty('--blend-bottom',yPad+dh<innerHeight+1?(wide?4.4:Math.min(9,Math.max(0,(h-y1-1)/h*100)))+'%':'0%');
  const chat=$('f-chat');
  if(chat&&chat.dataset.stick!=='no')chat.scrollTop=chat.scrollHeight;
  if(chat)alignLog(chat);
