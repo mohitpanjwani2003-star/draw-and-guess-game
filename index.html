@@ -38,7 +38,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261221-1253';
+window.BUILD_VERSION='20261221-1254';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -186,10 +186,10 @@ window.BUILD_VERSION='20261221-1253';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261221-1253" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261221-1253" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261221-1253">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1253) format("truetype");font-display:swap}
+<script async src="vendor/peerjs.min.js?v=20261221-1254" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261221-1254" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261221-1254">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1254) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -199,7 +199,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .hidden,[hidden]{display:none!important}
 #pw-engine,#overlay,#chatNewBtn,#copyInviteBtn,#guessForm,#avatarPhotoInput{display:none!important}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
-#voiceAudios{display:none}:root{--pw-css-build:20261221-1253}
+#voiceAudios{display:none}:root{--pw-css-build:20261221-1254}
 </style>
 <style id="pw-responsive-feather-v4">
 /* V4: keep placeArt geometry; feather only the baked scene, never controls. */
@@ -530,12 +530,12 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 <div id="voiceAudios"></div>
 <script></script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261221-1253';
+window.PW_MANIFEST_BUILD='20261221-1254';
 window.PW_ART={source:'assets/art1237/'};
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261221-1253';
+window.PW_ENGINE_BUILD='20261221-1254';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -7410,7 +7410,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
    Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
    Modern CSS: custom properties, Grid, Flexbox, clamp(), container
    queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
-window.PW_UI_BUILD='20261221-1253';
+window.PW_UI_BUILD='20261221-1254';
 (()=>{'use strict';
 const D=document,$=id=>D.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8084,5 +8084,49 @@ html, body, #pw-app { overflow: hidden !important; }
 }
 }
 </style>
+<style id="pc-cutout-v7">
+@media (min-aspect-ratio: 1/1) {
+#pw-stage .lb-scene { background-color: transparent !important; background-image: none !important; }
+#pw-stage[data-kind^="home"] .lb-scene.phone::before { background-image: url(pc-home-cutout.png) !important; mask: none !important; -webkit-mask: none !important; }
+}
+</style>
+<style id="pc-alpha-v8">
+@media (min-aspect-ratio: 1/1) {
+ #pw-app::before, #pw-app:has(.wide)::before {background: url(pc-wide-background.webp) center / cover no-repeat !important;}
+ #pw-stage .lb-scene {background: transparent !important; box-shadow:none !important;}
+ #pw-stage .lb-scene[data-v8-alpha="ready"]::before {background:var(--v8-art) center / 100% 100% no-repeat !important; mask:none !important; -webkit-mask:none !important; clip-path:none !important; opacity:1 !important;}
+}
+</style>
+<script id="pc-alpha-v8-runtime">
+/* Desktop-only original-art alpha processing. No game state or input changes. */
+(()=>{
+ const desktop=matchMedia('(min-aspect-ratio: 1/1)'), cache=new Map();
+ const status=new WeakMap();
+ function matte(url){
+  if(cache.has(url))return cache.get(url);
+  const promise=new Promise((resolve,reject)=>{
+   const im=new Image(); im.onload=()=>{try{
+    const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);
+    const w=c.width,h=c.height, n=w*h, img=ctx.getImageData(0,0,w,h),d=img.data;
+    const seen=new Uint8Array(n),q=new Int32Array(n);let head=0,tail=0;
+    // Only exterior-connected sky/cloud pixels. Warm cream, saturated teal and painted controls are retained.
+    function add(i){if(seen[i])return;seen[i]=1;const j=i*4,r=d[j],g=d[j+1],b=d[j+2];
+     if(d[j+3]<12 || (b>g+8&&b>r+12&&g>95) || (b>=r-3&&b>=g-3&&r>190&&g>190&&Math.max(r,g,b)-Math.min(r,g,b)<35)){q[tail++]=i;}}
+    for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}
+    while(head<tail){const i=q[head++],x=i%w;d[i*4+3]=0;if(x)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w)}
+    ctx.putImageData(img,0,0);c.toBlob(blob=>blob?resolve(URL.createObjectURL(blob)):reject(Error('alpha encoding failed')),'image/png');
+   }catch(e){reject(e)}};im.onerror=()=>reject(Error('original artwork unavailable: '+url));im.src=url;
+  });cache.set(url,promise);return promise;
+ }
+ function refresh(){const stage=document.getElementById('pw-stage'),panel=stage?.querySelector('.lb-scene');if(!panel)return;
+  if(!desktop.matches||stage.dataset.kind?.startsWith('home')){panel.removeAttribute('data-v8-alpha');panel.style.removeProperty('--v8-art');return;}
+  const raw=panel.style.getPropertyValue('--scene'),m=raw.match(/url\(["']?([^"')]+)["']?\)/);if(!m)return;
+  if(status.get(panel)===raw)return;status.set(panel,raw);
+  matte(m[1]).then(url=>{if(panel.isConnected&&desktop.matches){panel.style.setProperty('--v8-art',`url("${url}")`);panel.dataset.v8Alpha='ready'}}).catch(e=>{console.warn('V8:',e.message);panel.dataset.v8Alpha='error'});
+ }
+ const observer=new MutationObserver(refresh);observer.observe(document.body,{childList:true,subtree:true});desktop.addEventListener('change',()=>{const p=document.querySelector('#pw-stage .lb-scene');if(p)status.delete(p);refresh()});refresh();
+})();
+</script>
 </body>
 </html>
