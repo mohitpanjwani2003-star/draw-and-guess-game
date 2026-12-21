@@ -38,7 +38,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261221-1255';
+window.BUILD_VERSION='20261221-1256';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -186,10 +186,10 @@ window.BUILD_VERSION='20261221-1255';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261221-1255" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261221-1255" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261221-1255">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1255) format("truetype");font-display:swap}
+<script async src="vendor/peerjs.min.js?v=20261221-1256" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261221-1256" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261221-1256">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1256) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263c50;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -199,25 +199,19 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .hidden,[hidden]{display:none!important}
 #pw-engine,#overlay,#chatNewBtn,#copyInviteBtn,#guessForm,#avatarPhotoInput{display:none!important}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
-#voiceAudios{display:none}:root{--pw-css-build:20261221-1255}
+#voiceAudios{display:none}:root{--pw-css-build:20261221-1256}
 </style>
-<style id="native-pc-v9">
-@media (orientation:landscape){
- #pw-app:has(.lb-scene.wide)::before{display:none!important}
- #pw-stage .lb-scene.wide::before{mask:none!important;-webkit-mask:none!important;clip-path:none!important;background-size:contain!important}
- #pw-stage .native-home .lb-control{background:transparent!important;box-shadow:none!important;border:0!important}
- #pw-stage .native-home .lb-control:focus-visible{outline:3px solid white;outline-offset:-3px}
- #pw-app:has(.lb-scene.wide){background:#159ee3!important}
-}
-</style>
-<style id="single-frame-v10">
-/* V10: one complete frame, no scene compositing. */
-#pw-app::before,#pw-app::after {display:none!important;}
-#pw-stage .lb-scene::before {mask:none!important;-webkit-mask:none!important;clip-path:none!important;background-size:contain!important;background-repeat:no-repeat!important;}
-#pw-stage .lb-scene {mask:none!important;-webkit-mask:none!important;clip-path:none!important;box-shadow:none!important;}
-#pw-app {background:#159ee3!important;}
-</style>
-<style>@media (orientation:landscape){#pw-stage .recreated-v11 .lb-control{background-image:none!important;background-color:transparent!important;box-shadow:none!important;border:0!important}#pw-stage .recreated-v11 .lb-control:focus-visible{outline:3px solid white}}</style></head>
+<style id="painted-fit-v1256">
+/* BUILD1256: painted inner glass wapas (1241), PC home native wide.
+   Har size me pura frame contain - logo/banner/button kate nahi.
+   Side/top/bottom khali jagah plain sky gradient, double background nahi. */
+#pw-app{background:linear-gradient(#4ea8ec 0%,#8fd0f7 42%,#cfeeff 72%,#eef8ff 100%)!important}
+#pw-app::before,#pw-app::after{display:none!important}
+#pw-stage .lb-scene::before{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}
+#pw-stage .native-home .lb-control{background:transparent!important;box-shadow:none!important;border:0!important}
+#pw-stage .native-home .lb-control:focus-visible{outline:3px solid white;outline-offset:-3px}
+#pw-stage .lb-scene.native-home::before{clip-path:none!important}
+</style></head>
 <body class="on-home">
 <style>#pw-boot-status:empty{background:#8acdff url(assets/art1237/loading.webp) center/contain no-repeat}</style><div id="pw-boot-status" aria-label="Loading Paint World" role="status"></div>
 <div id="pw-engine" style="display:none!important" aria-hidden="true">
@@ -515,12 +509,12 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 <div id="voiceAudios"></div>
 <script></script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261221-1255';
+window.PW_MANIFEST_BUILD='20261221-1256';
 window.PW_ART={source:'assets/art1237/'};
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261221-1255';
+window.PW_ENGINE_BUILD='20261221-1256';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -7395,7 +7389,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
    Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
    Modern CSS: custom properties, Grid, Flexbox, clamp(), container
    queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
-window.PW_UI_BUILD='20261221-1255';
+window.PW_UI_BUILD='20261221-1256';
 (()=>{'use strict';
 const D=document,$=id=>D.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7656,8 +7650,7 @@ function saved(screen){
  if(screen==='lobby')return renderLobby();
  const pc=lobbyWide()&&['drawing','guessing'].includes(screen),scores=window.__dgTestMode==='empty'?{}:state?.turnPoints||{};
  const id=pc?(screen==='drawing'?'D':'G'):(screen==='summary'&&!Object.values(scores).some(x=>x>0)?19:types[screen]);
- const recreated=lobbyWide()&&!pc&&screen!=='home';
- const {w,h,buttons}=atlas[id],root='assets/art1237/',r=([x,y,b,d],sz)=>recreated?'left:'+(360+x*4.45)/19.2+'%;top:'+y/4.8+'%;width:'+b*4.45/19.2+'%;height:'+d/4.8+'%;font-size:'+sz*2.25/19.2+'cqw;':'left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+b/w*100+'%;height:'+d/h*100+'%;font-size:'+sz/w*100+'cqw;';
+ const {w,h,buttons}=atlas[id],root='assets/art1237/',r=([x,y,b,d],sz)=>'left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+b/w*100+'%;height:'+d/h*100+'%;font-size:'+sz/w*100+'cqw;';
  let parts='';
  const box=(pos,html,cls='',size=14,attr='')=>parts+='<div class="piece '+cls+'" style="'+r(pos,size)+'" '+attr+'>'+html+'</div>';
  function field(pos,key,ph,val='',n=60,cls='',size=13){
@@ -7733,7 +7726,6 @@ function saved(screen){
  if(!pc&&!draw)for(const [key,x] of [['like',82],['dislike',183]])parts+='<button class="lb-control" style="'+r([x,373,96,77],12)+'background-image:url('+root+'G-'+key+'.webp)" '+(waiting?'disabled ':'')+'data-act="'+key+'" aria-label="'+key+'"></button>';
  break}
  }
- if(recreated)return '<section class="lb-scene wide recreated-v11" aria-label="'+screen+'" style="--ratio:1.7777777778;--scene:url(frames/'+screen+'.webp)">'+parts+'</section>';
  return '<section class="lb-scene '+(pc?'wide':'phone')+'" aria-label="'+screen+'" style="--ratio:'+w/h+';--scene:url('+root+id+'.webp)">'+parts+'</section>';
 }
 // Reference bounds include every drip, mascot foot and interactive control.
