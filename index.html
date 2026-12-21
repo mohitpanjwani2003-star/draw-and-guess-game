@@ -38,7 +38,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261221-1267';
+window.BUILD_VERSION='20261221-1268';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -186,10 +186,10 @@ window.BUILD_VERSION='20261221-1267';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261221-1267" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261221-1267" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261221-1267">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1267) format("truetype");font-display:swap}
+<script async src="vendor/peerjs.min.js?v=20261221-1268" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261221-1268" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261221-1268">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1268) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -199,7 +199,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .hidden,[hidden]{display:none!important}
 #pw-engine,#overlay,#chatNewBtn,#copyInviteBtn,#guessForm,#avatarPhotoInput{display:none!important}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
-#voiceAudios{display:none}:root{--pw-css-build:20261221-1267}
+#voiceAudios{display:none}:root{--pw-css-build:20261221-1268}
 </style>
 <style id="one-scene">
 html{background:url(assets/bg-approved-pc.webp) center/cover no-repeat}
@@ -509,12 +509,12 @@ html[data-pw-boot="ready"]:has(#pw-stage[data-kind^="home"]){background:none}
 <div id="voiceAudios"></div>
 <script></script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261221-1267';
+window.PW_MANIFEST_BUILD='20261221-1268';
 window.PW_ART={source:'assets/art1266/'};
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261221-1267';
+window.PW_ENGINE_BUILD='20261221-1268';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -7389,7 +7389,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
    Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
    Modern CSS: custom properties, Grid, Flexbox, clamp(), container
    queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
-window.PW_UI_BUILD='20261221-1267';
+window.PW_UI_BUILD='20261221-1268';
 (()=>{'use strict';
 const D=document,$=id=>D.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7457,6 +7457,18 @@ const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{positi
 .slide::-webkit-slider-thumb{appearance:none;background:radial-gradient(circle at 34% 20%,white,var(--tone) 43%,var(--tone));width:5.3cqw;height:5.3cqw;box-shadow:0 2px 3px #172d4466;border:1px solid white;border-radius:50%;margin-top:-.38cqw}
 .wide .slide::-webkit-slider-thumb{width:2.8cqw;height:2.8cqw}
 .slide::-moz-range-track{background:var(--tone);height:48%;border-radius:99px}
+.lb-scene[aria-label=options] .slide{border:1px solid #ffe8c5;background:linear-gradient(#d39d69,#fff6dd);box-shadow:0 1px 2px #81512182,inset 0 1px 2px #905f39;border-radius:9cqw;padding:0 1cqw}
+.lb-scene[aria-label=options] .slide::-webkit-slider-runnable-track{height:80%}
+.lb-scene[aria-label=options] .mute label{cursor:pointer;gap:1.4cqw;font-weight:700}
+.lb-scene[aria-label=options] #f-mute{appearance:none;width:7cqw;height:7cqw;margin:0;position:relative;cursor:pointer;border-radius:32% 39% 35% 37%;background:radial-gradient(ellipse at 36% 10%,#fff 1%,transparent 22%),linear-gradient(#54e2d5,#00afa9 54%,#008e9b);border:1px solid #087c84;box-shadow:inset 0 1px 1px #ecffff,0 .65cqw 0 #075a6c,0 .9cqw 1cqw #7f512880}
+.lb-scene[aria-label=options] #f-mute:checked{background:linear-gradient(#ff91bb,#f21b68 58%,#cd1453);border-color:#b01b50;box-shadow:inset 0 1px 2px white,0 .65cqw #9b1949}
+.lb-scene[aria-label=options] #f-mute:checked:after{content:"";position:absolute;left:30%;top:8%;width:25%;height:53%;border:solid white;border-width:0 .95cqw .95cqw 0;transform:rotate(43deg)}
+.lb-scene[aria-label=options] #f-mute::before{content:"";position:absolute;left:16%;width:21%;height:27%;bottom:-26%;border-radius:0 0 90% 90%;background:linear-gradient(90deg,#006b79,#26c5bd,#00808c)}
+.lb-scene[aria-label=options] #f-mute:checked::before{background:linear-gradient(90deg,#a7124a,#f73877,#be1351)}
+.lb-scene[aria-label=options] #f-mute:focus-visible{outline:2px solid #105594;outline-offset:3px}
+.lb-scene[aria-label=options] .name:not(:focus){background:linear-gradient(#0f79c9,#0956a2);border-radius:3cqw;box-shadow:0 .5cqw 1.2cqw #0734735c}
+.lb-scene[aria-label=options] [data-act=closeOptions]{min-width:44px;min-height:44px;translate:-50% -50%}
+.lb-scene[aria-label=options] .mute label{min-height:44px;padding:0 5px}
 .mute{gap:3cqw;color:#54294c}.mute label{display:flex;align-items:center}.mute button{background:#008894;color:white;border:0;border-radius:1cqw;padding:1cqw 3cqw}
 .list,.results,.standings{display:block;overflow:auto;scrollbar-width:none;white-space:normal;overscroll-behavior:contain;overflow-wrap:anywhere}
 .result{display:flex;align-items:center;gap:4%;box-sizing:border-box;height:46%;width:100%;line-height:1.12;background:#fff8e8;border-radius:4cqw;padding:2%;margin-bottom:2%}
@@ -7633,7 +7645,8 @@ function saved(screen){
  if(screen==='lobby')return renderLobby();
  const pc=lobbyWide()&&['drawing','guessing'].includes(screen),scores=window.__dgTestMode==='empty'?{}:state?.turnPoints||{};
  const id=pc?(screen==='drawing'?'D':'G'):(screen==='summary'&&!Object.values(scores).some(x=>x>0)?19:types[screen]);
- const {w,h,buttons}=atlas[id],root='assets/art1266/',r=([x,y,b,d],sz)=>'left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+b/w*100+'%;height:'+d/h*100+'%;font-size:'+sz/w*100+'cqw;';
+ const optionsOnly=screen==='options';
+ const {w,h,buttons}=optionsOnly?{w:270,h:480,buttons:{closeOptions:[212,86.5,40,41],random:[41,259,95,56],photo:[138,258,90,58]}}:atlas[id],root=optionsOnly?'assets/options1268/':'assets/art1266/',r=([x,y,b,d],sz)=>'left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+b/w*100+'%;height:'+d/h*100+'%;font-size:'+sz/w*100+'cqw;';
  let parts='';
  const box=(pos,html,cls='',size=14,attr='')=>parts+='<div class="piece '+cls+'" style="'+r(pos,size)+'" '+attr+'>'+html+'</div>';
  function field(pos,key,ph,val='',n=60,cls='',size=13){
@@ -7658,12 +7671,21 @@ function saved(screen){
    const t=tools[+key[1]];extra=(+key[1]<3?'data-tool':'data-act')+'="'+t+'"';label=t;
   }else extra='data-act="'+act+'"';
   if(key==='kick'&&$('profileKick').style.display==='none')disabled='disabled';
-  parts+='<button type="button" class="lb-control '+cls+'" style="'+r(rect,size)+'background-image:url('+root+id+'-'+key+'.webp)" aria-label="'+esc(label)+'" '+extra+' '+disabled+'>'+text+'</button>';
+  parts+='<button type="button" class="lb-control '+cls+'" style="'+r(rect,size)+(optionsOnly&&key==='closeOptions'?'background:none':'background-image:url('+root+id+'-'+key+'.webp)')+'" aria-label="'+esc(label)+'" '+extra+' '+disabled+'>'+text+'</button>';
  }
  switch(screen){
  case 'record':
  ['Games','Wins','Likes','Dislikes'].forEach((k,i)=>box([182,199+i*41,27,24],esc($('rec'+k)?.textContent||0),'number fit',17));break;
- case 'identity':case 'options':{
+ case 'options':{
+ const src=avatar?.photo||$('avatarPreview2')?.querySelector('img')?.src||'assets/avatar-0.webp';
+ box([109,179,51,51],'<img src="'+esc(src)+'" alt="">','portrait');
+ field([103,231,65,22],'name','Name',$('settingsNameInput')?.value||myName||'',24,'name',12);
+ slider([106,321,99,23],'music','Music',$('musicInput').value);
+ slider([106,352,99,23],'volume','Sound',$('volumeInput').value,100,5,'#039caa');
+ slider([106,383,99,23],'voice','Voice',$('voiceAnnounceInput').checked?1:0,1,1,'#8938d6');
+ box([78,407,114,30],'<label><input type="checkbox" id="f-mute" '+($('muteInput').checked?'checked':'')+'> Mute</label>','mute',12);
+ break}
+ case 'identity':{
  const is=screen==='identity',src=avatar?.photo||$(is?'avatarPreview':'avatarPreview2')?.querySelector('img')?.src||'assets/avatar-0.webp';
  box([105,166,51,51],'<img src="'+esc(src)+'" alt="">','portrait');
  field([101,218,60,22],is?'idname':'name','Name',$(is?'nameInput':'settingsNameInput')?.value||myName||'',24,'name',12);
