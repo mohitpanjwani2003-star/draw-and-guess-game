@@ -2,8 +2,8 @@
 <html lang="en" data-pw-boot="loading">
 <head>
 <meta charset="utf-8">
-<link rel="preload" as="image" href="assets/fast1269/desktop.webp" media="(orientation:landscape)" fetchpriority="high">
-<link rel="preload" as="image" href="assets/fast1269/mobile.webp" media="(orientation:portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/fast1270/desktop.webp" media="(orientation:landscape)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/fast1270/mobile.webp" media="(orientation:portrait)" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -40,7 +40,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261222-1269';
+window.BUILD_VERSION='20261222-1270';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -182,10 +182,10 @@ window.BUILD_VERSION='20261222-1269';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261222-1269" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261222-1269" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261222-1269">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261222-1269) format("truetype");font-display:swap}
+<script async fetchpriority="low" src="vendor/peerjs.min.js?v=20261222-1270" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async fetchpriority="low" src="vendor/mqtt.min.js?v=20261222-1270" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261222-1270">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261222-1270) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -195,7 +195,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .hidden,[hidden]{display:none!important}
 #pw-engine,#overlay,#chatNewBtn,#copyInviteBtn,#guessForm,#avatarPhotoInput{display:none!important}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
-#voiceAudios{display:none}:root{--pw-css-build:20261222-1269}
+#voiceAudios{display:none}:root{--pw-css-build:20261222-1270}
 </style>
 <style id="one-scene">
 html[data-pw-boot=ready]:has(#pw-stage:not([data-kind^="home"])){background:url(assets/bg-approved-pc.webp) center/cover no-repeat}
@@ -512,12 +512,12 @@ html[data-pw-boot="ready"]:has(#pw-stage[data-kind^="home"]){background:none}
 <div id="voiceAudios"></div>
 <script></script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261222-1269';
+window.PW_MANIFEST_BUILD='20261222-1270';
 window.PW_ART={source:'assets/art1266/'};
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261222-1269';
+window.PW_ENGINE_BUILD='20261222-1270';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -929,13 +929,13 @@ function _dedupePlayersByCode(st){
 function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=Number(v);return isFinite(v)?v:0};
   const _cap=(v,hi)=>Math.max(0,Math.min(hi,n(v)));const _code5=v=>typeof v==='string'&&/^[A-Za-z0-9]{5}$/.test(v)?v.toUpperCase():''; /* audit: huge score/epoch/endsAt record+timer+points poison karte the; 6-char friendCode truncate hokar dusre UID se takrata tha */
   const _uniq=a=>[...new Set(a)]; /* audit: duplicate player/order/guessed rows drawer repeat + drawer-points double-count karte the */
-  {const _allow=['phase','players','settings','round','totalRounds','order','turnIdx','hostEpoch','hostId','creatorCode','drawerId','word','choices','usedWords','endsAt','timeLeft','revealed','guessed','turnPoints','lastWord','rated','gameId','scoreMemory','turnSeq','_seq','youId','mirror','_repairDrawerId','_repairWaitTries','_waitUntil','turnEndReason','_waitReconnect','publicRoom','winnerCounted','wordRefreshUsed','_allGuessedDeadline','_tpSettled','_tpNames','_tpAvatars','turnEndPoints','hintParts','_turnGuesserTotal','podiumSnapshot','drawnKeys','participantKeys','_lastPodium','hintDisplay','_creatorReclaiming','_drawerLeft'];
+  {const _allow=['drawerPreview','paused','pauseLeft','pauseGrace','phase','players','settings','round','totalRounds','order','turnIdx','hostEpoch','hostId','creatorCode','drawerId','word','choices','usedWords','endsAt','timeLeft','revealed','guessed','turnPoints','lastWord','rated','gameId','scoreMemory','turnSeq','_seq','youId','mirror','_repairDrawerId','_repairWaitTries','_waitUntil','turnEndReason','_waitReconnect','publicRoom','winnerCounted','wordRefreshUsed','_allGuessedDeadline','_tpSettled','_tpNames','_tpAvatars','turnEndPoints','hintParts','_turnGuesserTotal','podiumSnapshot','drawnKeys','participantKeys','_lastPodium','hintDisplay','_creatorReclaiming','_drawerLeft'];
    Object.keys(st).forEach(k=>{if(!_allow.includes(k))delete st[k]})} /* audit: unknown huge field migrate ke baad har broadcast/snapshot me persist hota tha */
   const _idOk=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v)&&v!=='__proto__'&&v!=='constructor'&&v!=='prototype'; /* audit: migrate/state player id '__proto__'/'constructor' guestConns/graceTimers/kickVotes maps pollute/crash karta tha (484 sirf transport id band tha) */
   /* audit: null player rows / galat type fields render+promote crash karte the
      (turnSeq/wins string par +1 concatenation, order/revealed string par push crash) */
   if(!['lobby','choosing','drawing','turnEnd','podium'].includes(st.phase))st.phase='lobby';
-  st.endsAt=Math.min(Date.now()+300000,Math.max(0,n(st.endsAt)));st.timeLeft=Math.min(300,Math.max(0,n(st.timeLeft)));
+  st.drawerPreview=_cap(st.drawerPreview,200);st.paused=st.paused===true&&['drawing','choosing'].includes(st.phase);st.pauseLeft=_cap(st.pauseLeft,240000);st.pauseGrace=_cap(st.pauseGrace,12000);st.endsAt=Math.min(Date.now()+300000,Math.max(0,n(st.endsAt)));st.timeLeft=Math.min(300,Math.max(0,n(st.timeLeft)));
   st.turnIdx=Math.min(32,Math.max(-1,Math.round(n(st.turnIdx)))) /* BUILD 477 -1 sentinel sanitize me 0 hokar agla drawer skip karta tha */;st.turnSeq=Math.min(1000000000,Math.max(0,Math.round(n(st.turnSeq))));
   st.hostEpoch=Math.min(1000000000,Math.max(0,Math.round(n(st.hostEpoch))));st._seq=Math.min(1000000000,Math.max(0,Math.round(n(st._seq))));
   st.drawerId=_idOk(st.drawerId)?st.drawerId:null;
@@ -956,7 +956,7 @@ function sanitizeState(st){if(!st||typeof st!=='object')return st;const n=v=>{v=
    st.players=[..._byId.values()].slice(0,16)}
   st.players=st.players.map(pl=>({id:pl.id,name:String(pl.name==null?'Player':pl.name).slice(0,24),
     avatar:cleanAvatar(pl.avatar),friendCode:_code5(pl.friendCode),legacyCode:_code5(pl.legacyCode)||undefined,
-    score:_cap(pl.score,1000000),wins:_cap(pl.wins,1000000),likes:_cap(pl.likes,1000000),dislikes:_cap(pl.dislikes,1000000),
+    record:pl.record?publicStats(pl.record):undefined,score:_cap(pl.score,1000000),wins:_cap(pl.wins,1000000),likes:_cap(pl.likes,1000000),dislikes:_cap(pl.dislikes,1000000),
     host:!!pl.host,connected:pl.connected!==false,mic:!!pl.mic,deafened:!!pl.deafened,
     voiceId:_idOk(pl.voiceId)?pl.voiceId:'',
     sessionId:typeof pl.sessionId==='string'?pl.sessionId.slice(0,64):'',
@@ -1519,7 +1519,7 @@ function roomCodeForUid(uid){
   return code;
 }
 function setRoomConfirmed(v){
-  roomConfirmed=!!v;if(roomConfirmed)pw974ClearHostDeadline();
+  roomConfirmed=!!v;if(roomConfirmed){pw974ClearHostDeadline();if(/joining|connecting|creating a public waiting/i.test($('toast').textContent))$('toast').classList.add('hidden');if(!isHost)setTimeout(()=>{if(inRoom&&!isHost&&roomConfirmed)sendToHostQuiet({type:'record-stats',stats:publicStats()})},300)}
   /* BUILD 248: Recent code sirf room confirm hone par save karo — pehle
      join attempt/?room= link par hi save ho jata tha, isliye nonexistent
      room (99999) bhi 'Recent' chip me dikhta tha. */
@@ -2407,17 +2407,17 @@ function startJoinRoom(code){
   /* HARD DEADLINE: join 45s se zyada kabhi atka nahi rahega — ya join
      hoga ya saaf error. Ye timer koi retry reset nahi karta. */
   clearTimeout(joinDeadlineTimer);
-  joinDeadlineTimer=setTimeout(function _joinDeadline(){
+  const explicitLookup=!quickPlayJoining&&!_aoRetry;joinDeadlineTimer=setTimeout(function _joinDeadline(){
     if(inRoom&&!isHost&&!roomConfirmed&&!intentionalLeave){
       if(_aoRetry&&_aoRetry.code===roomCode)return; /* BUILD 474 retry chal raha hai, deadline home na bheje */
-      if(lastHostPong&&Date.now()-lastHostPong<10000&&joinStartedAt&&Date.now()-joinStartedAt<180000){joinDeadlineTimer=setTimeout(_joinDeadline,15000);return} /* BUILD502 host zinda, deadline rearm 3min cap */
+      if(!explicitLookup&&lastHostPong&&Date.now()-lastHostPong<10000&&joinStartedAt&&Date.now()-joinStartedAt<180000){joinDeadlineTimer=setTimeout(_joinDeadline,15000);return} /* BUILD502 host zinda, deadline rearm 3min cap */
       setConnStatus('');setRoomBusy(false);
       const retryCode=roomCode;leaveRoom(true);
       if(quickPlayFallback())return; /* BUILD 286 */
       showScreen('home',false);closeHomePopups('playPanel');$('playPanel').classList.remove('hidden');showPlayView('join');$('joinCodeInput').value=retryCode;
-      toast('Room not reachable yet. Check that the host is online, then retry Join.',7000);
+      toast('Room not found. Check your code and try again.',7000);
     }
-  },45000);
+  },explicitLookup?11000:45000);
   /* MQTT data transport turant parallel (PeerJS ke saath race, host
      dedupe karta hai) — ek transport atke to dusra join kar dega. */
   startMqttGuest();
@@ -2775,7 +2775,7 @@ function trackMyRecord(s){
       if(_pool.some(p=>p.id===myId)&&(me.score||0)>=top&&top>0)r.wins+=1;}
     changed=true;
   }
-  if(changed)store.set('myRecord',r);
+  if(changed){store.set('myRecord',r);if(!isHost&&inRoom)sendToHostQuiet({type:'record-stats',stats:publicStats(r)})}
 }
 function renderRecord(){
   const r=myRecord();
@@ -3326,6 +3326,9 @@ function hostOnData(conn,data){
     if(revivePlayer(p)){if(graceTimers[p.id]){clearTimeout(graceTimers[p.id]);delete graceTimers[p.id]}
       if(graceTimers[p.id+'-drawer']){clearTimeout(graceTimers[p.id+'-drawer']);delete graceTimers[p.id+'-drawer']}
       broadcastState();recheckKickVotes()}else{try{conn.send({type:'rejected',reason:'Room is full'})}catch(e){}return}} /* BUILD539 full room disconnected guess band */
+  if(data.type==='pause-game'&&!conn._mirror&&data.gameId===state.gameId&&data.turnSeq===state.turnSeq){pauseMatch(!!data.on);return}
+  if(data.type==='record-stats'&&!conn._mirror){p.record=publicStats(data.stats);broadcastState();return}
+  if(state.paused&&['action','actions-sync','refreshWords','choose','guess','rate'].includes(data.type))return;
   if(data.type==='guess'){if(data.turnSeq==null||!state||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0)))handleGuess(p,data.text,conn._mirror?conn:null)} /* BUILD517 delayed guess agle turn points na de, purana client accept */
   else if(data.type==='choose'){if(!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0))))chooseWord(p,data.word)} /* audit: delayed choose agle turn ka word na chune */ /* BUILD482 mirror spectator host drawer ka word choose na kare */
   else if(data.type==='refreshWords'){if(!conn._mirror&&(data.turnSeq==null||(data.gameId===state.gameId&&data.turnSeq===(state.turnSeq||0))))refreshWords(p)} /* audit: delayed refresh agle turn ka refresh na jalaye */ /* BUILD482 */
@@ -3434,6 +3437,7 @@ function hostOnLeave(id,immediate){
   secretRevealKeys.delete(p.friendCode);secretRevealKeys.delete(p.id);secretRevealKeys.delete(normalizeShortCode(p.friendCode));if(p.legacyCode)secretRevealKeys.delete(normalizeShortCode(p.legacyCode));
   rememberScore(state,p); // wapas aaye to yahi score milega (usi game me)
   const _oi=state.order.indexOf(id);
+  if(state.paused)pauseMatch(false);
   state.players=state.players.filter(x=>x.id!==id);
   state.order=state.order.filter(x=>x!==id);
   if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 318 wait me upcoming drawer hate to previous repeat nahi */
@@ -3444,12 +3448,13 @@ function hostOnLeave(id,immediate){
     if(state.drawerId===id){broadcastChat({kind:'system',text:'The drawer left the game!'});endTurn('drawerLeft')}
     /* BUILD 275: akela guesser chala gaya to drawer akela poora timer
        atka rehta tha — koi guesser bacha hi nahi to turn khatam. */
-    else if(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)){/* BUILD 411 explicit leave/kick par bhi grace-disconnected guesser ka 12s mauka na mare (409/410 ka teesra path) */if(state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id))){const _ts4=state.turnSeq,_st4=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;state._allGuessedTimer=setTimeout(()=>{_st4._allGuessedTimer=null;if(isHost&&state===_st4&&state.phase==='drawing'&&state.turnSeq===_ts4&&Date.now()>=state._allGuessedDeadline-50&&(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn();else _st4._allGuessedDeadline=null /* audit: grace timer bina endTurn fire ho (guesser wapas aaya, guess nahi kiya) to purani deadline stale rehkar agle disconnect/sahi-guess par turn turant kaat deti thi, 12s grace milta hi nahi tha */},12000) /* BUILD491 */} /* BUILD482 */else endTurn()}
+    else if(allGuessed()){/* BUILD 411 explicit leave/kick par bhi grace-disconnected guesser ka 12s mauka na mare (409/410 ka teesra path) */if(state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id))){const _ts4=state.turnSeq,_st4=state;clearTimeout(state._allGuessedTimer);state._allGuessedDeadline=Date.now()+12000;state._allGuessedTimer=setTimeout(()=>{_st4._allGuessedTimer=null;if(isHost&&state===_st4&&state.phase==='drawing'&&state.turnSeq===_ts4&&Date.now()>=state._allGuessedDeadline-50&&(allGuessed()||!state.players.some(x=>x.id!==state.drawerId&&x.connected!==false)))endTurn();else _st4._allGuessedDeadline=null /* audit: grace timer bina endTurn fire ho (guesser wapas aaya, guess nahi kiya) to purani deadline stale rehkar agle disconnect/sahi-guess par turn turant kaat deti thi, 12s grace milta hi nahi tha */},12000) /* BUILD491 */} /* BUILD482 */else endTurn()}
   }
   broadcastState();recheckKickVotes(); /* BUILD 418 */
 }
 function sanitizedState(forId,hideWord){
   const s=JSON.parse(JSON.stringify(state));
+  if(state.phase==='drawing')s.drawerPreview=drawerPoints();
   /* BUILD 247: turnEnd/podium par mirror tab ko bhi word + poori guessed
      list dikhe — pehle mirror par 'Nobody guessed it' aata tha jabki
      points mil chuke hote the. Drawing ke dauran mirror se word/guessed
@@ -3466,7 +3471,7 @@ function sanitizedState(forId,hideWord){
     });
     s.hintDisplay=s.hintParts.map(x=>x.chars.join(' ')).join('   ')+'  '+s.hintParts.map(x=>x.count).join(' ');
   }
-  delete s._allGuessedTimer;s.players.forEach(p=>{delete p.sessionId;delete p.instanceId;delete p._pendingProfile;delete p._micTimer;delete p._profTimer; /* BUILD494 foreign timer ID clear nahi */if(!canSeeWord&&_nameLeaksWord(p.name))p.name='Player' /* BUILD 472 apna naam bhi mask */}); /* BUILD 414 pehle se rakha naam hi word ho to player-list se leak */ /* BUILD 317 deferred naam state me leak na ho */
+  delete s._allGuessedTimer;s.players.forEach(p=>{if(p.id===myId)p.record=publicStats();delete p.sessionId;delete p.instanceId;delete p._pendingProfile;delete p._micTimer;delete p._profTimer; /* BUILD494 foreign timer ID clear nahi */if(!canSeeWord&&_nameLeaksWord(p.name))p.name='Player' /* BUILD 472 apna naam bhi mask */}); /* BUILD 414 pehle se rakha naam hi word ho to player-list se leak */ /* BUILD 317 deferred naam state me leak na ho */
   if(!canSeeWord){s.word=null;s.lastWord=null; /* BUILD 416 scoreMemory/_tpNames se naam=word leak; audit: recycled word lastWord se, purana podiumSnapshot naam=word se leak hota tha */
     if(Array.isArray(s.podiumSnapshot))s.podiumSnapshot.forEach(x=>{if(x&&_nameLeaksWord(x.name))x.name='Player'});
     if(s._tpNames)Object.keys(s._tpNames).forEach(k=>{if(_nameLeaksWord(s._tpNames[k]))s._tpNames[k]='Player'});
@@ -3793,21 +3798,7 @@ function startChoosing(keepRefresh){ /* BUILD 364 choosing-repair me drawer ko d
   /* BUILD 261: beech game me sirf 1 player bacha (host/drawer leave, room
      PTH5U) to podium/winner NAHI — chala gaya player winner ban jata tha.
      Remaining player lobby me wapas, koi join kare to game phir start. */
-  if(state.players.filter(p=>p.connected!==false).length<2&&state.round>=1){
-    /* BUILD 270: 3+ player host-migration me baaki players reconnect
-       hone me 3.5s se zyada lag sakta hai — turant lobby+score wipe
-       galat tha. Rows bache hon to thoda wait karo, phir lobby. */
-    if(state.players.length>=2&&_choosingWaitTries<20&&!_skipReconnectWait){ /* BUILD 364 grace 60s hai, wait bhi 60s — 16-60s me wapas aane wale ka score/podium wipe nahi */
-      _choosingWaitTries++;state._waitReconnect='choosing'; /* BUILD 301 */
-      if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
-      state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState(); /* host clock baar-baar nextTurn na kare */
-      clearTimeout(_choosingWaitTimer);
-      _choosingWaitTimer=setTimeout(()=>{if(isHost&&state&&state.phase==='choosing'&&state._waitReconnect==='choosing')startChoosing(keepRefresh)},3000) /* BUILD505 drawer choose kar le to wait timer drawing turn reset na kare */; /* BUILD494 repair par doosra Refresh nahi */
-      return}
-    _choosingWaitTries=0;_skipReconnectWait=false;
-    broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
-    backToLobby();return}
-  /* BUILD 419 repair drawer grace: 12s tak drawer reconnect ka wait, phir order ke end par (turn is round me bache) */
+  _choosingWaitTries=0;_skipReconnectWait=false;
   if(state._repairDrawerId&&state.order[state.turnIdx]!==state._repairDrawerId){delete state._repairDrawerId;delete state._repairWaitTries} /* audit: repair drawer reconnect karke word choose kar le to stale repair agle round usi player ke turn par purani tries ke saath grace/skip badal deta tha */
   if(state._repairDrawerId&&state.order[state.turnIdx]===state._repairDrawerId){const _rp=playerById(state._repairDrawerId);
     if(_rp&&_rp.connected===false&&(state._repairWaitTries=(state._repairWaitTries||0)+1)<=4){state._waitReconnect='choosing';state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState();clearTimeout(_choosingWaitTimer);_choosingWaitTimer=setTimeout(()=>{if(isHost&&state&&state.phase==='choosing'&&state._waitReconnect==='choosing')startChoosing(true)},3000);return}
@@ -3837,7 +3828,7 @@ function startChoosing(keepRefresh){ /* BUILD 364 choosing-repair me drawer ko d
   actions=[];redoStack=[];broadcastActions();
   sendSecretToHolders();
 }
-function chooseWord(p,word,force){
+function chooseWord(p,word,force){if(state?.paused)return false;
   if(state&&state._creatorReclaiming){sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please choose again in a moment.'}});return} /* BUILD 420 */
   if(!isHost||state.phase!=='choosing'||state.drawerId!==p.id)return;
   /* BUILD 427 expiry ke baad bhi phase choosing hai to drawer ki tap accept karo (host clock 250ms me auto-pick karega; uske baad phase badal jata hai) — 14.8s tap network delay se chup-chaap dusra word milta tha */
@@ -3854,7 +3845,7 @@ function chooseWord(p,word,force){
     if((Date.now()<_migrationPendingUntil||state.players.some(x=>x.id!==p.id&&x.connected===false))&&state.players.some(x=>x.id!==p.id)){ /* BUILD 409 guesser grace me ho to drawer ka turn turant waste na ho */
       const _ts=state.turnSeq,_st=state; /* BUILD482 */
       const _disc0=Date.now();const _soloCheck=()=>{if(!(isHost&&state===_st&&state.phase==='drawing'&&state.turnSeq===_ts))return;if(state.players.some(x=>x.id!==state.drawerId&&x.connected!==false))return;const _last=Math.max(_disc0,...state.players.filter(x=>x.id!==state.drawerId).map(x=>lastSeenAt[x.id]||0));const _wait=_last+12000-Date.now();if(_wait>250)setTimeout(_soloCheck,_wait);else endTurn()};setTimeout(_soloCheck,12000); /* BUILD512 reconnect+disconnect par fresh 12s grace, purana timer turn na kaate */
-    }else{broadcastState();endTurn();return}} /* BUILD 362 choosing me akela guesser gaya to drawer akela na draw kare */
+    }else{broadcastChat({kind:'system',text:'Waiting for another player to join…'})}} /* BUILD 362 choosing me akela guesser gaya to drawer akela na draw kare */
   broadcastChat({kind:'system',text:_displayName(p.name)+' is drawing now!'});
   /* BUILD 378 pending 6789 broadcast se PEHLE clear — backup me stale
      pending rehkar agle turn auto-blueprint de deta tha */
@@ -3992,7 +3983,7 @@ const _guessNorm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'
 function _displayName(name){return _nameLeaksWord(name)?'Player':name} /* BUILD 416 naam=word chat leak */
 function _safeJoinName(name,fallback){const _n=String(name||fallback||'Player').slice(0,24);return _nameLeaksWord(_n)?String(fallback||'Player').slice(0,24):_n} /* BUILD 412 join/rejoin naam se word leak band */
 function _pruneGraceRows(){while(state&&state.players.length>=16){const _g=state.players.find(x=>x.connected===false&&!x.host&&x.id!==state.drawerId);if(!_g)break;if((state.phase==='drawing'||state.phase==='choosing')&&state.turnPoints&&state.turnPoints[_g.id])_g.score+=state.turnPoints[_g.id]; /* BUILD 427 prune par pending points score me settle, rejoin par gayab na hon */ if(state._tpSettled&&state._tpSettled[_g.id]){state.turnPoints=state.turnPoints||{};state.turnPoints[_g.id]=(state.turnPoints[_g.id]||0)+state._tpSettled[_g.id];delete state._tpSettled[_g.id]} /* BUILD 469 prune par settled points summary/drawer-avg/rejoin se gayab the (hostOnLeave jaisa merge) */ if(state.turnPoints&&state.turnPoints[_g.id]>0){state._tpNames=state._tpNames||{};state._tpNames[_g.id]=_g.name;state._tpAvatars=state._tpAvatars||{};state._tpAvatars[_g.id]=_g.avatar} /* BUILD 421 prune par summary 'Player' dikhta tha */secretRevealKeys.delete(_g.friendCode);secretRevealKeys.delete(_g.id);secretRevealKeys.delete(normalizeShortCode(_g.friendCode)); /* BUILD565 prune hue grace player ka 12345 rejoin par khud wapas na aaye */rememberScore(state,_g);const _oi=state.order.indexOf(_g.id);state.players=state.players.filter(x=>x.id!==_g.id);state.order=state.order.filter(id=>id!==_g.id);if(_oi>=0&&_oi<=state.turnIdx&&state.phase!=='lobby'&&!(state._waitReconnect==='choosing'&&_oi===state.turnIdx))state.turnIdx--; /* BUILD 419 */ /* BUILD 417 reconnect-wait drawer repeat nahi */delete lastSeenAt[_g.id]; /* BUILD546 votes bache */if(graceTimers[_g.id]) /* audit: prune hue player ka lastSeenAt hamesha leak rehta tha */{clearTimeout(graceTimers[_g.id]);delete graceTimers[_g.id]}}} /* BUILD 412 grace rows 16 se upar = naye connected guest list se gayab */
-function handleGuess(p,text,replyConn){
+function handleGuess(p,text,replyConn){if(state?.paused)return false;
   if(state&&state._creatorReclaiming){const _rn=Date.now();if(!p._reclaimReplyAt||_rn-p._reclaimReplyAt>2500){p._reclaimReplyAt=_rn;sendTo(p.id,{type:'chat',msg:{kind:'system',text:'Host transfer in progress — please send your guess again in a moment.'}},replyConn)}return} /* BUILD554 reclaim reply flood band */
   text=String(text||'').trim().slice(0,60);if(!text.replace(/[\u200B-\u200D\uFEFF\u00AD\u2060\uFE00-\uFE0F]/g,''))return; /* BUILD762 invisible-only chat blank line/sound spam; text as-is (ZWJ emoji safe) */
   if(text==='12345'){pw975Reveal(p,replyConn);return;}
@@ -4095,7 +4086,7 @@ function allGuessed(){
   const guessers=state.players.filter(p=>p.id!==state.drawerId&&p.connected!==false);
   return guessers.length>0&&guessers.every(p=>state.guessed.includes(p.id));
 }
-function armAllGuessedGrace(){ /* BUILD495 restore/rejoin par 12s grace kho jata tha, turn full timer atka */
+function armAllGuessedGrace(){if(state?.paused)return false; /* BUILD495 restore/rejoin par 12s grace kho jata tha, turn full timer atka */
   if(!isHost||!state||state.phase!=='drawing')return;
   /* audit: saare guesser disconnect ho jayein (promote/reclaim ke baad
      sab connected=false) to allGuessed() false rehta tha, grace arm hi
@@ -4128,6 +4119,7 @@ function drawerPoints(){
   return Math.max(0,Math.min(200,_minG-1,Math.round(_avg*0.5*(state.guessed.length/_total)))); /* BUILD 362 drawer har guesser se kam (Mohit), late guesser se zyada nahi */
 }
 function endTurn(reason){
+ if(state.paused){if(reason!=='drawerLeft'&&playerById(state.drawerId)?.connected!==false&&playerById(state.drawerId))return;state.paused=false}
   if(state._creatorReclaiming)return; /* audit: freeze me drawer-grace/all-guessed/hostOnLeave timer endTurn karke points/phase badal deta tha, creator snapshot promote par poora turn rollback hota tha; promote/timeout par turn band hoga */
   if(state.phase!=='choosing'&&state.phase!=='drawing')return; /* audit: stale timer lobby me endTurn karke podium/points kharab na kare */
   _choosingWaitTries=0; /* audit: reconnect-wait tries turn ke paar cumulative the — ek turn 57s wait ke baad agle turn naya disconnect sirf ~3s wait par lobby bhej deta tha, har turn fresh 60s wait */
@@ -4160,20 +4152,6 @@ function nextTurn(){
 function nextRoundOrPodium(){
   if(state._creatorReclaiming)return; /* audit: podium-wait timer freeze me podium/lobby le jata tha, snapshot rollback */
   if(state.round>=state.settings.rounds){
-    /* BUILD 285: final round me akela bacha player podium/win le leta tha
-       (BUILD 261 solo guard sirf startChoosing me tha). Rows bache hon to
-       reconnect wait, phir lobby — solo winner kabhi nahi. */
-    if(state.players.filter(p=>p.connected!==false&&((state.order||[]).includes(p.id)||(p.score||0)>0||(state.participantKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id))).length<2 /* BUILD 416 */){ /* BUILD 409 podium-wait fresh joiner solo winner trigger na kare */
-      if(state.players.some(p=>p.connected===false&&((state.order||[]).includes(p.id)||(p.score||0)>0||(state.participantKeys||[]).includes(normalizeShortCode(p.friendCode)||p.id)))&&_choosingWaitTries<20&&(!state._waitUntil||Date.now()<state._waitUntil)&&!_skipReconnectWait){ /* BUILD 421 fresh joiner akela 60s wait zinda rakhta tha; host migration par deadline reset */ if(!state._waitUntil)state._waitUntil=Date.now()+60000;
-        _choosingWaitTries++;state._waitReconnect='podium'; /* BUILD 301 */
-        if(_choosingWaitTries===1)broadcastChat({kind:'system',text:'Waiting for players to reconnect…'});
-        state.endsAt=Date.now()+3200;state.timeLeft=3;broadcastState();
-        clearTimeout(_choosingWaitTimer);
-        _choosingWaitTimer=setTimeout(()=>{if(isHost&&state&&state.phase!=='lobby'&&state.phase!=='podium')nextRoundOrPodium()},3000);
-        return}
-      _choosingWaitTries=0;_skipReconnectWait=false;
-      broadcastChat({kind:'system',text:'Not enough players — back to lobby. Waiting for more players…'});
-      backToLobby();return}
     _choosingWaitTries=0;_skipReconnectWait=false;state._waitReconnect=null;state._waitUntil=null;clearTimeout(_choosingWaitTimer);showPodium();return} /* BUILD 305 */
   state.round++;state.turnIdx=0;state.drawnKeys=[]; /* BUILD 294 */
   state.order=state.order.filter(id=>playerById(id));
@@ -4204,6 +4182,7 @@ function showPodium(){
   broadcastState();
 }
 function backToLobby(){
+  if(state&&!state._creatorReclaiming){state.paused=false;broadcastChat({kind:'clear'})}
   if(state&&state._creatorReclaiming){toast('Host transfer in progress — one moment…');return} /* BUILD 427 */
   try{clearTimeout(_choosingWaitTimer)}catch(e){} /* BUILD 314 */
   _skipReconnectWait=false;_choosingWaitTries=0;pendingBlueprintDrawer=null;pendingBlueprintConn=null; /* BUILD 315/321 stale flag/6789 queue agli game me na aaye */
@@ -4338,7 +4317,7 @@ window.addEventListener('online',()=>{
   else if(!isHost&&hostConn&&hostConn._sendJoin)hostConn._sendJoin(true);
 });
 /* FINAL guest timer: host tick ruk jaye (reconnect) to timer freeze nahi, local countdown chale; tick aate hi sync */
-setInterval(()=>{if(isHost||!inRoom||!state)return;if(!['choosing','drawing','turnEnd','podium'].includes(state.phase))return;const _lt=Math.max(window._lastTickAt||0,lastStateAt||0);if(!_lt||Date.now()-_lt<1500)return;const _el=$('timerText');const _p=String(_el.textContent).split(':');const _v=_p.length===2?(parseInt(_p[0],10)||0)*60+(parseInt(_p[1],10)||0):(parseInt(_el.textContent,10)||0);if(_v>0){_el.textContent=fmtTimer(_v-1);timerTickSound(_v-1,state.phase)} /* BUILD 416 guest fallback last-10 tick */},1000);
+setInterval(()=>{if(isHost||!inRoom||!state||state.paused)return;if(!['choosing','drawing','turnEnd','podium'].includes(state.phase))return;const _lt=Math.max(window._lastTickAt||0,lastStateAt||0);if(!_lt||Date.now()-_lt<1500)return;const _el=$('timerText');const _p=String(_el.textContent).split(':');const _v=_p.length===2?(parseInt(_p[0],10)||0)*60+(parseInt(_p[1],10)||0):(parseInt(_el.textContent,10)||0);if(_v>0){_el.textContent=fmtTimer(_v-1);timerTickSound(_v-1,state.phase)} /* BUILD 416 guest fallback last-10 tick */},1000);
 /* host clock */
 let _lastResyncAt=0;
 setInterval(()=>{
@@ -4348,6 +4327,7 @@ setInterval(()=>{
   /* BUILD 213: periodic resync — ek state message kho jaye to guest
      lobby me atka nahi rahega; 12s me fresh state mil jayega. */
   if(Date.now()-_lastResyncAt>12000){_lastResyncAt=Date.now();broadcastState()}
+  if(state.paused)return;
   if(['choosing','drawing','turnEnd'].includes(state.phase)){
     const left=Math.max(0,Math.ceil((state.endsAt-Date.now())/1000));
     if(left!==state.timeLeft){
@@ -4377,11 +4357,29 @@ setInterval(()=>{
     }
   }
 },250);
-function handleRate(p,up){
+function pauseMatch(on){
+ if(!isHost||!state||!['drawing','choosing'].includes(state.phase)||!!state.paused===on)return;
+ const now=Date.now();
+ if(on){
+  state.pauseLeft=Math.max(1,state.endsAt-now);
+  state.timeLeft=Math.ceil(state.pauseLeft/1000);
+  clearTimeout(state._allGuessedTimer);state._allGuessedTimer=null;
+  state.pauseGrace=state._allGuessedDeadline?Math.max(1,state._allGuessedDeadline-now):0;
+ }else{
+  state.endsAt=now+state.pauseLeft;
+  if(state.pauseGrace)state._allGuessedDeadline=now+state.pauseGrace;
+  delete state.pauseLeft;delete state.pauseGrace
+ }
+ state.paused=on;broadcastState()
+}
+function publicStats(r=myRecord()){
+ return Object.fromEntries(['games','wins','likes','dislikes'].map(k=>[k,Math.min(1e8,Math.max(0,Math.floor(+r?.[k]||0)))]))
+}
+function handleRate(p,up){if(state?.paused)return false;
   if(state._creatorReclaiming)return; /* BUILD 420 */
   if(state.phase!=='drawing'||p.id===state.drawerId)return;
   if(state.endsAt&&Date.now()>=state.endsAt)return; /* BUILD 294 late rate */
-  const _rn=Date.now();if(p._rateAt&&_rn-p._rateAt<800)return;p._rateAt=_rn; /* BUILD 294: like toggle spam = har flip full broadcast */
+  const _rn=Date.now(); /* BUILD 294: like toggle spam = har flip full broadcast */
   const _vote=up?'up':'down',_prev=state.rated[p.id];
   if(_prev===_vote)return; /* ek vote per player per turn, same vote dobara nahi */
   state.rated[p.id]=_vote;
@@ -4400,7 +4398,7 @@ function handleRate(p,up){
      message sabko jaye); 800ms rate-limit spam rokta hai. */
   /* BUILD 345 like/dislike toggle spam: vote count hamesha update,
      chat message pehli baar ya 5s baad hi — 30 flip = 30 chat lines nahi. */
-  p._rateChatAt=_rn;broadcastChat({kind:'system',fromId:p.id,text:(up?'👍 ':'👎 ')+_displayName(p.name)+(up?' liked':' disliked')+' the drawing'}); /* BUILD 362 har like/dislike flip par message sabko (Mohit), 800ms limit spam rokta hai */
+  p._rateChatAt=_rn;broadcastChat({kind:'system',voteKey:[state.gameId,state.turnSeq,p.id].join('/'),fromId:p.id,text:(up?'👍 ':'👎 ')+_displayName(p.name)+(up?' liked':' disliked')+' the drawing'}); /* BUILD 362 har like/dislike flip par message sabko (Mohit), 800ms limit spam rokta hai */
   broadcastState();
 }
 let kickVotes={};let kickedKeys=new Set();let _kickRecheckTimer=null; /* BUILD 474 */ /* BUILD 299: kick ke baad turant rejoin band */
@@ -4927,7 +4925,7 @@ function sendToHost(msg){
     if(msg.type==='guess')handleGuess(me,msg.text);
     else if(msg.type==='choose')chooseWord(me,msg.word);
     else if(msg.type==='refreshWords')refreshWords(me);
-    else if(msg.type==='rate')handleRate(me,msg.up);
+    else if(msg.type==='pause-game')pauseMatch(!!msg.on);else if(msg.type==='rate')handleRate(me,msg.up);
     else if(msg.type==='votekick')return handleVoteKick(me,msg.targetId); /* BUILD 405 */
     else if(msg.type==='secret-off')handleSecretOff(me);
     else if(msg.type==='profile'){if(state&&(state.phase==='choosing'||state.phase==='drawing')&&(me.id===state.drawerId||state.guessed.includes(me.id)||_isEverSecret(me,me.friendCode||me.id)||_nameLeaksWord(msg.name))) /* BUILD513 */{me._pendingProfile={name:msg.name,avatar:msg.avatar};return true} /* BUILD 317 rename hint-leak defer; audit: host 12345 holder bhi defer */
@@ -4978,7 +4976,7 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
 });
 function _isMyDrawerRow(st){return !!(st&&st.drawerId&&st.drawerId===myId)}
 function pwDrawerRole(){return !!(!isMirrorTab&&state&&state.phase==='drawing'&&_isMyDrawerRow(state))}
-function canDraw(){return pwDrawerRole()&&(isHost?(!state.endsAt||Date.now()<state.endsAt):state.timeLeft>0)} /* BUILD533 time-up ke baad 1s draw band */
+function canDraw(){if(state?.paused)return false;return pwDrawerRole()&&(isHost?(!state.endsAt||Date.now()<state.endsAt):state.timeLeft>0)} /* BUILD533 time-up ke baad 1s draw band */
 let boardRect=null;
 addEventListener('resize',()=>{boardRect=null});
 addEventListener('scroll',()=>{boardRect=null},{passive:true});
@@ -5061,7 +5059,7 @@ function bpLoadImage(src){
 function renderAction(a){
   if(!a||typeof a!=='object')return; /* BUILD 291: peer action unvalidated — 1M points wala stroke sabke phone freeze karta tha */
   if(a.colour&&!/^#[0-9a-f]{6}$/i.test(String(a.colour)))a=Object.assign({},a,{colour:'#000000'});
-  if(a.size!=null)a=Object.assign({},a,{size:Math.min(48,Math.max(1,Number(a.size)||6))});
+  if(a.size!=null)a=Object.assign({},a,{size:Math.min(80,Math.max(1,Number(a.size)||6))});
   if(a.kind==='image'&&typeof a.src==='string'&&/^assets\/blueprint\/[0-9A-F-]+\.svg$/.test(a.src)){
     const img=bpLoadImage(a.src);
     /* BUILD 275: image ready hone se pehle white-fill purani drawing
@@ -5144,7 +5142,7 @@ function _validStoredAction(a){ /* BUILD 404 sync/redo/snapshot ke har action ki
 function _cleanStoredAction(a){ /* audit: action ke unknown/huge extra fields (pts ke extra elements samet) host store+relay+snapshot+sync me persist hote the — nakli drawer memory/JSON bloat; sirf known fields rakho */
   if(!a||typeof a!=='object')return null;
   const _col=/^#[0-9a-f]{6}$/i.test(String(a.colour||''))?String(a.colour).toLowerCase():'#000000';
-  const _sz=Math.min(48,Math.max(1,Number(a.size)||6));
+  const _sz=Math.min(80,Math.max(1,Number(a.size)||6));
   const _pt=p=>({x:p.x,y:p.y});
   let o=null;
   if(a.kind==='seg')o={kind:'seg',a:_pt(a.a),b:_pt(a.b),colour:_col,size:_sz};
@@ -6393,7 +6391,7 @@ function rateDrawing(up){
   /* BUILD 301: host 800ms ke andar switch chup-chaap drop karta tha,
      lekin client toast+sound+selected dikha deta tha (false success,
      phir selection wapas flip). Client par hi rok do. */
-  if(Date.now()-_lastRateAt<1250) /* BUILD 369 host 800ms drop+jitter par false Liked toast */{try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} /* BUILD 399 denied silent tha */ toast('Please wait a moment…');return}
+
   if(state&&state.phase!=='drawing'){try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} toast('Too late — turn ended');return} /* BUILD 399 */ /* BUILD 326 late like par false Liked toast band */
   if(state&&state.endsAt&&Date.now()>=state.endsAt){try{beep(311,.08,'triangle',0,.5);beep(233,.11,'triangle',.07,.45)}catch(e){} toast('Too late — turn ended');return} /* BUILD 399 */ /* BUILD 326 host deadline drop karta tha, client Liked dikha deta tha */
   const _vote=up?'up':'down';
@@ -6476,6 +6474,7 @@ function addChat(msg,replay=false){
    if(['system','join','leave'].includes(msg.kind)&&/joined the room|reconnected!|disconnected — reconnecting|left the room!|^New host:|^Host changed|^Host is leaving/.test(msg.text)){const _sk=msg.kind+'|'+msg.text,_sn=Date.now();if(_chatSameAt[_sk]&&_sn-_chatSameAt[_sk]<20000)return;_chatSameAt[_sk]=_sn;for(const _k in _chatSameAt)if(_sn-_chatSameAt[_k]>120000)delete _chatSameAt[_k]}} /* BUILD648 joined/host 78 spam: same system/join/leave 20s me ek baar, guess/chat untouched */msg.name=String(msg.name==null?'':msg.name).slice(0,24);msg.announceName=String(msg.announceName==null?'':msg.announceName).slice(0,24);msg.pointsSuffix=String(msg.pointsSuffix==null?'':msg.pointsSuffix).slice(0,24); /* BUILD 324 correct-msg caps */
   {const _mid=msg.fromId||msg.guesserId;if(_mid&&['guess','system','correct','join'].includes(msg.kind)){const _mp=state&&state.players?state.players.find(x=>x.id===_mid):null;const _mk=_mp?(normalizeShortCode(_mp.friendCode)||_mp.id):_mid;if(mutedPlayers.has(_mid)||mutedPlayers.has(_mk))return}} /* BUILD 417 muted ka correct-guess message/sound/voice + join bhi band (points state se update hote rahenge) */
   const box=$('chatBox'),div=document.createElement('div');
+  if(msg.voteKey){for(const old of box.children)if(old.dataset.vote===msg.voteKey){old.remove();break}div.dataset.vote=msg.voteKey}
   div.className='msg '+(msg.kind==='guess'?'':msg.kind);
   let displayText=msg.text;
   if(msg.kind==='correct'&&msg.guesserId){
@@ -7392,7 +7391,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
    Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
    Modern CSS: custom properties, Grid, Flexbox, clamp(), container
    queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
-window.PW_UI_BUILD='20261222-1269';
+window.PW_UI_BUILD='20261222-1270';
 (()=>{'use strict';
 const D=document,$=id=>D.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7406,14 +7405,14 @@ const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{positi
 .lb-control,#f-msg{appearance:none;border:none;box-shadow:none;background:transparent center/100% 100% no-repeat;min-height:0;min-width:0;margin:0;padding:0;color:inherit;font:inherit;touch-action:manipulation}
 .lb-control{cursor:pointer}
 .lb-control:active{filter:brightness(.91)}
-.lb-control:disabled{cursor:default}
-.lb-control[data-act=start]:disabled{filter:grayscale(1)}
+#pw-stage .lb-control:disabled{cursor:default;filter:none;opacity:1}
+.lb-control[data-act=start]:disabled{filter:none}
 .lb-control[aria-pressed=true]{filter:brightness(.85)}
 .lb-control:focus-visible,#f-msg:focus-visible,.player:focus-visible{outline:2px solid #003a51;outline-offset:-2px;border-radius:1.5cqw}
 .lb-control.set-val{padding-right:4%;color:white;text-shadow:0 .32cqw .35cqw #44253990;font-size:6.25cqw;line-height:1;font-weight:700}
 .wide .lb-control.set-val{font-size:2.75cqw;padding-right:2%}
 #f-players,#f-chat{overflow:auto;overscroll-behavior:contain;scrollbar-width:none;overflow-wrap:anywhere;line-height:1.08}
-#f-players{font-size:clamp(13px,4.42cqw,30px);scroll-snap-type:y proximity}
+#f-players{font-size:clamp(13px,4.42cqw,30px);scroll-snap-type:none}
 .wide #f-players{font-size:clamp(13px,2.3cqw,40px)}
 .player{display:flex;align-items:center;gap:4%;height:50%;box-sizing:border-box;cursor:pointer;scroll-snap-align:start}
 .player img{height:88%;aspect-ratio:1;object-fit:cover;border:1px solid #009e9d;border-radius:50%}
@@ -7431,7 +7430,7 @@ const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{positi
 .set-menu button.sel{color:white;background:var(--select-img) center/100% 100% no-repeat #fff1d5;text-shadow:0 1px 2px #9b003e;background-color:#ec4177;border-radius:14px}
 .lb-scene{isolation:isolate}
 .lb-scene:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--scene) center/contain no-repeat;pointer-events:none}
-#f-chat .msg{margin-bottom:1.4%;padding:.19em .35em;max-width:99%;scroll-snap-align:end}#f-chat{scroll-snap-type:y proximity}
+#f-chat .msg{margin-bottom:1.4%;padding:.19em .35em;max-width:99%;scroll-snap-align:end}#f-chat{scroll-snap-type:none}
 #f-players .player{position:relative;padding-left:1%}
 #f-players .player img{border:2px solid #049e9f;box-sizing:border-box}
 #f-players .player.host::after{content:"👑";position:absolute;left:2%;top:-.04em;transform:rotate(-16deg);font-size:.95em}
@@ -7452,9 +7451,11 @@ const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{positi
 .name::placeholder{color:white}
 .entry:focus{background:#fff2d9;color:#093848;text-shadow:none;border-radius:2cqw;z-index:5}
 .name:focus{left:24%!important;width:52%!important;font-size:16px!important;height:7%!important}
-.join-code{font-weight:700;letter-spacing:5.7cqw;padding-left:3cqw;text-align:left}
+.join-code{font-family:monospace;font-weight:700;letter-spacing:6.91cqw;text-indent:3.45cqw;text-align:left}
+#pw-stage .join-code:not(.long):focus{background:transparent;font-size:6.667cqw!important;color:inherit}
+.join-code.long{text-indent:0}
 .join-code:placeholder-shown::placeholder{color:transparent}
-.join-code.long,.join-code:focus{letter-spacing:normal;text-align:center}
+.join-code.long{letter-spacing:normal;text-align:center}
 .slide{appearance:none;cursor:pointer;--fill:50%}
 .slide::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--tone) var(--fill),#f4d9b3 var(--fill));height:60%;border-radius:99px;box-shadow:inset 0 1px 3px #5e280655}
 .slide::-webkit-slider-thumb{appearance:none;background:radial-gradient(circle at 34% 20%,white,var(--tone) 43%,var(--tone));width:5.3cqw;height:5.3cqw;box-shadow:0 2px 3px #172d4466;border:1px solid white;border-radius:50%;margin-top:-.38cqw}
@@ -7481,12 +7482,12 @@ const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{positi
 .pts,.result b{white-space:nowrap;flex:none;font-size:.88em;color:#b71957}
 .result b{color:white;background:#079ca6;padding:4%;border-radius:2cqw}
 .standings{text-align:center;line-height:1.1;color:#75472a}
-.standings>div{min-height:25%;line-height:1.14;white-space:normal;overflow-wrap:anywhere;scroll-snap-align:start}.standings{scroll-snap-type:y proximity}
+.standings>div{min-height:25%;line-height:1.14;white-space:normal;overflow-wrap:anywhere;scroll-snap-align:start}.standings{scroll-snap-type:none}
 #f-msg.message{text-align:left;padding-inline:.58%;line-height:normal}
-.board-wrap{mix-blend-mode:multiply}
+.board-wrap{border-radius:5%/8%;overflow:hidden;mix-blend-mode:multiply}.wide .board-wrap{border-radius:5%/8%}
 .board-wrap canvas{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:none;object-fit:fill;background:white}
 .lb-control.sel{outline:2px solid #4b2443;outline-offset:-2px;border-radius:30%}
-.lb-control[data-act=kick]:disabled{filter:grayscale(1)}
+.lb-control[data-act=kick]:disabled{filter:none}
 `;lobbySheet.textContent+=`
 #pw-stage .wide #f-players .player img{max-width:100%}
 #pw-stage #f-board{touch-action:none}
@@ -7520,10 +7521,18 @@ const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{positi
 #pw-stage #f-players.tight-pair .player span{white-space:normal;overflow-wrap:anywhere;line-height:1.03;max-height:2.1em}
 #pw-stage #f-players.tight-pair .player img{border-width:1px}
 
-#pw-stage .lb-control[aria-pressed=true]{filter:saturate(1.4) brightness(.78)}
+#pw-stage .lb-control[aria-pressed=true]{filter:none}#pw-stage [data-act=like][aria-pressed=true],#pw-stage [data-act=dislike][aria-pressed=true]{transform:translateY(-3%);filter:saturate(1.18)}
 #pw-stage .lb-control[data-act=mic][aria-pressed=false]:after,#pw-stage .lb-control[data-act=deafen][aria-pressed=true]:after{content:'';width:65%;height:7%;background:#ec4747;box-shadow:0 0 0 1px white;position:absolute;left:18%;top:49%;transform:rotate(-42deg);border-radius:99px}
 #pw-stage .entry:focus{font-size:max(16px,3cqw)!important}
-`;lobbySheet.textContent+='.set-menu.mode-list button.sel{background-size:124px 39px;padding-right:14px;font-size:16px;min-height:42px}';D.head.append(lobbySheet);
+`;lobbySheet.textContent+='.set-menu.mode-list button.sel{background-size:124px 39px;padding-right:14px;font-size:16px;min-height:42px}';lobbySheet.textContent+=`
+#pw-stage .link{white-space:normal;word-break:break-all;user-select:text;text-align:center;line-height:1.02}
+#pw-stage .phone .link{font-size:2.47cqw!important}
+#pw-stage .lb-scene[aria-label=profile] .portrait img{display:block;width:100%;height:100%}
+#pw-stage #f-players .player span:first-of-type{overflow-wrap:anywhere}
+#pw-stage .set-menu button.sel{min-width:0}
+#pw-stage #f-msg{padding-inline:1px}
+#pw-stage .standings>div{line-height:1.06}
+`;D.head.append(lobbySheet);
 const originalBoard=$('board'),parking=originalBoard.parentNode;
 let pop=null,anchor=null,anchorTop=0;
 function dismissMenu(){
@@ -7531,6 +7540,9 @@ function dismissMenu(){
  pop=anchor=null;
 }
 function syncVoiceButtons(){
+ for(const el of stage.querySelectorAll('[data-act=like],[data-act=dislike]'))el.setAttribute('aria-pressed',String(state?.rated?.[myId]===(el.dataset.act==='like'?'up':'down')));
+ for(const row of stage.querySelectorAll('[data-person] .pts')){const p=state?.players.find(p=>p.id===row.parentElement.dataset.person);if(p)row.textContent=liveScore(p)}
+
  for(const key of ['mic','deafen']){
   const b=stage.querySelector('[data-act='+key+']'),v=$(key+'Btn').getAttribute('aria-pressed');
   if(b&&b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v||'false')
@@ -7552,16 +7564,20 @@ function showMenu(btn){
  const menu=D.createElement('div');menu.className='set-menu';if(btn.dataset.set==='setGameMode')menu.classList.add('mode-list');menu.setAttribute('role','group');menu.setAttribute('aria-label',btn.getAttribute('aria-label'));
  const frame=btn.closest('.lb-scene');
  const r=btn.getBoundingClientRect(),f=frame.getBoundingClientRect();
- const safe=stage.getBoundingClientRect();const top=Math.max(safe.top,f.top)+8,end=Math.min(safe.bottom,f.bottom)-8;
- const available=end-top;
- const cols=Math.min(list.length,Math.ceil(list.length/Math.max(1,Math.floor((available-8)/44))));
- const rows=Math.ceil(list.length/cols),row=Math.min(44,Math.floor((available-8)/rows));
- const h=rows*row+6,w=Math.min(f.width-12,Math.max(btn.dataset.set==='setGameMode'?148:cols*72,r.width*.79));
- const left=Math.max(safe.left+4,f.left+6,Math.min(safe.right-4-w,f.right-6-w,r.right-w));
- const y=r.bottom+2+h<=end?r.bottom+2:r.top-2-h>=top?r.top-2-h:Math.max(top,Math.min(end-h,r.top+(r.height-h)/2));
+ const wide=frame.classList.contains('wide'),mode=sel.id==='setGameMode';
+ // Use the side rail on desktop, or the lower social area on phones.
+ const openBelow=f.top+f.height*.946;
+ const side=!wide&&innerHeight-openBelow<(mode?130:100);
+ const cols=mode?1:wide?2:side?Math.min(3,list.length):Math.min(5,Math.ceil(list.length/2));
+ const rows=Math.ceil(list.length/cols);
+ const maxH=wide?f.height*.48:side?f.height*.207:innerHeight-openBelow-4;
+ const row=Math.min(46,Math.floor((maxH-6)/rows));
+ const h=rows*row+6,w=wide?Math.min(f.width*.224,205):side?Math.min(f.width*.37,198):Math.min(f.width*.77,mode?170:cols*65);
+ const left=f.left+(wide?f.width*.21:side?f.width*.296:f.width*.5)-w/2;
+ const y=!wide&&!side?openBelow:f.top+(wide?f.height*.515:f.height*.716)-h/2;
  Object.assign(menu.style,{width:w+'px',left:left+'px',top:y+'px',height:h+'px',display:'grid',gridTemplateColumns:'repeat('+cols+',1fr)',gridAutoRows:row+'px'});
  for(const value of list){
-  const opt=D.createElement('button');opt.textContent=value;opt.style.minHeight='0';opt.style.height='100%';
+  const opt=D.createElement('button');opt.textContent=value;opt.style.minHeight='0';opt.style.height='100%';opt.style.fontSize=Math.min(21,(w-6)/cols/(mode?5:2.2),row*.62)+'px';opt.style.backgroundSize='contain';opt.style.padding='0';
   if(sel.value===value){opt.className='sel';opt.setAttribute('aria-current','true')}
   opt.onclick=()=>{dismissMenu();sel.value=value;sel.dispatchEvent(new Event('change',{bubbles:true}));refreshLobby();btn.focus({preventScroll:true})};
   menu.append(opt);
@@ -7586,15 +7602,21 @@ function setupPaint(screen){
   el.onclick=()=>{const p=state?.players?.find(x=>String(x.id)===el.dataset.person);if(p){openProfile(p);render(true)}};
   el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.click()}};
  }
- const join=$('f-join');if(join)join.setAttribute('aria-label','Enter room code or link');
+ const join=$('f-join');if(join){join.setAttribute('aria-label','Enter room code or link');join.autocapitalize='characters'}
 }
 const app=D.createElement('div');app.id='pw-app';
 const stage=D.createElement('main');stage.id='pw-stage';app.append(stage);D.body.append(app);
 
 const avatarOf=p=>p?.avatar?.photo||`assets/avatar-${p?.avatar?.style??0}.webp`;
+function liveScore(p){
+ let total=p.score||0;
+ if(state?.phase!=='drawing')return total;
+ const earned=p.id===state.drawerId?(isHost?drawerPoints():state.drawerPreview):state.turnPoints?.[p.id];
+ return total+(earned||0)
+}
 function playersHTML(withPts=true){
  const ps=(typeof state!=='undefined'&&state?.players)||[];
- return ps.map(p=>`<div class="player ${p.host?'host':''}" data-person="${esc(p.id)}" role="button" tabindex="0"><img src="${esc(avatarOf(p))}" alt=""><span>${esc(p.name)}${p.id===myId?'<small>You</small>':''}</span>${withPts?`<span class="pts">${p.score||0}</span>`:''}</div>`).join('')||'<div class="muted center">Waiting…</div>';
+ return ps.map(p=>`<div class="player ${p.host?'host':''}" data-person="${esc(p.id)}" role="button" tabindex="0"><img src="${esc(avatarOf(p))}" alt=""><span>${esc(p.name)}${p.id===myId?'<small>You</small>':''}</span>${withPts?`<span class="pts">${liveScore(p)}</span>`:''}</div>`).join('')||'<div class="muted center">Waiting…</div>';
 }
 function chatHTML(){
  const box=$('chatBox');if(!box)return'';
@@ -7630,7 +7652,8 @@ function renderLobby(){
   html+='<button type="button" class="lb-control '+(set?'set-val':'')+'" '+attrs+' aria-label="'+(set?set[0]:actions[key])+'" style="'+pos(rect)+'background-image:url('+base+'-'+key+'.webp)">'+(set?esc(settingVal(set[1])):'')+'</button>';
  }
  return '<section class="lb-scene '+id+'" aria-label="Draw and Guess lobby" style="--ratio:'+w/h+';--scene:url('+frameImage('lobby')+')">'+html+
- '<div id="f-players" aria-label="Players" style="'+pos(pc?[66,108,109,76]:[48,415,120,73])+'">'+lobbyNames()+'</div>'+
+ (state?.publicRoom?'<div id="quick-count" class="piece fit" style="'+pos(pc?[178,62,190,16]:[53,454,109,32])+'font-size:3cqw">Waiting · '+state.players.filter(p=>p.connected!==false).length+'/'+settingVal('setMaxPlayers')+'</div>':'')+
+ '<div id="f-players" aria-label="Players" style="'+pos(pc?[66,108,109,76]:[48,415,120,state?.publicRoom?39:73])+'">'+lobbyNames()+'</div>'+
  '<div id="f-chat" role="log" aria-label="Chat" style="'+pos(pc?[390,111,101,144]:[183,416,128,78])+'">'+chatHTML()+'</div>'+
  '<input id="f-msg" type="text" maxlength="60" autocomplete="off" enterkeyhint="send" aria-label="Chat message" placeholder="Type a message…" style="'+pos(pc?[389,259,78,22]:[183,499,101,28])+'"></section>';
 }
@@ -7644,7 +7667,7 @@ function saved(screen){
  if(screen==='home'&&lobbyWide()){
  const rects={play:[690,260,585,390],howto:[326,783,410,205],record:[790,780,350,245],options:[1205,793,415,183]};
  const labels={play:'PLAY',howto:'How to Play',record:'Your Record',options:'Options'};
- return '<section class="lb-scene wide native-home" aria-label="Home" style="--ratio:1.7777777778;--scene:url(assets/fast1269/desktop.webp)">'+Object.entries(rects).map(([key,[x,y,w,h]])=>'<button type="button" class="lb-control" data-act="'+key+'" aria-label="'+labels[key]+'" style="left:'+x/19.2+'%;top:'+y/10.8+'%;width:'+w/19.2+'%;height:'+h/10.8+'%"></button>').join('')+'</section>';
+ return '<section class="lb-scene wide native-home" aria-label="Home" style="--ratio:1.7777777778;--scene:url(assets/fast1270/desktop.webp)">'+Object.entries(rects).map(([key,[x,y,w,h]])=>'<button type="button" class="lb-control" data-act="'+key+'" aria-label="'+labels[key]+'" style="left:'+x/19.2+'%;top:'+y/10.8+'%;width:'+w/19.2+'%;height:'+h/10.8+'%"></button>').join('')+'</section>';
  }
  if(screen==='lobby')return renderLobby();
  const pc=lobbyWide()&&['drawing','guessing'].includes(screen),scores=window.__dgTestMode==='empty'?{}:state?.turnPoints||{};
@@ -7662,6 +7685,7 @@ function saved(screen){
  const ps=state?.players||[],words=(state?.choices||[]).slice(0,3);
  const tools=['brush','fill','eraser','undo','clear'],paints=['#ff0000','#ff7f00','#ffff00','#00c000','#00afa0','#0080ff','#ff6798','#76361a','#000000'];
  for(const [key,rect] of Object.entries(buttons)){
+  if(screen==='connecting'&&key==='cancelJoin')continue;
   let act=({closeProfileBottom:'closeProfile',backResume:'resume',cancelJoinX:'cancelJoin'})[key]||key;
   let extra='',text='',cls='',size=14,disabled='';
   if(screen==='identity')act=({closeOptions:'closeIdentity',random:'idRandom',photo:'idPhoto'})[key]||key;
@@ -7675,7 +7699,7 @@ function saved(screen){
    const t=tools[+key[1]];extra=(+key[1]<3?'data-tool':'data-act')+'="'+t+'"';label=t;
   }else extra='data-act="'+act+'"';
   if(key==='kick'&&$('profileKick').style.display==='none')disabled='disabled';
-  parts+='<button type="button" class="lb-control '+cls+'" style="'+r(rect,size)+(optionsOnly&&key==='closeOptions'?'background:none':'background-image:url('+root+id+'-'+key+'.webp)')+'" aria-label="'+esc(label)+'" '+extra+' '+disabled+'>'+text+'</button>';
+  parts+='<button type="button" class="lb-control '+cls+'" style="'+r(rect,size)+(screen==='home'||optionsOnly&&key==='closeOptions'?'background:none':'background-image:url('+root+id+'-'+key+'.webp)')+'" aria-label="'+esc(label)+'" '+extra+' '+disabled+'>'+text+'</button>';
  }
  switch(screen){
  case 'record':
@@ -7698,27 +7722,29 @@ function saved(screen){
  slider([102,375,115,22],'voice','Voice',$('voiceAnnounceInput').checked?1:0,1,1,'#8938d6');
  box([80,397,108,22],'<label><input type="checkbox" id="f-mute" '+($('muteInput').checked?'checked':'')+'> Mute</label>'+(is?' <button data-act="idSave">Save</button>':''),'mute',11);
  break}
- case 'join':field([52,257,174,36],'join','Room code or link','',500,'join-code',17);break;
+ case 'join':field([62,257,159,36],'join','Room code or link','',500,'join-code',18);break;
+ case 'choose':box([99,353,72,31],state?.timeLeft||0,'person fit',20,'id="f-timer"');break;
+ case 'finding':box([70,332,130,26],'Waiting · 1/2','person fit',13);break;
  case 'invite':{
  const code=roomCode||'';
  box([75,237,127,43],esc(code),'room fit',33);
- box([72,302,137,23],esc(new URL(roomLink()).host+'/?room='+code),'link fit',9);
+ box([74,298,136,31],esc(roomLink()),'link fit',8);
  break}
  case 'profile':{
- const p=profilePlayer,rec=p?.id===myId?myRecord():null;
- box([103,109,66,64],'<img src="'+esc($('profileAvatar')?.querySelector('img')?.src||avatarOf(p))+'" alt="">','portrait');
+ const p=profilePlayer,rec=p?.id===myId?myRecord():p?.record||p;
+ box([102,106,68,68],'<img src="'+esc($('profileAvatar')?.querySelector('img')?.src||avatarOf(p))+'" alt="">','portrait');
  box([68,184,136,32],esc(p?.name||$('profileName')?.textContent||'Player'),'person fit',21);
- ['games','wins','likes','dislikes'].forEach((k,i)=>box([70+i%2*90,255+Math.floor(i/2)*64,42,23],esc(rec?.[k]??'—'),'number fit',17));break}
+ ['games','wins','likes','dislikes'].forEach((k,i)=>box([70+i%2*90,255+Math.floor(i/2)*64,42,23],esc(rec?.[k]??0),'number fit',17));break}
  case 'summary':{
  box([134,196,79,25],esc(state?.lastWord||'—'),'person fit',14);
  const results=[...ps].sort((a,b)=>(scores[b.id]||0)-(scores[a.id]||0));
  box([53,236,164,88],results.map(p=>'<div class="result"><img src="'+esc(avatarOf(p))+'" alt=""><span>'+esc(p.name)+'</span><b>+'+Math.round(scores[p.id]||0)+'</b></div>').join(''),'results',13);break}
  case 'winner':{
  const list=[...(state?.podiumSnapshot||ps)].sort((a,b)=>b.score-a.score);
- [[111,260,51,23],[54,279,45,20],[174,282,44,19]].forEach((pos,i)=>box(pos,esc(list[i]?.name||'—'),'person fit',11));
+ (list.length<=2?[[143,260,51,23],[85,279,46,20]]:[[111,260,51,23],[54,279,45,20],[174,282,44,19]]).slice(0,list.length).forEach((pos,i)=>box(pos,esc(list[i]?.name||'—'),'person fit',11));
  box([76,359,121,56],list.map((p,i)=>'<div>'+ (i+1)+'. '+esc(p.name)+' · '+Number(p.score||0)+'</div>').join(''),'standings',12);break}
  case 'drawing':case 'guessing':{
- parts+='<button class="lb-control pause-game" type="button" aria-label="Pause" data-act="pause" style="'+r(pc?[392,37,37,37]:[157,6,46,46],16)+'"><span aria-hidden="true"></span></button>';
+ parts+='<button class="lb-control pause-game" type="button" aria-label="Pause" data-act="pause" style="'+r(pc?[392,37,37,37]:[205,59,36,36],16)+'"><span aria-hidden="true"></span></button>';
  const draw=screen==='drawing',waiting=state?.phase==='choosing';
  const picker=ps.find(p=>p.id===state?.drawerId);
  if(waiting)parts=parts.replace(/data-act="(like|dislike)"/g,'disabled data-act="$1"');
@@ -7727,11 +7753,11 @@ function saved(screen){
  field(pc?[399,261,69,20]:[184,561,98,29],'msg',draw||waiting?'Type a message…':'Type your guess…','',60,'message',pc?8:10);
  const count=state?.hintParts?.reduce((n,p)=>n+p.count,0)||String(state?.word||'').replace(/\s/g,'').length||String(state?.hintDisplay||'').split(/\s{2,}\d/)[0].replace(/\s/g,'').length||5;
  box(pc?[109,80,42,26]:[100,112,51,39],Number(state?.timeLeft||0),'number fit',pc?20:27,'id="f-timer"');
- box(pc?[254,43,99,25]:[187,116,94,35],waiting?'':draw?esc(state?.word||'—'):'_ '.repeat(count).trim(),'number fit',pc?16:19);
+ box(pc?[254,43,99,25]:[187,116,94,35],waiting?'_ _ _':draw?esc(state?.word||'—'):'_ '.repeat(count).trim(),'number fit',pc?16:19);
  if(waiting){
  const name=canPick()?'Getting words…':esc(picker?.name||'Player')+'<br>is choosing a word…';
- box(pc?[187,95,190.8,106]:[52.2,204,255.6,142],name,'wait-turn fit',pc?12:17,'role="status"');
- }else box(pc?[187,95,190.8,106]:[52.2,204,255.6,142],'','board-wrap',14,'id="f-board"');
+ box(pc?[180,87,202,116]:[47,186,266,166],name,'wait-turn fit',pc?12:17,'role="status"');
+ }else box(pc?[180,87,202,116]:[47,186,266,166],'','board-wrap',14,'id="f-board"');
  if(draw)slider(pc?[194,229,166,20]:[54,392,251,23],'brush','Brush size',(brushSize-2)*100/38,100,1,'#079fa6');
  if(!pc&&!draw)for(const [key,x] of [['like',82],['dislike',183]])parts+='<button class="lb-control" style="'+r([x,373,96,77],12)+'background-image:url('+root+'G-'+key+'.webp)" '+(waiting?'disabled ':'')+'data-act="'+key+'" aria-label="'+key+'"></button>';
  break}
@@ -7758,13 +7784,31 @@ function placeArt(){
  const [x0,y0,x1,y1]=[0,0,w,h];
  const css=getComputedStyle(app),inset=side=>parseFloat(css['padding'+side])||0;
  const l=inset('Left'),t=inset('Top'),vw=app.clientWidth-l-inset('Right'),vh=app.clientHeight-t-inset('Bottom');
- const scale=Math.min(lastScreen==='home'&&wide?vh*.802/h:Infinity,vw/(x1-x0),(keyboardOpen()?vh+editing.height-innerHeight:vh)/(y1-y0));
+ const phoneGame=!wide&&game;
+ const scale=Math.min(lastScreen==='home'&&wide?vh*.802/h:Infinity,vw/(phoneGame?368:w),(keyboardOpen()?vh+editing.height-innerHeight:vh)/(phoneGame?598:h));
  const dw=w*scale,dh=h*scale;
  let left=(vw-dw)/2,top=(vh-(y1+y0)*scale)/2;
  if(dh<=vh)top=Math.max(0,Math.min(vh-dh,top));
  else top=Math.min(0,Math.max(vh-dh,top));
  Object.assign(panel.style,{width:dw+'px',height:dh+'px',left:left+'px',top:top+'px'});
- if(lastScreen==='home')surround(panel,wide,dw,dh);
+ if(lastScreen==='home'){
+ if(!wide&&vh>dh*1.390625){top+=(vh-dh*1.390625)/2;panel.style.top=top+'px'}
+ surround(panel,wide,dw,dh)
+ }
+ if(game){
+ const send=panel.querySelector('[data-act=send]'),field=$('f-msg'),log=$('f-chat');
+ if(send&&field){
+ const rect=lastScreen==='lobby'?lobbyArt[wide?'wide':'phone'].buttons.send:atlas[wide?'D':'16'].buttons.send;
+ const [x,y,b,a]=rect.map(v=>v*scale),W=Math.max(44,b),H=Math.max(44,a);
+ const X=Math.min(dw-W,x+(b-W)/2),Y=y+(a-H)/2;
+ Object.assign(send.style,{width:W+'px',height:H+'px',left:X+'px',top:Y+'px',backgroundPosition:'center',backgroundSize:b+'px '+a+'px'});
+ field.style.width=(X-field.offsetLeft-1)+'px';
+ field.style.fontSize=Math.max(14,scale*(wide?8:11))+'px';
+ field.placeholder=(field.getAttribute('aria-label').includes('guess')?'Type your guess…':'Type a message…');
+ if(field.offsetWidth<125)field.placeholder=field.placeholder.includes('guess')?'Guess…':'Chat…';
+ log.style.height=Math.max(12,Y-log.offsetTop-1)+'px'
+ }
+ }
  const chat=$('f-chat');
  if(chat&&chat.dataset.stick!=='no')chat.scrollTop=chat.scrollHeight;
  if(chat)alignLog(chat);
@@ -7773,7 +7817,7 @@ function placeArt(){
  const scores=stage.querySelector('.results,.standings');
  if(scores){
   const winner=scores.classList.contains('standings'),n=scores.children.length;
-  const small=innerWidth<600&&innerHeight>innerWidth;
+  const small=false;
   const cols=!small&&n>4?2:1,rows=Math.max(winner?4:2,Math.min(4,Math.ceil(n/cols)));
   scores.style.gridAutoRows=(100/rows)+'%';scores.scrollTop=0;
   scores.style.setProperty('--cols',cols);
@@ -7793,7 +7837,8 @@ function placeArt(){
   const room=input.offsetWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-parseFloat(c.borderLeftWidth)-parseFloat(c.borderRightWidth)-2;
   ctx.font=c.fontWeight+' '+size+'px '+c.fontFamily;
   const measured=ctx.measureText(input.placeholder).width;
-  input.style.setProperty('--ph',Math.min(size,size*room/Math.max(1,measured))+'px');
+  if(measured>room&&room<150){input.placeholder=input.placeholder.includes('guess')?'Guess':'Chat'}
+  input.style.setProperty('--ph',Math.min(size,size*room/Math.max(1,ctx.measureText(input.placeholder).width))+'px');
  }
  if(keyboardOpen()){
   const r=editing.field.getBoundingClientRect();
@@ -7820,8 +7865,8 @@ function sizeRoster(wide){
  const n=list.children.length, {width:w,height:h}=list.getBoundingClientRect();
  if(!w||!h)return;
  const game=list.classList.contains('list');
- const fitAll=wide||w>=166;const cols=fitAll&&!game&&n>4&&h/n<18?2:1;
- const rows=fitAll?Math.max(game?3:2,Math.ceil(n/cols)):Math.max(2,Math.min(n,Math.floor(h/19)));
+ const fitAll=wide||w>=166||n<=4;const cols=fitAll&&!game&&n>4&&h/n<18?2:1;
+ const rows=fitAll?Math.max(game?3:2,Math.ceil(n/cols)):Math.max(4,Math.min(n,Math.floor(h/18)));
  const rh=h/rows,cw=w/cols;
  const compact=rows>2||cols>1||game;
  list.classList.toggle('compact',compact);
@@ -7835,8 +7880,8 @@ function sizeRoster(wide){
  if(fitAll)list.scrollTop=0;
  for(const el of list.querySelectorAll('.player span:first-of-type')){
   el.title=el.textContent.replace(/You$/,' (You)');el.style.fontSize='';
-  let size=px;
-  while((el.scrollWidth>el.clientWidth||el.scrollHeight>rh)&&size>Math.max(8,px*.63)){
+  el.style.whiteSpace='nowrap';if(el.scrollWidth>el.clientWidth&&rh>px*1.9){let tag=el.querySelector('small');if(tag)tag.style.display='block'}let size=px;
+  while((el.scrollWidth>el.clientWidth||el.scrollHeight>rh)&&size>Math.min(8,px*.47)){
    size-=.5;el.style.fontSize=size+'px';
   }
  }
@@ -7846,7 +7891,7 @@ function fitSaved(){
  for(const el of stage.querySelectorAll('.fit')){
   el.dataset.orig||=el.style.fontSize;el.style.fontSize=el.dataset.orig;
   let size=parseFloat(getComputedStyle(el).fontSize);
-  while((el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)&&size>7){size-=.5;el.style.fontSize=size+'px'}
+  while((el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)&&size>5){size-=.5;el.style.fontSize=size+'px'}
  }
 }
 
@@ -7859,7 +7904,7 @@ function choiceView(){
 function currentScreen(){
  
  if(window.savedRoomFailure)return'oops';
- if(vis('pauseModal'))return'pause';
+ if(vis('pauseModal')||(inRoom&&state?.paused&&!vis('screen-settings')))return'pause';
  if(vis('inviteModal'))return'invite';
  if(vis('profileModal'))return'profile';
  if(vis('identityModal'))return'identity';
@@ -7890,7 +7935,7 @@ function currentScreen(){
  }
  return'home';
 }
-const decoded=new Map(),fastRoot='assets/fast1269/';
+const decoded=new Map(),fastRoot='assets/fast1270/';
 function warm(path,priority='low'){
  if(!path)return Promise.resolve();
  if(decoded.has(path))return decoded.get(path);
@@ -7901,6 +7946,8 @@ function sky(){return 'assets/bg-approved-'+(lobbyWide()?'pc':'phone')+'.webp'}
 function frameImage(screen){
  if(screen==='home')return fastRoot+(lobbyWide()?'desktop':'mobile')+'.webp';
  if(screen==='options')return 'assets/options1268/7.webp';
+ if(screen==='connecting')return fastRoot+'10.webp';
+ if(screen==='winner'&&(state?.podiumSnapshot||state?.players||[]).length<=2)return fastRoot+'pair.webp';
  if(screen==='lobby')return fastRoot+(lobbyWide()?'wide':'phone')+'.webp';
  let id=types[screen];
  if(lobbyWide()&&['drawing','guessing'].includes(screen))id=screen==='drawing'?'D':'G';
@@ -7911,8 +7958,8 @@ const readyArt=new Set();
 function prepare(screen,priority){
  const path=frameImage(screen),key=path+(screen==='home'?'':sky());
  if(readyArt.has(key))return null;
- const assets=[path];
- if(screen==='home'&&!lobbyWide())for(const k of ['play','options','howto','record'])assets.push(fastRoot+'2-'+k+'.webp');
+ const assets=[path];if(path.endsWith('/pair.webp'))assets.push('assets/art1266/20-again.webp','assets/art1266/20-home.webp');
+ 
  if(screen!=='home')assets.push(sky());
  const id=screen==='lobby'?null:path.split('/').pop().split('.')[0];
  if(screen==='options')assets.push(...['random','photo'].map(x=>'assets/options1268/7-'+x+'.webp'));
@@ -7943,7 +7990,15 @@ function surround(panel,wide,dw,dh){
  const m=Math.round(raw*margin),start=Math.round((mid-display*(.5-margin))*d),end=Math.round((mid+display*(.5-margin))*d);
  return [[0,m,0,start],[m,raw-2*m,start,end-start],[raw-m,m,end,total-end]].filter(a=>a[3]>0);
  }
- const xs=sections(im.width,w,W,box.left+dw/2,wide?.185:.12),ys=sections(im.height,h,H,box.top+dh/2,wide?.13:.128);
+ const xs=sections(im.width,w,W,box.left+dw/2,wide?.185:.12);
+ const skyMargin=wide?.13:.128;
+ let ys=sections(im.height,h,H,box.top+dh/2,skyMargin);
+ if(ey>0&&!wide){
+ // Extra-tall phones keep the cloud bank at its native scale.
+ const margin=Math.round(im.height*skyMargin),cap=Math.round(margin*H*d/im.height);
+ const shift=Math.round(h-H*d);
+ ys=[[0,margin,0,cap+shift],[margin,im.height-margin,cap+shift,h-cap-shift]];
+ }
  for(const [x,a,i,b] of xs)for(const [y,e,j,f] of ys)g.drawImage(im,x,y,a,e,i,j,b,f);
  c.dataset.key=key;panel.prepend(c);panel.classList.add('extended');
  })
@@ -7953,7 +8008,7 @@ let lastScreen='',lastSig='';
 function sigOf(screen){
  let s=screen+'|'+(state?.phase||'')+'|'+(state?.players||[]).map(p=>p.id+p.score).join(',')+'|'+(state?.choices||[]).join(',')+'|'+(roomCode||'');
  if(screen==='options'||screen==='identity')s+='|'+myName;
- if(screen==='lobby')s+='|'+(state?.players||[]).map(p=>[p.name,p.host,p.avatar?.style,p.avatar?.photo?.length]).join('|');
+ if(screen==='lobby')s+='|'+!!state?.publicRoom+'|'+(state?.players||[]).map(p=>[p.name,p.host,p.avatar?.style,p.avatar?.photo?.length]).join('|');
  if(screen==='drawing'||screen==='guessing')s+='|'+state?.drawerId+'|'+state?.turnSeq+'|'+(screen==='drawing'?state?.word:state?.hintDisplay?.length);
  return s;
 }
@@ -7970,6 +8025,7 @@ function render(force=false){
   const wait=prepare(screen,'high');
   if(wait){wait.then(()=>{if(currentScreen()===screen&&lastScreen!==screen)render(true)});return}
  }
+ if(screen==='lobby'||screen==='choose')for(const k of ['choose','drawing','guessing','invite','profile','pause','summary','winner'])prepare(k,'low');
  const samePage=lastScreen===screen;lastScreen=screen;lastSig=sig;
  stage.dataset.kind=screen==='home'?(innerWidth>innerHeight?'home-pc':'home-phone'):screen;
  dismissMenu();
@@ -8024,7 +8080,7 @@ function bind(screen){
  ob.observe(src,{childList:true,subtree:true});stage.cleanPhoto=()=>ob.disconnect()
  }
  const id=$('f-idname');if(id)id.onkeydown=e=>{if(e.key==='Enter')act('idSave')};
- const entry=$('f-join');if(entry)entry.oninput=()=>entry.classList.toggle('long',entry.value.length>6);
+ const entry=$('f-join');if(entry)entry.oninput=()=>entry.classList.toggle('long',entry.value.length>5);
  const brush=$('f-brush');
  if(screen==='choose')for(const b of stage.querySelectorAll('[data-word]')){
  if(!b.dataset.word)continue;
@@ -8032,7 +8088,11 @@ function bind(screen){
  const icon=new Image();icon.className='wordicon';icon.alt='';icon.onload=()=>{b.prepend(icon);fitSaved()};icon.src=src
  }).catch(()=>{})
 }
-if(brush)brush.oninput=()=>{try{brushSize=2+brush.value/100*38}catch(e){}};
+if(brush){
+ const showWidth=()=>{const width=brushSize*($('f-board')?.getBoundingClientRect().width||0)/board.width;
+ brush.setAttribute('aria-valuetext',width.toFixed(1)+' pixels');brush.title=brush.getAttribute('aria-valuetext')};
+ brush.oninput=()=>{brushSize=2+brush.value*38/100;showWidth()};requestAnimationFrame(showWidth)
+ }
 }
 function act(a){
  const A={
@@ -8061,16 +8121,16 @@ function act(a){
   like:()=>click('rateUpBtn'),dislike:()=>click('rateDownBtn'),
   undo:()=>click('undoBtn'),clear:()=>click('clearBtn'),
   again:()=>click('victoryAgainBtn'),home:()=>{if(window.savedRoomFailure){window.savedRoomFailure=false;showScreen('home',false);return}click('victoryHomeBtn');click('pauseClose');try{showScreen('home',false)}catch(e){}click('backBtn')},
-  pause:()=>{click('menuBtn');render(true)},resume:()=>click('pauseResumeBtn'),pauseOptions:()=>click('pauseOptionsBtn'),
+  pause:()=>{if(window.__dgTestMode)click('menuBtn');else sendToHost({type:'pause-game',on:true,gameId:state.gameId,turnSeq:state.turnSeq});render(true)},resume:()=>{if(state?.paused)sendToHost({type:'pause-game',on:false,gameId:state.gameId,turnSeq:state.turnSeq});click('pauseResumeBtn');render(true)},pauseOptions:()=>click('pauseOptionsBtn'),
   kick:()=>click('profileKick'),closeProfile:()=>click('profileClose'),
   retry:()=>{window.savedRoomFailure=false;showScreen('home',false);click('playBtn');click('playWithFriendBtn')},
  };
  (A[a]||(()=>{}))();
- setTimeout(()=>render(),60);setTimeout(()=>render(),350);
+ requestAnimationFrame(()=>render());setTimeout(()=>render(),160);
 }
 D.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!pop&&!e.repeat&&['drawing','guessing','choose'].includes(lastScreen)&&!e.target.closest('input,textarea')&&!vis('pauseModal')){
- e.preventDefault();e.stopImmediatePropagation();click('menuBtn');render(true)
+ e.preventDefault();e.stopImmediatePropagation();act('pause')
  }
 },true);
 render(true);
@@ -8079,7 +8139,7 @@ Promise.resolve(prepare(lastScreen,'high')).finally(()=>{
  window.pw962FinishBoot();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   performance.mark('paint-world-visible');
-  if(lastScreen==='home'){prepare('play','low');prepare('options','low');setTimeout(()=>{for(const k of ['howto','record','friend'])prepare(k,'low')},1300)}
+  if(lastScreen==='home'){prepare('play','low');prepare('options','low');setTimeout(()=>{for(const k of ['howto','record','friend','join','lobby','identity'])prepare(k,'low')},180)}
  }));
 });
 // Re-evaluate the player's role on a state change before painting another choice.
@@ -8088,7 +8148,7 @@ function syncChoiceRole(){
  const next=state?.phase==='choosing'?String(state.drawerId)+'/'+choiceView():'';
  if(next!==roleKey){roleKey=next;render()}
 }
-setInterval(()=>render(),400);
+setInterval(()=>render(),100);
 D.addEventListener('dg-turn-update',syncChoiceRole);
 addEventListener('resize',()=>{if(lobbyWide()!==!!stage.querySelector('.lb-scene.wide')){
  const old=$('f-msg'),value=old?.value,focus=old&&old===D.activeElement;
