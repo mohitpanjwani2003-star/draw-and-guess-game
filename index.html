@@ -2,6 +2,8 @@
 <html lang="en" data-pw-boot="loading">
 <head>
 <meta charset="utf-8">
+<link rel="preload" as="image" href="assets/fast1269/desktop.webp" media="(orientation:landscape)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/fast1269/mobile.webp" media="(orientation:portrait)" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -22,7 +24,7 @@
 /* Never paint the hidden legacy engine, even before the external stylesheet. */
 html,body{margin:0;min-height:100%;}
 #pw-engine{display:none!important}
-html:not([data-pw-boot="ready"]) #pw-app,html:not([data-pw-boot="ready"]) #pw-build{visibility:hidden}
+html:not([data-pw-boot="ready"]) #pw-app{opacity:0;pointer-events:none}html:not([data-pw-boot="ready"]) #pw-build{visibility:hidden}
 #pw-boot-status{position:fixed;inset:0;display:none;place-items:center;color:#392d46;;font:600 18px/1.4 system-ui,sans-serif;z-index:89;text-align:center;padding:24px}
 html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 #pw-boot-status a,#pw-boot-status button{display:inline-block;min-height:44px;padding:12px 18px;border:2px solid #bc6887;border-radius:12px;background:#ffd0e0;color:#392d46;font:inherit;text-decoration:none;touch-action:manipulation}
@@ -38,7 +40,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261221-1268';
+window.BUILD_VERSION='20261222-1269';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -128,56 +130,50 @@ window.BUILD_VERSION='20261221-1268';
  };
 
 })();
-(function(){
-  /* BUILD894 auto-refresh cache pakka: purana build kabhi atka na rahe.
-     - Fresh load (pehle 10s) par naya build mile to turant reload, room
-       link (?room=) ke saath bhi — join naye build se hi hoga.
-     - Home par hamesha reload (popup khula ho tab bhi), sirf naam type
-       karte waqt nahi.
-     - Solo lobby (1 player) me bhi reload — room wahi ID se wapas banta hai.
-     - Drawing/multiplayer game ke beech reload nahi (canvas/host bache);
-       game khatam/home aate hi update khud lag jata hai.
-     - iOS bfcache se wapas aane (pageshow) par bhi check. */
-  var loadedAt=Date.now(),busy=false;
-  function newer(a,b){var m=function(v){var x=/^(\d{8})-(\d+)$/.exec(String(v));return x?[+x[1],+x[2]]:[0,0]};var n=m(a),c=m(b);return n[0]>c[0]||(n[0]===c[0]&&n[1]>c[1])}
-  // A newer build may wait: never reload while creating/joining or inside
-  // ANY room (including solo). Do not interrupt identity/options/dialogs.
-  function safeToReload(){
-    if(document.documentElement.dataset.pwBoot!=='ready')return false;
-    if(new URL(location.href).searchParams.has('room'))return false;
-    if(!window.PW_GAME?.canAutoReload?.())return false;
-    if(!/^home-(pc|phone|tablet)$/.test(document.querySelector('#pw-stage')?.dataset.kind||''))return false;
-    var ae=document.activeElement;
-    return !(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&ae.value);
-  }
-  function check(){
-    if(busy)return;busy=true;
-    fetch('version.json?ts='+Date.now(),{cache:'no-store'})
-      .then(function(r){return r.ok?r.json():null})
-      .then(function(d){
-        busy=false;
-        if(!d||!d.version||!newer(d.version,window.BUILD_VERSION))return;
-        if(!safeToReload())return;
-        var key='dg-reloaded-for',tries=0;
-        try{
-          var prev=sessionStorage.getItem(key);
-          if(prev&&prev.indexOf(d.version+':')===0)tries=+prev.split(':')[1]||0;
-          if(tries>=3)return;
-          sessionStorage.setItem(key,d.version+':'+(tries+1));
-        }catch(e){}
-
-        var m=/^\d{8}-(\d+)$/.exec(d.version);if(!m)return;
-        var u=new URL('index.html',location.href);u.search=location.search;u.hash=location.hash;
-        u.searchParams.set('v',d.version);
-        u.searchParams.set('_u',Date.now());
-        location.replace(u.toString());
-      }).catch(function(){busy=false});
-  }
-  check();
-  setInterval(check,15000);
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
-  window.addEventListener('pageshow',function(){check()});
-  window.addEventListener('focus',function(){check()});
+/* GitHub Pages update checks. Leave active multiplayer sessions intact. */
+(()=>{
+ if(!/^https?:$/.test(location.protocol))return;
+ const current=window.BUILD_VERSION;
+ let retryAt=0,pending='',checking=false,moving=false;
+ function newer(v){
+  const parse=x=>/^(\d{8})-(\d+)$/.exec(x||'');
+  const a=parse(v),b=parse(current);
+  return !!(a&&b&&(+a[1]>+b[1]||a[1]===b[1]&&+a[2]>+b[2]));
+ }
+ function safe(){
+  if(document.visibilityState==='hidden'||document.documentElement.dataset.pwBoot!=='ready')return false;
+  if(!window.PW_GAME?.canAutoReload?.()||!document.querySelector('#pw-stage[data-kind^=home]'))return false;
+  return !document.activeElement?.matches('input,textarea,[contenteditable=true]');
+ }
+ async function apply(){
+  if(!pending||moving||!safe()||Date.now()<retryAt)return;retryAt=Date.now()+8000;
+  const version=pending;
+  moving=true;
+  try{
+   const url=new URL(location.href);
+   url.searchParams.set('v',version);
+   url.searchParams.set('_u',Date.now());
+   // A CDN may expose the new manifest before the new document.
+   const response=await fetch(url,{cache:'no-store'});
+   if(response.ok&&(await response.text()).includes("window.BUILD_VERSION='"+version+"'")&&safe()){
+    location.replace(url.href);return;
+   }
+  }catch{}
+  moving=false;
+ }
+ async function check(){
+  if(checking||moving||document.visibilityState==='hidden')return;
+  checking=true;
+  const ctrl=new AbortController(),stop=setTimeout(()=>ctrl.abort(),6500);
+  try{
+   const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store',signal:ctrl.signal});
+   if(r.ok){const {version}=await r.json();pending=newer(version)?version:''}
+  }catch{}finally{clearTimeout(stop);checking=false}
+  apply()
+ }
+ addEventListener('pageshow',check);addEventListener('online',check);
+ addEventListener('focus',check);document.addEventListener('visibilitychange',check);
+ setInterval(check,15000);setInterval(apply,1200);
 })();
 </script>
 <script id="pw-bundled-network-config">
@@ -186,10 +182,10 @@ window.BUILD_VERSION='20261221-1268';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async src="vendor/peerjs.min.js?v=20261221-1268" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async src="vendor/mqtt.min.js?v=20261221-1268" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261221-1268">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261221-1268) format("truetype");font-display:swap}
+<script async src="vendor/peerjs.min.js?v=20261222-1269" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async src="vendor/mqtt.min.js?v=20261222-1269" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261222-1269">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261222-1269) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -199,11 +195,11 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .hidden,[hidden]{display:none!important}
 #pw-engine,#overlay,#chatNewBtn,#copyInviteBtn,#guessForm,#avatarPhotoInput{display:none!important}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
-#voiceAudios{display:none}:root{--pw-css-build:20261221-1268}
+#voiceAudios{display:none}:root{--pw-css-build:20261222-1269}
 </style>
 <style id="one-scene">
-html{background:url(assets/bg-approved-pc.webp) center/cover no-repeat}
-@media(orientation:portrait){html{background-image:url(assets/bg-approved-phone.webp)}}
+html[data-pw-boot=ready]:has(#pw-stage:not([data-kind^="home"])){background:url(assets/bg-approved-pc.webp) center/cover no-repeat}
+@media(orientation:portrait){html[data-pw-boot=ready]:has(#pw-stage:not([data-kind^="home"])){background-image:url(assets/bg-approved-phone.webp)}}
 html[data-pw-boot="ready"]:has(#pw-stage[data-kind^="home"]){background:none}
 #pw-stage[data-kind^="home"] .phone:before{inset:-19.53125% -41.66666667%;background-size:100% 100%}
 #pw-stage[data-kind^="home"] .wide:before{inset:-41.66666667% -45.83333333%;background-size:100% 100%}
@@ -211,9 +207,16 @@ html[data-pw-boot="ready"]:has(#pw-stage[data-kind^="home"]){background:none}
 #pw-stage .native-home .lb-control{background:transparent!important;box-shadow:none!important;border:0!important}
 #pw-stage .native-home .lb-control:focus-visible{outline:3px solid white;outline-offset:-3px}
 
+#pw-stage .extended::before{content:none;background:none!important}
+#pw-stage [aria-label=options] .portrait{z-index:1;pointer-events:none;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#6cdeff,#008cc9 70%,#006abd);padding:1.22cqw;box-shadow:inset 0 .35cqw .55cqw #f1ffffb0,0 .45cqw .55cqw #5a340c50}
+#pw-stage [aria-label=options] .portrait img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+#pw-stage [aria-label=options] .name:not(:focus){border-radius:3cqw}
+#pw-stage .pause-game{display:grid;place-items:center;background:transparent}
+.pause-game span{display:flex;align-items:center;justify-content:center;gap:12%;width:81%;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 34% 12%,#72f5ea,#00aeac 43%,#00828b 83%);box-shadow:inset 0 1px 2px white,0 .35cqw .32cqw #78452e80,0 .38cqw #07636b}
+.pause-game span:before,.pause-game span:after{content:"";background:#fff5de;width:14%;height:49%;border-radius:.35em;box-shadow:0 1px 2px #033c58}
 </style></head>
 <body class="on-home">
-<style>#pw-boot-status:empty:before{content:"";width:min(100vw,56.25dvh);aspect-ratio:9/16;position:fixed;inset:0;margin:auto;background:url(assets/art1266/loading.webp) center/contain no-repeat}</style><div id="pw-boot-status" aria-label="Loading Paint World" role="status"></div>
+<div id="pw-boot-status" aria-label="Loading Paint World" role="status"></div>
 <div id="pw-engine" style="display:none!important" aria-hidden="true">
 <div class="bg"></div>
 
@@ -509,12 +512,12 @@ html[data-pw-boot="ready"]:has(#pw-stage[data-kind^="home"]){background:none}
 <div id="voiceAudios"></div>
 <script></script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261221-1268';
+window.PW_MANIFEST_BUILD='20261222-1269';
 window.PW_ART={source:'assets/art1266/'};
 </script>
 <script id="pw-bundled-engine">
 'use strict';
-window.PW_ENGINE_BUILD='20261221-1268';
+window.PW_ENGINE_BUILD='20261222-1269';
 /* Draw & Guess — original vanilla JS + Canvas + PeerJS WebRTC. No framework. */
 const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||((window.__removedGlass)[id]=document.createElement('div')); /* BUILD843 4 glass permanent removed: logic refs detached dummy par, UI kabhi nahi dikhegi */
 /* Medium words (BUILD524 audit): easy-medium concrete drawable only —
@@ -7389,7 +7392,7 @@ window.PW_ENGINE_COMPLETE=window.PW_ENGINE_BUILD;
    Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
    Modern CSS: custom properties, Grid, Flexbox, clamp(), container
    queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
-window.PW_UI_BUILD='20261221-1268';
+window.PW_UI_BUILD='20261222-1269';
 (()=>{'use strict';
 const D=document,$=id=>D.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7550,14 +7553,15 @@ function showMenu(btn){
  const frame=btn.closest('.lb-scene');
  const r=btn.getBoundingClientRect(),f=frame.getBoundingClientRect();
  const safe=stage.getBoundingClientRect();const top=Math.max(safe.top,f.top)+8,end=Math.min(safe.bottom,f.bottom)-8;
- const below=end-r.bottom-2,above=r.top-top-2;
- const down=below>=Math.min(list.length*44+8,300)||below>=above;
- const h=Math.min(300,Math.max(above,below,0),down?below:above),w=Math.min(f.width-24,Math.max(btn.dataset.set==='setGameMode'?145:86,r.width*.79));
- if(h<48)return;
- Object.assign(menu.style,{width:w+'px',left:Math.max(safe.left+4,f.left+6,Math.min(safe.right-4-w,f.right-6-w,r.right-w))+'px',maxHeight:h+'px'});
- if(down)menu.style.top=(r.bottom+2)+'px';else menu.style.bottom=(innerHeight-r.top+2)+'px';
+ const available=end-top;
+ const cols=Math.min(list.length,Math.ceil(list.length/Math.max(1,Math.floor((available-8)/44))));
+ const rows=Math.ceil(list.length/cols),row=Math.min(44,Math.floor((available-8)/rows));
+ const h=rows*row+6,w=Math.min(f.width-12,Math.max(btn.dataset.set==='setGameMode'?148:cols*72,r.width*.79));
+ const left=Math.max(safe.left+4,f.left+6,Math.min(safe.right-4-w,f.right-6-w,r.right-w));
+ const y=r.bottom+2+h<=end?r.bottom+2:r.top-2-h>=top?r.top-2-h:Math.max(top,Math.min(end-h,r.top+(r.height-h)/2));
+ Object.assign(menu.style,{width:w+'px',left:left+'px',top:y+'px',height:h+'px',display:'grid',gridTemplateColumns:'repeat('+cols+',1fr)',gridAutoRows:row+'px'});
  for(const value of list){
-  const opt=D.createElement('button');opt.textContent=value;
+  const opt=D.createElement('button');opt.textContent=value;opt.style.minHeight='0';opt.style.height='100%';
   if(sel.value===value){opt.className='sel';opt.setAttribute('aria-current','true')}
   opt.onclick=()=>{dismissMenu();sel.value=value;sel.dispatchEvent(new Event('change',{bubbles:true}));refreshLobby();btn.focus({preventScroll:true})};
   menu.append(opt);
@@ -7625,7 +7629,7 @@ function renderLobby(){
   const attrs=set?'data-set="'+set[1]+'" aria-haspopup="true" aria-expanded="false"':'data-act="'+key+'"';
   html+='<button type="button" class="lb-control '+(set?'set-val':'')+'" '+attrs+' aria-label="'+(set?set[0]:actions[key])+'" style="'+pos(rect)+'background-image:url('+base+'-'+key+'.webp)">'+(set?esc(settingVal(set[1])):'')+'</button>';
  }
- return '<section class="lb-scene '+id+'" aria-label="Draw and Guess lobby" style="--ratio:'+w/h+';--scene:url('+base+'.webp)">'+html+
+ return '<section class="lb-scene '+id+'" aria-label="Draw and Guess lobby" style="--ratio:'+w/h+';--scene:url('+frameImage('lobby')+')">'+html+
  '<div id="f-players" aria-label="Players" style="'+pos(pc?[66,108,109,76]:[48,415,120,73])+'">'+lobbyNames()+'</div>'+
  '<div id="f-chat" role="log" aria-label="Chat" style="'+pos(pc?[390,111,101,144]:[183,416,128,78])+'">'+chatHTML()+'</div>'+
  '<input id="f-msg" type="text" maxlength="60" autocomplete="off" enterkeyhint="send" aria-label="Chat message" placeholder="Type a message…" style="'+pos(pc?[389,259,78,22]:[183,499,101,28])+'"></section>';
@@ -7640,13 +7644,13 @@ function saved(screen){
  if(screen==='home'&&lobbyWide()){
  const rects={play:[690,260,585,390],howto:[326,783,410,205],record:[790,780,350,245],options:[1205,793,415,183]};
  const labels={play:'PLAY',howto:'How to Play',record:'Your Record',options:'Options'};
- return '<section class="lb-scene wide native-home" aria-label="Home" style="--ratio:1.7777777778;--scene:url(assets/desktop.webp)">'+Object.entries(rects).map(([key,[x,y,w,h]])=>'<button type="button" class="lb-control" data-act="'+key+'" aria-label="'+labels[key]+'" style="left:'+x/19.2+'%;top:'+y/10.8+'%;width:'+w/19.2+'%;height:'+h/10.8+'%"></button>').join('')+'</section>';
+ return '<section class="lb-scene wide native-home" aria-label="Home" style="--ratio:1.7777777778;--scene:url(assets/fast1269/desktop.webp)">'+Object.entries(rects).map(([key,[x,y,w,h]])=>'<button type="button" class="lb-control" data-act="'+key+'" aria-label="'+labels[key]+'" style="left:'+x/19.2+'%;top:'+y/10.8+'%;width:'+w/19.2+'%;height:'+h/10.8+'%"></button>').join('')+'</section>';
  }
  if(screen==='lobby')return renderLobby();
  const pc=lobbyWide()&&['drawing','guessing'].includes(screen),scores=window.__dgTestMode==='empty'?{}:state?.turnPoints||{};
  const id=pc?(screen==='drawing'?'D':'G'):(screen==='summary'&&!Object.values(scores).some(x=>x>0)?19:types[screen]);
  const optionsOnly=screen==='options';
- const {w,h,buttons}=optionsOnly?{w:270,h:480,buttons:{closeOptions:[212,86.5,40,41],random:[41,259,95,56],photo:[138,258,90,58]}}:atlas[id],root=optionsOnly?'assets/options1268/':'assets/art1266/',r=([x,y,b,d],sz)=>'left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+b/w*100+'%;height:'+d/h*100+'%;font-size:'+sz/w*100+'cqw;';
+ const {w,h,buttons}=optionsOnly?{w:270,h:480,buttons:{closeOptions:[212,86.5,40,41],random:[41,259,95,56],photo:[138,258,90,58]}}:atlas[id],root=optionsOnly?'assets/options1268/':screen==='home'?fastRoot:'assets/art1266/',r=([x,y,b,d],sz)=>'left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+b/w*100+'%;height:'+d/h*100+'%;font-size:'+sz/w*100+'cqw;';
  let parts='';
  const box=(pos,html,cls='',size=14,attr='')=>parts+='<div class="piece '+cls+'" style="'+r(pos,size)+'" '+attr+'>'+html+'</div>';
  function field(pos,key,ph,val='',n=60,cls='',size=13){
@@ -7678,8 +7682,8 @@ function saved(screen){
  ['Games','Wins','Likes','Dislikes'].forEach((k,i)=>box([182,199+i*41,27,24],esc($('rec'+k)?.textContent||0),'number fit',17));break;
  case 'options':{
  const src=avatar?.photo||$('avatarPreview2')?.querySelector('img')?.src||'assets/avatar-0.webp';
- box([109,179,51,51],'<img src="'+esc(src)+'" alt="">','portrait');
- field([103,231,65,22],'name','Name',$('settingsNameInput')?.value||myName||'',24,'name',12);
+ box([110,178.5,56,56],'<img src="'+esc(src)+'" alt="">','portrait');
+ field([101,230,74,24],'name','Name',$('settingsNameInput')?.value||myName||'',24,'name',12);
  slider([106,321,99,23],'music','Music',$('musicInput').value);
  slider([106,352,99,23],'volume','Sound',$('volumeInput').value,100,5,'#039caa');
  slider([106,383,99,23],'voice','Voice',$('voiceAnnounceInput').checked?1:0,1,1,'#8938d6');
@@ -7714,6 +7718,7 @@ function saved(screen){
  [[111,260,51,23],[54,279,45,20],[174,282,44,19]].forEach((pos,i)=>box(pos,esc(list[i]?.name||'—'),'person fit',11));
  box([76,359,121,56],list.map((p,i)=>'<div>'+ (i+1)+'. '+esc(p.name)+' · '+Number(p.score||0)+'</div>').join(''),'standings',12);break}
  case 'drawing':case 'guessing':{
+ parts+='<button class="lb-control pause-game" type="button" aria-label="Pause" data-act="pause" style="'+r(pc?[392,37,37,37]:[157,6,46,46],16)+'"><span aria-hidden="true"></span></button>';
  const draw=screen==='drawing',waiting=state?.phase==='choosing';
  const picker=ps.find(p=>p.id===state?.drawerId);
  if(waiting)parts=parts.replace(/data-act="(like|dislike)"/g,'disabled data-act="$1"');
@@ -7731,7 +7736,7 @@ function saved(screen){
  if(!pc&&!draw)for(const [key,x] of [['like',82],['dislike',183]])parts+='<button class="lb-control" style="'+r([x,373,96,77],12)+'background-image:url('+root+'G-'+key+'.webp)" '+(waiting?'disabled ':'')+'data-act="'+key+'" aria-label="'+key+'"></button>';
  break}
  }
- return '<section class="lb-scene '+(pc?'wide':'phone')+'" aria-label="'+screen+'" style="--ratio:'+w/h+';--scene:url('+(screen==='home'?'assets/mobile':root+id)+'.webp)">'+parts+'</section>';
+ return '<section class="lb-scene '+(pc?'wide':'phone')+'" aria-label="'+screen+'" style="--ratio:'+w/h+';--scene:url('+frameImage(screen)+')">'+parts+'</section>';
 }
 // Reference bounds include every drip, mascot foot and interactive control.
 // Only the blank outer sky can pass beyond the viewport.
@@ -7753,12 +7758,13 @@ function placeArt(){
  const [x0,y0,x1,y1]=[0,0,w,h];
  const css=getComputedStyle(app),inset=side=>parseFloat(css['padding'+side])||0;
  const l=inset('Left'),t=inset('Top'),vw=app.clientWidth-l-inset('Right'),vh=app.clientHeight-t-inset('Bottom');
- const scale=Math.min(vw/(x1-x0),(keyboardOpen()?vh+editing.height-innerHeight:vh)/(y1-y0));
+ const scale=Math.min(lastScreen==='home'&&wide?vh*.802/h:Infinity,vw/(x1-x0),(keyboardOpen()?vh+editing.height-innerHeight:vh)/(y1-y0));
  const dw=w*scale,dh=h*scale;
  let left=(vw-dw)/2,top=(vh-(y1+y0)*scale)/2;
  if(dh<=vh)top=Math.max(0,Math.min(vh-dh,top));
  else top=Math.min(0,Math.max(vh-dh,top));
  Object.assign(panel.style,{width:dw+'px',height:dh+'px',left:left+'px',top:top+'px'});
+ if(lastScreen==='home')surround(panel,wide,dw,dh);
  const chat=$('f-chat');
  if(chat&&chat.dataset.stick!=='no')chat.scrollTop=chat.scrollHeight;
  if(chat)alignLog(chat);
@@ -7884,6 +7890,65 @@ function currentScreen(){
  }
  return'home';
 }
+const decoded=new Map(),fastRoot='assets/fast1269/';
+function warm(path,priority='low'){
+ if(!path)return Promise.resolve();
+ if(decoded.has(path))return decoded.get(path);
+ const im=new Image();im.fetchPriority=priority;im.src=path;
+ const job=im.decode().catch(()=>{}).then(()=>im);decoded.set(path,job);return job
+}
+function sky(){return 'assets/bg-approved-'+(lobbyWide()?'pc':'phone')+'.webp'}
+function frameImage(screen){
+ if(screen==='home')return fastRoot+(lobbyWide()?'desktop':'mobile')+'.webp';
+ if(screen==='options')return 'assets/options1268/7.webp';
+ if(screen==='lobby')return fastRoot+(lobbyWide()?'wide':'phone')+'.webp';
+ let id=types[screen];
+ if(lobbyWide()&&['drawing','guessing'].includes(screen))id=screen==='drawing'?'D':'G';
+ if(screen==='summary'&&!Object.values(state?.turnPoints||{}).some(x=>x>0))id=19;
+ return ([3,5,6,8,9,13,14,15,16,17,18,19,20,21,'g','D','G'].includes(id)?fastRoot:'assets/art1266/')+id+'.webp'
+}
+const readyArt=new Set();
+function prepare(screen,priority){
+ const path=frameImage(screen),key=path+(screen==='home'?'':sky());
+ if(readyArt.has(key))return null;
+ const assets=[path];
+ if(screen==='home'&&!lobbyWide())for(const k of ['play','options','howto','record'])assets.push(fastRoot+'2-'+k+'.webp');
+ if(screen!=='home')assets.push(sky());
+ const id=screen==='lobby'?null:path.split('/').pop().split('.')[0];
+ if(screen==='options')assets.push(...['random','photo'].map(x=>'assets/options1268/7-'+x+'.webp'));
+ else if(screen!=='home'&&id&&atlas[id])for(const k of Object.keys(atlas[id].buttons))assets.push('assets/art1266/'+id+'-'+k+'.webp');
+ else if(screen==='lobby'){const tag=lobbyWide()?'wide':'phone';for(const k of Object.keys(lobbyArt[tag].buttons))assets.push('assets/art1266/'+tag+'-'+k+'.webp')}
+ return Promise.all(assets.map(x=>warm(x,priority))).then(()=>readyArt.add(key))
+}
+// Only the outside sky margins need extra room at unusual window ratios.
+// Sample the artwork once, keeping all controls and their islands at uniform scale.
+function surround(panel,wide,dw,dh){
+ const W=dw*(wide?23/12:11/6),H=dh*(wide?11/6:1.390625);
+ const {width:vw,height:vh}=app.getBoundingClientRect();
+ const ex=Math.max(0,(vw-W)/2+Math.abs((panel.getBoundingClientRect().left+dw/2)-vw/2)),ey=Math.max(0,(vh-H)/2+Math.abs((panel.getBoundingClientRect().top+dh/2)-vh/2));
+ let c=panel.querySelector('.sky-fit');
+ if(ex<.1&&ey<.1){panel.dataset.paintKey='';c?.remove();panel.classList.remove('extended');return}
+ const key=[vw,vh,dw,dh,wide].join('/');
+ if(c?.dataset.key===key)return;
+ panel.dataset.paintKey=key;
+ warm(frameImage('home'),'high').then(im=>{
+ if(!panel.isConnected||panel.dataset.paintKey!==key||!im.naturalWidth)return;
+ if(!c){c=D.createElement('canvas');c.className='sky-fit';c.setAttribute('aria-hidden','true')}
+ const d=Math.min(devicePixelRatio||1,2,5000/vw,5000/vh);
+ const w=Math.ceil(vw*d),h=Math.ceil(vh*d);
+ const box=panel.getBoundingClientRect();c.width=w;c.height=h;
+ c.style.cssText='pointer-events:none;z-index:-1;left:'+(-box.left)+'px;top:'+(-box.top)+'px;width:'+vw+'px;height:'+vh+'px';
+ const g=c.getContext('2d');g.imageSmoothingQuality='high';
+ function sections(raw,total,display,mid,margin){
+ const m=Math.round(raw*margin),start=Math.round((mid-display*(.5-margin))*d),end=Math.round((mid+display*(.5-margin))*d);
+ return [[0,m,0,start],[m,raw-2*m,start,end-start],[raw-m,m,end,total-end]].filter(a=>a[3]>0);
+ }
+ const xs=sections(im.width,w,W,box.left+dw/2,wide?.185:.12),ys=sections(im.height,h,H,box.top+dh/2,wide?.13:.128);
+ for(const [x,a,i,b] of xs)for(const [y,e,j,f] of ys)g.drawImage(im,x,y,a,e,i,j,b,f);
+ c.dataset.key=key;panel.prepend(c);panel.classList.add('extended');
+ })
+}
+
 let lastScreen='',lastSig='';
 function sigOf(screen){
  let s=screen+'|'+(state?.phase||'')+'|'+(state?.players||[]).map(p=>p.id+p.score).join(',')+'|'+(state?.choices||[]).join(',')+'|'+(roomCode||'');
@@ -7900,6 +7965,10 @@ function render(force=false){
   if(screen==='lobby')refreshLobby();else if(screen==='drawing'||screen==='guessing')syncVoiceButtons();const t=$('f-timer');if(t&&state)t.textContent=state.timeLeft??'';
   const c=$('f-chat');if(c){const h=chatHTML();if(c.innerHTML!==h){c.innerHTML=h;c.scrollTop=c.scrollHeight;alignLog(c)}}
   return;
+ }
+ if(lastScreen&&lastScreen!==screen){
+  const wait=prepare(screen,'high');
+  if(wait){wait.then(()=>{if(currentScreen()===screen&&lastScreen!==screen)render(true)});return}
  }
  const samePage=lastScreen===screen;lastScreen=screen;lastSig=sig;
  stage.dataset.kind=screen==='home'?(innerWidth>innerHeight?'home-pc':'home-phone'):screen;
@@ -7992,7 +8061,7 @@ function act(a){
   like:()=>click('rateUpBtn'),dislike:()=>click('rateDownBtn'),
   undo:()=>click('undoBtn'),clear:()=>click('clearBtn'),
   again:()=>click('victoryAgainBtn'),home:()=>{if(window.savedRoomFailure){window.savedRoomFailure=false;showScreen('home',false);return}click('victoryHomeBtn');click('pauseClose');try{showScreen('home',false)}catch(e){}click('backBtn')},
-  resume:()=>click('pauseResumeBtn'),pauseOptions:()=>click('pauseOptionsBtn'),
+  pause:()=>{click('menuBtn');render(true)},resume:()=>click('pauseResumeBtn'),pauseOptions:()=>click('pauseOptionsBtn'),
   kick:()=>click('profileKick'),closeProfile:()=>click('profileClose'),
   retry:()=>{window.savedRoomFailure=false;showScreen('home',false);click('playBtn');click('playWithFriendBtn')},
  };
@@ -8006,7 +8075,13 @@ D.addEventListener('keydown',e=>{
 },true);
 render(true);
 window.PW_UI_COMPLETE=window.PW_UI_BUILD;
-try{window.pw962FinishBoot()}catch(e){}
+Promise.resolve(prepare(lastScreen,'high')).finally(()=>{
+ window.pw962FinishBoot();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  performance.mark('paint-world-visible');
+  if(lastScreen==='home'){prepare('play','low');prepare('options','low');setTimeout(()=>{for(const k of ['howto','record','friend'])prepare(k,'low')},1300)}
+ }));
+});
 // Re-evaluate the player's role on a state change before painting another choice.
 let roleKey='';
 function syncChoiceRole(){
