@@ -45,7 +45,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261225-1297';
+window.BUILD_VERSION='20261225-1298';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -187,10 +187,10 @@ window.BUILD_VERSION='20261225-1297';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async fetchpriority="low" src="vendor/peerjs.min.js?v=20261225-1297" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async fetchpriority="low" src="vendor/mqtt.min.js?v=20261225-1297" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261225-1297">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261225-1297) format("truetype");font-display:swap}
+<script async fetchpriority="low" src="vendor/peerjs.min.js?v=20261225-1298" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async fetchpriority="low" src="vendor/mqtt.min.js?v=20261225-1298" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261225-1298">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261225-1298) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -200,7 +200,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .hidden,[hidden]{display:none!important}
 #pw-engine,#overlay,#chatNewBtn,#copyInviteBtn,#guessForm,#avatarPhotoInput{display:none!important}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
-#voiceAudios{display:none}:root{--pw-css-build:20261225-1297}
+#voiceAudios{display:none}:root{--pw-css-build:20261225-1298}
 </style>
 <style id="one-scene">
 html[data-pw-boot=ready]:has(#pw-stage:not([data-kind^="home"])){background:url(assets/bg-approved-pc.webp) center/cover no-repeat}
@@ -517,11 +517,11 @@ html[data-pw-boot="ready"]:has(#pw-stage[data-kind^="home"]){background:none}
 <div id="voiceAudios"></div>
 <script></script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261225-1297';
+window.PW_MANIFEST_BUILD='20261225-1298';
 window.PW_ART={source:'assets/art1266/'};
 </script>
 <script id="pw-bundled-engine">
-"use strict";window.PW_ENGINE_BUILD="20261225-1297";const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||(window.__removedGlass[id]=document.createElement("div"))
+"use strict";window.PW_ENGINE_BUILD="20261225-1298";const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||(window.__removedGlass[id]=document.createElement("div"))
 ;const WORDS=["telescope","waterfall","skateboard","lighthouse","penguin","helicopter","volcano","treasure","castle","rainbow","astronaut","basketball","butterfly","campfire","chocolate","dinosaur","elephant","firetruck","giraffe","hamburger","iceberg","jellyfish","kangaroo","keyboard","mermaid","mountain","necklace","notebook","octopus","pirate","rocket","sandwich","snowman","spider","submarine","toothbrush","umbrella","unicorn","vampire","wizard","yacht","avocado","backpack","baseball","birthday cake","blender","bridge","cactus","camera","candle","carousel","caterpillar","chessboard","chimney","circus","coconut","compass","computer","cookie jar","cowboy","crocodile","crown","cupcake","curtain","desert island","diamond","dolphin","donut","dragon","drum set","eagle","earring","elevator","escalator","factory","fairy","feather","ferris wheel","firefly","fireworks","fish tank","fishing rod","flamingo","flashlight","flower pot","football","forest","fountain","fruit basket","ghost ship","goldfish","golf cart","gorilla","guitar","hammock","handbag","headphones","helmet","hippopotamus","hospital","hot air balloon","ice cream cone","igloo","island","jet ski","jigsaw puzzle","juice box","jungle","koala","ladybug","laptop","lightning","lollipop","mailbox","microscope","motorcycle","mountain cabin","mushroom","ostrich","palace","pancake","parachute","parrot","party hat","passport","peacock","peanut","picnic basket","piggy bank","pilot","pirate ship","pizza slice","playground","popcorn","postman","pumpkin","puppet","pyramid","raincoat","refrigerator","reindeer","restaurant","rhinoceros","robot","rocket ship","roller coaster","rowboat","satellite","scarecrow","school bus","scorpion","seashell","shark","shopping cart","skeleton","snow globe","snowboard","soccer ball","space station","spider web","squirrel","stadium","starfish","suitcase","sunflower","sunglasses","superhero","surfboard","sushi roll","swimming pool","television","thermometer","thunderstorm","tiger","toaster","toilet paper","tornado","tortoise","traffic light","train station","treasure chest","treehouse","tricycle","trophy","trumpet","turtle","vacuum cleaner","violin","waffle","washing machine","watermelon","wedding cake","windmill","witch hat","zebra crossing","zombie","anchor","balloon","bicycle","binoculars","blanket","bracelet","broomstick","bucket","canoe","chainsaw","cheeseburger","chocolate cake","christmas tree","clock tower","cloud","coffee cup","comet","cookie","cornfield","crane","crayons","cricket","cupboard","dartboard","detective","dinner table","disco ball","dog house","dollhouse","doorbell","dumbbell","earphones","electric guitar","emerald","envelope","eyeglasses","fence","fire alarm","fireplace","fire station","fish bowl","flower garden","freezer","fruit salad","garbage truck","garden hose","gas station","ghost","gift box","globe","gloves","gold medal","golf club","grand piano","grasshopper","greenhouse","hair dryer","handcuffs","harbor","headband","hippo","hot chocolate","houseboat","ice rink","jet plane","jigsaw","ketchup bottle","kettle","keychain","kitchen sink","lantern","laundry basket","lawn mower","lemonade stand","life jacket","light bulb","lipstick","lobster","locker","luggage","magic wand","magnet","magnifying glass","mattress","measuring tape","megaphone","microwave","milkshake","mirror","mobile phone","monkey","motorbike","mountain bike","movie camera","museum","mushroom soup","music box","mustache","needle","ninja star","noodle bowl","nutcracker","ocean wave","office chair","onion","open book","orange juice","orchard","paddle boat","paint brush","pajamas","palm tree","pancake stack","paper plane","pasta bowl","peacock feather","peanut butter","pearl necklace","pedal boat","pelican","pencil case","perfume bottle","phone booth","photo album","picnic blanket","pineapple","pine cone","ping pong","pirate flag","planet","plant pot","playground slide","pliers","pocket watch","polar bear","police car","popcorn bucket","post office","potato chips","power drill","pretzel","printer","propeller","puzzle piece","race car","radio tower","railway track","rain boots","ramen bowl","raspberry","record player","red panda","remote control","ribbon","rice bowl","road sign","roller skates","rope ladder","rowing boat","rubber duck","rugby ball","saddle","sailboat","salad bowl","sand castle","satellite dish","saxophone","school bag","scissors","scuba diver","seagull","sea turtle","seesaw","shampoo bottle","shell","shopping bag","shovel","ski lift","skipping rope","skydiver","sleeping bag","slippers","snowflake","soap bubbles","soccer goal","sock puppet","soda can","solar panel","soldier","songbook","soup bowl","space helmet","spaghetti","spatula","speed boat","spinning top","sports car","spotlight","sprinkler","staircase","statue","steam train","steering wheel","stethoscope","stone bridge","stop sign","straw hat","strawberry cake","street lamp","string lights","sunflower field","superhero cape","sweater","sweet corn","swimming goggles","swing set","syringe","table lamp","table tennis","taco truck","tea cup","teapot","teddy bear","telephone booth","tennis racket","test tube","theater mask","tidal wave","tissue box","toilet brush","tomato soup","tool box","top hat","toy train","traffic cone","train track","trash can","treasure map","tulip flower","tunnel","typewriter","valentine card","valley","vanilla ice cream","vegetable basket","vending machine","volleyball net","waffle iron","walking stick","wall clock","wardrobe","warship","water bottle","water gun","watering can","watermelon slice","wedding dress","wedding ring","whistle","whiteboard","wildflower","wind chime","wine glass","wizard hat","wreath","wrench","yarn ball","yoga mat"]
 
 ;const HARD_WORDS=["constellation","archaeologist","labyrinth","kaleidoscope","chameleon","metamorphosis","photosynthesis","telescope observatory","suspension bridge","hot air balloon festival","underwater volcano","solar eclipse","lunar eclipse","aurora borealis","stalactite cave","geyser eruption","avalanche","quicksand","whirlpool","tsunami wave","earthquake fault","volcanic island","coral reef","rainforest canopy","desert oasis","glacier calving","iceberg collision","meteor shower","comet tail","black hole","supernova","galaxy spiral","astronaut spacewalk","moon crater","mars rover","satellite orbit","space station module","rocket launchpad","submarine periscope","deep sea diver","treasure map island","pirate treasure chest","haunted mansion","secret passage","trap door","magic potion","wizard spellbook","dragon lair","knight armor","castle drawbridge","medieval tournament","viking ship","samurai sword","ninja hideout","spy gadget","detective magnifying glass","fingerprint evidence","bank vault","escape room","maze garden","mirror maze","funhouse mirror","circus tightrope","trapeze artist","fire breather","sword swallower","ventriloquist dummy","marionette puppet","shadow puppetry","origami crane","paper lantern festival","hot spring bath","waterfall cliff dive","bungee jumping","skydiving formation","hang gliding","paragliding","rock climbing wall","mountain summit flag","camping under stars","campfire storytelling","fishing tournament","surfing big wave","skateboard halfpipe","snowboard jump","ice skating rink","figure skating spin","gymnastics balance beam","weightlifting champion","marathon finish line","triathlon race","archery target","fencing duel","boxing ring","wrestling match","karate dojo","judo throw","taekwondo kick","sumo wrestler","bull riding","rodeo clown","horse racing track","camel caravan","elephant parade","penguin colony","polar bear cub","kangaroo joey","koala eucalyptus","panda bamboo forest","sloth hanging branch","chameleon camouflage","octopus tentacles","jellyfish sting","seahorse reef","starfish tide pool","hermit crab shell","butterfly metamorphosis","bee hive honey","ant colony tunnel","spider silk web","firefly night glow","owl night hunt","bat cave colony","wolf pack howl","lion pride savanna","tiger jungle stalk","cheetah sprint","giraffe acacia tree","hippopotamus river","rhinoceros horn","crocodile swamp","alligator bayou","flamingo lagoon","peacock feather display","ostrich egg nest","penguin iceberg slide","whale breach","shark fin surfacing","dolphin pod jump","sea turtle nesting","coral reef fish","deep ocean trench","bioluminescent plankton","volcano lava flow","lava tube cave","crystal cave","diamond mine","gold rush town","oil rig platform","wind turbine farm","solar panel field","hydroelectric dam","nuclear power plant","factory assembly line","robot factory arm","artificial intelligence","virtual reality headset","hologram projection","time machine portal","alien spaceship","ufo abduction","zombie apocalypse","vampire castle","werewolf full moon","ghost haunted house","witch cauldron brew","fairy tale forest","unicorn rainbow meadow","mermaid lagoon","griffin mountain nest","phoenix rising ashes","sphinx desert riddle","pyramid secret chamber","mummy tomb treasure","ancient temple ruins","lost city jungle","atlantis underwater city","el dorado gold city","shangri la valley","camelot round table","excalibur sword stone","holy grail quest","dragon treasure hoard","wizard tower library","enchanted forest path","magic carpet ride","genie lamp wish","flying carpet city","invisible cloak","shrinking potion","growing potion","love potion bottle","crystal ball fortune","tarot card reading","palm reading tent","hypnosis spiral","levitation trick","sawing lady illusion","card trick shuffle","coin magic trick","rabbit hat trick","escape artist chains","contortionist pose","juggling fire torches","unicycle tightrope","stilt walker parade","marching band parade","orchestra conductor","opera singer stage","ballet performance","breakdance battle","salsa dance floor","tango dance pose","flamenco dancer","belly dancer costume","hula dance beach","samba carnival parade","masquerade ball mask","venetian carnival","mardi gras parade","halloween costume party","christmas santa sleigh","easter egg hunt","birthday surprise party","wedding ceremony aisle","graduation cap toss","fireworks celebration","new year countdown","valentine cupid arrow","thanksgiving feast table","picnic blanket park","barbecue grill party","food truck festival","farmers market stall","bakery display window","coffee shop barista","sushi chef counter","pizza oven flames","burger joint neon","ice cream truck","candy store jars","chocolate factory river","cheese wheel cave","wine vineyard harvest","tea plantation hills","rice terrace fields","wheat field harvest","sunflower field sunset","lavender field rows","tulip garden bloom","cherry blossom festival","autumn maple forest","winter snow village","spring rain puddle","summer beach umbrella","monsoon rain street","thunderstorm lightning strike","rainbow waterfall mist","foggy mountain road","desert sand dunes","oasis palm shade","canyon river bend","cliff edge lighthouse","harbor fishing boats","marina yacht dock","airport runway takeoff","train station platform","subway tunnel station","bus stop shelter","taxi city traffic","traffic jam highway","road trip map","camping tent lake","fishing dock sunrise","hunting cabin woods","ski resort lodge","beach lifeguard tower","swimming pool dive","water park slide","amusement park ferris wheel","roller coaster loop","carousel horse ride","bumper cars arena","arcade game cabinet","pinball machine lights","claw machine prize","photo booth strip","movie theater screen","drive in theater","concert stage lights","music festival crowd","dj turntable party","karaoke night stage","comedy club microphone","magic show stage","puppet theater stage","shadow theater screen","street performer crowd","busker guitar case","graffiti wall art","mural painting scaffold","sculpture garden statue","museum dinosaur skeleton","art gallery painting","library book shelves","bookstore reading corner","classroom chalkboard","science laboratory flask","chemistry experiment bubbles","physics pendulum swing","astronomy telescope dome","weather station instruments","greenhouse plant rows","botanical garden dome","zoo animal enclosure","aquarium tunnel shark","planetarium star dome","observatory telescope night","lighthouse storm waves","windmill tulip field","watermill river stream","stone bridge arch","suspension cable bridge","drawbridge castle moat","tunnel mountain pass","dam reservoir lake","canal lock gates","port cargo crane","shipyard dry dock","oil tanker ship","cargo container ship","cruise ship deck","sailboat regatta race","fishing trawler nets","submarine sonar room","aircraft carrier deck","fighter jet cockpit","helicopter rescue winch","hot air balloon basket","blimp advertising sky","parachute landing field","glider mountain ridge","seaplane lake landing","vintage steam locomotive","bullet train station","cable car mountain","funicular railway hill","monorail city loop","tram street tracks","rickshaw city street","camel desert trek","elephant jungle ride","horse carriage parade","dog sled arctic","reindeer sleigh snow","galaxy","garden gnome","gingerbread","glacier","hang glider","harmonica","honeycomb","laundry","monkey bars","moon landing","onion rings","queen bee","rabbit hole","safari","shipwreck","sled dog","swordfish","trombone","underwater","vegetable garden","volcano eruption","whale shark","wheelbarrow","winter coat","wooden bridge","xylophone","yard sale","birthday","campfire tent","carrot cake","cartoon","catapult","champagne","chandelier","chicken coop","climbing wall","costume","curtain rod","dandelion","drumstick","duck pond","earthquake","easel","egg carton","elephant trunk","elevator door","exercise bike","fairground","feather duster","ferry boat","fishing boat","flag pole","football goal","forest path","fortune cookie","fountain pen","fridge magnet","frog pond","gemstone","giraffe neck","goalkeeper","gorilla mask","grape vine","guitar pick","halloween mask","hamster wheel","hanging plant","hat rack","helicopter pad","helmet visor","hiking trail","homework","honey jar","hospital bed","ice cube tray","ice skater","igloo door","ink bottle","insect net","island beach","jacket pocket","jam jar","jewelry box","jogging shoes","jukebox","jungle gym","kangaroo pouch","kite string","koala bear","ladder rung","lamp shade","library card","lighthouse beam","limousine","lion mane","mailbox flag","makeup brush","mango tree","maple leaf","marble run","march band","medicine bottle","melon slice","mermaid tail","mop bucket","muffin tray","necklace chain","netball","night sky","notebook page","oil painting","olive branch","ostrich egg","oven mitt","owl eyes","oyster shell","parachute jump","parking meter","parrot feather","party balloon","passport stamp","peach tree","penguin chick","pepper mill","pet shop","piano keys","piggy bank coin","pilot hat","pink flamingo","pizza oven","plum tree","present box","princess crown","pudding cup","pumpkin pie","puppet show","purple grape","pyramid top","queen crown","quilt blanket","rabbit ears","rainbow fish","raincoat hood","raisin box","ratatouille","reading lamp","referee whistle","refrigerator door","restaurant menu","rhino horn","river boat","robot arm","rock climbing","rocket launch","roof tiles","rose garden","safari hat","sandwich shop","sausage roll","scarecrow hat","school bus stop","science lab","scorpion tail","seashell necklace","secret door","seed packet","shark fin","sheep farm","ship anchor","silver coin","singing bird","sink faucet","skate park","skateboard ramp","skeleton key","slice of cake","sliding door","small boat","snail shell","snake charmer","snow angel","snowball fight","snowboard boots","snow globe base","snowman hat","sofa cushion","sombrero","space rocket","spider web corner","spinach leaf","sponge cake","spring flower","square dance","squirrel tail","stadium lights","stage curtain","stamp collection","starfish arm","sticker book","storm cloud","striped shirt","student desk","submarine window","suitcase handle","summer hat","sun hat","sunglasses case","sunrise","sunset beach","surfboard fin","sushi plate","swan lake","swimming cap","sword shield","tailor shop","tambourine","tank top","tap dancer","teacher desk","telescope lens","television remote","tent peg","thanksgiving dinner","thermometer tube","thinking cap","thunder cloud","ticket booth","tie dye shirt","tiger stripes","time machine","tin can telephone","tiny house","toaster oven","today newspaper","tooth fairy","toothpaste tube","tornado cloud","tortoise shell","totem pole","tour bus","towel rack","tractor wheel","traffic light pole","train carriage","tram car","travel bag","tree branch","tree house ladder","triangle ruler","tricycle wheel","trolley cart","trombone slide","trophy cup","tropical island","truck driver","trumpet horn","tug boat","turkey dinner","turtle shell","tv antenna","twin beds","umbrella stand","underwater cave","unicorn horn","uniform cap","upside down cake","vacuum hose","vase flowers","velvet curtain","vent fan","violin bow","volcano ash","voting booth","wagon wheel","walnut tree","washing line","watch strap","waterfall pool","wave pool","wax candle","weather vane","weight lifting","wheelbarrow wheel","window box","window curtain","windmill blades","wind sock","winter boots","winter gloves","wire fence","wishbone","witch broom","wolf howl","wooden chair","wooden spoon","wool scarf","work bench","world globe","worm farm","wrapping paper","yacht sail","yellow taxi","yogurt cup","yoyo string","zebra stripes","zipper jacket","zoo gate"]
@@ -916,7 +916,7 @@ f.style.bottom=kb+6+"px";if(window.innerWidth>700)f.classList.add("kb-float");if
    Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
    Modern CSS: custom properties, Grid, Flexbox, clamp(), container
    queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
-window.PW_UI_BUILD='20261225-1297';
+window.PW_UI_BUILD='20261225-1298';
 (()=>{'use strict';
 const D=document,$=id=>D.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2164,6 +2164,115 @@ setInterval(()=>{try{
  const chat=document.getElementById('f-chat');
  if(chat&&label==='Draw and Guess lobby'&&chat.scrollTop+chat.clientHeight<chat.scrollHeight-40)chat.scrollTop=chat.scrollHeight;
 }catch(e){}},350);
+})();</script>
+
+<style>/*1298 toast queue, phone lobby/chat readable, winner inside, name nowrap*/
+#toast,#pw-points-toast{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;max-width:min(92vw,540px)!important;box-sizing:border-box!important;white-space:pre-line!important;overflow-wrap:anywhere!important;text-align:center!important;line-height:1.25!important}
+#pw-stage .lb-scene[aria-label=winner] .standings{left:22%!important;top:76.5%!important;width:56%!important;height:10.5%!important;max-height:10.5%!important;overflow:hidden!important;background:rgba(255,248,225,.95)!important;border:2px solid rgba(2,159,159,.55)!important;border-radius:14px!important;padding:4px 8px!important;box-sizing:border-box!important;font-size:clamp(12px,4.2cqw,17px)!important;z-index:8!important}
+#pw-stage #f-players .player span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
+#pw-stage #f-players .player small{white-space:nowrap!important}
+@media (max-width:700px){
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players{left:2%!important;top:55%!important;width:46%!important;height:16%!important;font-size:14px!important;background:rgba(255,250,238,.88);border-radius:12px;padding:4px;box-sizing:border-box}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat{left:51%!important;top:55%!important;width:47%!important;height:16%!important;font-size:14px!important;background:rgba(255,250,238,.88);border-radius:12px;padding:4px;box-sizing:border-box}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat .msg,#pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players .player{font-size:14px!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=invite]{left:3%!important;top:72%!important;width:38%!important;height:6.5%!important;z-index:11!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-msg{left:44%!important;top:72%!important;width:44%!important;height:6.5%!important;font-size:15px!important;padding:0 8px!important;box-sizing:border-box!important;background:rgba(255,248,225,.97)!important;border:2px solid #029f9f!important;border-radius:12px!important;z-index:11!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=send]{left:89.5%!important;top:72%!important;width:9%!important;height:6.5%!important;z-index:12!important;background-color:rgba(255,248,225,.95)!important;border-radius:12px!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=start]{top:80.5%!important;height:9.5%!important;left:14%!important;width:72%!important}
+ #pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-players{left:2%!important;top:70%!important;width:46%!important;height:16%!important;font-size:14px!important}
+ #pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-chat{left:51%!important;top:70%!important;width:47%!important;height:16%!important;font-size:14px!important}
+ #pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-chat .msg,#pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-players .player{font-size:14px!important}
+ #pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-msg{left:3%!important;top:88%!important;width:80%!important;height:6.5%!important;font-size:15px!important;padding:0 10px!important;box-sizing:border-box!important;background:rgba(255,248,225,.97)!important;border:2px solid #029f9f!important;border-radius:12px!important;z-index:11!important}
+ #pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) [data-act=send]{left:85%!important;top:88%!important;width:12%!important;height:6.5%!important;z-index:12!important;background-color:rgba(255,248,225,.95)!important;border-radius:12px!important}
+ #f-msg::placeholder{font-size:14px!important;opacity:.75}
+}
+</style><script>/*1298*/(function(){
+const roomParam=new URLSearchParams(location.search).get('room');
+// per-instance guest uid for invite joins (shared-profile phones/iframes must not collide)
+try{
+ let uid=sessionStorage.getItem('pw1298_uid')||new URLSearchParams(location.search).get('uid')||'';
+ if(roomParam&&!/^[0-9]{5}$/.test(uid)){uid=String(1e4+Math.floor(Math.random()*9e4));try{sessionStorage.setItem('pw1298_uid',uid)}catch(e){}
+   const u=new URL(location.href);u.searchParams.set('uid',uid);history.replaceState(null,'',u)}
+ if(roomParam&&/^[0-9]{5}$/.test(uid)){try{joinFriendCodeOverride=uid}catch(e){}}
+}catch(e){}
+// name capture: Options + Identity, persist immediately
+function saveName(n){n=String(n||'').trim().slice(0,24);if(!n)return;try{sessionStorage.setItem('pw1287_name',n);localStorage.setItem('pw1298_name',n)}catch(e){}}
+document.addEventListener('input',e=>{if(e.target&&(e.target.id==='f-name'||e.target.id==='f-idname'||e.target.id==='settingsNameInput'||e.target.id==='nameInput'))saveName(e.target.value)},true);
+document.addEventListener('click',e=>{try{
+ const a=e.target.closest('[data-act]');if(!a)return;
+ if(['doJoin','create','quick','idSave','closeOptions'].includes(a.dataset.act)){
+   const f=document.getElementById('f-name')||document.getElementById('f-idname');
+   if(f&&f.value.trim()){saveName(f.value);try{if(typeof setUsername==='function'&&f.value.trim()!==myName)setUsername(f.value.trim(),false)}catch(_){}}
+ }
+}catch(_){}},true);
+// toast queue: replace, never append; dedupe; expire 3.5s; no join toasts
+let toastTimer98=0,lastToast='',lastToastAt=0;
+try{window.toast=function(msg,ms){
+ msg=String(msg||'').trim();if(!msg)return;
+ if(/joined the room|joined!|reconnected/i.test(msg))return;
+ const now=Date.now();if(msg===lastToast&&now-lastToastAt<2500)return;lastToast=msg;lastToastAt=now;
+ if(/^Could not connect/i.test(msg))window.savedRoomFailure=true;else if(/^Room not found/i.test(msg))window.savedRoomFailure=false;
+ const t=document.getElementById('toast');if(!t)return;
+ t.textContent=msg;t.classList.remove('hidden');
+ clearTimeout(toastTimer98);toastTimer98=setTimeout(()=>{t.classList.add('hidden');lastToast=''},Math.min(ms||3500,3500));
+ if(/already open in another tab|already open in your other tabs/i.test(msg))autoRejoin();
+}}catch(e){}
+let rejoinTries=0;
+function autoRejoin(){
+ const code=roomParam||(()=>{try{return sessionStorage.getItem('pw1294_join')}catch(e){return ''}})();
+ if(!code||rejoinTries>=3)return;rejoinTries++;
+ setTimeout(()=>{try{
+   const uid=String(1e4+Math.floor(Math.random()*9e4));
+   try{sessionStorage.setItem('pw1298_uid',uid);joinFriendCodeOverride=uid}catch(e){}
+   const nm=sessionStorage.getItem('pw1287_name')||localStorage.getItem('pw1298_name')||'';
+   if(nm&&typeof setUsername==='function')setUsername(nm,false);
+   if(typeof startJoinRoom==='function')startJoinRoom(code);
+ }catch(e){}},1600);
+}
+let ptTxt='',ptAt=0,nameApplied=false;
+setInterval(()=>{try{
+ const scene=document.querySelector('#pw-stage .lb-scene'),label=scene?scene.getAttribute('aria-label'):'';
+ // restore saved name over generic PlayerNNNN before joining
+ if(!nameApplied&&!(typeof inRoom!=='undefined'&&inRoom)){
+   let nm='';try{nm=sessionStorage.getItem('pw1287_name')||localStorage.getItem('pw1298_name')||''}catch(e){}
+   if(nm&&typeof myName!=='undefined'&&myName!==nm&&typeof setUsername==='function'){setUsername(nm,false);nameApplied=true}
+   else if(nm&&typeof myName!=='undefined'&&myName===nm)nameApplied=true;
+ }
+ const fn=document.getElementById('f-name');
+ if(fn&&document.activeElement!==fn){let nm='';try{nm=sessionStorage.getItem('pw1287_name')||localStorage.getItem('pw1298_name')||''}catch(e){}if(nm&&fn.value!==nm)fn.value=nm}
+ // points toast: max 2 lines, spaced, expire 3.5s, clear on lobby/home
+ const pt=document.getElementById('pw-points-toast');
+ if(pt&&pt.style.display!=='none'&&pt.textContent){
+   let f=pt.textContent.replace(/(\\+\\d+)\\s*pts!?(?=[A-Za-z🎉])/g,'$1 pts\\n').replace(/pts([A-Z])/g,'pts $1');
+   f=f.split('\\n').map(x=>x.trim()).filter(Boolean).slice(-2).join('\\n');
+   if(f!==pt.textContent)pt.textContent=f;
+   if(pt.textContent!==ptTxt){ptTxt=pt.textContent;ptAt=Date.now()}
+   if(Date.now()-ptAt>3500||label==='Draw and Guess lobby'||label==='Home'){pt.style.display='none';ptTxt=''}
+ }
+ const tt=document.getElementById('toast');
+ if(tt&&!tt.classList.contains('hidden')&&/joined the room|joined!/i.test(tt.textContent))tt.classList.add('hidden');
+ // dedupe join chat: one per player name per box
+ ['f-chat','chatBox'].forEach(id=>{const box=document.getElementById(id);if(!box)return;const seen=new Set();
+   [...box.children].forEach(el=>{const t=(el.textContent||'').trim();
+     const m=t.match(/^(.+?)\\s+(joined( the room)?|reconnected)!?$/i);
+     if(m){const k=m[1].toLowerCase();if(seen.has(k))el.remove();else seen.add(k)}})});
+ // sort roster by score every tick (all phases with pts), standings too
+ const roster=document.getElementById('f-players');
+ if(roster){const rows=[...roster.querySelectorAll('.player')];
+   if(rows.some(r=>r.querySelector('.pts'))){
+     const sorted=[...rows].sort((a,b)=>(parseInt((b.querySelector('.pts')||{}).textContent||'0',10)||0)-(parseInt((a.querySelector('.pts')||{}).textContent||'0',10)||0));
+     if(rows.some((r,i)=>r!==sorted[i]))sorted.forEach(r=>roster.appendChild(r));}}
+ const st=document.querySelector('#pw-stage .standings');
+ if(st&&st.children.length>1){const rows=[...st.children];
+   const score=el=>{const m=(el.textContent||'').match(/(-?\\d+)\\s*$/);return m?parseInt(m[1],10):0};
+   const sorted=[...rows].sort((a,b)=>score(b)-score(a));
+   if(rows.some((r,i)=>r!==sorted[i]))sorted.forEach(r=>st.appendChild(r));}
+ // short placeholder on narrow input so never clipped Ty/Type
+ const msg=document.getElementById('f-msg');
+ if(msg){const guess=(typeof state!=='undefined'&&state&&state.phase==='drawing'&&typeof myId!=='undefined'&&state.drawerId!==myId);
+   const want=innerWidth<=700?(guess?'Guess…':'Chat…'):(guess?'Type your guess…':'Type a message…');
+   if(msg.placeholder!==want)msg.placeholder=want}
+}catch(e){}},200);
 })();</script>
 </body>
 </html>
