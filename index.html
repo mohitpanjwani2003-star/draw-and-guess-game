@@ -45,7 +45,7 @@ html:not([data-pw-boot="ready"]) #pw-boot-status{display:flex;flex-direction:col
 
 
 <script>
-window.BUILD_VERSION='20261225-1303';
+window.BUILD_VERSION='20261225-1304';
 (function(){
  const b=window.BUILD_VERSION,root=document.documentElement;
  let everReady=false,navigating=false,retryTimer=0,inPlaceAttempts=0,watchdog=0,pendingRetry=null;
@@ -187,10 +187,10 @@ window.BUILD_VERSION='20261225-1303';
 // Never include private server passwords in static client JavaScript.
 
 </script>
-<script async fetchpriority="low" src="vendor/peerjs.min.js?v=20261225-1303" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
-<script async fetchpriority="low" src="vendor/mqtt.min.js?v=20261225-1303" onerror="window.__mqttHeadFailed=true"></script>
-<style id="pw-bundled-style" data-build="20261225-1303">
-@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261225-1303) format("truetype");font-display:swap}
+<script async fetchpriority="low" src="vendor/peerjs.min.js?v=20261225-1304" onload="window.__peerReady&&window.__peerReady()" onerror="window.__peerHeadFailed=true"></script>
+<script async fetchpriority="low" src="vendor/mqtt.min.js?v=20261225-1304" onerror="window.__mqttHeadFailed=true"></script>
+<style id="pw-bundled-style" data-build="20261225-1304">
+@font-face{font-family:FredokaPW;src:url(assets/lobby-pw/Fredoka.ttf?v=20261225-1304) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;color:#24203c;font-family:FredokaPW,system-ui,sans-serif}
 button,input,select,output{font:inherit}
@@ -200,7 +200,7 @@ button:disabled,select:disabled{cursor:default;filter:saturate(.5);opacity:.75}
 .hidden,[hidden]{display:none!important}
 #pw-engine,#overlay,#chatNewBtn,#copyInviteBtn,#guessForm,#avatarPhotoInput{display:none!important}
 #toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff2d6;border:2px solid #ef85a4;box-shadow:0 3px 12px #432c49aa;border-radius:13px;color:#2c2138;font:600 16px FredokaPW,system-ui;max-width:min(90vw,420px);padding:9px 16px;z-index:100;pointer-events:none;text-align:center;overflow-wrap:anywhere}
-#voiceAudios{display:none}:root{--pw-css-build:20261225-1303}
+#voiceAudios{display:none}:root{--pw-css-build:20261225-1304}
 </style>
 <style id="one-scene">
 html[data-pw-boot=ready]:has(#pw-stage:not([data-kind^="home"])){background:url(assets/bg-approved-pc.webp) center/cover no-repeat}
@@ -517,11 +517,11 @@ html[data-pw-boot="ready"]:has(#pw-stage[data-kind^="home"]){background:none}
 <div id="voiceAudios"></div>
 <script></script>
 <script id="pw-bundled-manifest">
-window.PW_MANIFEST_BUILD='20261225-1303';
+window.PW_MANIFEST_BUILD='20261225-1304';
 window.PW_ART={source:'assets/art1266/'};
 </script>
 <script id="pw-bundled-engine">
-"use strict";window.PW_ENGINE_BUILD="20261225-1303";const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||(window.__removedGlass[id]=document.createElement("div"))
+"use strict";window.PW_ENGINE_BUILD="20261225-1304";const $=id=>document.getElementById(id)||(window.__removedGlass||(window.__removedGlass={}))[id]||(window.__removedGlass[id]=document.createElement("div"))
 ;const WORDS=["telescope","waterfall","skateboard","lighthouse","penguin","helicopter","volcano","treasure","castle","rainbow","astronaut","basketball","butterfly","campfire","chocolate","dinosaur","elephant","firetruck","giraffe","hamburger","iceberg","jellyfish","kangaroo","keyboard","mermaid","mountain","necklace","notebook","octopus","pirate","rocket","sandwich","snowman","spider","submarine","toothbrush","umbrella","unicorn","vampire","wizard","yacht","avocado","backpack","baseball","birthday cake","blender","bridge","cactus","camera","candle","carousel","caterpillar","chessboard","chimney","circus","coconut","compass","computer","cookie jar","cowboy","crocodile","crown","cupcake","curtain","desert island","diamond","dolphin","donut","dragon","drum set","eagle","earring","elevator","escalator","factory","fairy","feather","ferris wheel","firefly","fireworks","fish tank","fishing rod","flamingo","flashlight","flower pot","football","forest","fountain","fruit basket","ghost ship","goldfish","golf cart","gorilla","guitar","hammock","handbag","headphones","helmet","hippopotamus","hospital","hot air balloon","ice cream cone","igloo","island","jet ski","jigsaw puzzle","juice box","jungle","koala","ladybug","laptop","lightning","lollipop","mailbox","microscope","motorcycle","mountain cabin","mushroom","ostrich","palace","pancake","parachute","parrot","party hat","passport","peacock","peanut","picnic basket","piggy bank","pilot","pirate ship","pizza slice","playground","popcorn","postman","pumpkin","puppet","pyramid","raincoat","refrigerator","reindeer","restaurant","rhinoceros","robot","rocket ship","roller coaster","rowboat","satellite","scarecrow","school bus","scorpion","seashell","shark","shopping cart","skeleton","snow globe","snowboard","soccer ball","space station","spider web","squirrel","stadium","starfish","suitcase","sunflower","sunglasses","superhero","surfboard","sushi roll","swimming pool","television","thermometer","thunderstorm","tiger","toaster","toilet paper","tornado","tortoise","traffic light","train station","treasure chest","treehouse","tricycle","trophy","trumpet","turtle","vacuum cleaner","violin","waffle","washing machine","watermelon","wedding cake","windmill","witch hat","zebra crossing","zombie","anchor","balloon","bicycle","binoculars","blanket","bracelet","broomstick","bucket","canoe","chainsaw","cheeseburger","chocolate cake","christmas tree","clock tower","cloud","coffee cup","comet","cookie","cornfield","crane","crayons","cricket","cupboard","dartboard","detective","dinner table","disco ball","dog house","dollhouse","doorbell","dumbbell","earphones","electric guitar","emerald","envelope","eyeglasses","fence","fire alarm","fireplace","fire station","fish bowl","flower garden","freezer","fruit salad","garbage truck","garden hose","gas station","ghost","gift box","globe","gloves","gold medal","golf club","grand piano","grasshopper","greenhouse","hair dryer","handcuffs","harbor","headband","hippo","hot chocolate","houseboat","ice rink","jet plane","jigsaw","ketchup bottle","kettle","keychain","kitchen sink","lantern","laundry basket","lawn mower","lemonade stand","life jacket","light bulb","lipstick","lobster","locker","luggage","magic wand","magnet","magnifying glass","mattress","measuring tape","megaphone","microwave","milkshake","mirror","mobile phone","monkey","motorbike","mountain bike","movie camera","museum","mushroom soup","music box","mustache","needle","ninja star","noodle bowl","nutcracker","ocean wave","office chair","onion","open book","orange juice","orchard","paddle boat","paint brush","pajamas","palm tree","pancake stack","paper plane","pasta bowl","peacock feather","peanut butter","pearl necklace","pedal boat","pelican","pencil case","perfume bottle","phone booth","photo album","picnic blanket","pineapple","pine cone","ping pong","pirate flag","planet","plant pot","playground slide","pliers","pocket watch","polar bear","police car","popcorn bucket","post office","potato chips","power drill","pretzel","printer","propeller","puzzle piece","race car","radio tower","railway track","rain boots","ramen bowl","raspberry","record player","red panda","remote control","ribbon","rice bowl","road sign","roller skates","rope ladder","rowing boat","rubber duck","rugby ball","saddle","sailboat","salad bowl","sand castle","satellite dish","saxophone","school bag","scissors","scuba diver","seagull","sea turtle","seesaw","shampoo bottle","shell","shopping bag","shovel","ski lift","skipping rope","skydiver","sleeping bag","slippers","snowflake","soap bubbles","soccer goal","sock puppet","soda can","solar panel","soldier","songbook","soup bowl","space helmet","spaghetti","spatula","speed boat","spinning top","sports car","spotlight","sprinkler","staircase","statue","steam train","steering wheel","stethoscope","stone bridge","stop sign","straw hat","strawberry cake","street lamp","string lights","sunflower field","superhero cape","sweater","sweet corn","swimming goggles","swing set","syringe","table lamp","table tennis","taco truck","tea cup","teapot","teddy bear","telephone booth","tennis racket","test tube","theater mask","tidal wave","tissue box","toilet brush","tomato soup","tool box","top hat","toy train","traffic cone","train track","trash can","treasure map","tulip flower","tunnel","typewriter","valentine card","valley","vanilla ice cream","vegetable basket","vending machine","volleyball net","waffle iron","walking stick","wall clock","wardrobe","warship","water bottle","water gun","watering can","watermelon slice","wedding dress","wedding ring","whistle","whiteboard","wildflower","wind chime","wine glass","wizard hat","wreath","wrench","yarn ball","yoga mat"]
 
 ;const HARD_WORDS=["constellation","archaeologist","labyrinth","kaleidoscope","chameleon","metamorphosis","photosynthesis","telescope observatory","suspension bridge","hot air balloon festival","underwater volcano","solar eclipse","lunar eclipse","aurora borealis","stalactite cave","geyser eruption","avalanche","quicksand","whirlpool","tsunami wave","earthquake fault","volcanic island","coral reef","rainforest canopy","desert oasis","glacier calving","iceberg collision","meteor shower","comet tail","black hole","supernova","galaxy spiral","astronaut spacewalk","moon crater","mars rover","satellite orbit","space station module","rocket launchpad","submarine periscope","deep sea diver","treasure map island","pirate treasure chest","haunted mansion","secret passage","trap door","magic potion","wizard spellbook","dragon lair","knight armor","castle drawbridge","medieval tournament","viking ship","samurai sword","ninja hideout","spy gadget","detective magnifying glass","fingerprint evidence","bank vault","escape room","maze garden","mirror maze","funhouse mirror","circus tightrope","trapeze artist","fire breather","sword swallower","ventriloquist dummy","marionette puppet","shadow puppetry","origami crane","paper lantern festival","hot spring bath","waterfall cliff dive","bungee jumping","skydiving formation","hang gliding","paragliding","rock climbing wall","mountain summit flag","camping under stars","campfire storytelling","fishing tournament","surfing big wave","skateboard halfpipe","snowboard jump","ice skating rink","figure skating spin","gymnastics balance beam","weightlifting champion","marathon finish line","triathlon race","archery target","fencing duel","boxing ring","wrestling match","karate dojo","judo throw","taekwondo kick","sumo wrestler","bull riding","rodeo clown","horse racing track","camel caravan","elephant parade","penguin colony","polar bear cub","kangaroo joey","koala eucalyptus","panda bamboo forest","sloth hanging branch","chameleon camouflage","octopus tentacles","jellyfish sting","seahorse reef","starfish tide pool","hermit crab shell","butterfly metamorphosis","bee hive honey","ant colony tunnel","spider silk web","firefly night glow","owl night hunt","bat cave colony","wolf pack howl","lion pride savanna","tiger jungle stalk","cheetah sprint","giraffe acacia tree","hippopotamus river","rhinoceros horn","crocodile swamp","alligator bayou","flamingo lagoon","peacock feather display","ostrich egg nest","penguin iceberg slide","whale breach","shark fin surfacing","dolphin pod jump","sea turtle nesting","coral reef fish","deep ocean trench","bioluminescent plankton","volcano lava flow","lava tube cave","crystal cave","diamond mine","gold rush town","oil rig platform","wind turbine farm","solar panel field","hydroelectric dam","nuclear power plant","factory assembly line","robot factory arm","artificial intelligence","virtual reality headset","hologram projection","time machine portal","alien spaceship","ufo abduction","zombie apocalypse","vampire castle","werewolf full moon","ghost haunted house","witch cauldron brew","fairy tale forest","unicorn rainbow meadow","mermaid lagoon","griffin mountain nest","phoenix rising ashes","sphinx desert riddle","pyramid secret chamber","mummy tomb treasure","ancient temple ruins","lost city jungle","atlantis underwater city","el dorado gold city","shangri la valley","camelot round table","excalibur sword stone","holy grail quest","dragon treasure hoard","wizard tower library","enchanted forest path","magic carpet ride","genie lamp wish","flying carpet city","invisible cloak","shrinking potion","growing potion","love potion bottle","crystal ball fortune","tarot card reading","palm reading tent","hypnosis spiral","levitation trick","sawing lady illusion","card trick shuffle","coin magic trick","rabbit hat trick","escape artist chains","contortionist pose","juggling fire torches","unicycle tightrope","stilt walker parade","marching band parade","orchestra conductor","opera singer stage","ballet performance","breakdance battle","salsa dance floor","tango dance pose","flamenco dancer","belly dancer costume","hula dance beach","samba carnival parade","masquerade ball mask","venetian carnival","mardi gras parade","halloween costume party","christmas santa sleigh","easter egg hunt","birthday surprise party","wedding ceremony aisle","graduation cap toss","fireworks celebration","new year countdown","valentine cupid arrow","thanksgiving feast table","picnic blanket park","barbecue grill party","food truck festival","farmers market stall","bakery display window","coffee shop barista","sushi chef counter","pizza oven flames","burger joint neon","ice cream truck","candy store jars","chocolate factory river","cheese wheel cave","wine vineyard harvest","tea plantation hills","rice terrace fields","wheat field harvest","sunflower field sunset","lavender field rows","tulip garden bloom","cherry blossom festival","autumn maple forest","winter snow village","spring rain puddle","summer beach umbrella","monsoon rain street","thunderstorm lightning strike","rainbow waterfall mist","foggy mountain road","desert sand dunes","oasis palm shade","canyon river bend","cliff edge lighthouse","harbor fishing boats","marina yacht dock","airport runway takeoff","train station platform","subway tunnel station","bus stop shelter","taxi city traffic","traffic jam highway","road trip map","camping tent lake","fishing dock sunrise","hunting cabin woods","ski resort lodge","beach lifeguard tower","swimming pool dive","water park slide","amusement park ferris wheel","roller coaster loop","carousel horse ride","bumper cars arena","arcade game cabinet","pinball machine lights","claw machine prize","photo booth strip","movie theater screen","drive in theater","concert stage lights","music festival crowd","dj turntable party","karaoke night stage","comedy club microphone","magic show stage","puppet theater stage","shadow theater screen","street performer crowd","busker guitar case","graffiti wall art","mural painting scaffold","sculpture garden statue","museum dinosaur skeleton","art gallery painting","library book shelves","bookstore reading corner","classroom chalkboard","science laboratory flask","chemistry experiment bubbles","physics pendulum swing","astronomy telescope dome","weather station instruments","greenhouse plant rows","botanical garden dome","zoo animal enclosure","aquarium tunnel shark","planetarium star dome","observatory telescope night","lighthouse storm waves","windmill tulip field","watermill river stream","stone bridge arch","suspension cable bridge","drawbridge castle moat","tunnel mountain pass","dam reservoir lake","canal lock gates","port cargo crane","shipyard dry dock","oil tanker ship","cargo container ship","cruise ship deck","sailboat regatta race","fishing trawler nets","submarine sonar room","aircraft carrier deck","fighter jet cockpit","helicopter rescue winch","hot air balloon basket","blimp advertising sky","parachute landing field","glider mountain ridge","seaplane lake landing","vintage steam locomotive","bullet train station","cable car mountain","funicular railway hill","monorail city loop","tram street tracks","rickshaw city street","camel desert trek","elephant jungle ride","horse carriage parade","dog sled arctic","reindeer sleigh snow","galaxy","garden gnome","gingerbread","glacier","hang glider","harmonica","honeycomb","laundry","monkey bars","moon landing","onion rings","queen bee","rabbit hole","safari","shipwreck","sled dog","swordfish","trombone","underwater","vegetable garden","volcano eruption","whale shark","wheelbarrow","winter coat","wooden bridge","xylophone","yard sale","birthday","campfire tent","carrot cake","cartoon","catapult","champagne","chandelier","chicken coop","climbing wall","costume","curtain rod","dandelion","drumstick","duck pond","earthquake","easel","egg carton","elephant trunk","elevator door","exercise bike","fairground","feather duster","ferry boat","fishing boat","flag pole","football goal","forest path","fortune cookie","fountain pen","fridge magnet","frog pond","gemstone","giraffe neck","goalkeeper","gorilla mask","grape vine","guitar pick","halloween mask","hamster wheel","hanging plant","hat rack","helicopter pad","helmet visor","hiking trail","homework","honey jar","hospital bed","ice cube tray","ice skater","igloo door","ink bottle","insect net","island beach","jacket pocket","jam jar","jewelry box","jogging shoes","jukebox","jungle gym","kangaroo pouch","kite string","koala bear","ladder rung","lamp shade","library card","lighthouse beam","limousine","lion mane","mailbox flag","makeup brush","mango tree","maple leaf","marble run","march band","medicine bottle","melon slice","mermaid tail","mop bucket","muffin tray","necklace chain","netball","night sky","notebook page","oil painting","olive branch","ostrich egg","oven mitt","owl eyes","oyster shell","parachute jump","parking meter","parrot feather","party balloon","passport stamp","peach tree","penguin chick","pepper mill","pet shop","piano keys","piggy bank coin","pilot hat","pink flamingo","pizza oven","plum tree","present box","princess crown","pudding cup","pumpkin pie","puppet show","purple grape","pyramid top","queen crown","quilt blanket","rabbit ears","rainbow fish","raincoat hood","raisin box","ratatouille","reading lamp","referee whistle","refrigerator door","restaurant menu","rhino horn","river boat","robot arm","rock climbing","rocket launch","roof tiles","rose garden","safari hat","sandwich shop","sausage roll","scarecrow hat","school bus stop","science lab","scorpion tail","seashell necklace","secret door","seed packet","shark fin","sheep farm","ship anchor","silver coin","singing bird","sink faucet","skate park","skateboard ramp","skeleton key","slice of cake","sliding door","small boat","snail shell","snake charmer","snow angel","snowball fight","snowboard boots","snow globe base","snowman hat","sofa cushion","sombrero","space rocket","spider web corner","spinach leaf","sponge cake","spring flower","square dance","squirrel tail","stadium lights","stage curtain","stamp collection","starfish arm","sticker book","storm cloud","striped shirt","student desk","submarine window","suitcase handle","summer hat","sun hat","sunglasses case","sunrise","sunset beach","surfboard fin","sushi plate","swan lake","swimming cap","sword shield","tailor shop","tambourine","tank top","tap dancer","teacher desk","telescope lens","television remote","tent peg","thanksgiving dinner","thermometer tube","thinking cap","thunder cloud","ticket booth","tie dye shirt","tiger stripes","time machine","tin can telephone","tiny house","toaster oven","today newspaper","tooth fairy","toothpaste tube","tornado cloud","tortoise shell","totem pole","tour bus","towel rack","tractor wheel","traffic light pole","train carriage","tram car","travel bag","tree branch","tree house ladder","triangle ruler","tricycle wheel","trolley cart","trombone slide","trophy cup","tropical island","truck driver","trumpet horn","tug boat","turkey dinner","turtle shell","tv antenna","twin beds","umbrella stand","underwater cave","unicorn horn","uniform cap","upside down cake","vacuum hose","vase flowers","velvet curtain","vent fan","violin bow","volcano ash","voting booth","wagon wheel","walnut tree","washing line","watch strap","waterfall pool","wave pool","wax candle","weather vane","weight lifting","wheelbarrow wheel","window box","window curtain","windmill blades","wind sock","winter boots","winter gloves","wire fence","wishbone","witch broom","wolf howl","wooden chair","wooden spoon","wool scarf","work bench","world globe","worm farm","wrapping paper","yacht sail","yellow taxi","yogurt cup","yoyo string","zebra stripes","zipper jacket","zoo gate"]
@@ -633,7 +633,7 @@ host:false,mic:false,voiceId:"",connected:true,_pendingProfile:_deferCr?{name:St
 ;if(state._tpNames&&_rec.oldId!==conn.peer)delete state._tpNames[_rec.oldId]}}}}const _epoch=hostEpoch+1;const _full=JSON.parse(JSON.stringify(state));delete _full._creatorReclaiming;_full.hostEpoch=_epoch;_full.hostId=conn.peer;_full.players.forEach(p=>{if(p.id===conn.peer){p.host=true;p.connected=true}else if(p.id===myId){p.host=false;p.connected=true}});const _sameCr=normalizeShortCode(_hostRow.friendCode)===validCode;mirrorConns.forEach(c=>{try{c.send({type:"host-changing",epoch:_epoch,successorId:conn.peer,sameCreator:_sameCr})}catch(e){}});Object.entries(guestConns).forEach(([id,c])=>{if(id!==conn.peer)try{c.send({type:"host-changing",epoch:_epoch,successorId:conn.peer,sameCreator:_sameCr})}catch(e){}});creatorMigratePayload={type:"host-migrate",state:_full,actions:actions,actionsSeq:actionsSeq,secretKeys:[...secretRevealKeys],secretEverKeys:[...secretEverKeys],secretMirrorWanted:_cleanMirrorWanted([...secretMirrorWanted]),kickedKeys:[...kickedKeys],pendingBlueprintDrawer:pendingBlueprintDrawer,kickVotes:Object.fromEntries(Object.entries(kickVotes).map(([k,v])=>[k,[...v]])),epoch:_epoch};try{conn.send({type:"joined",chatSync:pwChatSummary()})}catch(e){}try{conn.send(creatorMigratePayload)}catch(e){}const _crConn=conn;const _crState=state;const _crPayload=creatorMigratePayload;const _crResend=setInterval(()=>{if(state!==_crState||!state._creatorReclaiming||creatorMigratePayload!==_crPayload){clearInterval(_crResend);return}try{_crConn.send(_crPayload)}catch(e){}},2e3)
 ;setTimeout(()=>{clearInterval(_crResend);if(state===_crState&&state._creatorReclaiming&&creatorMigratePayload===_crPayload){delete state._creatorReclaiming;creatorMigratePayload=null;broadcastState();if((state.phase==="choosing"||state.phase==="drawing")&&state.endsAt)state.endsAt+=Date.now()-_crFreezeAt;else if(state.phase==="turnEnd"||state.phase==="podium")state.endsAt=Math.max(state.endsAt||0,Date.now()+3500);const _g=playerById(_crConn.peer);if(_g&&_g.id!==myId)hostOnLeave(_g.id);if(state.phase==="drawing"||state.phase==="choosing"){const _dr2=playerById(state.drawerId);if(!_dr2)endTurn("drawerLeft");else if(_dr2.connected===false){const _dst2=state,_dts2=state.turnSeq,_did2=_dr2.id;graceTimers[_did2+"-drawer"]=setTimeout(()=>{const _cur2=playerById(_did2);if(isHost&&state===_dst2&&state.turnSeq===_dts2&&_cur2&&_cur2.connected===false&&state.drawerId===_did2&&(state.phase==="drawing"||state.phase==="choosing"))endTurn("drawerLeft")},1e4)}else if(state.phase==="drawing"&&allGuessed()&&!state.players.some(x=>x.id!==state.drawerId&&x.connected===false&&!state.guessed.includes(x.id)))endTurn()}}},25e3);return}if(state._creatorReclaiming&&creatorMigratePayload){try{conn.send({type:"join-wait"})}catch(e){}return}if(validCode&&_hostRow&&(normalizeShortCode(_hostRow.friendCode)===validCode||_mirrorJoin||data.mirror===true&&state.players.some(x=>normalizeShortCode(x.friendCode)===validCode))){const _crRow=state.players.find(x=>normalizeShortCode(x.friendCode)===validCode)
 ;conn._playerId=_crRow?_crRow.id:conn.peer;conn._mirror=true;conn._mirrorSession=String(data.sessionId||"").slice(0,64);try{conn.send({type:"joined",chatSync:pwChatSummary()})}catch(e){}try{conn.send({type:"state",state:sanitizedState(_hostRow.id,true)})}catch(e){}conn._mirrorLastSeen=Date.now();const _newMirror=!mirrorConns.includes(conn);if(_newMirror){mirrorConns.push(conn);while(mirrorConns.length>4){const _oldM=mirrorConns.shift();secretMirrorConns.delete(_oldM);if(_oldM._mirrorSession)secretMirrorWanted.delete(_oldM._mirrorSession);_oldM._mirror=false;try{_oldM.send({type:"mirror-evicted"})}catch(e){}setTimeout(()=>{try{_oldM.close()}catch(e){}},300)}const _drop=()=>{mirrorConns=mirrorConns.filter(c=>c!==conn);secretMirrorConns.delete(conn)};conn.on("close",_drop);conn.on("error",_drop)}try{pwCanvasSend(conn,{type:"actions",actions:actions,seq:++actionsSeq,heal:!actions.length&&state&&state.phase==="drawing"})}catch(e){}if(_newMirror&&conn._mirrorSession&&secretMirrorWanted.has(conn._mirrorSession)){secretMirrorConns.add(conn);const _sm=secretPayload();if(_sm)try{conn.send(_sm)}catch(e){}}if(_newMirror)broadcastState();return}if(state.players.some(x=>x.host&&x.id===conn.peer))return
-;const matches=state.players.filter(p=>!p.host&&(p.id===conn.peer||data.instanceId&&p.instanceId&&p.instanceId===data.instanceId||validCode&&normalizeShortCode(p.friendCode)===validCode||data.sessionId&&p.sessionId&&p.sessionId===data.sessionId||p.connected===false&&data.name&&p.name===String(data.name).slice(0,24)&&!validCode&&!normalizeShortCode(p.friendCode)));if(matches.length){matches.sort((a,b)=>((b.instanceId===data.instanceId)-(a.instanceId===data.instanceId))||((normalizeShortCode(b.friendCode)===validCode)-(normalizeShortCode(a.friendCode)===validCode))||((b.sessionId===data.sessionId)-(a.sessionId===data.sessionId))||b.score-a.score);const existing=matches[0];if(existing.connected===false&&state.players.filter(x=>x.connected!==false).length>=state.settings.maxPlayers){try{conn.send({type:"rejected",reason:"Room is full"})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return}const _oc=guestConns[existing.id];if(existing.id!==conn.peer&&_oc&&_oc!==conn&&_oc.open&&!_oc._closed&&data.instanceId&&existing.instanceId===data.instanceId&&!data.confirm){existing.connected=true;lastSeenAt[existing.id]=Date.now();conn._playerId=existing.id;try{conn.send({type:"joined",chatSync:pwChatSummary()})}catch(e){}try{conn.send({type:"state",state:sanitizedState(existing.id)})}catch(e){}return}const _liveOc=guestConns[existing.id];if(existing.connected!==false&&(!data.instanceId||!existing.instanceId||data.instanceId!==existing.instanceId)&&_liveOc&&_liveOc!==conn&&_liveOc.open&&!_liveOc._closed&&(lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<12e3)){try{conn.send({type:"rejected",
+;const matches=state.players.filter(p=>!p.host&&(p.id===conn.peer||data.instanceId&&p.instanceId&&p.instanceId===data.instanceId||validCode&&normalizeShortCode(p.friendCode)===validCode||data.sessionId&&p.sessionId&&p.sessionId===data.sessionId||p.connected===false&&data.name&&p.name===String(data.name).slice(0,24)&&!validCode&&!normalizeShortCode(p.friendCode)));if(matches.length){matches.sort((a,b)=>((b.instanceId===data.instanceId)-(a.instanceId===data.instanceId))||((normalizeShortCode(b.friendCode)===validCode)-(normalizeShortCode(a.friendCode)===validCode))||((b.sessionId===data.sessionId)-(a.sessionId===data.sessionId))||b.score-a.score);const existing=matches[0];if(existing.connected===false&&state.players.filter(x=>x.connected!==false).length>=state.settings.maxPlayers){try{conn.send({type:"rejected",reason:"Room is full"})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return}const _oc=guestConns[existing.id];if(existing.id!==conn.peer&&_oc&&_oc!==conn&&_oc.open&&!_oc._closed&&data.instanceId&&existing.instanceId===data.instanceId&&!data.confirm){existing.connected=true;lastSeenAt[existing.id]=Date.now();conn._playerId=existing.id;try{conn.send({type:"joined",chatSync:pwChatSummary()})}catch(e){}try{conn.send({type:"state",state:sanitizedState(existing.id)})}catch(e){}return}const _liveOc=guestConns[existing.id];if(existing.connected!==false&&(!data.instanceId||!existing.instanceId||data.instanceId!==existing.instanceId)&&!(data.sessionId&&existing.sessionId===data.sessionId)&&_liveOc&&_liveOc!==conn&&_liveOc.open&&!_liveOc._closed&&(lastSeenAt[existing.id]&&Date.now()-lastSeenAt[existing.id]<12e3)){try{conn.send({type:"rejected",
 reasonCode:data.sessionId&&existing.sessionId&&data.sessionId!==existing.sessionId?"already-open-device":"already-open",reason:"This room is already open in another tab"})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return}matches.slice(1).forEach(ghost=>{if(graceTimers[ghost.id]){clearTimeout(graceTimers[ghost.id]);delete graceTimers[ghost.id]}if(graceTimers[ghost.id+"-drawer"]){clearTimeout(graceTimers[ghost.id+"-drawer"]);delete graceTimers[ghost.id+"-drawer"]}const gc=guestConns[ghost.id];if(gc&&gc!==conn){try{gc.close()}catch(e){}}delete guestConns[ghost.id];delete lastSeenAt[ghost.id];const _gi=state.order.indexOf(ghost.id);if(_gi>=0&&_gi<state.turnIdx)state.turnIdx--;if(state.turnPoints&&state.turnPoints[ghost.id]){state.turnPoints[existing.id]=(state.turnPoints[existing.id]||0)+state.turnPoints[ghost.id];delete state.turnPoints[ghost.id]}if(state._tpSettled&&state._tpSettled[ghost.id]){state._tpSettled[existing.id]=(state._tpSettled[existing.id]||0)+state._tpSettled[ghost.id];delete state._tpSettled[ghost.id]}_mergeKickVoteEntry(ghost.id,validCode||normalizeShortCode(existing.friendCode)||existing.id);state.players=state.players.filter(x=>x.id!==ghost.id);state.order=state.order.filter(id=>id!==ghost.id);if(state.guessed.includes(ghost.id)&&!state.guessed.includes(existing.id))state.guessed.push(existing.id);if(state.rated&&state.rated[ghost.id]&&!state.rated[existing.id])state.rated[existing.id]=state.rated[ghost.id]
 ;state.guessed=state.guessed.filter(id=>id!==ghost.id);if(state.drawerId===ghost.id){state.drawerId=conn.peer;const _di=state.order.indexOf(conn.peer);if(_di>=0)state.turnIdx=_di}if(pendingBlueprintDrawer===ghost.id){pendingBlueprintDrawer=conn.peer;pendingBlueprintConn=null}});const oldId=existing.id;if(graceTimers[oldId]){clearTimeout(graceTimers[oldId]);delete graceTimers[oldId]}if(graceTimers[oldId+"-drawer"]){clearTimeout(graceTimers[oldId+"-drawer"]);delete graceTimers[oldId+"-drawer"]}if(oldId!==conn.peer){const oc=guestConns[oldId];if(oc&&oc!==conn){try{oc.close()}catch(e){}}delete guestConns[oldId];delete lastSeenAt[oldId];state.order=state.order.map(id=>id===oldId?conn.peer:id);if(state.drawerId===oldId)state.drawerId=conn.peer;if(pendingBlueprintDrawer===oldId)pendingBlueprintDrawer=conn.peer;state.guessed=state.guessed.map(id=>id===oldId?conn.peer:id);if(state.turnPoints[oldId]!=null){state.turnPoints[conn.peer]=state.turnPoints[oldId];delete state.turnPoints[oldId]}if(state._tpSettled&&state._tpSettled[oldId]!=null){state._tpSettled[conn.peer]=(state._tpSettled[conn.peer]||0)+state._tpSettled[oldId];delete state._tpSettled[oldId]}if(state.rated[oldId]){state.rated[conn.peer]=state.rated[oldId];delete state.rated[oldId]}_mergeKickVoteEntry(oldId,validCode||normalizeShortCode(existing.friendCode)||conn.peer);_mergeKickVoteEntry(conn.peer,validCode||normalizeShortCode(existing.friendCode)||conn.peer);existing.id=conn.peer}if(state.drawerId===conn.peer){
 const _di2=state.order.indexOf(conn.peer);if(_di2>=0)state.turnIdx=_di2}{const _deferProf=(state.phase==="choosing"||state.phase==="drawing")&&(existing.id===state.drawerId||state.guessed.includes(existing.id)||_isEverSecret(existing,validCode||existing.id)||_nameLeaksWord(data.name));if(_deferProf)existing._pendingProfile={name:String(data.name||existing.name).slice(0,24),avatar:cleanAvatar(data.avatar||existing.avatar)};else{existing.name=String(data.name||existing.name).slice(0,24);delete existing._pendingProfile;if(data.avatar)existing.avatar=cleanAvatar(data.avatar)}}if(validCode)existing.friendCode=validCode;if(data.legacyCode)existing.legacyCode=normalizeShortCode(data.legacyCode);if(data.sessionId)existing.sessionId=String(data.sessionId).slice(0,64);if(data.instanceId)existing.instanceId=String(data.instanceId).slice(0,64);const _wasDisconnected=existing.connected===false;clearTimeout(existing._micTimer);clearTimeout(existing._profTimer);existing.mic=!!data.mic;existing.deafened=!!data.deafened;existing.voiceId=_vidOk(data.voiceId)?data.voiceId:"";existing.connected=true;guestConns[conn.peer]=conn;lastSeenAt[conn.peer]=Date.now();conn._playerId=conn.peer;if(state.phase!=="lobby"&&state.phase!=="podium"&&state._waitReconnect!=="podium"&&!state.order.includes(conn.peer)&&!(state.drawnKeys||[]).includes(normalizeShortCode(existing.friendCode)||conn.peer))state.order.push(conn.peer);if(state.phase!=="lobby"&&state.phase!=="podium"&&_wasDisconnected){
@@ -916,7 +916,7 @@ f.style.bottom=kb+6+"px";if(window.innerWidth>700)f.classList.add("kb-float");if
    Ek screen, ek glass. Reference: draw-guess-old-theme-glass panels.
    Modern CSS: custom properties, Grid, Flexbox, clamp(), container
    queries, aspect-ratio, dvh/svh. Game logic (engine) same hai. */
-window.PW_UI_BUILD='20261225-1303';
+window.PW_UI_BUILD='20261225-1304';
 (()=>{'use strict';
 const D=document,$=id=>D.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2740,6 +2740,165 @@ setInterval(()=>{try{
 // mic blocked detection from toast text
 try{const _t2=toast;toast=function(msg,ms){try{if(/Mic permission denied|Microphone is unavailable/.test(String(msg))){
  const mic=document.getElementById('micBtn');if(mic)mic.dataset.pwBlocked='1';}}catch(e){}return _t2.apply(this,arguments)}}catch(e){}
+})();
+</script>
+
+<style>/*1304 phone lobby layout, roster fit, profile opaque, mic*/
+@media (max-width:700px){
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players{top:57.5%!important;height:13.5%!important;width:46%!important;left:3%!important;font-size:11.5px!important;overflow-y:auto!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat{top:57.5%!important;height:13.5%!important;width:46%!important;left:51%!important;font-size:11px!important;overflow-y:auto!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=invite]{top:72%!important;height:6.5%!important;z-index:11!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-msg{top:72%!important;height:6.5%!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players .player{height:25%!important;min-height:22px;gap:3%!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players .player>span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.1!important;min-width:0}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat .msg{font-size:11px!important;line-height:1.18!important;max-width:100%!important;overflow-wrap:anywhere}
+}
+#f-players .player>span{min-width:0}
+#playersList .player-row .p-info{min-width:0;flex:1}
+#playersList .player-row .p-name{display:flex;align-items:center;gap:4px;min-width:0}
+#playersList .player-row .p-name-text{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word;line-height:1.08;font-size:.92em}
+#profileModal .modal-card{background:rgba(255,248,225,.98)!important;opacity:1!important;box-shadow:0 12px 40px rgba(4,64,84,.4)}
+#micBtn{pointer-events:auto!important;position:relative;z-index:60}
+#micBtn:disabled{opacity:1!important}
+</style>
+<script>/*1304 seat preserve, left/rejoin, again connected-press, ghost/crown, roster, mic/profile, toast/status*/
+(function(){
+const roomParam=new URLSearchParams(location.search).get('room')||'';
+let everConfirmed=false,micClickAt=0,profileFilledFor='';
+function returning(){try{return !!(roomParam&&(sessionStorage.getItem('pw1301_uid_'+roomParam)||sessionStorage.getItem('pw1287_name')))}catch(e){return false}}
+document.addEventListener('click',e=>{try{if(e.target.closest('#micBtn')){micClickAt=Date.now();
+ const m=document.getElementById('micBtn');if(m){m.disabled=false;delete m.dataset.pwBlocked;m.classList.remove('pw-mic-blocked')}}}catch(_){}},true);
+// 7 toast: no mic-unavailable noise unless user just tapped mic; no already-open noise for returning/seated
+try{const _t=toast;toast=function(msg,ms){try{const t=String(msg||'');
+ if(/Microphone is unavailable|Mic permission denied|not compatible|not supported in this browser/i.test(t)&&Date.now()-micClickAt>3000)return;
+ if(/already open in another tab/i.test(t)&&(returning()||everConfirmed))return;
+}catch(e){}return _t.apply(this,arguments)}}catch(e){}
+// 7 status: no Reconnecting/already-open on home / first join before ever confirmed
+try{const _sc=setConnStatus;setConnStatus=function(text){try{
+ const scene=document.querySelector('#pw-stage .lb-scene');
+ const label=scene?scene.getAttribute('aria-label'):'';
+ if(/reconnect|already open/i.test(text||'')&&(!everConfirmed||label==='home'))text='';
+}catch(e){}return _sc.apply(this,arguments)}}catch(e){}
+// 1 left lines: delay 6s, cancel if same name reclaims seat; then one rejoin line
+const pendingLeft=new Map(),recentRejoin=new Map();
+try{const _bc=broadcastChat;broadcastChat=function(msg){try{
+ if(msg&&msg.kind==='system'&&/ left the room$/.test(msg.text||'')){
+  const name=msg.text.replace(/ left the room$/,'');
+  if(pendingLeft.has(name))return;
+  const timer=setTimeout(()=>{pendingLeft.delete(name);try{
+   const back=typeof state!=='undefined'&&state&&state.players&&state.players.some(p=>p.name===name&&p.connected!==false);
+   if(!back)_bc(msg);
+  }catch(e){}},6000);
+  pendingLeft.set(name,timer);return;
+ }
+}catch(e){}return _bc.apply(this,arguments)};
+window.__pw1304OrigBroadcast=_bc;
+}catch(e){}
+// 3 Play Again: connected must press; only disconnected excluded; no timeout force
+try{const _bl=backToLobby;backToLobby=function(){try{
+ if(typeof isHost!=='undefined'&&isHost&&typeof state!=='undefined'&&state&&state.phase==='podium'){
+  const ready=state.againReady||[];
+  const conn=state.players.filter(p=>p.connected!==false);
+  const missing=conn.filter(p=>!ready.includes(p.id));
+  if(missing.length){
+   const stale=missing.every(p=>{const seen=(typeof lastSeenAt!=='undefined'&&lastSeenAt[p.id])||0;return seen&&Date.now()-seen>30000});
+   if(!stale){if(!state.againReadySince)state.againReadySince=Date.now();return}
+   missing.forEach(p=>p.connected=false);
+  }
+ }
+}catch(e){}return _bl.apply(this,arguments)}}catch(e){}
+function seatKey(p){return (String(p.friendCode||'').toUpperCase()||p.instanceId||p.sessionId||String(p.name||'').toLowerCase())}
+function loadSeats(code){try{return JSON.parse(localStorage.getItem('pw1304_seats_'+code)||'{}')}catch(e){return{}}}
+function saveSeats(code,m){try{localStorage.setItem('pw1304_seats_'+code,JSON.stringify(m))}catch(e){}}
+setInterval(()=>{try{
+ const now=Date.now();
+ if(typeof roomConfirmed!=='undefined'&&roomConfirmed)everConfirmed=true;
+ // 6 mic top button never stuck blocked/disabled
+ const mic=document.getElementById('micBtn');
+ if(mic){mic.disabled=false;mic.style.pointerEvents='auto';
+  if(typeof micOn!=='undefined'&&micOn){delete mic.dataset.pwBlocked;mic.classList.remove('pw-mic-blocked')}}
+ // 6 profile panel complete on open
+ const pm=document.getElementById('profileModal');
+ if(pm&&!pm.classList.contains('hidden')&&typeof profilePlayer!=='undefined'&&profilePlayer){
+  const nm=document.getElementById('profileName');
+  if(nm&&!nm.textContent.trim()&&profileFilledFor!==profilePlayer.id+profilePlayer.name){
+   profileFilledFor=profilePlayer.id+profilePlayer.name;
+   try{if(typeof openProfile==='function')openProfile(profilePlayer)}catch(e){}
+  }
+ }
+ if(typeof state==='undefined'||!state||!state.players)return;
+ // 5 roster: exactly one seat number, strip duplicated leading number from name
+ document.querySelectorAll('#f-players .player').forEach(row=>{
+  const seats=row.querySelectorAll('.pw-seat');
+  seats.forEach((s,i)=>{if(i>0)s.remove()});
+  if(seats.length){const num=seats[0].textContent.trim();
+   row.querySelectorAll(':scope > span:not(.pw-seat):not(.pw-voice):not(.pts)').forEach(sp=>{
+    if(sp.firstChild&&sp.firstChild.nodeType===3){
+     const t=sp.firstChild.textContent;
+     if(t.trim().startsWith(num))sp.firstChild.textContent=t.replace(/^\s*\d+\.\s*/,'');
+    }});
+  }
+  // 4 guest visual: single crown = hostId only
+  const pid=row.dataset.person;
+  if(pid&&state.hostId&&pid!==state.hostId){
+   row.classList.remove('host');
+   row.querySelectorAll('.pw-crown').forEach(c=>c.remove());
+  }
+ });
+ if(typeof isHost==='undefined'||!isHost)return;
+ let changed=false;
+ // 4 ghost dedupe: same friend/session/instance = one seat; disconnected same-name duplicate dropped
+ const groups=new Map();
+ state.players.forEach(p=>{
+  [p.friendCode&&('f:'+String(p.friendCode).toUpperCase()),p.sessionId&&('s:'+p.sessionId),p.instanceId&&('i:'+p.instanceId)].filter(Boolean)
+   .forEach(k=>{if(!groups.has(k))groups.set(k,[]);if(!groups.get(k).includes(p))groups.get(k).push(p)});
+ });
+ const drop=new Set();
+ groups.forEach(list=>{if(list.length<2)return;
+  const keep=list.slice().sort((a,b)=>((b.id===state.hostId)-(a.id===state.hostId))||((b.connected!==false)-(a.connected!==false))||((b.score||0)-(a.score||0)))[0];
+  list.forEach(p=>{if(p!==keep&&p.id!==myId)drop.add(p.id)});
+ });
+ const connNames=new Set(state.players.filter(p=>p.connected!==false).map(p=>String(p.name||'').toLowerCase()));
+ state.players.forEach(p=>{if(p.connected===false&&p.id!==myId&&connNames.has(String(p.name||'').toLowerCase()))drop.add(p.id)});
+ if(drop.size){
+  const keeperByName={};
+  state.players.forEach(p=>{if(!drop.has(p.id))keeperByName[String(p.name||'').toLowerCase()]=p});
+  state.players=state.players.filter(p=>!drop.has(p.id));
+  drop.forEach(id=>{try{if(typeof guestConns!=='undefined'&&guestConns[id]){guestConns[id].close();delete guestConns[id]}}catch(e){}});
+  state.order=(state.order||[]).filter(id=>!drop.has(id));
+  state.againReady=(state.againReady||[]).filter(id=>!drop.has(id));
+  state.guessed=(state.guessed||[]).filter(id=>!drop.has(id));
+  if(drop.has(state.drawerId)){const k=Object.values(keeperByName)[0];if(k)state.drawerId=k.id}
+  changed=true;
+ }
+ // 4 crown single: hostId wins, else first connected host-flag, else me
+ let hostRow=state.players.find(p=>p.id===state.hostId)||state.players.find(p=>p.host&&p.connected!==false)||state.players.find(p=>p.id===myId)||state.players.find(p=>p.connected!==false);
+ if(hostRow){if(state.hostId!==hostRow.id){state.hostId=hostRow.id;changed=true}
+  state.players.forEach(p=>{const h=p===hostRow;if(!!p.host!==h){p.host=h;changed=true}})}
+ // 1 seat order preserved across reload/reclaim/migration (persisted by identity key)
+ const code=(typeof roomCode!=='undefined'&&roomCode)||roomParam;
+ if(code&&state.phase!=='podium'){
+  const seats=loadSeats(code);let max=0;Object.values(seats).forEach(v=>max=Math.max(max,v||0));
+  let seatChanged=false;
+  state.players.forEach(p=>{const k=seatKey(p);if(k&&!seats[k]){seats[k]=++max;seatChanged=true}p._seat1304=seats[k]||999});
+  if(seatChanged)saveSeats(code,seats);
+  const sorted=[...state.players].sort((a,b)=>(a._seat1304||999)-(b._seat1304||999));
+  if(sorted.some((p,i)=>p!==state.players[i])){state.players=sorted;
+   if(state.phase==='lobby')state.order=sorted.map(p=>p.id);
+   changed=true}
+ }
+ // 1 rejoin line once when pending-left name is back connected
+ pendingLeft.forEach((timer,name)=>{
+  if(state.players.some(p=>p.name===name&&p.connected!==false)){
+   clearTimeout(timer);pendingLeft.delete(name);
+   if(!recentRejoin.get(name)||now-recentRejoin.get(name)>15000){
+    recentRejoin.set(name,now);
+    try{const bc=window.__pw1304OrigBroadcast||broadcastChat;bc({kind:'system',text:name+' rejoined the room'})}catch(e){}
+   }
+  }
+ });
+ if(changed&&typeof broadcastState==='function')broadcastState();
+}catch(e){}},500);
 })();
 </script>
 </body>
