@@ -1036,7 +1036,7 @@ const lobbySheet=D.createElement('style');lobbySheet.textContent=`#pw-app{positi
 #pw-stage .wide #f-players{overflow:visible}
 #pw-stage #f-players .player{min-width:0;min-height:0;height:100%;gap:3%;padding:0 1%;font-size:var(--name);text-align:left;white-space:nowrap}
 #pw-stage #f-players .player img{height:auto;width:var(--avatar);flex:none;aspect-ratio:1;border-width:clamp(1px,.16cqw,2px)}
-#pw-stage #f-players .player span{overflow:hidden;text-overflow:clip;max-height:none;white-space:nowrap;line-height:1.12}
+#pw-stage #f-players .player span{overflow:hidden;text-overflow:clip;max-height:2.24em;white-space:normal;overflow-wrap:anywhere;line-height:1.12}
 #pw-stage #f-players .player .pts{flex:none;font-size:.9em}
 #pw-stage #f-players .player.host:after{font-size:max(10px,.81em);top:4%;left:0;z-index:1;line-height:1.1;pointer-events:none}
 #pw-stage #f-players.compact small{display:inline-block;vertical-align:middle;padding:.02em .25em;margin-left:.25em}
@@ -1306,7 +1306,7 @@ function saved(screen){
  field(pc?[399,261,69,20]:[184,561,98,29],'msg',draw||waiting?'Type a message…':'Type your guess…','',200,'message',pc?8:10);
  const count=state?.hintParts?.reduce((n,p)=>n+p.count,0)||String(state?.word||'').replace(/\s/g,'').length||String(state?.hintDisplay||'').split(/\s{2,}\d/)[0].replace(/\s/g,'').length||0;
  box(pc?[109,80,42,26]:[100,112,51,39],Number(state?.timeLeft||0),'number fit',pc?20:27,'id="f-timer"');
- box(pc?[254,43,99,25]:[187,116,94,35],waiting?'':draw?esc(state?.word||'—'):(state?.hintParts?.length?state.hintParts.map(p=>p.chars.map(c=>c==='_'?'–':esc(c)).join(' ')).join('<span class="hint-gap"></span>'):state?.word?(()=>{let _i=0;return state.word.trim().split(/\s+/).map(w=>{const _c=[...w].map(ch=>{const _j=_i++;return/[a-z0-9]/i.test(ch)&&!(state.revealed||[]).includes(_j)?'–':esc(ch)});_i++;return _c.join(' ')}).join('<span class="hint-gap"></span>')})():Array.from({length:count},()=>'–').join(' ')),'number fit',pc?16:19);
+ box(pc?[254,43,99,25]:[187,116,94,35],waiting?'Choosing…':draw?esc(state?.word||'—'):(state?.hintParts?.length?state.hintParts.map(p=>p.chars.map(c=>c==='_'?'–':esc(c)).join(' ')).join('<span class="hint-gap"></span>'):state?.word?(()=>{let _i=0;return state.word.trim().split(/\s+/).map(w=>{const _c=[...w].map(ch=>{const _j=_i++;return/[a-z0-9]/i.test(ch)&&!(state.revealed||[]).includes(_j)?'–':esc(ch)});_i++;return _c.join(' ')}).join('<span class="hint-gap"></span>')})():Array.from({length:count},()=>'–').join(' ')),'number fit',pc?16:19);
  if(waiting){
  const name=state.waitingForOpponent?'Waiting for another player…':canPick()?'Getting words…':esc(picker?.name||'Player')+'<br>is choosing a word…';
  box(pc?[176,84,210,132]:[36,176,288,182],name,'wait-turn fit',pc?12:17,'role="status"');
