@@ -1617,7 +1617,7 @@ function surround(panel,wide,dw,dh){
 
 let lastScreen='',lastSig='';
 function sigOf(screen){
- let s=screen+'|'+(state?.phase||'')+'|'+(state?.players||[]).map(p=>[p.id,p.score,p.connected,p.host,p.name].join(':')).join(',')+'|'+(state?.choices||[]).join(',')+'|'+(roomCode||'');
+ let s=screen+'|'+(state?.phase||'')+'|'+(state?.players||[]).map(p=>[p.id,p.score,p.connected,p.host,p.name,p.mic,p.deafened].join(':')).join(',')+'|'+(state?.choices||[]).join(',')+'|'+(roomCode||'')+'|'+(state?.hostId||'')+'|'+(state?.lastWord||'')+'|'+JSON.stringify(state?.turnPoints||{});
  if(screen==='identity')s+='|'+myName;
  if(screen==='lobby')s+='|'+!!state?.publicRoom+'|'+(state?.players||[]).map(p=>[p.name,p.host,p.avatar?.style,p.avatar?.photo?.length]).join('|');
  if(screen==='drawing'||screen==='guessing')s+='|'+state?.drawerId+'|'+state?.turnSeq+'|'+(screen==='drawing'?state?.word:(state?.word||'')+'|'+(state?.hintParts||[]).map(p=>p.chars.join('')).join(' ')+'|'+(state?.revealed||[]).join(','));
@@ -3315,7 +3315,7 @@ try{const _ls=localStorage.setItem.bind(localStorage);
  localStorage.setItem=function(k,v){if(k==='pw1297_name'||k==='pw1298_name')return;return _ls(k,v)}}catch(e){}
 try{window._pwPerTabIdentity=true;
  const sn=sessionStorage.getItem('pw1287_name');
- if(sn&&typeof myName!=='undefined'&&myName!==sn){myName=sn.slice(0,16);identitySet=true}}catch(e){}
+ if(sn&&typeof myName!=='undefined'&&myName!==sn){myName=sn.slice(0,24);identitySet=true}}catch(e){}
 setInterval(()=>{try{
  const players=(typeof state!=='undefined'&&state&&state.players)||[];
  const connectedNames=players.filter(q=>q.connected!==false).map(q=>String(q.name||''));
@@ -3411,10 +3411,10 @@ setInterval(()=>{try{
    try{broadcastState()}catch(e){}try{toast('Waiting for another player…')}catch(e){}}}
  // Round vs Turn complete label (toast + aria, painted UI unchanged)
  if(phase==='turnEnd'&&state){
-  const key=room+':'+(state.round||0)+':'+((state.turnIndex??state.drawerId)||'');
+  const key=room+':'+(state.round||0)+':'+((state.turnSeq??state.turnIdx??state.drawerId)||'');
   if(key!==turnToastKey){turnToastKey=key;
    const order=state.order||state.players.map(q=>q.id);
-   const idx=order.indexOf(state.drawerId);
+   const idx=(typeof state.turnIdx==='number')?state.turnIdx:order.indexOf(state.drawerId);
    const lastTurn=idx>=0&&idx>=order.length-1;
    const label=lastTurn?'Round complete':'Turn complete';
    const sc=document.querySelector('.lb-scene[aria-label="summary"]');
@@ -3449,7 +3449,7 @@ document.addEventListener('click',e=>{
  const x=e.target.closest&&e.target.closest('[data-act=closeIdentity]');
  if((btn||x)&&e.isTrusted){
   const idn=document.getElementById('f-idname'),nm=idn?idn.value.trim():'';
-  if(nm){try{sessionStorage.setItem('pw1287_name',nm)}catch(_){}try{myName=nm.slice(0,16);identitySet=true}catch(_){}}
+  if(nm){try{sessionStorage.setItem('pw1287_name',nm)}catch(_){}try{myName=nm.slice(0,24);identitySet=true}catch(_){}}
   setTimeout(()=>{try{
    document.getElementById('identityModal')?.classList.add('hidden');
    const scene=document.querySelector('#pw-stage .lb-scene');
