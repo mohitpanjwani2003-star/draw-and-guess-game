@@ -1467,12 +1467,12 @@ function sizeRoster(wide){
  if(fitAll)list.scrollTop=0;
  for(const el of list.querySelectorAll('.player span:first-of-type')){
   const tag=el.querySelector('small');
-  el.title=el.firstChild.textContent+(tag?' (You)':'');if(el.firstChild.style)el.firstChild.style.whiteSpace='nowrap';
+  el.title=el.firstChild.textContent+(tag?' (You)':'');if(el.firstChild.style)el.firstChild.style.whiteSpace='normal';
   if(tag)tag.style.display=rh>px*1.95?'block':'inline-block';
-  el.style.whiteSpace='nowrap';el.style.overflow='hidden';el.style.textOverflow='ellipsis';el.style.maxHeight='none';
+  el.style.whiteSpace='normal';el.style.overflow='hidden';el.style.textOverflow='clip';el.style.maxHeight='2.3em';el.style.overflowWrap='anywhere';
   let size=px;el.style.fontSize=size+'px';
   if(el.firstChild.nodeType===3){
-    const name=D.createElement('b');name.style.cssText='white-space:nowrap;font-weight:inherit';
+    const name=D.createElement('b');name.style.cssText='white-space:normal;overflow-wrap:anywhere;font-weight:inherit';
     el.firstChild.replaceWith(name);name.textContent=el.title.replace(/ \(You\)$/,'');
   }
   /*1314 uniform stable name size: no per-row shrink (host tiny/fluctuation), ellipsis handles overflow*/
@@ -3722,6 +3722,15 @@ setInterval(()=>{try{
  const msg=document.getElementById('f-msg');
  if(msg&&window.innerWidth<=600&&msg.placeholder==='Type a message...')msg.placeholder='Message...';
 }catch(e){}},700)})();
+</script>
+<style>/*Shizuka Bug6+players panel: naam poora wrap, bada naam/logo, numbering nahi, design same*/
+#pw-stage #f-players .player .pw-seat{display:none!important}
+#pw-stage #f-players .player img{width:min(var(--avatar,40px),20%)!important;height:auto!important;aspect-ratio:1!important;flex:none!important}
+#pw-stage #f-players .player>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:68%!important;font-size:1em!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:hidden!important;text-overflow:clip!important;line-height:1.08!important;max-height:2.3em!important}
+#pw-stage #f-players .player>span b{white-space:normal!important;overflow-wrap:anywhere!important}
+</style>
+<script>/*Shizuka numbering remove, UI same*/
+(function(){setInterval(()=>{try{document.querySelectorAll('#f-players .player .pw-seat').forEach(e=>e.remove())}catch(e){}},500)})();
 </script>
 </body>
 </html>
