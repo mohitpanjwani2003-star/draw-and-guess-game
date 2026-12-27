@@ -1309,8 +1309,8 @@ function saved(screen){
  box(pc?[254,43,99,25]:[187,116,94,35],waiting?'Choosing…':draw?esc(state?.word||'—'):(state?.hintParts?.length?state.hintParts.map(p=>p.chars.map(c=>c==='_'?'–':esc(c)).join(' ')).join('<span class="hint-gap"></span>'):state?.word?(()=>{let _i=0;return state.word.trim().split(/\s+/).map(w=>{const _c=[...w].map(ch=>{const _j=_i++;return/[a-z0-9]/i.test(ch)&&!(state.revealed||[]).includes(_j)?'–':esc(ch)});_i++;return _c.join(' ')}).join('<span class="hint-gap"></span>')})():Array.from({length:count},()=>'–').join(' ')),'number fit',pc?16:19);
  if(waiting){
  const name=state.waitingForOpponent?'Waiting for another player…':canPick()?'Getting words…':esc(picker?.name||'Player')+'<br>is choosing a word…';
- box(pc?[176,84,210,132]:[36,176,288,182],name,'wait-turn fit',pc?12:17,'role="status"');
- }else box(pc?[176,84,210,132]:[36,176,288,182],'','board-wrap',14,'id="f-board"');
+ box(pc?[155,74,250,188]:[6,150,348,222],name,'wait-turn fit',pc?12:17,'role="status"');
+ }else box(pc?[155,74,250,188]:[6,150,348,222],'','board-wrap',14,'id="f-board"');
  if(draw)slider(pc?[194,229,166,20]:[54,392,251,23],'brush','Brush size',(brushSize-2)*100/38,100,1,'#079fa6');
  if(!pc&&!draw)for(const [key,x] of [['like',104],['dislike',192]])parts+='<button class="lb-control" style="'+r([x,388,64,51],12)+'background-image:url(assets/fast1280/G-'+key+'.webp)" '+(waiting?'disabled ':'')+'data-act="'+key+'" aria-label="'+key+'"></button>';
  break}
@@ -3738,6 +3738,15 @@ setInterval(()=>{try{
 @media (max-width:600px){
 #pw-stage #f-players .player>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){font-size:15px!important}
 #pw-stage #f-players .player img{width:34px!important}
+}
+</style>
+<style>/*Shizuka host row barabar + players heading overlap cover, design same*/
+#pw-stage #f-players .player.host img{width:clamp(28px,20%,44px)!important}
+#pw-stage #f-players .player.host>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){font-size:1em!important;min-width:0!important}
+@media (max-width:600px){
+#pw-stage #f-players .player.host img{width:34px!important}
+#pw-stage #f-players .player.host>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){font-size:15px!important}
+#pw-stage #f-players{background:rgba(255,248,234,.92)!important;border-radius:14px!important}
 }
 </style>
 </body>
