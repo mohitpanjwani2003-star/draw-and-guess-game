@@ -1639,7 +1639,7 @@ function probeExistingHost(code,token,cb,waitMs,restoreEpoch){ /* BUILD 313 rest
           if(done||topic!==base+'/host'||!payload||payload.length>65536)return; /* audit: heartbeat chhota hota hai, huge retained payload parse band */ /* BUILD495 to-host forged heartbeat knownHostEpoch poison band; audit: probe clients host banne ke baad bhi handler zinda tha, to-host/host suffix se epoch poison hota tha */
           const env=JSON.parse(payload.toString());
           const m=env&&env.msg;
-          if(m&&m.type==='host-heartbeat'&&m.instanceId!==myInstanceId&&isFinite(Number(m.ts))&&Date.now()-Number(m.ts)<20000&&Number(m.ts)<=Date.now()+5000&& /* audit: future-ts retained heartbeat dead room ko existent dikhati thi */
+          if(m&&m.type==='host-heartbeat'&&m.instanceId!==myInstanceId&&isFinite(Number(m.ts))&&Date.now()-Number(m.ts)<60000&&Number(m.ts)<=Date.now()+5000&& /* audit: future-ts retained heartbeat dead room ko existent dikhati thi */
              !(restoreEpoch!=null&&(m.epoch||0)<restoreEpoch&&normalizeShortCode(m.friendCode||'')===normalizeShortCode(friendCode))){ /* BUILD 313 apni heartbeat par 20s guest detour; migrated host (epoch zyada) phir bhi found */
             /* BUILD 153: existing host ka epoch yaad rakho, warna creator
                ka takeover epoch purane host se kam reh jata tha aur
