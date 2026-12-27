@@ -3732,5 +3732,13 @@ setInterval(()=>{try{
 <script>/*Shizuka numbering remove, UI same*/
 (function(){setInterval(()=>{try{document.querySelectorAll('#f-players .player .pw-seat').forEach(e=>e.remove())}catch(e){}},500)})();
 </script>
+<style>/*Shizuka players final: numbering gayab, logo barabar bada, phone naam bada, design same*/
+#pw-stage #f-players .player:before{content:none!important;display:none!important}
+#pw-stage #f-players .player img{width:clamp(28px,20%,44px)!important;height:auto!important;aspect-ratio:1!important;flex:none!important}
+@media (max-width:600px){
+#pw-stage #f-players .player>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){font-size:15px!important}
+#pw-stage #f-players .player img{width:34px!important}
+}
+</style>
 </body>
 </html>
