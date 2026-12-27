@@ -1618,7 +1618,7 @@ function surround(panel,wide,dw,dh){
 let lastScreen='',lastSig='';
 function sigOf(screen){
  let s=screen+'|'+(state?.phase||'')+'|'+(state?.players||[]).map(p=>[p.id,p.score,p.connected,p.host,p.name,p.mic,p.deafened].join(':')).join(',')+'|'+(state?.choices||[]).join(',')+'|'+(roomCode||'')+'|'+(state?.hostId||'')+'|'+(state?.lastWord||'')+'|'+JSON.stringify(state?.turnPoints||{});
- if(screen==='identity')s+='|'+myName;
+
  if(screen==='lobby')s+='|'+!!state?.publicRoom+'|'+(state?.players||[]).map(p=>[p.name,p.host,p.avatar?.style,p.avatar?.photo?.length]).join('|');
  if(screen==='drawing'||screen==='guessing')s+='|'+state?.drawerId+'|'+state?.turnSeq+'|'+(screen==='drawing'?state?.word:(state?.word||'')+'|'+(state?.hintParts||[]).map(p=>p.chars.join('')).join(' ')+'|'+(state?.revealed||[]).join(','));
  if(screen==='winner')s+='|'+(state?.againReady||[]).join(',')+'|'+(state?.players||[]).filter(p=>p.connected!==false).length;
@@ -3750,6 +3750,10 @@ setInterval(()=>{try{
 </style>
 <style>/*1343 avatar round not stretched*/
 #pw-stage #f-players .player img{object-fit:cover!important;aspect-ratio:1!important;border-radius:50%!important}
+</style>
+<style>/*1344 word name fit no cut*/
+#pw-stage #f-players .player span{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;max-width:100%!important}
+#pw-stage .hint-word{white-space:nowrap!important}
 </style>
 </body>
 </html>
