@@ -1185,7 +1185,7 @@ const SETTINGS=[
 ];
 function settingVal(id){const s=$(id);return s?s.value:''}
 
-const lobbyArt={"phone":{"w":360,"h":640,"buttons":{"back":[41.875,75.9375,40,42.1875],"mic":[245,75,36.875,40.9375],"deafen":[281.875,75,37.1875,40.9375],"invite":[50.9375,489.0625,110.9375,45],"start":[63.125,534.0625,232.8125,60],"send":[284.0625,498.125,30.9375,30.9375],"set0":[175.9375,296.0,144.0625,40.625],"set1":[175.9375,336.6,144.0625,40.625],"set2":[175.9375,377.2,144.0625,40.3125],"set3":[175.9375,417.8,144.0625,40.625],"set4":[175.9375,408.0625,144.0625,40.3125]}},"wide":{"w":560,"h":315,"buttons":{"back":[56.0546875,35,39.921875,41.015625],"mic":[436.1328125,36.09375,35,39.921875],"deafen":[471.1328125,36.09375,35,39.921875],"invite":[68.90625,185.1171875,104.1796875,45.9375],"start":[156.953125,241.9921875,223.125,45.9375],"send":[467.03125,257.03125,27.0703125,27.0703125],"set0":[275.078125,111.015625,102.8125,25.9765625],"set1":[275.078125,136.9921875,102.8125,25.9765625],"set2":[275.078125,162.96875,102.8125,25.9765625],"set3":[275.078125,188.9453125,102.8125,25.9765625],"set4":[275.078125,214.921875,102.8125,25.9765625]}}};
+const lobbyArt={"phone":{"w":360,"h":640,"buttons":{"back":[41.875,75.9375,40,42.1875],"mic":[245,75,36.875,40.9375],"deafen":[281.875,75,37.1875,40.9375],"invite":[50.9375,489.0625,110.9375,45],"start":[63.125,534.0625,232.8125,60],"send":[284.0625,498.125,30.9375,30.9375],"set0":[175.9375,182.0,144.0625,40.625],"set1":[175.9375,222.6,144.0625,40.625],"set2":[175.9375,263.2,144.0625,40.3125],"set3":[175.9375,303.8,144.0625,40.625],"set4":[175.9375,344.6,144.0625,40.3125]}},"wide":{"w":560,"h":315,"buttons":{"back":[56.0546875,35,39.921875,41.015625],"mic":[436.1328125,36.09375,35,39.921875],"deafen":[471.1328125,36.09375,35,39.921875],"invite":[68.90625,185.1171875,104.1796875,45.9375],"start":[156.953125,241.9921875,223.125,45.9375],"send":[467.03125,257.03125,27.0703125,27.0703125],"set0":[275.078125,111.015625,102.8125,25.9765625],"set1":[275.078125,136.9921875,102.8125,25.9765625],"set2":[275.078125,162.96875,102.8125,25.9765625],"set3":[275.078125,188.9453125,102.8125,25.9765625],"set4":[275.078125,214.921875,102.8125,25.9765625]}}};
 let editing=null;
 stage.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=range])'))editing={width:innerWidth,height:innerHeight,field:e.target}});
 stage.addEventListener('focusout',()=>{editing=null;requestAnimationFrame(placeArt)});
@@ -2628,10 +2628,10 @@ setInterval(()=>{try{
 <style>/*1303 phone lobby/home/game, dropdown, crown, mute, mic*/
 @media (max-width:700px){
  #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-set]{z-index:9!important;visibility:visible!important;opacity:1!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-set=setMaxPlayers]{top:25.5%!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-set=setDrawTime]{top:31.8%!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-set=setRounds]{top:38.1%!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-set=setGameMode]{top:44.4%!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-set=setMaxPlayers]{top:28.44%!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-set=setDrawTime]{top:34.78%!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-set=setRounds]{top:41.13%!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-set=setGameMode]{top:47.47%!important}
  #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-set=setHints]{top:50.7%!important;height:5.8%!important}
  #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players{top:63%!important;height:14%!important;width:46%!important;left:3%!important;font-size:12.5px!important}
  #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat{top:63%!important;height:14%!important;width:46%!important;left:51%!important;font-size:12px!important}
