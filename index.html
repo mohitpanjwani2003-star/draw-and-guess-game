@@ -1268,7 +1268,7 @@ function saved(screen){
  case 'identity':{
  const is=screen==='identity',src=avatar?.photo||$(is?'avatarPreview':'avatarPreview2')?.querySelector('img')?.src||'assets/avatar-0.webp';
  box([109.5,166,51,51],'<img src="'+esc(src)+'" alt="">','portrait');
- field([83,224,104,24],is?'idname':'name','Name',$(is?'nameInput':'settingsNameInput')?.value||myName||'',24,'name',15);
+ field([96,224,84,24],is?'idname':'name','Name',$(is?'nameInput':'settingsNameInput')?.value||myName||'',24,'name',15);
  box([75,330,120,42],'<button data-act="idSave" class="id-save">Save</button>','mute',16);
  break}
  case 'join':field([62,257,159,36],'join','Enter room code','',500,'join-code',18);break;
@@ -3727,7 +3727,7 @@ setInterval(()=>{try{
 #pw-stage #f-players .player:before{content:none!important;counter-increment:none!important}
 #pw-stage #f-players .player{font-size:15px!important}
 #pw-stage #f-players .player img{width:34px!important;height:34px!important;flex:none!important}
-#pw-stage #f-idname{box-sizing:border-box!important;width:100%!important;height:100%!important;font-size:16px!important}
+#pw-stage #f-idname{box-sizing:border-box!important;font-size:16px!important}
 #pw-stage #f-msg{background:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important}
 @media (max-width:600px){
  #pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-board{left:2%!important;top:19%!important;width:96%!important;height:38%!important}
@@ -3737,6 +3737,11 @@ setInterval(()=>{try{
 <style>/*1340 podium 3rd visible, Join Friend clear*/
 #pw-stage .standings,#pw-stage .person.medal{overflow:visible!important;z-index:6!important;position:relative}
 #pw-stage [data-act=join]{opacity:1!important;filter:none!important}
+</style>
+<style>/*1341 dislike design same, player names bigger*/
+#pw-stage [data-act=like],#pw-stage [data-act=dislike]{filter:none!important;transform:none!important;background-color:transparent!important}
+#pw-stage #f-players .player{font-size:17px!important}
+#pw-stage #f-players .player img{width:40px!important;height:40px!important}
 </style>
 </body>
 </html>
