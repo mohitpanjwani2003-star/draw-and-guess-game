@@ -3861,5 +3861,12 @@ setInterval(()=>{try{
  }
 }catch(e){}},600)})();
 </script>
+<style>/*Shizuka fix11: safed panel canvas barabar opaque, stroke andar clip.
+Wajah: .board-wrap mix-blend-mode:multiply se safed transparent tha, sirf stroke
+artwork wale chhote safed slot ke bahar UI par dikhta tha. Ab panel opaque safed,
+canvas usi ke andar, overflow hidden — bahar ek line bhi nahi. Design/background same.*/
+#pw-stage #f-board,.board-wrap{mix-blend-mode:normal!important;background:#fff!important;overflow:hidden!important;border-radius:14px!important;box-shadow:0 4px 18px rgba(60,30,90,.28),inset 0 0 0 2px rgba(120,90,160,.20)!important;isolation:isolate}
+#pw-stage #f-board canvas,.board-wrap canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:#fff!important;mix-blend-mode:normal!important;clip-path:inset(0 round 14px)!important;border-radius:14px!important}
+</style>
 </body>
 </html>
