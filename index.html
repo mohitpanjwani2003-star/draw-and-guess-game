@@ -4044,7 +4044,26 @@ setInterval(()=>{try{
  window.pwRateLocked=mine;
 })();
 </script>
-</body>
+<style id="nobita-fix3-pc-canvas">
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]){width:100vw!important;max-width:none!important;height:100dvh!important;left:0!important;top:0!important;transform:none!important}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) #f-board{left:13%!important;top:9%!important;width:60%!important;height:70%!important;background:#fff!important;border:3px solid #102a43!important;border-radius:8px!important;box-shadow:none!important;overflow:hidden!important;clip-path:none!important;z-index:10!important}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) #f-board canvas,#pw-stage .lb-scene.wide canvas{background:#fff!important;background-color:#fff!important;opacity:1!important;width:100%!important;height:100%!important;display:block!important;clip-path:none!important;border:0!important;outline:0!important}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) #f-players{left:.5%!important;top:9%!important;width:12%!important;height:70%!important;z-index:20!important}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) #f-chat{left:73.5%!important;top:9%!important;width:26%!important;height:60%!important;z-index:20!important}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) #f-msg{left:73.5%!important;top:70%!important;width:20%!important;height:7%!important;background:#fff!important;color:#102a43!important;border:3px solid #102a43!important;border-radius:10px!important;padding:8px 10px!important;box-sizing:border-box!important;font-size:16px!important;z-index:41!important}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) [data-act=send]{left:94%!important;top:70%!important;width:5.5%!important;height:7%!important;border:3px solid #102a43!important;z-index:41!important}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=like],[data-act=dislike]){width:64px!important;height:36px!important;min-width:64px!important;border-radius:10px!important;background:#102a43!important;color:#fff!important;border:2px solid #fff!important;font-size:12px!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;z-index:45!important}
+#pw-stage .lb-scene.wide [data-act=back]{left:.5%!important;top:1%!important}
+#pw-stage .lb-scene.wide [data-act=mic]{left:calc(.5% + 70px)!important;top:1%!important}
+#pw-stage .lb-scene.wide [data-act=deafen]{left:calc(.5% + 140px)!important;top:1%!important}
+#pw-stage .lb-scene.wide [data-act=like]{left:64%!important;top:1%!important}
+#pw-stage .lb-scene.wide [data-act=dislike]{left:calc(64% + 70px)!important;top:1%!important}
+#pw-stage .lb-scene.wide [data-act=back]::after{content:"← Back"}#pw-stage .lb-scene.wide [data-act=mic]::after{content:"🎤 Mic"}#pw-stage .lb-scene.wide [data-act=deafen]::after{content:"🔇 Mute"}#pw-stage .lb-scene.wide [data-act=like]::after{content:"👍 Like"}#pw-stage .lb-scene.wide [data-act=dislike]::after{content:"👎 No"}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) :is([data-tool],[data-act=undo],[data-act=clear]){background:#fff!important;color:#102a43!important;border:2px solid #102a43!important;border-radius:10px!important;font-size:14px!important;font-weight:700!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;z-index:45!important}
+#pw-stage .lb-scene.wide [data-tool=brush]::after{content:"✏️ Brush"}#pw-stage .lb-scene.wide [data-tool=fill]::after{content:"🪣 Fill"}#pw-stage .lb-scene.wide [data-tool=eraser]::after{content:"🧽 Eraser"}#pw-stage .lb-scene.wide [data-act=undo]::after{content:"↩ Undo"}#pw-stage .lb-scene.wide [data-act=clear]::after{content:"🗑 Clear"}
+#pw-stage .lb-scene.wide[aria-label=drawing] :is([data-tool=brush],[data-tool=fill],[data-tool=eraser],[data-act=undo],[data-act=clear]){top:88%!important;width:11%!important;height:7%!important}
+#pw-stage .lb-scene.wide[aria-label=drawing] [data-tool=brush]{left:13%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-tool=fill]{left:25%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-tool=eraser]{left:37%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-act=undo]{left:49%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-act=clear]{left:61%!important}
+</style></body>
 </html>
 
 </html>
