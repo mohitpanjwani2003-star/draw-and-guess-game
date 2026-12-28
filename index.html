@@ -4952,20 +4952,12 @@ html:not(.pw-noart) #pw-stage [data-act=dislike] .f16-label{display:none!importa
 setInterval(f20,1000);f20();})();
 </script>
 
-<style>/*Shizuka fix20: You chip explicit teal/white/height (invisible tha), send blue tip right clip+chhota bg. Design/board same.*/
-#pw-stage #f-players .pw-you,#pw-stage #f-players .player>span small{
- display:inline-block!important;position:static!important;transform:none!important;
- background:#029f9f!important;color:#fff!important;font:800 11px/18px system-ui,sans-serif!important;
- height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 7px!important;
- border-radius:999px!important;opacity:1!important;visibility:visible!important;z-index:3!important}
-#pw-stage [data-act=send]{background-size:78% 78%!important;clip-path:inset(2px 7px 2px 2px round 50%)!important}
+<style>/*fix21-nobita: duplicate small labels on mode/tool buttons off (artwork carries
+Play with Friend/brush/fill/eraser/Undo/Clear etc; injected label only in pw-noart
+fallback), Test button moved below Sound/deafen row so no overlap. Gameplay same.*/
+html:not(.pw-noart) #pw-stage .f16-label{display:none!important}
+#pw-test-btn{top:calc(68px + env(safe-area-inset-top))!important;right:8px!important;
+ bottom:auto!important;opacity:.72!important}
+#pw-test-panel{top:calc(108px + env(safe-area-inset-top))!important;right:8px!important;
+ bottom:auto!important}
 </style>
-<script>/*fix20 JS chip inline explicit*/
-(function(){function f20(){try{
- document.querySelectorAll('#pw-stage #f-players .pw-you,#pw-stage #f-players .player>span small').forEach(function(c){
-  [['display','inline-block'],['position','static'],['transform','none'],['background','#029f9f'],['color','#fff'],
-   ['height','18px'],['line-height','18px'],['font-size','11px'],['font-weight','800'],['padding','0 7px'],
-   ['border-radius','999px'],['opacity','1'],['visibility','visible'],['flex','0 0 auto'],['min-width','36px']
-  ].forEach(function(kv){c.style.setProperty(kv[0],kv[1],'important')})});
-}catch(e){}}
-setInterval(f20,120);f20();})();</script>
