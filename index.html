@@ -3765,5 +3765,11 @@ setInterval(()=>{try{
 #pw-stage [data-act=like],#pw-stage [data-act=dislike]{filter:none!important;transform:none!important;box-shadow:none!important}
 #pw-stage .lb-scene[aria-label=summary] .player,#pw-stage .lb-scene[aria-label=winner] .player{min-height:48px!important}
 </style>
-<style>/*Shizuka fix6b naam heading na dhake*/#pw-stage #f-players .player>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:62%!important}#pw-stage #f-players{padding-top:28px!important;box-sizing:border-box!important}</style></body>
+<style>/*Shizuka fix6b naam heading na dhake*/#pw-stage #f-players .player>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:62%!important}#pw-stage #f-players{padding-top:28px!important;box-sizing:border-box!important}</style><style>/*Shizuka fix7 like/dislike chhota, dabane par bada nahi, design same*/
+#pw-stage [data-act=like],#pw-stage [data-act=dislike]{transform:scale(.72)!important;filter:none!important;box-shadow:none!important;outline:none!important;background-color:transparent!important}
+#pw-stage [data-act=like][aria-pressed=true],#pw-stage [data-act=dislike][aria-pressed=true]{transform:scale(.72)!important;filter:none!important;outline:2px solid rgba(0,0,0,.35)!important;background-color:transparent!important}
+</style>
+<script>/*Shizuka like/dislike ek baar lock*/
+(function(){let locked=false;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=like],[data-act=dislike]');if(!b)return;if(locked){e.preventDefault();e.stopImmediatePropagation();return}locked=true;setTimeout(()=>{document.querySelectorAll('[data-act=like],[data-act=dislike]').forEach(x=>x.disabled=true)},50)},true);setInterval(()=>{try{if(typeof state!=='undefined'&&state&&(state.phase==='choosing'||state.phase==='lobby'))locked=false}catch(e){}},800)})();
+</script></body>
 </html>
