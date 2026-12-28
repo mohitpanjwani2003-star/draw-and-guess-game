@@ -4047,3 +4047,40 @@ lobby par wapas aane par lobby phir dikhe (inline display hataya jata hai)*/
  }
 }catch(e){}}
 setInterval(f14,250);addEventListener('resize',f14);f14();})();</script>
+<style>/*Shizuka fix15 (Doraemon Fix13 overlap): Players/Guess heading panel ke andar sticky, Draw & Guess title pill upar, timer pill opaque sabse upar, corner buttons viewport ke andar poore (kate nahi). Board size/design same, ek hi branch.*/
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-board{z-index:1!important}
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-players,
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-chat{z-index:12!important}
+.f15-head{position:sticky;top:-8px;z-index:6;display:block;margin:-2px -2px 6px;padding:5px 8px;
+ font:800 16px/1.2 system-ui,sans-serif;color:#2b1608;background:rgb(255,248,234);
+ border-bottom:2px solid rgba(2,159,159,.45);border-radius:10px 10px 0 0}
+.f15-title{position:absolute;z-index:35;pointer-events:none;font:900 22px/1.15 system-ui,sans-serif;
+ color:#2b1608;background:rgba(255,248,234,.97);border:2px solid rgba(2,159,159,.5);
+ border-radius:999px;padding:7px 16px;box-shadow:0 3px 12px rgba(60,30,90,.28);white-space:nowrap}
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-timer{z-index:40!important;
+ background:rgb(255,248,234)!important;border:2px solid rgba(2,159,159,.55)!important;box-sizing:border-box!important}
+#pw-stage [data-act=back],#pw-stage [data-act=mic],#pw-stage [data-act=deafen]{z-index:42!important;box-sizing:border-box!important}
+@media (max-width:700px){.f15-head{font-size:14px;top:-6px}.f15-title{font-size:17px;padding:6px 12px}}
+</style>
+<script>/*fix15 JS: heading/title DOM (painted art ke heading board ke peeche dhak gaye the), corner buttons andar clamp*/
+(function(){function f15(){try{
+ var p=document.querySelector('#pw-stage .lb-scene[aria-label=drawing],#pw-stage .lb-scene[aria-label=guessing]');if(!p)return;
+ var phone=innerWidth<=700,W=innerWidth;
+ [['#f-players','Players'],['#f-chat','Guess']].forEach(function(pair){
+  var box=p.querySelector(pair[0]);if(!box)return;
+  var h=box.querySelector(':scope > .f15-head');
+  if(!h){h=document.createElement('div');h.className='f15-head';h.textContent=pair[1];box.insertBefore(h,box.firstChild)}
+  else if(box.firstChild!==h)box.insertBefore(h,box.firstChild);
+ });
+ var t=p.querySelector('.f15-title');
+ if(!t){t=document.createElement('div');t.className='f15-title';t.textContent='Draw & Guess';p.appendChild(t)}
+ if(phone){t.style.left='50%';t.style.top='10px';t.style.transform='translateX(-50%)'}
+ else{t.style.left='76px';t.style.top='12px';t.style.transform='none'}
+ var s=phone?46:52;
+ function put(el,x,y){if(!el)return;el.style.setProperty('left',x+'px','important');el.style.setProperty('top',y+'px','important');
+  el.style.setProperty('width',s+'px','important');el.style.setProperty('height',s+'px','important')}
+ put(p.querySelector('[data-act=back]'),12,12);
+ put(p.querySelector('[data-act=deafen]'),W-s-12,12);
+ put(p.querySelector('[data-act=mic]'),W-2*s-22,12);
+}catch(e){}}
+setInterval(f15,250);addEventListener('resize',f15);f15();})();</script>
