@@ -4952,122 +4952,20 @@ html:not(.pw-noart) #pw-stage [data-act=dislike] .f16-label{display:none!importa
 setInterval(f20,1000);f20();})();
 </script>
 
-<style>/*Shizuka fix20b: You chip har render ke baad pakka, phone lobby pehli row sliver
-khatm, duplicate black labels band, TEST game par hide lobby corner chhota, naam
-ellipsis pakka. Base = head 7bc373c (Nobita fix20 + 1146 rakha), canvas same.*/
-/*3 duplicate labels: artwork me naam pehle se hai, injected .f16-label sirf
-  no-art fallback me dikhe (tools/like/start/invite/mic/sound sab)*/
-html:not(.pw-noart) #pw-stage .f16-label{display:none!important}
-#pw-stage [data-act=mic],#pw-stage [data-act=deafen]{overflow:hidden!important}
-/*2 phone lobby: padding-top 28px (fix6b) + sticky heading + 52px rows panel se
-  bade the, pehli row sliver clip hoti thi. Panel uncha, padding/heading/row chhote.*/
-#pw-stage #f-players{padding-top:2px!important;box-sizing:border-box!important}
-@media (max-width:700px){
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players,
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat{
-  top:60.5%!important;height:14%!important;padding:2px 4px!important;
-  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players::before,
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat::before{
-  padding:2px 6px!important;margin:0 0 2px!important;font-size:12.5px!important;top:0!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players .player{
-  min-height:34px!important;height:auto!important;gap:4px!important;padding:2px 4px!important;
-  overflow:hidden!important;box-sizing:border-box!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players .player>img{
-  width:26px!important;height:26px!important;flex:none!important}
- /*3 mic/sound lobby me andar, ek dusre par nahi, right kinara clip nahi*/
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=mic]{
-  left:auto!important;right:14%!important;width:11%!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=deafen]{
-  left:auto!important;right:2%!important;width:11%!important}
-}
-/*1+5 naam ek line ellipsis, You chip hamesha poora (JS inline bhi pakka karta hai)*/
-#pw-stage #f-players .player>span:not(.pts):not(.pw-crown):not(.pw-voice):not(.pw-seat){
- display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;
- white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-#pw-stage #f-players .pw-name{display:block!important;flex:1 1 auto!important;min-width:0!important;
- white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
- word-break:normal!important;overflow-wrap:normal!important}
-#pw-stage #f-players .pw-you{display:inline-block!important;flex:0 0 auto!important;
- min-width:36px!important;width:auto!important;max-width:none!important;white-space:nowrap!important;
- overflow:visible!important;visibility:visible!important;opacity:1!important;text-align:center!important;
- margin-left:4px!important;padding:1px 6px!important;box-sizing:border-box!important}
+<style>/*Shizuka fix20: You chip explicit teal/white/height (invisible tha), send blue tip right clip+chhota bg. Design/board same.*/
+#pw-stage #f-players .pw-you,#pw-stage #f-players .player>span small{
+ display:inline-block!important;position:static!important;transform:none!important;
+ background:#029f9f!important;color:#fff!important;font:800 11px/18px system-ui,sans-serif!important;
+ height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 7px!important;
+ border-radius:999px!important;opacity:1!important;visibility:visible!important;z-index:3!important}
+#pw-stage [data-act=send]{background-size:78% 78%!important;clip-path:inset(2px 7px 2px 2px round 50%)!important}
 </style>
-<script>/*fix20b JS: wajah — fix18 original <small>You</small> delete kar deta tha aur
-pw-you chip banata hi nahi tha, purana interval dobara jodta tha, race me chip gayab.
-Ab har 90ms: apni row (data-person===myId) me ek hi small.pw-you pakka, dusri rows
-me koi chip nahi, naam .pw-name me nowrap+ellipsis. TEST game screen par hide,
-lobby/home corner me chhota taaki koi control na dhake.*/
-(function(){function imp(el,k,v){el.style.setProperty(k,v,'important')}
-function f20b(){try{
- var mine=null;try{mine=String(myId)}catch(e){}
- document.querySelectorAll('#pw-stage #f-players .player').forEach(function(row){
-  var span=row.querySelector(':scope > span:not(.pts):not(.pw-crown):not(.pw-voice):not(.pw-seat)');
-  if(!span)return;
-  /*naam text/<b> ko ek .pw-name me rakho, emoji text node hatao (voice span hai)*/
-  var nm=span.querySelector(':scope > .pw-name');
-  [...span.childNodes].forEach(function(n){
-   if(n===nm)return;
-   if(n.nodeType===3){
-    var t=n.textContent.trim();
-    if(!t||/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\s]+$/u.test(t)){n.remove();return}
-    if(!nm){nm=document.createElement('span');nm.className='pw-name';span.insertBefore(nm,span.firstChild)}
-    if(!nm.textContent.trim())nm.textContent=t;
-    n.remove();
-   }else if(n.tagName==='B'){
-    if(!nm){nm=document.createElement('span');nm.className='pw-name';span.insertBefore(nm,span.firstChild)}
-    if(!nm.textContent.trim())nm.textContent=n.textContent.trim();
-    n.remove();
-   }else if(n.classList&&n.classList.contains('pw-name')&&n!==nm){
-    if(nm&&!nm.textContent.trim())nm.textContent=n.textContent.trim();
-    n.remove();
-   }
-  });
-  if(nm){
-   if(span.firstChild!==nm)span.insertBefore(nm,span.firstChild);
-   nm.title=nm.textContent.trim();
-   imp(nm,'display','block');imp(nm,'flex','1 1 auto');imp(nm,'min-width','0');
-   imp(nm,'white-space','nowrap');imp(nm,'overflow','hidden');
-   imp(nm,'text-overflow','ellipsis');imp(nm,'word-break','normal');
-   imp(nm,'overflow-wrap','normal');
-  }
-  imp(span,'display','flex');imp(span,'align-items','center');
-  imp(span,'flex','1 1 auto');imp(span,'min-width','0');
-  imp(span,'white-space','nowrap');imp(span,'overflow','hidden');
-  imp(span,'text-overflow','ellipsis');
-  /*You chip: sirf apni row me, ek hi, hamesha*/
-  var isMine=mine!==null&&row.dataset.person===mine;
-  var chips=[...span.querySelectorAll('small')];
-  if(isMine){
-   var chip=chips.find(function(c){return c.classList.contains('pw-you')})||chips[0];
-   if(!chip){chip=document.createElement('small');span.appendChild(chip)}
-   chip.className='pw-you';chip.textContent='You';
-   chips.forEach(function(c){if(c!==chip)c.remove()});
-   if(nm&&chip.previousSibling!==nm)span.insertBefore(chip,nm.nextSibling);
-   imp(chip,'display','inline-block');imp(chip,'flex','0 0 auto');
-   imp(chip,'min-width','36px');imp(chip,'width','auto');imp(chip,'max-width','none');
-   imp(chip,'white-space','nowrap');imp(chip,'overflow','visible');
-   imp(chip,'visibility','visible');imp(chip,'opacity','1');
-   imp(chip,'margin-left','4px');imp(chip,'padding','1px 6px');
-   imp(chip,'text-align','center');imp(chip,'box-sizing','border-box');
-  }else{
-   chips.forEach(function(c){c.remove()});
-  }
- });
- /*4 TEST: game screen par hide, warna sabse neeche corner me chhota*/
- var game=document.querySelector('#pw-stage .lb-scene[aria-label=drawing],#pw-stage .lb-scene[aria-label=guessing],#pw-stage .lb-scene[aria-label=choose],#pw-stage .lb-scene[aria-label=summary],#pw-stage .lb-scene[aria-label=winner]');
- var gameOn=!!game&&getComputedStyle(game).display!=='none';
- document.querySelectorAll('#pw-test-btn,body>button').forEach(function(b){
-  var isTest=b.id==='pw-test-btn'||/^TEST/.test((b.textContent||'').trim())||/Test/.test((b.textContent||'').trim());
-  if(!isTest)return;
-  if(gameOn){imp(b,'display','none');return}
-  imp(b,'display','block');imp(b,'position','fixed');
-  imp(b,b.id==='pw-test-btn'?'left':'right','4px');
-  imp(b,b.id==='pw-test-btn'?'right':'left','auto');
-  imp(b,'top','auto');imp(b,'bottom','4px');
-  imp(b,'min-width','0');imp(b,'min-height','24px');
-  imp(b,'padding','2px 8px');imp(b,'font-size','11px');imp(b,'opacity','.7');
- });
- if(gameOn){var panel=document.getElementById('pw-test-panel');if(panel)panel.hidden=true}
+<script>/*fix20 JS chip inline explicit*/
+(function(){function f20(){try{
+ document.querySelectorAll('#pw-stage #f-players .pw-you,#pw-stage #f-players .player>span small').forEach(function(c){
+  [['display','inline-block'],['position','static'],['transform','none'],['background','#029f9f'],['color','#fff'],
+   ['height','18px'],['line-height','18px'],['font-size','11px'],['font-weight','800'],['padding','0 7px'],
+   ['border-radius','999px'],['opacity','1'],['visibility','visible'],['flex','0 0 auto'],['min-width','36px']
+  ].forEach(function(kv){c.style.setProperty(kv[0],kv[1],'important')})});
 }catch(e){}}
-setInterval(f20b,90);addEventListener('resize',f20b);f20b();})();</script>
+setInterval(f20,120);f20();})();</script>
