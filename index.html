@@ -4498,16 +4498,7 @@ html[data-pw-boot="ready"] #pw-boot-status{display:none!important;pointer-events
  wireTest();setTimeout(wireTest,600);
  /* 3. Brush/tool switch: delegated backup — scene re-render me onclick kho jaye
        ya like-button upar aa jaye, tab bhi tool badle. Size slider bhi. */
- document.addEventListener('click',function(ev){
-  try{
-   var b=ev.target.closest&&ev.target.closest('#pw-stage [data-tool]');
-   if(!b)return;
-   document.querySelectorAll('#pw-stage [data-tool]').forEach(function(x){x.classList.toggle('sel',x===b)});
-   var real=document.querySelector('.tool-btn[data-tool="'+b.dataset.tool+'"]');
-   if(real&&real!==b)real.click();
-   try{tool=b.dataset.tool}catch(e){}
-  }catch(e){}
- });
+ /*1225: tool click backup hata diya — ek authoritative pointerdown handler (1146 block) hi kaafi hai*/
  document.addEventListener('input',function(ev){
   try{
    if(ev.target&&ev.target.id==='f-brush'){
@@ -4704,18 +4695,19 @@ upar apna button hai (real guest lobby + test lobby dono me), gate logic same.*/
  z-index:90!important;pointer-events:auto!important;touch-action:manipulation!important}
 #pw-stage .lb-scene [data-tool].sel,#pw-stage .lb-scene [data-color].sel{
  outline:3px solid #ffd64e!important;outline-offset:-3px!important}
-#pw-ready-stage{position:fixed;left:8px;bottom:8px;z-index:99997;min-height:48px;
+#pw-ready-stage{position:fixed;left:50%;right:auto;transform:translateX(-50%);
+ bottom:10px;z-index:99999!important;min-height:48px;min-width:150px;
  padding:10px 18px;border-radius:999px;border:3px solid #102a43;cursor:pointer;
  background:linear-gradient(160deg,#2f9e44,#37b24d);color:#fff;
  font:800 16px/1.2 system-ui,sans-serif;box-shadow:0 4px 14px rgba(16,42,67,.35);
  pointer-events:auto;touch-action:manipulation}
 #pw-ready-stage[aria-pressed="true"]{background:linear-gradient(160deg,#1971c2,#228be6)}
 #pw-ready-stage.pw-hidden{display:none!important}
-@media (max-width:700px){#pw-ready-stage{bottom:calc(8px + env(safe-area-inset-bottom));font-size:15px;padding:10px 14px}}
+@media (max-width:700px){#pw-ready-stage{left:auto;right:8px;transform:none;
+ bottom:calc(8px + env(safe-area-inset-bottom));font-size:15px;padding:10px 14px}}
 </style>
 <script>/*1146: tool/colour capture + re-assert, Ready stage button*/
 (function(){
- var seq=0;
  function toolAfterColour(t){return t==='eraser'?'brush':t}
  function readyShouldShow(o){
   if(!o||o.phase!=='lobby'||!o.inRoom)return false;
@@ -4754,22 +4746,29 @@ upar apna button hai (real guest lobby + test lobby dono me), gate logic same.*/
   var t;try{t=tool}catch(e){}
   if(toolAfterColour(t)!==t)applyTool(toolAfterColour(t));
  }
- /* Capture phase: scene re-render me onclick kho jaye, koi overlay upar ho ya
-    purana handler sel wapas kare — ye sabse pehle tool/colour pakka karta hai,
-    phir re-assert render/sync ke baad bhi wahi state rakhta hai. */
- document.addEventListener('click',function(ev){
+ /* 1225 root cause: layout loops (f18 100ms, f13-f15b 700ms, render 75ms)
+    tool buttons ko mousedown-mouseup ke beech hila/replace kar dete the, isliye
+    click event button par fire hi nahi hota tha (sirf focus milta tha) aur
+    purane 0/80/350ms re-assert timers agle click ko bhi purane tool par wapas
+    le ja sakte the. Fix: EK authoritative capture handler pointerdown par hi
+    (press hote hi, move/re-render se pehle) tool/colour pakka karta hai;
+    click sirf keyboard/synthetic ke liye wahi kaam dohrata hai (idempotent).
+    Koi re-assert timer nahi, koi seq race nahi — har single press turant aur
+    permanent select. Scene onclick baad me wahi tool set karta hai. */
+ function pwPick(ev){
   try{
+   if(ev.type==='pointerdown'&&ev.button!==undefined&&ev.button!==0)return;
    if(!ev.target||!ev.target.closest)return;
-   var tb=ev.target.closest('#pw-stage [data-tool]');
-   var cb=tb?null:ev.target.closest('#pw-stage [data-color]');
-   if(!tb&&!cb)return;
-   var my=++seq;
-   if(tb){var name=tb.dataset.tool;applyTool(name);
-    [0,80,350].forEach(function(ms){setTimeout(function(){if(my===seq)applyTool(name)},ms)});}
-   if(cb){var c=cb.dataset.color;applyColour(c);
-    [0,80,350].forEach(function(ms){setTimeout(function(){if(my===seq)applyColour(c)},ms)});}
+   var tb=ev.target.closest('#pw-stage [data-tool],.tool-btn[data-tool]');
+   if(tb){if(!tb.disabled)applyTool(tb.dataset.tool);return;}
+   var cb=ev.target.closest('#pw-stage [data-color]');
+   if(cb){if(!cb.disabled)applyColour(cb.dataset.color);return;}
+   var sw=ev.target.closest('#palette .swatch');
+   if(sw)applyColour(sw.title);
   }catch(e){}
- },true);
+ }
+ document.addEventListener('pointerdown',pwPick,true);
+ document.addEventListener('click',pwPick,true);
  /* Ready: stage ke upar apna button, scene re-render se nahi marta */
  function readyBtn(){
   var b=document.getElementById('pw-ready-stage');
@@ -4811,24 +4810,8 @@ upar apna button hai (real guest lobby + test lobby dono me), gate logic same.*/
    if(b.textContent!==label)b.textContent=label;
   }catch(e){}
  }
- /* Halka sync: re-render ke baad sel tool/colour var se wapas pakka */
- function syncSel(){
-  try{
-   var t,c;try{t=tool}catch(e){}try{c=colour}catch(e){}
-   if(t)document.querySelectorAll('#pw-stage [data-tool]').forEach(function(x){
-    var on=x.dataset.tool===t;
-    if(x.classList.contains('sel')!==on)x.classList.toggle('sel',on);
-    if(x.getAttribute('aria-pressed')!==String(on))x.setAttribute('aria-pressed',String(on));
-   });
-   if(c)document.querySelectorAll('#pw-stage [data-color]').forEach(function(x){
-    var on=String(x.dataset.color||'').toLowerCase()===String(c).toLowerCase();
-    if(x.classList.contains('sel')!==on)x.classList.toggle('sel',on);
-   });
-  }catch(e){}
-  syncReady();
- }
- setInterval(syncSel,350);syncSel();
- window.__pw1146={applyTool:applyTool,applyColour:applyColour,
+ setInterval(syncReady,350);syncReady();
+ window.__pw1225=true;window.__pw1146={applyTool:applyTool,applyColour:applyColour,pick:pwPick,
   toolAfterColour:toolAfterColour,readyShouldShow:readyShouldShow,
   toggleReadyList:toggleReadyList,syncReady:syncReady};
 })();
