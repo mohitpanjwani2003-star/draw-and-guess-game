@@ -4627,25 +4627,229 @@ setInterval(f16,200);addEventListener('resize',f16);f16();})();</script>
 #pw-stage [data-act=send]{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;
  background-color:transparent!important;border-radius:50%!important;overflow:hidden!important;box-shadow:none!important}
 </style>
-<style>/*fix17dup labels: sirf truly blank par, artwork/text par duplicate nahi*/
-.f16-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;color:#2b1608!important;font:800 15px/1.15 system-ui,sans-serif;text-shadow:none!important;pointer-events:none;white-space:nowrap}
-#pw-stage #f-timer,#pw-stage .number{color:#2b1608!important;z-index:50!important;overflow:visible!important}
+
+<!--1146 merge on c7b3738: fix18 + 1146 brush/Ready + labels, sab rakha-->
+<style>/*Shizuka fix18: duplicate You You khatm (purana interval <small>You</small> na dekh kar
+dobara jod deta tha), naam ko row ki kam se kam 60% jagah, phone lobby heading/mic
+clip nahi, phone mascot lobby+game hide. Canvas fix17 jaisa hi, Nobita logic nahi.*/
+#pw-stage #f-players .player small:not(.pw-you){display:none!important}
+#pw-stage #f-players .player .pw-name{flex:1 1 60%!important;min-width:0!important}
+#pw-stage #f-players .player .pw-you{flex:0 1 auto!important;padding:1px 6px!important;
+ font-size:.68em!important;margin-left:4px!important;max-width:44px!important;overflow:hidden!important}
+#pw-stage #f-players .player>img{flex:none!important}
+#pw-stage #f-players .player .pts{flex:none!important}
+#pw-stage #f-players .player .pw-voice{flex:none!important;margin-right:2px!important}
+@media (max-width:700px){
+ #pw-stage .mascot,#pw-stage .lb-mascot,#pw-stage img.mascot,
+ #pw-stage img[src*="mascot"],#pw-stage [class*="mascot"]{display:none!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players::before{content:'Players'}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat::before{content:'Chat'}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players::before,
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat::before{
+  position:sticky;top:0;z-index:6;display:block;margin:0 0 4px;padding:3px 6px;
+  font:800 14px/1.2 system-ui,sans-serif;color:#2b1608;background:rgb(255,248,234);
+  border-bottom:2px solid rgba(2,159,159,.45);border-radius:8px 8px 0 0}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players,
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat{padding-top:2px!important}
+ #pw-stage #f-players .player{padding-right:6px!important;box-sizing:border-box!important}
+ #pw-stage #f-players .player>img{width:32px!important;height:32px!important}
+}
 </style>
-<script>/*fix17dup JS 1s tick: injected label tabhi jab element sach me blank ho —
-   koi visible text nahi, koi background artwork nahi, koi img/svg nahi.
-   Artwork/text wala ho to purana .f16-label hata do (duplicate khatm).*/
+<script>/*fix18 JS: ek hi You chip (small tag taaki purana interval dobara na jode),
+phone mascot hide + lobby painted mascot bottom cover*/
+(function(){function imp(el,k,v){el.style.setProperty(k,v,'important')}
+function f18(){try{
+ document.querySelectorAll('#pw-stage #f-players .player').forEach(function(row){
+  var span=row.querySelector(':scope > span:not(.pts):not(.pw-crown):not(.pw-voice):not(.pw-seat)');
+  if(!span)return;
+  span.querySelectorAll('small:not(.pw-you)').forEach(function(x){x.remove()});
+  var chips=span.querySelectorAll('.pw-you');
+  chips.forEach(function(c,i){if(i>0)c.remove()});
+  var chip=span.querySelector('.pw-you');
+  if(chip&&chip.tagName!=='SMALL'){
+   var s=document.createElement('small');s.className='pw-you';s.textContent='You';
+   chip.replaceWith(s);chip=s}
+  if(chip){imp(chip,'display','inline-block');imp(chip,'flex','0 1 auto');
+   imp(chip,'visibility','visible');imp(chip,'opacity','1')}
+  var nm=span.querySelector(':scope > .pw-name');
+  if(nm){imp(nm,'flex','1 1 60%');imp(nm,'min-width','0');
+   imp(nm,'white-space','nowrap');imp(nm,'overflow','hidden');
+   imp(nm,'text-overflow','ellipsis')}
+ });
+ if(innerWidth<=700){
+  document.querySelectorAll('#pw-stage .mascot,#pw-stage .lb-mascot,#pw-stage img[src*="mascot"],#pw-stage [class*="mascot"]')
+   .forEach(function(m){imp(m,'display','none')});
+  var lobby=document.querySelector('#pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide)');
+  if(lobby&&!lobby.querySelector(':scope > .f18-botcover')){
+   var cov=document.createElement('div');cov.className='f18-botcover';
+   cov.style.cssText='position:absolute;left:0;right:0;bottom:0;height:13%;z-index:3;pointer-events:none;'+
+    'background:linear-gradient(180deg,rgba(174,226,255,0),#aee2ff 45%)';
+   lobby.appendChild(cov)}
+ }
+}catch(e){}}
+setInterval(f18,100);addEventListener('resize',f18);f18();})();</script>
+
+
+<style>/*1146 Nobita: brush-back + colour-after-eraser + Ready stage-visible. Shizuka UI same.
+Root cause brush/colour: eraser/fill (beech wale) kaam karte the, brush (tools row ka
+pehla) aur red (colours row ka pehla) nahi — same handler hai, matlab click leftmost
+buttons tak pahunch hi nahi raha tha / re-render sel wapas purana kar deta tha. Upar se
+fix16 CSS ne 1116 ke z40 ko specificity se hara kar z24 kar diya tha. Ab tools/colours
+sabse upar layer par, capture-phase handler + re-assert.
+Root cause Ready: guestReadyBtn stage ke neeche wale purane DOM me tha, stage lobby
+scene use dhak deta tha — isliye ?test=lobby par sirf Start dikha. Ab Ready stage ke
+upar apna button hai (real guest lobby + test lobby dono me), gate logic same.*/
+#pw-stage .lb-scene [data-tool],#pw-stage .lb-scene [data-color],
+#pw-stage .lb-scene [data-act=undo],#pw-stage .lb-scene [data-act=clear]{
+ z-index:90!important;pointer-events:auto!important;touch-action:manipulation!important}
+#pw-stage .lb-scene [data-tool].sel,#pw-stage .lb-scene [data-color].sel{
+ outline:3px solid #ffd64e!important;outline-offset:-3px!important}
+#pw-ready-stage{position:fixed;left:8px;bottom:8px;z-index:99997;min-height:48px;
+ padding:10px 18px;border-radius:999px;border:3px solid #102a43;cursor:pointer;
+ background:linear-gradient(160deg,#2f9e44,#37b24d);color:#fff;
+ font:800 16px/1.2 system-ui,sans-serif;box-shadow:0 4px 14px rgba(16,42,67,.35);
+ pointer-events:auto;touch-action:manipulation}
+#pw-ready-stage[aria-pressed="true"]{background:linear-gradient(160deg,#1971c2,#228be6)}
+#pw-ready-stage.pw-hidden{display:none!important}
+@media (max-width:700px){#pw-ready-stage{bottom:calc(8px + env(safe-area-inset-bottom));font-size:15px;padding:10px 14px}}
+</style>
+<script>/*1146: tool/colour capture + re-assert, Ready stage button*/
 (function(){
-function otherText(el){var t='';el.childNodes.forEach(function(n){if(n.nodeType===3)t+=n.textContent;else if(n.nodeType===1&&!n.classList.contains('f16-label'))t+=n.textContent||''});return t.trim()}
-function hasArt(el){try{var bg=getComputedStyle(el).backgroundImage;if(bg&&bg!=='none')return true}catch(e){}
- return !!el.querySelector('img,svg,canvas')}
-function lab(el,txt){if(!el)return;var s=el.querySelector(':scope>.f16-label');
- if(otherText(el)||hasArt(el)){if(s)s.remove();return}
- if(!s){s=document.createElement('span');s.className='f16-label';el.appendChild(s)}
- if(s.textContent!==txt)s.textContent=txt}
+ var seq=0;
+ function toolAfterColour(t){return t==='eraser'?'brush':t}
+ function readyShouldShow(o){
+  if(!o||o.phase!=='lobby'||!o.inRoom)return false;
+  return !o.isHost||!!o.test;
+ }
+ function toggleReadyList(list,myId){
+  list=list||[];
+  return list.indexOf(myId)>=0?list.filter(function(id){return id!==myId}):list.concat([myId]);
+ }
+ function applyTool(name){
+  if(['brush','fill','eraser'].indexOf(name)<0)return;
+  try{tool=name}catch(e){}
+  document.querySelectorAll('#pw-stage [data-tool]').forEach(function(x){
+   var on=x.dataset.tool===name;
+   x.classList.toggle('sel',on);x.setAttribute('aria-pressed',String(on));
+  });
+  document.querySelectorAll('.tool-btn[data-tool]').forEach(function(x){
+   var on=x.dataset.tool===name;
+   x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));
+  });
+ }
+ function applyColour(c){
+  c=String(c||'').toLowerCase();
+  if(!/^#[0-9a-f]{6}$/.test(c))return;
+  try{colour=c}catch(e){}
+  document.querySelectorAll('#pw-stage [data-color]').forEach(function(x){
+   var on=String(x.dataset.color||'').toLowerCase()===c;
+   x.classList.toggle('sel',on);x.setAttribute('aria-pressed',String(on));
+  });
+  document.querySelectorAll('#palette .swatch').forEach(function(x){
+   var on=String(x.title||'').toLowerCase()===c;
+   x.classList.toggle('sel',on);x.setAttribute('aria-pressed',String(on));
+  });
+  var cc=document.getElementById('currentColour');
+  if(cc)cc.style.background=c;
+  var t;try{t=tool}catch(e){}
+  if(toolAfterColour(t)!==t)applyTool(toolAfterColour(t));
+ }
+ /* Capture phase: scene re-render me onclick kho jaye, koi overlay upar ho ya
+    purana handler sel wapas kare — ye sabse pehle tool/colour pakka karta hai,
+    phir re-assert render/sync ke baad bhi wahi state rakhta hai. */
+ document.addEventListener('click',function(ev){
+  try{
+   if(!ev.target||!ev.target.closest)return;
+   var tb=ev.target.closest('#pw-stage [data-tool]');
+   var cb=tb?null:ev.target.closest('#pw-stage [data-color]');
+   if(!tb&&!cb)return;
+   var my=++seq;
+   if(tb){var name=tb.dataset.tool;applyTool(name);
+    [0,80,350].forEach(function(ms){setTimeout(function(){if(my===seq)applyTool(name)},ms)});}
+   if(cb){var c=cb.dataset.color;applyColour(c);
+    [0,80,350].forEach(function(ms){setTimeout(function(){if(my===seq)applyColour(c)},ms)});}
+  }catch(e){}
+ },true);
+ /* Ready: stage ke upar apna button, scene re-render se nahi marta */
+ function readyBtn(){
+  var b=document.getElementById('pw-ready-stage');
+  if(!b){
+   b=document.createElement('button');
+   b.id='pw-ready-stage';b.type='button';b.className='pw-hidden';
+   b.setAttribute('aria-pressed','false');b.textContent='🙋 Ready?';
+   b.addEventListener('click',function(){
+    try{
+     var on=(state&&state.againReady||[]).indexOf(myId)<0;
+     try{if(typeof sendToHost==='function')sendToHost({type:'again-ready',on:on})}catch(e){}
+     if(state&&state.phase==='lobby')state.againReady=toggleReadyList(state.againReady,myId);
+     syncReady();
+    }catch(e){}
+   });
+   document.body.appendChild(b);
+  }
+  return b;
+ }
+ function syncReady(){
+  try{
+   var b=readyBtn();
+   var show=false,mine=false,label='🙋 Ready?';
+   if(typeof state!=='undefined'&&state){
+    show=readyShouldShow({phase:state.phase,
+     inRoom:typeof inRoom!=='undefined'&&!!inRoom,
+     isHost:typeof isHost!=='undefined'&&!!isHost,
+     test:typeof window!=='undefined'&&!!window.__dgTestMode});
+    if(show){
+     var ready=state.againReady||[];
+     mine=ready.indexOf(myId)>=0;
+     var guests=(state.players||[]).filter(function(p){return p.connected!==false&&!p.host});
+     var rdy=guests.filter(function(p){return ready.indexOf(p.id)>=0}).length;
+     label=(mine?'✅ Ready!':'🙋 Ready?')+(guests.length?' '+rdy+'/'+guests.length:'');
+    }
+   }
+   b.classList.toggle('pw-hidden',!show);
+   b.setAttribute('aria-pressed',String(mine));
+   if(b.textContent!==label)b.textContent=label;
+  }catch(e){}
+ }
+ /* Halka sync: re-render ke baad sel tool/colour var se wapas pakka */
+ function syncSel(){
+  try{
+   var t,c;try{t=tool}catch(e){}try{c=colour}catch(e){}
+   if(t)document.querySelectorAll('#pw-stage [data-tool]').forEach(function(x){
+    var on=x.dataset.tool===t;
+    if(x.classList.contains('sel')!==on)x.classList.toggle('sel',on);
+    if(x.getAttribute('aria-pressed')!==String(on))x.setAttribute('aria-pressed',String(on));
+   });
+   if(c)document.querySelectorAll('#pw-stage [data-color]').forEach(function(x){
+    var on=String(x.dataset.color||'').toLowerCase()===String(c).toLowerCase();
+    if(x.classList.contains('sel')!==on)x.classList.toggle('sel',on);
+   });
+  }catch(e){}
+  syncReady();
+ }
+ setInterval(syncSel,350);syncSel();
+ window.__pw1146={applyTool:applyTool,applyColour:applyColour,
+  toolAfterColour:toolAfterColour,readyShouldShow:readyShouldShow,
+  toggleReadyList:toggleReadyList,syncReady:syncReady};
+})();
+</script>
+
+<style>/*fix16 labels visible: real text, no ::after*/
+.f16-label{position:relative;z-index:60;color:#2b1608!important;font:800 15px/1.15 system-ui,sans-serif;text-shadow:none!important;pointer-events:none;white-space:nowrap}
+#pw-stage button .f16-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#pw-stage .lb-scene[aria-label=home] .f16-home{position:absolute;z-index:60;left:50%;top:8%;transform:translateX(-50%);font:900 clamp(28px,6vw,54px)/1.1 system-ui;color:#2b1608;background:rgba(255,248,234,.95);padding:10px 22px;border-radius:999px}
+#pw-stage #f-timer,#pw-stage .number{color:#2b1608!important;z-index:50!important;overflow:visible!important}
+@media(max-width:700px){#pw-stage [data-act=invite]{z-index:55!important}#pw-stage #f-chat{z-index:12!important}body>button{bottom:64px!important}}
+</style>
+<script>/*fix16 JS 1s tick single: labels textContent*/
+(function(){function lab(el,txt){if(!el)return;var s=el.querySelector(':scope>.f16-label');if(!s){s=document.createElement('span');s.className='f16-label';el.appendChild(s)}if(s.textContent!==txt)s.textContent=txt;el.setAttribute('aria-label',txt)}
 function tick(){try{
  var map={play:'Play',quick:'Quick Play',friend:'Play with Friend',create:'Create Room',join:'Join',invite:'Invite',start:'Start Game',send:'Send',like:'Like',dislike:'Dislike',undo:'Undo',clear:'Clear',back:'Back',mic:'Mic',deafen:'Sound',close:'Close',again:'Play Again',save:'Save'};
- document.querySelectorAll('#pw-stage [data-act]').forEach(function(b){var t=map[b.dataset.act];if(t)lab(b,t)});
- document.querySelectorAll('#pw-stage [data-tool]').forEach(function(b){lab(b,b.dataset.tool)});
+ document.querySelectorAll('#pw-stage [data-act]').forEach(function(b){var t=map[b.dataset.act];if(t&&!(b.textContent||'').trim())lab(b,t)});
+ document.querySelectorAll('#pw-stage [data-tool]').forEach(function(b){if(!(b.textContent||'').trim())lab(b,b.dataset.tool)});
+ var home=document.querySelector('#pw-stage .lb-scene[aria-label=home]');
+ if(home&&!home.querySelector('.f16-home')){var h=document.createElement('div');h.className='f16-home';h.textContent='Draw & Guess';home.appendChild(h)}
+ document.querySelectorAll('#pw-stage .lb-scene[aria-label=lobby] [data-act]').forEach(function(b){var t=map[b.dataset.act];if(t)lab(b,t)});
  var p=document.querySelector('#pw-stage .lb-scene[aria-label=drawing],#pw-stage .lb-scene[aria-label=guessing]');
  if(p){var tm=p.querySelector('#f-timer');if(tm&&typeof state!=='undefined'&&state&&state.timeLeft!=null&&!(tm.textContent||'').trim())tm.textContent=Math.ceil(state.timeLeft);
   var w=[...p.querySelectorAll('.number')].find(function(e){return e.id!=='f-timer'});
