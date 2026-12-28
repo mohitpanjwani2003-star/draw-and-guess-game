@@ -10,7 +10,7 @@ window.dgSceneFile=wide=>{
 };
 {const l=document.createElement('link');l.rel='preload';l.as='image';l.href=dgSceneFile(innerWidth>innerHeight);l.fetchPriority='high';document.head.append(l)}
 </script>
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -4063,130 +4063,184 @@ setInterval(()=>{try{
 #pw-stage .lb-scene.wide [data-tool=brush]::after{content:"✏️ Brush"}#pw-stage .lb-scene.wide [data-tool=fill]::after{content:"🪣 Fill"}#pw-stage .lb-scene.wide [data-tool=eraser]::after{content:"🧽 Eraser"}#pw-stage .lb-scene.wide [data-act=undo]::after{content:"↩ Undo"}#pw-stage .lb-scene.wide [data-act=clear]::after{content:"🗑 Clear"}
 #pw-stage .lb-scene.wide[aria-label=drawing] :is([data-tool=brush],[data-tool=fill],[data-tool=eraser],[data-act=undo],[data-act=clear]){top:88%!important;width:11%!important;height:7%!important}
 #pw-stage .lb-scene.wide[aria-label=drawing] [data-tool=brush]{left:13%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-tool=fill]{left:25%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-tool=eraser]{left:37%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-act=undo]{left:49%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-act=clear]{left:61%!important}
-</style><style id="nobita-fix4">
-/* Canvas interior must be opaque white, not transparent/blue */
-#f-board,#canvasWrap,.canvas-wrap,.board-wrap{background:#fff!important;background-color:#fff!important;opacity:1!important}
-#f-board canvas,#board,canvas#board,.board-wrap canvas{background:#fff!important;background-color:#fff!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important;clip-path:none!important}
-/* All icon buttons: small labeled pills PC+phone, no empty ovals */
-#pw-stage :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool]){
- background-image:none!important;background:#102a43!important;color:#fff!important;border:2px solid #fff!important;outline:1px solid #102a43!important;
- border-radius:10px!important;width:auto!important;min-width:58px!important;max-width:84px!important;height:36px!important;min-height:36px!important;max-height:36px!important;
- padding:2px 8px!important;font-size:12px!important;font-weight:800!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important;
- overflow:hidden!important;white-space:nowrap!important;opacity:1!important;visibility:visible!important;z-index:80!important;box-sizing:border-box!important;transform:none!important}
-#pw-stage :is([data-act=send],[data-act=like]){background:#15803d!important}
-#pw-stage [data-act=dislike]{background:#b91c1c!important}
-#pw-stage :is([data-tool],[data-act=undo],[data-act=clear]){background:#fff!important;color:#102a43!important;border-color:#102a43!important;outline:none!important}
-#pw-stage .lb-scene.phone :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool]){
- min-width:52px!important;max-width:72px!important;height:32px!important;min-height:32px!important;max-height:32px!important;font-size:11px!important;padding:2px 5px!important}
-/* Phone top row: back/mic/deafen side by side, no overlap/huge oval */
-#pw-stage .lb-scene.phone [data-act=back]{left:1%!important;top:1%!important}
-#pw-stage .lb-scene.phone [data-act=mic]{left:calc(1% + 58px)!important;top:1%!important}
-#pw-stage .lb-scene.phone [data-act=deafen]{left:calc(1% + 116px)!important;top:1%!important}
-/* Like/dislike visible below canvas phone, top-right PC */
-#pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) [data-act=like]{left:2%!important;top:58%!important}
-#pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) [data-act=dislike]{left:calc(2% + 62px)!important;top:58%!important}
-#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) [data-act=like]{left:auto!important;right:calc(1% + 66px)!important;top:1%!important}
-#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) [data-act=dislike]{left:auto!important;right:1%!important;top:1%!important}
-/* Avatar round everywhere */
-#pw-stage #f-players .player img,.p-avatar,.chip-avatar,.msg-avatar,.podium-avatar,.avatar-preview,.avatar-photo,img[class*=avatar]{
- width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;aspect-ratio:1/1!important;border-radius:50%!important;object-fit:cover!important;object-position:center!important;flex:0 0 40px!important;overflow:hidden!important}
-#pw-stage .lb-scene.phone #f-players .player img{width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;flex-basis:32px!important}
-/* Brush label/slider no overlap */
-.brush-row{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
-.brush-row span,.brush-label{position:static!important;flex:0 0 auto!important;font-size:12px!important}
-#brushSizes,.brush-sizes{display:flex!important;gap:6px!important;align-items:center!important;position:static!important}
-.brush-dot{width:28px!important;height:28px!important;min-width:28px!important;border-radius:50%!important}
-#pw-stage [aria-label="Brush size"]{margin-top:22px!important}
-#pw-stage input[type=range]{max-width:70%!important}
-/* Chat not clipped at top */
-#f-chat,#chatBox{padding:14px 10px 10px!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;scroll-padding-top:14px!important}
-#f-chat>*:first-child,#chatBox>*:first-child{margin-top:6px!important}
-/* Lobby waiting/start inside screen */
-#pw-stage [data-act=start],#guestReadyBtn,.pw-waiting{max-width:92%!important;box-sizing:border-box!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2!important;padding:8px 12px!important}
-#pw-stage .lb-scene.phone [data-act=start]{left:5%!important;width:90%!important;right:auto!important}
-.wait-turn,.waiting,.lobby-waiting{max-width:92%!important;box-sizing:border-box!important;padding:12px!important;overflow:visible!important;white-space:normal!important}
-</style>
-<script>/*nobita-fix4 white canvas + labels*/
-(function(){
- var labels={back:'← Back',mic:'🎤 Mic',deafen:'🔇 Mute',send:'Send ➤',like:'👍 Like',dislike:'👎 No',undo:'↩ Undo',clear:'🗑 Clear',brush:'✏️ Brush',fill:'🪣 Fill',eraser:'🧽 Erase'};
- function white(){
-  document.querySelectorAll('#f-board canvas,#board').forEach(function(c){
-   try{c.style.setProperty('background','#fff','important');var x=c.getContext('2d');x.save();x.globalCompositeOperation='destination-over';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.restore();}catch(e){}
-  });
- }
- function label(){
-  document.querySelectorAll('#pw-stage [data-act],#pw-stage [data-tool]').forEach(function(el){
-   var k=el.dataset.act||el.dataset.tool;if(!labels[k])return;
-   if(el.textContent.trim()!==labels[k])el.textContent=labels[k];
-   el.setAttribute('aria-label',labels[k]);el.title=labels[k];
-  });
- }
- function tick(){white();label()}
- tick();setInterval(tick,500);
- new MutationObserver(function(){label()}).observe(document.body,{childList:true,subtree:true});
- window.pwFix4White=white;
-})();
-</script>
-
-<style id="nobita-fix5">
-/* Blue was scene art (:before --scene) showing through/around transparent canvas.
-   Force opaque white board layer above scene art, canvas covers it fully. */
+</style><style>/*1347 Doraemon: phone black-screen fallback + canvas exact-fit clip + test panel.
+   UI/background unchanged when artwork loads (live site); fallbacks only fire
+   when scene artwork is missing (preview) or boot stalls. */
+:root{color-scheme:light!important}
+/* --- 1. Black screen: never paint a black canvas, even in phone dark mode --- */
+html,body{background:linear-gradient(160deg,#1b6ca8,#2a9dcc 55%,#7fd4f2)!important}
+#pw-stage{background:linear-gradient(160deg,#1b6ca8,#2a9dcc 55%,#7fd4f2)!important}
+/* Boot failsafe: if boot never finishes, reveal whatever rendered + slim banner */
+html.pw-boot-failsafe #pw-app{opacity:1!important;pointer-events:auto!important}
+html.pw-boot-failsafe #pw-boot-status{display:flex!important;inset:auto 0 0 0!important;
+ flex-direction:row!important;align-items:center;justify-content:center;gap:12px;
+ padding:8px 12px!important;font-size:15px!important;z-index:99995!important}
+/* Artwork missing (preview): labelled solid controls instead of invisible art */
+html.pw-noart .lb-scene{background:linear-gradient(160deg,#1b6ca8,#2a9dcc 55%,#7fd4f2)!important}
+html.pw-noart .lb-scene:before{background:none!important}
+html.pw-noart #pw-stage .lb-control:not([data-color]):not(.set-val):not(.choice):not(.again){
+ background:#fff7e6!important;border:2px solid #102a43!important;border-radius:12px!important;
+ color:#102a43!important}
+html.pw-noart #pw-stage .lb-control:not([data-color]):not(.set-val):not(.choice):not(.again)::after{
+ content:attr(aria-label);position:absolute;inset:0;display:flex;align-items:center;
+ justify-content:center;text-align:center;padding:2px;font-weight:700;
+ font-size:clamp(11px,3.4cqw,20px);line-height:1.05;pointer-events:none}
+html.pw-noart #pw-stage .lb-control{position:absolute}
+html.pw-noart .piece.number,html.pw-noart .piece.person{color:#102a43!important;text-shadow:none!important}
+html.pw-noart #f-players,html.pw-noart #f-chat{background:rgba(255,255,255,.96)!important;
+ color:#102a43!important;border:2px solid #102a43!important;border-radius:12px!important}
+html.pw-noart #f-msg{background:#fff!important;color:#102a43!important;
+ border:2px solid #102a43!important;border-radius:12px!important}
+/* --- 2. Canvas exactly fits the white panel, strokes clipped inside it.
+   Panel keeps its big 1346 footprint band, but height now follows the canvas
+   aspect (1080/674) so drawing is never stretched; margin:auto centres it
+   in the band on PC and phone. --- */
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) #f-board{
+ left:13%!important;right:27%!important;top:9%!important;bottom:21%!important;
+ width:60%!important;height:auto!important;aspect-ratio:1080/674!important;
+ margin:auto!important;max-height:70%!important}
+#pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-board{
+ left:.5%!important;right:.5%!important;top:14%!important;bottom:43%!important;
+ width:99%!important;height:auto!important;aspect-ratio:1080/674!important;
+ margin:auto!important;max-height:43%!important}
 #pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-board{
- background:#ffffff!important;background-image:none!important;opacity:1!important;
- z-index:15!important;overflow:hidden!important;isolation:isolate!important}
-#pw-stage #f-board>.pw-white-layer{position:absolute!important;inset:0!important;background:#fff!important;z-index:0!important;pointer-events:none!important}
-#pw-stage #f-board>canvas,#pw-stage #f-board canvas,#board{
+ background:#fff!important;border:3px solid #102a43!important;border-radius:12px!important;
+ overflow:hidden!important;clip-path:inset(0 round 12px)!important;isolation:isolate!important;
+ box-sizing:border-box!important;padding:0!important}
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-board>canvas#board{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- background:#ffffff!important;background-image:none!important;opacity:1!important;
- z-index:1!important;display:block!important;clip-path:none!important;filter:none!important;mix-blend-mode:normal!important}
-#pw-stage #f-board img{display:none!important}
-/* Labels: kill duplicated ::after/::before (fix3) - single text node only, wider pills */
-#pw-stage :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool])::after,
-#pw-stage :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool])::before{content:none!important;display:none!important}
-#pw-stage :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool]){
- min-width:78px!important;max-width:120px!important;width:auto!important;height:38px!important;
- padding:2px 10px!important;font-size:13px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
-#pw-stage .lb-scene.phone :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool]){
- min-width:66px!important;max-width:96px!important;font-size:12px!important;padding:2px 6px!important}
-#pw-stage .lb-scene.phone [data-act=mic]{left:calc(1% + 72px)!important}
-#pw-stage .lb-scene.phone [data-act=deafen]{left:calc(1% + 144px)!important}
-#pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) [data-act=dislike]{left:calc(2% + 72px)!important}
-/* Lobby Invite/Start: force visible text/color/bg (art bg was empty/invisible) */
-#pw-stage [data-act=invite],#pw-stage [data-act=start]{
- background-image:none!important;opacity:1!important;visibility:visible!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- font-weight:900!important;white-space:nowrap!important;overflow:visible!important;
- border:3px solid #102a43!important;border-radius:14px!important;z-index:80!important;
- text-shadow:none!important;filter:none!important;clip-path:none!important;box-sizing:border-box!important}
-#pw-stage [data-act=invite]{background:#2563eb!important;color:#fff!important;font-size:18px!important;min-width:130px!important;min-height:46px!important}
-#pw-stage [data-act=start]{background:#16a34a!important;color:#fff!important;font-size:22px!important;min-width:220px!important;min-height:52px!important}
-#pw-stage [data-act=start]:disabled,#pw-stage [data-act=start][aria-label="Waiting for host to start"]{background:#64748b!important;color:#fff!important;opacity:1!important;filter:none!important}
-#pw-stage .lb-scene.phone [data-act=start]{min-width:200px!important;font-size:20px!important}
-#pw-stage .lb-scene.phone [data-act=invite]{min-width:120px!important;font-size:16px!important}
+ max-width:100%!important;max-height:100%!important;display:block!important;
+ border-radius:9px!important;clip-path:inset(0 round 9px)!important;touch-action:none!important}
+/* Fallback (non-stage) layout: same exact-fit + clip */
+#canvasWrap{overflow:hidden!important}
+#canvasWrap>#board{width:100%!important;height:100%!important;display:block!important;
+ clip-path:inset(0)!important;touch-action:none!important}
+/* --- 3. Test panel (local preview navigation only) --- */
+#pw-test-btn{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+ z-index:99990;min-width:44px;min-height:44px;padding:8px 12px;border-radius:999px;
+ border:2px solid #102a43;background:rgba(255,247,230,.92);color:#102a43;
+ font:700 14px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;opacity:.85}
+#pw-test-btn:hover,#pw-test-btn:focus-visible{opacity:1}
+#pw-test-panel{position:fixed;left:10px;bottom:calc(62px + env(safe-area-inset-bottom));
+ z-index:99991;width:min(320px,calc(100vw - 20px));max-height:min(70dvh,560px);overflow:auto;
+ background:#fff7e6;color:#102a43;border:2px solid #102a43;border-radius:16px;
+ padding:12px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 28px rgba(16,42,67,.35)}
+#pw-test-panel h2{margin:0 0 4px;font-size:16px}
+#pw-test-panel p{margin:0 0 10px;font-weight:500}
+#pw-test-panel .pw-test-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pw-test-panel button{min-height:44px;padding:8px;border-radius:10px;border:2px solid #102a43;
+ background:#fff;color:#102a43;font:inherit;cursor:pointer;touch-action:manipulation}
+#pw-test-panel button[aria-current="true"]{background:#ffd64e}
+#pw-test-panel .pw-test-row{display:flex;gap:6px;margin-top:8px}
+#pw-test-panel .pw-test-row button{flex:1}
+#pw-test-panel .pw-test-warn{background:#ffe1e1;border:2px solid #b91c1c;border-radius:10px;padding:8px}
 </style>
-<script>/*nobita-fix5*/
+<script>/*1347 black-screen failsafe + artwork probe + test panel (local only)*/
 (function(){
- var labels={back:'← Back',mic:'🎤 Mic',deafen:'🔇 Mute',send:'Send ➤',like:'👍 Like',dislike:'👎 No',undo:'↩ Undo',clear:'🗑 Clear',brush:'✏️ Brush',fill:'🪣 Fill',eraser:'🧽 Erase',invite:'✉ Invite Friends',start:'▶ START GAME'};
- function tick(){
-  document.querySelectorAll('#f-board').forEach(function(b){
-   b.querySelectorAll('img').forEach(function(i){i.remove()});
-   if(!b.querySelector('.pw-white-layer')){var d=document.createElement('div');d.className='pw-white-layer';b.prepend(d)}
-   b.style.setProperty('background','#fff','important');
-  });
-  document.querySelectorAll('#f-board canvas,#board').forEach(function(c){
-   try{c.style.setProperty('background','#fff','important');var x=c.getContext('2d');
-   x.save();x.globalCompositeOperation='destination-over';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.restore();}catch(e){}
-  });
-  document.querySelectorAll('#pw-stage [data-act],#pw-stage [data-tool]').forEach(function(el){
-   var k=el.dataset.act||el.dataset.tool;if(!labels[k])return;
-   var want=(k==='start'&&el.getAttribute('aria-label')==='Waiting for host to start')?'⏳ Waiting for host…':labels[k];
-   if(el.childNodes.length!==1||el.textContent!==want)el.replaceChildren(document.createTextNode(want));
-   el.setAttribute('aria-label',want);el.title=want;
-  });
+ 'use strict';
+ /* Pure helpers (also used by headless tests) */
+ var VIEWS=[['home','Home'],['play','Play menu'],['friend','Play with Friend'],
+  ['join','Join Friend'],['howto','How to Play'],['options','Options / Settings'],
+  ['record','Your Record'],['identity','Name / Identity'],['lobby','Lobby'],
+  ['invite','Invite'],['profile','Player profile'],['choose','Choose word'],
+  ['drawing','Drawing'],['guessing','Guessing + chat'],['summary','Round end'],
+  ['winner','Leaderboard / Podium'],['pause','Pause'],['connecting','Connecting'],
+  ['finding','Finding players'],['oops','Error / Oops'],['empty','Round end (no score)'],
+  ['solo','Lobby (solo)']];
+ function viewIndex(v){for(var i=0;i<VIEWS.length;i++)if(VIEWS[i][0]===v)return i;return -1}
+ function stepView(v,d){var i=viewIndex(v);if(i<0)i=d>0?-1:0;
+  return VIEWS[(i+d+VIEWS.length)%VIEWS.length][0]}
+ function urlFor(view,href){
+  var u=new URL(href);
+  u.searchParams.delete('room');u.searchParams.delete('_pwAttempt');u.searchParams.delete('_u');
+  if(view)u.searchParams.set('test',view);else u.searchParams.delete('test');
+  return u.href;
  }
- tick();setInterval(tick,400);
- new MutationObserver(function(){tick()}).observe(document.body,{childList:true,subtree:true});
- window.pwFix5=tick;
+ window.__pwTestNav={VIEWS:VIEWS,viewIndex:viewIndex,stepView:stepView,urlFor:urlFor};
+
+ /* 1a. Boot failsafe: never leave a blank/black screen if boot stalls. */
+ setTimeout(function(){
+  try{
+   if(document.documentElement.dataset.pwBoot!=='ready'){
+    document.documentElement.classList.add('pw-boot-failsafe');
+    var s=document.getElementById('pw-boot-status');
+    if(s&&!s.querySelector('a,button')){
+     var t=document.createElement('span');t.textContent='Still loading… ';
+     var a=document.createElement('a');a.textContent='Retry';a.href=urlFor(
+      new URLSearchParams(location.search).get('test'),location.href);
+     s.replaceChildren(t,a);
+    }
+   }
+  }catch(e){}
+ },9000);
+
+ /* 1b. Artwork probe: preview deploys may lack assets/ scene art (404), which
+    left invisible buttons on a dark canvas. Only then enable labelled fallback;
+    on the live site art loads and nothing changes. */
+ try{
+  var probe=new Image();
+  probe.onerror=function(){document.documentElement.classList.add('pw-noart')};
+  probe.src=(typeof window.dgSceneFile==='function')
+   ?window.dgSceneFile(window.innerWidth>window.innerHeight)
+   :'assets/fast1271/mobile-compact.webp';
+ }catch(e){}
+
+ /* 3. Test button + panel: navigates via the existing local ?test= preview
+    mode (fake local state, no room join, nothing broadcast). Exit removes it. */
+ function build(){
+  if(document.getElementById('pw-test-btn'))return;
+  var current=(new URLSearchParams(location.search).get('test')||'').toLowerCase();
+  var inTest=viewIndex(current)>=0;
+  var btn=document.createElement('button');
+  btn.id='pw-test-btn';btn.type='button';
+  btn.textContent=inTest?'🧪 Test: '+current:'🧪 Test';
+  btn.setAttribute('aria-label','Open test panel: preview every screen without starting a game');
+  btn.setAttribute('aria-expanded','false');
+  var panel=document.createElement('div');
+  panel.id='pw-test-panel';panel.hidden=true;
+  panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Test panel');
+  var armed=false;
+  function realRoom(){
+   try{return !inTest&&typeof inRoom!=='undefined'&&!!inRoom}catch(e){return false}
+  }
+  function go(view){
+   if(realRoom()&&!armed){armed=true;render();return}
+   location.href=urlFor(view,location.href);
+  }
+  function render(){
+   var html='<h2>🧪 Test panel</h2><p>Preview every screen one by one — local only, '+
+    'no game started, nothing sent to any room.</p>';
+   if(armed)html+='<p class="pw-test-warn">You are in a real room. Opening a test '+
+    'screen leaves this room view. Tap the screen again to continue, or close this panel.</p>';
+   html+='<div class="pw-test-grid">';
+   VIEWS.forEach(function(v){
+    html+='<button type="button" data-view="'+v[0]+'"'+
+     (v[0]===current?' aria-current="true"':'')+'>'+v[1]+'</button>';
+   });
+   html+='</div><div class="pw-test-row">'+
+    '<button type="button" data-step="-1">← Prev</button>'+
+    '<button type="button" data-step="1">Next →</button></div>'+
+    '<div class="pw-test-row">'+
+    (inTest?'<button type="button" data-exit="1">Exit test mode</button>':'')+
+    '<button type="button" data-close="1">Close</button></div>';
+   panel.innerHTML=html;
+   panel.querySelectorAll('[data-view]').forEach(function(b){
+    b.onclick=function(){go(b.dataset.view)}});
+   panel.querySelectorAll('[data-step]').forEach(function(b){
+    b.onclick=function(){go(stepView(current,Number(b.dataset.step)))}});
+   var ex=panel.querySelector('[data-exit]');
+   if(ex)ex.onclick=function(){location.href=urlFor(null,location.href)};
+   panel.querySelector('[data-close]').onclick=function(){toggle(false)};
+  }
+  function toggle(open){
+   panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));
+   if(open){armed=false;render()}
+  }
+  btn.onclick=function(){toggle(panel.hidden)};
+  document.body.append(btn,panel);
+ }
+ if(document.body)build();
+ else document.addEventListener('DOMContentLoaded',build);
 })();
 </script>
 </body>
