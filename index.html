@@ -4944,3 +4944,91 @@ html:not(.pw-noart) #pw-stage .f16-label{display:none!important}
 #pw-test-panel{top:calc(108px + env(safe-area-inset-top))!important;right:8px!important;
  bottom:auto!important}
 </style>
+
+<style>/*Shizuka fix21b: phone lobby pehli row clip asal wajah — #f-players display:grid
+grid-auto-rows:50% hai, ::before heading pehli grid row (panel ki aadhi height) le leta
+tha, pehli player row dusri row me aadhi clip, dusri row panel ke neeche. Lobby me
+panel block, heading chhota static, dono row bina scroll poori. Brush pill Guess
+heading na dhake, PC Waiting pill START artwork ke upar, summary duplicate toast band.
+fix20b ke You-chip/TEST-hide/ellipsis head par wapas (82144 me gayab the). Canvas same.*/
+@media (max-width:700px){
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players,
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat{
+  display:block!important;top:59%!important;height:15.5%!important;
+  padding:4px!important;box-sizing:border-box!important;overflow-y:auto!important;
+  overflow-x:hidden!important;scroll-snap-type:none!important;z-index:12!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players::before,
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat::before{
+  position:static!important;display:block!important;margin:0 0 3px!important;
+  padding:1px 6px!important;font:800 12px/1.3 system-ui,sans-serif!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players .player{
+  display:flex!important;align-items:center!important;min-height:38px!important;
+  height:38px!important;padding:2px 4px!important;margin:0 0 3px!important;
+  transform:none!important;box-sizing:border-box!important;overflow:hidden!important}
+}
+/* PC Waiting pill START artwork ke upar, text na dhake */
+#pw-stage .lb-scene.wide [data-act=start]{overflow:visible!important}
+#pw-stage .lb-scene.wide [data-act=start] .pw-wait-host{
+ position:absolute!important;left:50%!important;top:0!important;bottom:auto!important;
+ transform:translate(-50%,-118%)!important;z-index:14!important;white-space:nowrap!important}
+/* brush pill chhota, Guess heading ke upar na aaye (JS jagah pakki karta hai) */
+#pw-brush-label{font-size:11px!important;padding:0 6px!important;line-height:18px!important;
+ max-width:78px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+</style>
+<script>/*fix21b JS*/
+(function(){function imp(el,k,v){el.style.setProperty(k,v,'important')}
+function f21(){try{
+ /* phone lobby: panel scroll upar pakka jab rows kam hon, row transform saaf */
+ if(innerWidth<=700){
+  var lp=document.querySelector('#pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players');
+  if(lp){imp(lp,'display','block');imp(lp,'scroll-snap-type','none');
+   if(lp.querySelectorAll('.player').length<=4&&lp.scrollTop!==0)lp.scrollTop=0;
+   lp.querySelectorAll('.player').forEach(function(r){imp(r,'transform','none');imp(r,'margin-top','0')})}
+ }
+ /* You chip ek pakka + naam ellipsis (fix20b restore) */
+ document.querySelectorAll('#pw-stage #f-players .player').forEach(function(row){
+  var span=row.querySelector(':scope > span:not(.pts):not(.pw-crown):not(.pw-voice):not(.pw-seat)');
+  if(!span)return;
+  var mine=(typeof myId!=='undefined'&&row.dataset.person===myId);
+  span.querySelectorAll('small:not(.pw-you)').forEach(function(x){x.remove()});
+  var chips=span.querySelectorAll('.pw-you');
+  chips.forEach(function(c,i){if(i>0||!mine)c.remove()});
+  if(mine&&!span.querySelector('.pw-you')){
+   var s=document.createElement('small');s.className='pw-you';s.textContent='You';span.appendChild(s)}
+  var chip=span.querySelector('.pw-you');
+  if(chip){imp(chip,'display','inline-block');imp(chip,'position','static');
+   imp(chip,'transform','none');imp(chip,'background','#029f9f');imp(chip,'color','#fff');
+   imp(chip,'height','18px');imp(chip,'line-height','18px');imp(chip,'font-size','11px');
+   imp(chip,'font-weight','800');imp(chip,'padding','0 7px');imp(chip,'border-radius','999px');
+   imp(chip,'opacity','1');imp(chip,'visibility','visible');imp(chip,'flex','0 0 auto');
+   imp(chip,'min-width','36px')}
+  var nm=span.querySelector(':scope > .pw-name');
+  if(nm){imp(nm,'flex','1 1 auto');imp(nm,'min-width','0');imp(nm,'white-space','nowrap');
+   imp(nm,'overflow','hidden');imp(nm,'text-overflow','ellipsis')}
+ });
+ /* TEST game screen par hide, lobby/home par dikhe */
+ var scene=document.querySelector('#pw-stage .lb-scene');
+ var lab=scene?(scene.getAttribute('aria-label')||''):'';
+ var inGame=/drawing|guessing|choose|summary|winner|complete/i.test(lab);
+ ['pw-test-btn','pw-test-panel'].forEach(function(id){
+  var b=document.getElementById(id);if(!b)return;
+  if(inGame)imp(b,'display','none');else b.style.removeProperty('display')});
+ /* summary duplicate Round/Turn complete toast band */
+ var toast=document.getElementById('toast');
+ if(toast&&/^(Round|Turn) complete$/.test((toast.textContent||'').trim())&&
+    document.querySelector('#pw-stage .lb-scene[aria-label="summary"],#pw-stage .lb-scene[aria-label="round complete"],#pw-stage .lb-scene[aria-label="turn complete"]'))
+  toast.classList.add('hidden');
+ /* brush pill: slider ke left, players/chat heading se upar clamp */
+ var brush=document.getElementById('f-brush'),bl=document.getElementById('pw-brush-label');
+ if(brush&&bl){var sc=brush.closest('.lb-scene');
+  if(sc){var br=brush.getBoundingClientRect(),sr=sc.getBoundingClientRect();
+   var left=br.left-sr.left-bl.offsetWidth-6;
+   if(left<2)left=2;
+   var top=br.top-sr.top+br.height/2-bl.offsetHeight/2;
+   var chat=document.getElementById('f-chat');
+   if(chat){var cr=chat.getBoundingClientRect();
+    if(top+bl.offsetHeight>cr.top-sr.top-2)top=cr.top-sr.top-bl.offsetHeight-2}
+   imp(bl,'left',left+'px');imp(bl,'top',Math.max(2,top)+'px')}}
+}catch(e){}}
+setInterval(f21,90);addEventListener('resize',f21);f21();})();
+</script>
