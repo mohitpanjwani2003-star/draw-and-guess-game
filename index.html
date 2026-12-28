@@ -4428,6 +4428,44 @@ html.pw-noart #f-msg{background:#fff!important;color:#102a43!important;
  else document.addEventListener('DOMContentLoaded',build);
 })();
 </script>
+
+<style>/*1348 fix7 blend+contrast*/
+#pw-stage,.lb-scene,.board-wrap,#f-board{isolation:isolate!important}
+.board-wrap,#f-board,.board-wrap *,#f-board *,.lb-scene,.lb-scene *,canvas{mix-blend-mode:normal!important}
+.board-wrap,#f-board{background:#fff!important;opacity:1!important;filter:none!important}
+#pw-brush-label{position:absolute!important;z-index:999!important;background:#102a43!important;color:#fff!important;padding:2px 8px!important;border-radius:999px!important;font-weight:800!important;font-size:14px!important;line-height:1.3!important;pointer-events:none!important;white-space:nowrap!important;box-shadow:0 2px 6px rgba(0,0,0,.35)!important}
+[data-act=send]{background:#15803d!important;color:#fff!important;opacity:1!important;filter:none!important;font-weight:900!important;border:2px solid #052e16!important;text-shadow:0 1px 2px #000!important}
+[data-act=like]{background:#1d4ed8!important;color:#fff!important;opacity:1!important;filter:none!important;font-weight:900!important;border:2px solid #172554!important;text-shadow:0 1px 2px #000!important}
+[data-act=dislike]{background:#b91c1c!important;color:#fff!important;opacity:1!important;filter:none!important;font-weight:900!important;border:2px solid #450a0a!important;text-shadow:0 1px 2px #000!important}
+#copyInviteBtn,#inviteCodeBtn,#copyRoomLinkBtn{overflow:visible!important;white-space:normal!important;text-overflow:clip!important;max-width:100%!important;box-sizing:border-box!important;height:auto!important;min-height:44px!important;line-height:1.2!important}
+#inviteLinkInput{max-width:100%!important;box-sizing:border-box!important;text-overflow:clip!important;font-size:13px!important;color:#102a43!important;background:#fff!important}
+.invite-row,.invite-box,.settings-grid{overflow:visible!important;max-width:100%!important;box-sizing:border-box!important}
+.set-label,.pw-set-label{display:block!important;visibility:visible!important;opacity:1!important;color:#102a43!important;background:rgba(255,255,255,.94)!important;padding:2px 6px!important;border-radius:6px!important;font-weight:800!important;font-size:14px!important;line-height:1.25!important;position:relative!important;z-index:5!important}
+#hostSettings label{overflow:visible!important;color:#102a43!important}
+#playBtn,.menu-btn{visibility:visible!important;opacity:1!important;color:#fff!important;background:linear-gradient(#22c55e,#15803d)!important;border:3px solid #052e16!important;font-weight:900!important;font-size:28px!important;text-shadow:0 2px 3px rgba(0,0,0,.45)!important;box-shadow:0 4px 0 #052e16!important}
+.menu-buttons .menu-btn:not(#playBtn){background:linear-gradient(#38bdf8,#0369a1)!important;border-color:#082f49!important;font-size:20px!important}
+</style>
+<script>/*1348 fix7 js*/
+(function(){
+ function fix(){
+  document.querySelectorAll('.board-wrap,#f-board,canvas').forEach(e=>{e.style.setProperty('mix-blend-mode','normal','important');e.style.setProperty('isolation','isolate','important')});
+  var brush=document.getElementById('f-brush'),lab=document.getElementById('pw-brush-label');
+  if(brush&&lab){var scene=brush.closest('.lb-scene')||brush.parentElement;if(scene){var br=brush.getBoundingClientRect(),sr=scene.getBoundingClientRect();
+   lab.style.left=Math.max(2,br.right-sr.left-lab.offsetWidth)+'px';
+   lab.style.top=Math.max(2,br.top-sr.top-lab.offsetHeight-6)+'px';}}
+  document.querySelectorAll('#hostSettings label, .settings-grid label').forEach(function(l){
+   var lab0=l.querySelector('.set-label'),sel=l.querySelector('select,input');
+   if(lab0&&sel&&!l.querySelector('.pw-set-label')){var s=document.createElement('span');s.className='pw-set-label';s.textContent=lab0.textContent.trim()+': '+(sel.value||'');sel.insertAdjacentElement('afterend',s);}
+   else if(lab0&&sel){var p=l.querySelector('.pw-set-label');p.textContent=lab0.textContent.trim()+': '+(sel.value||'');}
+  });
+  var play=document.getElementById('playBtn');if(play&&!play.textContent.trim())play.textContent='▶ PLAY';
+  var inv=document.getElementById('inviteLinkInput');if(inv)inv.scrollLeft=0;
+ }
+ fix();setInterval(fix,250);
+ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+ window.pwFix7=fix;
+})();
+</script>
 </body>
 </html>
 
