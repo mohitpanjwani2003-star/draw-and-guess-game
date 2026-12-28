@@ -5060,3 +5060,137 @@ setInterval(f22,30);f22();})();</script>
 var br=document.getElementById('f-brush');var sc=lab.closest('.lb-scene');
 var ok=br&&sc&&sc.getAttribute('aria-label')==='drawing'&&br.getBoundingClientRect().width>10;
 lab.style.display=ok?'':'none';}catch(e){}}setInterval(f23,1000);f23();})();</script>
+
+<style>/*fix24-nobita: Gian fail — original background lobby/game wapas (gradient override hatao),
+Clear/Fill label poora (truncate nahi), overlap fixes. UI/design original, sirf bug fix.*/
+/* Clear/Fill/Undo label poora dikhe, kata/truncate nahi */
+#pw-stage [data-tool=fill],#pw-stage [data-act=clear],#pw-stage [data-act=undo]{overflow:visible!important}
+#pw-stage [data-tool=fill] .f16-label,#pw-stage [data-act=clear] .f16-label,
+#pw-stage [data-act=undo] .f16-label{display:block!important;position:absolute!important;
+ left:50%!important;top:auto!important;bottom:-9px!important;transform:translateX(-50%)!important;
+ font:800 11px/1.25 system-ui,sans-serif!important;color:#2b1608!important;
+ background:rgba(255,248,234,.96)!important;padding:1px 7px!important;border-radius:999px!important;
+ white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;z-index:95!important;
+ pointer-events:none!important;box-shadow:0 1px 4px rgba(0,0,0,.25)!important}
+#pw-ready-stage{bottom:18px!important;z-index:99999!important}
+#pw-round-pill{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99998;
+ background:rgba(255,248,234,.97);color:#2b1608;border:2px solid rgba(2,159,159,.6);
+ border-radius:999px;padding:4px 14px;font:800 15px/1.3 system-ui,sans-serif;
+ box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;display:none}
+@media(max-width:700px){#pw-round-pill{font-size:13px;top:6px;padding:3px 10px}}
+</style>
+<script>/*fix24 JS: Ready explicit-set (host+test, purana toggle double-cancel band),
+Clear/Undo pointerdown authoritative, Round pill, labels, overlap clamp. Ek interval.*/
+(function(){
+var readyLocal=null,readyPressAt=0,clearPressAt=0;
+function setReady(on){
+ readyLocal=!!on;
+ function apply(){try{
+  if(typeof state!=='undefined'&&state&&state.phase==='lobby'&&typeof myId!=='undefined'){
+   var r=state.againReady||[];
+   state.againReady=on?Array.from(new Set(r.concat([myId]))):r.filter(function(id){return id!==myId});
+  }}catch(e){}}
+ apply();
+ try{if(typeof sendToHost==='function')sendToHost({type:'again-ready',on:!!on})}catch(e){}
+ apply();paintReady();
+}
+function paintReady(){
+ try{
+  var b=document.getElementById('pw-ready-stage');if(!b)return;
+  if(typeof state==='undefined'||!state||state.phase!=='lobby'||!(typeof inRoom!=='undefined'&&inRoom)){
+   if(!state||state.phase!=='lobby')readyLocal=null;
+   b.classList.add('pw-hidden');return;
+  }
+  /* host ko bhi Ready dikhe (real lobby + test), guest jaisa hi */
+  if(readyLocal!==null&&typeof myId!=='undefined'){
+   var r=state.againReady||[];
+   state.againReady=readyLocal?Array.from(new Set(r.concat([myId])))
+    :r.filter(function(id){return id!==myId});
+  }
+  var ready=state.againReady||[];
+  var mine=readyLocal!==null?readyLocal:(typeof myId!=='undefined'&&ready.indexOf(myId)>=0);
+  var guests=(state.players||[]).filter(function(p){return p.connected!==false&&!p.host});
+  var rdy=guests.filter(function(p){return ready.indexOf(p.id)>=0}).length;
+  var me=(state.players||[]).find(function(p){return typeof myId!=='undefined'&&p.id===myId});
+  if(mine&&me&&me.host&&guests.length)rdy=Math.min(rdy+1,guests.length);
+  b.classList.remove('pw-hidden');
+  b.setAttribute('aria-pressed',String(mine));
+  var label=(mine?'✅ Ready!':'🙋 Ready?')+(guests.length?' '+rdy+'/'+guests.length:'');
+  if(b.textContent!==label)b.textContent=label;
+ }catch(e){}
+}
+function onReady(ev){
+ var now=Date.now();
+ if(ev.type==='click'&&readyPressAt&&now-readyPressAt<1000){readyPressAt=0;return}
+ if(ev.type==='pointerdown')readyPressAt=now;
+ var cur=readyLocal!==null?readyLocal:
+  ((typeof state!=='undefined'&&state&&state.againReady||[]).indexOf(typeof myId!=='undefined'?myId:'')>=0);
+ setReady(!cur);
+}
+function doClear(){
+ try{
+  if(typeof canDraw==='function'&&canDraw()&&typeof emitAction==='function'){emitAction({kind:'clear'});return}
+ }catch(e){}
+ var c=document.getElementById('clearBtn');if(c)c.click();
+}
+document.addEventListener('pointerdown',function(ev){
+ try{
+  if(!ev.target||!ev.target.closest)return;
+  if(ev.button!==undefined&&ev.button!==0)return;
+  if(ev.target.closest('#pw-ready-stage')){ev.preventDefault();ev.stopPropagation();onReady(ev);return}
+  if(ev.target.closest('#pw-stage [data-act=clear]')){
+   ev.preventDefault();ev.stopPropagation();clearPressAt=Date.now();doClear();return}
+  if(ev.target.closest('#pw-stage [data-act=undo]')){
+   ev.preventDefault();ev.stopPropagation();clearPressAt=Date.now();
+   var u=document.getElementById('undoBtn');if(u)u.click();return}
+ }catch(e){}
+},true);
+document.addEventListener('click',function(ev){
+ try{
+  if(!ev.target||!ev.target.closest)return;
+  if(ev.target.closest('#pw-ready-stage')){ev.preventDefault();ev.stopPropagation();onReady(ev);return}
+  if(ev.target.closest('#pw-stage [data-act=clear],#pw-stage [data-act=undo]')){
+   ev.preventDefault();ev.stopPropagation();
+   if(Date.now()-clearPressAt<1000)return; /* pointerdown kar chuka */
+   if(ev.target.closest('[data-act=clear]'))doClear();
+   else{var u=document.getElementById('undoBtn');if(u)u.click()}
+  }
+ }catch(e){}
+},true);
+function lab(el,txt){
+ if(!el)return;
+ var s=el.querySelector(':scope>.f16-label');
+ if(!s){s=document.createElement('span');s.className='f16-label';el.appendChild(s)}
+ if(s.textContent!==txt)s.textContent=txt;
+ el.setAttribute('aria-label',txt);
+}
+function tick(){
+ try{
+  paintReady();
+  document.querySelectorAll('#pw-stage [data-tool=fill]').forEach(function(b){lab(b,'Fill')});
+  document.querySelectorAll('#pw-stage [data-act=clear]').forEach(function(b){lab(b,'Clear')});
+  document.querySelectorAll('#pw-stage [data-act=undo]').forEach(function(b){lab(b,'Undo')});
+  /* Round header pill game me hamesha */
+  var pill=document.getElementById('pw-round-pill');
+  if(!pill){pill=document.createElement('div');pill.id='pw-round-pill';document.body.appendChild(pill)}
+  var scene=document.querySelector('#pw-stage .lb-scene');
+  var lab2=scene?(scene.getAttribute('aria-label')||''):'';
+  var inGame=/drawing|guessing|choose/i.test(lab2);
+  if(inGame&&typeof state!=='undefined'&&state){
+   var total=(state.settings&&state.settings.rounds)||state.totalRounds||3;
+   var cur=Math.max(1,Math.min(total,state.round||1));
+   var txt='Round '+cur+'/'+total;
+   if(pill.textContent!==txt)pill.textContent=txt;
+   pill.style.display='block';
+   var rt=document.getElementById('roundText');
+   if(rt&&rt.textContent!==('Round '+cur+' of '+total))rt.textContent='Round '+cur+' of '+total;
+  }else pill.style.display='none';
+  /* phone game: pehli player row header ke neeche kati nahi */
+  var fp=document.querySelector('#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-players');
+  if(fp&&fp.scrollTop!==0&&fp.querySelectorAll('.player').length<=5)fp.scrollTop=0;
+ }catch(e){}
+}
+setInterval(tick,120);tick();
+window.__pwFix24=true;
+})();
+</script>
