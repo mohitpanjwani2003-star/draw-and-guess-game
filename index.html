@@ -10,7 +10,7 @@ window.dgSceneFile=wide=>{
 };
 {const l=document.createElement('link');l.rel='preload';l.as='image';l.href=dgSceneFile(innerWidth>innerHeight);l.fetchPriority='high';document.head.append(l)}
 </script>
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -4246,6 +4246,186 @@ setInterval(()=>{try{
  force();setInterval(force,100);
  new MutationObserver(force).observe(document.body,{childList:true,subtree:true});
  window.pwFix6=force;
+})();
+</script>
+<style>/*1347 Doraemon: phone black-screen fallback + canvas exact-fit clip + test panel.
+   UI/background unchanged when artwork loads (live site); fallbacks only fire
+   when scene artwork is missing (preview) or boot stalls. */
+:root{color-scheme:light!important}
+/* --- 1. Black screen: never paint a black canvas, even in phone dark mode --- */
+html,body{background:linear-gradient(160deg,#1b6ca8,#2a9dcc 55%,#7fd4f2)!important}
+#pw-stage{background:linear-gradient(160deg,#1b6ca8,#2a9dcc 55%,#7fd4f2)!important}
+/* Boot failsafe: if boot never finishes, reveal whatever rendered + slim banner */
+html.pw-boot-failsafe #pw-app{opacity:1!important;pointer-events:auto!important}
+html.pw-boot-failsafe #pw-boot-status{display:flex!important;inset:auto 0 0 0!important;
+ flex-direction:row!important;align-items:center;justify-content:center;gap:12px;
+ padding:8px 12px!important;font-size:15px!important;z-index:99995!important}
+/* Artwork missing (preview): labelled solid controls instead of invisible art */
+html.pw-noart .lb-scene{background:linear-gradient(160deg,#1b6ca8,#2a9dcc 55%,#7fd4f2)!important}
+html.pw-noart .lb-scene:before{background:none!important}
+html.pw-noart #pw-stage .lb-control:not([data-color]):not(.set-val):not(.choice):not(.again):not([data-tool]):not([data-act=back]):not([data-act=mic]):not([data-act=deafen]):not([data-act=send]):not([data-act=like]):not([data-act=dislike]):not([data-act=undo]):not([data-act=clear]):not([data-act=invite]):not([data-act=start]){
+ background:#fff7e6!important;border:2px solid #102a43!important;border-radius:12px!important;
+ color:#102a43!important}
+html.pw-noart #pw-stage .lb-control:not([data-color]):not(.set-val):not(.choice):not(.again):not([data-tool]):not([data-act=back]):not([data-act=mic]):not([data-act=deafen]):not([data-act=send]):not([data-act=like]):not([data-act=dislike]):not([data-act=undo]):not([data-act=clear]):not([data-act=invite]):not([data-act=start])::after{
+ content:attr(aria-label);position:absolute;inset:0;display:flex;align-items:center;
+ justify-content:center;text-align:center;padding:2px;font-weight:700;
+ font-size:clamp(11px,3.4cqw,20px);line-height:1.05;pointer-events:none}
+html.pw-noart #pw-stage .lb-control{position:absolute}
+html.pw-noart .piece.number,html.pw-noart .piece.person{color:#102a43!important;text-shadow:none!important}
+html.pw-noart #f-players,html.pw-noart #f-chat{background:rgba(255,255,255,.96)!important;
+ color:#102a43!important;border:2px solid #102a43!important;border-radius:12px!important}
+html.pw-noart #f-msg{background:#fff!important;color:#102a43!important;
+ border:2px solid #102a43!important;border-radius:12px!important}
+/* --- 2. Canvas exactly fits the white panel, strokes clipped inside it.
+   Panel keeps its big 1346 footprint band, but height now follows the canvas
+   aspect (1080/674) so drawing is never stretched; margin:auto centres it
+   in the band on PC and phone. --- */
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) #f-board{
+ left:13%!important;right:27%!important;top:9%!important;bottom:21%!important;
+ width:60%!important;height:auto!important;aspect-ratio:1080/674!important;
+ margin:auto!important;max-height:70%!important}
+#pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-board{
+ left:.5%!important;right:.5%!important;top:14%!important;bottom:43%!important;
+ width:99%!important;height:auto!important;aspect-ratio:1080/674!important;
+ margin:auto!important;max-height:43%!important}
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-board{
+ background:#fff!important;border:3px solid #102a43!important;border-radius:12px!important;
+ overflow:hidden!important;clip-path:inset(0 round 12px)!important;isolation:isolate!important;
+ box-sizing:border-box!important;padding:0!important}
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-board>canvas#board{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;display:block!important;
+ border-radius:9px!important;clip-path:inset(0 round 9px)!important;touch-action:none!important}
+/* Fallback (non-stage) layout: same exact-fit + clip */
+#canvasWrap{overflow:hidden!important}
+#canvasWrap>#board{width:100%!important;height:100%!important;display:block!important;
+ clip-path:inset(0)!important;touch-action:none!important}
+/* --- 3. Test panel (local preview navigation only) --- */
+#pw-test-btn{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+ z-index:99990;min-width:44px;min-height:44px;padding:8px 12px;border-radius:999px;
+ border:2px solid #102a43;background:rgba(255,247,230,.92);color:#102a43;
+ font:700 14px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;opacity:.85}
+#pw-test-btn:hover,#pw-test-btn:focus-visible{opacity:1}
+#pw-test-panel{position:fixed;left:10px;bottom:calc(62px + env(safe-area-inset-bottom));
+ z-index:99991;width:min(320px,calc(100vw - 20px));max-height:min(70dvh,560px);overflow:auto;
+ background:#fff7e6;color:#102a43;border:2px solid #102a43;border-radius:16px;
+ padding:12px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 28px rgba(16,42,67,.35)}
+#pw-test-panel h2{margin:0 0 4px;font-size:16px}
+#pw-test-panel p{margin:0 0 10px;font-weight:500}
+#pw-test-panel .pw-test-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pw-test-panel button{min-height:44px;padding:8px;border-radius:10px;border:2px solid #102a43;
+ background:#fff;color:#102a43;font:inherit;cursor:pointer;touch-action:manipulation}
+#pw-test-panel button[aria-current="true"]{background:#ffd64e}
+#pw-test-panel .pw-test-row{display:flex;gap:6px;margin-top:8px}
+#pw-test-panel .pw-test-row button{flex:1}
+#pw-test-panel .pw-test-warn{background:#ffe1e1;border:2px solid #b91c1c;border-radius:10px;padding:8px}
+</style>
+<script>/*1347 black-screen failsafe + artwork probe + test panel (local only)*/
+(function(){
+ 'use strict';
+ /* Pure helpers (also used by headless tests) */
+ var VIEWS=[['home','Home'],['play','Play menu'],['friend','Play with Friend'],
+  ['join','Join Friend'],['howto','How to Play'],['options','Options / Settings'],
+  ['record','Your Record'],['identity','Name / Identity'],['lobby','Lobby'],
+  ['invite','Invite'],['profile','Player profile'],['choose','Choose word'],
+  ['drawing','Drawing'],['guessing','Guessing + chat'],['summary','Round end'],
+  ['winner','Leaderboard / Podium'],['pause','Pause'],['connecting','Connecting'],
+  ['finding','Finding players'],['oops','Error / Oops'],['empty','Round end (no score)'],
+  ['solo','Lobby (solo)']];
+ function viewIndex(v){for(var i=0;i<VIEWS.length;i++)if(VIEWS[i][0]===v)return i;return -1}
+ function stepView(v,d){var i=viewIndex(v);if(i<0)i=d>0?-1:0;
+  return VIEWS[(i+d+VIEWS.length)%VIEWS.length][0]}
+ function urlFor(view,href){
+  var u=new URL(href);
+  u.searchParams.delete('room');u.searchParams.delete('_pwAttempt');u.searchParams.delete('_u');
+  if(view)u.searchParams.set('test',view);else u.searchParams.delete('test');
+  return u.href;
+ }
+ window.__pwTestNav={VIEWS:VIEWS,viewIndex:viewIndex,stepView:stepView,urlFor:urlFor};
+
+ /* 1a. Boot failsafe: never leave a blank/black screen if boot stalls. */
+ setTimeout(function(){
+  try{
+   if(document.documentElement.dataset.pwBoot!=='ready'){
+    document.documentElement.classList.add('pw-boot-failsafe');
+    var s=document.getElementById('pw-boot-status');
+    if(s&&!s.querySelector('a,button')){
+     var t=document.createElement('span');t.textContent='Still loading… ';
+     var a=document.createElement('a');a.textContent='Retry';a.href=urlFor(
+      new URLSearchParams(location.search).get('test'),location.href);
+     s.replaceChildren(t,a);
+    }
+   }
+  }catch(e){}
+ },9000);
+
+ /* 1b. Artwork probe: preview deploys may lack assets/ scene art (404), which
+    left invisible buttons on a dark canvas. Only then enable labelled fallback;
+    on the live site art loads and nothing changes. */
+ try{
+  var probe=new Image();
+  probe.onerror=function(){document.documentElement.classList.add('pw-noart')};
+  probe.src=(typeof window.dgSceneFile==='function')
+   ?window.dgSceneFile(window.innerWidth>window.innerHeight)
+   :'assets/fast1271/mobile-compact.webp';
+ }catch(e){}
+
+ /* 3. Test button + panel: navigates via the existing local ?test= preview
+    mode (fake local state, no room join, nothing broadcast). Exit removes it. */
+ function build(){
+  if(document.getElementById('pw-test-btn'))return;
+  var current=(new URLSearchParams(location.search).get('test')||'').toLowerCase();
+  var inTest=viewIndex(current)>=0;
+  var btn=document.createElement('button');
+  btn.id='pw-test-btn';btn.type='button';
+  btn.textContent=inTest?'🧪 Test: '+current:'🧪 Test';
+  btn.setAttribute('aria-label','Open test panel: preview every screen without starting a game');
+  btn.setAttribute('aria-expanded','false');
+  var panel=document.createElement('div');
+  panel.id='pw-test-panel';panel.hidden=true;
+  panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Test panel');
+  var armed=false;
+  function realRoom(){
+   try{return !inTest&&typeof inRoom!=='undefined'&&!!inRoom}catch(e){return false}
+  }
+  function go(view){
+   if(realRoom()&&!armed){armed=true;render();return}
+   location.href=urlFor(view,location.href);
+  }
+  function render(){
+   var html='<h2>🧪 Test panel</h2><p>Preview every screen one by one — local only, '+
+    'no game started, nothing sent to any room.</p>';
+   if(armed)html+='<p class="pw-test-warn">You are in a real room. Opening a test '+
+    'screen leaves this room view. Tap the screen again to continue, or close this panel.</p>';
+   html+='<div class="pw-test-grid">';
+   VIEWS.forEach(function(v){
+    html+='<button type="button" data-view="'+v[0]+'"'+
+     (v[0]===current?' aria-current="true"':'')+'>'+v[1]+'</button>';
+   });
+   html+='</div><div class="pw-test-row">'+
+    '<button type="button" data-step="-1">← Prev</button>'+
+    '<button type="button" data-step="1">Next →</button></div>'+
+    '<div class="pw-test-row">'+
+    (inTest?'<button type="button" data-exit="1">Exit test mode</button>':'')+
+    '<button type="button" data-close="1">Close</button></div>';
+   panel.innerHTML=html;
+   panel.querySelectorAll('[data-view]').forEach(function(b){
+    b.onclick=function(){go(b.dataset.view)}});
+   panel.querySelectorAll('[data-step]').forEach(function(b){
+    b.onclick=function(){go(stepView(current,Number(b.dataset.step)))}});
+   var ex=panel.querySelector('[data-exit]');
+   if(ex)ex.onclick=function(){location.href=urlFor(null,location.href)};
+   panel.querySelector('[data-close]').onclick=function(){toggle(false)};
+  }
+  function toggle(open){
+   panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));
+   if(open){armed=false;render()}
+  }
+  btn.onclick=function(){toggle(panel.hidden)};
+  document.body.append(btn,panel);
+ }
+ if(document.body)build();
+ else document.addEventListener('DOMContentLoaded',build);
 })();
 </script>
 </body>
