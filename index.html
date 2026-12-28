@@ -3943,3 +3943,49 @@ setInterval(fix12,250);window.addEventListener('resize',fix12);fix12();})();
 <script>/*fix12 word pill center top*/
 (function(){setInterval(()=>{try{var p=document.querySelector('#pw-stage .lb-scene[aria-label=drawing],#pw-stage .lb-scene[aria-label=guessing]');if(!p)return;var w=[...p.querySelectorAll('.number')].find(e=>e.id!=='f-timer');if(!w)return;var ph=innerWidth<=700;w.style.setProperty('left',(ph?26:35)+'%','important');w.style.setProperty('top',(ph?6:1.5)+'%','important');w.style.setProperty('width',(ph?72:30)+'%','important');w.style.setProperty('height',(ph?7.5:9)+'%','important');w.style.setProperty('font-size',(ph?26:34)+'px','important')}catch(e){}},250)})();
 </script>
+<style>/*Shizuka UI fix13: polish — ghost art hide (opaque glass), naam card andar, mascot cut nahi, Like/Dislike poora size center, timer/word saaf layer. Canvas size fix12 jaisa hi, design same.*/
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-players,
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-chat{background:rgb(255,248,234)!important;opacity:1!important;z-index:12!important;box-shadow:0 4px 18px rgba(60,30,90,.30),inset 0 0 0 2px rgba(2,159,159,.35)!important}
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-msg{background:rgb(255,255,255)!important;opacity:1!important;z-index:14!important}
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-timer,
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) .number{z-index:30!important;position:absolute!important;background:rgba(255,248,234,.97)!important;border-radius:16px!important;box-shadow:0 3px 12px rgba(60,30,90,.28)!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+#pw-stage [data-act=back],#pw-stage [data-act=mic],#pw-stage [data-act=deafen]{border-radius:50%!important;overflow:hidden!important;background-color:rgba(255,248,234,.96)!important;background-size:72% 72%!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:0 3px 10px rgba(60,30,90,.30)!important;z-index:32!important;transform:none!important}
+#pw-stage #f-players .player{flex-wrap:nowrap!important;overflow:hidden!important;align-items:center!important;background:rgba(255,255,255,.92)!important}
+#pw-stage #f-players .player img{flex:none!important;position:relative!important;z-index:1!important}
+#pw-stage #f-players .player>span:not(.pts):not(.pw-crown):not(.pw-voice):not(.pw-seat){flex:1 1 auto!important;min-width:0!important;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:anywhere!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;line-height:1.15!important;max-height:2.3em!important}
+#pw-stage #f-players .player>span b{white-space:normal!important;overflow-wrap:anywhere!important}
+#pw-stage #f-players .pw-crown{position:static!important;transform:none!important;flex:none!important;order:0!important;font-size:15px!important;line-height:1!important}
+#pw-stage #f-players .pw-voice{flex:none!important;margin-left:2px!important;font-size:14px!important;line-height:1!important}
+#pw-stage #f-players .player .pts{flex:none!important;margin-left:4px!important;white-space:nowrap!important}
+#pw-stage .mascot,#pw-stage .lb-mascot,#pw-stage img.mascot{z-index:26!important;pointer-events:none!important;object-fit:contain!important}
+#pw-stage [data-act=like],#pw-stage [data-act=dislike]{transform:none!important;z-index:28!important;background-color:rgba(255,248,234,.96)!important;border-radius:50%!important;box-shadow:0 3px 12px rgba(60,30,90,.32)!important;background-size:78% 78%!important}
+#pw-stage .lb-scene.wide [data-act=like],#pw-stage .lb-scene.wide [data-act=dislike]{width:76px!important;height:64px!important;min-width:76px!important;min-height:64px!important;max-width:76px!important;max-height:64px!important;top:calc(80% + 8px)!important}
+#pw-stage .lb-scene.wide [data-act=like]{left:calc(50% - 86px)!important}
+#pw-stage .lb-scene.wide [data-act=dislike]{left:calc(50% + 10px)!important}
+.f13-topbar{position:absolute;left:0;top:0;width:100%;z-index:5;pointer-events:none;background:linear-gradient(180deg,rgba(135,206,250,.96),rgba(135,206,250,.88) 78%,rgba(135,206,250,0))}
+.f13-botbar{position:absolute;left:0;width:100%;z-index:5;pointer-events:none;background:linear-gradient(0deg,rgba(255,248,234,.97),rgba(255,248,234,.92) 80%,rgba(255,248,234,0))}
+@media (max-width:700px){
+#pw-stage .lb-scene.phone [data-act=like],#pw-stage .lb-scene.phone [data-act=dislike]{width:60px!important;height:56px!important;min-width:60px!important;min-height:56px!important;max-width:60px!important;max-height:56px!important;top:calc(53% + 6px)!important}
+#pw-stage .lb-scene.phone [data-act=like]{left:calc(50% - 68px)!important}
+#pw-stage .lb-scene.phone [data-act=dislike]{left:calc(50% + 8px)!important}
+#pw-stage .lb-scene.phone #f-timer{top:5.5%!important}
+}
+</style>
+<script>/*fix13: header/footer backing bars painted ghost+mascot-cut chhupane ke liye, like/dislike exact px enforce*/
+(function(){function f13(){try{
+ var p=document.querySelector('#pw-stage .lb-scene[aria-label=drawing],#pw-stage .lb-scene[aria-label=guessing]');if(!p)return;
+ var phone=innerWidth<=700,H=innerHeight;
+ var top=p.querySelector('.f13-topbar');if(!top){top=document.createElement('div');top.className='f13-topbar';p.appendChild(top)}
+ top.style.height=(phone?H*.145:H*.115)+'px';
+ var bot=p.querySelector('.f13-botbar');
+ if(phone){if(!bot){bot=document.createElement('div');bot.className='f13-botbar';p.appendChild(bot)}
+  bot.style.top=(H*.815)+'px';bot.style.height=(H*.185)+'px';bot.style.display='block';
+ }else if(bot)bot.style.display='none';
+ p.querySelectorAll('[data-act=like],[data-act=dislike]').forEach(function(el){
+  var w=phone?60:76,h=phone?56:64;
+  el.style.setProperty('width',w+'px','important');el.style.setProperty('height',h+'px','important');
+  el.style.setProperty('transform','none','important');el.style.setProperty('z-index','28','important');
+ });
+}catch(e){}}
+setInterval(f13,250);addEventListener('resize',f13);f13();})();
+</script>
