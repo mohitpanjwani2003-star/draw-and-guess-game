@@ -4879,3 +4879,75 @@ setInterval(tick,1000);tick();})();
   n.style.setProperty('flex','1 1 auto','important');n.style.setProperty('min-width','0','important')});
 }catch(e){}}
 setInterval(f19,120);f19();})();</script>
+
+<style>/*fix20-nobita (task Fix18 on 55f15a, head preserved): duplicate Play/artwork labels off,
+ONE small test button top-right, phone lobby/guess/brush/name overlap fixes. Canvas/gameplay same.*/
+/* artwork already carries the word: injected label only in no-art fallback */
+html:not(.pw-noart) #pw-stage [data-act=play] .f16-label,
+html:not(.pw-noart) #pw-stage [data-act=invite] .f16-label,
+html:not(.pw-noart) #pw-stage [data-act=start] .f16-label,
+html:not(.pw-noart) #pw-stage [data-act=back] .f16-label,
+html:not(.pw-noart) #pw-stage [data-act=mic] .f16-label,
+html:not(.pw-noart) #pw-stage [data-act=deafen] .f16-label,
+html:not(.pw-noart) #pw-stage [data-act=send] .f16-label,
+html:not(.pw-noart) #pw-stage [data-act=like] .f16-label,
+html:not(.pw-noart) #pw-stage [data-act=dislike] .f16-label{display:none!important}
+/* ONE test button: pw panel button, small, top-right, clear of HowTo/Options/guess/start */
+#pw-test-btn{left:auto!important;right:8px!important;top:calc(8px + env(safe-area-inset-top))!important;
+ bottom:auto!important;min-width:0!important;min-height:32px!important;padding:4px 10px!important;
+ font-size:12px!important;opacity:.82!important;z-index:99990!important}
+#pw-test-panel{left:auto!important;right:8px!important;top:calc(48px + env(safe-area-inset-top))!important;
+ bottom:auto!important}
+/* brush pill above players/chat glass, never hidden behind Guess panel */
+#pw-brush-label{z-index:30!important}
+/* waiting pill = the single centred label on the dimmed start artwork */
+#pw-stage [data-act=start] .pw-wait-host{position:absolute!important;left:50%!important;top:50%!important;
+ bottom:auto!important;transform:translate(-50%,-50%)!important;z-index:12!important;
+ background:rgba(255,242,214,.97)!important;white-space:nowrap!important}
+@media (max-width:700px){
+ /* phone lobby: players/chat row, then invite+chat-input row, then start — no overlap */
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players{
+  left:3%!important;top:62.5%!important;width:43%!important;height:12%!important;
+  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;z-index:12!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat{
+  left:48%!important;top:62.5%!important;width:49%!important;height:12%!important;
+  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;z-index:12!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=invite]{
+  left:3%!important;top:75.5%!important;width:36%!important;height:6.5%!important;z-index:14!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-msg{
+  left:41%!important;top:75.5%!important;width:42%!important;height:6.5%!important;min-height:44px!important;
+  font-size:14px!important;box-sizing:border-box!important;padding:0 8px!important;z-index:14!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=send]{
+  left:auto!important;right:3%!important;top:75.5%!important;width:12%!important;height:6.5%!important;
+  min-height:44px!important;z-index:14!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=start]{
+  left:10%!important;top:83.5%!important;width:80%!important;height:9%!important;z-index:13!important}
+ /* lobby player rows compact so 2 rows fit the box, names whole */
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players .player{
+  min-height:36px!important;gap:4px!important;padding:2px 4px!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players .player>img{
+  width:26px!important;height:26px!important}
+ /* game phone: names whole (Phone390/Nobita) — smaller avatar/font, no voice/crown crowding */
+ #pw-stage .lb-scene.phone #f-players .player{min-height:44px!important;gap:4px!important;padding:3px 4px!important}
+ #pw-stage .lb-scene.phone #f-players .player>img{width:26px!important;height:26px!important}
+ #pw-stage .lb-scene.phone #f-players .player>span:not(.pts){font-size:12.5px!important}
+ #pw-stage .lb-scene.phone #f-players .player .pts{font-size:12px!important;margin-left:2px!important}
+ #pw-stage .lb-scene.phone #f-players .pw-voice,
+ #pw-stage .lb-scene.phone #f-players .pw-crown{display:none!important}
+ #pw-stage .lb-scene.phone #f-players .player .pw-you{font-size:10px!important;padding:0 4px!important;margin-left:2px!important}
+ /* guess input clear of everything (test btn moved top), placeholder whole */
+ #pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-msg{
+  font-size:15px!important;padding:0 10px!important;z-index:16!important}
+}
+</style>
+<script>/*fix20-nobita JS: remove second TEST button, short phone placeholders. 1s tick, no observer.*/
+(function(){function f20(){try{
+ document.querySelectorAll('body>button').forEach(function(b){
+  if(b.id!=='pw-test-btn'&&/^TEST/.test((b.textContent||'').trim()))b.remove()});
+ var msg=document.getElementById('f-msg');
+ if(msg&&innerWidth<=700){
+  var lobby=msg.closest('.lb-scene[aria-label="Draw and Guess lobby"]');
+  msg.placeholder=lobby?'Chat…':'Guess…';}
+}catch(e){}}
+setInterval(f20,1000);f20();})();
+</script>
