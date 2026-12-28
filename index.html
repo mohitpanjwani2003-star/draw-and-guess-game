@@ -3886,6 +3886,7 @@ setInterval(()=>{try{
 </style>
 <script>/*1345 start feedback*/document.addEventListener('click',e=>{try{const s=e.target.closest('[data-act=start]');if(s&&(s.disabled||s.classList.contains('pw-waiting'))&&typeof toast==='function')toast('Need 2+ players to start — invite a friend!')}catch(_){}},true)</script>
 
+<script>/*nobita-fix8 consolidated tick registry: ONE 1s interval, NO MutationObserver*/window.__nobitaTicks=window.__nobitaTicks||[];window.__nobitaTick=function(f){window.__nobitaTicks.push(f)};</script>
 <script>/*pw0925 Doraemon: guest Ready + round/turn order display*/
 (function(){
  var css=document.createElement('style');
@@ -3960,7 +3961,7 @@ setInterval(()=>{try{
      }catch(e){}
    }
  });
- setInterval(tick,400);tick();
+ window.__nobitaTick(tick);tick();
 })();
 </script>
 
@@ -4040,7 +4041,7 @@ setInterval(()=>{try{
     if(typeof toast==='function')toast(mine()==='up'?'👍 Already liked — vote is final for this turn':'👎 Already disliked — vote is final for this turn');}
   }catch(e){}
  },true);
- setInterval(tick,300);tick();
+ window.__nobitaTick(tick);tick();
  window.pwRateLocked=mine;
 })();
 </script>
@@ -4106,28 +4107,6 @@ setInterval(()=>{try{
 #pw-stage .lb-scene.phone [data-act=start]{left:5%!important;width:90%!important;right:auto!important}
 .wait-turn,.waiting,.lobby-waiting{max-width:92%!important;box-sizing:border-box!important;padding:12px!important;overflow:visible!important;white-space:normal!important}
 </style>
-<script>/*nobita-fix4 white canvas + labels*/
-(function(){
- var labels={back:'← Back',mic:'🎤 Mic',deafen:'🔇 Mute',send:'Send ➤',like:'👍 Like',dislike:'👎 No',undo:'↩ Undo',clear:'🗑 Clear',brush:'✏️ Brush',fill:'🪣 Fill',eraser:'🧽 Erase'};
- function white(){
-  document.querySelectorAll('#f-board canvas,#board').forEach(function(c){
-   try{c.style.setProperty('background','#fff','important');var x=c.getContext('2d');x.save();x.globalCompositeOperation='destination-over';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.restore();}catch(e){}
-  });
- }
- function label(){
-  document.querySelectorAll('#pw-stage [data-act],#pw-stage [data-tool]').forEach(function(el){
-   var k=el.dataset.act||el.dataset.tool;if(!labels[k])return;
-   if(el.textContent.trim()!==labels[k])el.textContent=labels[k];
-   el.setAttribute('aria-label',labels[k]);el.title=labels[k];
-  });
- }
- function tick(){white();label()}
- tick();setInterval(tick,500);
- new MutationObserver(function(){label()}).observe(document.body,{childList:true,subtree:true});
- window.pwFix4White=white;
-})();
-</script>
-
 <style id="nobita-fix5">
 /* Blue was scene art (:before --scene) showing through/around transparent canvas.
    Force opaque white board layer above scene art, canvas covers it fully. */
@@ -4164,32 +4143,6 @@ setInterval(()=>{try{
 #pw-stage .lb-scene.phone [data-act=start]{min-width:200px!important;font-size:20px!important}
 #pw-stage .lb-scene.phone [data-act=invite]{min-width:120px!important;font-size:16px!important}
 </style>
-<script>/*nobita-fix5*/
-(function(){
- var labels={back:'← Back',mic:'🎤 Mic',deafen:'🔇 Mute',send:'Send ➤',like:'👍 Like',dislike:'👎 No',undo:'↩ Undo',clear:'🗑 Clear',brush:'✏️ Brush',fill:'🪣 Fill',eraser:'🧽 Erase',invite:'✉ Invite Friends',start:'▶ START GAME'};
- function tick(){
-  document.querySelectorAll('#f-board').forEach(function(b){
-   b.querySelectorAll('img').forEach(function(i){i.remove()});
-   if(!b.querySelector('.pw-white-layer')){var d=document.createElement('div');d.className='pw-white-layer';b.prepend(d)}
-   b.style.setProperty('background','#fff','important');
-  });
-  document.querySelectorAll('#f-board canvas,#board').forEach(function(c){
-   try{c.style.setProperty('background','#fff','important');var x=c.getContext('2d');
-   x.save();x.globalCompositeOperation='destination-over';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.restore();}catch(e){}
-  });
-  document.querySelectorAll('#pw-stage [data-act],#pw-stage [data-tool]').forEach(function(el){
-   var k=el.dataset.act||el.dataset.tool;if(!labels[k])return;
-   var want=(k==='start'&&el.getAttribute('aria-label')==='Waiting for host to start')?'⏳ Waiting for host…':labels[k];
-   if(el.childNodes.length!==1||el.textContent!==want)el.replaceChildren(document.createTextNode(want));
-   el.setAttribute('aria-label',want);el.title=want;
-  });
- }
- tick();setInterval(tick,400);
- new MutationObserver(function(){tick()}).observe(document.body,{childList:true,subtree:true});
- window.pwFix5=tick;
-})();
-</script>
-
 <style id="nobita-fix6">
 /* Scene: solid light, no gradient/art behind board */
 #pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]),.lb-scene:is([aria-label=drawing],[aria-label=guessing]){
@@ -4215,39 +4168,6 @@ setInterval(()=>{try{
  color:#102a43!important;background-color:#ffffff!important;text-shadow:none!important;opacity:1!important;visibility:visible!important}
 #pw-stage [data-control^="setting"] *,#pw-stage [class*="setting"] *{color:#102a43!important;text-shadow:none!important;opacity:1!important}
 </style>
-<script>/*nobita-fix6 canvas=board every tick*/
-(function(){
- function force(){
-  document.querySelectorAll('#f-board').forEach(function(b){
-   b.style.setProperty('background','#fff','important');
-   b.style.setProperty('padding','0','important');
-   var br=b.getBoundingClientRect();
-   b.querySelectorAll('canvas').forEach(function(c){
-    [['position','absolute'],['inset','0'],['left','0'],['top','0'],['right','0'],['bottom','0'],
-     ['width','100%'],['height','100%'],['max-width','none'],['max-height','none'],
-     ['min-width','100%'],['min-height','100%'],['margin','0'],['transform','none'],
-     ['aspect-ratio','auto'],['background','#fff'],['display','block']]
-     .forEach(function(kv){c.style.setProperty(kv[0],kv[1],'important')});
-    var cr=c.getBoundingClientRect();
-    if(br.width>10&&(Math.abs(cr.width-br.width)>2||Math.abs(cr.height-br.height)>2)){
-     c.style.setProperty('width',br.width+'px','important');
-     c.style.setProperty('height',br.height+'px','important');
-    }
-   });
-  });
- }
- window.pwFix6Check=function(){
-  var b=document.querySelector('#f-board'),c=b&&b.querySelector('canvas');
-  if(!b||!c)return null;var br=b.getBoundingClientRect(),cr=c.getBoundingClientRect();
-  return {board:[br.width,br.height],canvas:[cr.width,cr.height],
-   diff:[Math.abs(br.width-cr.width),Math.abs(br.height-cr.height)],
-   ok:Math.abs(br.width-cr.width)<=2&&Math.abs(br.height-cr.height)<=2};
- };
- force();setInterval(force,100);
- new MutationObserver(force).observe(document.body,{childList:true,subtree:true});
- window.pwFix6=force;
-})();
-</script>
 <style>/*1347 Doraemon: phone black-screen fallback + canvas exact-fit clip + test panel.
    UI/background unchanged when artwork loads (live site); fallbacks only fire
    when scene artwork is missing (preview) or boot stalls. */
@@ -4445,25 +4365,35 @@ html.pw-noart #f-msg{background:#fff!important;color:#102a43!important;
 #playBtn,.menu-btn{visibility:visible!important;opacity:1!important;color:#fff!important;background:linear-gradient(#22c55e,#15803d)!important;border:3px solid #052e16!important;font-weight:900!important;font-size:28px!important;text-shadow:0 2px 3px rgba(0,0,0,.45)!important;box-shadow:0 4px 0 #052e16!important}
 .menu-buttons .menu-btn:not(#playBtn){background:linear-gradient(#38bdf8,#0369a1)!important;border-color:#082f49!important;font-size:20px!important}
 </style>
-<script>/*1348 fix7 js*/
+<style id="nobita-fix8-labels">
+/* Labels via CSS only (no JS label rewriting, no observer) */
+#pw-stage :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool],[data-act=invite],[data-act=start]){font-size:0!important}
+#pw-stage :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool])::after{font-size:12px!important;font-weight:800;line-height:1;pointer-events:none}
+#pw-stage [data-act=back]::after{content:"\2190  Back"!important}#pw-stage [data-act=mic]::after{content:"\1F3A4  Mic"!important}
+#pw-stage [data-act=deafen]::after{content:"\1F507  Mute"!important}#pw-stage [data-act=send]::after{content:"Send \27A4"!important}
+#pw-stage [data-act=like]::after{content:"\1F44D  Like"!important}#pw-stage [data-act=dislike]::after{content:"\1F44E  No"!important}
+#pw-stage [data-act=undo]::after{content:"\21A9  Undo"!important}#pw-stage [data-act=clear]::after{content:"\1F5D1  Clear"!important}
+#pw-stage [data-tool=brush]::after{content:"\270F\FE0F  Brush"!important}#pw-stage [data-tool=fill]::after{content:"\1FAA3  Fill"!important}
+#pw-stage [data-tool=eraser]::after{content:"\1F9FD  Erase"!important}
+#pw-stage [data-act=invite]::after{content:"\2709  Invite Friends"!important;font-size:18px!important;font-weight:800;pointer-events:none}
+#pw-stage [data-act=start]::after{content:"\25B6  START GAME"!important;font-size:22px!important;font-weight:800;pointer-events:none}
+#pw-stage [data-act=start][aria-label="Waiting for host to start"]::after{content:"\23F3  Waiting for host\2026"!important}
+#f-board,.board-wrap,#canvasWrap{background:#fff!important}
+#f-board canvas,#board{background:#fff!important;width:100%!important;height:100%!important}
+</style>
+<script>/*nobita-fix8 ONE tick 1000ms, no MutationObserver*/
 (function(){
- function fix(){
-  document.querySelectorAll('.board-wrap,#f-board,canvas').forEach(e=>{e.style.setProperty('mix-blend-mode','normal','important');e.style.setProperty('isolation','isolate','important')});
-  var brush=document.getElementById('f-brush'),lab=document.getElementById('pw-brush-label');
-  if(brush&&lab){var scene=brush.closest('.lb-scene')||brush.parentElement;if(scene){var br=brush.getBoundingClientRect(),sr=scene.getBoundingClientRect();
-   lab.style.left=Math.max(2,br.right-sr.left-lab.offsetWidth)+'px';
-   lab.style.top=Math.max(2,br.top-sr.top-lab.offsetHeight-6)+'px';}}
-  document.querySelectorAll('#hostSettings label, .settings-grid label').forEach(function(l){
-   var lab0=l.querySelector('.set-label'),sel=l.querySelector('select,input');
-   if(lab0&&sel&&!l.querySelector('.pw-set-label')){var s=document.createElement('span');s.className='pw-set-label';s.textContent=lab0.textContent.trim()+': '+(sel.value||'');sel.insertAdjacentElement('afterend',s);}
-   else if(lab0&&sel){var p=l.querySelector('.pw-set-label');p.textContent=lab0.textContent.trim()+': '+(sel.value||'');}
-  });
-  var play=document.getElementById('playBtn');if(play&&!play.textContent.trim())play.textContent='▶ PLAY';
-  var inv=document.getElementById('inviteLinkInput');if(inv)inv.scrollLeft=0;
+ function tick(){
+  (window.__nobitaTicks||[]).forEach(function(f){try{f()}catch(e){}});
+  try{var play=document.getElementById('playBtn');if(play&&!play.textContent.trim())play.textContent='\u25B6 PLAY';
+  document.querySelectorAll('#hostSettings label,.settings-grid label').forEach(function(l){
+   var lab0=l.querySelector('.set-label'),sel=l.querySelector('select,input');if(!lab0||!sel)return;
+   var txt=lab0.textContent.trim()+': '+(sel.value||''),p=l.querySelector('.pw-set-label');
+   if(!p){p=document.createElement('span');p.className='pw-set-label';p.textContent=txt;sel.insertAdjacentElement('afterend',p)}
+   else if(p.textContent!==txt)p.textContent=txt;});
+  }catch(e){}
  }
- fix();setInterval(fix,250);
- new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
- window.pwFix7=fix;
+ window.pwFix8=tick;tick();setInterval(tick,1000);
 })();
 </script>
 </body>
