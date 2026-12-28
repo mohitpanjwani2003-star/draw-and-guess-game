@@ -4858,67 +4858,24 @@ function tick(){try{
 setInterval(tick,1000);tick();})();
 </script>
 
-<style>/*Shizuka fix19: phone players column chauda (56%, chat 41%), naam 13px avatar 28px,
-rank counter phone par band, score/mic compact — Shizuka poora, lamba naam Alexander...
-Lobby painted Players/Chat heading opaque panel ke peeche, mic row andar, painted mascot
-cover uncha + START upar layer. Canvas same, Nobita 1146 rakha, main/live nahi.*/
-@media (max-width:700px){
- #pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-players{
-  left:1%!important;width:56%!important;font-size:13px!important}
- #pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) #f-chat{
-  left:58%!important;width:41%!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-players{
-  left:1%!important;top:60.5%!important;width:56%!important;height:14.5%!important;
-  font-size:13px!important;background:rgb(255,248,234)!important;z-index:20!important;
-  border-radius:12px!important;box-shadow:0 3px 10px rgba(60,30,90,.28)!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-chat{
-  left:58%!important;top:60.5%!important;width:41%!important;height:14.5%!important;
-  background:rgb(255,248,234)!important;z-index:20!important;
-  border-radius:12px!important;box-shadow:0 3px 10px rgba(60,30,90,.28)!important}
- #pw-stage #f-players .player{font-size:13px!important;gap:4px!important;
-  padding:2px 5px 2px 4px!important;overflow:hidden!important;box-sizing:border-box!important}
- #pw-stage #f-players .player::before{display:none!important;content:none!important}
- #pw-stage #f-players .player.host{padding-left:4px!important}
- #pw-stage #f-players .player.host::after{font-size:11px!important;left:0!important;top:0!important}
- #pw-stage #f-players .player>img{width:28px!important;height:28px!important;flex:none!important}
- #pw-stage #f-players .player .pw-name{font-size:13px!important;flex:1 1 auto!important;min-width:0!important}
- #pw-stage #f-players .player .pw-you{font-size:10px!important;padding:1px 4px!important;
-  margin-left:3px!important;max-width:34px!important;flex:none!important}
- #pw-stage #f-players .player .pts{font-size:12px!important;padding-left:2px!important;
-  margin-left:0!important;flex:none!important}
- #pw-stage #f-players .player .pw-voice{width:16px!important;height:16px!important;
-  font-size:12px!important;flex:none!important;margin-right:1px!important;overflow:hidden!important}
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=start],
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=invite],
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) #f-msg,
- #pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide) [data-act=send]{
-  z-index:40!important}
-}
+<style>/*Shizuka fix19: You chip shrink band poora dikhe, naam kata nahi, corner/send text label hide (icon button me overflow), send blue tip clip. Design/board same.*/
+#pw-stage [data-act=back],#pw-stage [data-act=mic],#pw-stage [data-act=deafen],#pw-stage [data-act=send]{font-size:0!important;color:transparent!important}
+#pw-stage [data-act=back] *,#pw-stage [data-act=mic] *,#pw-stage [data-act=deafen] *,#pw-stage [data-act=send] *{display:none!important}
+#pw-stage [data-act=send]{clip-path:circle(49% at 50% 50%)!important;background-size:92% 92%!important}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) #f-players{width:17.2%!important}
+#pw-stage #f-players .player{gap:4px!important}
+#pw-stage .lb-scene.wide #f-players .player img{width:32px!important;height:32px!important}
+#pw-stage #f-players .player>span:not(.pts){font-size:14px!important;min-width:0!important}
+#pw-stage #f-players .pw-you,#pw-stage #f-players .player>span small{flex:0 0 auto!important;min-width:36px!important;width:auto!important;
+ white-space:nowrap!important;overflow:visible!important;text-align:center!important;box-sizing:border-box!important}
+#pw-stage #f-players .pw-name{flex:1 1 auto!important;min-width:0!important}
 </style>
-<script>/*fix19 JS: f16/f18 ke baad phone players/chat jagah pakki, mascot cover uncha*/
-(function(){function imp(el,k,v){if(el)el.style.setProperty(k,v,'important')}
-function f19(){try{
- if(innerWidth>700)return;
- var W=innerWidth;
- var p=document.querySelector('#pw-stage .lb-scene[aria-label=drawing],#pw-stage .lb-scene[aria-label=guessing]');
- if(p){
-  var pl=p.querySelector('#f-players'),ch=p.querySelector('#f-chat');
-  if(pl){imp(pl,'left',Math.round(W*.01)+'px');imp(pl,'width',Math.round(W*.56)+'px')}
-  if(ch){imp(ch,'left',Math.round(W*.58)+'px');imp(ch,'width',Math.round(W*.41)+'px')}
- }
- var lobby=document.querySelector('#pw-stage .lb-scene[aria-label="Draw and Guess lobby"]:not(.wide)');
- if(lobby){
-  var lp=lobby.querySelector('#f-players'),lc=lobby.querySelector('#f-chat');
-  if(lp){imp(lp,'left',Math.round(W*.01)+'px');imp(lp,'width',Math.round(W*.56)+'px');
-   imp(lp,'background','rgb(255,248,234)');imp(lp,'z-index','20')}
-  if(lc){imp(lc,'left',Math.round(W*.58)+'px');imp(lc,'width',Math.round(W*.41)+'px');
-   imp(lc,'background','rgb(255,248,234)');imp(lc,'z-index','20')}
-  var cov=lobby.querySelector(':scope > .f18-botcover');
-  if(!cov){cov=document.createElement('div');cov.className='f18-botcover';lobby.appendChild(cov)}
-  cov.style.cssText='position:absolute;left:0;right:0;bottom:0;height:25%;z-index:3;pointer-events:none;'+
-   'background:linear-gradient(180deg,rgba(174,226,255,0),#aee2ff 30%)';
-  ['[data-act=start]','[data-act=invite]','#f-msg','[data-act=send]'].forEach(function(s){
-   imp(lobby.querySelector(s),'z-index','40')});
- }
+<script>/*fix19 JS: chip inline flex shrink override (fix18 0 1 auto chip ko 0 kar deta tha)*/
+(function(){function f19(){try{
+ document.querySelectorAll('#pw-stage #f-players .pw-you,#pw-stage #f-players .player>span small').forEach(function(c){
+  c.style.setProperty('flex','0 0 auto','important');c.style.setProperty('min-width','36px','important');
+  c.style.setProperty('display','inline-block','important');c.style.setProperty('visibility','visible','important');c.style.setProperty('opacity','1','important')});
+ document.querySelectorAll('#pw-stage #f-players .pw-name').forEach(function(n){
+  n.style.setProperty('flex','1 1 auto','important');n.style.setProperty('min-width','0','important')});
 }catch(e){}}
-setInterval(f19,90);addEventListener('resize',f19);f19();})();</script>
+setInterval(f19,120);f19();})();</script>
