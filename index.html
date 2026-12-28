@@ -3806,5 +3806,25 @@ setInterval(()=>{try{
  btns.forEach(b=>{b.classList.toggle('pw-vote-locked',voted);if(voted)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled')});
 }catch(e){}},300)})();
 </script>
+<style>/*Shizuka UI fix8: reference jaisa bada panel PC+phone, kuch cut nahi, text readable, design/background/glass same*/
+/* PC: board 50% -> 54% width, 66% -> 71% height (reference ~800x600) */
+#pw-stage .lb-scene.wide[aria-label=drawing] #f-board,#pw-stage .lb-scene.wide[aria-label=guessing] #f-board{left:23%!important;width:54%!important;top:18.5%!important;height:71%!important}
+#pw-stage .lb-scene.wide #f-chat{font-size:max(14px,1.9cqw)!important}
+#pw-stage .lb-scene.wide #f-players .player>span:not(.pts){font-size:max(14px,1.05em)!important}
+#pw-stage .lb-scene.wide #f-msg{font-size:max(15px,1.9cqw)!important}
+#pw-stage .results .result{font-size:max(15px,1.6cqw)!important}
+#pw-stage .standings{font-size:max(15px,1.6cqw)!important;line-height:1.35!important}
+@media (max-width:600px){
+/* Phone: board full-width, height 42% -> 45% (390x844 par ~380px, reference 390x292 se bada), cut nahi */
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-board,#pw-stage .lb-scene.phone[aria-label=guessing] #f-board{left:0!important;width:100%!important;top:18%!important;height:45%!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-players,#pw-stage .lb-scene.phone[aria-label=guessing] #f-players{top:72%!important;height:16.5%!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-chat,#pw-stage .lb-scene.phone[aria-label=guessing] #f-chat{top:72%!important;height:16.5%!important}
+#pw-stage .lb-scene.phone #f-chat .msg{font-size:13.5px!important}
+#pw-stage .lb-scene.phone #f-players .player>span:not(.pts){font-size:14px!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-msg,#pw-stage .lb-scene.phone[aria-label=guessing] #f-msg{top:89.5%!important;height:7%!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] [data-act=send],#pw-stage .lb-scene.phone[aria-label=guessing] [data-act=send]{top:89.5%!important;height:7%!important;left:87%!important;width:12%!important}
+#pw-stage .lb-scene.phone [data-act=like],#pw-stage .lb-scene.phone [data-act=dislike]{top:64%!important}
+}
+</style>
 </body>
 </html>
