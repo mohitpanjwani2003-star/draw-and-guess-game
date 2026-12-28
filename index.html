@@ -4063,7 +4063,71 @@ setInterval(()=>{try{
 #pw-stage .lb-scene.wide [data-tool=brush]::after{content:"✏️ Brush"}#pw-stage .lb-scene.wide [data-tool=fill]::after{content:"🪣 Fill"}#pw-stage .lb-scene.wide [data-tool=eraser]::after{content:"🧽 Eraser"}#pw-stage .lb-scene.wide [data-act=undo]::after{content:"↩ Undo"}#pw-stage .lb-scene.wide [data-act=clear]::after{content:"🗑 Clear"}
 #pw-stage .lb-scene.wide[aria-label=drawing] :is([data-tool=brush],[data-tool=fill],[data-tool=eraser],[data-act=undo],[data-act=clear]){top:88%!important;width:11%!important;height:7%!important}
 #pw-stage .lb-scene.wide[aria-label=drawing] [data-tool=brush]{left:13%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-tool=fill]{left:25%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-tool=eraser]{left:37%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-act=undo]{left:49%!important}#pw-stage .lb-scene.wide[aria-label=drawing] [data-act=clear]{left:61%!important}
-</style></body>
+</style><style id="nobita-fix4">
+/* Canvas interior must be opaque white, not transparent/blue */
+#f-board,#canvasWrap,.canvas-wrap,.board-wrap{background:#fff!important;background-color:#fff!important;opacity:1!important}
+#f-board canvas,#board,canvas#board,.board-wrap canvas{background:#fff!important;background-color:#fff!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important;clip-path:none!important}
+/* All icon buttons: small labeled pills PC+phone, no empty ovals */
+#pw-stage :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool]){
+ background-image:none!important;background:#102a43!important;color:#fff!important;border:2px solid #fff!important;outline:1px solid #102a43!important;
+ border-radius:10px!important;width:auto!important;min-width:58px!important;max-width:84px!important;height:36px!important;min-height:36px!important;max-height:36px!important;
+ padding:2px 8px!important;font-size:12px!important;font-weight:800!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ overflow:hidden!important;white-space:nowrap!important;opacity:1!important;visibility:visible!important;z-index:80!important;box-sizing:border-box!important;transform:none!important}
+#pw-stage :is([data-act=send],[data-act=like]){background:#15803d!important}
+#pw-stage [data-act=dislike]{background:#b91c1c!important}
+#pw-stage :is([data-tool],[data-act=undo],[data-act=clear]){background:#fff!important;color:#102a43!important;border-color:#102a43!important;outline:none!important}
+#pw-stage .lb-scene.phone :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool]){
+ min-width:52px!important;max-width:72px!important;height:32px!important;min-height:32px!important;max-height:32px!important;font-size:11px!important;padding:2px 5px!important}
+/* Phone top row: back/mic/deafen side by side, no overlap/huge oval */
+#pw-stage .lb-scene.phone [data-act=back]{left:1%!important;top:1%!important}
+#pw-stage .lb-scene.phone [data-act=mic]{left:calc(1% + 58px)!important;top:1%!important}
+#pw-stage .lb-scene.phone [data-act=deafen]{left:calc(1% + 116px)!important;top:1%!important}
+/* Like/dislike visible below canvas phone, top-right PC */
+#pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) [data-act=like]{left:2%!important;top:58%!important}
+#pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) [data-act=dislike]{left:calc(2% + 62px)!important;top:58%!important}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) [data-act=like]{left:auto!important;right:calc(1% + 66px)!important;top:1%!important}
+#pw-stage .lb-scene.wide:is([aria-label=drawing],[aria-label=guessing]) [data-act=dislike]{left:auto!important;right:1%!important;top:1%!important}
+/* Avatar round everywhere */
+#pw-stage #f-players .player img,.p-avatar,.chip-avatar,.msg-avatar,.podium-avatar,.avatar-preview,.avatar-photo,img[class*=avatar]{
+ width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;aspect-ratio:1/1!important;border-radius:50%!important;object-fit:cover!important;object-position:center!important;flex:0 0 40px!important;overflow:hidden!important}
+#pw-stage .lb-scene.phone #f-players .player img{width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;flex-basis:32px!important}
+/* Brush label/slider no overlap */
+.brush-row{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+.brush-row span,.brush-label{position:static!important;flex:0 0 auto!important;font-size:12px!important}
+#brushSizes,.brush-sizes{display:flex!important;gap:6px!important;align-items:center!important;position:static!important}
+.brush-dot{width:28px!important;height:28px!important;min-width:28px!important;border-radius:50%!important}
+#pw-stage [aria-label="Brush size"]{margin-top:22px!important}
+#pw-stage input[type=range]{max-width:70%!important}
+/* Chat not clipped at top */
+#f-chat,#chatBox{padding:14px 10px 10px!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;scroll-padding-top:14px!important}
+#f-chat>*:first-child,#chatBox>*:first-child{margin-top:6px!important}
+/* Lobby waiting/start inside screen */
+#pw-stage [data-act=start],#guestReadyBtn,.pw-waiting{max-width:92%!important;box-sizing:border-box!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2!important;padding:8px 12px!important}
+#pw-stage .lb-scene.phone [data-act=start]{left:5%!important;width:90%!important;right:auto!important}
+.wait-turn,.waiting,.lobby-waiting{max-width:92%!important;box-sizing:border-box!important;padding:12px!important;overflow:visible!important;white-space:normal!important}
+</style>
+<script>/*nobita-fix4 white canvas + labels*/
+(function(){
+ var labels={back:'← Back',mic:'🎤 Mic',deafen:'🔇 Mute',send:'Send ➤',like:'👍 Like',dislike:'👎 No',undo:'↩ Undo',clear:'🗑 Clear',brush:'✏️ Brush',fill:'🪣 Fill',eraser:'🧽 Erase'};
+ function white(){
+  document.querySelectorAll('#f-board canvas,#board').forEach(function(c){
+   try{c.style.setProperty('background','#fff','important');var x=c.getContext('2d');x.save();x.globalCompositeOperation='destination-over';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.restore();}catch(e){}
+  });
+ }
+ function label(){
+  document.querySelectorAll('#pw-stage [data-act],#pw-stage [data-tool]').forEach(function(el){
+   var k=el.dataset.act||el.dataset.tool;if(!labels[k])return;
+   if(el.textContent.trim()!==labels[k])el.textContent=labels[k];
+   el.setAttribute('aria-label',labels[k]);el.title=labels[k];
+  });
+ }
+ function tick(){white();label()}
+ tick();setInterval(tick,500);
+ new MutationObserver(function(){label()}).observe(document.body,{childList:true,subtree:true});
+ window.pwFix4White=white;
+})();
+</script>
+</body>
 </html>
 
 </html>
