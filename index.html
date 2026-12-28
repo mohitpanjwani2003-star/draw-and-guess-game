@@ -4127,6 +4127,68 @@ setInterval(()=>{try{
  window.pwFix4White=white;
 })();
 </script>
+
+<style id="nobita-fix5">
+/* Blue was scene art (:before --scene) showing through/around transparent canvas.
+   Force opaque white board layer above scene art, canvas covers it fully. */
+#pw-stage .lb-scene:is([aria-label=drawing],[aria-label=guessing]) #f-board{
+ background:#ffffff!important;background-image:none!important;opacity:1!important;
+ z-index:15!important;overflow:hidden!important;isolation:isolate!important}
+#pw-stage #f-board>.pw-white-layer{position:absolute!important;inset:0!important;background:#fff!important;z-index:0!important;pointer-events:none!important}
+#pw-stage #f-board>canvas,#pw-stage #f-board canvas,#board{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ background:#ffffff!important;background-image:none!important;opacity:1!important;
+ z-index:1!important;display:block!important;clip-path:none!important;filter:none!important;mix-blend-mode:normal!important}
+#pw-stage #f-board img{display:none!important}
+/* Labels: kill duplicated ::after/::before (fix3) - single text node only, wider pills */
+#pw-stage :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool])::after,
+#pw-stage :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool])::before{content:none!important;display:none!important}
+#pw-stage :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=send],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool]){
+ min-width:78px!important;max-width:120px!important;width:auto!important;height:38px!important;
+ padding:2px 10px!important;font-size:13px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+#pw-stage .lb-scene.phone :is([data-act=back],[data-act=mic],[data-act=deafen],[data-act=like],[data-act=dislike],[data-act=undo],[data-act=clear],[data-tool]){
+ min-width:66px!important;max-width:96px!important;font-size:12px!important;padding:2px 6px!important}
+#pw-stage .lb-scene.phone [data-act=mic]{left:calc(1% + 72px)!important}
+#pw-stage .lb-scene.phone [data-act=deafen]{left:calc(1% + 144px)!important}
+#pw-stage .lb-scene.phone:is([aria-label=drawing],[aria-label=guessing]) [data-act=dislike]{left:calc(2% + 72px)!important}
+/* Lobby Invite/Start: force visible text/color/bg (art bg was empty/invisible) */
+#pw-stage [data-act=invite],#pw-stage [data-act=start]{
+ background-image:none!important;opacity:1!important;visibility:visible!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ font-weight:900!important;white-space:nowrap!important;overflow:visible!important;
+ border:3px solid #102a43!important;border-radius:14px!important;z-index:80!important;
+ text-shadow:none!important;filter:none!important;clip-path:none!important;box-sizing:border-box!important}
+#pw-stage [data-act=invite]{background:#2563eb!important;color:#fff!important;font-size:18px!important;min-width:130px!important;min-height:46px!important}
+#pw-stage [data-act=start]{background:#16a34a!important;color:#fff!important;font-size:22px!important;min-width:220px!important;min-height:52px!important}
+#pw-stage [data-act=start]:disabled,#pw-stage [data-act=start][aria-label="Waiting for host to start"]{background:#64748b!important;color:#fff!important;opacity:1!important;filter:none!important}
+#pw-stage .lb-scene.phone [data-act=start]{min-width:200px!important;font-size:20px!important}
+#pw-stage .lb-scene.phone [data-act=invite]{min-width:120px!important;font-size:16px!important}
+</style>
+<script>/*nobita-fix5*/
+(function(){
+ var labels={back:'← Back',mic:'🎤 Mic',deafen:'🔇 Mute',send:'Send ➤',like:'👍 Like',dislike:'👎 No',undo:'↩ Undo',clear:'🗑 Clear',brush:'✏️ Brush',fill:'🪣 Fill',eraser:'🧽 Erase',invite:'✉ Invite Friends',start:'▶ START GAME'};
+ function tick(){
+  document.querySelectorAll('#f-board').forEach(function(b){
+   b.querySelectorAll('img').forEach(function(i){i.remove()});
+   if(!b.querySelector('.pw-white-layer')){var d=document.createElement('div');d.className='pw-white-layer';b.prepend(d)}
+   b.style.setProperty('background','#fff','important');
+  });
+  document.querySelectorAll('#f-board canvas,#board').forEach(function(c){
+   try{c.style.setProperty('background','#fff','important');var x=c.getContext('2d');
+   x.save();x.globalCompositeOperation='destination-over';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.restore();}catch(e){}
+  });
+  document.querySelectorAll('#pw-stage [data-act],#pw-stage [data-tool]').forEach(function(el){
+   var k=el.dataset.act||el.dataset.tool;if(!labels[k])return;
+   var want=(k==='start'&&el.getAttribute('aria-label')==='Waiting for host to start')?'⏳ Waiting for host…':labels[k];
+   if(el.childNodes.length!==1||el.textContent!==want)el.replaceChildren(document.createTextNode(want));
+   el.setAttribute('aria-label',want);el.title=want;
+  });
+ }
+ tick();setInterval(tick,400);
+ new MutationObserver(function(){tick()}).observe(document.body,{childList:true,subtree:true});
+ window.pwFix5=tick;
+})();
+</script>
 </body>
 </html>
 
