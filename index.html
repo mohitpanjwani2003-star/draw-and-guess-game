@@ -4769,21 +4769,46 @@ upar apna button hai (real guest lobby + test lobby dono me), gate logic same.*/
  }
  document.addEventListener('pointerdown',pwPick,true);
  document.addEventListener('click',pwPick,true);
- /* Ready: stage ke upar apna button, scene re-render se nahi marta */
+ /* Ready: stage ke upar apna button, scene re-render se nahi marta.
+    1234: explicit SET (toggle nahi — host sendToHost pehle hi set kar deta
+    tha, toggle use ulta kar deta tha, test-lobby click net zero tha),
+    pointerdown authoritative + click dedupe, local flag re-assert. */
+ var pwReadyLocal=null,pwReadyPressAt=0;
+ function pwSetReady(on){
+  pwReadyLocal={on:!!on,at:Date.now()};
+  function apply(){
+   if(typeof state!=='undefined'&&state&&state.phase==='lobby'){
+    var ready=state.againReady||[];
+    state.againReady=on?Array.from(new Set(ready.concat([myId])))
+     :ready.filter(function(id){return id!==myId});
+   }
+  }
+  apply();
+  try{if(typeof sendToHost==='function')sendToHost({type:'again-ready',on:!!on})}catch(e){}
+  apply(); /* host branch ne set kiya ho tab bhi wahi explicit on — idempotent */
+  syncReady();
+ }
+ function pwToggleReady(ev){
+  try{
+   if(ev&&ev.type==='pointerdown'&&ev.button!==undefined&&ev.button!==0)return;
+   var now=Date.now();
+   if(ev&&ev.type==='click'&&pwReadyPressAt&&now-pwReadyPressAt<1000){
+    pwReadyPressAt=0;return; /* pointerdown wala press hi toggle kar chuka */
+   }
+   if(ev&&ev.type==='pointerdown')pwReadyPressAt=now;
+   var cur=pwReadyLocal?pwReadyLocal.on
+    :((typeof state!=='undefined'&&state&&state.againReady||[]).indexOf(myId)>=0);
+   pwSetReady(!cur);
+  }catch(e){}
+ }
  function readyBtn(){
   var b=document.getElementById('pw-ready-stage');
   if(!b){
    b=document.createElement('button');
    b.id='pw-ready-stage';b.type='button';b.className='pw-hidden';
    b.setAttribute('aria-pressed','false');b.textContent='🙋 Ready?';
-   b.addEventListener('click',function(){
-    try{
-     var on=(state&&state.againReady||[]).indexOf(myId)<0;
-     try{if(typeof sendToHost==='function')sendToHost({type:'again-ready',on:on})}catch(e){}
-     if(state&&state.phase==='lobby')state.againReady=toggleReadyList(state.againReady,myId);
-     syncReady();
-    }catch(e){}
-   });
+   b.addEventListener('pointerdown',pwToggleReady);
+   b.addEventListener('click',pwToggleReady);
    document.body.appendChild(b);
   }
   return b;
@@ -4793,6 +4818,15 @@ upar apna button hai (real guest lobby + test lobby dono me), gate logic same.*/
    var b=readyBtn();
    var show=false,mine=false,label='🙋 Ready?';
    if(typeof state!=='undefined'&&state){
+    /* 1234: lobby se bahar local flag clear; lobby me re-assert taaki host
+       broadcast/re-render optimistic toggle wipe na kare */
+    if(state.phase!=='lobby'||!(typeof inRoom!=='undefined'&&inRoom))pwReadyLocal=null;
+    else if(pwReadyLocal){
+     var cur=state.againReady||[];
+     state.againReady=pwReadyLocal.on
+      ?Array.from(new Set(cur.concat([myId])))
+      :cur.filter(function(id){return id!==myId});
+    }
     show=readyShouldShow({phase:state.phase,
      inRoom:typeof inRoom!=='undefined'&&!!inRoom,
      isHost:typeof isHost!=='undefined'&&!!isHost,
@@ -4802,6 +4836,9 @@ upar apna button hai (real guest lobby + test lobby dono me), gate logic same.*/
      mine=ready.indexOf(myId)>=0;
      var guests=(state.players||[]).filter(function(p){return p.connected!==false&&!p.host});
      var rdy=guests.filter(function(p){return ready.indexOf(p.id)>=0}).length;
+     /* test lobby: me host hai, guests me nahi — ready ho to count me aaye */
+     var me=(state.players||[]).find(function(p){return p.id===myId});
+     if(mine&&me&&me.host)rdy=Math.min(rdy+1,guests.length);
      label=(mine?'✅ Ready!':'🙋 Ready?')+(guests.length?' '+rdy+'/'+guests.length:'');
     }
    }
@@ -4811,7 +4848,8 @@ upar apna button hai (real guest lobby + test lobby dono me), gate logic same.*/
   }catch(e){}
  }
  setInterval(syncReady,350);syncReady();
- window.__pw1225=true;window.__pw1146={applyTool:applyTool,applyColour:applyColour,pick:pwPick,
+ window.__pw1225=true;window.__pw1234=true;window.__pw1146={applyTool:applyTool,applyColour:applyColour,pick:pwPick,
+  setReady:pwSetReady,toggleReady:pwToggleReady,readyLocal:function(){return pwReadyLocal},
   toolAfterColour:toolAfterColour,readyShouldShow:readyShouldShow,
   toggleReadyList:toggleReadyList,syncReady:syncReady};
 })();
