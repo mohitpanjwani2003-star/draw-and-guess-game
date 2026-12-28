@@ -3753,25 +3753,141 @@ setInterval(()=>{try{
 #pw-stage #f-players .player>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){max-height:none!important;overflow:visible!important}
 #pw-stage #f-players .player{overflow:visible!important}
 </style>
-<style>/*Shizuka fix6 UI: phone layout, naam truncate saaf, leaderboard, design same*/
+<style>/*Shizuka UI fix6: phone layout/canvas, naam truncate, round leaderboard, design/background/glass same*/
+#pw-stage #f-players .player{overflow:hidden!important}
+#pw-stage #f-players .player>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;max-height:1.25em!important;line-height:1.2!important}
+#pw-stage #f-players .player>span b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:inline-block!important;max-width:100%!important;vertical-align:bottom!important}
+#pw-stage .results .result span,#pw-stage .standings>div,#pw-stage .person.medal{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#pw-stage .results .result b{white-space:nowrap!important}
 @media (max-width:600px){
-#pw-stage #f-players,#pw-stage #f-chat{min-height:120px!important}
-#pw-stage #f-players .player{min-height:44px!important;padding:4px 6px!important;box-sizing:border-box!important}
-#pw-stage #f-players .player>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:62%!important}
-#pw-stage [data-act=send],#pw-stage #f-send{right:6px!important;max-width:44px!important;box-sizing:border-box!important}
-#pw-stage .toast,#toast{top:64px!important;max-width:92vw!important;box-sizing:border-box!important}
-#pw-stage .lb-scene[aria-label=drawing] canvas,#pw-stage .lb-scene[aria-label=guessing] canvas{clip-path:none!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-board,#pw-stage .lb-scene.phone[aria-label=guessing] #f-board{left:0!important;width:100%!important;top:21%!important;height:42%!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-players,#pw-stage .lb-scene.phone[aria-label=guessing] #f-players{left:1%!important;width:48%!important;top:71%!important;height:18%!important;background:rgba(255,248,234,.94)!important;border-radius:14px!important;box-sizing:border-box!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-chat,#pw-stage .lb-scene.phone[aria-label=guessing] #f-chat{left:51%!important;width:48%!important;top:71%!important;height:18%!important;background:rgba(255,248,234,.94)!important;border-radius:14px!important;box-sizing:border-box!important;padding:4px!important}
+#pw-stage .lb-scene.phone #f-chat .msg{font-size:12.5px!important;line-height:1.25!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-msg,#pw-stage .lb-scene.phone[aria-label=guessing] #f-msg{left:51%!important;width:35%!important;top:90%!important;height:6.5%!important;font-size:16px!important;box-sizing:border-box!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] [data-act=send],#pw-stage .lb-scene.phone[aria-label=guessing] [data-act=send]{left:87.5%!important;width:11%!important;top:90%!important;height:6.5%!important}
+#pw-stage .lb-scene.phone [data-act=like],#pw-stage .lb-scene.phone [data-act=dislike]{top:63.5%!important;height:7%!important;width:15%!important}
+#pw-stage .lb-scene.phone [data-act=like]{left:30%!important}
+#pw-stage .lb-scene.phone [data-act=dislike]{left:55%!important}
+#pw-stage .results .result{font-size:14px!important}
+#pw-stage .standings{font-size:14px!important;line-height:1.35!important}
 }
-#pw-stage [data-act=like],#pw-stage [data-act=dislike]{filter:none!important;transform:none!important;box-shadow:none!important}
-#pw-stage .lb-scene[aria-label=summary] .player,#pw-stage .lb-scene[aria-label=winner] .player{min-height:48px!important}
 </style>
-<style>/*Shizuka fix6b naam heading na dhake*/#pw-stage #f-players .player>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:62%!important}#pw-stage #f-players{padding-top:28px!important;box-sizing:border-box!important}</style><style>/*Shizuka fix7 like/dislike chhota, dabane par bada nahi, design same*/
-#pw-stage [data-act=like],#pw-stage [data-act=dislike]{transform:scale(.72)!important;filter:none!important;box-shadow:none!important;outline:none!important;background-color:transparent!important}
-#pw-stage [data-act=like][aria-pressed=true],#pw-stage [data-act=dislike][aria-pressed=true]{transform:scale(.72)!important;filter:none!important;outline:2px solid rgba(0,0,0,.35)!important;background-color:transparent!important}
+<script>/*Shizuka UI fix6: naam title + round leaderboard total score, UI same*/
+(function(){setInterval(()=>{try{
+ document.querySelectorAll('#f-players .player>span:not(.pts)').forEach(el=>{const t=(el.textContent||'').trim();if(t&&el.title!==t)el.title=t});
+ const box=document.querySelector('#pw-stage .results');
+ if(box&&typeof state!=='undefined'&&state&&Array.isArray(state.players)){
+  box.querySelectorAll('.result').forEach(row=>{
+   if(row.dataset.totalShown)return;
+   const nm=(row.querySelector('span')?.textContent||'').trim();
+   const p=state.players.find(q=>q.name===nm)||state.players.find(q=>nm.startsWith(q.name));
+   const b=row.querySelector('b');
+   if(p&&b){b.textContent=b.textContent.trim()+' · Total '+Number(p.score||0);row.dataset.totalShown='1'}
+  });
+ }
+}catch(e){}},600)})();
+</script>
+<style>/*Shizuka UI fix7: Like/Dislike chhota, dabane par bada nahi, panel bada same, design same*/
+#pw-stage [data-act=like],#pw-stage [data-act=dislike]{transform:none!important;min-width:0!important;min-height:0!important;max-width:56px!important;max-height:56px!important}
+#pw-stage [data-act=like][aria-pressed=true],#pw-stage [data-act=dislike][aria-pressed=true]{transform:none!important;outline:3px solid #ffd64e!important;outline-offset:-3px}
+@media (max-width:600px){
+#pw-stage .lb-scene.phone [data-act=like],#pw-stage .lb-scene.phone [data-act=dislike]{width:11%!important;height:5.5%!important;top:64%!important;max-width:48px!important;max-height:48px!important}
+#pw-stage .lb-scene.phone [data-act=like]{left:34%!important}
+#pw-stage .lb-scene.phone [data-act=dislike]{left:55%!important}
+}
+#pw-stage [data-act=like].pw-vote-locked,#pw-stage [data-act=dislike].pw-vote-locked{pointer-events:none!important;opacity:.85}
 </style>
-<script>/*Shizuka like/dislike ek baar lock*/
-(function(){let locked=false;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=like],[data-act=dislike]');if(!b)return;if(locked){e.preventDefault();e.stopImmediatePropagation();return}locked=true;setTimeout(()=>{document.querySelectorAll('[data-act=like],[data-act=dislike]').forEach(x=>x.disabled=true)},50)},true);setInterval(()=>{try{if(typeof state!=='undefined'&&state&&(state.phase==='choosing'||state.phase==='lobby'))locked=false}catch(e){}},800)})();
-</script><style>/*Shizuka fix9 white panel canvas barabar clip*/
-#pw-stage .lb-scene[aria-label=drawing] canvas,#pw-stage .lb-scene[aria-label=guessing] canvas{background:#fff!important;overflow:hidden!important;clip-path:inset(0 round 12px)!important;border-radius:12px!important;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 4px 18px rgba(0,0,0,.18)!important}
-</style></body>
+<script>/*Shizuka UI fix7: Like/Dislike ek baar me lock*/
+(function(){setInterval(()=>{try{
+ const btns=[...document.querySelectorAll('#pw-stage [data-act=like],#pw-stage [data-act=dislike]')];
+ if(!btns.length)return;
+ const voted=btns.some(b=>b.getAttribute('aria-pressed')==='true');
+ btns.forEach(b=>{b.classList.toggle('pw-vote-locked',voted);if(voted)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled')});
+}catch(e){}},300)})();
+</script>
+<style>/*Shizuka UI fix8: reference jaisa bada panel PC+phone, kuch cut nahi, text readable, design/background/glass same*/
+/* PC: board 50% -> 54% width, 66% -> 71% height (reference ~800x600) */
+#pw-stage .lb-scene.wide[aria-label=drawing] #f-board,#pw-stage .lb-scene.wide[aria-label=guessing] #f-board{left:23%!important;width:54%!important;top:18.5%!important;height:71%!important}
+#pw-stage .lb-scene.wide #f-chat{font-size:max(14px,1.9cqw)!important}
+#pw-stage .lb-scene.wide #f-players .player>span:not(.pts){font-size:max(14px,1.05em)!important}
+#pw-stage .lb-scene.wide #f-msg{font-size:max(15px,1.9cqw)!important}
+#pw-stage .results .result{font-size:max(15px,1.6cqw)!important}
+#pw-stage .standings{font-size:max(15px,1.6cqw)!important;line-height:1.35!important}
+@media (max-width:600px){
+/* Phone: board full-width, height 42% -> 45% (390x844 par ~380px, reference 390x292 se bada), cut nahi */
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-board,#pw-stage .lb-scene.phone[aria-label=guessing] #f-board{left:0!important;width:100%!important;top:18%!important;height:45%!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-players,#pw-stage .lb-scene.phone[aria-label=guessing] #f-players{top:72%!important;height:16.5%!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-chat,#pw-stage .lb-scene.phone[aria-label=guessing] #f-chat{top:72%!important;height:16.5%!important}
+#pw-stage .lb-scene.phone #f-chat .msg{font-size:13.5px!important}
+#pw-stage .lb-scene.phone #f-players .player>span:not(.pts){font-size:14px!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-msg,#pw-stage .lb-scene.phone[aria-label=guessing] #f-msg{top:89.5%!important;height:7%!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] [data-act=send],#pw-stage .lb-scene.phone[aria-label=guessing] [data-act=send]{top:89.5%!important;height:7%!important;left:87%!important;width:12%!important}
+#pw-stage .lb-scene.phone [data-act=like],#pw-stage .lb-scene.phone [data-act=dislike]{top:64%!important}
+}
+</style>
+<style>/*Shizuka UI fix9 layout: PC canvas reference ~800x600, phone full-width canvas, side columns patle, Like/Dislike tap size, naam poora, design/background/glass same*/
+/* white panel canvas barabar clip (0624f1d se preserve) */
+#pw-stage .lb-scene[aria-label=drawing] canvas,#pw-stage .lb-scene[aria-label=guessing] canvas{background:#fff!important;overflow:hidden!important;clip-path:inset(0 round 12px)!important;border-radius:12px!important}
+/* naam: aam naam poora, sirf bahut lambe ellipsis */
+#pw-stage #f-players .player>span:not(.pw-seat):not(.pw-crown):not(.pw-voice):not(.pts){max-width:none!important;flex:1 1 auto!important;min-width:0!important}
+#pw-stage #f-players .player .pts{font-size:14px!important;font-weight:700!important;flex:none!important}
+#pw-stage #f-msg::placeholder{font-size:.8em!important}
+/* Like/Dislike: dabane par bade nahi, lock behavior fix7 wala same */
+#pw-stage [data-act=like],#pw-stage [data-act=dislike]{transform:none!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
+#pw-stage [data-act=like][aria-pressed=true],#pw-stage [data-act=dislike][aria-pressed=true]{transform:none!important}
+/* ---------- PC (wide) ---------- */
+#pw-stage .lb-scene.wide[aria-label=drawing] #f-board,#pw-stage .lb-scene.wide[aria-label=guessing] #f-board,
+#pw-stage .lb-scene.wide[aria-label=drawing] .wait-turn,#pw-stage .lb-scene.wide[aria-label=guessing] .wait-turn{
+ left:50%!important;transform:translateX(-50%)!important;top:15dvh!important;
+ width:min(850px,64vw)!important;height:min(600px,62dvh)!important;max-width:none!important;max-height:none!important}
+#pw-stage .lb-scene.wide[aria-label=drawing] #f-players,#pw-stage .lb-scene.wide[aria-label=guessing] #f-players{
+ left:1vw!important;right:auto!important;top:17dvh!important;width:192px!important;height:60dvh!important;
+ background:rgba(255,248,234,.94)!important;border-radius:14px!important;box-sizing:border-box!important;padding:6px!important}
+#pw-stage .lb-scene.wide[aria-label=drawing] #f-chat,#pw-stage .lb-scene.wide[aria-label=guessing] #f-chat{
+ left:auto!important;right:1vw!important;top:17dvh!important;width:218px!important;height:45dvh!important;
+ background:rgba(255,248,234,.94)!important;border-radius:14px!important;box-sizing:border-box!important;padding:6px!important}
+#pw-stage .lb-scene.wide #f-players .player{gap:4px!important;padding:2px 4px!important}
+#pw-stage .lb-scene.wide #f-players .player img{width:34px!important;height:34px!important}
+#pw-stage .lb-scene.wide #f-players .player>span:not(.pts){font-size:15px!important}
+#pw-stage .lb-scene.wide[aria-label=drawing] #f-msg,#pw-stage .lb-scene.wide[aria-label=guessing] #f-msg{
+ left:auto!important;right:calc(1vw + 56px)!important;top:64dvh!important;width:158px!important;height:50px!important;font-size:15px!important;box-sizing:border-box!important}
+#pw-stage .lb-scene.wide[aria-label=drawing] [data-act=send],#pw-stage .lb-scene.wide[aria-label=guessing] [data-act=send]{
+ left:auto!important;right:1vw!important;top:64dvh!important;width:50px!important;height:50px!important;min-width:48px!important;min-height:48px!important}
+#pw-stage .lb-scene.wide [data-act=like],#pw-stage .lb-scene.wide [data-act=dislike]{
+ top:79dvh!important;width:76px!important;height:64px!important;max-width:none!important;max-height:none!important;min-width:64px!important;min-height:56px!important;z-index:9!important}
+#pw-stage .lb-scene.wide [data-act=like]{left:calc(50% - 84px)!important}
+#pw-stage .lb-scene.wide [data-act=dislike]{left:calc(50% + 8px)!important}
+/* ---------- Phone ---------- */
+@media (max-width:600px){
+#pw-stage .lb-scene.phone[aria-label=drawing],#pw-stage .lb-scene.phone[aria-label=guessing]{
+ width:100vw!important;height:100dvh!important;left:0!important;top:0!important}
+#pw-stage .lb-scene.phone[aria-label=drawing]:before,#pw-stage .lb-scene.phone[aria-label=guessing]:before{background-size:100% 100%!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-board,#pw-stage .lb-scene.phone[aria-label=guessing] #f-board,
+#pw-stage .lb-scene.phone[aria-label=drawing] .wait-turn,#pw-stage .lb-scene.phone[aria-label=guessing] .wait-turn{
+ left:0!important;width:100vw!important;top:14.5dvh!important;height:42dvh!important;max-width:none!important;max-height:none!important}
+#pw-stage .lb-scene.phone [data-act=like],#pw-stage .lb-scene.phone [data-act=dislike]{
+ top:57dvh!important;width:58px!important;height:52px!important;max-width:none!important;max-height:none!important;min-width:52px!important;min-height:48px!important;z-index:9!important}
+#pw-stage .lb-scene.phone [data-act=like]{left:calc(50% - 64px)!important}
+#pw-stage .lb-scene.phone [data-act=dislike]{left:calc(50% + 6px)!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-players,#pw-stage .lb-scene.phone[aria-label=guessing] #f-players{
+ left:1vw!important;width:48vw!important;top:64.5dvh!important;height:20dvh!important;
+ background:rgba(255,248,234,.96)!important;border-radius:14px!important;box-sizing:border-box!important;padding:5px!important;overflow-y:auto!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-chat,#pw-stage .lb-scene.phone[aria-label=guessing] #f-chat{
+ left:51vw!important;width:48vw!important;top:64.5dvh!important;height:20dvh!important;
+ background:rgba(255,248,234,.96)!important;border-radius:14px!important;box-sizing:border-box!important;padding:6px 5px!important;overflow-y:auto!important}
+#pw-stage .lb-scene.phone #f-chat .msg{font-size:13.5px!important;line-height:1.25!important;margin:0 0 3px!important}
+#pw-stage .lb-scene.phone #f-players .player{gap:3px!important;padding:2px 3px!important;min-height:40px!important}
+#pw-stage .lb-scene.phone #f-players .player img{width:30px!important;height:30px!important}
+#pw-stage .lb-scene.phone #f-players .player>span:not(.pts){font-size:15px!important}
+#pw-stage .lb-scene.phone #f-players .player .pts{font-size:14px!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] #f-msg,#pw-stage .lb-scene.phone[aria-label=guessing] #f-msg{
+ left:51vw!important;width:33vw!important;top:85.5dvh!important;height:7dvh!important;min-height:52px!important;font-size:16px!important;box-sizing:border-box!important}
+#pw-stage .lb-scene.phone[aria-label=drawing] [data-act=send],#pw-stage .lb-scene.phone[aria-label=guessing] [data-act=send]{
+ left:85.5vw!important;width:13.5vw!important;top:85.5dvh!important;height:7dvh!important;min-width:48px!important;min-height:52px!important}
+#pw-stage .lb-scene.phone .mascot,#pw-stage .lb-scene.phone .lb-mascot,#pw-stage .lb-scene.phone img.mascot{
+ left:2vw!important;bottom:1dvh!important;max-width:20vw!important;max-height:15dvh!important;transform:scale(.85)!important;transform-origin:bottom left!important}
+}
+</style>
+</body>
 </html>
