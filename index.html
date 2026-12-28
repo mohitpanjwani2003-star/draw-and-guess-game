@@ -5194,3 +5194,45 @@ setInterval(tick,120);tick();
 window.__pwFix24=true;
 })();
 </script>
+
+<style>/*Shizuka fix24b: phone guest Waiting pill chat row ke peeche chhupa tha —
+start button ko chat row ke neeche apni jagah z-index upar, poora text saaf.
+Round chip timer se upar, You badge naam ke baad saaf. Canvas same.*/
+#pw-round-pill{top:4px!important;padding:2px 10px!important;font-size:13px!important}
+@media (max-width:700px){
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"] [data-act=start][aria-label="Waiting for host to start"]{
+  position:absolute!important;left:10%!important;top:84.5%!important;width:80%!important;
+  height:7.5%!important;min-height:44px!important;z-index:60!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  overflow:visible!important;background-image:none!important;
+  background-color:rgba(255,242,214,.98)!important;border:2px solid #ef85a4!important;
+  border-radius:999px!important;box-shadow:0 3px 10px rgba(60,30,90,.3)!important;
+  filter:none!important;opacity:1!important;transform:none!important}
+ #pw-stage .lb-scene[aria-label="Draw and Guess lobby"] [data-act=start] .pw-wait-host{
+  position:static!important;transform:none!important;display:block!important;
+  white-space:nowrap!important;font-size:16px!important;font-weight:800!important;
+  color:#7a3b12!important;background:transparent!important;border:none!important;
+  box-shadow:none!important;padding:0!important}
+ #pw-stage .lb-scene.phone #f-players .player{display:flex!important;align-items:center!important;gap:4px!important}
+ #pw-stage .lb-scene.phone #f-players .player>span:not(.pts){
+  display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important}
+ #pw-stage .lb-scene.phone #f-players .pw-name{flex:1 1 auto!important;min-width:0!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #pw-stage .lb-scene.phone #f-players .pw-you{position:static!important;transform:none!important;
+  flex:0 0 auto!important;margin-left:4px!important}
+ #pw-stage .lb-scene.phone #f-players .pts{flex:0 0 auto!important;margin-left:4px!important}
+}
+</style>
+<script>/*fix24b JS: waiting pill jagah pakki har render ke baad*/
+(function(){function imp(el,k,v){el.style.setProperty(k,v,'important')}
+function f24(){try{
+ if(innerWidth<=700){
+  var st=document.querySelector('#pw-stage .lb-scene[aria-label="Draw and Guess lobby"] [data-act=start][aria-label="Waiting for host to start"]');
+  if(st){imp(st,'position','absolute');imp(st,'left','10%');imp(st,'top','84.5%');
+   imp(st,'width','80%');imp(st,'height','7.5%');imp(st,'z-index','60');
+   imp(st,'display','flex');imp(st,'align-items','center');imp(st,'justify-content','center');
+   imp(st,'overflow','visible');imp(st,'transform','none');imp(st,'opacity','1')}
+ }
+}catch(e){}}
+setInterval(f24,90);f24();})();
+</script>
